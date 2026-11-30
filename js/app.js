@@ -7,6 +7,7 @@ import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { recordActions } from './views/record.js';
+import { fichesActions } from './views/fiches.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
 const TABS = [
@@ -30,6 +31,8 @@ hooks.render = render;
 
 const ACTIONS = {
   tab(el) {
+    // Toucher l'onglet déjà ouvert ramène à son écran principal
+    if (el.dataset.tab === state.tab) { state.lesson = null; state.fiche = null; }
     state.tab = el.dataset.tab;
     save('tab', state.tab);
     if (state.tab !== 'mots' && state.cards?.source === 'review') state.cards = null;
@@ -45,6 +48,7 @@ const ACTIONS = {
   ...quizActions,
   ...reglagesActions,
   ...recordActions,
+  ...fichesActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },

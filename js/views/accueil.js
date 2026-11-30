@@ -1,4 +1,5 @@
-import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS } from '../data.js';
+import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js';
+import { fichesSectionHTML, viewFiche } from './fiches.js';
 import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender } from '../core.js';
 import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
@@ -10,6 +11,7 @@ import { levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChalleng
 
 export function viewAccueil() {
   if (state.lesson) return viewLesson();
+  if (state.fiche) return viewFiche();
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -42,6 +44,7 @@ export function viewAccueil() {
   return `
     ${installBanner()}
     ${profileCard()}
+    ${proverbCard()}
     ${streakCard()}
     ${challengesCard()}
     ${review}
@@ -50,7 +53,30 @@ export function viewAccueil() {
       <p class="muted section-sub">${LESSONS.filter(l => isLessonDone(l.id)).length} / ${LESSONS.length} leçons terminées</p>
       <div class="lesson-path">${lessons}</div>
     </section>
+    ${fichesSectionHTML()}
     ${statsHTML()}`;
+}
+
+/* ---------- Proverbe du jour (成语) ---------- */
+
+function proverbCard() {
+  const [h, py, sens, litt, histoire] = CHENGYU[today() % CHENGYU.length];
+  return `
+    <div class="scroll" aria-label="Proverbe du jour">
+      <div class="scroll-rod"></div>
+      <div class="scroll-paper">
+        <p class="eyebrow">成语 · Proverbe du jour</p>
+        <div class="scroll-zh hz">${hz(h, py)}</div>
+        <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
+        <p class="scroll-sens"><b>${esc(sens)}</b></p>
+        <details>
+          <summary class="small">Mot à mot et histoire</summary>
+          <p class="small muted">« ${esc(litt)} »</p>
+          <p class="small">${esc(histoire)}</p>
+        </details>
+      </div>
+      <div class="scroll-rod"></div>
+    </div>`;
 }
 
 /* ---------- Profil de jeu ---------- */
@@ -267,7 +293,7 @@ function viewLesson() {
       onRestart: 'lesson-quiz-retry',
       restartLabel: 'Recommencer',
       extraResult: finished
-        ? (passed ? '<p class="pass">🏮 Leçon validée !</p>' : '<p class="muted">Il faut 7/10 pour valider la leçon.</p>')
+        ? (passed ? `<p class="pass">🏮 Leçon validée ! Sa fiche de révision est débloquée.</p><button class="btn ghost small" data-act="lesson-fiche">Voir la fiche</button>` : '<p class="muted">Il faut 7/10 pour valider la leçon.</p>')
         : '',
     });
   }
@@ -287,6 +313,7 @@ export const accueilActions = {
     rerender(false);
   },
   'lesson-close'() { state.lesson = null; rerender(false); },
+  'lesson-fiche'() { state.fiche = state.lesson.id; state.lesson = null; rerender(false); },
   'lesson-quiz-retry'() { state.lesson.quiz = null; rerender(false); },
   'dialogue-play'() {
     const d = DIALOGUES[lessonOf(state.lesson.id).dialogue];

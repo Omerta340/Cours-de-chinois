@@ -179,4 +179,5 @@ export const state = {
   drill: null,
   quiz: { mode: 'hanzi-fr', theme: 'all', session: null },
   lesson: null,
+  fiche: null,
 };

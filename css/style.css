@@ -800,3 +800,145 @@ section { margin-top: 26px; }
 .gains { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
 .gains b { color: #b8821a; font-size: 18px; }
 .gains span { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+
+/* =========================================================
+   Décor : culture chinoise
+   ========================================================= */
+
+/* Nuages porte-bonheur (祥云) en filigrane */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--ink); opacity: .045;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 58a10 10 0 0 1 10-12 14 14 0 0 1 26-6 12 12 0 0 1 22 6 9 9 0 0 1 2 18H22a7 7 0 0 1-4-6z'/%3E%3Cpath d='M38 52a5 5 0 1 1 5 5M60 50a4 4 0 1 1 4 4'/%3E%3Cpath d='M108 100a8 8 0 0 1 8-9 11 11 0 0 1 20-5 9 9 0 0 1 17 5 7 7 0 0 1 1 14h-43a5 5 0 0 1-3-5z'/%3E%3Cpath d='M124 95a4 4 0 1 1 4 4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 120px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Cg fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 58a10 10 0 0 1 10-12 14 14 0 0 1 26-6 12 12 0 0 1 22 6 9 9 0 0 1 2 18H22a7 7 0 0 1-4-6z'/%3E%3Cpath d='M38 52a5 5 0 1 1 5 5M60 50a4 4 0 1 1 4 4'/%3E%3Cpath d='M108 100a8 8 0 0 1 8-9 11 11 0 0 1 20-5 9 9 0 0 1 17 5 7 7 0 0 1 1 14h-43a5 5 0 0 1-3-5z'/%3E%3Cpath d='M124 95a4 4 0 1 1 4 4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 180px 120px;
+}
+
+/* Montagnes à l'encre (山水) dans les bandeaux */
+.hero { position: relative; overflow: hidden; }
+.hero > * { position: relative; z-index: 1; }
+.hero::after {
+  content: ""; position: absolute; right: -10px; bottom: -6px; width: 230px; height: 90px; z-index: 0; pointer-events: none;
+  background: var(--ink); opacity: .08;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 90'%3E%3Cpath d='M0 90 L38 44 Q46 36 54 46 L70 62 L104 14 Q112 4 120 16 L150 58 L166 40 Q172 34 178 42 L230 90Z'/%3E%3Cpath d='M60 90 L96 58 Q102 54 108 60 L140 90Z' opacity='.6'/%3E%3C/svg%3E") no-repeat right bottom / contain;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 90'%3E%3Cpath d='M0 90 L38 44 Q46 36 54 46 L70 62 L104 14 Q112 4 120 16 L150 58 L166 40 Q172 34 178 42 L230 90Z'/%3E%3Cpath d='M60 90 L96 58 Q102 54 108 60 L140 90Z' opacity='.6'/%3E%3C/svg%3E") no-repeat right bottom / contain;
+}
+
+/* Titres de section marqués d'un petit sceau */
+.section-title::before {
+  content: ""; width: 10px; height: 10px; flex: none; border-radius: 2px; background: var(--accent);
+  transform: rotate(45deg); box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.section-title:has(.step)::before { display: none; }
+
+/* Le chemin du parcours devient un fil de soie rouge */
+.lesson-path::before { background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent) 45%, transparent) 0 8px, transparent 8px 13px); }
+
+/* ---------- Rouleau du proverbe ---------- */
+.scroll { margin: 0 0 12px; filter: drop-shadow(0 6px 14px rgba(80, 40, 10, .18)); }
+.scroll-rod {
+  height: 14px; margin: 0 -6px; border-radius: 8px;
+  background: linear-gradient(180deg, #8a4b22, #5b2c10 55%, #3e1c08);
+  position: relative;
+}
+.scroll-rod::before, .scroll-rod::after {
+  content: ""; position: absolute; top: -3px; width: 12px; height: 20px; border-radius: 4px; background: linear-gradient(180deg, #d9a13a, #9a6b12);
+}
+.scroll-rod::before { left: -6px; } .scroll-rod::after { right: -6px; }
+.scroll-paper {
+  padding: 16px 18px 14px; text-align: center;
+  background:
+    linear-gradient(90deg, transparent 10px, color-mix(in srgb, #c98b1c 35%, transparent) 10px 11px, transparent 11px calc(100% - 11px), color-mix(in srgb, #c98b1c 35%, transparent) calc(100% - 11px) calc(100% - 10px), transparent calc(100% - 10px)),
+    radial-gradient(120% 90% at 50% 40%, #fbf3e0, #efe1bf);
+  color: #2b2118;
+}
+.scroll-zh { font-size: 40px; line-height: 1.3; letter-spacing: .08em; margin: 2px 0; }
+.scroll-paper .say { width: 30px; height: 30px; display: inline-grid; vertical-align: middle; margin-left: 4px; }
+.scroll-paper .say .ic { width: 16px; height: 16px; }
+.scroll-sens { margin: 8px 0 4px; }
+.scroll details summary { cursor: pointer; color: #8a4b22; font-weight: 600; }
+.scroll details p { margin: 6px 0 0; }
+@media (prefers-color-scheme: dark) {
+  .scroll-paper { background: linear-gradient(90deg, transparent 10px, rgba(201,139,28,.4) 10px 11px, transparent 11px calc(100% - 11px), rgba(201,139,28,.4) calc(100% - 11px) calc(100% - 10px), transparent calc(100% - 10px)), radial-gradient(120% 90% at 50% 40%, #3a2f22, #2a2219); color: #f3e6cc; }
+  .scroll .muted { color: #c9b89a; }
+  .scroll details summary { color: #e0b04a; }
+}
+
+/* ---------- Fiches : lamelles de bambou (竹简) ---------- */
+.fiche-all { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 12px; }
+.fiche-all > span:nth-child(2) { flex: 1; }
+.fiche-all .ic { color: var(--accent); }
+.fiche-all:disabled { opacity: .5; }
+.fiche-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fiche-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px;
+  border-radius: 6px; color: #3b2a12; min-height: 132px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px calc(100% - 2px), rgba(0,0,0,.08) calc(100% - 2px)),
+    linear-gradient(180deg, transparent 18%, rgba(90,60,10,.18) 18% 20%, transparent 20% 80%, rgba(90,60,10,.18) 80% 82%, transparent 82%),
+    linear-gradient(90deg, #e2c98d, #f0dca8 45%, #dcc084);
+  box-shadow: 0 2px 6px rgba(80, 50, 10, .18);
+}
+.fiche-tile:active { transform: scale(.96); }
+.fiche-num { font-size: 10px; font-weight: 700; opacity: .6; }
+.fiche-zh { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; font-size: 22px; line-height: 1.1; }
+.fiche-title { font-size: 11px; font-weight: 700; text-align: center; line-height: 1.2; }
+.fiche-tile.locked { background: linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px calc(100% - 2px), rgba(0,0,0,.06) calc(100% - 2px)), var(--surface-2); color: var(--muted); box-shadow: none; }
+.fiche-lock { position: absolute; top: 6px; right: 6px; }
+.fiche-lock .ic { width: 14px; height: 14px; }
+
+/* ---------- Fiche ouverte : papier de riz ---------- */
+.fiche-paper {
+  position: relative; margin-top: 12px; padding: 20px 18px; border-radius: 6px;
+  background: radial-gradient(130% 100% at 50% 0%, #fffaf0, #f6ecd7); color: #2b2118;
+  box-shadow: 0 2px 4px rgba(80, 50, 10, .08), 0 10px 30px rgba(80, 50, 10, .12);
+  border: 1px solid #e6d5b0;
+}
+.fiche-paper::before {
+  content: ""; position: absolute; inset: 8px; border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 4px; pointer-events: none;
+}
+.fiche-paper .muted { color: #7d6c58; }
+.fiche-header { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.fiche-header h2 { font-size: 24px; }
+.fiche-h { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 18px 0 8px; }
+.fiche-h > span:first-child:not(.muted) { padding: 1px 6px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 13px; }
+.fiche-h .hz .t1, .fiche-h .hz .t2, .fiche-h .hz .t3, .fiche-h .hz .t4, .fiche-h .hz .t5 { color: inherit; }
+.fiche-keys { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+.fiche-keys li::marker { color: var(--accent); content: "◆  "; font-size: 10px; }
+.fiche-keys .hz { font-size: 1.12em; }
+.fiche-vocab { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fiche-vocab td { padding: 7px 6px; border-bottom: 1px dashed #dcc9a2; vertical-align: middle; }
+.fiche-vocab tr[data-act] { cursor: pointer; }
+.fiche-vocab td.hz { font-size: 22px; white-space: nowrap; width: 1%; }
+.fiche-vocab .lvl { width: 14px; }
+.fiche-vocab .lvl i, .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #c8b38a; vertical-align: middle; }
+.fiche-vocab .lvl i.s, .legend i.s { background: #e5b04a; border-color: #e5b04a; }
+.fiche-vocab .lvl i.m, .legend i.m { background: var(--ok); border-color: var(--ok); }
+.legend i { margin: 0 3px 0 8px; }
+.sounds-mini td { font-size: 13px; }
+.sounds-mini .snd { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.fiche-lines { display: grid; gap: 8px; }
+.fiche-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(201, 139, 28, .09); }
+.fiche-line .hz { font-size: 20px; }
+.fiche-rule { padding: 10px 12px; margin-bottom: 8px; border-left: 3px solid var(--accent); background: rgba(201, 139, 28, .07); border-radius: 0 10px 10px 0; }
+.fiche-rule p { margin: 4px 0 8px; font-size: 14px; }
+.fiche-ex .hz { font-size: 20px; }
+.fiche-ex .say { width: 30px; height: 30px; display: inline-grid; vertical-align: middle; }
+.fiche-tones { display: grid; gap: 6px; }
+.fiche-tone { display: flex; align-items: center; gap: 10px; text-align: left; color: inherit; padding: 4px 0; }
+.fiche-tone .contour { width: 72px; height: 44px; margin: 0; flex: none; }
+.fiche-paper .say { background: rgba(194, 59, 34, .1); }
+@media (prefers-color-scheme: dark) {
+  .fiche-paper { background: radial-gradient(130% 100% at 50% 0%, #2c261f, #221d18); color: var(--ink); border-color: #3e342a; }
+  .fiche-paper .muted { color: var(--muted); }
+  .fiche-vocab td { border-color: #463a2d; }
+  .fiche-tile { color: #2b1d08; }
+}
+
+/* ---------- Impression des fiches ---------- */
+@media print {
+  .topbar, .tabbar, .no-print, .xp-pop, .toast, body::before, .say { display: none !important; }
+  body { background: #fff; padding: 0; }
+  .view { max-width: none; padding: 0; }
+  .fiche-paper { box-shadow: none; border: 0; background: #fff; color: #000; }
+  .fiche-vocab tr { break-inside: avoid; }
+}
