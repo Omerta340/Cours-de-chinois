@@ -4,9 +4,9 @@ import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity } from '../store.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
-import { themeChips, themeWords, wordList } from './mots.js';
+import { themePicker, themeWords, wordList } from './mots.js';
 import { DIFFICULTIES, difficultyOf, reward, xp, coins, coinIcon } from '../game.js';
-import { load, save } from '../core.js';
+import { load, save, closeSheet } from '../core.js';
 
 export const QUIZ_MODES = [
   { id: 'hanzi-fr', title: 'Caractère → Français', desc: 'Lire le chinois' },
@@ -321,8 +321,8 @@ export function viewQuiz() {
           <span class="hz">${d.zh}</span><b>${d.name}</b><small>${d.desc}</small><em>×${d.mult} XP</em>
         </button>`).join('')}
       </div>
-      ${isOrder ? '<p class="muted small">Les phrases viennent des dialogues et de la grammaire.</p>' : `<h3 class="section-title">Thème</h3>${themeChips(q.theme, 'quiz-theme')}`}
-      <button class="btn wide" data-act="quiz-start">Commencer</button>`;
+      ${isOrder ? '<p class="muted small">Les phrases viennent des dialogues et de la grammaire.</p>' : `<h3 class="section-title">Thème</h3>${themePicker(q.theme, 'quiz-theme')}`}
+      <div class="start-bar"><button class="btn wide" data-act="quiz-start">${icon('play')} Commencer · ${QUIZ_MODES.find(m => m.id === q.mode).title}</button></div>`;
   }
   return sessionHTML(q.session);
 }
@@ -334,7 +334,7 @@ export const quizActions = {
     state.quiz.mode = m.id;
     rerender();
   },
-  'quiz-theme'(el) { state.quiz.theme = el.dataset.id; rerender(); },
+  'quiz-theme'(el) { state.quiz.theme = el.dataset.id; closeSheet(); rerender(); },
   'quiz-diff'(el) { state.quiz.diff = el.dataset.id; save('diff', el.dataset.id); rerender(); },
   'quiz-start'() {
     state.quiz.session = newSession(themeWords(state.quiz.theme), state.quiz.mode, { diff: state.quiz.diff });

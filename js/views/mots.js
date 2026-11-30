@@ -1,5 +1,5 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet } from '../core.js';
+import { $, esc, shuffle, icon, sayBtn, speak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
@@ -7,6 +7,38 @@ import { resetRec, recordPanelHTML } from './record.js';
 import { reward } from '../game.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
+
+// Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
+export function themePicker(current, act) {
+  const t = current === 'all' ? { id: 'all', name: 'Tous les thèmes', icon: '✦' } : THEMES.find(x => x.id === current);
+  const ws = themeWords(current);
+  const m = ws.filter(isMastered).length;
+  return `
+    <button class="theme-picker" data-act="theme-sheet" data-target="${act}" data-current="${current}">
+      <span class="tp-icon">${t.icon}</span>
+      <span class="tp-text"><small>Thème</small><b>${t.name}</b></span>
+      <span class="tp-count">${m}/${ws.length}</span>
+      <span class="tp-chev">▾</span>
+    </button>`;
+}
+
+function themeSheetHTML(current, act) {
+  const all = [{ id: 'all', name: 'Tous', icon: '✦' }, ...THEMES];
+  return `
+    <div class="sheet-list">
+      <h2>Choisir un thème</h2>
+      <div class="theme-grid">${all.map(t => {
+        const ws = themeWords(t.id);
+        const m = ws.filter(isMastered).length;
+        return `<button class="theme-tile ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
+          <span class="tt-icon">${t.icon}</span>
+          <b>${t.name}</b>
+          <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
+          <small>${m}/${ws.length} maîtrisés</small>
+        </button>`;
+      }).join('')}</div>
+    </div>`;
+}
 
 export function themeChips(current, act) {
   const all = [{ id: 'all', name: 'Tous', icon: '✦' }, ...THEMES];
@@ -24,17 +56,17 @@ export function viewMots() {
   const mastered = words.filter(isMastered).length;
   const pct = Math.round((mastered / words.length) * 100);
   const seg = `
-    <div class="seg">
+    <div class="subnav"><div class="seg">
       <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">Liste</button>
       <button class="${state.vocabMode === 'cartes' ? 'on' : ''}" data-act="vmode" data-mode="cartes">Cartes</button>
-    </div>`;
+    </div></div>`;
   const head = `
     <div class="progress-line">
       <div class="bar"><i style="width:${pct}%"></i></div>
       <span>${mastered} / ${words.length} maîtrisés</span>
     </div>`;
   const body = state.vocabMode === 'liste' ? wordList(words) : flashcardHTML();
-  return `${seg}${themeChips(state.vocabTheme, 'theme')}${head}${body}`;
+  return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${body}`;
 }
 
 export function wordList(words, compact = false) {
@@ -186,8 +218,9 @@ export function openChar(ch, py, fr, how) {
 }
 
 export const motsActions = {
-  theme(el) { state.vocabTheme = el.dataset.id; rerender(); },
-  vmode(el) { state.vocabMode = el.dataset.mode; if (state.cards?.source === 'review') state.cards = null; rerender(); },
+  theme(el) { state.vocabTheme = el.dataset.id; closeSheet(); rerender(false); },
+  'theme-sheet'(el) { openSheet(themeSheetHTML(el.dataset.current, el.dataset.target)); },
+  vmode(el) { state.vocabMode = el.dataset.mode; save('vocabMode', el.dataset.mode); if (state.cards?.source === 'review') state.cards = null; rerender(); },
   word(el) { const w = WORDS.find(x => x.id === el.dataset.id); if (w) openWord(w); },
   char(el) { openChar(el.dataset.ch, el.dataset.py, el.dataset.fr, el.dataset.how); },
   'writer-char'(el) {

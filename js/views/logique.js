@@ -1,10 +1,10 @@
 import { CHAR_TYPES, RADICALS, GRAMMAR } from '../data.js';
-import { esc, sayBtn, hz, showHz, pinyinHTML, pinyinText, state, rerender } from '../core.js';
+import { esc, sayBtn, hz, showHz, pinyinHTML, pinyinText, state, rerender, save } from '../core.js';
 
 export function viewLogique() {
   const secs = [['construction', 'Construction'], ['cles', 'Les clés'], ['grammaire', 'Grammaire']];
-  const seg = `<div class="seg">${secs.map(([id, label]) =>
-    `<button class="${state.logicSec === id ? 'on' : ''}" data-act="logic-sec" data-id="${id}">${label}</button>`).join('')}</div>`;
+  const seg = `<div class="subnav"><div class="seg">${secs.map(([id, label]) =>
+    `<button class="${state.logicSec === id ? 'on' : ''}" data-act="logic-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
   let body;
   if (state.logicSec === 'construction') {
     body = `
@@ -65,5 +65,5 @@ export function viewLogique() {
 }
 
 export const logiqueActions = {
-  'logic-sec'(el) { state.logicSec = el.dataset.id; rerender(false); },
+  'logic-sec'(el) { state.logicSec = el.dataset.id; save('logicSec', el.dataset.id); rerender(false); },
 };

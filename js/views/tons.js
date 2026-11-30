@@ -54,8 +54,11 @@ export function viewTons() {
       <td class="nowrap"><button class="chip-say" data-act="say" data-say="${h}"><span class="hz">${hz(h, ex)}</span> ${pinyinHTML(ex)}</button></td>
     </tr>`).join('');
 
+  const jump = [['t-tons', 'Les tons'], ['t-oreille', 'Oreille'], ['t-changements', 'Changements'], ['t-sons', 'Sons']];
   return `
-    <section class="hero">
+    <div class="subnav"><div class="seg">${jump.map(([id, label]) =>
+      `<button data-act="jump" data-to="${id}">${label}</button>`).join('')}</div></div>
+    <section class="hero" id="t-tons">
       <p class="eyebrow">Les tons</p>
       <h2>Une syllabe, quatre sens</h2>
       <p>Le mandarin est une langue <b>tonale</b> : la mélodie de la voix change le sens du mot. <b>mā</b> (maman) et <b>mǎ</b> (cheval) ne sont pas le même mot ! Touchez une carte pour l’écouter.</p>
@@ -64,18 +67,18 @@ export function viewTons() {
 
     ${toneCardsHTML()}
 
-    <section>
+    <section id="t-oreille">
       <h3 class="section-title">Entraîner son oreille</h3>
       <div id="drill">${drillHTML()}</div>
     </section>
 
-    <section>
+    <section id="t-changements">
       <h3 class="section-title">Quand les tons changent</h3>
       <p class="muted section-sub">Trois règles automatiques, très fréquentes à l’oral.</p>
       <div class="stack">${sandhi}</div>
     </section>
 
-    <section>
+    <section id="t-sons">
       <h3 class="section-title">Les sons pièges pour un francophone</h3>
       <div class="card table-card"><table class="sounds">${sounds}</table></div>
     </section>`;

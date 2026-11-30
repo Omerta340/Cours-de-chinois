@@ -221,9 +221,9 @@ export function contourSVG(contour, tone) {
 export const state = {
   tab: load('tab', 'accueil'),
   vocabTheme: 'all',
-  vocabMode: 'liste',
+  vocabMode: load('vocabMode', 'liste'),
   cards: null,
-  logicSec: 'construction',
+  logicSec: load('logicSec', 'construction'),
   drill: null,
   quiz: { mode: 'hanzi-fr', theme: 'all', session: null },
   lesson: null,

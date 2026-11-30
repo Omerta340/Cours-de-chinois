@@ -28,17 +28,30 @@ function render(keepScroll = true) {
   window.scrollTo(0, keepScroll ? y : 0);
 }
 hooks.render = render;
+const scrollMemory = {};
 
 const ACTIONS = {
   tab(el) {
-    // Toucher l'onglet déjà ouvert ramène à son écran principal
-    if (el.dataset.tab === state.tab) { state.lesson = null; state.fiche = null; }
-    state.tab = el.dataset.tab;
+    const target = el.dataset.tab;
+    // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
+    if (target === state.tab) {
+      state.lesson = null;
+      state.fiche = null;
+      if (state.cards?.source === 'review') state.cards = null;
+      render(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    // Chaque onglet retrouve sa position de défilement
+    scrollMemory[state.tab] = window.scrollY;
+    state.tab = target;
     save('tab', state.tab);
     if (state.tab !== 'mots' && state.cards?.source === 'review') state.cards = null;
     render(false);
+    window.scrollTo(0, scrollMemory[target] || 0);
   },
   say(el) { speak(el.dataset.say); },
+  jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'say-slow'(el) { speak(el.dataset.say, 0.45); },
   'sheet-close'() { closeSheet(); },
   ...accueilActions,
@@ -79,6 +92,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 
 applySettings();
 applySkin();
+
+// Hauteur de la barre du haut, pour que les onglets internes restent collés juste dessous
+function measureTopbar() {
+  document.documentElement.style.setProperty('--topbar-h', `${$('.topbar').offsetHeight}px`);
+}
+measureTopbar();
+window.addEventListener('resize', measureTopbar);
 $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + TABS.map(([id, label, zh]) =>
   `<button data-act="tab" data-tab="${id}" class="${id === state.tab ? 'on' : ''}">
     <span class="tab-ic">${icon(id)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>

@@ -1,6 +1,6 @@
 import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js';
 import { fichesSectionHTML, viewFiche } from './fiches.js';
-import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender } from '../core.js';
+import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
 import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
@@ -41,20 +41,32 @@ export function viewAccueil() {
       </button>`;
   }).join('');
 
-  return `
-    ${installBanner()}
-    ${profileCard()}
-    ${proverbCard()}
-    ${streakCard()}
-    ${challengesCard()}
-    ${review}
-    <section>
-      <h3 class="section-title">Mon parcours</h3>
+  if (!state.homeSec) state.homeSec = load('homeSec', 'jour');
+  const secs = [['jour', 'Aujourd’hui'], ['parcours', 'Parcours'], ['fiches', 'Fiches'], ['progres', 'Progrès']];
+  const seg = `<div class="subnav"><div class="seg">${secs.map(([id, label]) =>
+    `<button class="${state.homeSec === id ? 'on' : ''}" data-act="home-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
+
+  // Raccourci vers la leçon suivante
+  const nextCard = nextLesson ? `
+    <button class="card next-lesson" data-act="lesson-open" data-id="${nextLesson.id}">
+      <span class="lesson-seal next-seal"><span class="hz">${hz(nextLesson.zh[0])}</span></span>
+      <span class="lesson-meta"><small>Leçon suivante · ${LESSONS.indexOf(nextLesson) + 1} / ${LESSONS.length}</small><b>${nextLesson.title}</b></span>
+      <span class="go">${icon('play')}</span>
+    </button>` : '';
+
+  let body;
+  if (state.homeSec === 'parcours') {
+    body = `
       <p class="muted section-sub">${LESSONS.filter(l => isLessonDone(l.id)).length} / ${LESSONS.length} leçons terminées</p>
-      <div class="lesson-path">${lessons}</div>
-    </section>
-    ${fichesSectionHTML()}
-    ${statsHTML()}`;
+      <div class="lesson-path">${lessons}</div>`;
+  } else if (state.homeSec === 'fiches') {
+    body = fichesSectionHTML();
+  } else if (state.homeSec === 'progres') {
+    body = `${profileCard()}${streakCard()}${statsHTML()}`;
+  } else {
+    body = `${installBanner()}${profileCard()}${review}${nextCard}${challengesCard()}${proverbCard()}`;
+  }
+  return seg + body;
 }
 
 /* ---------- Proverbe du jour (成语) ---------- */
@@ -301,6 +313,7 @@ function viewLesson() {
 }
 
 export const accueilActions = {
+  'home-sec'(el) { state.homeSec = el.dataset.id; save('homeSec', state.homeSec); rerender(false); },
   'lesson-open'(el) {
     state.lesson = { id: el.dataset.id, step: 'intro', quiz: null };
     if (el.dataset.id === 'tons') state.drill = null;
