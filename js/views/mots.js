@@ -4,6 +4,7 @@ import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
+import { reward } from '../game.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -207,6 +208,7 @@ export const motsActions = {
     out.className = 'speak-result small';
     try {
       const { ok, heard } = await listen(w.hanzi, w.py);
+      if (ok) reward('speak-ok');
       out.innerHTML = ok ? 'Parfait, c’est bien prononcé !' : `Pas tout à fait${heard ? ` : j’ai entendu <span class="hz">${hz(heard)}</span>` : ''}. Réessayez !`;
       out.className = `speak-result small ${ok ? 'ok' : 'ko'}`;
     } catch (err) {
@@ -223,11 +225,12 @@ export const motsActions = {
     $('.card-actions').classList.toggle('hidden', !c.flipped);
     if (c.flipped) speak(c.queue[c.pos].hanzi);
   },
-  'card-know'() { const c = state.cards; review(c.queue[c.pos], true); c.known++; c.pos++; c.flipped = false; rerender(); },
+  'card-know'() { const c = state.cards; review(c.queue[c.pos], true); reward('card-ok'); c.known++; c.pos++; c.flipped = false; rerender(); },
   'card-again'() {
     const c = state.cards;
     const w = c.queue[c.pos];
     review(w, false);
+    reward('card-ko');
     c.again++;
     // En révision, un mot raté revient en fin de série
     if (c.source === 'review' && !c.queue.slice(c.pos + 1).includes(w)) c.queue.push(w);

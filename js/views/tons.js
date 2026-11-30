@@ -2,6 +2,7 @@ import { TONES, SANDHI, SOUNDS, DRILL } from '../data.js';
 import { $, pick, load, save, icon, sayBtn, contourSVG, speak, hz, pinyinHTML, pinyinText, state, rerender } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { logTone } from '../store.js';
+import { reward } from '../game.js';
 
 function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isStandalone() { return window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
@@ -138,6 +139,7 @@ export const tonsActions = {
     d.total++;
     if (d.picked === d.tone) d.score++;
     logTone(d.tone, d.picked);
+    reward(d.picked === d.tone ? 'tone-ok' : 'tone-ko');
     refreshDrill();
     // La leçon « tons » se valide après 10 bonnes réponses
     if (state.lesson?.id === 'tons' && d.score >= 10) rerender();

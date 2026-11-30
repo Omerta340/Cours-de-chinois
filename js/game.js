@@ -1,0 +1,374 @@
+// Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
+import { WORDS, LESSONS } from './data.js';
+import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, $ } from './core.js';
+import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
+
+/* ---------- Données du jeu ---------- */
+
+// Grades des examens impériaux (niveau minimum)
+export const GRADES = [
+  { lv: 1, hz: '童生', py: 'tong2 sheng1', fr: 'Candidat', desc: 'Vous préparez les examens, pinceau à la main.' },
+  { lv: 5, hz: '秀才', py: 'xiu4 cai5', fr: 'Bachelier', desc: 'Reçu à l’examen du district.' },
+  { lv: 10, hz: '举人', py: 'ju3 ren2', fr: 'Licencié', desc: 'Reçu à l’examen de la province.' },
+  { lv: 15, hz: '贡士', py: 'gong4 shi4', fr: 'Lauréat', desc: 'Reçu à l’examen de la capitale.' },
+  { lv: 20, hz: '进士', py: 'jin4 shi4', fr: 'Docteur', desc: 'Reçu à l’examen du palais impérial.' },
+  { lv: 25, hz: '探花', py: 'tan4 hua1', fr: 'Troisième du palais', desc: 'Troisième du concours, devant l’empereur.' },
+  { lv: 30, hz: '榜眼', py: 'bang3 yan3', fr: 'Deuxième du palais', desc: 'Deuxième de tout l’empire.' },
+  { lv: 35, hz: '状元', py: 'zhuang4 yuan5', fr: 'Premier du palais', desc: 'Le premier de tout l’empire !' },
+  { lv: 40, hz: '翰林', py: 'han4 lin2', fr: 'Académicien', desc: 'Membre de la prestigieuse Académie Hanlin.' },
+  { lv: 50, hz: '大学士', py: 'da4 xue2 shi4', fr: 'Grand Secrétaire', desc: 'Conseiller suprême de l’empereur.' },
+];
+
+// Difficultés des quiz
+export const DIFFICULTIES = [
+  { id: 'facile', name: 'Facile', zh: '易', mult: 1, desc: 'Pinyin affiché, 3 choix' },
+  { id: 'normal', name: 'Normal', zh: '中', mult: 1.5, desc: '4 choix' },
+  { id: 'difficile', name: 'Difficile', zh: '难', mult: 2, desc: 'Sans pinyin' },
+  { id: 'expert', name: 'Expert', zh: '龙', mult: 3, desc: 'Sans pinyin, 10 s, 3 vies' },
+];
+export const difficultyOf = id => DIFFICULTIES.find(d => d.id === id) || DIFFICULTIES[1];
+
+// Badges : [id, caractère, nom, condition]
+export const BADGES = [
+  ['first', '始', 'Premier pas', 'Donner une première bonne réponse'],
+  ['lesson', '课', 'Premier cours', 'Terminer une leçon'],
+  ['allLessons', '全', 'Lettré accompli', 'Terminer toutes les leçons'],
+  ['streak3', '三', 'Trois jours', 'Série de 3 jours'],
+  ['streak7', '周', 'Une semaine', 'Série de 7 jours'],
+  ['streak30', '月', 'Un mois', 'Série de 30 jours'],
+  ['words50', '词', 'Vocabulaire', 'Maîtriser 50 mots'],
+  ['words150', '博', 'Érudit', 'Maîtriser 150 mots'],
+  ['words300', '圣', 'Sage', 'Maîtriser 300 mots'],
+  ['perfect', '完', 'Sans faute', 'Réussir un quiz sans erreur'],
+  ['expert', '龙', 'Cœur de dragon', 'Réussir un quiz Expert sans erreur'],
+  ['ear', '耳', 'Oreille d’or', 'Reconnaître 50 tons à l’oreille'],
+  ['brush', '笔', 'Calligraphe', 'Tracer 10 caractères'],
+  ['combo', '连', 'Enchaînement', 'Faire un combo de 10'],
+  ['voice', '声', 'Belle voix', 'Réussir 20 prononciations'],
+  ['shop', '钱', 'Marchand', 'Faire un premier achat'],
+  ['grade', '秀', 'Bachelier', 'Atteindre le grade 秀才 (niveau 5)'],
+];
+
+// Boutique : couleurs de l'app
+export const SKINS = [
+  { id: 'vermillon', hz: '朱砂', fr: 'Vermillon', price: 0, color: '#c23b22' },
+  { id: 'jade', hz: '翡翠', fr: 'Jade', price: 150, color: '#1f8a6a' },
+  { id: 'porcelaine', hz: '青花', fr: 'Porcelaine bleue', price: 200, color: '#2b5aa8' },
+  { id: 'encre', hz: '水墨', fr: 'Encre de Chine', price: 250, color: '#3a3633' },
+  { id: 'pourpre', hz: '紫禁', fr: 'Pourpre impérial', price: 300, color: '#7a2e8c' },
+  { id: 'or', hz: '黄金', fr: 'Or impérial', price: 400, color: '#b07d12' },
+];
+
+// Défis du jour possibles
+const CHALLENGES = [
+  { id: 'correct', target: 10, label: 'Réussir 10 réponses de quiz' },
+  { id: 'tones', target: 8, label: 'Reconnaître 8 tons à l’oreille' },
+  { id: 'cards', target: 15, label: 'Réviser 15 cartes' },
+  { id: 'trace', target: 2, label: 'Tracer 2 caractères' },
+  { id: 'hardQuiz', target: 1, label: 'Finir un quiz en Difficile ou Expert' },
+  { id: 'combo', target: 6, label: 'Faire un combo de 6' },
+  { id: 'speak', target: 3, label: 'Prononcer 3 mots' },
+  { id: 'ordre', target: 3, label: 'Remettre 3 phrases dans l’ordre' },
+];
+
+/* ---------- État ---------- */
+
+const g = {
+  xp: 0, coins: 0, badges: {}, skins: ['vermillon'], skin: 'vermillon',
+  counts: { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0 },
+  daily: null, goalDay: null,
+  ...load('game', {}),
+};
+g.counts = { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0, ...g.counts };
+const persist = () => save('game', g);
+
+/* ---------- Niveaux ---------- */
+
+const stepXp = lv => 100 + 40 * (lv - 1); // XP pour passer du niveau lv au suivant
+
+export function levelInfo(xp = g.xp) {
+  let lv = 1, base = 0;
+  while (xp >= base + stepXp(lv)) { base += stepXp(lv); lv++; }
+  return { lv, into: xp - base, need: stepXp(lv) };
+}
+export const gradeOf = lv => [...GRADES].reverse().find(gr => lv >= gr.lv);
+export const nextGrade = lv => GRADES.find(gr => gr.lv > lv);
+export const xp = () => g.xp;
+export const coins = () => g.coins;
+export const hasBadge = id => !!g.badges[id];
+export const badgeCount = () => Object.keys(g.badges).length;
+
+/* ---------- Défis du jour ---------- */
+
+function seeded(n) { let x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x); }
+
+export function dailyChallenges() {
+  const t = today();
+  if (!g.daily || g.daily.day !== t) {
+    const pool = [...CHALLENGES];
+    const picked = [];
+    for (let i = 0; i < 3; i++) picked.push(pool.splice(Math.floor(seeded(t * 7 + i) * pool.length), 1)[0].id);
+    g.daily = { day: t, ids: picked, prog: {}, done: {}, bonus: false };
+    persist();
+  }
+  return g.daily.ids.map(id => {
+    const c = CHALLENGES.find(x => x.id === id);
+    return { ...c, prog: Math.min(g.daily.prog[id] || 0, c.target), done: !!g.daily.done[id] };
+  });
+}
+
+function progressChallenge(id, amount = 1, mode = 'add') {
+  const list = dailyChallenges();
+  const c = list.find(x => x.id === id);
+  if (!c || c.done) return;
+  const cur = g.daily.prog[id] || 0;
+  g.daily.prog[id] = mode === 'max' ? Math.max(cur, amount) : cur + amount;
+  if (g.daily.prog[id] >= c.target) {
+    g.daily.done[id] = true;
+    gain(40, 15, `Défi réussi : ${c.label}`);
+    if (!g.daily.bonus && g.daily.ids.every(x => g.daily.done[x])) {
+      g.daily.bonus = true;
+      gain(50, 20, 'Les 3 défis du jour sont réussis !');
+    }
+  }
+}
+
+/* ---------- Gains et récompenses ---------- */
+
+const queue = [];
+let showing = false;
+
+function gain(x, c = Math.floor(x / 8), why = '') {
+  const before = levelInfo().lv;
+  g.xp += Math.round(x);
+  g.coins += c;
+  persist();
+  pop(`+${Math.round(x)} XP`, why);
+  const after = levelInfo().lv;
+  if (after > before) {
+    g.coins += 25 * (after - before);
+    persist();
+    queue.push({ type: 'level', lv: after, newGrade: gradeOf(after) !== gradeOf(before) ? gradeOf(after) : null });
+    flush();
+  }
+}
+
+function unlock(id) {
+  if (g.badges[id]) return;
+  g.badges[id] = today();
+  g.coins += 50;
+  persist();
+  queue.push({ type: 'badge', id });
+  flush();
+}
+
+function checkBadges() {
+  const c = g.counts;
+  if (c.correct >= 1) unlock('first');
+  if (LESSONS.some(l => isLessonDone(l.id))) unlock('lesson');
+  if (LESSONS.every(l => isLessonDone(l.id))) unlock('allLessons');
+  const s = streak();
+  if (s >= 3) unlock('streak3');
+  if (s >= 7) unlock('streak7');
+  if (s >= 30) unlock('streak30');
+  const m = WORDS.filter(isMastered).length;
+  if (m >= 50) unlock('words50');
+  if (m >= 150) unlock('words150');
+  if (m >= 300) unlock('words300');
+  if (c.tones >= 50) unlock('ear');
+  if (c.traced >= 10) unlock('brush');
+  if (c.bestCombo >= 10) unlock('combo');
+  if (c.spoken >= 20) unlock('voice');
+  if (c.purchases >= 1) unlock('shop');
+  if (levelInfo().lv >= 5) unlock('grade');
+}
+
+function checkGoal() {
+  if (g.goalDay !== today() && todayCount() >= settings.goal) {
+    g.goalDay = today();
+    persist();
+    gain(50, 10, 'Objectif du jour atteint !');
+  }
+}
+
+/* Événements envoyés par les écrans.
+   ctx : { mult (difficulté), combo } */
+export function reward(event, ctx = {}) {
+  const mult = ctx.mult || 1;
+  const comboBonus = 1 + Math.min(ctx.combo || 0, 10) * 0.05;
+  switch (event) {
+    case 'quiz-ok':
+      g.counts.correct++;
+      gain(10 * mult * comboBonus);
+      progressChallenge('correct');
+      break;
+    case 'quiz-ko': gain(2); break;
+    case 'card-ok': gain(4); progressChallenge('cards'); break;
+    case 'card-ko': gain(1); progressChallenge('cards'); break;
+    case 'tone-ok': g.counts.tones++; gain(4); progressChallenge('tones'); break;
+    case 'tone-ko': gain(1); break;
+    case 'ordre-ok': g.counts.correct++; gain(15 * mult * comboBonus); progressChallenge('ordre'); progressChallenge('correct'); break;
+    case 'ordre-ko': gain(3); break;
+    case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
+    case 'trace': g.counts.traced++; gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); break;
+    case 'lesson': gain(100, 30, 'Leçon terminée !'); break;
+    case 'quiz-end':
+      if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
+      if (ctx.hard) progressChallenge('hardQuiz');
+      if (ctx.perfect) unlock('perfect');
+      if (ctx.perfect && ctx.expert) unlock('expert');
+      break;
+  }
+  if (ctx.combo) {
+    g.counts.bestCombo = Math.max(g.counts.bestCombo, ctx.combo);
+    progressChallenge('combo', ctx.combo, 'max');
+  }
+  persist();
+  checkGoal();
+  checkBadges();
+}
+
+/* ---------- Boutique ---------- */
+
+export function applySkin() {
+  document.documentElement.dataset.skin = g.skin;
+}
+export const ownsSkin = id => g.skins.includes(id);
+export const currentSkin = () => g.skin;
+
+export function buySkin(id) {
+  const s = SKINS.find(x => x.id === id);
+  if (!s || ownsSkin(id)) return false;
+  if (g.coins < s.price) return false;
+  g.coins -= s.price;
+  g.skins.push(id);
+  g.skin = id;
+  g.counts.purchases++;
+  persist();
+  applySkin();
+  checkBadges();
+  return true;
+}
+export function equipSkin(id) {
+  if (!ownsSkin(id)) return;
+  g.skin = id;
+  persist();
+  applySkin();
+}
+
+/* ---------- Affichage : gains, montée de niveau, badges ---------- */
+
+export const coinIcon = (cls = 'coin') => `<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><rect x="7.6" y="7.6" width="4.8" height="4.8" rx=".6"/></svg>`;
+
+let popTimer;
+function pop(text, why) {
+  const el = $('#xp-pop');
+  if (!el) return;
+  el.innerHTML = `<b>${text}</b>${why ? `<span>${esc(why)}</span>` : ''}`;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(popTimer);
+  popTimer = setTimeout(() => el.classList.remove('show'), why ? 2600 : 1300);
+}
+
+// Sceau : les caractères s'écrivent de haut en bas, comme sur un vrai sceau
+export function sealHTML(text, cls = '') {
+  const chars = [...showHz(text)];
+  return `<span class="grade-seal ${cls} n${chars.length}"><span class="seal-chars hz">${chars.map(c => `<span>${c}</span>`).join('')}</span></span>`;
+}
+
+function flush() {
+  if (showing || !queue.length) return;
+  showing = true;
+  const item = queue.shift();
+  const box = $('#reward');
+  let html;
+  if (item.type === 'level') {
+    const gr = item.newGrade;
+    html = `
+      <div class="reward-card">
+        <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
+        <p class="eyebrow">Niveau supérieur</p>
+        <div class="reward-level">${item.lv}</div>
+        ${gr ? `
+          <p class="small muted">Nouveau grade impérial</p>
+          ${sealHTML(gr.hz, 'big')}
+          <h3>${gr.fr}</h3>
+          <p class="small">${pinyinHTML(gr.py)} — ${gr.desc}</p>` : `<h3>Bravo, continuez !</h3>`}
+        <p class="reward-coins">${coinIcon()} +25 pièces</p>
+        <button class="btn wide" data-act="reward-close">Continuer</button>
+      </div>`;
+  } else {
+    const b = BADGES.find(x => x[0] === item.id);
+    html = `
+      <div class="reward-card">
+        <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
+        <p class="eyebrow">Badge débloqué</p>
+        ${sealHTML(b[1], 'big round')}
+        <h3>${b[2]}</h3>
+        <p class="small muted">${b[3]}</p>
+        <p class="reward-coins">${coinIcon()} +50 pièces</p>
+        <button class="btn wide" data-act="reward-close">Super !</button>
+      </div>`;
+  }
+  box.innerHTML = html;
+  box.classList.add('open');
+}
+
+export function closeReward() {
+  $('#reward').classList.remove('open');
+  showing = false;
+  if (queue.length) setTimeout(flush, 250);
+  else rerender();
+}
+
+/* ---------- Fiches : grades, badges, boutique ---------- */
+
+export function openGrades() {
+  const { lv } = levelInfo();
+  openSheet(`
+    <div class="sheet-list">
+      <h2>Les examens impériaux</h2>
+      <p class="muted small">Pendant plus de 1 300 ans, la Chine a recruté ses fonctionnaires par des examens. Gagnez de l’expérience pour gravir les grades !</p>
+      <ol class="grade-ladder">${GRADES.map(gr => `
+        <li class="${lv >= gr.lv ? 'got' : ''} ${gradeOf(lv) === gr ? 'current' : ''}">
+          ${sealHTML(gr.hz)}
+          <div><b>${gr.fr}</b> <span class="muted small">· niveau ${gr.lv}</span><br><span class="small">${pinyinHTML(gr.py)}</span><br><span class="small muted">${gr.desc}</span></div>
+        </li>`).join('')}</ol>
+    </div>`);
+}
+
+export function openBadges() {
+  openSheet(`
+    <div class="sheet-list">
+      <h2>Badges <span class="muted small">${badgeCount()} / ${BADGES.length}</span></h2>
+      <div class="badge-grid">${BADGES.map(([id, ch, name, cond]) => `
+        <div class="badge ${hasBadge(id) ? 'got' : ''}">
+          ${sealHTML(ch, 'round')}
+          <b>${name}</b><small>${cond}</small>
+        </div>`).join('')}</div>
+    </div>`);
+}
+
+export function shopHTML() {
+  return `
+    <div class="sheet-list">
+      <h2>Boutique <span class="coins-pill">${coinIcon()} ${g.coins}</span></h2>
+      <p class="muted small">Dépensez vos pièces de cuivre (铜钱) pour changer les couleurs de l’app.</p>
+      <div class="shop-grid">${SKINS.map(s => {
+        const owned = ownsSkin(s.id);
+        const on = g.skin === s.id;
+        const btn = on ? '<span class="tag">Utilisé</span>'
+          : owned ? `<button class="btn small ghost" data-act="skin-equip" data-id="${s.id}">Utiliser</button>`
+          : `<button class="btn small" data-act="skin-buy" data-id="${s.id}" ${g.coins < s.price ? 'disabled' : ''}>${coinIcon()} ${s.price}</button>`;
+        return `<div class="shop-item ${on ? 'on' : ''}">
+          <span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span>
+          <div><b>${s.fr}</b><br><span class="hz muted">${hz(s.hz)}</span></div>
+          ${btn}
+        </div>`;
+      }).join('')}</div>
+    </div>`;
+}
+export function openShop() { openSheet(shopHTML()); }
+

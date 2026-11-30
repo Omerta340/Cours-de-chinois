@@ -4,6 +4,7 @@ import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, strea
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
 import { installBanner, toneCardsHTML, drillHTML } from './tons.js';
+import { levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChallenges, reward, sealHTML, coinIcon } from '../game.js';
 
 /* ---------- Accueil ---------- */
 
@@ -40,7 +41,9 @@ export function viewAccueil() {
 
   return `
     ${installBanner()}
+    ${profileCard()}
     ${streakCard()}
+    ${challengesCard()}
     ${review}
     <section>
       <h3 class="section-title">Mon parcours</h3>
@@ -48,6 +51,45 @@ export function viewAccueil() {
       <div class="lesson-path">${lessons}</div>
     </section>
     ${statsHTML()}`;
+}
+
+/* ---------- Profil de jeu ---------- */
+
+function profileCard() {
+  const { lv, into, need } = levelInfo();
+  const gr = gradeOf(lv);
+  const nx = nextGrade(lv);
+  return `
+    <div class="card profile-card">
+      <button class="profile-seal" data-act="open-grades" aria-label="Voir les grades">${sealHTML(gr.hz)}</button>
+      <div class="profile-info">
+        <div class="profile-top"><b>${gr.fr}</b><span class="lv">Niv. ${lv}</span></div>
+        <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>
+        <div class="profile-sub small muted"><span>${into} / ${need} XP</span>${nx ? `<span>${nx.fr} au niv. ${nx.lv}</span>` : ''}</div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="chip" data-act="open-badges"><span class="hz">章</span> Badges <small>${badgeCount()}/${BADGES.length}</small></button>
+      <button class="chip" data-act="open-shop" aria-label="Boutique">${coinIcon()} ${coins()}</button>
+      <button class="chip" data-act="open-grades"><span class="hz">科</span> Grades</button>
+    </div>`;
+}
+
+function challengesCard() {
+  const list = dailyChallenges();
+  return `
+    <div class="card challenges">
+      <div class="challenges-head"><p class="eyebrow">Défis du jour</p><span class="small muted">+40 XP chacun</span></div>
+      ${list.map(c => `
+        <div class="challenge ${c.done ? 'done' : ''}">
+          <span class="challenge-check">${c.done ? icon('check') : ''}</span>
+          <div class="challenge-body">
+            <span class="small">${c.label}</span>
+            <div class="bar"><i style="width:${Math.round((c.prog / c.target) * 100)}%"></i></div>
+          </div>
+          <span class="small muted num">${c.prog}/${c.target}</span>
+        </div>`).join('')}
+    </div>`;
 }
 
 /* ---------- Série et objectif du jour ---------- */
@@ -197,7 +239,7 @@ function viewLesson() {
       ${next('Commencer')}`;
   } else if (L.step === 'pratique') {
     const ok = (state.drill?.score || 0) >= 10;
-    if (ok && !isLessonDone(l.id)) completeLesson(l.id);
+    if (ok && completeLesson(l.id)) reward('lesson');
     body = `
       ${toneCardsHTML()}
       <section>
@@ -219,7 +261,7 @@ function viewLesson() {
     const s = L.quiz;
     const finished = s.pos >= s.questions.length;
     const passed = finished && s.score / s.questions.length >= 0.7;
-    if (passed && !isLessonDone(l.id)) completeLesson(l.id);
+    if (passed && completeLesson(l.id)) setTimeout(() => reward('lesson'), 400);
     body = sessionHTML(s, {
       onQuit: 'lesson-close',
       onRestart: 'lesson-quiz-retry',

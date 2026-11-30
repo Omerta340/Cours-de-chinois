@@ -5,6 +5,8 @@ import { levelOf, review, logActivity } from '../store.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
 import { themeChips, themeWords, wordList } from './mots.js';
+import { DIFFICULTIES, difficultyOf, reward, xp, coins, coinIcon } from '../game.js';
+import { load, save } from '../core.js';
 
 export const QUIZ_MODES = [
   { id: 'hanzi-fr', title: 'Caractère → Français', desc: 'Lire le chinois' },
@@ -52,11 +54,11 @@ function pickTargets(pool, count) {
   return shuffle(ordered.slice(0, Math.min(count, pool.length)));
 }
 
-export function buildQuestions(pool, mode, count = 10) {
+export function buildQuestions(pool, mode, count = 10, nOpts = 4) {
   if (mode === 'hanzi-py') {
     let p = pool.filter(w => tonesOf(w.py).some(t => t !== 5));
     if (p.length < 4) p = WORDS.filter(w => tonesOf(w.py).some(t => t !== 5));
-    return pickTargets(p, count).map(word => ({ word, options: shuffle([word, ...toneVariants(word.py)]), picked: null }));
+    return pickTargets(p, count).map(word => ({ word, options: shuffle([word, ...toneVariants(word.py, nOpts - 1)]), picked: null }));
   }
   if (mode === 'parler') {
     let p = pool.filter(w => [...w.hanzi].length <= 3);
@@ -69,7 +71,7 @@ export function buildQuestions(pool, mode, count = 10) {
     const others = shuffle(pool.filter(o => o !== word && key(o) !== key(word) && o.hanzi !== word.hanzi));
     const distractors = [];
     for (const o of others) {
-      if (distractors.length === 3) break;
+      if (distractors.length === nOpts - 1) break;
       if (!distractors.some(d => key(d) === key(o))) distractors.push(o);
     }
     return { word, options: shuffle([word, ...distractors]), picked: null };
@@ -97,28 +99,86 @@ function buildOrder(count = 8) {
 }
 
 export function newSession(pool, mode, extra = {}) {
-  const questions = mode === 'ordre' ? buildOrder() : buildQuestions(pool, mode);
+  const diff = extra.diff || 'normal';
+  const questions = mode === 'ordre' ? buildOrder() : buildQuestions(pool, mode, 10, diff === 'facile' ? 3 : 4);
   if (mode === 'audio-hanzi') setTimeout(() => speak(questions[0].word.hanzi), 250);
-  return { mode, questions, pos: 0, score: 0, errors: [], ...extra };
+  return {
+    mode, diff, questions, pos: 0, score: 0, errors: [], combo: 0,
+    lives: diff === 'expert' ? 3 : null, over: false, ended: false, xp0: xp(), coins0: coins(), ...extra,
+  };
+}
+
+const easy = s => s.diff === 'facile';
+const noPinyin = s => s.diff === 'difficile' || s.diff === 'expert';
+
+// Bonne ou mauvaise réponse : score, combo, vies, expérience
+function answer(s, ok, kind) {
+  const mult = difficultyOf(s.diff).mult;
+  if (ok) {
+    s.score++;
+    s.combo++;
+    reward(`${kind}-ok`, { mult, combo: s.combo });
+  } else {
+    s.combo = 0;
+    if (s.lives !== null) { s.lives--; if (s.lives <= 0) s.over = true; }
+    reward(`${kind}-ko`, { mult });
+  }
+}
+
+function finish(s) {
+  if (s.ended) return;
+  s.ended = true;
+  const perfect = !s.over && s.score === s.questions.length;
+  reward('quiz-end', { mult: difficultyOf(s.diff).mult, perfect, hard: noPinyin(s) && !s.over, expert: s.diff === 'expert' });
+}
+
+/* ---------- Chronomètre (Expert) ---------- */
+
+let timerId = null;
+function armTimer() {
+  clearTimeout(timerId);
+  const s = activeSession();
+  if (!s || s.diff !== 'expert' || s.over || s.pos >= s.questions.length) return;
+  const q = s.questions[s.pos];
+  if (!('picked' in q) || q.picked !== null || s.mode === 'ordre') return;
+  const pos = s.pos;
+  timerId = setTimeout(() => {
+    if (activeSession() !== s || s.pos !== pos || q.picked !== null) return;
+    q.picked = -1;
+    q.timeout = true;
+    s.errors.push(q.word);
+    review(q.word, false);
+    answer(s, false, 'quiz');
+    rerender();
+  }, 10000);
 }
 
 /* ---------- Affichage ---------- */
 
-function topBar(s, onQuit) {
+function topBar(s, onQuit, timed = false) {
+  const d = difficultyOf(s.diff);
+  const lives = s.lives !== null
+    ? `<span class="lives" aria-label="${s.lives} vies">${[0, 1, 2].map(i => `<i class="${i < s.lives ? '' : 'lost'}">🏮</i>`).join('')}</span>` : '';
   return `
     <div class="quiz-top">
       <button class="ghost-x" data-act="${onQuit}" aria-label="Quitter">${icon('close')}</button>
       <div class="bar"><i style="width:${(s.pos / s.questions.length) * 100}%"></i></div>
       <span class="small">${s.pos + 1}/${s.questions.length}</span>
-    </div>`;
+    </div>
+    <div class="quiz-status">
+      <span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span>
+      ${s.combo >= 2 ? `<span class="combo">连击 ×${s.combo}</span>` : '<span></span>'}
+      ${lives}
+    </div>
+    ${timed ? '<div class="timer"><i></i></div>' : ''}`;
 }
 
-const nextBtn = s => `<button class="btn wide" data-act="quiz-next">${s.pos + 1 < s.questions.length ? 'Question suivante' : 'Voir le résultat'}</button>`;
+const nextBtn = s => `<button class="btn wide" data-act="quiz-next">${s.pos + 1 < s.questions.length && !s.over ? 'Question suivante' : 'Voir le résultat'}</button>`;
 
 function orderHTML(s, onQuit) {
   const q = s.questions[s.pos];
   const checked = q.ok !== null;
-  const chip = i => `<span class="hz">${hz(q.words[i].hz)}</span><small>${esc(q.words[i].py)}</small>`;
+  const chip = i => `<span class="hz">${hz(q.words[i].hz)}</span>${noPinyin(s) ? '' : `<small>${esc(q.words[i].py)}</small>`}`;
   const answer = q.picked.length
     ? q.picked.map((i, k) => `<button class="word-chip" data-act="ordre-unpick" data-k="${k}" ${checked ? 'disabled' : ''}>${chip(i)}</button>`).join('')
     : '<span class="muted small">Touchez les mots dans le bon ordre</span>';
@@ -145,8 +205,8 @@ function parlerHTML(s, onQuit) {
   if (!q.method) q.method = useRecognition() ? 'auto' : 'record';
   const prompt = `${topBar(s, onQuit)}
     <div class="card prompt">
-      <span class="hz huge">${hz(w.hanzi, w.py)}</span>
-      <span class="py-big">${pinyinHTML(w.py)}</span>
+      <span class="hz huge">${noPinyin(s) && q.ok === null ? hz(w.hanzi) : hz(w.hanzi, w.py)}</span>
+      ${noPinyin(s) && q.ok === null ? '' : `<span class="py-big">${pinyinHTML(w.py)}</span>`}
       <span class="muted">${esc(w.fr)}</span>
     </div>`;
   const next = q.ok !== null || q.tries >= 1
@@ -178,12 +238,14 @@ function parlerHTML(s, onQuit) {
 
 export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start', restartLabel = 'Rejouer', extraResult = '' } = {}) {
   if (s.pos >= s.questions.length) {
+    finish(s);
     const pct = Math.round((s.score / s.questions.length) * 100);
-    const msg = pct === 100 ? `Parfait ! ${hz('太好了')}！` : pct >= 70 ? 'Très bien, continuez !' : pct >= 40 ? 'Pas mal, encore un effort.' : 'Courage, la répétition paie !';
+    const msg = s.over ? 'Plus de lanternes… Réessayez !' : pct === 100 ? `Parfait ! ${hz('太好了')}！` : pct >= 70 ? 'Très bien, continuez !' : pct >= 40 ? 'Pas mal, encore un effort.' : 'Courage, la répétition paie !';
     return `
       <div class="card done">
         <div class="ring" style="--p:${pct}"><span>${s.score}/${s.questions.length}</span></div>
         <h3>${msg}</h3>
+        <p class="gains"><b>+${xp() - s.xp0} XP</b> <span>${coinIcon()} +${coins() - s.coins0}</span> <span class="muted small">· ${difficultyOf(s.diff).name} ×${difficultyOf(s.diff).mult}</span></p>
         ${extraResult}
         ${s.errors.length ? `<h4 class="left">À revoir</h4>${wordList(s.errors, true)}` : ''}
         <div class="row-center">
@@ -200,7 +262,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   const answered = item.picked !== null;
   const mode = s.mode;
   let prompt;
-  if (mode === 'hanzi-fr') prompt = `<span class="hz huge">${hz(w.hanzi)}</span>`;
+  if (mode === 'hanzi-fr') prompt = `<span class="hz huge">${hz(w.hanzi)}</span>${easy(s) ? `<span class="py-big">${pinyinHTML(w.py)}</span>` : ''}`;
   else if (mode === 'hanzi-py') prompt = `<span class="hz huge">${hz(w.hanzi)}</span><span class="muted">${esc(w.fr)}</span>`;
   else if (mode === 'fr-hanzi') prompt = `<span class="fr-big">${esc(w.fr)}</span>`;
   else if (mode === 'py-hanzi') prompt = `<span class="py-huge">${pinyinHTML(w.py)}</span>`;
@@ -213,11 +275,12 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
     let label;
     if (mode === 'hanzi-fr') label = `<span>${esc(o.fr)}</span>`;
     else if (mode === 'hanzi-py') label = `<span class="py-opt">${pinyinHTML(o.py)}</span>`;
-    else label = `<span class="hz">${hz(o.hanzi)}</span>`;
+    else label = `<span class="hz">${hz(o.hanzi)}</span>${easy(s) && mode !== 'py-hanzi' ? `<small class="opt-py">${pinyinHTML(o.py)}</small>` : ''}`;
     return `<button class="opt ${cls}" data-act="quiz-answer" data-i="${i}" ${answered ? 'disabled' : ''}>${label}</button>`;
   }).join('');
 
   const fb = answered ? `
+    ${item.timeout ? '<p class="center ko-text"><b>Temps écoulé !</b></p>' : ''}
     <div class="quiz-fb ${item.options[item.picked] === w ? 'ok' : 'ko'}">
       <span class="hz big">${hz(w.hanzi, w.py)}</span>
       <span>${pinyinHTML(w.py)} — ${esc(w.fr)}</span>
@@ -225,7 +288,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
     </div>
     ${nextBtn(s)}` : '';
 
-  return `${topBar(s, onQuit)}
+  return `${topBar(s, onQuit, s.diff === 'expert' && !answered)}
     <div class="card prompt">${prompt}</div>
     <div class="opts ${mode === 'hanzi-fr' || mode === 'hanzi-py' ? 'text' : ''}">${opts}</div>
     ${fb}`;
@@ -236,6 +299,7 @@ const activeSession = () => state.lesson?.quiz || state.quiz.session;
 
 export function viewQuiz() {
   const q = state.quiz;
+  if (!q.diff) q.diff = load('diff', 'normal');
   if (!q.session) {
     const isOrder = q.mode === 'ordre';
     return `
@@ -251,6 +315,12 @@ export function viewQuiz() {
           <b>${m.title}</b><small>${off ? 'Indisponible ici' : m.desc}</small></button>`;
       }).join('')}
       </div>
+      <h3 class="section-title">Difficulté</h3>
+      <div class="diff-grid">${DIFFICULTIES.map(d => `
+        <button class="diff ${q.diff === d.id ? 'on' : ''} d-${d.id}" data-act="quiz-diff" data-id="${d.id}">
+          <span class="hz">${d.zh}</span><b>${d.name}</b><small>${d.desc}</small><em>×${d.mult} XP</em>
+        </button>`).join('')}
+      </div>
       ${isOrder ? '<p class="muted small">Les phrases viennent des dialogues et de la grammaire.</p>' : `<h3 class="section-title">Thème</h3>${themeChips(q.theme, 'quiz-theme')}`}
       <button class="btn wide" data-act="quiz-start">Commencer</button>`;
   }
@@ -265,16 +335,23 @@ export const quizActions = {
     rerender();
   },
   'quiz-theme'(el) { state.quiz.theme = el.dataset.id; rerender(); },
-  'quiz-start'() { state.quiz.session = newSession(themeWords(state.quiz.theme), state.quiz.mode); rerender(false); },
-  'quiz-quit'() { state.quiz.session = null; rerender(false); },
+  'quiz-diff'(el) { state.quiz.diff = el.dataset.id; save('diff', el.dataset.id); rerender(); },
+  'quiz-start'() {
+    state.quiz.session = newSession(themeWords(state.quiz.theme), state.quiz.mode, { diff: state.quiz.diff });
+    rerender(false);
+    armTimer();
+  },
+  'quiz-quit'() { clearTimeout(timerId); state.quiz.session = null; rerender(false); },
   'quiz-answer'(el) {
     const s = activeSession();
     const item = s.questions[s.pos];
     if (item.picked !== null) return;
+    clearTimeout(timerId);
     item.picked = Number(el.dataset.i);
     const ok = item.options[item.picked] === item.word;
-    if (ok) s.score++; else s.errors.push(item.word);
+    if (!ok) s.errors.push(item.word);
     review(item.word, ok);
+    answer(s, ok, 'quiz');
     rerender();
     if (s.mode !== 'audio-hanzi') speak(item.word.hanzi);
   },
@@ -282,8 +359,9 @@ export const quizActions = {
     const s = activeSession();
     const q = s.questions[s.pos];
     if (s.mode === 'parler' && q.ok !== true) { s.errors.push(q.word); if (q.ok === null) logActivity(false); }
-    s.pos++;
+    s.pos = s.over ? s.questions.length : s.pos + 1;
     rerender(false);
+    armTimer();
     if (s.mode === 'audio-hanzi' && s.pos < s.questions.length) speak(s.questions[s.pos].word.hanzi);
   },
   'ordre-pick'(el) {
@@ -300,8 +378,8 @@ export const quizActions = {
     const s = activeSession();
     const q = s.questions[s.pos];
     q.ok = q.picked.map(i => q.words[i].hz).join('') === q.words.map(w => w.hz).join('');
-    if (q.ok) s.score++;
     logActivity(q.ok);
+    answer(s, q.ok, 'ordre');
     rerender();
     speak(q.h);
   },
@@ -315,7 +393,7 @@ export const quizActions = {
       const { ok, heard } = await listen(q.word.hanzi, q.word.py);
       q.tries++;
       q.heard = heard;
-      if (ok && q.ok !== true) { s.score++; review(q.word, true); }
+      if (ok && q.ok !== true) { review(q.word, true); answer(s, true, 'speak'); }
       q.ok = ok || q.ok === true;
     } catch (err) {
       // Reconnaissance indisponible : on bascule sur l'enregistrement
@@ -336,7 +414,8 @@ export const quizActions = {
     const s = activeSession();
     const q = s.questions[s.pos];
     if (q.ok === true) return;
-    if (q.ok === null) { s.score++; review(q.word, true); } else { s.score++; }
+    if (q.ok === null) review(q.word, true);
+    answer(s, true, 'speak');
     q.ok = true;
     rerender();
   },
@@ -345,7 +424,7 @@ export const quizActions = {
     const q = s.questions[s.pos];
     if (q.ok === false) return;
     if (q.ok === true) s.score--;
-    if (q.ok === null) review(q.word, false);
+    if (q.ok === null) { review(q.word, false); answer(s, false, 'speak'); }
     q.ok = false;
     rerender();
   },

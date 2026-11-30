@@ -1,5 +1,6 @@
 // Ordre des traits : animation et entraînement au tracé (bibliothèque Hanzi Writer).
 import { showHz, toast } from './core.js';
+import { reward } from './game.js';
 
 let loading = null;
 function loadLib() {
@@ -72,6 +73,7 @@ export function practice() {
   current.quiz({
     showHintAfterMisses: 2,
     onComplete: ({ totalMistakes }) => {
+      reward('trace', { perfect: totalMistakes === 0 });
       setMsg(totalMistakes === 0 ? 'Parfait, sans aucune erreur ! 太棒了！' : `Terminé ! ${totalMistakes} erreur${totalMistakes > 1 ? 's' : ''}.`);
       if (totalMistakes === 0) toast('Bravo !');
     },

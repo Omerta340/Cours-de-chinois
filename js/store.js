@@ -100,4 +100,9 @@ export const toneCount = (actual, picked) => toneStats[`${actual}-${picked}`] ||
 
 const lessonsDone = load('lessons', {});
 export const isLessonDone = id => !!lessonsDone[id];
-export function completeLesson(id) { lessonsDone[id] = true; save('lessons', lessonsDone); }
+export function completeLesson(id) {
+  if (lessonsDone[id]) return false;
+  lessonsDone[id] = true;
+  save('lessons', lessonsDone);
+  return true;
+}

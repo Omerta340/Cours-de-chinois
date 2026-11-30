@@ -1,5 +1,5 @@
 // Point d'entrée : onglets, rendu et actions.
-import { $, save, hooks, state, icon, speak, hz, closeSheet, applySettings } from './core.js';
+import { $, save, hooks, state, icon, speak, hz, toast, closeSheet, applySettings } from './core.js';
 import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
@@ -7,6 +7,7 @@ import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { recordActions } from './views/record.js';
+import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
 const TABS = [
   ['accueil', 'Accueil', '首页', viewAccueil],
@@ -44,6 +45,16 @@ const ACTIONS = {
   ...quizActions,
   ...reglagesActions,
   ...recordActions,
+  'reward-close'() { closeReward(); },
+  'open-grades'() { openGrades(); },
+  'open-badges'() { openBadges(); },
+  'open-shop'() { openShop(); },
+  'skin-buy'(el) {
+    if (!buySkin(el.dataset.id)) { toast('Pas assez de pièces… gagnez de l’expérience !'); return; }
+    $('#sheet-content').innerHTML = shopHTML();
+    render();
+  },
+  'skin-equip'(el) { equipSkin(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); render(); },
 };
 
 document.addEventListener('click', e => {
@@ -62,6 +73,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 /* ---------- Démarrage ---------- */
 
 applySettings();
+applySkin();
 $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + TABS.map(([id, label, zh]) =>
   `<button data-act="tab" data-tab="${id}" class="${id === state.tab ? 'on' : ''}">
     <span class="tab-ic">${icon(id)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
