@@ -17,6 +17,7 @@ import { carteActions } from './views/carte.js';
 import { partageActions, readChallenge } from './views/partage.js';
 import { splash } from './fx.js';
 import { refreshUnlocks } from './game.js';
+import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
@@ -135,6 +136,7 @@ splash();
 startOnboarding();
 readChallenge();
 refreshUnlocks();
+initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Mise à jour automatique : on vérifie à chaque retour dans l'app, et on recharge quand une nouvelle version est prête

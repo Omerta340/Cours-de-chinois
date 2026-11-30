@@ -1,9 +1,9 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v18';
+const CACHE = 'zhongwen-v19';
 const FILES = [
   './', './index.html', './css/style.css', './fonts/fonts.css',
   './js/app.js', './js/core.js', './js/store.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/audio-index.js', './js/writer.js', './js/speech.js', './js/game.js',
-  './js/views/accueil.js', './js/views/tons.js', './js/views/mots.js', './js/views/logique.js', './js/views/quiz.js', './js/views/reglages.js', './js/views/record.js', './js/views/fiches.js', './js/views/profil.js', './js/views/brevets.js', './js/views/lecture.js', './js/views/report.js', './js/views/onboarding.js', './js/views/jeux.js', './js/views/extras.js', './js/views/carte.js', './js/views/partage.js', './js/fx.js', './js/fetes.js',
+  './js/views/accueil.js', './js/views/tons.js', './js/views/mots.js', './js/views/logique.js', './js/views/quiz.js', './js/views/reglages.js', './js/views/record.js', './js/views/fiches.js', './js/views/profil.js', './js/views/brevets.js', './js/views/lecture.js', './js/views/report.js', './js/views/onboarding.js', './js/views/jeux.js', './js/views/extras.js', './js/views/carte.js', './js/views/partage.js', './js/fx.js', './js/fetes.js', './js/charts.js',
   './vendor/hanzi-writer.min.js', './manifest.webmanifest', './icons/logo.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

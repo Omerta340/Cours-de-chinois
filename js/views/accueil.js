@@ -2,10 +2,11 @@ import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js
 import { fichesSectionHTML, viewFiche } from './fiches.js';
 import { profileCardHTML } from './profil.js';
 import { reportLink } from './report.js';
+import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
 import { mascotHTML, chestHTML, feteHTML } from './extras.js';
 import { mapHTML } from './carte.js';
 import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
-import { isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
+import { dayStats, isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
 import { installBanner, toneCardsHTML, drillHTML } from './tons.js';
@@ -164,15 +165,7 @@ function streakCard() {
   const pct = Math.min(100, Math.round((done / goal) * 100));
   const days = lastDays(7);
   const max = Math.max(goal, ...days.map(d => d.n));
-  const bars = days.map(d => {
-    const date = new Date(d.day * 86400000);
-    const label = DAY_NAMES[date.getUTCDay()];
-    const h = d.n ? Math.max(6, Math.round((d.n / max) * 100)) : 0;
-    const reached = d.n >= goal;
-    return `<div class="day ${d.day === today() ? 'today' : ''}" title="${d.n} réponse${d.n > 1 ? 's' : ''}">
-      <div class="day-track"><i class="${reached ? 'reached' : ''}" style="height:${h}%"></i></div>
-      <span>${label}</span></div>`;
-  }).join('');
+
   return `
     <div class="card streak-card">
       <div class="streak-top">
@@ -181,12 +174,13 @@ function streakCard() {
           <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
           <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
         </div>
-        <div class="goal-ring" style="--p:${pct}" title="Objectif du jour">
+        <div class="goal-ring" style="--p:${pct}" role="img" aria-label="Objectif du jour : ${Math.min(done, goal)} sur ${goal}">
           <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
         </div>
       </div>
       <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (cartes, quiz, exercices)`}</div>
-      <div class="week" role="img" aria-label="Réponses des 7 derniers jours : ${days.map(d => d.n).join(', ')}">${bars}</div>
+      ${weekChart(days, goal)}
+      <div class="chart-legend small"><span class="goal-key"></span> objectif ${goal} réponses par jour <i class="sw-reached"></i> objectif atteint</div>
     </div>`;
 }
 
@@ -196,32 +190,23 @@ function statsHTML() {
   const mastered = WORDS.filter(isMastered).length;
   const { n, ok } = totals();
   const rate = n ? Math.round((ok / n) * 100) : 0;
-  const themeRows = THEMES.map(t => {
-    const ws = WORDS.filter(w => w.theme === t.id);
-    const m = ws.filter(isMastered).length;
-    return `<div class="theme-stat" title="${m} / ${ws.length}">
-      <span>${themeSeal(t.id, 'mini')} ${t.name}</span>
-      <div class="bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></div>
-      <span class="num">${m}/${ws.length}</span></div>`;
-  }).join('');
-
-  // Tons confondus : ligne = ton entendu, colonne = ton choisi
-  const cells = [];
-  let worst = null;
-  for (let a = 1; a <= 4; a++) {
-    const rowTotal = [1, 2, 3, 4].reduce((s, b) => s + toneCount(a, b), 0);
-    for (let b = 1; b <= 4; b++) {
+  const s14 = dayStats(14);
+  const s35 = dayStats(35);
+  const activeDays = s35.filter(d => d.n).length;
+  const worst = (() => {
+    let w = null;
+    for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
+      if (a === b) continue;
       const c = toneCount(a, b);
-      const share = rowTotal ? c / rowTotal : 0;
-      if (a !== b && c && (!worst || c > worst.c)) worst = { a, b, c };
-      cells.push(`<td class="${a === b ? 'diag' : ''}" style="--s:${share.toFixed(2)}" title="Ton ${a} entendu, ton ${b} choisi : ${c} fois">${c || ''}</td>`);
+      if (c && (!w || c > w.c)) w = { a, b, c };
     }
-  }
-  const rows = [1, 2, 3, 4].map(a => `<tr><th class="t${a}">${a}</th>${cells.slice((a - 1) * 4, a * 4).join('')}</tr>`).join('');
+    return w;
+  })();
   const toneMsg = worst
     ? `Votre confusion la plus fréquente : entendre le <b class="t${worst.a}">${worst.a}<sup>${worst.a === 1 ? 'er' : 'e'}</sup> ton</b> et répondre le <b class="t${worst.b}">${worst.b}<sup>${worst.b === 1 ? 'er' : 'e'}</sup></b>.`
     : 'Faites l’exercice « Entraîner son oreille » (onglet Tons) pour voir quels tons vous confondez.';
-
+  const day = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
   return `
     <section>
       <h3 class="section-title">Mes statistiques</h3>
@@ -229,19 +214,31 @@ function statsHTML() {
         <div class="card tile"><b>${mastered}</b><span>mots maîtrisés<br><small class="muted">sur ${WORDS.length}</small></span></div>
         <div class="card tile"><b>${n ? rate + ' %' : '–'}</b><span>de bonnes réponses<br><small class="muted">${n} au total</small></span></div>
       </div>
-      <div class="card">
-        <h4>Mots maîtrisés par thème</h4>
-        <p class="muted small">Un mot est maîtrisé après 3 bonnes réponses espacées dans le temps.</p>
-        <div class="theme-stats">${themeRows}</div>
+
+      <div class="card chart-card">
+        <h4>Activité des 5 dernières semaines</h4>
+        <p class="muted small">${activeDays} jour${activeDays > 1 ? 's' : ''} actif${activeDays > 1 ? 's' : ''} sur 35. Plus la case est foncée, plus vous avez travaillé.</p>
+        ${activityMap(s35, settings.goal)}
       </div>
-      <div class="card" style="margin-top:12px">
+
+      <div class="card chart-card">
+        <h4>Bonnes réponses, 14 jours</h4>
+        <p class="muted small">Chaque point est un jour de travail. Touchez-le pour le détail.</p>
+        ${accuracyChart(s14)}
+        ${accRows.length ? dataTable(['Jour', 'Réponses', 'Bonnes', 'Précision'], accRows, 'Voir les valeurs') : ''}
+      </div>
+
+      <div class="card chart-card">
+        <h4>Mots par thème</h4>
+        <p class="muted small">Foncé : maîtrisés. Clair : en cours. Un mot est maîtrisé après 3 bonnes réponses espacées.</p>
+        <div class="theme-stats">${themeBars()}</div>
+        <div class="chart-legend small"><span class="swatches"><i style="background:var(--accent)"></i><i style="background:color-mix(in srgb, var(--accent) 40%, var(--surface-2))"></i></span> maîtrisé · en cours</div>
+      </div>
+
+      <div class="card chart-card">
         <h4>Tons confondus</h4>
         <p class="small">${toneMsg}</p>
-        <table class="tone-matrix">
-          <thead><tr><th></th><th colspan="4" class="muted small">ton choisi →</th></tr>
-          <tr><th class="muted small">entendu ↓</th>${[1, 2, 3, 4].map(b => `<th class="t${b}">${b}</th>`).join('')}</tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
+        ${toneMatrix(toneCount)}
       </div>
     </section>`;
 }

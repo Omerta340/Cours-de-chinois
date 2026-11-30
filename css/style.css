@@ -1591,3 +1591,81 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .title-chip.on { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
 .title-chip.locked { opacity: .65; font-weight: 500; }
 .title-chip.locked small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+/* =========================================================
+   Graphiques : une teinte, libellés sélectifs, infobulles
+   ========================================================= */
+.chart-card { margin-top: 12px; }
+.chart-card h4 { margin-bottom: 2px; }
+.chart { display: block; width: 100%; height: auto; overflow: visible; margin-top: 8px; }
+.cg-grid { stroke: var(--line); stroke-width: .6; stroke-dasharray: 2 3; }
+.cg-goal { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 4 4; opacity: .55; }
+.cg-lbl { font: 600 9.5px var(--ui-font); fill: var(--muted); }
+.cw-x { font: 600 10px var(--ui-font); fill: var(--muted); }
+.cw-x.today { fill: var(--accent); font-weight: 800; }
+.cw-val { font: 800 11px var(--ui-font); fill: var(--ink); font-variant-numeric: tabular-nums; }
+.cw-bar { cursor: pointer; transition: opacity .15s; }
+.cw-bar:active { opacity: .7; }
+.ac-line { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.ac-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; cursor: pointer; }
+
+/* Carte d'activité */
+.hm-wrap { display: grid; grid-template-columns: auto 1fr; gap: 6px; margin-top: 10px; align-items: stretch; }
+.hm-days { display: grid; grid-template-rows: repeat(7, 1fr); gap: 3px; font: 600 9px var(--ui-font); color: var(--muted); padding-top: 0; }
+.hm-days span { display: flex; align-items: center; height: 100%; }
+.hm-grid { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; gap: 3px; aspect-ratio: auto; }
+.hm { display: block; aspect-ratio: 1; border-radius: 4px; cursor: pointer; min-width: 0; }
+.hm.empty { background: transparent; cursor: default; }
+.hm.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* Légendes */
+.chart-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; color: var(--muted); }
+.chart-legend .swatches { display: inline-flex; gap: 3px; }
+.chart-legend .swatches i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.diag-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--ink); }
+
+/* Mots par thème : barres empilées */
+.theme-stats { display: grid; gap: 10px; margin-top: 10px; }
+.theme-stat { display: grid; grid-template-columns: minmax(0, 1.2fr) 1.4fr auto; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
+.ts-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tbar { display: flex; gap: 2px; height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.tbar i { display: block; height: 100%; min-width: 0; transition: width .4s ease; }
+.tbar i.m { background: var(--accent); border-radius: 99px 0 0 99px; }
+.tbar i.s { background: color-mix(in srgb, var(--accent) 40%, var(--surface-2)); }
+.theme-stat .num { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 44px; text-align: right; }
+.theme-stat .num small { color: var(--muted); font-weight: 500; }
+
+/* Matrice des tons */
+.chart-matrix { width: 100%; border-collapse: separate; border-spacing: 4px; margin-top: 10px; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.chart-matrix th { font-weight: 700; padding: 2px; font-size: 12px; }
+.chart-matrix th.axis { font-weight: 500; color: var(--muted); font-size: 11px; }
+.chart-matrix th.rowN-h { font-weight: 500; color: var(--muted); font-size: 11px; }
+.chart-matrix td { height: 50px; text-align: center; border-radius: 10px; font-size: 13px; cursor: pointer; vertical-align: middle; }
+.chart-matrix td b { font-size: 15px; font-weight: 800; }
+.chart-matrix td small { font-size: 10px; margin-left: 1px; color: var(--muted); }
+.chart-matrix td.diag { box-shadow: inset 0 0 0 2px var(--ink); background: var(--surface-2); }
+.chart-matrix td.worst { box-shadow: inset 0 0 0 2px var(--accent); }
+.chart-matrix td.rowN { background: none; color: var(--muted); font-size: 12px; cursor: default; }
+
+/* Tableaux de secours */
+.chart-table { margin-top: 8px; }
+.chart-table summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.chart-table table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chart-table th, .chart-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--line); }
+.chart-empty { margin: 10px 0 0; }
+
+/* Infobulle */
+.chart-tip {
+  position: fixed; z-index: 95; transform: translate(-50%, -100%); padding: 8px 12px; border-radius: 12px;
+  background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1.35; text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.chart-tip.show { opacity: 1; }
+/* Corrections de taille : cases de l'activité à hauteur fixe, légende de l'objectif */
+.hm-grid { grid-template-rows: repeat(7, 20px); gap: 4px; }
+.hm-days { grid-template-rows: repeat(7, 20px); gap: 4px; }
+.hm { aspect-ratio: auto; height: 20px; width: 100%; }
+.hm-wrap { grid-template-columns: auto 1fr; }
+.goal-key { display: inline-block; width: 18px; border-top: 2px dashed var(--ink); opacity: .6; margin-right: 2px; vertical-align: middle; }
+.sw-reached { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--accent); vertical-align: middle; }
+.chart-legend { row-gap: 4px; }

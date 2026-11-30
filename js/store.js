@@ -106,3 +106,13 @@ export function completeLesson(id) {
   save('lessons', lessonsDone);
   return true;
 }
+
+// Réponses et bonnes réponses des `count` derniers jours (pour les graphiques)
+export function dayStats(count) {
+  const t = today();
+  return Array.from({ length: count }, (_, i) => {
+    const day = t - (count - 1 - i);
+    const a = activity[day] || { n: 0, ok: 0 };
+    return { day, n: a.n, ok: a.ok };
+  });
+}
