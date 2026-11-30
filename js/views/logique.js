@@ -1,8 +1,9 @@
 import { CHAR_TYPES, RADICALS, GRAMMAR } from '../data.js';
 import { esc, sayBtn, hz, showHz, pinyinHTML, pinyinText, state, rerender, save } from '../core.js';
+import { viewPinceau } from './pinceau.js';
 
 export function viewLogique() {
-  const secs = [['construction', 'Construction'], ['cles', 'Les clés'], ['grammaire', 'Grammaire']];
+  const secs = [['construction', 'Construction'], ['cles', 'Les clés'], ['grammaire', 'Grammaire'], ['pinceau', 'Pinceau']];
   const seg = `<div class="subnav"><div class="seg">${secs.map(([id, label]) =>
     `<button class="${state.logicSec === id ? 'on' : ''}" data-act="logic-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
   let body;
@@ -41,6 +42,8 @@ export function viewLogique() {
             </div>
           </div>`).join('')}
       </div>`;
+  } else if (state.logicSec === 'pinceau') {
+    body = viewPinceau();
   } else {
     body = `
       <section class="hero">

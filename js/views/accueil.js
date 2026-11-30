@@ -5,6 +5,9 @@ import { reportLink } from './report.js';
 import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
 import { mascotHTML, chestHTML, feteHTML } from './extras.js';
 import { mapHTML } from './carte.js';
+import { gardenCardHTML } from './jardin.js';
+import { explorerHTML } from './explorer.js';
+import { viewRole } from './role.js';
 import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
 import { dayStats, isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
@@ -17,6 +20,7 @@ import { xp, levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChal
 export function viewAccueil() {
   if (state.lesson) return viewLesson();
   if (state.fiche) return viewFiche();
+  if (state.rp) return viewRole();
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -83,21 +87,10 @@ export function viewAccueil() {
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
     body = started
-      ? `${installBanner()}${mascotHTML()}${feteHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gamesCard()}${challengesCard()}${proverbCard()}`
-      : `${installBanner()}${mascotHTML()}${feteHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gamesCard()}${proverbCard()}`;
+      ? `${installBanner()}${mascotHTML()}${feteHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
+      : `${installBanner()}${mascotHTML()}${feteHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
   }
   return seg + body;
-}
-
-/* ---------- Raccourci vers les mini-jeux ---------- */
-
-function gamesCard() {
-  return `
-    <button class="card games-card" data-act="open-games">
-      <span class="games-emoji">🀄🌧️⏱️🧩</span>
-      <span class="lesson-meta"><small>Mini-jeux</small><b>Jouer pour réviser</b></span>
-      <span class="go">${icon('play')}</span>
-    </button>`;
 }
 
 /* ---------- Rappel de sauvegarde ---------- */

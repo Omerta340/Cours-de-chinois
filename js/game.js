@@ -280,7 +280,7 @@ export function reward(event, ctx = {}) {
   // Retour sonore immédiat
   if (/-ok$/.test(event)) { sfx('ok'); buzz(10); } else if (/-ko$/.test(event)) { sfx('ko'); buzz([30, 40, 30]); }
   else if (event === 'lesson' || event === 'brevet' || event === 'exam') firecrackers();
-  else if (event === 'game' || event === 'story' || event === 'trace') { sfx('chime'); confetti({ count: 45 }); }
+  else if (event === 'game' || event === 'story' || event === 'trace' || event === 'scene') { sfx('chime'); confetti({ count: 45 }); }
   const mult = ctx.mult || 1;
   const comboBonus = 1 + Math.min(ctx.combo || 0, 10) * 0.05;
   switch (event) {
@@ -306,6 +306,7 @@ export function reward(event, ctx = {}) {
       gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), 'Partie terminée !');
       break;
     case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
+    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), 'Scène réussie !'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
       if (ctx.hard) progressChallenge('hardQuiz');
