@@ -61,6 +61,8 @@ function settingsHTML() {
       ${group('🔊', 'Son et voix',
         row('Voix humaine', 'Près de 400 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
           `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
+        + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, gong et pétards pour les réussites', toggle('sfx', 'Sons du jeu'))
+        + row('Vibrations', 'Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer', toggle('haptics', 'Vibrations'))
         + row('Lecture automatique', 'Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse', toggle('autoplay', 'Lecture automatique'))
         + row(`Vitesse <span class="muted small" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, 'Pour la voix de l’iPhone ; « Lentement » ralentit aussi les enregistrements', '',
           `<div class="rate-row"><span class="small muted">Lente</span>
@@ -100,7 +102,7 @@ function settingsHTML() {
         + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`))}
 
       ${group('ℹ️', 'À propos',
-        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 8 histoires, 4 mini-jeux · version du 30 novembre (jeux)', '')
+        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 8 histoires, 4 mini-jeux · version du 30 novembre (carte et fêtes)', '')
         + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
         + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''))}
     </div>`;

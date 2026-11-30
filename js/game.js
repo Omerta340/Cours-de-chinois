@@ -2,6 +2,7 @@
 import { WORDS, LESSONS } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, $ } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
+import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
 
 /* ---------- Données du jeu ---------- */
 
@@ -76,6 +77,14 @@ export const AVATARS = [
   { id: 'chien', e: '🐕', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
   { id: 'cochon', e: '🐖', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
   { id: 'palais', e: '🏯', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
+  // Rares : seulement dans le coffre du jour
+  { id: 'tetedragon', e: '🐲', hz: '龙头', py: 'long2 tou2', fr: 'Tête de dragon', rare: 'coffre', bg: '#f3e3a8' },
+  { id: 'prunier', e: '🌸', hz: '梅花', py: 'mei2 hua1', fr: 'Fleur de prunier', rare: 'coffre', bg: '#fbe3ea' },
+  { id: 'eventail', e: '🪭', hz: '扇子', py: 'shan4 zi5', fr: 'Éventail', rare: 'coffre', bg: '#f2e4f6' },
+  // Fêtes : à récupérer pendant les fêtes chinoises
+  { id: 'petards', e: '🧨', hz: '鞭炮', py: 'bian1 pao4', fr: 'Pétards du Nouvel An', rare: 'fete', bg: '#fbd6cf' },
+  { id: 'lanternes', e: '🎑', hz: '赏月', py: 'shang3 yue4', fr: 'Contempler la lune', rare: 'fete', bg: '#e6e4f3' },
+  { id: 'bateau', e: '🛶', hz: '龙舟', py: 'long2 zhou1', fr: 'Bateau-dragon', rare: 'fete', bg: '#dceee8' },
 ];
 export const avatarOf = id => AVATARS.find(a => a.id === id) || AVATARS[0];
 
@@ -228,6 +237,10 @@ function checkGoal() {
 /* Événements envoyés par les écrans.
    ctx : { mult (difficulté), combo } */
 export function reward(event, ctx = {}) {
+  // Retour sonore immédiat
+  if (/-ok$/.test(event)) { sfx('ok'); buzz(10); } else if (/-ko$/.test(event)) { sfx('ko'); buzz([30, 40, 30]); }
+  else if (event === 'lesson' || event === 'brevet' || event === 'exam') firecrackers();
+  else if (event === 'game' || event === 'story' || event === 'trace') { sfx('chime'); confetti({ count: 45 }); }
   const mult = ctx.mult || 1;
   const comboBonus = 1 + Math.min(ctx.combo || 0, 10) * 0.05;
   switch (event) {
@@ -355,6 +368,10 @@ function flush() {
   }
   box.innerHTML = html;
   box.classList.add('open');
+  // Célébration : gong + dragon pour un nouveau grade, carillon pour un badge
+  if (item.type === 'level') { sfx('gong'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
+  else { sfx('chime'); confetti({ count: 50 }); }
+  buzz([20, 60, 40]);
 }
 
 export function closeReward() {
@@ -402,6 +419,7 @@ export function shopHTML() {
   </div>`;
   const buyBtn = (kind, item, owned, on) => on ? '<span class="tag">Utilisé</span>'
     : owned ? `<button class="btn small ghost" data-act="${kind}-equip" data-id="${item.id}">Utiliser</button>`
+    : item.rare ? `<span class="tag rare-tag">${item.rare === 'coffre' ? '🎁 Coffre du jour' : '🏮 Pendant une fête'}</span>`
     : `<button class="btn small" data-act="${kind}-buy" data-id="${item.id}" ${g.coins < item.price ? 'disabled' : ''}>${coinIcon()} ${item.price}</button>`;
   const body = shopTab === 'avatars'
     ? `<p class="muted small">Choisissez votre image pour le registre impérial. Les 12 animaux du zodiaque chinois (生肖) vous attendent !</p>
@@ -448,7 +466,7 @@ export function renameProfile(name) { if (g.profile) { g.profile.name = name.tri
 
 export function buyAvatar(id) {
   const a = AVATARS.find(x => x.id === id);
-  if (!a || ownsAvatar(id) || g.coins < a.price) return false;
+  if (!a || a.rare || ownsAvatar(id) || g.coins < a.price) return false;
   g.coins -= a.price;
   g.avatars.push(id);
   if (g.profile) g.profile.avatar = id;
@@ -484,3 +502,40 @@ export function saveBrevet(id, score, total) {
   persist();
   return isNew;
 }
+
+/* ---------- Coffre du jour ---------- */
+
+export const chestReady = () => g.chestDay !== today();
+
+// Ouvre le coffre : des pièces, et parfois une image rare
+export function openChest() {
+  if (!chestReady()) return null;
+  g.chestDay = today();
+  const rares = AVATARS.filter(a => a.rare === 'coffre' && !ownsAvatar(a.id));
+  let prize;
+  if (rares.length && Math.random() < 0.15) {
+    const a = rares[Math.floor(Math.random() * rares.length)];
+    g.avatars.push(a.id);
+    prize = { avatar: a, coins: 10 };
+  } else {
+    prize = { coins: 10 + Math.floor(Math.random() * 7) * 5 };
+  }
+  g.coins += prize.coins;
+  persist();
+  checkBadges();
+  return prize;
+}
+
+/* ---------- Récompense de fête ---------- */
+
+export function claimFestival(fete) {
+  const key = `${fete.id}-${fete.year}`;
+  g.festivals = g.festivals || {};
+  if (g.festivals[key]) return null;
+  g.festivals[key] = true;
+  if (!ownsAvatar(fete.avatar)) g.avatars.push(fete.avatar);
+  g.coins += 100;
+  persist();
+  return { avatar: avatarOf(fete.avatar), coins: 100 };
+}
+export const festivalClaimed = fete => !!(g.festivals || {})[`${fete.id}-${fete.year}`];

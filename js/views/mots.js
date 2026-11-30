@@ -1,5 +1,5 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
+import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
@@ -17,7 +17,7 @@ export function themePicker(current, act) {
   const m = ws.filter(isMastered).length;
   return `
     <button class="theme-picker" data-act="theme-sheet" data-target="${act}" data-current="${current}">
-      <span class="tp-icon">${t.icon}</span>
+      ${themeSeal(t.id, 'tp-icon')}
       <span class="tp-text"><small>Thème</small><b>${t.name}</b></span>
       <span class="tp-count">${m}/${ws.length}</span>
       <span class="tp-chev">▾</span>
@@ -33,7 +33,7 @@ function themeSheetHTML(current, act) {
         const ws = themeWords(t.id);
         const m = ws.filter(isMastered).length;
         return `<button class="theme-tile ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
-          <span class="tt-icon">${t.icon}</span>
+          ${themeSeal(t.id, 'tt-icon')}
           <b>${t.name}</b>
           <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
           <small>${m}/${ws.length} maîtrisés</small>
@@ -48,7 +48,7 @@ export function themeChips(current, act) {
     const ws = themeWords(t.id);
     const m = ws.filter(isMastered).length;
     return `<button class="chip ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
-      <span>${t.icon}</span> ${t.name} <small>${m}/${ws.length}</small></button>`;
+      ${themeSeal(t.id, 'mini')} ${t.name} <small>${m}/${ws.length}</small></button>`;
   }).join('')}</div>`;
 }
 
@@ -187,7 +187,7 @@ export function openWord(w) {
   }).join('');
   openSheet(`
     <div class="sheet-body">
-      <span class="muted small">${theme.icon} ${theme.name}</span>
+      <span class="muted small sheet-theme">${themeSeal(theme.id, 'mini')} ${theme.name}</span>
       <div class="hz giant">${hz(w.hanzi, w.py)}</div>
       <div class="py-big">${pinyinHTML(w.py)}</div>
       <div class="fr-big">${esc(w.fr)}</div>

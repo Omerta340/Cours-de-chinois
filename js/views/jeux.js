@@ -4,6 +4,8 @@ import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, 
 import { tonesOf } from '../pinyin.js';
 import { isSeen } from '../store.js';
 import { reward } from '../game.js';
+import { sfx, buzz } from '../fx.js';
+import { challengeButton, challengeResult } from './partage.js';
 
 export const GAMES = [
   { id: 'paires', title: 'Paires', zh: '配对', icon: '🀄', desc: 'Associez chaque caractère à sa traduction.' },
@@ -57,15 +59,17 @@ function topHTML(title, extra = '') {
     </div>`;
 }
 
-function endHTML(g, lines, again = 'Rejouer') {
+function endHTML(g, lines, score) {
   return `
     <div class="card done game-end">
       <div class="done-emoji">${g.emoji || '🏮'}</div>
       ${lines}
+      ${challengeResult(g.id, score)}
       <div class="row-center">
-        <button class="btn" data-act="game-start" data-id="${g.id}">${icon('redo')} ${again}</button>
-        <button class="btn ghost" data-act="game-quit">Autres jeux</button>
+        <button class="btn" data-act="game-start" data-id="${g.id}">${icon('redo')} Rejouer</button>
+        ${score ? challengeButton(g.id, score) : ''}
       </div>
+      <button class="link" data-act="game-quit">Autres jeux</button>
     </div>`;
 }
 
@@ -83,7 +87,7 @@ function pairesHTML(g) {
   if (g.end) {
     const record = g.newBest ? '<p class="pass">Nouveau record !</p>' : '';
     return topHTML('Paires') + endHTML(g, `<h3>Toutes les paires trouvées !</h3>
-      <p><b>${g.end} s</b> · ${g.moves} essai${g.moves > 1 ? 's' : ''}</p>${record}`);
+      <p><b>${g.end} s</b> · ${g.moves} essai${g.moves > 1 ? 's' : ''}</p>${record}`, g.end);
   }
   return `${topHTML('Paires', `<span id="pair-time">0 s</span> · ${g.moves} essai${g.moves > 1 ? 's' : ''}`)}
     <p class="muted small center">Retournez deux cartes : un caractère et sa traduction.</p>
@@ -110,12 +114,14 @@ function flipCard(i) {
   const c = g.cards[i];
   if (g.lock || g.open.includes(i) || g.found.has(c.pair)) return;
   g.open.push(i);
+  sfx('flip');
   if (c.side === 'hz') speak(c.w.hanzi);
   if (g.open.length === 2) {
     g.moves++;
     const [a, b] = g.open.map(k => g.cards[k]);
     if (a.pair === b.pair) {
       g.found.add(a.pair);
+      sfx('ok');
       g.open = [];
       if (g.found.size === g.cards.length / 2) {
         g.end = Math.round((Date.now() - g.start) / 1000);
@@ -124,6 +130,7 @@ function flipCard(i) {
       }
     } else {
       g.lock = true;
+      sfx('ko');
       setTimeout(() => { g.open = []; g.lock = false; rerender(); }, 850);
     }
   }
@@ -156,7 +163,7 @@ function newRainRound() {
 function pluieHTML(g) {
   if (g.end) {
     return topHTML('Pluie de caractères') + endHTML(g, `<h3>Fin de l’averse !</h3>
-      <p><b>${g.score}</b> caractère${g.score > 1 ? 's' : ''} attrapé${g.score > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+      <p><b>${g.score}</b> caractère${g.score > 1 ? 's' : ''} attrapé${g.score > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
   }
   return `${topHTML('Pluie de caractères', `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${'🏮'.repeat(g.lives)}</span>`)}
     <div class="rain-target"><small>Touchez</small><b id="rain-word"></b></div>
@@ -198,6 +205,7 @@ function nextRain() {
 function loseLife(msg) {
   const g = state.game;
   g.lives--;
+  sfx('ko'); buzz([30, 40, 30]);
   toast(msg);
   $('#rain-lives') && ($('#rain-lives').textContent = '🏮'.repeat(Math.max(0, g.lives)));
   $('#rain-field')?.classList.add('shake');
@@ -218,6 +226,7 @@ function hitRain(k) {
   if (!d) return;
   if (d.w === g.round.target) {
     g.score++;
+    sfx('ok');
     speak(d.w.hanzi);
     $('#rain-score').textContent = g.score;
     const el = $('#rain-field').children[k];
@@ -250,7 +259,7 @@ function nextTone() {
 function courseHTML(g) {
   if (g.end) {
     return topHTML('Course de tons') + endHTML(g, `<h3>Temps écoulé !</h3>
-      <p><b>${g.score}</b> tons justes · ${g.errors} erreur${g.errors > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+      <p><b>${g.score}</b> tons justes · ${g.errors} erreur${g.errors > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
   }
   if (!g.start) {
     return `${topHTML('Course de tons')}
@@ -332,7 +341,7 @@ function newTray() {
 function assembleurHTML(g) {
   if (g.end) {
     return topHTML('Assembleur') + endHTML(g, `<h3>Bravo, maître calligraphe !</h3>
-      <p><b>${g.score}</b> / ${g.list.length} caractères du premier coup</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+      <p><b>${g.score}</b> / ${g.list.length} caractères du premier coup</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
   }
   const [ch, py, fr, parts, how] = g.list[g.pos];
   const slots = parts.map((_, i) => {
@@ -368,10 +377,12 @@ function pickPiece(k) {
     const ok = [...g.picked.map(x => x.p)].sort().join() === [...parts].sort().join();
     if (ok) {
       g.solved = true;
+      sfx('ok');
       if (!g.missed) g.score++;
       speak(ch);
     } else {
       g.wrong = true;
+      sfx('ko');
       g.missed = true;
       g.errors++;
       setTimeout(() => { if (state.game === g) { g.picked = []; rerender(); } }, 700);
@@ -417,6 +428,7 @@ export const jeuxActions = {
     const n = Number(el.dataset.n);
     const ok = n === g.cur.tone;
     if (ok) g.score++; else g.errors++;
+    sfx(ok ? 'ok' : 'ko');
     const fb = { ok, hz: g.cur.hz, tone: g.cur.tone };
     nextTone();
     g.feedback = fb;

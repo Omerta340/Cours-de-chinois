@@ -2,7 +2,9 @@ import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js
 import { fichesSectionHTML, viewFiche } from './fiches.js';
 import { profileCardHTML } from './profil.js';
 import { reportLink } from './report.js';
-import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
+import { mascotHTML, chestHTML, feteHTML } from './extras.js';
+import { mapHTML } from './carte.js';
+import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
 import { isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
@@ -58,20 +60,30 @@ export function viewAccueil() {
 
   let body;
   if (state.homeSec === 'parcours') {
+    const view = state.parcoursView || load('parcoursView', 'carte');
     body = `
-      <p class="muted section-sub">${LESSONS.filter(l => isLessonDone(l.id)).length} / ${LESSONS.length} leçons terminées</p>
-      <div class="lesson-path">${lessons}</div>`;
+      <div class="parcours-head">
+        <p class="muted section-sub">${LESSONS.filter(l => isLessonDone(l.id)).length} / ${LESSONS.length} étapes du voyage</p>
+        <div class="seg compact mini-seg">
+          <button class="${view === 'carte' ? 'on' : ''}" data-act="parcours-view" data-id="carte">Carte</button>
+          <button class="${view === 'liste' ? 'on' : ''}" data-act="parcours-view" data-id="liste">Liste</button>
+        </div>
+      </div>
+      ${view === 'carte' ? mapHTML() : `<div class="lesson-path">${lessons}</div>`}`;
   } else if (state.homeSec === 'fiches') {
     body = fichesSectionHTML();
   } else if (state.homeSec === 'progres') {
-    body = `${profileCardHTML()}${streakCard()}${statsHTML()}`;
+    body = `${profileCardHTML()}
+      <button class="card share-card" data-act="share-progress"><span class="games-emoji">📸</span>
+        <span class="lesson-meta"><small>Partager</small><b>Ma carte de progrès</b></span><span class="go">${icon('play')}</span></button>
+      ${streakCard()}${statsHTML()}`;
   } else {
     // Pour un débutant : la leçon d'abord, le reste apparaît au fil des progrès
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
     body = started
-      ? `${installBanner()}${backupReminder()}${profileCardHTML()}${review}${nextCard}${gamesCard()}${challengesCard()}${proverbCard()}`
-      : `${installBanner()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gamesCard()}${proverbCard()}`;
+      ? `${installBanner()}${mascotHTML()}${feteHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gamesCard()}${challengesCard()}${proverbCard()}`
+      : `${installBanner()}${mascotHTML()}${feteHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gamesCard()}${proverbCard()}`;
   }
   return seg + body;
 }
@@ -188,7 +200,7 @@ function statsHTML() {
     const ws = WORDS.filter(w => w.theme === t.id);
     const m = ws.filter(isMastered).length;
     return `<div class="theme-stat" title="${m} / ${ws.length}">
-      <span>${t.icon} ${t.name}</span>
+      <span>${themeSeal(t.id, 'mini')} ${t.name}</span>
       <div class="bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></div>
       <span class="num">${m}/${ws.length}</span></div>`;
   }).join('');
@@ -325,6 +337,7 @@ function viewLesson() {
 
 export const accueilActions = {
   'open-games'() { state.tab = 'quiz'; state.quizSec = 'jeux'; state.quiz.session = null; save('quizSec', 'jeux'); save('tab', 'quiz'); rerender(false); },
+  'parcours-view'(el) { state.parcoursView = el.dataset.id; save('parcoursView', el.dataset.id); rerender(); },
   'home-sec'(el) { state.homeSec = el.dataset.id; save('homeSec', state.homeSec); rerender(false); },
   'lesson-open'(el) {
     state.lesson = { id: el.dataset.id, step: 'intro', quiz: null };

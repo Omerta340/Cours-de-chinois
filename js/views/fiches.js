@@ -1,6 +1,6 @@
 // Fiches de révision : un résumé de chaque leçon terminée, des tons et des mots déjà vus.
 import { LESSONS, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
-import { esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
+import { themeSeal, esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
 import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';
 import { newSession } from './quiz.js';
 import { sealHTML } from '../game.js';
@@ -124,7 +124,7 @@ function allWordsFiche() {
   const mastered = WORDS.filter(isMastered).length;
   return `${ficheHead('词汇', 'Tous mes mots', `${total} mots rencontrés · ${mastered} maîtrisés`)}
       ${groups.map(g => `
-        <h3 class="fiche-h"><span>${g.t.icon}</span> ${g.t.name} <span class="muted small">${g.words.length}</span></h3>
+        <h3 class="fiche-h">${themeSeal(g.t.id, 'mini')} ${g.t.name} <span class="muted small">${g.words.length}</span></h3>
         ${vocabTable(g.words.sort((a, b) => levelOf(a) - levelOf(b)))}`).join('')}
     </div>
     ${ficheActions}`;

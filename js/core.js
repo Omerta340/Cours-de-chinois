@@ -18,7 +18,7 @@ export function save(key, value) {
 
 /* ---------- Réglages ---------- */
 
-export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true };
+export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true, sfx: true, haptics: true };
 export const settings = { ...DEFAULT_SETTINGS, ...load('settings', {}) };
 export function saveSettings() { save('settings', settings); applySettings(); }
 export function applySettings() {
@@ -174,6 +174,14 @@ export function hz(hanzi, py) {
 }
 export const showHz = hanzi => (settings.trad ? toTrad(hanzi) : hanzi);
 export { pinyinHTML, pinyinText };
+
+/* ---------- Sceaux des thèmes ---------- */
+
+const THEME_SEALS = {
+  all: '全', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
+  mots: '问', objets: '物', corps: '身', couleurs: '色', transports: '行', loisirs: '乐', travail: '学',
+};
+export const themeSeal = (id, cls = '') => `<span class="theme-seal ${cls}" aria-hidden="true">${showHz(THEME_SEALS[id] || '字')}</span>`;
 
 /* ---------- Icônes ---------- */
 

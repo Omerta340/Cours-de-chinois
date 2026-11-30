@@ -1,0 +1,128 @@
+// Effets : sons de jeu (synthétisés), vibrations, confettis et pétards, dragon volant, écran de démarrage.
+import { settings } from './core.js';
+
+/* ---------- Sons ---------- */
+
+let ac = null;
+function ctx() {
+  if (!ac) {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return null;
+    ac = new A();
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+// iOS n'autorise le son qu'après un geste : on prépare le moteur audio au premier toucher
+window.addEventListener('pointerdown', () => ctx(), { once: true });
+
+function tone(freq, start, dur, { type = 'sine', gain = 0.18, slide = 0 } = {}) {
+  const a = ctx();
+  if (!a) return;
+  const t = a.currentTime + start;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+// Gamme pentatonique chinoise (gōng, shāng, jué, zhǐ, yǔ)
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880];
+
+const SOUNDS = {
+  ok() { tone(PENTA[2], 0, 0.18, { type: 'triangle' }); tone(PENTA[4], 0.08, 0.28, { type: 'triangle' }); },
+  ko() { tone(220, 0, 0.22, { type: 'sawtooth', gain: 0.07, slide: 0.7 }); },
+  coin() { tone(1318, 0, 0.08, { type: 'square', gain: 0.05 }); tone(1760, 0.06, 0.18, { type: 'square', gain: 0.05 }); },
+  flip() { tone(700, 0, 0.06, { type: 'triangle', gain: 0.08, slide: 1.4 }); },
+  chime() { PENTA.forEach((f, i) => tone(f * 2, i * 0.07, 0.5, { type: 'sine', gain: 0.1 })); },
+  gong() {
+    // Gong : plusieurs harmoniques graves qui résonnent longtemps
+    [[110, 0.25], [164.8, 0.12], [220.5, 0.1], [293, 0.06], [415, 0.04]].forEach(([f, g]) =>
+      tone(f, 0, 2.6, { type: 'sine', gain: g, slide: 0.985 }));
+  },
+  firecracker() {
+    const a = ctx();
+    if (!a) return;
+    for (let i = 0; i < 9; i++) {
+      const t = a.currentTime + i * 0.07 + Math.random() * 0.04;
+      const len = 0.05;
+      const buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let k = 0; k < d.length; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / d.length, 3);
+      const s = a.createBufferSource();
+      const g = a.createGain();
+      g.gain.value = 0.25;
+      s.buffer = buf;
+      s.connect(g).connect(a.destination);
+      s.start(t);
+    }
+  },
+};
+
+export function sfx(name) {
+  if (settings.sfx === false) return;
+  try { SOUNDS[name]?.(); } catch { /* audio indisponible */ }
+}
+
+/* ---------- Vibrations (Android ; l'iPhone ne les permet pas aux sites web) ---------- */
+
+export function buzz(pattern = 12) {
+  if (settings.haptics === false) return;
+  try { navigator.vibrate?.(pattern); } catch { /* non pris en charge */ }
+}
+
+/* ---------- Confettis et pétards ---------- */
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+export function confetti({ count = 70, y = 0.35 } = {}) {
+  if (reduced()) return;
+  const layer = document.createElement('div');
+  layer.className = 'fx-layer';
+  const colors = ['#c23b22', '#e5b04a', '#f6d88c', '#d13b2f', '#ffffff'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('i');
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 120 + Math.random() * 260;
+    p.style.cssText = `--x:${Math.cos(angle) * dist}px; --y:${Math.sin(angle) * dist - 120}px; --r:${Math.random() * 720 - 360}deg;
+      top:${y * 100}%; background:${colors[i % colors.length]}; animation-delay:${Math.random() * 0.15}s;
+      width:${5 + Math.random() * 6}px; height:${8 + Math.random() * 8}px;`;
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 2200);
+}
+
+// Guirlande de pétards rouges qui explose
+export function firecrackers() {
+  sfx('firecracker');
+  buzz([20, 40, 20, 40, 20]);
+  confetti({ count: 90, y: 0.3 });
+}
+
+/* ---------- Dragon qui traverse l'écran ---------- */
+
+export function dragonFlight() {
+  if (reduced()) return;
+  const d = document.createElement('div');
+  d.className = 'fx-dragon';
+  d.innerHTML = '<img src="icons/logo.svg" alt=""><span>🐉</span>';
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2600);
+}
+
+/* ---------- Écran de démarrage ---------- */
+
+export function splash() {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  setTimeout(() => el.classList.add('hide'), reduced() ? 100 : 900);
+  setTimeout(() => el.remove(), 1500);
+}

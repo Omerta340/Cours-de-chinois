@@ -12,6 +12,10 @@ import { profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
 import { lectureActions } from './views/lecture.js';
 import { jeuxActions } from './views/jeux.js';
+import { extrasActions, applyFeteDecor } from './views/extras.js';
+import { carteActions } from './views/carte.js';
+import { partageActions, readChallenge } from './views/partage.js';
+import { splash } from './fx.js';
 import { reportActions } from './views/report.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
@@ -72,6 +76,9 @@ const ACTIONS = {
   ...brevetsActions,
   ...lectureActions,
   ...jeuxActions,
+  ...extrasActions,
+  ...carteActions,
+  ...partageActions,
   ...reportActions,
   ...onboardingActions,
   'reward-close'() { closeReward(); },
@@ -107,6 +114,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 
 applySettings();
 applySkin();
+applyFeteDecor();
 
 // Hauteur de la barre du haut, pour que les onglets internes restent collés juste dessous
 // (la valeur est divisée par la taille du texte, car les onglets internes sont eux-mêmes agrandis)
@@ -122,7 +130,9 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + TABS.ma
   </button>`).join('');
 if (!TABS.some(t => t[0] === state.tab)) state.tab = 'accueil';
 render(false);
+splash();
 startOnboarding();
+readChallenge();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Mise à jour automatique : on vérifie à chaque retour dans l'app, et on recharge quand une nouvelle version est prête
