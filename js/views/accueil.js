@@ -1,6 +1,6 @@
-import { LESSONS, DIALOGUES, SPEAKERS } from '../data.js';
-import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, state, rerender } from '../core.js';
-import { dueWords, nextNewWords, isLessonDone, completeLesson } from '../store.js';
+import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS } from '../data.js';
+import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender } from '../core.js';
+import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
 import { installBanner, toneCardsHTML, drillHTML } from './tons.js';
@@ -40,12 +40,106 @@ export function viewAccueil() {
 
   return `
     ${installBanner()}
-    <div id="home-stats"></div>
+    ${streakCard()}
     ${review}
     <section>
       <h3 class="section-title">Mon parcours</h3>
       <p class="muted section-sub">${LESSONS.filter(l => isLessonDone(l.id)).length} / ${LESSONS.length} leçons terminées</p>
       <div class="lesson-path">${lessons}</div>
+    </section>
+    ${statsHTML()}`;
+}
+
+/* ---------- Série et objectif du jour ---------- */
+
+const DAY_NAMES = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+function streakCard() {
+  const n = streak();
+  const done = todayCount();
+  const goal = settings.goal;
+  const pct = Math.min(100, Math.round((done / goal) * 100));
+  const days = lastDays(7);
+  const max = Math.max(goal, ...days.map(d => d.n));
+  const bars = days.map(d => {
+    const date = new Date(d.day * 86400000);
+    const label = DAY_NAMES[date.getUTCDay()];
+    const h = d.n ? Math.max(6, Math.round((d.n / max) * 100)) : 0;
+    const reached = d.n >= goal;
+    return `<div class="day ${d.day === today() ? 'today' : ''}" title="${d.n} réponse${d.n > 1 ? 's' : ''}">
+      <div class="day-track"><i class="${reached ? 'reached' : ''}" style="height:${h}%"></i></div>
+      <span>${label}</span></div>`;
+  }).join('');
+  return `
+    <div class="card streak-card">
+      <div class="streak-top">
+        <div class="lantern ${n ? 'lit' : ''}" aria-hidden="true">🏮</div>
+        <div class="streak-info">
+          <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
+          <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
+        </div>
+        <div class="goal-ring" style="--p:${pct}" title="Objectif du jour">
+          <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
+        </div>
+      </div>
+      <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (cartes, quiz, exercices)`}</div>
+      <div class="week" role="img" aria-label="Réponses des 7 derniers jours : ${days.map(d => d.n).join(', ')}">${bars}</div>
+    </div>`;
+}
+
+/* ---------- Statistiques ---------- */
+
+function statsHTML() {
+  const mastered = WORDS.filter(isMastered).length;
+  const { n, ok } = totals();
+  const rate = n ? Math.round((ok / n) * 100) : 0;
+  const themeRows = THEMES.map(t => {
+    const ws = WORDS.filter(w => w.theme === t.id);
+    const m = ws.filter(isMastered).length;
+    return `<div class="theme-stat" title="${m} / ${ws.length}">
+      <span>${t.icon} ${t.name}</span>
+      <div class="bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></div>
+      <span class="num">${m}/${ws.length}</span></div>`;
+  }).join('');
+
+  // Tons confondus : ligne = ton entendu, colonne = ton choisi
+  const cells = [];
+  let worst = null;
+  for (let a = 1; a <= 4; a++) {
+    const rowTotal = [1, 2, 3, 4].reduce((s, b) => s + toneCount(a, b), 0);
+    for (let b = 1; b <= 4; b++) {
+      const c = toneCount(a, b);
+      const share = rowTotal ? c / rowTotal : 0;
+      if (a !== b && c && (!worst || c > worst.c)) worst = { a, b, c };
+      cells.push(`<td class="${a === b ? 'diag' : ''}" style="--s:${share.toFixed(2)}" title="Ton ${a} entendu, ton ${b} choisi : ${c} fois">${c || ''}</td>`);
+    }
+  }
+  const rows = [1, 2, 3, 4].map(a => `<tr><th class="t${a}">${a}</th>${cells.slice((a - 1) * 4, a * 4).join('')}</tr>`).join('');
+  const toneMsg = worst
+    ? `Votre confusion la plus fréquente : entendre le <b class="t${worst.a}">${worst.a}<sup>${worst.a === 1 ? 'er' : 'e'}</sup> ton</b> et répondre le <b class="t${worst.b}">${worst.b}<sup>${worst.b === 1 ? 'er' : 'e'}</sup></b>.`
+    : 'Faites l’exercice « Entraîner son oreille » (onglet Tons) pour voir quels tons vous confondez.';
+
+  return `
+    <section>
+      <h3 class="section-title">Mes statistiques</h3>
+      <div class="stat-tiles">
+        <div class="card tile"><b>${mastered}</b><span>mots maîtrisés<br><small class="muted">sur ${WORDS.length}</small></span></div>
+        <div class="card tile"><b>${n ? rate + ' %' : '–'}</b><span>de bonnes réponses<br><small class="muted">${n} au total</small></span></div>
+      </div>
+      <div class="card">
+        <h4>Mots maîtrisés par thème</h4>
+        <p class="muted small">Un mot est maîtrisé après 3 bonnes réponses espacées dans le temps.</p>
+        <div class="theme-stats">${themeRows}</div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h4>Tons confondus</h4>
+        <p class="small">${toneMsg}</p>
+        <table class="tone-matrix">
+          <thead><tr><th></th><th colspan="4" class="muted small">ton choisi →</th></tr>
+          <tr><th class="muted small">entendu ↓</th>${[1, 2, 3, 4].map(b => `<th class="t${b}">${b}</th>`).join('')}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
     </section>`;
 }
 
