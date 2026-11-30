@@ -6,6 +6,7 @@ import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
   openShop, setShopTab, shopHTML, xp,
+  TITLES, titleOwned, currentTitle, setTitle, unlockHint,
 } from '../game.js';
 
 const dayToDate = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -44,6 +45,7 @@ export function profileCardHTML() {
       <button class="profile-avatar" data-act="open-carte" aria-label="Ma carte de lettré">${avatarHTML(p.avatar, { grade: true })}</button>
       <div class="profile-info">
         <div class="profile-top"><b class="profile-name">${esc(p.name)}</b><span class="lv">Niv. ${lv}</span></div>
+        ${currentTitle() ? `<div class="profile-title small">${hz(currentTitle().zh)} ${esc(currentTitle().fr)}</div>` : ''}
         <div class="profile-grade small"><span class="hz">${hz(gr.hz)}</span> ${gr.fr}</div>
         <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>
         <div class="profile-sub small muted"><span>${into} / ${need} XP</span>${nx ? `<span>${nx.fr} au niv. ${nx.lv}</span>` : ''}</div>
@@ -77,6 +79,7 @@ function carteHTML() {
           <div>
             <h2 class="carte-name">${esc(p.name)}</h2>
             <p class="carte-grade"><span class="hz">${hz(gr.hz, gr.py)}</span> ${gr.fr} · niveau ${lv}</p>
+            ${currentTitle() ? `<p class="carte-sub"><span class="hz">${hz(currentTitle().zh)}</span> ${esc(currentTitle().fr)}</p>` : ''}
             <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
             <p class="small muted">Inscrit le ${dayToDate(p.since)}</p>
           </div>
@@ -101,6 +104,13 @@ function carteHTML() {
         <button class="reg-av ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}" aria-label="${a.fr}">${avatarHTML(a.id)}</button>`).join('')}
         <button class="reg-av more" data-act="avatar-shop" aria-label="Obtenir d’autres images">${icon('play')}<small>Boutique</small></button>
       </div>
+
+      <h3 class="section-title">Titres</h3>
+      <p class="small muted">Gagnez des titres en progressant. Touchez-en un pour le porter sous votre nom.</p>
+      <div class="title-list">${TITLES.map(t => titleOwned(t.id)
+        ? `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`
+        : `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`).join('')}</div>
+      ${p.title ? '<p class="link-row"><button class="link" data-act="title-set" data-id="">Ne porter aucun titre</button></p>' : ''}
 
       <h3 class="section-title">Sauvegarde</h3>
       <p class="small muted">Votre progression est enregistrée sur cet iPhone. Gardez-en une copie pour la retrouver si vous changez de téléphone ou effacez Safari.</p>
@@ -177,6 +187,7 @@ export const profilActions = {
     toast(`Bienvenue au registre impérial, ${name} !`);
   },
   'open-carte'() { openCarte(); },
+  'title-set'(el) { setTitle(el.dataset.id || null); openCarte(); rerender(); },
   'profile-rename'() {
     const name = $('#profile-name')?.value.trim();
     if (!name) return;

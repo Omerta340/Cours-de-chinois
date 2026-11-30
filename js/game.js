@@ -1,6 +1,6 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS } from './data.js';
-import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, $ } from './core.js';
+import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $ } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
 
@@ -52,6 +52,14 @@ export const BADGES = [
   ['brevet', '证', 'Diplômé', 'Obtenir un premier brevet'],
   ['brevets5', '典', 'Collectionneur', 'Obtenir 5 brevets'],
   ['palais', '殿', 'Lauréat du palais', 'Réussir l’examen du palais'],
+  ['centurion', '百', 'Centurion', 'Réussir 100 réponses de quiz'],
+  ['oreille200', '调', 'Oreille parfaite', 'Reconnaître 200 tons'],
+  ['streak14', '半', 'Deux semaines', 'Série de 14 jours'],
+  ['conteur', '故', 'Conteur', 'Lire 8 histoires'],
+  ['sansfaute5', '满', 'Cinq sans faute', 'Réussir 5 quiz sans aucune erreur'],
+  ['voyage', '旅', 'Grand voyageur', 'Terminer 8 étapes du voyage'],
+  ['chasseur', '宝', 'Chasseur de trésors', 'Ouvrir 7 coffres du jour'],
+  ['festival', '节', 'Festivalier', 'Participer à une fête chinoise'],
 ];
 
 // Boutique : couleurs de l'app
@@ -85,6 +93,12 @@ export const AVATARS = [
   { id: 'petards', e: '🧨', hz: '鞭炮', py: 'bian1 pao4', fr: 'Pétards du Nouvel An', rare: 'fete', bg: '#fbd6cf' },
   { id: 'lanternes', e: '🎑', hz: '赏月', py: 'shang3 yue4', fr: 'Contempler la lune', rare: 'fete', bg: '#e6e4f3' },
   { id: 'bateau', e: '🛶', hz: '龙舟', py: 'long2 zhou1', fr: 'Bateau-dragon', rare: 'fete', bg: '#dceee8' },
+  // Débloquées par la progression
+  { id: 'dragonor', e: '🐲', hz: '金龙', py: 'jin1 long2', fr: 'Dragon d’or', price: 0, bg: '#f9e7b8', unlock: { type: 'level', need: 20 } },
+  { id: 'paon', e: '🦚', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', price: 0, bg: '#dff0ec', unlock: { type: 'brevets', need: 3 } },
+  { id: 'tortue', e: '🐢', hz: '龟', py: 'gui1', fr: 'Tortue sacrée', price: 0, bg: '#e4efe0', unlock: { type: 'streak', need: 14 } },
+  { id: 'carpe', e: '🐟', hz: '鱼', py: 'yu2', fr: 'Poisson porte-bonheur', price: 0, bg: '#dfeaf3', unlock: { type: 'words', need: 100 } },
+  { id: 'lotus', e: '🪷', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', price: 0, bg: '#f8e4ee', unlock: { type: 'lessons', need: 8 } },
 ];
 export const avatarOf = id => AVATARS.find(a => a.id === id) || AVATARS[0];
 
@@ -95,6 +109,11 @@ export const SKINS = [
   { id: 'encre', hz: '水墨', fr: 'Encre de Chine', price: 250, color: '#3a3633' },
   { id: 'pourpre', hz: '紫禁', fr: 'Pourpre impérial', price: 300, color: '#7a2e8c' },
   { id: 'or', hz: '黄金', fr: 'Or impérial', price: 400, color: '#b07d12' },
+  { id: 'vertbambou', hz: '竹青', fr: 'Vert bambou', price: 0, color: '#4f7a3a', unlock: { type: 'lessons', need: 4 } },
+  { id: 'nuit', hz: '星夜', fr: 'Nuit étoilée', price: 0, color: '#2c3e6b', unlock: { type: 'streak', need: 7 } },
+  { id: 'lune', hz: '月白', fr: 'Blanc lunaire', price: 0, color: '#7d8aa3', unlock: { type: 'words', need: 50 } },
+  { id: 'cerisier', hz: '樱粉', fr: 'Rose cerisier', price: 0, color: '#c8557a', unlock: { type: 'brevets', need: 1 } },
+  { id: 'soie', hz: '丝绸', fr: 'Rouge soie', price: 120, color: '#a3172a' },
 ];
 
 // Défis du jour possibles
@@ -111,10 +130,22 @@ const CHALLENGES = [
 
 /* ---------- État ---------- */
 
+// Titres de lettré : affichés sous le pseudo, débloqués par la progression
+export const TITLES = [
+  { id: 'tons', zh: '声调大师', fr: 'Maître des tons', unlock: { type: 'tones', need: 50 } },
+  { id: 'calligraphe', zh: '书法家', fr: 'Calligraphe', unlock: { type: 'traced', need: 10 } },
+  { id: 'assidu', zh: '勤学士', fr: 'Lettré assidu', unlock: { type: 'streak', need: 7 } },
+  { id: 'erudit', zh: '博学君子', fr: 'Érudit', unlock: { type: 'words', need: 150 } },
+  { id: 'joueur', zh: '游侠', fr: 'Joueur', unlock: { type: 'games', need: 4 } },
+  { id: 'conteur', zh: '说书人', fr: 'Conteur', unlock: { type: 'stories', need: 8 } },
+  { id: 'voyageur', zh: '远行客', fr: 'Voyageur', unlock: { type: 'lessons', need: 16 } },
+  { id: 'laureat', zh: '文魁', fr: 'Lauréat des brevets', unlock: { type: 'brevets', need: 5 } },
+];
+
 const g = {
   xp: 0, coins: 0, badges: {}, skins: ['vermillon'], skin: 'vermillon',
   counts: { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0 },
-  daily: null, goalDay: null, profile: null, avatars: ['panda', 'lanterne', 'bambou'], brevets: {},
+  daily: null, goalDay: null, profile: null, avatars: ['panda', 'lanterne', 'bambou'], brevets: {}, titles: {},
   ...load('game', {}),
 };
 g.counts = { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0, ...g.counts };
@@ -224,6 +255,15 @@ function checkBadges() {
   if (nb >= 1) unlock('brevet');
   if (nb >= 5) unlock('brevets5');
   if (g.brevets['exam-palais']) unlock('palais');
+  if (c.correct >= 100) unlock('centurion');
+  if (c.tones >= 200) unlock('oreille200');
+  if (s >= 14) unlock('streak14');
+  if (unlockFacts().stories >= 8) unlock('conteur');
+  if ((c.perfect || 0) >= 5) unlock('sansfaute5');
+  if (unlockFacts().lessons >= 8) unlock('voyage');
+  if ((c.chests || 0) >= 7) unlock('chasseur');
+  if (Object.keys(g.festivals || {}).length >= 1) unlock('festival');
+  progressUnlocks();
 }
 
 function checkGoal() {
@@ -269,7 +309,7 @@ export function reward(event, ctx = {}) {
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
       if (ctx.hard) progressChallenge('hardQuiz');
-      if (ctx.perfect) unlock('perfect');
+      if (ctx.perfect) { g.counts.perfect = (g.counts.perfect || 0) + 1; unlock('perfect'); }
       if (ctx.perfect && ctx.expert) unlock('expert');
       break;
   }
@@ -292,7 +332,7 @@ export const currentSkin = () => g.skin;
 
 export function buySkin(id) {
   const s = SKINS.find(x => x.id === id);
-  if (!s || ownsSkin(id)) return false;
+  if (!s || s.unlock || ownsSkin(id)) return false;
   if (g.coins < s.price) return false;
   g.coins -= s.price;
   g.skins.push(id);
@@ -419,6 +459,7 @@ export function shopHTML() {
   </div>`;
   const buyBtn = (kind, item, owned, on) => on ? '<span class="tag">Utilisé</span>'
     : owned ? `<button class="btn small ghost" data-act="${kind}-equip" data-id="${item.id}">Utiliser</button>`
+    : item.unlock ? `<span class="tag">${unlockHint(item.unlock)}</span>`
     : item.rare ? `<span class="tag rare-tag">${item.rare === 'coffre' ? '🎁 Coffre du jour' : '🏮 Pendant une fête'}</span>`
     : `<button class="btn small" data-act="${kind}-buy" data-id="${item.id}" ${g.coins < item.price ? 'disabled' : ''}>${coinIcon()} ${item.price}</button>`;
   const body = shopTab === 'avatars'
@@ -466,7 +507,7 @@ export function renameProfile(name) { if (g.profile) { g.profile.name = name.tri
 
 export function buyAvatar(id) {
   const a = AVATARS.find(x => x.id === id);
-  if (!a || a.rare || ownsAvatar(id) || g.coins < a.price) return false;
+  if (!a || a.rare || a.unlock || ownsAvatar(id) || g.coins < a.price) return false;
   g.coins -= a.price;
   g.avatars.push(id);
   if (g.profile) g.profile.avatar = id;
@@ -521,6 +562,7 @@ export function openChest() {
     prize = { coins: 10 + Math.floor(Math.random() * 7) * 5 };
   }
   g.coins += prize.coins;
+  g.counts.chests = (g.counts.chests || 0) + 1;
   persist();
   checkBadges();
   return prize;
@@ -539,3 +581,61 @@ export function claimFestival(fete) {
   return { avatar: avatarOf(fete.avatar), coins: 100 };
 }
 export const festivalClaimed = fete => !!(g.festivals || {})[`${fete.id}-${fete.year}`];
+
+/* ---------- Déblocages progressifs (images, couleurs, titres) ---------- */
+
+const UNLOCK_TEXT = {
+  level: n => `niveau ${n}`,
+  lessons: n => `${n} leçons`,
+  streak: n => `série de ${n} jours`,
+  words: n => `${n} mots maîtrisés`,
+  brevets: n => `${n} brevet${n > 1 ? 's' : ''}`,
+  stories: n => `${n} histoires lues`,
+  games: n => `${n} mini-jeux essayés`,
+  tones: n => `${n} tons reconnus`,
+  traced: n => `${n} caractères tracés`,
+};
+export const unlockHint = u => (u ? `🔒 ${UNLOCK_TEXT[u.type](u.need)}` : '');
+
+export function unlockFacts() {
+  const c = g.counts;
+  return {
+    level: levelInfo().lv,
+    lessons: LESSONS.filter(l => isLessonDone(l.id)).length,
+    streak: streak(),
+    words: WORDS.filter(isMastered).length,
+    brevets: Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length,
+    stories: Object.keys(load('stories', {})).length,
+    games: Object.keys(c.games || {}).length,
+    tones: c.tones || 0,
+    traced: c.traced || 0,
+  };
+}
+
+const metUnlock = (u, f) => !!u && f[u.type] >= u.need;
+
+function progressUnlocks() {
+  const f = unlockFacts();
+  g.titles = g.titles || {};
+  AVATARS.forEach(a => {
+    if (metUnlock(a.unlock, f) && !g.avatars.includes(a.id)) { g.avatars.push(a.id); toast(`Image débloquée : ${a.e} ${a.fr}`); }
+  });
+  SKINS.forEach(sk => {
+    if (metUnlock(sk.unlock, f) && !g.skins.includes(sk.id)) { g.skins.push(sk.id); toast(`Couleur débloquée : ${sk.fr}`); }
+  });
+  TITLES.forEach(t => {
+    if (metUnlock(t.unlock, f) && !g.titles[t.id]) { g.titles[t.id] = today(); toast(`Titre obtenu : ${t.fr}`); }
+  });
+  persist();
+}
+
+export const titleOwned = id => !!(g.titles && g.titles[id]);
+export const titleOf = id => TITLES.find(t => t.id === id) || null;
+export const currentTitle = () => titleOf(g.profile?.title);
+export function setTitle(id) {
+  if (!g.profile) return;
+  g.profile.title = id && titleOwned(id) ? id : null;
+  persist();
+}
+// Vérifie tout au lancement (pour les joueurs qui remplissent déjà une condition)
+export const refreshUnlocks = () => checkBadges();
