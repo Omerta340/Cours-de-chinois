@@ -24,6 +24,8 @@ import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { jardinActions } from './views/jardin.js';
 import { explorerActions } from './views/explorer.js';
+import { evenementsActions } from './views/evenements.js';
+import { amisActions, readFriendLink } from './views/amis.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
@@ -55,6 +57,8 @@ const ACTIONS = {
       state.lesson = null;
       state.fiche = null;
       state.rp = null;
+      state.ev = null;
+      state.amis = null;
       if (state.cards?.source === 'review') state.cards = null;
       render(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -94,6 +98,8 @@ const ACTIONS = {
   ...pinceauActions,
   ...jardinActions,
   ...explorerActions,
+  ...evenementsActions,
+  ...amisActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
@@ -146,6 +152,7 @@ render(false);
 splash();
 startOnboarding();
 readChallenge();
+readFriendLink();
 refreshUnlocks();
 initChartTips();
 

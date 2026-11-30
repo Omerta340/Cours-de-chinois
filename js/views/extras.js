@@ -2,9 +2,9 @@
 import { LESSONS } from '../data.js';
 import { esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender } from '../core.js';
 import { streak, todayCount, isLessonDone, dueWords } from '../store.js';
-import { profile, chestReady, openChest, avatarHTML, coinIcon, claimFestival, festivalClaimed } from '../game.js';
-import { currentFete, nextFete } from '../fetes.js';
-import { sfx, confetti, firecrackers } from '../fx.js';
+import { profile, chestReady, openChest, avatarHTML, coinIcon } from '../game.js';
+import { currentFete } from '../fetes.js';
+import { sfx, confetti } from '../fx.js';
 
 /* ---------- Mascotte : Bao le panda (宝宝) ---------- */
 
@@ -17,7 +17,7 @@ function mascotMessage() {
   const goal = settings.goal;
   const fete = currentFete();
   const next = LESSONS.find(l => !isLessonDone(l.id));
-  if (fete) return { mood: '🥳', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> C’est la ${fete.fr} : une récompense vous attend !` };
+  if (fete) return { mood: '🥳', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
   if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: '👋', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence par les tons ?` };
   if (done >= goal) return { mood: '🤩', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
   if (s >= 3 && done < goal) return { mood: '🔥', text: `${hi}${s} jours de suite ! Encore ${goal - done} réponse${goal - done > 1 ? 's' : ''} pour garder la série.` };
@@ -51,44 +51,23 @@ export function chestHTML() {
 
 /* ---------- Fêtes ---------- */
 
-export function feteHTML() {
-  const f = currentFete();
-  if (!f) {
-    const n = nextFete();
-    if (n && n.inDays <= 20) {
-      return `<div class="fete-soon"><span class="hz">${hz(n.hz)}</span> ${n.fr} dans ${n.inDays} jour${n.inDays > 1 ? 's' : ''} : une récompense exclusive vous attendra !</div>`;
-    }
-    return '';
-  }
-  const claimed = festivalClaimed(f);
-  return `
-    <div class="card fete-card fete-${f.id}">
-      <div class="fete-lanterns" aria-hidden="true">🏮🏮</div>
-      <p class="eyebrow">Fête en cours</p>
-      <h3><span class="hz">${hz(f.hz, f.py)}</span> ${f.fr}</h3>
-      <p class="fete-wish"><span class="hz">${hz(f.wish, f.wishPy)}</span> ${sayBtn(f.wish)}<br><span class="small">${pinyinHTML(f.wishPy)} — ${f.wishFr}</span></p>
-      <p class="small">${esc(f.text)}</p>
-      ${claimed ? '<p class="small ok-text">✓ Récompense de fête récupérée</p>'
-        : `<button class="btn" data-act="fete-claim">🧧 Ouvrir mon enveloppe rouge</button>`}
-    </div>`;
-}
-
 // Décor de fête sur toute l'app
 export function applyFeteDecor() {
   const f = currentFete();
   document.documentElement.dataset.fete = f ? f.id : '';
+  document.documentElement.style.setProperty('--fete-deco', f ? `"${f.deco}"` : '""');
 }
 
 /* ---------- Actions ---------- */
 
-function prizeSheet(title, prize) {
+export function prizeSheet(title, prize) {
   openSheet(`
     <div class="sheet-body prize">
       <div class="prize-burst" aria-hidden="true">${prize.avatar ? '✨' : '🪙'}</div>
       <h2>${title}</h2>
       ${prize.avatar ? `${avatarHTML(prize.avatar.id, { size: 'big' })}
         <p><b>Image rare : ${prize.avatar.fr}</b><br><span class="hz">${hz(prize.avatar.hz, prize.avatar.py)}</span> ${pinyinHTML(prize.avatar.py)}</p>
-        <p class="small muted">Elle est maintenant dans vos images de profil.</p>` : ''}
+        <p class="small muted">${prize.already ? 'Vous l’aviez déjà : les pièces sont pour vous !' : 'Elle est maintenant dans vos images de profil.'}</p>` : ''}
       <p class="prize-coins">${coinIcon()} +${prize.coins} pièces</p>
       <button class="btn" data-act="sheet-close">Merci !</button>
     </div>`);
@@ -107,13 +86,5 @@ export const extrasActions = {
       prizeSheet(prize.avatar ? 'Incroyable !' : 'Coffre ouvert !', prize);
       rerender();
     }, 450);
-  },
-  'fete-claim'() {
-    const f = currentFete();
-    const prize = f && claimFestival(f);
-    if (!prize) return;
-    firecrackers();
-    prizeSheet(`${f.wishFr}`, prize);
-    rerender();
   },
 };

@@ -2,9 +2,7 @@
 // change avec l'heure (aube, jour, soir, nuit) et les saisons. Chaque élément se touche pour entendre son nom.
 import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast } from '../core.js';
 import { today } from '../store.js';
-import { unlockFacts } from '../game.js';
-import { scenesDone } from './role.js';
-import { scrollCount } from './pinceau.js';
+import { unlockFacts, registerFact, earnBadge } from '../game.js';
 import { sfx } from '../fx.js';
 
 // Éléments à faire pousser, dans l'ordre où on les obtient en général
@@ -15,15 +13,27 @@ export const GARDEN = [
   { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', need: ['tones', 20] },
   { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: 'Prunier en fleurs', need: ['streak', 3] },
   { id: 'lanterne', hz: '石灯', py: 'shi2 deng1', fr: 'Lanterne de pierre', need: ['traced', 3] },
+  { id: 'papillons', hz: '蝴蝶', py: 'hu2 die2', fr: 'Papillons', need: ['stories', 2] },
   { id: 'pavillon', hz: '亭子', py: 'ting2 zi5', fr: 'Pavillon', need: ['level', 5] },
   { id: 'lampions', hz: '灯笼', py: 'deng1 long5', fr: 'Lanternes rouges', need: ['streak', 7] },
   { id: 'pin', hz: '松树', py: 'song1 shu4', fr: 'Pin', need: ['words', 30] },
   { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: 'Cerf-volant', need: ['scenes', 3] },
   { id: 'table', hz: '石桌', py: 'shi2 zhuo1', fr: 'Table du lettré', need: ['scrolls', 1] },
+  { id: 'canards', hz: '鸳鸯', py: 'yuan1 yang1', fr: 'Canards mandarins', need: ['friends', 1] },
   { id: 'pagode', hz: '宝塔', py: 'bao3 ta3', fr: 'Pagode', need: ['lessons', 8] },
   { id: 'grue', hz: '仙鹤', py: 'xian1 he4', fr: 'Grue', need: ['brevets', 1] },
   { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', need: ['games', 4] },
+  { id: 'kongming', hz: '孔明灯', py: 'kong3 ming2 deng1', fr: 'Lanternes célestes', need: ['fetes', 1] },
+  { id: 'pivoines', hz: '牡丹', py: 'mu3 dan1', fr: 'Pivoines', need: ['words', 80] },
+  { id: 'chrysanthemes', hz: '菊花', py: 'ju2 hua1', fr: 'Chrysanthèmes', need: ['tones', 100] },
+  { id: 'barque', hz: '渔舟', py: 'yu2 zhou1', fr: 'Barque de pêcheur', need: ['lessons', 12] },
+  { id: 'portelune', hz: '月洞门', py: 'yue4 dong4 men2', fr: 'Porte de lune', need: ['level', 10] },
+  { id: 'pierre', hz: '太湖石', py: 'Tai4 hu2 shi2', fr: 'Pierre de lettré', need: ['traced', 20] },
+  { id: 'pies', hz: '喜鹊', py: 'xi3 que4', fr: 'Pies porte-bonheur', need: ['streak', 14] },
+  { id: 'lions', hz: '石狮', py: 'shi2 shi1', fr: 'Lions gardiens', need: ['brevets', 3] },
+  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', need: ['scenes', 6] },
   { id: 'dragon', hz: '龙', py: 'long2', fr: 'Dragon', need: ['lessons', 16] },
+  { id: 'phenix', hz: '凤凰', py: 'feng4 huang2', fr: 'Phénix', need: ['level', 25] },
 ];
 
 const HINTS = {
@@ -37,14 +47,17 @@ const HINTS = {
   scrolls: () => 'encadrez une calligraphie en rouleau',
   brevets: n => `obtenez ${n} brevet${n > 1 ? 's' : ''}`,
   games: n => `essayez les ${n} mini-jeux`,
+  stories: n => `lisez ${n} histoires`,
+  friends: n => `ajoutez ${n} ami${n > 1 ? 's' : ''} (Explorer › Mes amis)`,
+  fetes: n => `terminez ${n} événement${n > 1 ? 's' : ''} de fête chinoise`,
 };
 
 const planted = load('garden', {}); // { élément: jour où il est apparu }
 let fresh = new Set();
+const gardenCount = () => GARDEN.filter(e => planted[e.id]).length;
+registerFact('garden', gardenCount);
 
-function facts() {
-  return { ...unlockFacts(), scenes: scenesDone(), scrolls: scrollCount() };
-}
+const facts = () => unlockFacts();
 
 // Met à jour le jardin : ce qui est obtenu le reste pour toujours
 function refresh() {
@@ -55,6 +68,7 @@ function refresh() {
   }
   if (added.length) {
     save('garden', planted);
+    if (gardenCount() === GARDEN.length) setTimeout(() => earnBadge('jardin'), 1400);
     added.forEach(el => fresh.add(el.id));
     setTimeout(() => { toast(`Nouveau dans votre jardin : ${added.map(e => `${e.hz} ${e.fr}`).join(', ')} !`); sfx('chime'); }, 900);
   }
@@ -256,6 +270,145 @@ function dragon() {
     <path d="M222 28q4-8 10-6" stroke="#d93a22" stroke-width="1.4" fill="none"/></g>`;
 }
 
+function butterflies() {
+  const fly = (x, y, c, d) => `<g transform="translate(${x} ${y})"><g class="gd-drift" style="--delay:${d}s"><g class="gd-flutter">
+    <path d="M0 0q-6-7-8.5-1q1 5 8.5 1zM0 0q6-7 8.5-1q-1 5-8.5 1z" fill="${c}"/>
+    <path d="M0 0q-4 5-6 3.5q0-3 6-3.5zM0 0q4 5 6 3.5q0-3-6-3.5z" fill="${c}" opacity=".75"/>
+    <circle cx="-4.5" cy="-2.6" r=".9" fill="#fff" opacity=".8"/><circle cx="4.5" cy="-2.6" r=".9" fill="#fff" opacity=".8"/></g>
+    <path d="M0-2.5v5.5" stroke="#3a2a1a" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M0-2.5q-1-2.5-2.5-3M0-2.5q1-2.5 2.5-3" stroke="#3a2a1a" stroke-width=".4" fill="none"/></g></g>`;
+  return fly(182, 128, '#f2a33a', 0) + fly(242, 156, '#7aa7e0', -2.2);
+}
+
+function moonGate() {
+  return `
+    <path d="M102 122H172V161H102ZM152 141a15 15 0 1 0 -30 0a15 15 0 1 0 30 0Z" fill="#f3eee2" fill-rule="evenodd"/>
+    <circle cx="137" cy="141" r="15" fill="none" stroke="#b9ad98" stroke-width="1.6"/>
+    <path d="M102 158H172" stroke="#000" stroke-opacity=".08" stroke-width="3"/>
+    <path d="M97 124L102 116H172L177 124Z" fill="#3f5a4c"/><path d="M100 118H174" stroke="#2f463a" stroke-width="1.2"/>
+    <rect x="128" y="117" width="18" height="5" rx="1" fill="#7a2a1c" opacity=".85"/>`;
+}
+
+function lions() {
+  const lion = (x, flip) => `<g transform="translate(${x} 167)${flip ? ' scale(-1 1)' : ''}">
+    <rect x="-6" y="-3" width="12" height="3" rx=".5" fill="#8f8a80"/>
+    <path d="M-5-3v-7q0-4 4-5q5 0 5 4v8z" fill="#a29d92"/>
+    <path d="M-2-3v-4M1.5-3v-4" stroke="#8f8a80" stroke-width="1"/>
+    <circle cx="1.5" cy="-15" r="5" fill="#b3ada2"/>
+    <path d="M-3-17q-1-4 3-5M-3.5-13q-2-1-1-4" stroke="#8f8a80" stroke-width="1" fill="none"/>
+    <circle cx="3.4" cy="-16" r=".9" fill="#4a443b"/><path d="M4.5-13h2" stroke="#4a443b" stroke-width=".8"/>
+    <circle cx="5.5" cy="-6" r="2.2" fill="#b3ada2"/></g>`;
+  return lion(109, false) + lion(165, true);
+}
+
+function taihuRock() {
+  return `<g transform="translate(186 171)">
+    <path d="M-8 0q-3-8 1-13q-4-6 1-12q2-6 7-4q6-2 6 5q4 5 0 10q4 6 1 14z" fill="#b5b0a6"/>
+    <path d="M-7-13q3 1 5-1M2-22q3 0 4 3M3-3q2-2 4-1" stroke="#8f8a80" stroke-width=".8" fill="none"/>
+    <ellipse cx="1" cy="-18" rx="2" ry="2.6" fill="#6f6a60"/><ellipse cx="-2.5" cy="-7.5" rx="1.6" ry="2.1" fill="#6f6a60"/>
+    <ellipse cx="4.5" cy="-9.5" rx="1.2" ry="1.6" fill="#6f6a60"/></g>`;
+}
+
+function magpies() {
+  const bird = (x, y, flip) => `<g transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}">
+    <path d="M-4 0l-8.5 3" stroke="#1d3a5a" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M-4.5 0q2-5 7.5-4q3 1 3 4q-3 3-10.5 0z" fill="#1d2230"/>
+    <ellipse cx="1" cy="-1" rx="3" ry="1.5" fill="#fff"/>
+    <path d="M-2-2.6q2-1 4 0" stroke="#3f6ea8" stroke-width="1.1" fill="none"/>
+    <circle cx="5.5" cy="-5" r="2.1" fill="#1d2230"/><circle cx="6.3" cy="-5.5" r=".5" fill="#fff"/>
+    <path d="M7.4-5.2l2.6.6l-2.6.6z" fill="#333"/>
+    <path d="M0 0.5v2.5M2 0.5v2.5" stroke="#333" stroke-width=".6"/></g>`;
+  return bird(190, 97, false) + bird(221, 105, true);
+}
+
+function chrysanthemums() {
+  const pot = x => {
+    const blooms = [[-3, -9, '#f2b632'], [3, -10, '#f6c94e'], [0, -14, '#e89a2c']].map(([bx, by, c]) =>
+      `<circle cx="${bx}" cy="${by}" r="2.9" fill="${c}"/><circle cx="${bx}" cy="${by}" r="2.9" fill="none" stroke="#c97d1a" stroke-width=".6" stroke-dasharray=".8 .9"/><circle cx="${bx}" cy="${by}" r=".9" fill="#a8641a"/>`).join('');
+    return `<g transform="translate(${x} ${x > 310 ? 159 : 157})">
+      <path d="M-4-1q-3-4 0-7M4-1q3-4 0-8M0-1v-11" stroke="#4f8a3c" stroke-width="1" fill="none"/>
+      <ellipse cx="-4" cy="-4" rx="2.6" ry="1.3" fill="#4f8a3c"/><ellipse cx="4.5" cy="-5" rx="2.6" ry="1.3" fill="#4f8a3c"/>
+      ${blooms}
+      <path d="M-5.5 0h11l-1.6 6.5h-7.8z" fill="#3d6ea8"/><path d="M-4 3h8" stroke="#fff" stroke-width=".7" opacity=".7"/></g>`;
+  };
+  return pot(294) + pot(322);
+}
+
+function skyLanterns(lit) {
+  const l = (x, y, k, d) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="gd-rise" style="--delay:${d}s">
+    ${lit ? '<circle cy="-1" r="10" fill="url(#gd-glow)"/>' : ''}
+    <path d="M-3.6-5h7.2l1.6 9h-10.4z" fill="${lit ? '#ffb547' : '#ee8a3a'}"/>
+    <path d="M-1.8-5l-.6 9M1.8-5l.6 9" stroke="#c9642a" stroke-width=".4"/>
+    <ellipse cx="0" cy="4" rx="5.2" ry="1" fill="#c9642a"/>
+    ${lit ? '<circle cy="2.6" r="1.4" fill="#fff3c4"/>' : ''}</g></g>`;
+  return l(352, 86, 1, 0) + l(372, 64, 0.8, -2.6) + l(389, 88, 0.62, -5);
+}
+
+function mandarinDucks() {
+  const duck = (x, y, male, flip) => `<g transform="translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}">
+    <ellipse cx="0" cy="0" rx="6.2" ry="3" fill="${male ? '#c8642c' : '#8c7a66'}"/>
+    ${male ? '<path d="M-1.5-2q2-5.5 5-2z" fill="#e8913a"/><path d="M-6 0q3 1 6 0" stroke="#f4ede0" stroke-width=".8" fill="none"/>' : '<path d="M-5-.5q3 1 6 0" stroke="#a89884" stroke-width=".8" fill="none"/>'}
+    <circle cx="5" cy="-4" r="2.6" fill="${male ? '#3f5a7a' : '#8c7a66'}"/>
+    ${male ? '<path d="M3.6-5.6q2.2-.8 4.4.4" stroke="#fff" stroke-width="1" fill="none"/><path d="M3-2.6q1.6 1 3.2 0" stroke="#e8913a" stroke-width="1" fill="none"/>' : '<path d="M5.2-5l2 .4" stroke="#eee" stroke-width=".7"/>'}
+    <path d="M7.4-3.8l2.6.6l-2.6.7z" fill="${male ? '#d9302a' : '#555'}"/>
+    <path d="M-7 3.4h13" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-linecap="round"/></g>`;
+  return `<g class="gd-bob" style="animation-duration:11s">${duck(208, 214, true, false)}${duck(225, 216, false, false)}</g>`;
+}
+
+function boat() {
+  return `<g transform="translate(163 213)"><g class="gd-bob" style="animation-duration:9s">
+    <path d="M-16-3h32q-4 7-14 7h-6q-9 0-12-7z" fill="#7a5232"/>
+    <path d="M-16-3h32" stroke="#5a3a20" stroke-width="1"/>
+    <path d="M-10-3q0-8 8-8q8 0 8 8z" fill="#c9a36a"/><path d="M-8-6h12M-6-9h8" stroke="#a8844c" stroke-width=".6"/>
+    <path d="M10-3v-5" stroke="#3a3a46" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M6.5-8.5l3.5-4.5l3.5 4.5z" fill="#d9c27a"/>
+    <path d="M11-6.5l10-10" stroke="#6b4a32" stroke-width=".8"/><path d="M21-16.5q1.5 8 0 17" stroke="#777" stroke-width=".35" fill="none"/>
+    <path d="M-18 6h36" stroke="#fff" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round"/></g></g>`;
+}
+
+function peonies(season) {
+  const leaves = [[168, 235, -20], [180, 237, 10], [193, 235, 25], [174, 230, -40], [188, 230, 30], [200, 236, -10]]
+    .map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="2.3" fill="${season === 'automne' ? '#8a8a3c' : '#4f8a3c'}" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  const bloom = (x, y, c, c2) => `<g transform="translate(${x} ${y})"><circle r="4.8" fill="${c}"/><path d="M-3.4-1.6q3.4-3 6.8 0M-3-0.2q3-2.4 6 0" stroke="${c2}" stroke-width=".9" fill="none"/><circle r="1.3" cy="1" fill="#f6d55c"/></g>`;
+  const flowers = season === 'printemps' || season === 'ete'
+    ? bloom(172, 228, '#e0567a', '#f6a7bd') + bloom(186, 225, '#f08aa8', '#fbd0dc') + bloom(199, 229, '#c93a5e', '#ef7f9b') : '';
+  const snow = season === 'hiver' ? '<path d="M166 232q8-4 16-1q9-3 18 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>' : '';
+  return leaves + flowers + snow;
+}
+
+function peacock() {
+  let fan = '';
+  for (let a = -168; a <= -12; a += 13) {
+    const r = Math.PI / 180 * a;
+    const x = (Math.cos(r) * 15).toFixed(1), y = (Math.sin(r) * 15 - 4).toFixed(1);
+    fan += `<path d="M0-4L${x} ${y}" stroke="#2f7d6d" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="2.1" fill="#2c5fa0"/><circle cx="${x}" cy="${y}" r=".9" fill="#f2c14e"/>`;
+  }
+  return `<g transform="translate(232 236)">
+    <path d="M-17-4A17 17 0 0 1 17-4Z" fill="#3f9a7f" opacity=".9"/>${fan}
+    <path d="M-3.5 0q-1-6 2-9q3.5-1 3.5 3q0 4-2 6z" fill="#1f5fa8"/>
+    <path d="M0.5-8q0-5 2-8" stroke="#1f5fa8" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <circle cx="2.6" cy="-16.5" r="2" fill="#1f5fa8"/><circle cx="3.2" cy="-17" r=".5" fill="#fff"/>
+    <path d="M4.4-16.4l2.2.5l-2.2.5z" fill="#8a7a5a"/>
+    <path d="M2-18.5l-1-3M3-18.6l.4-3.2M4-18.4l1.4-2.8" stroke="#1f5fa8" stroke-width=".5"/>
+    <circle cx="1" cy="-21.6" r=".6" fill="#2f7d6d"/><circle cx="3.4" cy="-21.9" r=".6" fill="#2f7d6d"/><circle cx="5.4" cy="-21.2" r=".6" fill="#2f7d6d"/>
+    <path d="M-1 0v3M1 0v3" stroke="#8a7a5a" stroke-width=".7"/></g>`;
+}
+
+function phoenix() {
+  return `<g class="gd-float" style="animation-duration:6.5s">
+    <path d="M134 34C122 40 113 36 104 44" stroke="#e6b23a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M134 35C124 46 115 46 109 54" stroke="#d6402a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M134 33C125 32 117 26 109 29" stroke="#2f9a8a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="104" cy="44" r="2.4" fill="#e6b23a"/><circle cx="104" cy="44" r="1" fill="#2f9a8a"/>
+    <circle cx="109" cy="54" r="2.1" fill="#d6402a"/><circle cx="109" cy="54" r=".9" fill="#e6b23a"/>
+    <circle cx="109" cy="29" r="1.8" fill="#2f9a8a"/><circle cx="109" cy="29" r=".8" fill="#e6b23a"/>
+    <path d="M132 34q6-6 14-5q4 1 6-3q1 4-2 7q-6 6-18 1z" fill="#d6402a"/>
+    <g class="gd-wing"><path d="M138 30q2-12 14-16q-3 8-6 12q6-4 10-4q-6 6-14 8z" fill="#e6b23a"/></g>
+    <circle cx="153" cy="25.5" r="2.5" fill="#d6402a"/><circle cx="153.9" cy="25" r=".6" fill="#2b1b10"/>
+    <path d="M155.4 25.3l3 .8l-3 .8z" fill="#e6b23a"/>
+    <path d="M152 23.5q-1-4 2-6M153.5 23.3q1-3 4-4" stroke="#e6b23a" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`;
+}
+
 function particles(season, time) {
   const r = rnd(season.length * 31 + time.length);
   let s = '';
@@ -308,6 +461,7 @@ export function gardenSVG(big = false) {
     ${celestial}
     ${cloud(60, 24, 0)}${cloud(185, 16, 1)}${cloud(300, 64, 2)}
     ${el('dragon', dragon(), 'Dragon')}
+    ${el('phenix', phoenix(), 'Phénix')}
     ${el('cerfvolant', kite(), 'Cerf-volant')}
     ${el('grue', crane(), 'Grue')}
     <path d="M0 118Q20 96 40 104T80 82T120 100T160 86T200 106T245 78T290 104T335 86T400 96V150H0Z" fill="${h1}" opacity=".75"/>
@@ -315,24 +469,35 @@ export function gardenSVG(big = false) {
     ${el('pagode', pagoda(), 'Pagode')}
     <path d="M0 140Q100 128 200 138T400 134V240H0Z" fill="${GROUND[season]}"/>
     <path d="M0 140Q100 128 200 138T400 134" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="2"/>
+    ${el('portelune', moonGate(), 'Porte de lune')}
+    ${el('lions', lions(), 'Lions gardiens')}
     ${el('prunier', plum(season), 'Prunier en fleurs')}
+    ${el('pies', magpies(), 'Pies porte-bonheur')}
     ${el('pavillon', pavilion(), 'Pavillon')}
+    ${el('chrysanthemes', chrysanthemums(), 'Chrysanthèmes')}
     ${el('lampions', lampions(lit), 'Lanternes rouges')}
     <ellipse cx="205" cy="198" rx="104" ry="27" fill="${pond[0]}"/>
     <ellipse cx="212" cy="194" rx="78" ry="15" fill="${pond[1]}" opacity=".55"/>
     <g fill="#9d978c">${[[103, 196, 6], [118, 211, 7], [150, 222, 6], [258, 223, 7], [296, 214, 6], [306, 199, 5], [106, 184, 4]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.55}"/>`).join('')}</g>
     <path d="M312 222q-4-14 6-22q-2-8 7-10q8 4 4 14q6 8-1 18z" fill="#aaa497"/><path d="M318 203q3 4 1 8M323 196q2 3 0 6" stroke="#8a847a" stroke-width="1" fill="none"/>
+    ${el('pierre', taihuRock(), 'Pierre de lettré')}
     ${el('carpes', koi(), 'Carpes koï')}
     ${el('lotus', lotus(season), 'Lotus')}
+    ${el('canards', mandarinDucks(), 'Canards mandarins')}
+    ${el('barque', boat(), 'Barque de pêcheur')}
     ${el('pont', bridge(), 'Petit pont')}
     ${el('lanterne', stoneLantern(lit), 'Lanterne de pierre')}
     ${el('table', table(), 'Table du lettré')}
     ${el('bambou', bamboo(), 'Bambou')}
     ${el('panda', panda(), 'Panda')}
     ${el('pin', pine(season), 'Pin')}
+    ${el('pivoines', peonies(season), 'Pivoines')}
+    ${el('paon', peacock(), 'Paon')}
+    ${el('papillons', butterflies(), 'Papillons')}
     <g stroke="#5f8f45" stroke-width="1" stroke-linecap="round" opacity="${season === 'hiver' ? 0 : 0.7}">
       <path d="M150 236l-2-6M152 236l1-7M154 236l3-5M246 238l-2-6M248 238l1-6M250 238l3-5M92 236l-1-6M94 236l2-5"/></g>
     ${overlay}${glows}
+    ${el('kongming', skyLanterns(lit), 'Lanternes célestes')}
     <g pointer-events="none">${particles(season, time)}</g>
   </svg>`;
 }

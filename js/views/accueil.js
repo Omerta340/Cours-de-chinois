@@ -3,7 +3,9 @@ import { fichesSectionHTML, viewFiche } from './fiches.js';
 import { profileCardHTML } from './profil.js';
 import { reportLink } from './report.js';
 import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
-import { mascotHTML, chestHTML, feteHTML } from './extras.js';
+import { mascotHTML, chestHTML } from './extras.js';
+import { feteCardHTML, viewEvents } from './evenements.js';
+import { viewAmis } from './amis.js';
 import { mapHTML } from './carte.js';
 import { gardenCardHTML } from './jardin.js';
 import { explorerHTML } from './explorer.js';
@@ -21,6 +23,8 @@ export function viewAccueil() {
   if (state.lesson) return viewLesson();
   if (state.fiche) return viewFiche();
   if (state.rp) return viewRole();
+  if (state.ev) return viewEvents();
+  if (state.amis) return viewAmis();
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -87,8 +91,8 @@ export function viewAccueil() {
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
     body = started
-      ? `${installBanner()}${mascotHTML()}${feteHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
-      : `${installBanner()}${mascotHTML()}${feteHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
+      ? `${installBanner()}${mascotHTML()}${feteCardHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
+      : `${installBanner()}${mascotHTML()}${feteCardHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
   }
   return seg + body;
 }

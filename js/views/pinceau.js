@@ -1,7 +1,7 @@
 // Calligraphie au pinceau (书法) : tracer au doigt avec un effet d'encre, la note du maître, et des rouleaux à garder.
 import { $, esc, icon, hz, showHz, sayBtn, pinyinHTML, load, save, toast, openSheet, closeSheet, state, rerender } from '../core.js';
 import { today } from '../store.js';
-import { reward, profile, levelInfo, gradeOf } from '../game.js';
+import { reward, profile, levelInfo, gradeOf, registerFact } from '../game.js';
 import { writerHTML, mountWriter, animate } from '../writer.js';
 import { sfx } from '../fx.js';
 
@@ -26,6 +26,7 @@ const gradeFor = score => GRADES.find(g => score >= g.min);
 
 const scrolls = load('scrolls', []); // rouleaux gardés : { id, ch, score, grade, day, img }
 export const scrollCount = () => scrolls.length;
+registerFact('scrolls', scrollCount);
 const MAX_SCROLLS = 12;
 
 const C = {
@@ -469,7 +470,7 @@ export const pinceauActions = {
     // Une récompense par dessin (pas à chaque nouvelle demande pour le même dessin)
     const sig = C.strokes.length * 100000 + C.strokes.reduce((n, s) => n + s.pts.length, 0);
     const score = C.result.score;
-    if (C.judgedAt !== sig && score) { C.judgedAt = sig; setTimeout(() => reward('trace', { perfect: score >= 88 }), 500); }
+    if (C.judgedAt !== sig && score) { C.judgedAt = sig; setTimeout(() => reward('trace', { perfect: score >= 88, shenpin: score >= 88 }), 500); }
     setTimeout(() => box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
   },
   'calli-keep'() {

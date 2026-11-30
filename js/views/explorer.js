@@ -19,14 +19,16 @@ const CATS = [
     ['brevets', '📜', 'Brevets', 'Diplômes et examens'],
     ['fiches', '🗂️', 'Fiches', 'Résumés des leçons'],
   ] },
-  { zh: '玩', title: 'Jouer', sub: 'Réviser en s’amusant', items: [
+  { zh: '玩', title: 'Jouer', sub: 'S’amuser, seul ou entre amis', items: [
     ['jeux', '🀄', 'Mini-jeux', 'Quatre jeux rapides'],
     ['role', '🎭', 'Jeu de rôle', 'Une journée en Chine', true],
+    ['amis', '🤝', 'Mes amis', 'Codes d’ami et classement', true],
   ] },
   { zh: '文', title: 'Culture et création', sub: 'La Chine autrement', items: [
     ['pinceau', '🖌️', 'Calligraphie', 'Le pinceau et le maître', true],
     ['zodiaque', '🐉', 'Mon signe chinois', 'Le zodiaque', true],
     ['jardin', '🏯', 'Mon jardin', 'Il grandit avec vous', true],
+    ['fetes', '🏮', 'Fêtes chinoises', 'Les événements de l’année', true],
     ['histoires', '📚', 'Histoires', 'Lire en chinois'],
   ] },
 ];
@@ -52,7 +54,7 @@ export function explorerHTML() {
     </section>`;
 }
 
-function goTab(tab) { state.tab = tab; save('tab', tab); }
+function goTab(tab) { state.tab = tab; save('tab', tab); state.ev = null; state.amis = null; }
 
 const ROUTES = {
   lecons() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.homeSec = 'parcours'; save('homeSec', 'parcours'); },
@@ -65,6 +67,8 @@ const ROUTES = {
   fiches() { goTab('accueil'); state.lesson = null; state.rp = null; state.fiche = null; state.homeSec = 'fiches'; save('homeSec', 'fiches'); },
   jeux() { goTab('quiz'); state.quizSec = 'jeux'; save('quizSec', 'jeux'); state.quiz.session = null; state.game = null; },
   role() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = { id: null }; },
+  fetes() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.ev = { id: null }; },
+  amis() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.amis = true; },
   pinceau() { goTab('logique'); state.logicSec = 'pinceau'; save('logicSec', 'pinceau'); },
   histoires() { goTab('mots'); state.cards = null; state.vocabMode = 'lecture'; save('vocabMode', 'lecture'); },
 };

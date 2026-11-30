@@ -1,11 +1,12 @@
 // Jeu de rôle « Une journée en Chine » : on choisit ses répliques, les personnages répondent à voix haute.
 import { SCENES } from '../scenes.js';
 import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender } from '../core.js';
-import { reward } from '../game.js';
+import { reward, registerFact } from '../game.js';
 import { sfx } from '../fx.js';
 
 const results = load('scenes', {}); // { scène: meilleur nombre d'étoiles }
 export const scenesDone = () => Object.keys(results).length;
+registerFact('scenes', scenesDone);
 
 // Texte français avec les caractères chinois mis en forme
 const frText = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
