@@ -2,7 +2,8 @@ import { WORDS, DIALOGUES, GRAMMAR } from '../data.js';
 import { esc, shuffle, icon, sayBtn, speak, hz, toast, pinyinHTML, pinyinText, state, rerender } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity } from '../store.js';
-import { canListen, listen, listenErrorMessage } from '../speech.js';
+import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
+import { resetRec, recordPanelHTML } from './record.js';
 import { themeChips, themeWords, wordList } from './mots.js';
 
 export const QUIZ_MODES = [
@@ -141,23 +142,38 @@ function orderHTML(s, onQuit) {
 function parlerHTML(s, onQuit) {
   const q = s.questions[s.pos];
   const w = q.word;
+  if (!q.method) q.method = useRecognition() ? 'auto' : 'record';
+  const prompt = `${topBar(s, onQuit)}
+    <div class="card prompt">
+      <span class="hz huge">${hz(w.hanzi, w.py)}</span>
+      <span class="py-big">${pinyinHTML(w.py)}</span>
+      <span class="muted">${esc(w.fr)}</span>
+    </div>`;
+  const next = q.ok !== null || q.tries >= 1
+    ? `<button class="btn wide ${q.ok ? '' : 'ghost'}" data-act="quiz-next">${q.ok ? 'Suivant' : 'Passer'}</button>` : '';
+
+  // Mode « S'enregistrer » : on compare à l'oreille et on juge soi-même
+  if (q.method === 'record') {
+    resetRec(w, 'quiz');
+    return `${prompt}
+      <div class="mic-row">${sayBtn(w.hanzi, 'Écouter le modèle', 'mid')}</div>
+      ${recordPanelHTML({ selfEval: true, answered: q.ok })}
+      ${q.ok !== null ? `<button class="btn wide" data-act="quiz-next">Suivant</button>` : ''}`;
+  }
+
   const status = q.listening
     ? '<p class="center muted">J’écoute… parlez maintenant.</p>'
     : q.ok === true ? `<div class="quiz-fb ok">Parfait, c’est bien prononcé !</div>`
     : q.ok === false ? `<div class="quiz-fb ko column"><span>Pas tout à fait${q.heard ? ` : j’ai entendu <b class="hz">${hz(q.heard)}</b>` : ''}.</span><span class="small muted">Écoutez le modèle, puis réessayez.</span></div>`
     : '<p class="center muted">Écoutez le modèle, puis touchez le micro et prononcez le mot.</p>';
-  return `${topBar(s, onQuit)}
-    <div class="card prompt">
-      <span class="hz huge">${hz(w.hanzi, w.py)}</span>
-      <span class="py-big">${pinyinHTML(w.py)}</span>
-      <span class="muted">${esc(w.fr)}</span>
-    </div>
+  return `${prompt}
     <div class="mic-row">
       ${sayBtn(w.hanzi, 'Écouter le modèle', 'mid')}
       <button class="mic-btn ${q.listening ? 'on' : ''}" data-act="parler-listen" aria-label="Parler">${icon('mic')}</button>
     </div>
     ${status}
-    ${q.ok !== null || q.tries >= 1 ? `<button class="btn wide ${q.ok ? '' : 'ghost'}" data-act="quiz-next">${q.ok ? 'Suivant' : 'Passer'}</button>` : ''}`;
+    <p class="center"><button class="link" data-act="parler-record-mode">La reconnaissance ne marche pas ? S’enregistrer à la place</button></p>
+    ${next}`;
 }
 
 export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start', restartLabel = 'Rejouer', extraResult = '' } = {}) {
@@ -230,7 +246,7 @@ export function viewQuiz() {
       </section>
       <h3 class="section-title">Type d’exercice</h3>
       <div class="mode-grid">${QUIZ_MODES.map(m => {
-        const off = m.needsMic && !canListen;
+        const off = m.needsMic && !canPractiseSpeaking;
         return `<button class="mode ${q.mode === m.id ? 'on' : ''} ${off ? 'off' : ''}" data-act="quiz-mode" data-id="${m.id}">
           <b>${m.title}</b><small>${off ? 'Indisponible ici' : m.desc}</small></button>`;
       }).join('')}
@@ -244,7 +260,7 @@ export function viewQuiz() {
 export const quizActions = {
   'quiz-mode'(el) {
     const m = QUIZ_MODES.find(x => x.id === el.dataset.id);
-    if (m.needsMic && !canListen) { toast(listenErrorMessage(new Error('unsupported'))); return; }
+    if (m.needsMic && !canPractiseSpeaking) { toast('Le micro n’est pas disponible sur cet appareil.'); return; }
     state.quiz.mode = m.id;
     rerender();
   },
@@ -265,7 +281,7 @@ export const quizActions = {
   'quiz-next'() {
     const s = activeSession();
     const q = s.questions[s.pos];
-    if (s.mode === 'parler' && q.ok === null) { s.errors.push(q.word); logActivity(false); }
+    if (s.mode === 'parler' && q.ok !== true) { s.errors.push(q.word); if (q.ok === null) logActivity(false); }
     s.pos++;
     rerender(false);
     if (s.mode === 'audio-hanzi' && s.pos < s.questions.length) speak(s.questions[s.pos].word.hanzi);
@@ -302,9 +318,35 @@ export const quizActions = {
       if (ok && q.ok !== true) { s.score++; review(q.word, true); }
       q.ok = ok || q.ok === true;
     } catch (err) {
-      toast(listenErrorMessage(err));
+      // Reconnaissance indisponible : on bascule sur l'enregistrement
+      if (['unsupported', 'service-not-allowed', 'network', 'language-not-supported'].includes(err?.message)) {
+        q.method = 'record';
+        toast('Reconnaissance vocale indisponible : enregistrez-vous et comparez à l’oreille.');
+      } else toast(listenErrorMessage(err));
     }
     q.listening = false;
+    rerender();
+  },
+  'parler-record-mode'() {
+    const s = activeSession();
+    s.questions[s.pos].method = 'record';
+    rerender();
+  },
+  'rec-good'() {
+    const s = activeSession();
+    const q = s.questions[s.pos];
+    if (q.ok === true) return;
+    if (q.ok === null) { s.score++; review(q.word, true); } else { s.score++; }
+    q.ok = true;
+    rerender();
+  },
+  'rec-bad'() {
+    const s = activeSession();
+    const q = s.questions[s.pos];
+    if (q.ok === false) return;
+    if (q.ok === true) s.score--;
+    if (q.ok === null) review(q.word, false);
+    q.ok = false;
     rerender();
   },
 };

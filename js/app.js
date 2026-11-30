@@ -6,6 +6,7 @@ import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
+import { recordActions } from './views/record.js';
 
 const TABS = [
   ['accueil', 'Accueil', '首页', viewAccueil],
@@ -42,6 +43,7 @@ const ACTIONS = {
   ...logiqueActions,
   ...quizActions,
   ...reglagesActions,
+  ...recordActions,
 };
 
 document.addEventListener('click', e => {

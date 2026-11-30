@@ -1,9 +1,9 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v4';
+const CACHE = 'zhongwen-v5';
 const FILES = [
   './', './index.html', './css/style.css',
   './js/app.js', './js/core.js', './js/store.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/writer.js', './js/speech.js',
-  './js/views/accueil.js', './js/views/tons.js', './js/views/mots.js', './js/views/logique.js', './js/views/quiz.js', './js/views/reglages.js',
+  './js/views/accueil.js', './js/views/tons.js', './js/views/mots.js', './js/views/logique.js', './js/views/quiz.js', './js/views/reglages.js', './js/views/record.js',
   './vendor/hanzi-writer.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

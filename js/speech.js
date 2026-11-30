@@ -49,8 +49,50 @@ export function listen(target, targetPy) {
 
 export function listenErrorMessage(err) {
   const code = err?.message;
-  if (code === 'unsupported') return 'La reconnaissance vocale n’est pas disponible ici. Essayez dans Safari plutôt que depuis l’icône de l’écran d’accueil.';
+  if (code === 'unsupported') return 'La reconnaissance vocale n’est pas disponible ici : utilisez l’enregistrement pour comparer à l’oreille.';
   if (code === 'not-allowed' || code === 'service-not-allowed') return 'Micro refusé. Autorisez le micro et la dictée (Réglages › Général › Clavier › Dictée).';
   if (code === 'no-speech') return 'Je n’ai rien entendu. Réessayez en parlant près du micro.';
   return 'La reconnaissance vocale a échoué. Vérifiez votre connexion et réessayez.';
+}
+
+/* ---------- Enregistrement de sa propre voix (solution qui marche partout) ---------- */
+
+export const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+const isStandalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// Depuis l'écran d'accueil, iOS ne garantit pas la reconnaissance : on passe directement à l'enregistrement
+export const useRecognition = () => canListen && !isStandalone();
+export const canPractiseSpeaking = canListen || canRecord;
+
+let rec = null;
+let timer = null;
+let lastUrl = null;
+
+export async function startRecording(onStop, maxMs = 4000) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const chunks = [];
+  const r = new MediaRecorder(stream);
+  rec = r;
+  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  r.onstop = () => {
+    clearTimeout(timer);
+    stream.getTracks().forEach(t => t.stop());
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/mp4' }));
+    rec = null;
+    onStop(lastUrl);
+  };
+  r.start();
+  timer = setTimeout(stopRecording, maxMs);
+}
+
+export function stopRecording() {
+  if (rec && rec.state !== 'inactive') rec.stop();
+}
+
+export function playRecording(url) {
+  return new Audio(url).play().catch(() => {});
+}
+
+export function recordErrorMessage() {
+  return 'Micro inaccessible. Autorisez le micro pour cette app (Réglages › Safari › Micro, ou dans la fenêtre qui s’affiche).';
 }

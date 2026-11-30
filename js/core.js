@@ -58,6 +58,22 @@ export function speak(text, rate = settings.rate) {
   speechSynthesis.speak(u);
 }
 
+// Lit un texte puis appelle cb à la fin (avec une sécurité si « onend » ne vient jamais)
+export function speakThen(text, cb) {
+  let called = false;
+  const done = () => { if (!called) { called = true; cb(); } };
+  if (!('speechSynthesis' in window)) { done(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  if (zhVoice) u.voice = zhVoice;
+  u.rate = settings.rate;
+  u.onend = () => setTimeout(done, 250);
+  u.onerror = done;
+  speechSynthesis.speak(u);
+  setTimeout(done, 900 + text.length * 700 / settings.rate);
+}
+
 // Lit plusieurs phrases à la suite
 export function speakAll(texts, onLine) {
   if (!('speechSynthesis' in window)) return;
@@ -115,6 +131,7 @@ const ICONS = {
   quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/>',
   play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none"/>',
   sound: '<path d="M4 10v4h3l5 4V6L7 10z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',

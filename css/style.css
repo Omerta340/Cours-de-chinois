@@ -622,3 +622,12 @@ section { margin-top: 26px; }
 .switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
 .switch.on { background: var(--ok); }
 .switch.on i { transform: translateX(20px); }
+
+/* ---------- S'enregistrer ---------- */
+.record-panel { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 8px; }
+.record-panel .mic-btn { margin: 4px 0; }
+.record-panel .row-center { margin-top: 4px; }
+.btn.picked { box-shadow: 0 0 0 3px var(--accent-soft); }
+.btn.small.know, .btn.small.again { flex: none; }
+.speak-zone { width: 100%; }
+.link { color: var(--muted); font-size: 13px; text-decoration: underline; padding: 6px; }
