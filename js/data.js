@@ -370,3 +370,116 @@ export const GRAMMAR = [
       ['我妈妈', 'wo3|ma1 ma5', 'ma maman'],
     ] },
 ];
+
+// Dialogues de la vie courante. A = Wáng Míng (王明), B = Léa (莉亚).
+// Chaque réplique : [personne, caractères, pinyin, traduction]
+export const DIALOGUES = {
+  saluer: { title: 'Bonjour !', lines: [
+    ['A', '你好！', 'ni3 hao3!', 'Bonjour !'],
+    ['B', '你好！', 'ni3 hao3!', 'Bonjour !'],
+    ['A', '你好吗？', 'ni3|hao3|ma5?', 'Comment vas-tu ?'],
+    ['B', '我很好，谢谢。你呢？', 'wo3|hen3|hao3,|xie4 xie5.|ni3|ne5?', 'Je vais très bien, merci. Et toi ?'],
+    ['A', '我也很好。', 'wo3|ye3|hen3|hao3.', 'Moi aussi, je vais très bien.'],
+    ['B', '再见！', 'zai4 jian4!', 'Au revoir !'],
+    ['A', '再见！', 'zai4 jian4!', 'Au revoir !'],
+  ]},
+  presenter: { title: 'Faire connaissance', lines: [
+    ['A', '你叫什么名字？', 'ni3|jiao4|shen2 me5|ming2 zi5?', "Comment t'appelles-tu ?"],
+    ['B', '我叫莉亚。你呢？', 'wo3|jiao4|Li4 ya4.|ni3|ne5?', "Je m'appelle Léa. Et toi ?"],
+    ['A', '我叫王明。', 'wo3|jiao4|Wang2 Ming2.', "Je m'appelle Wang Ming."],
+    ['B', '你是中国人吗？', 'ni3|shi4|Zhong1 guo2 ren2|ma5?', 'Tu es chinois ?'],
+    ['A', '是，我是中国人。你是哪国人？', 'shi4,|wo3|shi4|Zhong1 guo2 ren2.|ni3|shi4|na3|guo2|ren2?', 'Oui, je suis chinois. Tu es de quel pays ?'],
+    ['B', '我是法国人。', 'wo3|shi4|Fa3 guo2 ren2.', 'Je suis française.'],
+    ['A', '认识你很高兴！', 'ren4 shi5|ni3|hen3|gao1 xing4!', 'Ravi de te connaître !'],
+  ]},
+  acheter: { title: 'Au marché', lines: [
+    ['B', '你好，苹果多少钱？', 'ni3 hao3,|ping2 guo3|duo1 shao5|qian2?', 'Bonjour, combien coûtent les pommes ?'],
+    ['A', '一个三块。', 'yi2|ge4|san1|kuai4.', 'Trois yuans pièce.'],
+    ['B', '我买五个。', 'wo3|mai3|wu3|ge4.', "J'en prends cinq."],
+    ['A', '十五块。', 'shi2 wu3|kuai4.', 'Quinze yuans.'],
+    ['B', '给你钱。', 'gei3|ni3|qian2.', "Voici l'argent."],
+    ['A', '谢谢！再见！', 'xie4 xie5!|zai4 jian4!', 'Merci ! Au revoir !'],
+  ]},
+  famille: { title: 'La famille', lines: [
+    ['A', '你家有几个人？', 'ni3|jia1|you3|ji3|ge4|ren2?', 'Combien êtes-vous dans ta famille ?'],
+    ['B', '我家有三个人：爸爸、妈妈和我。', 'wo3|jia1|you3|san1|ge4|ren2:|ba4 ba5,|ma1 ma5|he2|wo3.', 'Nous sommes trois : papa, maman et moi.'],
+    ['A', '你有猫吗？', 'ni3|you3|mao1|ma5?', 'Tu as un chat ?'],
+    ['B', '没有，我有一只狗。', 'mei2 you3,|wo3|you3|yi4|zhi1|gou3.', "Non, j'ai un chien."],
+    ['A', '你的狗叫什么名字？', 'ni3 de5|gou3|jiao4|shen2 me5|ming2 zi5?', "Comment s'appelle ton chien ?"],
+    ['B', '它叫小白。', 'ta1|jiao4|Xiao3 Bai2.', "Il s'appelle Petit Blanc."],
+  ]},
+  temps: { title: 'Quel jour sommes-nous ?', lines: [
+    ['A', '今天几号？', 'jin1 tian1|ji3|hao4?', 'On est le combien aujourd’hui ?'],
+    ['B', '今天五月十号，星期三。', 'jin1 tian1|wu3 yue4|shi2 hao4,|xing1 qi1 san1.', "Aujourd'hui, c'est le 10 mai, mercredi."],
+    ['A', '现在几点？', 'xian4 zai4|ji3|dian3?', 'Quelle heure est-il ?'],
+    ['B', '现在下午三点。', 'xian4 zai4|xia4 wu3|san1|dian3.', 'Il est trois heures de l’après-midi.'],
+    ['A', '明天天气怎么样？', 'ming2 tian1|tian1 qi4|zen3 me5 yang4?', 'Quel temps fera-t-il demain ?'],
+    ['B', '明天下雨，很冷。', 'ming2 tian1|xia4|yu3,|hen3|leng3.', 'Demain il pleut, il fera froid.'],
+  ]},
+  restaurant: { title: 'Au restaurant', lines: [
+    ['A', '你好，你想吃什么？', 'ni3 hao3,|ni3|xiang3|chi1|shen2 me5?', 'Bonjour, que voulez-vous manger ?'],
+    ['B', '我想吃米饭和菜。', 'wo3|xiang3|chi1|mi3 fan4|he2|cai4.', 'Je voudrais du riz et un plat.'],
+    ['A', '你想喝什么？', 'ni3|xiang3|he1|shen2 me5?', 'Que voulez-vous boire ?'],
+    ['B', '我想喝茶。', 'wo3|xiang3|he1|cha2.', 'Je voudrais du thé.'],
+    ['A', '好的。', 'hao3 de5.', "D'accord."],
+    ['B', '这个菜很好吃！', 'zhe4 ge5|cai4|hen3|hao3 chi1!', 'Ce plat est délicieux !'],
+  ]},
+  chemin: { title: 'Demander son chemin', lines: [
+    ['B', '请问，医院在哪儿？', 'qing3 wen4,|yi1 yuan4|zai4|nar3?', "Excusez-moi, où est l'hôpital ?"],
+    ['A', '医院在学校后面。', 'yi1 yuan4|zai4|xue2 xiao4|hou4 mian5.', "L'hôpital est derrière l'école."],
+    ['B', '学校在哪儿？', 'xue2 xiao4|zai4|nar3?', "Où est l'école ?"],
+    ['A', '在那儿，商店前面。', 'zai4|nar4,|shang1 dian4|qian2 mian5.', 'Là-bas, devant le magasin.'],
+    ['B', '谢谢你！', 'xie4 xie5|ni3!', 'Merci !'],
+    ['A', '不客气。', 'bu2|ke4 qi5.', 'De rien.'],
+  ]},
+  projets: { title: 'Le week-end', lines: [
+    ['A', '明天你想做什么？', 'ming2 tian1|ni3|xiang3|zuo4|shen2 me5?', 'Que veux-tu faire demain ?'],
+    ['B', '我想去看电影。你呢？', 'wo3|xiang3|qu4|kan4|dian4 ying3.|ni3|ne5?', 'Je veux aller voir un film. Et toi ?'],
+    ['A', '我在家学习汉语。', 'wo3|zai4|jia1|xue2 xi2|Han4 yu3.', "J'étudie le chinois à la maison."],
+    ['B', '你会说汉语吗？', 'ni3|hui4|shuo1|Han4 yu3|ma5?', 'Tu sais parler chinois ?'],
+    ['A', '会一点儿。', 'hui4|yi4 dianr3.', 'Un petit peu.'],
+  ]},
+  questions: { title: 'Qui est-ce ?', lines: [
+    ['A', '这是什么？', 'zhe4|shi4|shen2 me5?', "Qu'est-ce que c'est ?"],
+    ['B', '这是我的书。', 'zhe4|shi4|wo3 de5|shu1.', "C'est mon livre."],
+    ['A', '那是谁？', 'na4|shi4|shei2?', 'Qui est-ce ?'],
+    ['B', '那是我的老师。', 'na4|shi4|wo3 de5|lao3 shi1.', "C'est mon professeur."],
+    ['A', '他是哪国人？', 'ta1|shi4|na3|guo2|ren2?', 'Il est de quel pays ?'],
+    ['B', '他是法国人，他也会说汉语。', 'ta1|shi4|Fa3 guo2 ren2,|ta1|ye3|hui4|shuo1|Han4 yu3.', 'Il est français, il parle aussi chinois.'],
+  ]},
+  decrire: { title: 'Un nouvel ordinateur', lines: [
+    ['A', '你的电脑很漂亮！', 'ni3 de5|dian4 nao3|hen3|piao4 liang5!', 'Ton ordinateur est très joli !'],
+    ['B', '谢谢，这是新的。', 'xie4 xie5,|zhe4|shi4|xin1 de5.', "Merci, c'est un nouveau."],
+    ['A', '贵吗？', 'gui4|ma5?', "C'est cher ?"],
+    ['B', '不太贵。', 'bu2|tai4|gui4.', 'Pas trop cher.'],
+    ['A', '我也想买一个。', 'wo3|ye3|xiang3|mai3|yi2 ge4.', "Moi aussi, je veux en acheter un."],
+  ]},
+};
+
+export const SPEAKERS = { A: { name: 'Wáng Míng', hz: '王明' }, B: { name: 'Léa', hz: '莉亚' } };
+
+// Parcours guidé : une leçon = introduction, vocabulaire, dialogue, quiz
+export const LESSONS = [
+  { id: 'tons', title: 'Les tons', zh: '声调', kind: 'tones',
+    intro: 'Avant tout, l’oreille ! Le mandarin a 4 tons et un ton neutre. Écoutez-les, puis entraînez-vous à les reconnaître : 10 bonnes réponses pour valider la leçon.' },
+  { id: 'saluer', title: 'Saluer', zh: '问好', theme: 'salut', dialogue: 'saluer',
+    intro: 'Les premières phrases : dire bonjour, merci et au revoir. Remarquez que 你好 (nǐ hǎo) se prononce « ní hǎo » : deux 3e tons se suivent.' },
+  { id: 'presenter', title: 'Se présenter', zh: '介绍', theme: 'gens', dialogue: 'presenter',
+    intro: 'Je, tu, il… et les gens autour de vous. Le pluriel se fait simplement en ajoutant 们 (men) : 我 → 我们.' },
+  { id: 'compter', title: 'Compter', zh: '数字', theme: 'nombres', dialogue: 'acheter',
+    intro: 'Les nombres chinois sont très logiques : 十一 (dix-un) = 11, 二十 (deux-dix) = 20. Entre un nombre et un nom, on place un classificateur comme 个.' },
+  { id: 'famille', title: 'La famille', zh: '家庭', theme: 'famille', dialogue: 'famille',
+    intro: 'La famille et la maison. Les mots de famille sont souvent redoublés : 爸爸, 妈妈.' },
+  { id: 'temps', title: 'Le temps', zh: '时间', theme: 'temps', dialogue: 'temps',
+    intro: 'Dates, heures et météo. Les jours de la semaine se comptent : 星期一 (semaine-un) = lundi.' },
+  { id: 'manger', title: 'Manger', zh: '吃饭', theme: 'manger', dialogue: 'restaurant',
+    intro: 'Au restaurant ! 想 (xiǎng) + verbe = « avoir envie de ». C’est la façon polie de commander.' },
+  { id: 'lieux', title: 'Se repérer', zh: '地方', theme: 'lieux', dialogue: 'chemin',
+    intro: 'Où est… ? On utilise 在 (zài, « être à ») + lieu. Et on place 前面 (devant) ou 后面 (derrière) après le repère.' },
+  { id: 'verbes', title: 'Agir', zh: '动词', theme: 'verbes', dialogue: 'projets',
+    intro: 'Les verbes ne se conjuguent jamais ! « Je vais, tu vas, il ira… » se disent tous 去 (qù).' },
+  { id: 'questions', title: 'Questionner', zh: '问题', theme: 'mots', dialogue: 'questions',
+    intro: 'Pour poser une question, on remplace simplement le mot inconnu par 什么 (quoi), 谁 (qui), 哪儿 (où)… sans changer l’ordre de la phrase.' },
+  { id: 'decrire', title: 'Décrire', zh: '描述', theme: 'objets', dialogue: 'decrire',
+    intro: 'Adjectifs et objets du quotidien. Rappel : on ne dit pas 是 devant un adjectif, on dit 很 (très).' },
+];

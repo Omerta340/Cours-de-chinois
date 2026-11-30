@@ -11,7 +11,7 @@ const MARKS = {
 };
 
 function parseSyllable(raw) {
-  const m = raw.match(/^([a-zü:]+?)([1-5]?)([?!.,]*)$/i);
+  const m = raw.match(/^([a-zü:]+?)([1-5]?)([?!.,:]*)$/i);
   if (!m) return { text: raw, tone: 0, punct: '' };
   const base = m[1].toLowerCase().replace(/u:|v/g, 'ü');
   const tone = m[2] ? Number(m[2]) : 5;
@@ -65,7 +65,7 @@ export function hanziHTML(hanzi, p) {
   let out = '';
   for (const ch of hanzi) {
     if (!/\p{Script=Han}/u.test(ch)) { out += ch; continue; }
-    if (ch === '儿' && prevErhua) {
+    if ((ch === '儿' || ch === '兒') && prevErhua) {
       out += `<span class="t${sylls[k - 1].tone}">${ch}</span>`;
       prevErhua = false;
       continue;
@@ -76,4 +76,20 @@ export function hanziHTML(hanzi, p) {
     out += `<span class="t${s.tone}">${ch}</span>`;
   }
   return out;
+}
+
+const isErhua = s => s.base && s.base.length > 2 && s.base.endsWith('r') && s.base !== 'er';
+
+// Découpe une phrase en mots : [{ hz, py }] (la ponctuation est ignorée)
+export function segment(hanzi, p) {
+  const chars = [...hanzi].filter(ch => /\p{Script=Han}/u.test(ch));
+  let k = 0;
+  return parsePinyin(p).map(word => {
+    let hz = '';
+    for (const s of word) {
+      hz += chars[k++] || '';
+      if (isErhua(s) && (chars[k] === '儿' || chars[k] === '兒')) hz += chars[k++];
+    }
+    return { hz, py: joinWord(word.map(s => ({ ...s, punct: '' })), false) };
+  });
 }

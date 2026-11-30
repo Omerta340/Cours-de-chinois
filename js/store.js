@@ -1,0 +1,103 @@
+// Progression : répétition espacée, activité du jour, statistiques.
+import { WORDS } from './data.js';
+import { load, save, settings } from './core.js';
+
+export const today = () => {
+  const d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+};
+
+// Intervalle (en jours) avant la prochaine révision, selon le niveau du mot
+const INTERVALS = [0, 1, 2, 4, 7, 15, 30];
+
+/* ---------- Mots : niveau + date de prochaine révision ---------- */
+
+const progress = load('progress', {});
+for (const [k, v] of Object.entries(progress)) {
+  if (typeof v === 'number') progress[k] = { l: v, d: today() }; // ancien format
+}
+
+export const levelOf = w => progress[w.id]?.l || 0;
+export const isMastered = w => levelOf(w) >= 3;
+export const isSeen = w => !!progress[w.id];
+
+export function review(w, ok) {
+  const t = today();
+  if (!progress[w.id]) countNew();
+  const e = progress[w.id] || { l: 0, d: t };
+  if (ok) { e.l = Math.min(e.l + 1, 6); e.d = t + INTERVALS[e.l]; } else { e.l = 0; e.d = t; }
+  progress[w.id] = e;
+  save('progress', progress);
+  logActivity(ok);
+}
+
+export const dueWords = () => WORDS.filter(w => progress[w.id] && progress[w.id].d <= today());
+
+function newLog() {
+  const log = load('newlog', { day: 0, n: 0 });
+  return log.day === today() ? log : { day: today(), n: 0 };
+}
+function countNew() { const log = newLog(); log.n++; save('newlog', log); }
+export const newLeftToday = () => Math.max(0, settings.newPerDay - newLog().n);
+export const nextNewWords = () => WORDS.filter(w => !progress[w.id]).slice(0, newLeftToday());
+
+export function reviewQueue() {
+  const due = dueWords().sort((a, b) => levelOf(a) - levelOf(b));
+  return [...due, ...nextNewWords()];
+}
+
+/* ---------- Activité quotidienne et série ---------- */
+
+const activity = load('activity', {}); // { jour: { n: réponses, ok: bonnes réponses } }
+
+export function logActivity(ok) {
+  const t = today();
+  const a = activity[t] || { n: 0, ok: 0 };
+  a.n++;
+  if (ok) a.ok++;
+  activity[t] = a;
+  save('activity', activity);
+}
+
+export const todayCount = () => activity[today()]?.n || 0;
+export const goalReached = day => (activity[day]?.n || 0) >= settings.goal;
+
+export function streak() {
+  let d = today();
+  if (!goalReached(d)) d--; // la série d'aujourd'hui n'est pas encore perdue
+  let n = 0;
+  while (goalReached(d)) { n++; d--; }
+  return n;
+}
+
+export function lastDays(count = 7) {
+  const t = today();
+  return Array.from({ length: count }, (_, i) => {
+    const day = t - (count - 1 - i);
+    return { day, n: activity[day]?.n || 0 };
+  });
+}
+
+export function totals() {
+  let n = 0, ok = 0;
+  for (const a of Object.values(activity)) { n += a.n; ok += a.ok; }
+  return { n, ok };
+}
+
+/* ---------- Tons confondus (exercice d'écoute) ---------- */
+
+const toneStats = load('tones', {}); // clé "entendu-répondu" → nombre
+
+export function logTone(actual, picked) {
+  const k = `${actual}-${picked}`;
+  toneStats[k] = (toneStats[k] || 0) + 1;
+  save('tones', toneStats);
+  logActivity(actual === picked);
+}
+export const toneCount = (actual, picked) => toneStats[`${actual}-${picked}`] || 0;
+
+/* ---------- Leçons terminées ---------- */
+
+const lessonsDone = load('lessons', {});
+export const isLessonDone = id => !!lessonsDone[id];
+export function completeLesson(id) { lessonsDone[id] = true; save('lessons', lessonsDone); }

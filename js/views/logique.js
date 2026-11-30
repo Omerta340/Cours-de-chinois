@@ -1,0 +1,69 @@
+import { CHAR_TYPES, RADICALS, GRAMMAR } from '../data.js';
+import { esc, sayBtn, hz, showHz, pinyinHTML, pinyinText, state, rerender } from '../core.js';
+
+export function viewLogique() {
+  const secs = [['construction', 'Construction'], ['cles', 'Les clés'], ['grammaire', 'Grammaire']];
+  const seg = `<div class="seg">${secs.map(([id, label]) =>
+    `<button class="${state.logicSec === id ? 'on' : ''}" data-act="logic-sec" data-id="${id}">${label}</button>`).join('')}</div>`;
+  let body;
+  if (state.logicSec === 'construction') {
+    body = `
+      <section class="hero">
+        <p class="eyebrow">La logique de l’écriture</p>
+        <h2>Les caractères ne sont pas des dessins au hasard</h2>
+        <p>Chaque caractère est construit selon l’un de ces 4 principes. Touchez un caractère pour l’écouter et voir comment il s’écrit.</p>
+      </section>
+      ${CHAR_TYPES.map((t, i) => `
+        <section>
+          <h3 class="section-title"><span class="step">${i + 1}</span>${t.title} <span class="hz-inline">${showHz(t.zh)}</span></h3>
+          <p class="muted section-sub">${t.intro}</p>
+          <div class="char-grid ${t.id === 'agreg' || t.id === 'phono' ? 'wide' : ''}">
+            ${t.items.map(([ch, py, fr, how]) => `
+              <button class="char-card" data-act="char" data-ch="${ch}" data-py="${py}" data-fr="${esc(fr)}" data-how="${esc(how)}">
+                <span class="hz">${hz(ch)}</span>
+                <span class="char-info">${pinyinHTML(py)} <b>${fr}</b><small>${how}</small></span>
+              </button>`).join('')}
+          </div>
+        </section>`).join('')}`;
+  } else if (state.logicSec === 'cles') {
+    body = `
+      <section class="hero">
+        <p class="eyebrow">Les clés (radicaux)</p>
+        <h2>Le sens se cache dans les morceaux</h2>
+        <p>La <b>clé</b> est la partie d’un caractère qui indique sa famille de sens. Tout ce qui contient 氵 parle d’eau, tout ce qui contient 口 parle de la bouche…</p>
+      </section>
+      <div class="radical-grid">
+        ${RADICALS.map(([r, fr, ex]) => `
+          <div class="card radical">
+            <div class="radical-head"><span class="hz">${r}</span><span>${fr}</span></div>
+            <div class="radical-ex">${ex.map(([ch, py, m]) => `
+              <button data-act="char" data-ch="${ch}" data-py="${py}" data-fr="${esc(m)}" data-how="${esc(`Clé ${r} : ${fr}`)}"><span class="hz">${hz(ch)}</span><small>${pinyinText(py)}</small><small class="muted">${m}</small></button>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else {
+    body = `
+      <section class="hero">
+        <p class="eyebrow">La logique de la phrase</p>
+        <h2>Une grammaire étonnamment simple</h2>
+        <p>Pas de conjugaison, pas d’accord, pas de genre. L’ordre des mots fait presque tout le travail.</p>
+      </section>
+      <div class="stack">
+        ${GRAMMAR.map((g, i) => `
+          <div class="card grammar">
+            <h4><span class="step">${i + 1}</span>${g.title}</h4>
+            <p>${g.text}</p>
+            ${g.ex.map(([h, py, fr]) => `
+              <div class="sentence">
+                <div><span class="hz">${hz(h, py)}</span><br>${pinyinHTML(py)}<br><span class="muted small">${fr}</span></div>
+                ${sayBtn(h)}
+              </div>`).join('')}
+          </div>`).join('')}
+      </div>`;
+  }
+  return seg + body;
+}
+
+export const logiqueActions = {
+  'logic-sec'(el) { state.logicSec = el.dataset.id; rerender(false); },
+};
