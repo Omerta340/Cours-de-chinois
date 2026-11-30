@@ -8,8 +8,8 @@
 
 export const SCENES = [
   {
-    id: 'hotel', time: '8 h', title: 'À l’hôtel', zh: '酒店', py: 'jiu3 dian4', decor: '🏨', sky: 'matin',
-    npc: { e: '👩‍💼', zh: '前台', py: 'qian2 tai2', fr: 'la réceptionniste' },
+    id: 'hotel', time: '8 h', title: 'À l’hôtel', zh: '酒店', py: 'jiu3 dian4', decor: 'hotel', sky: 'matin',
+    npc: { e: 'receptionniste', zh: '前台', py: 'qian2 tai2', fr: 'la réceptionniste' },
     intro: 'Vous vous réveillez à Pékin. Avant de sortir, vous passez à l’accueil de l’hôtel.',
     nodes: {
       start: {
@@ -47,8 +47,8 @@ export const SCENES = [
     },
   },
   {
-    id: 'marche', time: '10 h', title: 'Au marché', zh: '市场', py: 'shi4 chang3', decor: '🧺', sky: 'matin',
-    npc: { e: '👨‍🌾', zh: '老板', py: 'lao3 ban3', fr: 'le marchand de fruits' },
+    id: 'marche', time: '10 h', title: 'Au marché', zh: '市场', py: 'shi4 chang3', decor: 'panier', sky: 'matin',
+    npc: { e: 'marchand', zh: '老板', py: 'lao3 ban3', fr: 'le marchand de fruits' },
     intro: 'Petite faim : vous vous arrêtez devant un étal de fruits.',
     nodes: {
       start: {
@@ -107,8 +107,8 @@ export const SCENES = [
     },
   },
   {
-    id: 'restaurant', time: '12 h', title: 'Au restaurant', zh: '餐厅', py: 'can1 ting1', decor: '🍜', sky: 'midi',
-    npc: { e: '🧑‍🍳', zh: '服务员', py: 'fu2 wu4 yuan2', fr: 'le serveur' },
+    id: 'restaurant', time: '12 h', title: 'Au restaurant', zh: '餐厅', py: 'can1 ting1', decor: 'nouilles', sky: 'midi',
+    npc: { e: 'serveur', zh: '服务员', py: 'fu2 wu4 yuan2', fr: 'le serveur' },
     intro: 'Midi : une bonne odeur sort d’un petit restaurant. Vous entrez.',
     nodes: {
       start: {
@@ -167,8 +167,8 @@ export const SCENES = [
     },
   },
   {
-    id: 'taxi', time: '14 h', title: 'En taxi', zh: '出租车', py: 'chu1 zu1 che1', decor: '🚕', sky: 'midi',
-    npc: { e: '🧔', zh: '司机', py: 'si1 ji1', fr: 'le chauffeur' },
+    id: 'taxi', time: '14 h', title: 'En taxi', zh: '出租车', py: 'chu1 zu1 che1', decor: 'taxi', sky: 'midi',
+    npc: { e: 'chauffeur', zh: '司机', py: 'si1 ji1', fr: 'le chauffeur' },
     intro: 'Cet après-midi, visite ! Vous levez la main et un taxi s’arrête.',
     nodes: {
       start: {
@@ -210,8 +210,8 @@ export const SCENES = [
     },
   },
   {
-    id: 'the', time: '16 h', title: 'Au salon de thé', zh: '茶馆', py: 'cha2 guan3', decor: '🍵', sky: 'apresmidi',
-    npc: { e: '👵', zh: '王奶奶', py: 'Wang2|nai3 nai5', fr: 'Mamie Wang' },
+    id: 'the', time: '16 h', title: 'Au salon de thé', zh: '茶馆', py: 'cha2 guan3', decor: 'the', sky: 'apresmidi',
+    npc: { e: 'mamie', zh: '王奶奶', py: 'Wang2|nai3 nai5', fr: 'Mamie Wang' },
     intro: 'Une pause dans un vieux salon de thé. La patronne, Mamie Wang, vient vous servir.',
     nodes: {
       start: {
@@ -254,8 +254,8 @@ export const SCENES = [
     },
   },
   {
-    id: 'gare', time: '18 h', title: 'À la gare', zh: '火车站', py: 'huo3 che1 zhan4', decor: '🚄', sky: 'soir',
-    npc: { e: '👩‍✈️', zh: '售票员', py: 'shou4 piao4 yuan2', fr: 'la guichetière' },
+    id: 'gare', time: '18 h', title: 'À la gare', zh: '火车站', py: 'huo3 che1 zhan4', decor: 'train', sky: 'soir',
+    npc: { e: 'guichetiere', zh: '售票员', py: 'shou4 piao4 yuan2', fr: 'la guichetière' },
     intro: 'Dernière étape : acheter un billet de train pour continuer le voyage.',
     nodes: {
       start: {

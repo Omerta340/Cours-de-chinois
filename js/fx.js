@@ -1,5 +1,5 @@
 // Effets : sons de jeu (synthétisés), vibrations, confettis et pétards, dragon volant, écran de démarrage.
-import { settings } from './core.js';
+import { settings, art } from './core.js';
 
 /* ---------- Sons ---------- */
 
@@ -113,7 +113,7 @@ export function dragonFlight() {
   if (reduced()) return;
   const d = document.createElement('div');
   d.className = 'fx-dragon';
-  d.innerHTML = '<img src="icons/logo.svg" alt=""><span>🐉</span>';
+  d.innerHTML = `<img src="icons/logo.svg" alt=""><span>${art('dragon')}</span>`;
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 2600);
 }

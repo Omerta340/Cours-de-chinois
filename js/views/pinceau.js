@@ -1,5 +1,5 @@
 // Calligraphie au pinceau (书法) : tracer au doigt avec un effet d'encre, la note du maître, et des rouleaux à garder.
-import { $, esc, icon, hz, showHz, sayBtn, pinyinHTML, load, save, toast, openSheet, closeSheet, state, rerender } from '../core.js';
+import { $, esc, icon, hz, showHz, sayBtn, pinyinHTML, load, save, toast, openSheet, closeSheet, state, rerender, art } from '../core.js';
 import { today } from '../store.js';
 import { reward, profile, levelInfo, gradeOf, registerFact } from '../game.js';
 import { writerHTML, mountWriter, animate } from '../writer.js';
@@ -213,7 +213,7 @@ function resultHTML() {
         <div><p class="eyebrow">La note du maître · 老师</p><b class="calli-score">${res.score} / 100</b><span class="small">${g.fr} · <span class="hz">${hz(g.zh, g.py)}</span></span></div>
       </div>
       <ul class="calli-comments small">${comments(res).map(c => `<li>${frText(c)}</li>`).join('')}</ul>
-      ${res.score ? `<button class="btn wide" data-act="calli-keep">📜 Encadrer en rouleau</button>` : ''}
+      ${res.score ? `<button class="btn wide" data-act="calli-keep">${art('rouleau')} Encadrer en rouleau</button>` : ''}
     </div>`;
 }
 

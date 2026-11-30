@@ -1,6 +1,6 @@
 // Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères.
 import { WORDS, DRILL, TONES } from '../data.js';
-import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
+import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isSeen } from '../store.js';
 import { reward } from '../game.js';
@@ -8,10 +8,10 @@ import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
 
 export const GAMES = [
-  { id: 'paires', title: 'Paires', zh: '配对', icon: '🀄', desc: 'Associez chaque caractère à sa traduction.' },
-  { id: 'pluie', title: 'Pluie de caractères', zh: '字雨', icon: '🌧️', desc: 'Touchez le bon caractère avant qu’il ne tombe.' },
-  { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: '⏱️', desc: 'Un maximum de tons justes en 60 secondes.' },
-  { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: '🧩', desc: 'Réunissez deux morceaux pour former un caractère.' },
+  { id: 'paires', title: 'Paires', zh: '配对', icon: 'mahjong', desc: 'Associez chaque caractère à sa traduction.' },
+  { id: 'pluie', title: 'Pluie de caractères', zh: '字雨', icon: 'pluie', desc: 'Touchez le bon caractère avant qu’il ne tombe.' },
+  { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: 'chrono', desc: 'Un maximum de tons justes en 60 secondes.' },
+  { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: 'puzzle', desc: 'Réunissez deux morceaux pour former un caractère.' },
 ];
 
 const best = load('bestScores', {});
@@ -41,7 +41,7 @@ function menuHTML() {
     </section>
     <div class="game-grid">${GAMES.map(g => `
       <button class="game-tile g-${g.id}" data-act="game-start" data-id="${g.id}">
-        <span class="game-icon">${g.icon}</span>
+        <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
         <small>${g.desc}</small>
@@ -62,7 +62,7 @@ function topHTML(title, extra = '') {
 function endHTML(g, lines, score) {
   return `
     <div class="card done game-end">
-      <div class="done-emoji">${g.emoji || '🏮'}</div>
+      <div class="done-emoji">${art(g.emoji || 'lanterne')}</div>
       ${lines}
       ${challengeResult(g.id, score)}
       <div class="row-center">
@@ -95,7 +95,7 @@ function pairesHTML(g) {
       const shown = g.open.includes(i) || g.found.has(c.pair);
       return `<button class="mem-card ${shown ? 'shown' : ''} ${g.found.has(c.pair) ? 'found' : ''}" data-act="mem-flip" data-i="${i}">
         <span class="mem-back"><span class="hz">${hz('龙')}</span></span>
-        <span class="mem-front">${c.side === 'hz' ? `<span class="hz">${hz(c.w.hanzi)}</span>` : `<span class="mem-fr">${esc(c.w.fr)}</span>`}</span>
+        <span class="mem-front">${c.side === 'hz' ? `<span class="hz">${hz(c.w.hanzi)}</span><small class="mem-py">${pinyinHTML(c.w.py)}</small>` : `<span class="mem-fr">${esc(c.w.fr)}</span>`}</span>
       </button>`;
     }).join('')}</div>`;
 }
@@ -144,18 +144,19 @@ function flipCard(i) {
 let rainFrame = null;
 
 function startPluie() {
-  state.game = { id: 'pluie', score: 0, lives: 3, round: null, end: false, words: pool(8, shortFr) };
+  state.game = { id: 'pluie', score: 0, lives: 5, round: null, end: false, words: pool(8, shortFr) };
 }
 
 function newRainRound() {
   const g = state.game;
   const target = pick(g.words);
-  const others = shuffle(g.words.filter(w => w.hanzi !== target.hanzi && w.fr !== target.fr)).slice(0, 3);
+  // Au début, 3 caractères seulement ; 4 ensuite
+  const others = shuffle(g.words.filter(w => w.hanzi !== target.hanzi && w.fr !== target.fr && ![...w.hanzi].some(c => target.hanzi.includes(c)))).slice(0, g.score < 6 ? 2 : 3);
   const lanes = shuffle([0, 1, 2, 3]);
   g.round = {
     target,
     drops: shuffle([target, ...others]).map((w, k) => ({ w, lane: lanes[k], y: -60 - Math.random() * 120 })),
-    speed: Math.min(230, 75 + g.score * 7),
+    speed: Math.min(165, 48 + g.score * 4),
     last: performance.now(),
   };
 }
@@ -165,7 +166,7 @@ function pluieHTML(g) {
     return topHTML('Pluie de caractères') + endHTML(g, `<h3>Fin de l’averse !</h3>
       <p><b>${g.score}</b> caractère${g.score > 1 ? 's' : ''} attrapé${g.score > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
   }
-  return `${topHTML('Pluie de caractères', `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${'🏮'.repeat(g.lives)}</span>`)}
+  return `${topHTML('Pluie de caractères', `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${art('lanterne').repeat(g.lives)}</span>`)}
     <div class="rain-target"><small>Touchez</small><b id="rain-word"></b></div>
     <div class="rain-field" id="rain-field"></div>`;
 }
@@ -181,7 +182,7 @@ function drawRain() {
   const h = field.clientHeight;
   $('#rain-word').textContent = r.target.fr;
   if (!field.children.length) {
-    field.innerHTML = r.drops.map((d, k) => `<button class="drop" data-act="rain-hit" data-k="${k}" style="left:${d.lane * 25}%"><span class="hz">${hz(d.w.hanzi)}</span></button>`).join('');
+    field.innerHTML = r.drops.map((d, k) => `<button class="drop" data-act="rain-hit" data-k="${k}" style="left:${d.lane * 25}%"><span class="hz">${hz(d.w.hanzi)}</span><small class="drop-py">${pinyinText(d.w.py)}</small></button>`).join('');
   }
   let missed = false;
   r.drops.forEach((d, k) => {
@@ -207,7 +208,7 @@ function loseLife(msg) {
   g.lives--;
   sfx('ko'); buzz([30, 40, 30]);
   toast(msg);
-  $('#rain-lives') && ($('#rain-lives').textContent = '🏮'.repeat(Math.max(0, g.lives)));
+  $('#rain-lives') && ($('#rain-lives').innerHTML = art('lanterne').repeat(Math.max(0, g.lives)));
   $('#rain-field')?.classList.add('shake');
   setTimeout(() => $('#rain-field')?.classList.remove('shake'), 400);
   if (g.lives <= 0) {
@@ -264,7 +265,7 @@ function courseHTML(g) {
   if (!g.start) {
     return `${topHTML('Course de tons')}
       <div class="card done">
-        <div class="done-emoji">⏱️</div>
+        <div class="done-emoji">${art('chrono')}</div>
         <h3>60 secondes</h3>
         <p class="muted">Écoutez la syllabe et touchez son ton, le plus vite possible.</p>
         <button class="btn" data-act="race-go">${icon('play')} Partez !</button>
@@ -331,7 +332,7 @@ function startAssembleur() {
 function newTray() {
   const g = state.game;
   const [, , , parts] = g.list[g.pos];
-  const extra = shuffle(PARTS.filter(p => !parts.includes(p))).slice(0, 6 - parts.length);
+  const extra = shuffle(PARTS.filter(p => !parts.includes(p))).slice(0, 4 - parts.length);
   g.tray = shuffle([...parts, ...extra]).map((p, k) => ({ p, k }));
   g.picked = [];
   g.solved = false;
@@ -353,6 +354,7 @@ function assembleurHTML(g) {
       <small class="muted">Formez le caractère qui veut dire</small>
       <b>« ${esc(fr)} »</b>
       <span>${pinyinHTML(py)}</span>
+      ${g.missed && !g.solved ? `<span class="small asm-hint">${art('ampoule')} Indice : ${esc(how)}</span>` : ''}
     </div>
     <div class="asm-board ${g.wrong ? 'shake' : ''} ${g.solved ? 'solved' : ''}">
       ${g.solved ? `<span class="hz asm-result">${hz(ch, py)}</span>` : slots}

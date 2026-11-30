@@ -1,5 +1,5 @@
 // Premier lancement : quatre écrans pour découvrir l'app, puis directement la leçon 1.
-import { $, icon, hz, load, save, contourSVG, pinyinHTML, state, rerender } from '../core.js';
+import { $, icon, hz, load, save, contourSVG, pinyinHTML, state, rerender, art } from '../core.js';
 import { TONES } from '../data.js';
 import { AVATARS, ownsAvatar, avatarHTML, register, profile } from '../game.js';
 
@@ -21,9 +21,9 @@ const STEPS = [
     <h2>Bienvenue ! <span class="hz">${hz('欢迎')}</span></h2>
     <p>Apprenez le mandarin pas à pas, depuis le français.</p>
     <ul class="ob-list">
-      <li><span>🎧</span> Des mots prononcés par de vrais Chinois</li>
-      <li><span>✍️</span> Les caractères expliqués et tracés au doigt</li>
-      <li><span>🏮</span> Un jeu pour progresser chaque jour</li>
+      <li><span>${art('casque')}</span> Des mots prononcés par de vrais Chinois</li>
+      <li><span>${art('ecrire')}</span> Les caractères expliqués et tracés au doigt</li>
+      <li><span>${art('lanterne')}</span> Un jeu pour progresser chaque jour</li>
     </ul>`,
   () => `
     <h2>Une langue qui chante</h2>

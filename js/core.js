@@ -174,6 +174,7 @@ export function hz(hanzi, py) {
 }
 export const showHz = hanzi => (settings.trad ? toTrad(hanzi) : hanzi);
 export { pinyinHTML, pinyinText };
+export { art, artURL } from './art.js';
 
 /* ---------- Sceaux des thèmes ---------- */
 

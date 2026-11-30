@@ -1,13 +1,18 @@
 // Registre impérial : profil local (pseudo, image, grade), carte de lettré, sauvegarde de la progression.
 import { WORDS } from '../data.js';
-import { $, esc, icon, hz, toast, save, pinyinHTML, openSheet, closeSheet, rerender } from '../core.js';
+import { $, esc, icon, hz, toast, save, load, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
 import { isMastered, streak, today } from '../store.js';
 import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
   openShop, setShopTab, shopHTML, xp,
   TITLES, titleOwned, currentTitle, setTitle, unlockHint,
+  SKINS, ownsSkin, currentSkin, equipSkin, hasBadge,
 } from '../game.js';
+import { GARDEN } from './jardin.js';
+import { FETES } from '../fetes.js';
+import { accountSectionHTML, openLinkSheet } from './compte.js';
+import { evenementsActions } from './evenements.js';
 
 const dayToDate = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -20,7 +25,7 @@ export function registerCardHTML() {
   return `
     <div class="card register-card">
       <div class="register-head">
-        <span class="register-scroll" aria-hidden="true">📜</span>
+        <span class="register-scroll" aria-hidden="true">${art('rouleau')}</span>
         <div><p class="eyebrow">Registre impérial</p><h3>Inscrivez-vous au registre</h3></div>
       </div>
       <p class="small muted">Choisissez un nom de lettré et une image. Tout reste sur votre iPhone.</p>
@@ -29,6 +34,7 @@ export function registerCardHTML() {
         <button class="reg-av ${a.id === regAvatar ? 'on' : ''}" data-act="reg-avatar" data-id="${a.id}" aria-label="${a.fr}">${avatarHTML(a.id)}</button>`).join('')}
       </div>
       <button class="btn wide" data-act="register">${icon('check')} S’inscrire</button>
+      <p class="center small"><button class="link" data-act="acct-open-link">Déjà un compte sur un autre appareil ? Le retrouver ici</button></p>
     </div>`;
 }
 
@@ -99,18 +105,10 @@ function carteHTML() {
         <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="Pseudo">
         <button class="btn small" data-act="profile-rename">Renommer</button>
       </div>
-      <p class="small muted">Mes images :</p>
-      <div class="register-avatars">${AVATARS.filter(a => ownsAvatar(a.id)).map(a => `
-        <button class="reg-av ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}" aria-label="${a.fr}">${avatarHTML(a.id)}</button>`).join('')}
-        <button class="reg-av more" data-act="avatar-shop" aria-label="Obtenir d’autres images">${icon('play')}<small>Boutique</small></button>
-      </div>
+      ${collectionHTML(p)}
 
-      <h3 class="section-title">Titres</h3>
-      <p class="small muted">Gagnez des titres en progressant. Touchez-en un pour le porter sous votre nom.</p>
-      <div class="title-list">${TITLES.map(t => titleOwned(t.id)
-        ? `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`
-        : `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`).join('')}</div>
-      ${p.title ? '<p class="link-row"><button class="link" data-act="title-set" data-id="">Ne porter aucun titre</button></p>' : ''}
+      <h3 class="section-title">Mon compte</h3>
+      ${accountSectionHTML()}
 
       <h3 class="section-title">Sauvegarde</h3>
       <p class="small muted">Votre progression est enregistrée sur cet iPhone. Gardez-en une copie pour la retrouver si vous changez de téléphone ou effacez Safari.</p>
@@ -119,6 +117,78 @@ function carteHTML() {
         <label class="btn small ghost file-btn">Restaurer une sauvegarde<input type="file" accept="application/json,.json" data-input="import" hidden></label>
       </div>
     </div>`;
+}
+
+/* ---------- Ma collection : tout ce qui a été débloqué, pour personnaliser son espace ---------- */
+
+let collTab = 'images';
+
+function lockText(item) {
+  if (item.unlock) return unlockHint(item.unlock);
+  if (item.rare === 'coffre') return `${art('cadeau')} Coffre du jour`;
+  if (item.rare === 'fete') return `${art('lanterne')} Pendant une fête`;
+  return `${coinIcon()} ${item.price} · boutique`;
+}
+
+function collectionHTML(p) {
+  const planted = load('garden', {});
+  const festivals = Object.keys((load('game', {}).festivals) || {}).length;
+  const ownedFetes = FETES.filter(f => ownsAvatar(f.avatar)).length;
+  const tabs = [
+    ['images', 'Images', AVATARS.filter(a => ownsAvatar(a.id)).length, AVATARS.length],
+    ['couleurs', 'Couleurs', SKINS.filter(s => ownsSkin(s.id)).length, SKINS.length],
+    ['titres', 'Titres', TITLES.filter(t => titleOwned(t.id)).length, TITLES.length],
+    ['badges', 'Badges', badgeCount(), BADGES.length],
+    ['jardin', 'Jardin', GARDEN.filter(e => planted[e.id]).length, GARDEN.length],
+    ['fetes', 'Fêtes', ownedFetes, FETES.length],
+  ];
+  let body = '';
+  if (collTab === 'images') {
+    body = `<p class="small muted">Touchez une image pour la porter.</p>
+      <div class="coll-grid">${AVATARS.map(a => ownsAvatar(a.id)
+        ? `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`
+        : `<div class="coll-item locked">${avatarHTML(a.id)}<small>${esc(a.fr)}</small><em>${lockText(a)}</em></div>`).join('')}</div>
+      <button class="btn small ghost" data-act="avatar-shop">${coinIcon()} Ouvrir la boutique</button>`;
+  } else if (collTab === 'couleurs') {
+    body = `<p class="small muted">La couleur de toute l’app.</p>
+      <div class="coll-grid colors">${SKINS.map(s => ownsSkin(s.id)
+        ? `<button class="coll-item ${currentSkin() === s.id ? 'on' : ''}" data-act="coll-skin" data-id="${s.id}"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small></button>`
+        : `<div class="coll-item locked"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small><em>${lockText(s)}</em></div>`).join('')}</div>`;
+  } else if (collTab === 'titres') {
+    body = `<p class="small muted">Touchez un titre pour le porter sous votre nom.</p>
+      <div class="title-list">${TITLES.map(t => titleOwned(t.id)
+        ? `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`
+        : `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`).join('')}</div>
+      ${p.title ? '<p class="link-row"><button class="link" data-act="title-set" data-id="">Ne porter aucun titre</button></p>' : ''}`;
+  } else if (collTab === 'badges') {
+    body = `<div class="badge-grid">${BADGES.map(([id, ch, name, cond]) => `
+      <div class="badge ${hasBadge(id) ? 'got' : ''}">${sealHTML(ch, 'round')}<b>${name}</b><small>${cond}</small></div>`).join('')}</div>`;
+  } else if (collTab === 'jardin') {
+    body = `<div class="coll-list">${GARDEN.map(e => planted[e.id]
+      ? `<div class="coll-row"><span class="hz">${hz(e.hz, e.py)}</span><span><b>${esc(e.fr)}</b><br><small>${pinyinHTML(e.py)}</small></span></div>`
+      : `<div class="coll-row locked"><span class="garden-q">?</span><span><b>${esc(e.fr)}</b></span></div>`).join('')}</div>
+      <button class="btn small" data-act="garden-open">Voir mon jardin</button>`;
+  } else {
+    body = `<p class="small muted">${festivals} événement${festivals > 1 ? 's' : ''} de fête terminé${festivals > 1 ? 's' : ''}.</p>
+      <div class="coll-grid">${FETES.map(f => `
+        <div class="coll-item ${ownsAvatar(f.avatar) ? '' : 'locked'}">${avatarHTML(f.avatar)}<small>${esc(f.fr)}</small>${ownsAvatar(f.avatar) ? '' : '<em>Pendant la fête</em>'}</div>`).join('')}</div>
+      <button class="btn small" data-act="coll-fetes">${art('lanterne')} Calendrier des fêtes</button>`;
+  }
+  return `
+    <h3 class="section-title">Ma collection</h3>
+    <div class="coll" id="collection">
+      <div class="coll-tabs" role="tablist">${tabs.map(([id, label, n, total]) => `
+        <button class="${collTab === id ? 'on' : ''}" role="tab" aria-selected="${collTab === id}" data-act="coll-tab" data-id="${id}">${label}<small>${n}/${total}</small></button>`).join('')}</div>
+      <div class="coll-body">${body}</div>
+    </div>`;
+}
+
+// Redessine la fiche sans remonter en haut
+function refreshCarte() {
+  const panel = $('.sheet-panel');
+  const y = panel ? panel.scrollTop : 0;
+  $('#sheet-content').innerHTML = carteHTML();
+  if (panel) panel.scrollTop = y;
 }
 
 export function openCarte() {
@@ -187,16 +257,20 @@ export const profilActions = {
     toast(`Bienvenue au registre impérial, ${name} !`);
   },
   'open-carte'() { openCarte(); },
-  'title-set'(el) { setTitle(el.dataset.id || null); openCarte(); rerender(); },
+  'title-set'(el) { setTitle(el.dataset.id || null); refreshCarte(); rerender(); },
+  'coll-tab'(el) { collTab = el.dataset.id; refreshCarte(); },
+  'coll-skin'(el) { equipSkin(el.dataset.id); refreshCarte(); rerender(); },
+  'coll-fetes'() { closeSheet(); evenementsActions['ev-open']({ dataset: {} }); },
+  'acct-open-link'() { openLinkSheet(); },
   'profile-rename'() {
     const name = $('#profile-name')?.value.trim();
     if (!name) return;
     renameProfile(name);
-    openCarte();
+    refreshCarte();
     rerender();
     toast('Pseudo modifié.');
   },
-  'profile-avatar'(el) { equipAvatar(el.dataset.id); openCarte(); rerender(); },
+  'profile-avatar'(el) { equipAvatar(el.dataset.id); refreshCarte(); rerender(); },
   'avatar-shop'() { setShopTab('avatars'); openShop(); },
   'shop-tab'(el) { setShopTab(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); },
   'avatar-buy'(el) {

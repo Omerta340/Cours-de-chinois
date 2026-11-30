@@ -1,26 +1,26 @@
 // Le zodiaque chinois (生肖) : votre animal et votre élément, la légende de la Grande Course.
-import { $, esc, hz, showHz, sayBtn, pinyinHTML, openSheet, load, save, toast } from '../core.js';
+import { $, esc, hz, showHz, sayBtn, pinyinHTML, openSheet, load, save, toast, art } from '../core.js';
 import { setShopTab, openShop } from '../game.js';
 import { sfx, confetti } from '../fx.js';
 
 // Date du Nouvel An chinois (mois + jour) de 1920 à 2040, calculée avec le calendrier chinois
 const CNY_FROM = 1920;
-const CNY = '220,208,128,216,205,124,213,202,123,210,130,217,206,126,214,204,124,211,131,219,208,127,215,205,125,213,202,122,210,129,217,206,127,214,204,124,212,131,218,208,128,215,205,125,213,202,121,209,130,217,206,127,215,203,123,211,131,218,207,128,216,205,125,213,202,220,209,129,217,206,127,215,204,123,210,131,219,207,128,216,205,124,212,201,122,209,129,218,207,126,214,203,123,210,131,219,208,128,216,205,125,212,201,122,210,129,217,207,126,213,202,123,211,131,219,208,128,215,204,124,212'.split(',');
+const CNY = '220,208,128,216,205,124,213,202,123,210,130,217,206,126,214,204,124,211,131,219,208,127,215,205,125,213,202,122,210,129,217,206,127,214,203,124,212,131,218,208,128,215,205,125,213,202,121,209,130,217,206,127,215,203,123,211,131,218,207,128,216,205,125,213,202,220,209,129,217,206,127,215,204,123,210,131,219,207,128,216,205,124,212,201,122,209,129,218,207,126,214,203,123,210,131,219,208,128,216,205,125,212,201,122,210,129,217,206,126,213,203,123,211,131,219,208,128,215,204,124,212'.split(',');
 
-// [image de profil, émoji, caractère, pinyin, nom, traits]
+// [image de profil, illustration, caractère, pinyin, nom, traits]
 export const ANIMALS = [
-  ['rat', '🐀', '鼠', 'shu3', 'Rat', ['malin', 'curieux', 'débrouillard']],
-  ['boeuf', '🐂', '牛', 'niu2', 'Bœuf', ['patient', 'travailleur', 'fiable']],
-  ['tigre', '🐅', '虎', 'hu3', 'Tigre', ['courageux', 'passionné', 'indépendant']],
-  ['lapin', '🐇', '兔', 'tu4', 'Lapin', ['doux', 'élégant', 'prudent']],
-  ['dragon', '🐉', '龙', 'long2', 'Dragon', ['ambitieux', 'généreux', 'charismatique']],
-  ['serpent', '🐍', '蛇', 'she2', 'Serpent', ['sage', 'intuitif', 'mystérieux']],
-  ['cheval', '🐎', '马', 'ma3', 'Cheval', ['énergique', 'libre', 'enthousiaste']],
-  ['chevre', '🐐', '羊', 'yang2', 'Chèvre', ['créatif', 'gentil', 'rêveur']],
-  ['singe', '🐒', '猴', 'hou2', 'Singe', ['espiègle', 'inventif', 'vif']],
-  ['coq', '🐓', '鸡', 'ji1', 'Coq', ['franc', 'travailleur', 'observateur']],
-  ['chien', '🐕', '狗', 'gou3', 'Chien', ['loyal', 'honnête', 'protecteur']],
-  ['cochon', '🐖', '猪', 'zhu1', 'Cochon', ['généreux', 'sincère', 'bon vivant']],
+  ['rat', 'rat', '鼠', 'shu3', 'Rat', ['malin', 'curieux', 'débrouillard']],
+  ['boeuf', 'boeuf', '牛', 'niu2', 'Bœuf', ['patient', 'travailleur', 'fiable']],
+  ['tigre', 'tigre', '虎', 'hu3', 'Tigre', ['courageux', 'passionné', 'indépendant']],
+  ['lapin', 'lapin', '兔', 'tu4', 'Lapin', ['doux', 'élégant', 'prudent']],
+  ['dragon', 'dragon', '龙', 'long2', 'Dragon', ['ambitieux', 'généreux', 'charismatique']],
+  ['serpent', 'serpent', '蛇', 'she2', 'Serpent', ['sage', 'intuitif', 'mystérieux']],
+  ['cheval', 'cheval', '马', 'ma3', 'Cheval', ['énergique', 'libre', 'enthousiaste']],
+  ['chevre', 'chevre', '羊', 'yang2', 'Chèvre', ['créatif', 'gentil', 'rêveur']],
+  ['singe', 'singe', '猴', 'hou2', 'Singe', ['espiègle', 'inventif', 'vif']],
+  ['coq', 'coq', '鸡', 'ji1', 'Coq', ['franc', 'travailleur', 'observateur']],
+  ['chien', 'chien', '狗', 'gou3', 'Chien', ['loyal', 'honnête', 'protecteur']],
+  ['cochon', 'cochon', '猪', 'zhu1', 'Cochon', ['généreux', 'sincère', 'bon vivant']],
 ];
 
 // Les cinq éléments, selon le dernier chiffre de l'année
@@ -61,7 +61,7 @@ function signOf(dateStr) {
 const wheelHTML = () => `
   <div class="zo-wheel-wrap" aria-hidden="true">
     <span class="zo-pointer">▼</span>
-    <div class="zo-wheel">${ANIMALS.map((a, i) => `<span style="--i:${i}">${a[1]}</span>`).join('')}</div>
+    <div class="zo-wheel">${ANIMALS.map((a, i) => `<span style="--i:${i}">${art(a[1])}</span>`).join('')}</div>
     <b class="zo-hub">${showHz('生肖')}</b>
   </div>`;
 
@@ -74,7 +74,7 @@ function formHTML(value = '') {
       <p class="small">Douze animaux se relaient, une année chacun. Entrez votre date de naissance pour découvrir le vôtre et votre élément.</p>
       <label class="zo-date"><span class="small muted">Date de naissance</span>
         <input class="text-input" id="zo-date" type="date" min="1920-01-01" max="${new Date().toISOString().slice(0, 10)}" value="${esc(value)}"></label>
-      <button class="btn wide" data-act="zo-reveal">✨ Révéler mon signe</button>
+      <button class="btn wide" data-act="zo-reveal">${art('etincelles')} Révéler mon signe</button>
       <p class="small muted">La date reste sur votre iPhone. L’année chinoise commence au Nouvel An chinois (entre le 21 janvier et le 20 février).</p>
     </div>`;
 }
@@ -92,7 +92,7 @@ function resultHTML(dateStr) {
   return `
     <div class="sheet-body zodiac zo-result">
       <p class="eyebrow">生肖 · Votre signe chinois</p>
-      <div class="zo-medal" aria-hidden="true">${e}</div>
+      <div class="zo-medal" aria-hidden="true">${art(e)}</div>
       <div class="hz giant">${hz(h, py)}</div>
       <div class="py-big">${pinyinHTML(py)} ${sayBtn(h)}</div>
       <h2>${fr} de ${s.el[2]}</h2>
@@ -102,14 +102,14 @@ function resultHTML(dateStr) {
 
       <div class="card zo-card">
         <h4>Vos meilleurs alliés</h4>
-        <div class="zo-allies">${allies.map(a => `<button class="zo-ally" data-act="say" data-say="${a[2]}"><span>${a[1]}</span><b class="hz">${hz(a[2], a[3])}</b><small>${a[4]}</small></button>`).join('')}</div>
+        <div class="zo-allies">${allies.map(a => `<button class="zo-ally" data-act="say" data-say="${a[2]}"><span>${art(a[1])}</span><b class="hz">${hz(a[2], a[3])}</b><small>${a[4]}</small></button>`).join('')}</div>
         <p class="small muted">Selon la tradition, les signes d’une même « harmonie » (三合) s’entendent à merveille.</p>
       </div>
 
       <div class="card zo-card">
         <h4><span class="hz">${hz('本命年', 'ben3 ming4 nian2')}</span> Votre année</h4>
         <p class="small">Tous les douze ans revient l’année de votre animal, le 本命年. On dit qu’elle demande un peu de prudence… et qu’il faut alors porter du <b>rouge</b> pour se protéger !</p>
-        <p class="small"><b>Votre prochaine : ${next}.</b> Cette année, c’est l’année ${cur[0] === 'chevre' ? 'de la' : 'du'} ${cur[4]} de ${curEl[2]} ${cur[1]}.</p>
+        <p class="small"><b>Votre prochaine : ${next}.</b> Cette année, c’est l’année ${cur[0] === 'chevre' ? 'de la' : 'du'} ${cur[4]} de ${curEl[2]} ${art(cur[1])}.</p>
       </div>
 
       <details class="card zo-card zo-legend">
@@ -124,7 +124,7 @@ function resultHTML(dateStr) {
       <h4 class="zo-order-title">Les douze animaux, dans l’ordre de la course</h4>
       <div class="zo-grid">${ANIMALS.map((a, i) => `
         <button class="zo-cell ${i === s.idx ? 'me' : ''}" data-act="say" data-say="${a[2]}">
-          <span class="zo-n">${i + 1}</span><span class="zo-e">${a[1]}</span>
+          <span class="zo-n">${i + 1}</span><span class="zo-e">${art(a[1])}</span>
           <b class="hz">${hz(a[2], a[3])}</b><small>${pinyinHTML(a[3])}</small><small class="muted">${a[4]}</small>
         </button>`).join('')}</div>
 

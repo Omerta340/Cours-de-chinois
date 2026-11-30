@@ -6,11 +6,12 @@ import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable
 import { mascotHTML, chestHTML } from './extras.js';
 import { feteCardHTML, viewEvents } from './evenements.js';
 import { viewAmis } from './amis.js';
+import { viewVoyage, voyageCardHTML } from './voyage.js';
 import { mapHTML } from './carte.js';
 import { gardenCardHTML } from './jardin.js';
 import { explorerHTML } from './explorer.js';
 import { viewRole } from './role.js';
-import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
+import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save, art } from '../core.js';
 import { dayStats, isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
@@ -25,6 +26,7 @@ export function viewAccueil() {
   if (state.rp) return viewRole();
   if (state.ev) return viewEvents();
   if (state.amis) return viewAmis();
+  if (state.voyage) return viewVoyage();
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -83,7 +85,7 @@ export function viewAccueil() {
     body = fichesSectionHTML();
   } else if (state.homeSec === 'progres') {
     body = `${profileCardHTML()}
-      <button class="card share-card" data-act="share-progress"><span class="games-emoji">📸</span>
+      <button class="card share-card" data-act="share-progress"><span class="games-emoji">${art('photo')}</span>
         <span class="lesson-meta"><small>Partager</small><b>Ma carte de progrès</b></span><span class="go">${icon('play')}</span></button>
       ${streakCard()}${statsHTML()}`;
   } else {
@@ -91,8 +93,8 @@ export function viewAccueil() {
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
     body = started
-      ? `${installBanner()}${mascotHTML()}${feteCardHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
-      : `${installBanner()}${mascotHTML()}${feteCardHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
+      ? `${installBanner()}${mascotHTML()}${feteCardHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${voyageCardHTML()}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
+      : `${installBanner()}${mascotHTML()}${feteCardHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${voyageCardHTML()}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
   }
   return seg + body;
 }
@@ -166,7 +168,7 @@ function streakCard() {
   return `
     <div class="card streak-card">
       <div class="streak-top">
-        <div class="lantern ${n ? 'lit' : ''}" aria-hidden="true">🏮</div>
+        <div class="lantern ${n ? 'lit' : ''}" aria-hidden="true">${art('lanterne')}</div>
         <div class="streak-info">
           <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
           <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
@@ -302,7 +304,7 @@ function viewLesson() {
         <p class="muted section-sub">Objectif : 10 bonnes réponses.</p>
         <div id="drill">${drillHTML()}</div>
       </section>
-      ${ok ? `<div class="card done"><div class="done-emoji">🏮</div><h3>Leçon validée !</h3>
+      ${ok ? `<div class="card done"><div class="done-emoji">${art('lanterne')}</div><h3>Leçon validée !</h3>
         <button class="btn" data-act="lesson-close">Retour au parcours</button></div>` : ''}`;
   } else if (L.step === 'mots') {
     body = `
@@ -312,17 +314,17 @@ function viewLesson() {
   } else if (L.step === 'dialogue') {
     body = `${dialogueHTML(DIALOGUES[l.dialogue])}${next('Passer au quiz')}`;
   } else if (L.step === 'quiz') {
-    if (!L.quiz) L.quiz = newSession(themeWords(l.theme), 'hanzi-fr');
+    if (!L.quiz) L.quiz = newSession(themeWords(l.theme), 'hanzi-fr', { diff: 'facile' });
     const s = L.quiz;
     const finished = s.pos >= s.questions.length;
-    const passed = finished && s.score / s.questions.length >= 0.7;
+    const passed = finished && s.score >= Math.ceil((s.base || s.questions.length) * 0.7);
     if (passed && completeLesson(l.id)) setTimeout(() => reward('lesson'), 400);
     body = sessionHTML(s, {
       onQuit: 'lesson-close',
       onRestart: 'lesson-quiz-retry',
       restartLabel: 'Recommencer',
       extraResult: finished
-        ? (passed ? `<p class="pass">🏮 Leçon validée ! Sa fiche de révision est débloquée.</p><button class="btn ghost small" data-act="lesson-fiche">Voir la fiche</button>` : '<p class="muted">Il faut 7/10 pour valider la leçon.</p>')
+        ? (passed ? `<p class="pass">${art('lanterne')} Leçon validée ! Sa fiche de révision est débloquée.</p><button class="btn ghost small" data-act="lesson-fiche">Voir la fiche</button>` : '<p class="muted">Il faut 7 bonnes réponses pour valider la leçon. Les mots ratés reviennent en fin de série : ils comptent aussi !</p>')
         : '',
     });
   }

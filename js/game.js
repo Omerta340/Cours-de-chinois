@@ -1,6 +1,6 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS } from './data.js';
-import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $ } from './core.js';
+import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
 
@@ -22,9 +22,9 @@ export const GRADES = [
 
 // Difficultés des quiz
 export const DIFFICULTIES = [
-  { id: 'facile', name: 'Facile', zh: '易', mult: 1, desc: 'Pinyin affiché, 3 choix' },
-  { id: 'normal', name: 'Normal', zh: '中', mult: 1.5, desc: '4 choix' },
-  { id: 'difficile', name: 'Difficile', zh: '难', mult: 2, desc: 'Sans pinyin' },
+  { id: 'facile', name: 'Facile', zh: '易', mult: 1, desc: 'Pinyin, 3 choix bien différents, indices' },
+  { id: 'normal', name: 'Normal', zh: '中', mult: 1.5, desc: 'Pinyin, 4 choix, indices' },
+  { id: 'difficile', name: 'Difficile', zh: '难', mult: 2, desc: 'Sans pinyin (indice possible)' },
   { id: 'expert', name: 'Expert', zh: '龙', mult: 3, desc: 'Sans pinyin, 10 s, 3 vies' },
 ];
 export const difficultyOf = id => DIFFICULTIES.find(d => d.id === id) || DIFFICULTIES[1];
@@ -78,58 +78,58 @@ export const BADGES = [
 // Boutique : couleurs de l'app
 // Images de profil (achetées dans la boutique ; les 3 premières sont offertes)
 export const AVATARS = [
-  { id: 'panda', e: '🐼', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', price: 0, bg: '#e6efe1' },
-  { id: 'lanterne', e: '🏮', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne', price: 0, bg: '#fbe1d6' },
-  { id: 'bambou', e: '🎋', hz: '竹子', py: 'zhu2 zi5', fr: 'Bambou', price: 0, bg: '#e1efd6' },
-  { id: 'the', e: '🍵', hz: '茶', py: 'cha2', fr: 'Thé', price: 80, bg: '#e9f0d8' },
-  { id: 'raviolis', e: '🥟', hz: '饺子', py: 'jiao3 zi5', fr: 'Raviolis', price: 100, bg: '#f6ecd6' },
-  { id: 'gateau', e: '🥮', hz: '月饼', py: 'yue4 bing3', fr: 'Gâteau de lune', price: 120, bg: '#f4e2c4' },
-  { id: 'hongbao', e: '🧧', hz: '红包', py: 'hong2 bao1', fr: 'Enveloppe rouge', price: 150, bg: '#fbd9d2' },
-  { id: 'rat', e: '🐀', hz: '鼠', py: 'shu3', fr: 'Rat', price: 120, bg: '#e7e4ef', zodiac: true },
-  { id: 'boeuf', e: '🐂', hz: '牛', py: 'niu2', fr: 'Bœuf', price: 120, bg: '#efe4d8', zodiac: true },
-  { id: 'tigre', e: '🐅', hz: '虎', py: 'hu3', fr: 'Tigre', price: 120, bg: '#fbe8cf', zodiac: true },
-  { id: 'lapin', e: '🐇', hz: '兔', py: 'tu4', fr: 'Lapin', price: 120, bg: '#f1e9f2', zodiac: true },
-  { id: 'dragon', e: '🐉', hz: '龙', py: 'long2', fr: 'Dragon', price: 400, bg: '#f9e7b8', zodiac: true },
-  { id: 'serpent', e: '🐍', hz: '蛇', py: 'she2', fr: 'Serpent', price: 120, bg: '#e1efe3', zodiac: true },
-  { id: 'cheval', e: '🐎', hz: '马', py: 'ma3', fr: 'Cheval', price: 120, bg: '#f0e3d6', zodiac: true },
-  { id: 'chevre', e: '🐐', hz: '羊', py: 'yang2', fr: 'Chèvre', price: 120, bg: '#eef0e6', zodiac: true },
-  { id: 'singe', e: '🐒', hz: '猴', py: 'hou2', fr: 'Singe', price: 120, bg: '#f3e6d4', zodiac: true },
-  { id: 'coq', e: '🐓', hz: '鸡', py: 'ji1', fr: 'Coq', price: 120, bg: '#fbe0d6', zodiac: true },
-  { id: 'chien', e: '🐕', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
-  { id: 'cochon', e: '🐖', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
-  { id: 'palais', e: '🏯', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
+  { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', price: 0, bg: '#e6efe1' },
+  { id: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne', price: 0, bg: '#fbe1d6' },
+  { id: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: 'Bambou', price: 0, bg: '#e1efd6' },
+  { id: 'the', hz: '茶', py: 'cha2', fr: 'Thé', price: 80, bg: '#e9f0d8' },
+  { id: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: 'Raviolis', price: 100, bg: '#f6ecd6' },
+  { id: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: 'Gâteau de lune', price: 120, bg: '#f4e2c4' },
+  { id: 'hongbao', hz: '红包', py: 'hong2 bao1', fr: 'Enveloppe rouge', price: 150, bg: '#fbd9d2' },
+  { id: 'rat', hz: '鼠', py: 'shu3', fr: 'Rat', price: 120, bg: '#e7e4ef', zodiac: true },
+  { id: 'boeuf', hz: '牛', py: 'niu2', fr: 'Bœuf', price: 120, bg: '#efe4d8', zodiac: true },
+  { id: 'tigre', hz: '虎', py: 'hu3', fr: 'Tigre', price: 120, bg: '#fbe8cf', zodiac: true },
+  { id: 'lapin', hz: '兔', py: 'tu4', fr: 'Lapin', price: 120, bg: '#f1e9f2', zodiac: true },
+  { id: 'dragon', hz: '龙', py: 'long2', fr: 'Dragon', price: 400, bg: '#f9e7b8', zodiac: true },
+  { id: 'serpent', hz: '蛇', py: 'she2', fr: 'Serpent', price: 120, bg: '#e1efe3', zodiac: true },
+  { id: 'cheval', hz: '马', py: 'ma3', fr: 'Cheval', price: 120, bg: '#f0e3d6', zodiac: true },
+  { id: 'chevre', hz: '羊', py: 'yang2', fr: 'Chèvre', price: 120, bg: '#eef0e6', zodiac: true },
+  { id: 'singe', hz: '猴', py: 'hou2', fr: 'Singe', price: 120, bg: '#f3e6d4', zodiac: true },
+  { id: 'coq', hz: '鸡', py: 'ji1', fr: 'Coq', price: 120, bg: '#fbe0d6', zodiac: true },
+  { id: 'chien', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
+  { id: 'cochon', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
+  { id: 'palais', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
   // Rares : seulement dans le coffre du jour
-  { id: 'tetedragon', e: '🐲', hz: '龙头', py: 'long2 tou2', fr: 'Tête de dragon', rare: 'coffre', bg: '#f3e3a8' },
-  { id: 'prunier', e: '🌸', hz: '梅花', py: 'mei2 hua1', fr: 'Fleur de prunier', rare: 'coffre', bg: '#fbe3ea' },
-  { id: 'eventail', e: '🪭', hz: '扇子', py: 'shan4 zi5', fr: 'Éventail', rare: 'coffre', bg: '#f2e4f6' },
+  { id: 'tetedragon', hz: '龙头', py: 'long2 tou2', fr: 'Tête de dragon', rare: 'coffre', bg: '#f3e3a8' },
+  { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: 'Fleur de prunier', rare: 'coffre', bg: '#fbe3ea' },
+  { id: 'eventail', hz: '扇子', py: 'shan4 zi5', fr: 'Éventail', rare: 'coffre', bg: '#f2e4f6' },
   // Fêtes : à récupérer pendant les fêtes chinoises
-  { id: 'petards', e: '🧨', hz: '鞭炮', py: 'bian1 pao4', fr: 'Pétards du Nouvel An', rare: 'fete', bg: '#fbd6cf' },
-  { id: 'lanternes', e: '🎑', hz: '赏月', py: 'shang3 yue4', fr: 'Contempler la lune', rare: 'fete', bg: '#e6e4f3' },
-  { id: 'bateau', e: '🛶', hz: '龙舟', py: 'long2 zhou1', fr: 'Bateau-dragon', rare: 'fete', bg: '#dceee8' },
-  { id: 'tangyuan', e: '🍡', hz: '汤圆', py: 'tang1 yuan2', fr: 'Boulettes de riz', rare: 'fete', bg: '#fbe6ee' },
-  { id: 'cerfvolant', e: '🪁', hz: '风筝', py: 'feng1 zheng1', fr: 'Cerf-volant', rare: 'fete', bg: '#e3effa' },
-  { id: 'voielactee', e: '🌌', hz: '银河', py: 'yin2 he2', fr: 'Voie lactée', rare: 'fete', bg: '#e2e0f2' },
-  { id: 'montagne', e: '⛰️', hz: '登高', py: 'deng1 gao1', fr: 'Grimper en hauteur', rare: 'fete', bg: '#e8ecdf' },
-  { id: 'bonhomme', e: '☃️', hz: '雪人', py: 'xue3 ren2', fr: 'Bonhomme de neige', rare: 'fete', bg: '#e6f0f6' },
-  { id: 'labazhou', e: '🥣', hz: '腊八粥', py: 'la4 ba1 zhou1', fr: 'Bouillie de Laba', rare: 'fete', bg: '#f3e6d6' },
+  { id: 'petards', hz: '鞭炮', py: 'bian1 pao4', fr: 'Pétards du Nouvel An', rare: 'fete', bg: '#fbd6cf' },
+  { id: 'lanternes', hz: '赏月', py: 'shang3 yue4', fr: 'Contempler la lune', rare: 'fete', bg: '#e6e4f3' },
+  { id: 'bateau', hz: '龙舟', py: 'long2 zhou1', fr: 'Bateau-dragon', rare: 'fete', bg: '#dceee8' },
+  { id: 'tangyuan', hz: '汤圆', py: 'tang1 yuan2', fr: 'Boulettes de riz', rare: 'fete', bg: '#fbe6ee' },
+  { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: 'Cerf-volant', rare: 'fete', bg: '#e3effa' },
+  { id: 'voielactee', hz: '银河', py: 'yin2 he2', fr: 'Voie lactée', rare: 'fete', bg: '#e2e0f2' },
+  { id: 'montagne', hz: '登高', py: 'deng1 gao1', fr: 'Grimper en hauteur', rare: 'fete', bg: '#e8ecdf' },
+  { id: 'bonhomme', hz: '雪人', py: 'xue3 ren2', fr: 'Bonhomme de neige', rare: 'fete', bg: '#e6f0f6' },
+  { id: 'labazhou', hz: '腊八粥', py: 'la4 ba1 zhou1', fr: 'Bouillie de Laba', rare: 'fete', bg: '#f3e6d6' },
   // Débloquées par la progression
-  { id: 'dragonor', e: '🐲', hz: '金龙', py: 'jin1 long2', fr: 'Dragon d’or', price: 0, bg: '#f9e7b8', unlock: { type: 'level', need: 20 } },
-  { id: 'paon', e: '🦚', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', price: 0, bg: '#dff0ec', unlock: { type: 'brevets', need: 3 } },
-  { id: 'tortue', e: '🐢', hz: '龟', py: 'gui1', fr: 'Tortue sacrée', price: 0, bg: '#e4efe0', unlock: { type: 'streak', need: 14 } },
-  { id: 'carpe', e: '🐟', hz: '鱼', py: 'yu2', fr: 'Poisson porte-bonheur', price: 0, bg: '#dfeaf3', unlock: { type: 'words', need: 100 } },
-  { id: 'lotus', e: '🪷', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', price: 0, bg: '#f8e4ee', unlock: { type: 'lessons', need: 8 } },
-  { id: 'baguettes', e: '🥢', hz: '筷子', py: 'kuai4 zi5', fr: 'Baguettes', price: 0, bg: '#f3e8d8', unlock: { type: 'lessons', need: 3 } },
-  { id: 'theiere', e: '🫖', hz: '茶壶', py: 'cha2 hu2', fr: 'Théière', price: 0, bg: '#e6eedd', unlock: { type: 'streak', need: 3 } },
-  { id: 'nouilles', e: '🍜', hz: '面条', py: 'mian4 tiao2', fr: 'Nouilles', price: 0, bg: '#f7ead2', unlock: { type: 'words', need: 30 } },
-  { id: 'mahjong', e: '🀄', hz: '麻将', py: 'ma2 jiang4', fr: 'Mahjong', price: 0, bg: '#e4efe6', unlock: { type: 'games', need: 4 } },
-  { id: 'opera', e: '🎭', hz: '京剧', py: 'jing1 ju4', fr: 'Opéra de Pékin', price: 0, bg: '#f6dede', unlock: { type: 'scenes', need: 3 } },
-  { id: 'lion', e: '🦁', hz: '舞狮', py: 'wu3 shi1', fr: 'Danse du lion', price: 0, bg: '#fbe9cc', unlock: { type: 'friends', need: 3 } },
-  { id: 'feuxartifice', e: '🎆', hz: '烟花', py: 'yan1 hua1', fr: 'Feux d’artifice', price: 0, bg: '#e3e2f0', unlock: { type: 'fetes', need: 3 } },
-  { id: 'pinceau', e: '🖌️', hz: '毛笔', py: 'mao2 bi3', fr: 'Pinceau', price: 0, bg: '#ece6dc', unlock: { type: 'scrolls', need: 3 } },
-  { id: 'bubbletea', e: '🧋', hz: '奶茶', py: 'nai3 cha2', fr: 'Thé au lait', price: 0, bg: '#f2e6da', unlock: { type: 'stories', need: 5 } },
-  { id: 'boussole', e: '🧭', hz: '指南针', py: 'zhi3 nan2 zhen1', fr: 'Boussole', price: 0, bg: '#e2ecf2', unlock: { type: 'lessons', need: 12 } },
-  { id: 'peche', e: '🍑', hz: '寿桃', py: 'shou4 tao2', fr: 'Pêche de longévité', price: 0, bg: '#fbe3d8', unlock: { type: 'streak', need: 30 } },
-  { id: 'pleinelune', e: '🌕', hz: '满月', py: 'man3 yue4', fr: 'Pleine lune', price: 0, bg: '#e9e7f3', unlock: { type: 'level', need: 30 } },
+  { id: 'dragonor', hz: '金龙', py: 'jin1 long2', fr: 'Dragon d’or', price: 0, bg: '#f9e7b8', unlock: { type: 'level', need: 20 } },
+  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', price: 0, bg: '#dff0ec', unlock: { type: 'brevets', need: 3 } },
+  { id: 'tortue', hz: '龟', py: 'gui1', fr: 'Tortue sacrée', price: 0, bg: '#e4efe0', unlock: { type: 'streak', need: 14 } },
+  { id: 'carpe', hz: '鱼', py: 'yu2', fr: 'Poisson porte-bonheur', price: 0, bg: '#dfeaf3', unlock: { type: 'words', need: 100 } },
+  { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', price: 0, bg: '#f8e4ee', unlock: { type: 'lessons', need: 8 } },
+  { id: 'baguettes', hz: '筷子', py: 'kuai4 zi5', fr: 'Baguettes', price: 0, bg: '#f3e8d8', unlock: { type: 'lessons', need: 3 } },
+  { id: 'theiere', hz: '茶壶', py: 'cha2 hu2', fr: 'Théière', price: 0, bg: '#e6eedd', unlock: { type: 'streak', need: 3 } },
+  { id: 'nouilles', hz: '面条', py: 'mian4 tiao2', fr: 'Nouilles', price: 0, bg: '#f7ead2', unlock: { type: 'words', need: 30 } },
+  { id: 'mahjong', hz: '麻将', py: 'ma2 jiang4', fr: 'Mahjong', price: 0, bg: '#e4efe6', unlock: { type: 'games', need: 4 } },
+  { id: 'opera', hz: '京剧', py: 'jing1 ju4', fr: 'Opéra de Pékin', price: 0, bg: '#f6dede', unlock: { type: 'scenes', need: 3 } },
+  { id: 'lion', hz: '舞狮', py: 'wu3 shi1', fr: 'Danse du lion', price: 0, bg: '#fbe9cc', unlock: { type: 'friends', need: 3 } },
+  { id: 'feuxartifice', hz: '烟花', py: 'yan1 hua1', fr: 'Feux d’artifice', price: 0, bg: '#e3e2f0', unlock: { type: 'fetes', need: 3 } },
+  { id: 'pinceau', hz: '毛笔', py: 'mao2 bi3', fr: 'Pinceau', price: 0, bg: '#ece6dc', unlock: { type: 'scrolls', need: 3 } },
+  { id: 'bubbletea', hz: '奶茶', py: 'nai3 cha2', fr: 'Thé au lait', price: 0, bg: '#f2e6da', unlock: { type: 'stories', need: 5 } },
+  { id: 'boussole', hz: '指南针', py: 'zhi3 nan2 zhen1', fr: 'Boussole', price: 0, bg: '#e2ecf2', unlock: { type: 'lessons', need: 12 } },
+  { id: 'peche', hz: '寿桃', py: 'shou4 tao2', fr: 'Pêche de longévité', price: 0, bg: '#fbe3d8', unlock: { type: 'streak', need: 30 } },
+  { id: 'pleinelune', hz: '满月', py: 'man3 yue4', fr: 'Pleine lune', price: 0, bg: '#e9e7f3', unlock: { type: 'level', need: 30 } },
 ];
 export const avatarOf = id => AVATARS.find(a => a.id === id) || AVATARS[0];
 
@@ -518,7 +518,7 @@ export function shopHTML() {
   const buyBtn = (kind, item, owned, on) => on ? '<span class="tag">Utilisé</span>'
     : owned ? `<button class="btn small ghost" data-act="${kind}-equip" data-id="${item.id}">Utiliser</button>`
     : item.unlock ? `<span class="tag">${unlockHint(item.unlock)}</span>`
-    : item.rare ? `<span class="tag rare-tag">${item.rare === 'coffre' ? '🎁 Coffre du jour' : '🏮 Pendant une fête'}</span>`
+    : item.rare ? `<span class="tag rare-tag">${item.rare === 'coffre' ? `${art('cadeau')} Coffre du jour` : `${art('lanterne')} Pendant une fête`}</span>`
     : `<button class="btn small" data-act="${kind}-buy" data-id="${item.id}" ${g.coins < item.price ? 'disabled' : ''}>${coinIcon()} ${item.price}</button>`;
   const body = shopTab === 'avatars'
     ? `<p class="muted small">Choisissez votre image pour le registre impérial. Les 12 animaux du zodiaque chinois (生肖) vous attendent !</p>
@@ -585,7 +585,7 @@ export function equipAvatar(id) {
 export function avatarHTML(id, { size = '', grade = false } = {}) {
   const a = avatarOf(id);
   const gr = grade ? gradeOf(levelInfo().lv) : null;
-  return `<span class="avatar-medal ${size}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${a.e}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
+  return `<span class="avatar-medal ${size}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${art(a.id)}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
 }
 
 /* ---------- Brevets et examens ---------- */
@@ -661,7 +661,7 @@ const UNLOCK_TEXT = {
   fetes: n => `${n} fête${n > 1 ? 's' : ''} chinoise${n > 1 ? 's' : ''}`,
   garden: n => `${n} éléments du jardin`,
 };
-export const unlockHint = u => (u ? `🔒 ${UNLOCK_TEXT[u.type](u.need)}` : '');
+export const unlockHint = u => (u ? `<svg class="art lock-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ${UNLOCK_TEXT[u.type](u.need)}` : '');
 
 // Chiffres fournis par d'autres écrans (jeu de rôle, pinceau, jardin, amis)
 const FACTS = {};
@@ -694,7 +694,7 @@ function progressUnlocks() {
   const f = unlockFacts();
   g.titles = g.titles || {};
   AVATARS.forEach(a => {
-    if (metUnlock(a.unlock, f) && !g.avatars.includes(a.id)) { g.avatars.push(a.id); toast(`Image débloquée : ${a.e} ${a.fr}`); }
+    if (metUnlock(a.unlock, f) && !g.avatars.includes(a.id)) { g.avatars.push(a.id); toast(`Image débloquée : ${a.fr}`); }
   });
   SKINS.forEach(sk => {
     if (metUnlock(sk.unlock, f) && !g.skins.includes(sk.id)) { g.skins.push(sk.id); toast(`Couleur débloquée : ${sk.fr}`); }

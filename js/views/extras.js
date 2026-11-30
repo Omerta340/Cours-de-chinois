@@ -1,9 +1,10 @@
 // Accueil vivant : la mascotte Bao, le coffre du jour, les fêtes chinoises.
 import { LESSONS } from '../data.js';
-import { esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender } from '../core.js';
+import { esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, art } from '../core.js';
 import { streak, todayCount, isLessonDone, dueWords } from '../store.js';
 import { profile, chestReady, openChest, avatarHTML, coinIcon } from '../game.js';
 import { currentFete } from '../fetes.js';
+import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
 
 /* ---------- Mascotte : Bao le panda (宝宝) ---------- */
@@ -17,22 +18,22 @@ function mascotMessage() {
   const goal = settings.goal;
   const fete = currentFete();
   const next = LESSONS.find(l => !isLessonDone(l.id));
-  if (fete) return { mood: '🥳', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
-  if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: '👋', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence par les tons ?` };
-  if (done >= goal) return { mood: '🤩', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
-  if (s >= 3 && done < goal) return { mood: '🔥', text: `${hi}${s} jours de suite ! Encore ${goal - done} réponse${goal - done > 1 ? 's' : ''} pour garder la série.` };
-  if (dueWords().length >= 5) return { mood: '📚', text: `${hi}${dueWords().length} mots vous attendent dans les révisions. Quelques minutes suffisent !` };
-  if (next) return { mood: '😊', text: `${hi}prochaine étape : la leçon « ${next.title} ». On y va ?` };
-  if (h < 11) return { mood: '☀️', text: `${hi}<span class="hz">${hz('早上好')}</span> ! Bonne journée de chinois.` };
-  if (h >= 21) return { mood: '🌙', text: `${hi}<span class="hz">${hz('晚安')}</span> ! Une petite révision avant de dormir ?` };
-  return { mood: '😊', text: `${hi}<span class="hz">${hz('加油')}</span> (jiāyóu) : courage, continuez comme ça !` };
+  if (fete) return { mood: 'fete', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
+  if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: 'salut', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence par les tons ?` };
+  if (done >= goal) return { mood: 'etoile', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
+  if (s >= 3 && done < goal) return { mood: 'flamme', text: `${hi}${s} jours de suite ! Encore ${goal - done} réponse${goal - done > 1 ? 's' : ''} pour garder la série.` };
+  if (dueWords().length >= 5) return { mood: 'livres', text: `${hi}${dueWords().length} mots vous attendent dans les révisions. Quelques minutes suffisent !` };
+  if (next) return { mood: 'sourire', text: `${hi}prochaine étape : la leçon « ${next.title} ». On y va ?` };
+  if (h < 11) return { mood: 'soleil', text: `${hi}<span class="hz">${hz('早上好')}</span> ! Bonne journée de chinois.` };
+  if (h >= 21) return { mood: 'lune', text: `${hi}<span class="hz">${hz('晚安')}</span> ! Une petite révision avant de dormir ?` };
+  return { mood: 'sourire', text: `${hi}<span class="hz">${hz('加油')}</span> (jiāyóu) : courage, continuez comme ça !` };
 }
 
 export function mascotHTML() {
   const m = mascotMessage();
   return `
     <div class="mascot">
-      <div class="mascot-panda" aria-hidden="true"><span class="panda">🐼</span><span class="mood">${m.mood}</span></div>
+      <div class="mascot-panda" aria-hidden="true"><span class="panda">${art('panda')}</span><span class="mood">${art(m.mood)}</span></div>
       <div class="mascot-bubble">${m.text}</div>
     </div>`;
 }
@@ -43,7 +44,7 @@ export function chestHTML() {
   if (!chestReady()) return '';
   return `
     <button class="card chest-card" data-act="chest-open">
-      <span class="chest" aria-hidden="true">🎁</span>
+      <span class="chest" aria-hidden="true">${art('coffre')}</span>
       <span class="lesson-meta"><small>Coffre du jour</small><b>Une surprise vous attend</b></span>
       <span class="go">${icon('play')}</span>
     </button>`;
@@ -55,7 +56,7 @@ export function chestHTML() {
 export function applyFeteDecor() {
   const f = currentFete();
   document.documentElement.dataset.fete = f ? f.id : '';
-  document.documentElement.style.setProperty('--fete-deco', f ? `"${f.deco}"` : '""');
+  document.documentElement.style.setProperty('--fete-deco', f ? `url("${artURL(f.deco, 64)}")` : 'none');
 }
 
 /* ---------- Actions ---------- */
@@ -63,7 +64,7 @@ export function applyFeteDecor() {
 export function prizeSheet(title, prize) {
   openSheet(`
     <div class="sheet-body prize">
-      <div class="prize-burst" aria-hidden="true">${prize.avatar ? '✨' : '🪙'}</div>
+      <div class="prize-burst" aria-hidden="true">${art(prize.avatar ? 'etincelles' : 'piece')}</div>
       <h2>${title}</h2>
       ${prize.avatar ? `${avatarHTML(prize.avatar.id, { size: 'big' })}
         <p><b>Image rare : ${prize.avatar.fr}</b><br><span class="hz">${hz(prize.avatar.hz, prize.avatar.py)}</span> ${pinyinHTML(prize.avatar.py)}</p>

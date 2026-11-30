@@ -2,7 +2,7 @@
 // le code contient seulement le pseudo, l'image et les chiffres de progrès. Pour voir les nouveaux progrès
 // d'un ami, il suffit qu'il renvoie son code (ou un encouragement, qui le contient aussi).
 import { WORDS, LESSONS } from '../data.js';
-import { $, esc, icon, hz, load, save, state, rerender, toast, openSheet, closeSheet } from '../core.js';
+import { $, esc, icon, hz, load, save, state, rerender, toast, openSheet, closeSheet, art } from '../core.js';
 import { today, streak, isMastered, isLessonDone } from '../store.js';
 import { profile, avatarHTML, AVATARS, TITLES, titleOf, levelInfo, gradeOf, sealHTML, xp, badgeCount, brevetCount, unlockFacts, registerFact, refreshUnlocks } from '../game.js';
 import { sfx } from '../fx.js';
@@ -19,7 +19,7 @@ let confirmRemove = null;
 /* ---------- Mon identifiant et mon code ---------- */
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function myId() {
+export function myId() {
   let id = load('amiId', null);
   if (!id) {
     const r = crypto.getRandomValues(new Uint8Array(8));
@@ -28,7 +28,7 @@ function myId() {
   }
   return id;
 }
-const prettyId = id => `${id.slice(0, 4)}-${id.slice(4)}`;
+export const prettyId = id => `${id.slice(0, 4)}-${id.slice(4)}`;
 
 function myCard() {
   const p = profile();
@@ -104,7 +104,7 @@ function addMessage(r) {
 const ago = d => { const n = today() - d; return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : `il y a ${n} jours`; };
 const lvOf = x => levelInfo(x).lv;
 const SORTS = [['x', 'Niveau'], ['s', 'Série'], ['w', 'Mots']];
-const valueOf = (c, k) => (k === 'x' ? `niv. ${lvOf(c.x)}` : k === 's' ? `🔥 ${c.s} j` : `${c.w} mots`);
+const valueOf = (c, k) => (k === 'x' ? `niv. ${lvOf(c.x)}` : k === 's' ? `${art('flamme')} ${c.s} j` : `${c.w} mots`);
 
 function titleLine(c) {
   const t = c.t && titleOf(c.t);
@@ -114,7 +114,7 @@ function titleLine(c) {
 function rankingHTML() {
   const me = { ...myCard(), me: true };
   const rows = [me, ...friends].sort((a, b) => b[sortKey] - a[sortKey] || b.x - a.x);
-  const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}`;
+  const medal = i => (i < 3 ? art(`medaille${i + 1}`) : `${i + 1}`);
   return `
     <div class="seg compact amis-sort">${SORTS.map(([k, label]) => `<button class="${sortKey === k ? 'on' : ''}" data-act="amis-sort" data-k="${k}">${label}</button>`).join('')}</div>
     <div class="amis-list">${rows.map((c, i) => `
@@ -142,10 +142,10 @@ export function viewAmis() {
       ${p ? `
         <div class="ami-me-head">${avatarHTML(mine.a, { size: 'big' })}
           <div><b class="ami-me-name">${esc(p.name)}</b><br><span class="small">${titleLine(mine)}</span>
-          <br><span class="small muted">Niveau ${lvOf(mine.x)} · 🔥 ${mine.s} j · ${mine.w} mots</span></div></div>
+          <br><span class="small muted">Niveau ${lvOf(mine.x)} · ${art('flamme')} ${mine.s} j · ${mine.w} mots</span></div></div>
         <p class="small muted">N° d’ami : <b class="ami-id">${prettyId(mine.i)}</b></p>
         <div class="row-center">
-          <button class="btn" data-act="amis-share">📤 Envoyer mon code</button>
+          <button class="btn" data-act="amis-share">${art('envoyer')} Envoyer mon code</button>
           <button class="btn ghost" data-act="amis-copy">Copier</button>
         </div>
         <p class="small muted">Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.</p>`
@@ -158,13 +158,13 @@ export function viewAmis() {
       <ol class="small ami-steps"><li>Envoyez votre code à un ami.</li><li>Il vous envoie le sien.</li><li>Collez son message ci-dessous.</li></ol>
       <textarea class="text-input ami-input" id="ami-code" rows="3" placeholder="Collez ici le message ou le lien reçu" aria-label="Code d’ami"></textarea>
       <div class="row-center">
-        ${canPaste ? '<button class="btn ghost" data-act="amis-paste">📋 Coller</button>' : ''}
+        ${canPaste ? `<button class="btn ghost" data-act="amis-paste">${art('coller')} Coller</button>` : ''}
         <button class="btn" data-act="amis-add">Ajouter</button>
       </div>
     </div>
 
     <h3 class="section-title">Classement <span class="muted small">${friends.length} / ${MAX_FRIENDS} amis</span></h3>
-    ${friends.length ? rankingHTML() : `<div class="card ami-empty"><span aria-hidden="true">🤝</span><p>Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !</p></div>`}
+    ${friends.length ? rankingHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !</p></div>`}
     ${friends.length ? '<p class="small muted center">Pour voir les nouveaux progrès d’un ami, demandez-lui de vous renvoyer son code.</p>' : ''}`;
 }
 
@@ -198,8 +198,8 @@ function friendHTML(c) {
           ${compareRow('Fêtes', me.f, c.f)}
         </tbody>
       </table>
-      <button class="btn wide" data-act="amis-cheer" data-id="${c.i}">💪 Envoyer un encouragement</button>
-      <button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">🔄 Lui demander son nouveau code</button>
+      <button class="btn wide" data-act="amis-cheer" data-id="${c.i}">${art('force')} Envoyer un encouragement</button>
+      <button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">${art('revision')} Lui demander son nouveau code</button>
       <button class="link danger-link" data-act="amis-remove" data-id="${c.i}">${removing ? `Confirmer : retirer ${esc(c.n)}` : 'Retirer de mes amis'}</button>
     </div>`;
 }
@@ -210,10 +210,10 @@ function inviteHTML(c) {
   const standalone = navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches;
   return `
     <div class="sheet-body ami-sheet">
-      <div class="prize-burst" aria-hidden="true">🤝</div>
+      <div class="prize-burst" aria-hidden="true">${art('amis')}</div>
       ${avatarHTML(c.a, { size: 'big' })}
       <h2>${self ? 'C’est votre code' : `${esc(c.n)} ${known ? 'vous renvoie son code' : 'vous invite'}`}</h2>
-      <p class="small">${titleLine(c)} · niveau ${lvOf(c.x)} · 🔥 ${c.s} j · ${c.w} mots</p>
+      <p class="small">${titleLine(c)} · niveau ${lvOf(c.x)} · ${art('flamme')} ${c.s} j · ${c.w} mots</p>
       ${self ? '<p class="small muted">Envoyez ce lien à vos amis : ils pourront vous ajouter.</p>'
         : `<button class="btn wide" data-act="amis-accept">${known ? 'Mettre à jour ses progrès' : 'Ajouter comme ami'}</button>
           ${standalone ? '' : `<p class="small muted ami-tip">Vous utilisez l’app installée sur l’écran d’accueil ? Elle ne voit pas les liens ouverts dans Safari : copiez ce code, puis collez-le dans l’app (Explorer › Mes amis).</p>
@@ -280,11 +280,11 @@ export const amisActions = {
       rerender();
       if (r.status === 'added') setTimeout(() => openSheet(`
         <div class="sheet-body ami-sheet">
-          <div class="prize-burst" aria-hidden="true">🎉</div>
+          <div class="prize-burst" aria-hidden="true">${art('fete')}</div>
           ${avatarHTML(r.friend.a, { size: 'big' })}
           <h2>${esc(r.friend.n)} est votre ami !</h2>
           <p class="small muted">Pour qu’il vous ajoute aussi, envoyez-lui votre code en retour.</p>
-          ${profile() ? '<button class="btn wide" data-act="amis-share">📤 Envoyer mon code</button>' : ''}
+          ${profile() ? `<button class="btn wide" data-act="amis-share">${art('envoyer')} Envoyer mon code</button>` : ''}
         </div>`), 400);
     } else sfx('ko');
   },
@@ -296,7 +296,7 @@ export const amisActions = {
       sfx('chime');
       pending = null;
       state.tab = 'accueil'; save('tab', 'accueil');
-      state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.amis = true;
+      state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.voyage = null; state.amis = true;
       closeSheet();
       rerender(false);
       window.scrollTo(0, 0);

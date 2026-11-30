@@ -1,5 +1,5 @@
 // Réglages, organisés en groupes : profil, son, affichage, apprentissage, données, à propos.
-import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak } from '../core.js';
+import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak, art } from '../core.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, setShopTab, openShop } from '../game.js';
 
@@ -13,7 +13,7 @@ const toggle = (key, label) =>
 
 const group = (ico, title, rows) => `
   <section class="set-group">
-    <h3 class="set-title"><span class="set-ico">${ico}</span>${title}</h3>
+    <h3 class="set-title"><span class="set-ico">${art(ico)}</span>${title}</h3>
     <div class="set-card">${rows}</div>
   </section>`;
 
@@ -27,7 +27,7 @@ function profileRow() {
   const p = profile();
   if (!p) {
     return `<button class="set-profile" data-act="settings-register">
-      <span class="avatar-medal" style="--abg:#f1e6d0"><span class="avatar-emoji">📜</span></span>
+      <span class="avatar-medal" style="--abg:#f1e6d0"><span class="avatar-emoji">${art('rouleau')}</span></span>
       <span class="set-text"><b>Pas encore inscrit</b><small>Inscrivez-vous au registre impérial depuis l’accueil</small></span>
       ${icon('play')}</button>`;
   }
@@ -58,7 +58,7 @@ function settingsHTML() {
 
       ${profileRow()}
 
-      ${group('🔊', 'Son et voix',
+      ${group('son', 'Son et voix',
         row('Voix humaine', 'Près de 400 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
           `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
         + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, gong et pétards pour les réussites', toggle('sfx', 'Sons du jeu'))
@@ -81,7 +81,7 @@ function settingsHTML() {
             </ol>
           </details>`))}
 
-      ${group('🎨', 'Affichage',
+      ${group('palette', 'Affichage',
         row('Apparence', '', '', choice('theme', ['auto', 'light', 'dark'], v => ({ auto: 'Auto', light: 'Clair', dark: 'Sombre' }[v])))
         + row('Taille du texte', '', '', choice('zoom', [1, 1.1, 1.2], v => ({ 1: 'Normale', 1.1: 'Grande', 1.2: 'Très grande' }[v])))
         + row('Couleurs des tons', `Colore le pinyin et les caractères : <span class="t1">1er</span> · <span class="t2">2e</span> · <span class="t3">3e</span> · <span class="t4">4e</span> · <span class="t5">neutre</span>`, toggle('colors', 'Couleurs des tons'))
@@ -89,13 +89,13 @@ function settingsHTML() {
           choice('trad', [false, true], v => (v ? 'Traditionnelle' : 'Simplifiée')))
         + row('Couleurs de l’app', 'Débloquez de nouvelles couleurs dans la boutique', `<button class="btn small ghost" data-act="settings-shop">Boutique</button>`))}
 
-      ${group('🎯', 'Apprentissage',
+      ${group('cible', 'Apprentissage',
         row('Objectif du jour', 'Réponses par jour pour prolonger votre série', '', choice('goal', [10, 20, 30, 50], v => `${v}`))
         + row('Nouveaux mots par jour', 'Ajoutés aux révisions du jour', '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
         + row('Difficulté des quiz par défaut', '', '', `<div class="seg compact">${DIFFICULTIES.map(d =>
           `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`))}
 
-      ${group('💾', 'Mes données',
+      ${group('coffre', 'Mes données',
         row('Sauvegarder ma progression', 'Une copie dans un fichier, à garder en lieu sûr', `<button class="btn small" data-act="backup-export">Sauvegarder</button>`)
         + row('Restaurer une sauvegarde', 'Remplace la progression actuelle', `<label class="btn small ghost file-btn">Restaurer<input type="file" accept="application/json,.json" data-input="import" hidden></label>`)
         + row(`Erreurs signalées <span class="muted small">${reportCount()}</span>`, 'La liste des erreurs que vous avez notées, à partager', `<button class="btn small ghost" data-act="open-reports">Voir</button>`)

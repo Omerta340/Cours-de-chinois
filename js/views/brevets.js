@@ -1,7 +1,7 @@
 // Brevets par thème et examens impériaux, avec diplôme.
 import { THEMES, WORDS, DRILL, LESSONS } from '../data.js';
-import { isLessonDone } from '../store.js';
-import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state, rerender, speak, save } from '../core.js';
+import { isLessonDone, isSeen } from '../store.js';
+import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state, rerender, speak, save, art } from '../core.js';
 import { brevetOf, brevetCount, saveBrevet, reward, sealHTML, profile, avatarHTML, gradeOf, levelInfo, xp, coins } from '../game.js';
 import { makeChoice, buildOrder } from './quiz.js';
 
@@ -11,9 +11,9 @@ const THEME_ZH = {
 };
 
 export const BREVETS = [
-  { id: 'b-tons', title: 'Les tons', zh: '声调', icon: '〰', desc: 'Reconnaître le ton de 12 syllabes.' },
+  { id: 'b-tons', title: 'Les tons', zh: '声调', icon: 'tons', desc: 'Reconnaître le ton de 12 syllabes.' },
   ...THEMES.map(t => ({ id: `b-${t.id}`, title: t.name, zh: THEME_ZH[t.id] || t.name, icon: t.icon, theme: t.id, desc: `15 questions sur le thème « ${t.name} ».` })),
-  { id: 'b-grammaire', title: 'Grammaire', zh: '语法', icon: '✎', desc: 'Remettre 10 phrases dans le bon ordre.' },
+  { id: 'b-grammaire', title: 'Grammaire', zh: '语法', icon: 'ecrire', desc: 'Remettre 10 phrases dans le bon ordre.' },
 ];
 
 const firstThemes = n => THEMES.slice(0, n).map(t => t.id);
@@ -23,7 +23,8 @@ export const EXAMS = [
   { id: 'exam-capitale', hz: '会试', py: 'hui4 shi4', fr: 'Examen de la capitale', themes: THEMES.map(t => t.id), count: 30, desc: 'Tous les thèmes · 30 questions' },
   { id: 'exam-palais', hz: '殿试', py: 'dian4 shi4', fr: 'Examen du palais', themes: THEMES.map(t => t.id), count: 30, order: 10, desc: 'Tous les thèmes et des phrases · 30 questions' },
 ];
-const PASS = 0.8;
+// Seuils de réussite : brevets 70 %, examens impériaux 75 %
+const passOf = s => (s.exam.kind === 'exam' ? 0.75 : 0.7);
 const MODES = ['hanzi-fr', 'fr-hanzi', 'py-hanzi', 'audio-hanzi', 'hanzi-py'];
 
 const examUnlocked = i => i === 0 || !!brevetOf(EXAMS[i - 1].id);
@@ -34,7 +35,7 @@ function mixedQuestions(pool, count) {
   return shuffle(pool).slice(0, Math.min(count, pool.length)).map((w, i) => {
     let mode = MODES[i % MODES.length];
     if (mode === 'hanzi-py' && !/[1-4]/.test(w.py)) mode = 'hanzi-fr';
-    return { ...makeChoice(w, pool.length >= 4 ? pool : WORDS, mode, 4), mode };
+    return { ...makeChoice(w, pool.length >= 4 ? pool : WORDS, mode, 4, { distinct: true }), mode, fresh: !isSeen(w) };
   });
 }
 
@@ -61,7 +62,7 @@ function buildSession(def, kind) {
 
 // Appelé à la fin d'un examen : enregistre la réussite et donne la récompense
 export function finishExam(s) {
-  const pass = s.score / s.questions.length >= PASS;
+  const pass = s.score / s.questions.length >= passOf(s);
   s.exam.pass = pass;
   if (pass && saveBrevet(s.exam.id, s.score, s.questions.length)) {
     setTimeout(() => reward(s.exam.kind === 'exam' ? 'exam' : 'brevet'), 300);
@@ -69,9 +70,9 @@ export function finishExam(s) {
 }
 
 export function examResultHTML(s) {
-  const need = Math.ceil(s.questions.length * PASS);
+  const need = Math.ceil(s.questions.length * passOf(s));
   return s.exam.pass
-    ? `<p class="pass">🏮 Réussi ! Le Ministère des Rites vous décerne votre diplôme.</p>
+    ? `<p class="pass">${art('lanterne')} Réussi ! Le Ministère des Rites vous décerne votre diplôme.</p>
        <button class="btn small" data-act="diploma" data-id="${s.exam.id}">${icon('check')} Voir mon diplôme</button>`
     : `<p class="muted">Il faut ${need} bonnes réponses sur ${s.questions.length} pour réussir. Révisez et retentez votre chance !</p>`;
 }
@@ -97,7 +98,7 @@ export function viewBrevets() {
       <button class="exam-row ${r ? 'done' : ''} ${open ? '' : 'locked'}" data-act="${r ? 'diploma' : 'exam-start'}" data-id="${e.id}" ${open ? '' : 'disabled'}>
         ${sealHTML(e.hz)}
         <span class="exam-meta"><b>${e.fr}</b><small>${pinyinHTML(e.py)} · ${e.desc}</small>
-          <small class="${r ? 'ok-text' : 'muted'}">${r ? `Réussi ${r.score}/${r.total} · voir le diplôme` : open ? '80 % pour réussir' : 'Réussissez l’examen précédent'}</small></span>
+          <small class="${r ? 'ok-text' : 'muted'}">${r ? `Réussi ${r.score}/${r.total} · voir le diplôme` : open ? '75 % pour réussir' : 'Réussissez l’examen précédent'}</small></span>
         ${r ? icon('check') : open ? icon('play') : icon('lock')}
       </button>
       ${r ? `<button class="link retry" data-act="exam-start" data-id="${e.id}">Repasser l’examen</button>` : ''}`;
@@ -115,7 +116,7 @@ export function viewBrevets() {
     <section class="hero">
       <p class="eyebrow">科举 · Les examens impériaux</p>
       <h2>Obtenez vos diplômes</h2>
-      <p>En Chine ancienne, le <b>Ministère des Rites</b> (<span class="hz">${hz('礼部')}</span>) organisait les examens. 80 % de bonnes réponses, et le diplôme est à vous.</p>
+      <p>En Chine ancienne, le <b>Ministère des Rites</b> (<span class="hz">${hz('礼部')}</span>) organisait les examens. 75 % de bonnes réponses aux examens (70 % aux brevets), et le diplôme est à vous.</p>
     </section>
     <section>
       <h3 class="section-title">Examens de niveau</h3>
@@ -171,7 +172,7 @@ export const brevetsActions = {
       <div class="sheet-body">
         ${sealHTML(b.zh, 'big')}
         <h2>Brevet : ${b.title}</h2>
-        <p class="muted">${b.desc}<br>Il faut 80 % de bonnes réponses.</p>
+        <p class="muted">${b.desc}<br>Il faut 70 % de bonnes réponses. Le pinyin est affiché et vous avez droit à des indices.</p>
         <button class="btn" data-act="exam-start" data-id="${b.id}">${icon('play')} Passer le brevet</button>
       </div>`);
   },

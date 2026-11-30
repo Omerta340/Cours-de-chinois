@@ -1,7 +1,7 @@
 import { WORDS, DIALOGUES, GRAMMAR } from '../data.js';
-import { esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, state, rerender } from '../core.js';
+import { esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
-import { levelOf, review, logActivity } from '../store.js';
+import { levelOf, review, logActivity, isSeen } from '../store.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
 import { themePicker, themeWords, wordList } from './mots.js';
@@ -52,11 +52,12 @@ function toneVariants(py, n = 3) {
 }
 
 function pickTargets(pool, count) {
-  const ordered = shuffle(pool).sort((a, b) => levelOf(a) - levelOf(b));
+  const seen = shuffle(pool.filter(isSeen)).sort((a, b) => levelOf(a) - levelOf(b));
+  const ordered = [...seen, ...shuffle(pool.filter(w => !isSeen(w)))];
   return shuffle(ordered.slice(0, Math.min(count, pool.length)));
 }
 
-export function buildQuestions(pool, mode, count = 10, nOpts = 4) {
+export function buildQuestions(pool, mode, count = 10, nOpts = 4, opts = {}) {
   if (mode === 'hanzi-py') {
     let p = pool.filter(w => tonesOf(w.py).some(t => t !== 5));
     if (p.length < 4) p = WORDS.filter(w => tonesOf(w.py).some(t => t !== 5));
@@ -68,14 +69,22 @@ export function buildQuestions(pool, mode, count = 10, nOpts = 4) {
     return pickTargets(p, count).map(word => ({ word, ok: null, heard: '', tries: 0 }));
   }
   if (pool.length < 4) pool = WORDS;
-  return pickTargets(pool, count).map(word => makeChoice(word, pool, mode, nOpts));
+  return pickTargets(pool, count).map(word => ({ ...makeChoice(word, pool, mode, nOpts, opts), fresh: !isSeen(word) }));
 }
 
 // Une question à choix multiples pour un mot donné
-export function makeChoice(word, pool, mode, nOpts = 4) {
+// opts.distinct : réponses bien différentes (aucun caractère en commun ; en Facile, d'autres thèmes)
+export function makeChoice(word, pool, mode, nOpts = 4, opts = {}) {
   if (mode === 'hanzi-py') return { word, options: shuffle([word, ...toneVariants(word.py, nOpts - 1)]), picked: null };
   const key = KEYS[mode];
-  const others = shuffle(pool.filter(o => o !== word && key(o) !== key(word) && o.hanzi !== word.hanzi));
+  const chars = new Set([...word.hanzi]);
+  let others = shuffle(pool.filter(o => o !== word && key(o) !== key(word) && o.hanzi !== word.hanzi));
+  if (opts.distinct) {
+    const far = shuffle(WORDS.filter(o => o !== word && key(o) !== key(word) && ![...o.hanzi].some(c => chars.has(c))
+      && (opts.distinct !== 'theme' || o.theme !== word.theme)));
+    const near = others.filter(o => ![...o.hanzi].some(c => chars.has(c)));
+    others = opts.distinct === 'theme' ? [...far, ...near] : [...near, ...far];
+  }
   const distractors = [];
   for (const o of others) {
     if (distractors.length === nOpts - 1) break;
@@ -104,22 +113,30 @@ export function buildOrder(count = 8) {
   });
 }
 
+// Réponses bien distinctes en Facile (autres thèmes) et en Normal (aucun caractère en commun)
+const distinctFor = diff => (diff === 'facile' ? 'theme' : diff === 'normal' ? true : false);
+
 export function newSession(pool, mode, extra = {}) {
   const diff = extra.diff || 'normal';
-  const questions = mode === 'ordre' ? buildOrder() : buildQuestions(pool, mode, 10, diff === 'facile' ? 3 : 4);
+  const questions = mode === 'ordre' ? buildOrder() : buildQuestions(pool, mode, 10, diff === 'facile' ? 3 : 4, { distinct: distinctFor(diff) });
   if (mode === 'audio-hanzi') setTimeout(() => speak(questions[0].word.hanzi), 250);
   return {
-    mode, diff, questions, pos: 0, score: 0, errors: [], combo: 0,
+    mode, diff, questions, pool, base: questions.length, pos: 0, score: 0, errors: [], combo: 0,
     lives: diff === 'expert' ? 3 : null, over: false, ended: false, xp0: xp(), coins0: coins(), ...extra,
   };
 }
 
-const easy = s => s.diff === 'facile';
 const noPinyin = s => s.diff === 'difficile' || s.diff === 'expert';
+// Le pinyin s'affiche en Facile et Normal, pour un mot jamais vu, ou après un indice
+const showPy = (s, item) => !noPinyin(s) || !!item?.fresh || !!item?.showPy;
+// Indices : partout sauf en Expert et aux examens impériaux
+const hintsOn = s => s.diff !== 'expert' && s.exam?.kind !== 'exam';
+// Une erreur : le mot revient une fois en fin de série (sauf Difficile, Expert et examens)
+const retryOn = s => !s.exam && (s.diff === 'facile' || s.diff === 'normal');
 
 // Bonne ou mauvaise réponse : score, combo, vies, expérience
-function answer(s, ok, kind) {
-  const mult = difficultyOf(s.diff).mult;
+function answer(s, ok, kind, item = null) {
+  const mult = difficultyOf(s.diff).mult * (item?.hint ? 0.5 : 1);
   if (ok) {
     s.score++;
     s.combo++;
@@ -165,7 +182,7 @@ function armTimer() {
 function topBar(s, onQuit, timed = false) {
   const d = difficultyOf(s.diff);
   const lives = s.lives !== null
-    ? `<span class="lives" aria-label="${s.lives} vies">${[0, 1, 2].map(i => `<i class="${i < s.lives ? '' : 'lost'}">🏮</i>`).join('')}</span>` : '';
+    ? `<span class="lives" aria-label="${s.lives} vies">${[0, 1, 2].map(i => `<i class="${i < s.lives ? '' : 'lost'}">${art('lanterne')}</i>`).join('')}</span>` : '';
   return `
     <div class="quiz-top">
       <button class="ghost-x" data-act="${onQuit}" aria-label="Quitter">${icon('close')}</button>
@@ -269,22 +286,30 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   const w = item.word;
   const answered = item.picked !== null;
   let prompt;
-  if (mode === 'hanzi-fr') prompt = `<span class="hz huge">${hz(w.hanzi)}</span>${easy(s) ? `<span class="py-big">${pinyinHTML(w.py)}</span>` : ''}`;
+  if (mode === 'hanzi-fr') prompt = `<span class="hz huge">${hz(w.hanzi)}</span>${showPy(s, item) ? `<span class="py-big">${pinyinHTML(w.py)}</span>` : ''}`;
   else if (mode === 'hanzi-py') prompt = `<span class="hz huge">${hz(w.hanzi)}</span><span class="muted">${esc(w.fr)}</span>`;
   else if (mode === 'fr-hanzi') prompt = `<span class="fr-big">${esc(w.fr)}</span>`;
   else if (mode === 'py-hanzi') prompt = `<span class="py-huge">${pinyinHTML(w.py)}</span>`;
   else prompt = `<button class="play-big" data-act="say" data-say="${esc(w.hanzi)}" aria-label="Écouter">${icon('sound')}</button>`;
 
+  const removed = item.removed || [];
   const opts = item.options.map((o, i) => {
     let cls = '';
     if (answered && o === w) cls = 'right';
     else if (answered && i === item.picked) cls = 'wrong';
+    else if (removed.includes(i)) cls = 'gone';
     let label;
     if (mode === 'hanzi-fr') label = `<span>${esc(o.fr)}</span>`;
     else if (mode === 'hanzi-py') label = `<span class="py-opt">${pinyinHTML(o.py)}</span>`;
-    else label = `<span class="hz">${hz(o.hanzi)}</span>${easy(s) && mode !== 'py-hanzi' ? `<small class="opt-py">${pinyinHTML(o.py)}</small>` : ''}`;
-    return `<button class="opt ${cls}" data-act="quiz-answer" data-i="${i}" ${answered ? 'disabled' : ''}>${label}</button>`;
+    else label = `<span class="hz">${hz(o.hanzi)}</span>${showPy(s, item) && mode !== 'py-hanzi' ? `<small class="opt-py">${pinyinHTML(o.py)}</small>` : ''}`;
+    return `<button class="opt ${cls}" data-act="quiz-answer" data-i="${i}" ${answered || removed.includes(i) ? 'disabled' : ''}>${label}</button>`;
   }).join('');
+  const canHint = !answered && hintsOn(s) && item.options.length - removed.length > 2;
+  const hintBar = !answered && (item.fresh || canHint) ? `
+    <div class="hint-bar">
+      ${item.fresh ? '<span class="tag new-word">Nouveau mot</span>' : '<span></span>'}
+      ${canHint ? `<button class="link hint-btn" data-act="quiz-hint">${art('ampoule')} Indice${item.hint ? ` (${item.hint})` : ''}</button>` : ''}
+    </div>` : '';
 
   const fb = answered ? `
     ${item.timeout ? '<p class="center ko-text"><b>Temps écoulé !</b></p>' : ''}
@@ -293,10 +318,12 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
       <span>${pinyinHTML(w.py)} — ${esc(w.fr)}</span>
       ${sayBtn(w.hanzi)}
     </div>
+    ${item.requeued ? '<p class="center small muted">Pas de souci : ce mot reviendra à la fin de la série pour vous entraîner.</p>' : ''}
     ${nextBtn(s)}` : '';
 
   return `${topBar(s, onQuit, s.diff === 'expert' && !answered)}
     <div class="card prompt">${prompt}</div>
+    ${hintBar}
     <div class="opts ${mode === 'hanzi-fr' || mode === 'hanzi-py' ? 'text' : ''}">${opts}</div>
     ${fb}`;
 }
@@ -306,7 +333,7 @@ const activeSession = () => state.lesson?.quiz || state.quiz.session;
 
 export function viewQuiz() {
   const q = state.quiz;
-  if (!q.diff) q.diff = load('diff', 'normal');
+  if (!q.diff) q.diff = load('diff', 'facile');
   if (!state.quizSec) state.quizSec = load('quizSec', 'entrainement');
   if (q.session) return sessionHTML(q.session, q.session.exam ? { restartLabel: 'Repasser' } : {});
   const sub = `<div class="subnav"><div class="seg">
@@ -374,9 +401,30 @@ export const quizActions = {
     const ok = item.options[item.picked] === item.word;
     if (!ok) s.errors.push(item.word);
     review(item.word, ok);
-    answer(s, ok, 'quiz');
+    answer(s, ok, 'quiz', item);
+    if (!ok && retryOn(s) && !item.retry && !s.over) {
+      const mode = item.mode || s.mode;
+      s.questions.push({ ...makeChoice(item.word, s.pool?.length >= 4 ? s.pool : WORDS, mode, item.options.length, { distinct: distinctFor(s.diff) }), mode: item.mode, retry: true, showPy: true });
+      item.requeued = true;
+    }
     rerender();
     if ((item.mode || s.mode) !== 'audio-hanzi') autoSpeak(item.word.hanzi);
+  },
+  'quiz-hint'() {
+    const s = activeSession();
+    const item = s?.questions[s.pos];
+    if (!item || item.picked !== null || !hintsOn(s)) return;
+    item.removed = item.removed || [];
+    const mode = item.mode || s.mode;
+    // 1er indice : le pinyin s'il est caché ; sinon on retire une mauvaise réponse
+    if (!showPy(s, item) && mode !== 'py-hanzi' && mode !== 'hanzi-py') item.showPy = true;
+    else {
+      const wrongs = item.options.map((o, i) => i).filter(i => item.options[i] !== item.word && !item.removed.includes(i));
+      if (wrongs.length <= 1) return;
+      item.removed.push(wrongs[Math.floor(Math.random() * wrongs.length)]);
+    }
+    item.hint = (item.hint || 0) + 1;
+    rerender();
   },
   'quiz-next'() {
     const s = activeSession();

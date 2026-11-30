@@ -1,5 +1,5 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
+import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
@@ -12,7 +12,7 @@ export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.them
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
-  const t = current === 'all' ? { id: 'all', name: 'Tous les thèmes', icon: '✦' } : THEMES.find(x => x.id === current);
+  const t = current === 'all' ? { id: 'all', name: 'Tous les thèmes', icon: 'etoile' } : THEMES.find(x => x.id === current);
   const ws = themeWords(current);
   const m = ws.filter(isMastered).length;
   return `
@@ -25,7 +25,7 @@ export function themePicker(current, act) {
 }
 
 function themeSheetHTML(current, act) {
-  const all = [{ id: 'all', name: 'Tous', icon: '✦' }, ...THEMES];
+  const all = [{ id: 'all', name: 'Tous', icon: 'etoile' }, ...THEMES];
   return `
     <div class="sheet-list">
       <h2>Choisir un thème</h2>
@@ -43,7 +43,7 @@ function themeSheetHTML(current, act) {
 }
 
 export function themeChips(current, act) {
-  const all = [{ id: 'all', name: 'Tous', icon: '✦' }, ...THEMES];
+  const all = [{ id: 'all', name: 'Tous', icon: 'etoile' }, ...THEMES];
   return `<div class="chips" role="tablist">${all.map(t => {
     const ws = themeWords(t.id);
     const m = ws.filter(isMastered).length;
@@ -116,7 +116,7 @@ export function flashcardHTML() {
   if (c.pos >= c.queue.length) {
     return `${top}
       <div class="card done">
-        <div class="done-emoji">${c.queue.length ? '🎉' : '🍵'}</div>
+        <div class="done-emoji">${art(c.queue.length ? 'fete' : 'the')}</div>
         <h3>${c.queue.length ? 'Série terminée !' : 'Rien à réviser pour l’instant'}</h3>
         ${c.queue.length ? `<p><b>${c.known}</b> connus · <b>${c.again}</b> à revoir</p>` : '<p class="muted">Revenez demain, ou apprenez de nouveaux mots dans une leçon.</p>'}
         ${isReview

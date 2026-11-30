@@ -1,6 +1,6 @@
 // Le jardin du lettré (文人园林) : un jardin chinois qui grandit avec les progrès,
 // change avec l'heure (aube, jour, soir, nuit) et les saisons. Chaque élément se touche pour entendre son nom.
-import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast } from '../core.js';
+import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art } from '../core.js';
 import { today } from '../store.js';
 import { unlockFacts, registerFact, earnBadge } from '../game.js';
 import { sfx } from '../fx.js';
@@ -521,7 +521,7 @@ export function gardenCardHTML() {
         <div><p class="eyebrow">园 · Mon jardin</p><b>Le jardin du lettré</b></div>
         <button class="chip" data-act="garden-open">${count} / ${GARDEN.length} ›</button>
       </div>
-      <div class="garden">${gardenSVG()}<div class="garden-caption" aria-live="polite">${count ? '👆 Touchez un élément pour entendre son nom' : '🌱 Votre jardin attend sa première plante'}</div></div>
+      <div class="garden">${gardenSVG()}<div class="garden-caption" aria-live="polite">${count ? `${art('doigt')} Touchez un élément pour entendre son nom` : `${art('pousse')} Votre jardin attend sa première plante`}</div></div>
       ${next ? `<div class="garden-next small">
         <span>Prochain : <b><span class="hz">${hz(next.el.hz)}</span> ${next.el.fr}</b> — ${next.hint}</span>
         <span class="bar"><i style="width:${Math.round((next.cur / next.n) * 100)}%"></i></span></div>`
@@ -539,7 +539,7 @@ export function openGarden() {
       <p class="eyebrow">文人园林 · Le jardin du lettré</p>
       <h2>Mon jardin</h2>
       <p class="small muted">Chaque progrès fait pousser quelque chose. Le jardin vit avec l’heure et les saisons : revenez le soir pour voir les lanternes s’allumer ! En ce moment : ${TIME_FR[time]}, ${SEASON_FR[season]}.</p>
-      <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">👆 Touchez un élément pour entendre son nom</div></div>
+      <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${art('doigt')} Touchez un élément pour entendre son nom</div></div>
       <div class="garden-list">${GARDEN.map(e => {
         const [type, n] = e.need;
         if (has(e.id)) {

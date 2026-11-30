@@ -1,6 +1,6 @@
 // Jeu de rôle « Une journée en Chine » : on choisit ses répliques, les personnages répondent à voix haute.
 import { SCENES } from '../scenes.js';
-import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender } from '../core.js';
+import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender, art } from '../core.js';
 import { reward, registerFact } from '../game.js';
 import { sfx } from '../fx.js';
 
@@ -31,7 +31,7 @@ function dayHTML() {
       return `
         <button class="rp-stop sky-${s.sky} ${open ? '' : 'locked'} ${best ? 'done' : ''}" data-act="rp-start" data-id="${s.id}" ${open ? '' : 'aria-disabled="true"'}>
           <span class="rp-time">${s.time}</span>
-          <span class="rp-decor" aria-hidden="true">${s.decor}</span>
+          <span class="rp-decor" aria-hidden="true">${art(s.decor)}</span>
           <span class="lesson-meta"><b>${s.title}</b><small><span class="hz">${hz(s.zh)}</span> · ${esc(s.npc.fr)}</small></span>
           ${best ? starsHTML(best) : open ? `<span class="go">${icon('play')}</span>` : `<span class="rp-lock">${icon('lock')}</span>`}
         </button>`;
@@ -42,14 +42,14 @@ function dayHTML() {
 /* ---------- Une scène ---------- */
 
 function lineHTML(l, i, last) {
-  if (l.who === 'note') return `<div class="rp-note">💡 ${frText(l.text)}</div>`;
-  if (l.who === 'oops') return `<div class="rp-oops">🤔 ${frText(l.text)} <b>Essayez une autre réponse.</b></div>`;
+  if (l.who === 'note') return `<div class="rp-note">${art('ampoule')} ${frText(l.text)}</div>`;
+  if (l.who === 'oops') return `<div class="rp-oops">${art('reflexion')} ${frText(l.text)} <b>Essayez une autre réponse.</b></div>`;
   const me = l.who === 'me';
   const sc = sceneOf(state.rp.id);
   const showFr = me || state.rp.fr || l.reveal;
   return `
     <div class="rp-line ${me ? 'me' : 'npc'} ${l.wrong ? 'wrong' : ''} ${last ? 'fresh' : ''}">
-      ${me ? '' : `<span class="rp-face" aria-hidden="true">${sc.npc.e}</span>`}
+      ${me ? '' : `<span class="rp-face" aria-hidden="true">${art(sc.npc.e)}</span>`}
       <div class="bubble">
         <div class="bubble-zh"><span class="hz">${hz(l.h, l.py)}</span>${sayBtn(l.h)}</div>
         <div class="small">${pinyinHTML(l.py)}</div>
@@ -81,7 +81,7 @@ function sceneHTML() {
   const nextScene = SCENES[idx + 1];
   const end = finished ? `
     <div class="card done rp-end">
-      <div class="done-emoji">${sc.decor}</div>
+      <div class="done-emoji">${art(sc.decor)}</div>
       <h3>Scène réussie !</h3>
       ${starsHTML(stars)}
       <p class="small muted">${r.mistakes ? `${r.mistakes} réponse${r.mistakes > 1 ? 's' : ''} maladroite${r.mistakes > 1 ? 's' : ''}.` : 'Aucune maladresse : parfait !'}</p>
@@ -100,8 +100,8 @@ function sceneHTML() {
       <div><small class="muted">${sc.time} · Une journée en Chine</small><h2>${sc.title} <span class="hz-inline">${hz(sc.zh)}</span></h2></div>
     </div>
     <div class="rp-stage sky-${sc.sky}">
-      <span class="rp-stage-decor" aria-hidden="true">${sc.decor}</span>
-      <span class="rp-stage-npc" aria-hidden="true">${sc.npc.e}</span>
+      <span class="rp-stage-decor" aria-hidden="true">${art(sc.decor)}</span>
+      <span class="rp-stage-npc" aria-hidden="true">${art(sc.npc.e)}</span>
       <div class="rp-stage-text"><b><span class="hz">${hz(sc.npc.zh, sc.npc.py)}</span> ${pinyinHTML(sc.npc.py)}</b><small>${esc(sc.npc.fr)}</small></div>
       <label class="rp-fr-toggle small"><input type="checkbox" data-act="rp-fr" ${r.fr ? 'checked' : ''}> Traductions</label>
     </div>

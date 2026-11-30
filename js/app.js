@@ -26,6 +26,8 @@ import { jardinActions } from './views/jardin.js';
 import { explorerActions } from './views/explorer.js';
 import { evenementsActions } from './views/evenements.js';
 import { amisActions, readFriendLink } from './views/amis.js';
+import { voyageActions } from './views/voyage.js';
+import { compteActions, readKeyFile } from './views/compte.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
@@ -59,6 +61,7 @@ const ACTIONS = {
       state.rp = null;
       state.ev = null;
       state.amis = null;
+      state.voyage = null;
       if (state.cards?.source === 'review') state.cards = null;
       render(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -100,6 +103,8 @@ const ACTIONS = {
   ...explorerActions,
   ...evenementsActions,
   ...amisActions,
+  ...voyageActions,
+  ...compteActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
@@ -125,6 +130,7 @@ document.addEventListener('input', e => { if (e.target.dataset.input === 'rate')
 document.addEventListener('change', e => {
   if (e.target.dataset.input === 'voice') onSettingInput(e.target);
   if (e.target.dataset.input === 'import') importBackup(e.target);
+  if (e.target.dataset.input === 'acct-file') readKeyFile(e.target);
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });

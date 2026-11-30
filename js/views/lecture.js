@@ -1,6 +1,6 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
 import { STORIES, LESSONS, WORDS, NAMES } from '../data.js';
-import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender } from '../core.js';
+import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone } from '../store.js';
 import { reward, sealHTML } from '../game.js';
@@ -107,7 +107,7 @@ function readerHTML(st) {
     <h3 class="section-title">Avez-vous compris ?</h3>
     <div class="story-quiz">${questions}</div>
     ${st.quiz.every((_, i) => quiz.answers[i] !== undefined) ? (st.quiz.every(([, g], i) => quiz.answers[i] === g)
-      ? '<p class="pass center">🏮 Bravo, histoire comprise !</p>'
+      ? `<p class="pass center">${art('lanterne')} Bravo, histoire comprise !</p>`
       : '<div class="row-center"><button class="btn small" data-act="story-retry">Réessayer</button></div>') : ''}`;
 }
 

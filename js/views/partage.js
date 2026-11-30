@@ -1,6 +1,6 @@
 // Partager : défier un ami sur un mini-jeu, et une jolie carte de progrès en image.
 import { WORDS } from '../data.js';
-import { esc, toast, openSheet, closeSheet, showHz, state, rerender } from '../core.js';
+import { esc, toast, openSheet, closeSheet, showHz, state, rerender, art, artURL } from '../core.js';
 import { isMastered, streak } from '../store.js';
 import { profile, avatarOf, levelInfo, gradeOf, brevetCount, badgeCount } from '../game.js';
 import { GAMES } from './jeux.js';
@@ -20,7 +20,7 @@ async function shareText(title, text, url) {
 /* ---------- Défi entre amis ---------- */
 
 export function challengeButton(id, score) {
-  return `<button class="btn ghost" data-act="defi-send" data-id="${id}" data-score="${score}">⚔️ Défier un ami</button>`;
+  return `<button class="btn ghost" data-act="defi-send" data-id="${id}" data-score="${score}">${art('epees')} Défier un ami</button>`;
 }
 
 // Résultat face au défi reçu (si on rejoue au même jeu)
@@ -29,7 +29,7 @@ export function challengeResult(id, score) {
   if (!d || d.game !== id) return '';
   const win = id === 'paires' ? score < d.score : score > d.score;
   const tie = score === d.score;
-  return `<p class="defi-result ${win ? 'ok-text' : ''}">${tie ? `Égalité avec ${esc(d.name)} !` : win ? `🏆 Vous avez battu ${esc(d.name)} (${fmtScore(id, d.score)}) !` : `${esc(d.name)} reste devant avec ${fmtScore(id, d.score)}. Retentez !`}</p>`;
+  return `<p class="defi-result ${win ? 'ok-text' : ''}">${tie ? `Égalité avec ${esc(d.name)} !` : win ? `${art('trophee')} Vous avez battu ${esc(d.name)} (${fmtScore(id, d.score)}) !` : `${esc(d.name)} reste devant avec ${fmtScore(id, d.score)}. Retentez !`}</p>`;
 }
 
 // Lecture d'un défi reçu par lien (?defi=jeu.score.nom)
@@ -44,9 +44,9 @@ export function readChallenge() {
     const g = gameOf(game);
     setTimeout(() => openSheet(`
       <div class="sheet-body">
-        <div class="prize-burst">⚔️</div>
+        <div class="prize-burst">${art('epees')}</div>
         <h2>${esc(state.defi.name)} vous défie !</h2>
-        <p>Au jeu <b>${g.icon} ${g.title}</b>, son score est de <b>${fmtScore(game, state.defi.score)}</b>.</p>
+        <p>Au jeu <b>${art(g.icon)} ${g.title}</b>, son score est de <b>${fmtScore(game, state.defi.score)}</b>.</p>
         <p class="muted small">${game === 'paires' ? 'Faites moins de temps pour gagner.' : 'Faites mieux pour gagner.'}</p>
         <button class="btn" data-act="defi-accept">Relever le défi</button>
       </div>`), 600);
@@ -79,7 +79,8 @@ async function drawCard() {
   x.fillText('ZHŌNGWÉN · MON CHINOIS', W / 2, 370);
   // avatar + nom
   const av = avatarOf(p?.avatar || 'panda');
-  x.font = '150px sans-serif'; x.fillText(av.e, W / 2, 560);
+  const avImg = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = artURL(av.id, 320); });
+  if (avImg) x.drawImage(avImg, W / 2 - 90, 410, 180, 180);
   x.fillStyle = '#2b2118'; x.font = '600 72px Lora, Georgia, serif';
   x.fillText(p?.name || 'Lettré anonyme', W / 2, 670);
   // grade (sceau)
