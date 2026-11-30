@@ -1,6 +1,6 @@
 // Registre impérial : profil local (pseudo, image, grade), carte de lettré, sauvegarde de la progression.
 import { WORDS } from '../data.js';
-import { $, esc, icon, hz, toast, save, load, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
+import { $, esc, icon, hz, toast, save, load, state, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
 import { isMastered, streak, today } from '../store.js';
 import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
@@ -12,6 +12,7 @@ import {
 import { GARDEN } from './jardin.js';
 import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
+import { myId, prettyId } from './amis.js';
 import { evenementsActions } from './evenements.js';
 
 const dayToDate = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -107,6 +108,9 @@ function carteHTML() {
       </div>
       ${collectionHTML(p)}
 
+      <h3 class="section-title">Mes amis</h3>
+      ${friendsSectionHTML()}
+
       <h3 class="section-title">Mon compte</h3>
       ${accountSectionHTML()}
 
@@ -116,6 +120,20 @@ function carteHTML() {
         <button class="btn small" data-act="backup-export">Sauvegarder ma progression</button>
         <label class="btn small ghost file-btn">Restaurer une sauvegarde<input type="file" accept="application/json,.json" data-input="import" hidden></label>
       </div>
+    </div>`;
+}
+
+/* ---------- Mes amis : raccourci vers la page des amis ---------- */
+
+function friendsSectionHTML() {
+  const n = load('amis', []).length;
+  return `
+    <div class="card acct">
+      <div class="acct-head">
+        <span class="acct-ic" aria-hidden="true">${art('amis')}</span>
+        <div><b>${n ? `${n} ami${n > 1 ? 's' : ''}` : 'Aucun ami pour l’instant'}</b><br><small class="muted">N° d’ami : <b class="ami-id">${prettyId(myId())}</b></small></div>
+      </div>
+      <div class="acct-actions"><button class="btn" data-act="coll-amis">Voir mes amis</button></div>
     </div>`;
 }
 
@@ -261,6 +279,13 @@ export const profilActions = {
   'coll-tab'(el) { collTab = el.dataset.id; refreshCarte(); },
   'coll-skin'(el) { equipSkin(el.dataset.id); refreshCarte(); rerender(); },
   'coll-fetes'() { closeSheet(); evenementsActions['ev-open']({ dataset: {} }); },
+  'coll-amis'() {
+    closeSheet();
+    state.tab = 'accueil'; save('tab', 'accueil');
+    state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.voyage = null; state.amis = true;
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
   'acct-open-link'() { openLinkSheet(); },
   'profile-rename'() {
     const name = $('#profile-name')?.value.trim();
