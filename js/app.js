@@ -70,7 +70,8 @@ document.addEventListener('click', e => {
   fn(el);
 });
 
-document.addEventListener('input', e => { if (e.target.dataset.input) onSettingInput(e.target); });
+document.addEventListener('input', e => { if (e.target.dataset.input === 'rate') onSettingInput(e.target); });
+document.addEventListener('change', e => { if (e.target.dataset.input === 'voice') onSettingInput(e.target); });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 

@@ -1,6 +1,7 @@
 // Socle commun : utilitaires, réglages, voix, icônes, affichage des caractères.
 import { pinyinHTML, pinyinText, hanziHTML } from './pinyin.js';
 import { toTrad } from './trad.js';
+import { HAS_AUDIO } from './audio-index.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -17,7 +18,7 @@ export function save(key, value) {
 
 /* ---------- Réglages ---------- */
 
-export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10 };
+export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '' };
 export const settings = { ...DEFAULT_SETTINGS, ...load('settings', {}) };
 export function saveSettings() { save('settings', settings); applySettings(); }
 export function applySettings() {
@@ -29,60 +30,107 @@ export function applySettings() {
 export const hooks = { render: () => {} };
 export const rerender = (keepScroll = true) => hooks.render(keepScroll);
 
-/* ---------- Voix chinoise (synthèse vocale d'iOS) ---------- */
+/* ---------- Voix ---------- */
+/* 1) Enregistrements de locuteurs natifs (dossier audio/) quand ils existent.
+   2) Sinon, la meilleure voix chinoise de l'appareil (« Premium » / « Améliorée » en priorité). */
+
+const player = new Audio();
+player.preload = 'auto';
+
+// iOS n'autorise le son qu'après un premier geste : on « débloque » le lecteur au premier toucher
+function unlock() {
+  player.muted = true;
+  player.src = 'audio/' + encodeURIComponent('一') + '.mp3';
+  player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+  window.removeEventListener('pointerdown', unlock);
+}
+window.addEventListener('pointerdown', unlock, { once: true });
+
+export const hasRecording = text => settings.human !== false && HAS_AUDIO.has(text.trim());
+
+function playRecording(text, slow, onEnd) {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  player.pause();
+  player.muted = false;
+  player.src = 'audio/' + encodeURIComponent(text.trim()) + '.mp3';
+  player.playbackRate = slow ? 0.7 : 1;
+  player.preservesPitch = true;
+  player.onended = onEnd || null;
+  player.play().catch(() => { if (onEnd) onEnd(); });
+}
+
+// Classe les voix chinoises : les plus naturelles d'abord
+export function chineseVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  const score = v => (/premium/i.test(v.name) ? 100 : 0)
+    + (/enhanced|amélior|optimis|neural|natural|siri/i.test(v.name) ? 60 : 0)
+    + (/zh[-_]CN/i.test(v.lang) ? 20 : 0)
+    + (/lili|lilian|yu-?shu|tian|li-?mu|meijia|ting/i.test(v.name) ? 5 : 0);
+  return speechSynthesis.getVoices()
+    .filter(v => /^zh/i.test(v.lang) && !/HK|yue/i.test(v.lang))
+    .sort((a, b) => score(b) - score(a));
+}
 
 let zhVoice = null;
 function pickVoice() {
-  if (!('speechSynthesis' in window)) return;
-  const voices = speechSynthesis.getVoices();
-  zhVoice = voices.find(v => /zh[-_]CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang)) || null;
+  const list = chineseVoices();
+  zhVoice = list.find(v => v.voiceURI === settings.voice) || list[0] || null;
 }
 if ('speechSynthesis' in window) {
   pickVoice();
   speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
 }
+export const currentVoice = () => { if (!zhVoice) pickVoice(); return zhVoice; };
+export function setVoice(uri) { settings.voice = uri; saveSettings(); pickVoice(); }
+
+function utter(text, rate) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  if (zhVoice) u.voice = zhVoice;
+  u.rate = rate;
+  return u;
+}
 
 let warnedVoice = false;
-export function speak(text, rate = settings.rate) {
+function speakTTS(text, rate) {
   if (!('speechSynthesis' in window)) { toast('La synthèse vocale n’est pas disponible sur cet appareil.'); return; }
   if (!zhVoice) pickVoice();
   if (!zhVoice && !warnedVoice && speechSynthesis.getVoices().length) {
     warnedVoice = true;
     toast('Aucune voix chinoise trouvée. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Chinois.');
   }
+  player.pause();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN';
-  if (zhVoice) u.voice = zhVoice;
-  u.rate = rate;
-  speechSynthesis.speak(u);
+  speechSynthesis.speak(utter(text, rate));
 }
 
-// Lit un texte puis appelle cb à la fin (avec une sécurité si « onend » ne vient jamais)
+export function speak(text, rate = settings.rate) {
+  if (hasRecording(text)) { playRecording(text, rate < 0.6); return; }
+  speakTTS(text, rate);
+}
+
+// Lit un texte puis appelle cb à la fin (avec une sécurité si la fin n'est jamais signalée)
 export function speakThen(text, cb) {
   let called = false;
   const done = () => { if (!called) { called = true; cb(); } };
+  setTimeout(done, 1500 + text.length * 700 / settings.rate);
+  if (hasRecording(text)) { playRecording(text, false, () => setTimeout(done, 200)); return; }
   if (!('speechSynthesis' in window)) { done(); return; }
+  player.pause();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN';
-  if (zhVoice) u.voice = zhVoice;
-  u.rate = settings.rate;
+  const u = utter(text, settings.rate);
   u.onend = () => setTimeout(done, 250);
   u.onerror = done;
   speechSynthesis.speak(u);
-  setTimeout(done, 900 + text.length * 700 / settings.rate);
 }
 
 // Lit plusieurs phrases à la suite
 export function speakAll(texts, onLine) {
   if (!('speechSynthesis' in window)) return;
+  player.pause();
   speechSynthesis.cancel();
   texts.forEach((t, i) => {
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = 'zh-CN';
-    if (zhVoice) u.voice = zhVoice;
-    u.rate = settings.rate;
+    const u = utter(t, settings.rate);
     if (onLine) u.onstart = () => onLine(i);
     if (onLine && i === texts.length - 1) u.onend = () => onLine(-1);
     speechSynthesis.speak(u);
