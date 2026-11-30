@@ -11,6 +11,7 @@ import { fichesActions } from './views/fiches.js';
 import { profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
 import { lectureActions } from './views/lecture.js';
+import { jeuxActions } from './views/jeux.js';
 import { reportActions } from './views/report.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
@@ -70,6 +71,7 @@ const ACTIONS = {
   ...profilActions,
   ...brevetsActions,
   ...lectureActions,
+  ...jeuxActions,
   ...reportActions,
   ...onboardingActions,
   'reward-close'() { closeReward(); },

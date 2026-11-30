@@ -235,4 +235,5 @@ export const state = {
   quiz: { mode: 'hanzi-fr', theme: 'all', session: null },
   lesson: null,
   fiche: null,
+  game: null,
 };

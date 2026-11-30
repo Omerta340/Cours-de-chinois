@@ -7,6 +7,7 @@ import { resetRec, recordPanelHTML } from './record.js';
 import { themePicker, themeWords, wordList } from './mots.js';
 import { DIFFICULTIES, difficultyOf, reward, xp, coins, coinIcon } from '../game.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
+import { viewJeux } from './jeux.js';
 import { load, save, closeSheet } from '../core.js';
 
 export const QUIZ_MODES = [
@@ -310,9 +311,11 @@ export function viewQuiz() {
   if (q.session) return sessionHTML(q.session, q.session.exam ? { restartLabel: 'Repasser' } : {});
   const sub = `<div class="subnav"><div class="seg">
     <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">Entraînement</button>
-    <button class="${state.quizSec === 'brevets' ? 'on' : ''}" data-act="quiz-sec" data-id="brevets">Brevets & examens</button>
+    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">Jeux</button>
+    <button class="${state.quizSec === 'brevets' ? 'on' : ''}" data-act="quiz-sec" data-id="brevets">Brevets</button>
   </div></div>`;
   if (state.quizSec === 'brevets') return sub + viewBrevets();
+  if (state.quizSec === 'jeux') return (state.game ? '' : sub) + viewJeux();
   if (!q.session) {
     return sub + quizSetupHTML(q);
   }

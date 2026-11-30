@@ -47,6 +47,7 @@ export const BADGES = [
   ['voice', '声', 'Belle voix', 'Réussir 20 prononciations'],
   ['shop', '钱', 'Marchand', 'Faire un premier achat'],
   ['grade', '秀', 'Bachelier', 'Atteindre le grade 秀才 (niveau 5)'],
+  ['jeux', '戏', 'Joueur', 'Essayer les 4 mini-jeux'],
   ['brevet', '证', 'Diplômé', 'Obtenir un premier brevet'],
   ['brevets5', '典', 'Collectionneur', 'Obtenir 5 brevets'],
   ['palais', '殿', 'Lauréat du palais', 'Réussir l’examen du palais'],
@@ -209,6 +210,7 @@ function checkBadges() {
   if (c.spoken >= 20) unlock('voice');
   if (c.purchases >= 1) unlock('shop');
   if (levelInfo().lv >= 5) unlock('grade');
+  if (Object.keys(c.games || {}).length >= 4) unlock('jeux');
   const nb = Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length;
   if (nb >= 1) unlock('brevet');
   if (nb >= 5) unlock('brevets5');
@@ -246,6 +248,10 @@ export function reward(event, ctx = {}) {
     case 'lesson': gain(100, 30, 'Leçon terminée !'); break;
     case 'brevet': gain(150, 60, 'Brevet obtenu !'); break;
     case 'story': gain(40, 15, 'Histoire comprise !'); break;
+    case 'game':
+      g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
+      gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), 'Partie terminée !');
+      break;
     case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');

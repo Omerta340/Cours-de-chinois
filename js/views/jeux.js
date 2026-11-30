@@ -1,0 +1,439 @@
+// Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères.
+import { WORDS, DRILL, TONES } from '../data.js';
+import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
+import { tonesOf } from '../pinyin.js';
+import { isSeen } from '../store.js';
+import { reward } from '../game.js';
+
+export const GAMES = [
+  { id: 'paires', title: 'Paires', zh: '配对', icon: '🀄', desc: 'Associez chaque caractère à sa traduction.' },
+  { id: 'pluie', title: 'Pluie de caractères', zh: '字雨', icon: '🌧️', desc: 'Touchez le bon caractère avant qu’il ne tombe.' },
+  { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: '⏱️', desc: 'Un maximum de tons justes en 60 secondes.' },
+  { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: '🧩', desc: 'Réunissez deux morceaux pour former un caractère.' },
+];
+
+const best = load('bestScores', {});
+const setBest = (id, score, lowerIsBetter = false) => {
+  const prev = best[id];
+  const better = prev === undefined || (lowerIsBetter ? score < prev : score > prev);
+  if (better) { best[id] = score; save('bestScores', best); }
+  return better && prev !== undefined;
+};
+
+// Mots utilisés : ceux déjà rencontrés, sinon ceux des premiers thèmes
+function pool(min = 8, filter = () => true) {
+  let p = WORDS.filter(w => isSeen(w) && filter(w));
+  if (p.length < min) p = WORDS.filter(w => ['salut', 'gens', 'nombres', 'famille'].includes(w.theme) && filter(w));
+  return p;
+}
+const shortFr = w => w.fr.length <= 22 && !w.fr.includes('(');
+
+/* ---------- Menu ---------- */
+
+function menuHTML() {
+  return `
+    <section class="hero">
+      <p class="eyebrow">游戏 · Mini-jeux</p>
+      <h2>Apprendre en s’amusant</h2>
+      <p>Quatre petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
+    </section>
+    <div class="game-grid">${GAMES.map(g => `
+      <button class="game-tile g-${g.id}" data-act="game-start" data-id="${g.id}">
+        <span class="game-icon">${g.icon}</span>
+        <b>${g.title}</b>
+        <span class="hz-inline">${hz(g.zh)}</span>
+        <small>${g.desc}</small>
+        ${best[g.id] !== undefined ? `<span class="game-best">Record : ${g.id === 'paires' ? `${best[g.id]} s` : best[g.id]}</span>` : ''}
+      </button>`).join('')}
+    </div>`;
+}
+
+function topHTML(title, extra = '') {
+  return `
+    <div class="game-top">
+      <button class="ghost-x" data-act="game-quit" aria-label="Quitter">${icon('close')}</button>
+      <b>${title}</b>
+      <span class="game-stats">${extra}</span>
+    </div>`;
+}
+
+function endHTML(g, lines, again = 'Rejouer') {
+  return `
+    <div class="card done game-end">
+      <div class="done-emoji">${g.emoji || '🏮'}</div>
+      ${lines}
+      <div class="row-center">
+        <button class="btn" data-act="game-start" data-id="${g.id}">${icon('redo')} ${again}</button>
+        <button class="btn ghost" data-act="game-quit">Autres jeux</button>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   1. Paires (memory)
+   ========================================================= */
+
+function startPaires() {
+  const words = shuffle(pool(6, shortFr)).slice(0, 6);
+  const cards = shuffle(words.flatMap((w, i) => [{ pair: i, side: 'hz', w }, { pair: i, side: 'fr', w }]));
+  state.game = { id: 'paires', cards, open: [], found: new Set(), moves: 0, start: Date.now(), lock: false, end: null };
+}
+
+function pairesHTML(g) {
+  if (g.end) {
+    const record = g.newBest ? '<p class="pass">Nouveau record !</p>' : '';
+    return topHTML('Paires') + endHTML(g, `<h3>Toutes les paires trouvées !</h3>
+      <p><b>${g.end} s</b> · ${g.moves} essai${g.moves > 1 ? 's' : ''}</p>${record}`);
+  }
+  return `${topHTML('Paires', `<span id="pair-time">0 s</span> · ${g.moves} essai${g.moves > 1 ? 's' : ''}`)}
+    <p class="muted small center">Retournez deux cartes : un caractère et sa traduction.</p>
+    <div class="memory">${g.cards.map((c, i) => {
+      const shown = g.open.includes(i) || g.found.has(c.pair);
+      return `<button class="mem-card ${shown ? 'shown' : ''} ${g.found.has(c.pair) ? 'found' : ''}" data-act="mem-flip" data-i="${i}">
+        <span class="mem-back"><span class="hz">${hz('龙')}</span></span>
+        <span class="mem-front">${c.side === 'hz' ? `<span class="hz">${hz(c.w.hanzi)}</span>` : `<span class="mem-fr">${esc(c.w.fr)}</span>`}</span>
+      </button>`;
+    }).join('')}</div>`;
+}
+
+function tickPaires() {
+  const g = state.game;
+  if (!g || g.id !== 'paires' || g.end) return;
+  const el = $('#pair-time');
+  if (!el) return;
+  el.textContent = `${Math.floor((Date.now() - g.start) / 1000)} s`;
+  setTimeout(tickPaires, 500);
+}
+
+function flipCard(i) {
+  const g = state.game;
+  const c = g.cards[i];
+  if (g.lock || g.open.includes(i) || g.found.has(c.pair)) return;
+  g.open.push(i);
+  if (c.side === 'hz') speak(c.w.hanzi);
+  if (g.open.length === 2) {
+    g.moves++;
+    const [a, b] = g.open.map(k => g.cards[k]);
+    if (a.pair === b.pair) {
+      g.found.add(a.pair);
+      g.open = [];
+      if (g.found.size === g.cards.length / 2) {
+        g.end = Math.round((Date.now() - g.start) / 1000);
+        g.newBest = setBest('paires', g.end, true);
+        reward('game', { id: 'paires', xp: Math.max(20, 70 - g.end) });
+      }
+    } else {
+      g.lock = true;
+      setTimeout(() => { g.open = []; g.lock = false; rerender(); }, 850);
+    }
+  }
+  rerender();
+}
+
+/* =========================================================
+   2. Pluie de caractères
+   ========================================================= */
+
+let rainFrame = null;
+
+function startPluie() {
+  state.game = { id: 'pluie', score: 0, lives: 3, round: null, end: false, words: pool(8, shortFr) };
+}
+
+function newRainRound() {
+  const g = state.game;
+  const target = pick(g.words);
+  const others = shuffle(g.words.filter(w => w.hanzi !== target.hanzi && w.fr !== target.fr)).slice(0, 3);
+  const lanes = shuffle([0, 1, 2, 3]);
+  g.round = {
+    target,
+    drops: shuffle([target, ...others]).map((w, k) => ({ w, lane: lanes[k], y: -60 - Math.random() * 120 })),
+    speed: Math.min(230, 75 + g.score * 7),
+    last: performance.now(),
+  };
+}
+
+function pluieHTML(g) {
+  if (g.end) {
+    return topHTML('Pluie de caractères') + endHTML(g, `<h3>Fin de l’averse !</h3>
+      <p><b>${g.score}</b> caractère${g.score > 1 ? 's' : ''} attrapé${g.score > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+  }
+  return `${topHTML('Pluie de caractères', `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${'🏮'.repeat(g.lives)}</span>`)}
+    <div class="rain-target"><small>Touchez</small><b id="rain-word"></b></div>
+    <div class="rain-field" id="rain-field"></div>`;
+}
+
+function drawRain() {
+  const g = state.game;
+  const field = $('#rain-field');
+  if (!g || g.id !== 'pluie' || g.end || !field) { rainFrame = null; return; }
+  const r = g.round;
+  const now = performance.now();
+  const dt = Math.min(0.05, (now - r.last) / 1000);
+  r.last = now;
+  const h = field.clientHeight;
+  $('#rain-word').textContent = r.target.fr;
+  if (!field.children.length) {
+    field.innerHTML = r.drops.map((d, k) => `<button class="drop" data-act="rain-hit" data-k="${k}" style="left:${d.lane * 25}%"><span class="hz">${hz(d.w.hanzi)}</span></button>`).join('');
+  }
+  let missed = false;
+  r.drops.forEach((d, k) => {
+    d.y += r.speed * dt;
+    const el = field.children[k];
+    if (el) el.style.transform = `translateY(${d.y}px)`;
+    if (d.w === r.target && d.y > h - 56) missed = true;
+  });
+  if (missed) { loseLife(`C’était ${r.target.hanzi}`); return; }
+  rainFrame = requestAnimationFrame(drawRain);
+}
+
+function nextRain() {
+  newRainRound();
+  const field = $('#rain-field');
+  if (field) field.innerHTML = '';
+  cancelAnimationFrame(rainFrame);
+  rainFrame = requestAnimationFrame(drawRain);
+}
+
+function loseLife(msg) {
+  const g = state.game;
+  g.lives--;
+  toast(msg);
+  $('#rain-lives') && ($('#rain-lives').textContent = '🏮'.repeat(Math.max(0, g.lives)));
+  $('#rain-field')?.classList.add('shake');
+  setTimeout(() => $('#rain-field')?.classList.remove('shake'), 400);
+  if (g.lives <= 0) {
+    g.end = true;
+    g.newBest = setBest('pluie', g.score);
+    if (g.score) reward('game', { id: 'pluie', xp: 10 + g.score * 4 });
+    rerender();
+    return;
+  }
+  nextRain();
+}
+
+function hitRain(k) {
+  const g = state.game;
+  const d = g.round.drops[k];
+  if (!d) return;
+  if (d.w === g.round.target) {
+    g.score++;
+    speak(d.w.hanzi);
+    $('#rain-score').textContent = g.score;
+    const el = $('#rain-field').children[k];
+    el.classList.add('pop');
+    setTimeout(nextRain, 180);
+  } else {
+    loseLife(`Non : ${d.w.hanzi} veut dire « ${d.w.fr} »`);
+  }
+}
+
+/* =========================================================
+   3. Course de tons
+   ========================================================= */
+
+const RACE_TIME = 60;
+
+function startCourse() {
+  state.game = { id: 'course', score: 0, errors: 0, start: null, end: false, cur: null, feedback: null };
+}
+
+function nextTone() {
+  const g = state.game;
+  let d;
+  do { d = pick(DRILL); } while (g.cur && d[0] === g.cur.hz);
+  g.cur = { hz: d[0], py: d[1], tone: tonesOf(d[1])[0] };
+  g.feedback = null;
+  speak(g.cur.hz);
+}
+
+function courseHTML(g) {
+  if (g.end) {
+    return topHTML('Course de tons') + endHTML(g, `<h3>Temps écoulé !</h3>
+      <p><b>${g.score}</b> tons justes · ${g.errors} erreur${g.errors > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+  }
+  if (!g.start) {
+    return `${topHTML('Course de tons')}
+      <div class="card done">
+        <div class="done-emoji">⏱️</div>
+        <h3>60 secondes</h3>
+        <p class="muted">Écoutez la syllabe et touchez son ton, le plus vite possible.</p>
+        <button class="btn" data-act="race-go">${icon('play')} Partez !</button>
+      </div>`;
+  }
+  const fb = g.feedback;
+  return `${topHTML('Course de tons', `<b id="race-score">${g.score}</b> pts`)}
+    <div class="timer race-timer"><i style="animation-duration:${RACE_TIME}s; animation-delay:-${(Date.now() - g.start) / 1000}s"></i></div>
+    <div class="race-center">
+      <button class="play-big" data-act="race-replay" aria-label="Réécouter">${icon('sound')}</button>
+      <p class="race-fb ${fb ? (fb.ok ? 'ok-text' : 'ko-text') : 'muted'}">${fb ? (fb.ok ? 'Juste !' : `${fb.hz} : ton ${fb.tone}`) : 'Quel ton entendez-vous ?'}</p>
+    </div>
+    <div class="drill-opts race-opts">${[1, 2, 3, 4].map(n => `
+      <button class="drill-opt t${n}" data-act="race-answer" data-n="${n}">${contourSVG(TONES[n - 1].contour, n)}<span>${n}</span></button>`).join('')}
+    </div>`;
+}
+
+function raceClock() {
+  const g = state.game;
+  if (!g || g.id !== 'course' || g.end || !g.start) return;
+  if (Date.now() - g.start >= RACE_TIME * 1000) {
+    g.end = true;
+    g.newBest = setBest('course', g.score);
+    if (g.score) reward('game', { id: 'course', xp: 10 + g.score * 3 });
+    rerender();
+    return;
+  }
+  setTimeout(raceClock, 250);
+}
+
+/* =========================================================
+   4. Assembleur de caractères
+   ========================================================= */
+
+const PUZZLES = [
+  ['休', 'xiu1', 'se reposer', ['亻', '木'], 'une personne adossée à un arbre'],
+  ['好', 'hao3', 'bien, bon', ['女', '子'], 'une mère et son enfant'],
+  ['明', 'ming2', 'lumineux', ['日', '月'], 'le soleil et la lune'],
+  ['林', 'lin2', 'bosquet', ['木', '木'], 'deux arbres'],
+  ['男', 'nan2', 'homme', ['田', '力'], 'la force aux champs'],
+  ['安', 'an1', 'paix, calme', ['宀', '女'], 'une femme sous un toit'],
+  ['字', 'zi4', 'caractère', ['宀', '子'], 'un enfant sous un toit, qui apprend'],
+  ['妈', 'ma1', 'maman', ['女', '马'], 'femme (sens) + mǎ (son)'],
+  ['吗', 'ma5', 'particule de question', ['口', '马'], 'bouche (sens) + mǎ (son)'],
+  ['们', 'men5', 'marque du pluriel', ['亻', '门'], 'personne (sens) + mén (son)'],
+  ['饭', 'fan4', 'repas', ['饣', '反'], 'nourriture (sens) + fǎn (son)'],
+  ['请', 'qing3', 'inviter', ['讠', '青'], 'parole (sens) + qīng (son)'],
+  ['清', 'qing1', 'clair, limpide', ['氵', '青'], 'eau (sens) + qīng (son)'],
+  ['晴', 'qing2', 'ensoleillé', ['日', '青'], 'soleil (sens) + qīng (son)'],
+  ['情', 'qing2', 'sentiment', ['忄', '青'], 'cœur (sens) + qīng (son)'],
+  ['河', 'he2', 'rivière', ['氵', '可'], 'eau (sens) + kě (son)'],
+  ['她', 'ta1', 'elle', ['女', '也'], 'femme + 也'],
+  ['他', 'ta1', 'il', ['亻', '也'], 'personne + 也'],
+  ['从', 'cong2', 'suivre', ['人', '人'], 'une personne qui en suit une autre'],
+  ['看', 'kan4', 'regarder', ['手', '目'], 'la main en visière sur l’œil'],
+];
+const PARTS = [...new Set(PUZZLES.flatMap(p => p[3]))];
+
+function startAssembleur() {
+  state.game = { id: 'assembleur', list: shuffle(PUZZLES).slice(0, 8), pos: 0, picked: [], tray: null, score: 0, errors: 0, solved: false, end: false };
+  newTray();
+}
+
+function newTray() {
+  const g = state.game;
+  const [, , , parts] = g.list[g.pos];
+  const extra = shuffle(PARTS.filter(p => !parts.includes(p))).slice(0, 6 - parts.length);
+  g.tray = shuffle([...parts, ...extra]).map((p, k) => ({ p, k }));
+  g.picked = [];
+  g.solved = false;
+  g.wrong = false;
+}
+
+function assembleurHTML(g) {
+  if (g.end) {
+    return topHTML('Assembleur') + endHTML(g, `<h3>Bravo, maître calligraphe !</h3>
+      <p><b>${g.score}</b> / ${g.list.length} caractères du premier coup</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`);
+  }
+  const [ch, py, fr, parts, how] = g.list[g.pos];
+  const slots = parts.map((_, i) => {
+    const t = g.picked[i];
+    return `<span class="asm-slot ${t ? 'filled' : ''}">${t ? `<span class="hz">${hz(t.p)}</span>` : ''}</span>`;
+  }).join('<span class="asm-plus">+</span>');
+  return `${topHTML('Assembleur', `${g.pos + 1} / ${g.list.length}`)}
+    <div class="card asm-target">
+      <small class="muted">Formez le caractère qui veut dire</small>
+      <b>« ${esc(fr)} »</b>
+      <span>${pinyinHTML(py)}</span>
+    </div>
+    <div class="asm-board ${g.wrong ? 'shake' : ''} ${g.solved ? 'solved' : ''}">
+      ${g.solved ? `<span class="hz asm-result">${hz(ch, py)}</span>` : slots}
+    </div>
+    ${g.solved ? `
+      <p class="center"><b>${parts.join(' + ')} = ${ch}</b><br><span class="muted small">${esc(how)}</span></p>
+      <button class="btn wide" data-act="asm-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : `
+      <div class="asm-tray">${g.tray.map(t => `
+        <button class="asm-piece ${g.picked.includes(t) ? 'used' : ''}" data-act="asm-pick" data-k="${t.k}" ${g.picked.includes(t) ? 'disabled' : ''}><span class="hz">${hz(t.p)}</span></button>`).join('')}
+      </div>
+      <p class="center"><button class="link" data-act="asm-clear">Effacer</button></p>`}`;
+}
+
+function pickPiece(k) {
+  const g = state.game;
+  const [ch, , , parts] = g.list[g.pos];
+  const t = g.tray.find(x => x.k === k);
+  if (!t || g.picked.includes(t) || g.solved) return;
+  g.picked.push(t);
+  g.wrong = false;
+  if (g.picked.length === parts.length) {
+    const ok = [...g.picked.map(x => x.p)].sort().join() === [...parts].sort().join();
+    if (ok) {
+      g.solved = true;
+      if (!g.missed) g.score++;
+      speak(ch);
+    } else {
+      g.wrong = true;
+      g.missed = true;
+      g.errors++;
+      setTimeout(() => { if (state.game === g) { g.picked = []; rerender(); } }, 700);
+    }
+  }
+  rerender();
+}
+
+/* ---------- Vue et actions ---------- */
+
+export function viewJeux() {
+  const g = state.game;
+  if (!g) return menuHTML();
+  if (g.id === 'paires') return pairesHTML(g);
+  if (g.id === 'pluie') {
+    // Retour sur l'onglet en pleine partie : on relance l'animation
+    if (!g.end) setTimeout(() => { if (!rainFrame && state.game === g) { if (!g.round) newRainRound(); g.round.last = performance.now(); rainFrame = requestAnimationFrame(drawRain); } }, 0);
+    return pluieHTML(g);
+  }
+  if (g.id === 'paires' && !g.end) setTimeout(tickPaires, 300);
+  if (g.id === 'course') return courseHTML(g);
+  return assembleurHTML(g);
+}
+
+const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur };
+
+export const jeuxActions = {
+  'game-start'(el) {
+    cancelAnimationFrame(rainFrame);
+    STARTERS[el.dataset.id]();
+    rerender(false);
+    if (el.dataset.id === 'paires') setTimeout(tickPaires, 500);
+    if (el.dataset.id === 'pluie') { rainFrame = null; newRainRound(); rainFrame = requestAnimationFrame(drawRain); }
+  },
+  'game-quit'() { cancelAnimationFrame(rainFrame); rainFrame = null; state.game = null; rerender(false); },
+  'mem-flip'(el) { flipCard(Number(el.dataset.i)); },
+  'rain-hit'(el) { hitRain(Number(el.dataset.k)); },
+  'race-go'() { state.game.start = Date.now(); nextTone(); rerender(); raceClock(); },
+  'race-replay'() { speak(state.game.cur.hz); },
+  'race-answer'(el) {
+    const g = state.game;
+    if (!g.cur || g.end) return;
+    const n = Number(el.dataset.n);
+    const ok = n === g.cur.tone;
+    if (ok) g.score++; else g.errors++;
+    const fb = { ok, hz: g.cur.hz, tone: g.cur.tone };
+    nextTone();
+    g.feedback = fb;
+    rerender();
+  },
+  'asm-pick'(el) { pickPiece(Number(el.dataset.k)); },
+  'asm-clear'() { state.game.picked = []; rerender(); },
+  'asm-next'() {
+    const g = state.game;
+    g.pos++;
+    g.missed = false;
+    if (g.pos >= g.list.length) {
+      g.end = true;
+      g.newBest = setBest('assembleur', g.score);
+      reward('game', { id: 'assembleur', xp: 10 + g.score * 6 });
+    } else newTray();
+    rerender(false);
+  },
+};
+
