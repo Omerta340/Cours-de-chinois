@@ -1,5 +1,6 @@
 import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js';
 import { fichesSectionHTML, viewFiche } from './fiches.js';
+import { profileCardHTML } from './profil.js';
 import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
 import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
@@ -62,9 +63,9 @@ export function viewAccueil() {
   } else if (state.homeSec === 'fiches') {
     body = fichesSectionHTML();
   } else if (state.homeSec === 'progres') {
-    body = `${profileCard()}${streakCard()}${statsHTML()}`;
+    body = `${profileCardHTML()}${streakCard()}${statsHTML()}`;
   } else {
-    body = `${installBanner()}${profileCard()}${review}${nextCard}${challengesCard()}${proverbCard()}`;
+    body = `${installBanner()}${profileCardHTML()}${review}${nextCard}${challengesCard()}${proverbCard()}`;
   }
   return seg + body;
 }
@@ -93,25 +94,6 @@ function proverbCard() {
 
 /* ---------- Profil de jeu ---------- */
 
-function profileCard() {
-  const { lv, into, need } = levelInfo();
-  const gr = gradeOf(lv);
-  const nx = nextGrade(lv);
-  return `
-    <div class="card profile-card">
-      <button class="profile-seal" data-act="open-grades" aria-label="Voir les grades">${sealHTML(gr.hz)}</button>
-      <div class="profile-info">
-        <div class="profile-top"><b>${gr.fr}</b><span class="lv">Niv. ${lv}</span></div>
-        <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>
-        <div class="profile-sub small muted"><span>${into} / ${need} XP</span>${nx ? `<span>${nx.fr} au niv. ${nx.lv}</span>` : ''}</div>
-      </div>
-    </div>
-    <div class="profile-actions">
-      <button class="chip" data-act="open-badges"><span class="hz">章</span> Badges <small>${badgeCount()}/${BADGES.length}</small></button>
-      <button class="chip" data-act="open-shop" aria-label="Boutique">${coinIcon()} ${coins()}</button>
-      <button class="chip" data-act="open-grades"><span class="hz">科</span> Grades</button>
-    </div>`;
-}
 
 function challengesCard() {
   const list = dailyChallenges();

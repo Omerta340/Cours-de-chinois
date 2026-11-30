@@ -1019,3 +1019,146 @@ body::before {
 /* Raccourcis internes (onglet Tons) : la section visée s'arrête sous les barres collées */
 section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 .subnav .seg button { padding: 0 4px; font-size: 13.5px; }
+
+/* =========================================================
+   Profil, avatars, brevets
+   ========================================================= */
+
+/* Médaillon d'avatar */
+.avatar-medal {
+  position: relative; display: inline-grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 60%), var(--abg, #eee);
+  box-shadow: 0 0 0 3px #d9a13a, 0 0 0 5px color-mix(in srgb, #d9a13a 30%, transparent), 0 4px 12px rgba(80, 40, 10, .2);
+}
+.avatar-emoji { font-size: 34px; line-height: 1; }
+.avatar-medal.big { width: 104px; height: 104px; }
+.avatar-medal.big .avatar-emoji { font-size: 60px; }
+.avatar-grade { position: absolute; right: -14px; bottom: -10px; }
+.avatar-grade .grade-seal { width: 30px; height: 30px; border-radius: 6px; }
+.avatar-grade .seal-chars { font-size: 11px; }
+.avatar-grade .grade-seal.n3 .seal-chars { font-size: 8px; }
+.avatar-medal.big .avatar-grade { right: -12px; bottom: -6px; }
+.avatar-medal.big .avatar-grade .grade-seal { width: 44px; height: 44px; }
+.avatar-medal.big .avatar-grade .seal-chars { font-size: 16px; }
+.profile-avatar { padding: 4px 14px 8px 4px; }
+.profile-name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-grade { color: var(--muted); margin-top: 1px; }
+.profile-grade .hz { color: var(--accent); }
+
+/* Inscription */
+.register-card { margin-bottom: 12px; background: radial-gradient(120% 90% at 50% 0%, #fbf3e0, var(--surface) 70%); }
+.register-head { display: flex; align-items: center; gap: 12px; }
+.register-head h3 { font-size: 19px; margin-top: 2px; }
+.register-scroll { font-size: 34px; }
+.text-input {
+  width: 100%; min-height: 46px; padding: 0 14px; margin: 10px 0; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
+}
+.text-input:focus { outline: none; border-color: var(--accent); }
+.register-avatars { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 4px 10px; }
+.reg-av { border-radius: 50%; padding: 3px; border: 2.5px solid transparent; }
+.reg-av.on { border-color: var(--accent); }
+.reg-av .avatar-medal { width: 52px; height: 52px; }
+.reg-av .avatar-emoji { font-size: 28px; }
+.reg-av.more { display: grid; place-items: center; width: 62px; height: 62px; background: var(--surface-2); color: var(--accent); }
+.reg-av.more small { font-size: 9px; color: var(--muted); }
+@media (prefers-color-scheme: dark) { .register-card { background: radial-gradient(120% 90% at 50% 0%, #3a2f22, var(--surface) 70%); } }
+
+/* Carte de lettré */
+.carte {
+  position: relative; padding: 18px; margin-top: 4px; border-radius: 16px; color: #2b2118; overflow: hidden;
+  background: radial-gradient(120% 100% at 0% 0%, #fff8e8, #f1e2bf);
+  box-shadow: inset 0 0 0 2px #c98b1c, inset 0 0 0 5px #fff6e0, inset 0 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent), 0 8px 24px rgba(80, 50, 10, .18);
+}
+.carte .muted { color: #7d6c58; }
+.carte-title { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a4b22; }
+.carte-main { display: flex; align-items: center; gap: 20px; }
+.carte-name { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
+.carte-grade { margin: 2px 0; font-weight: 700; }
+.carte-grade .hz { font-size: 18px; }
+.carte-main p { margin: 2px 0; }
+.carte-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 14px; text-align: center; }
+.carte-stats div { display: flex; flex-direction: column; padding: 6px 2px; border-radius: 10px; background: rgba(201, 139, 28, .12); }
+.carte-stats b { font-size: 17px; }
+.carte-stats span { font-size: 10px; line-height: 1.2; color: #6b5a45; }
+.carte-seal { position: absolute; right: 12px; top: 10px; opacity: .85; transform: scale(.75); transform-origin: top right; }
+.carte-edit { display: flex; gap: 8px; align-items: center; }
+.carte-edit .text-input { margin: 0; flex: 1; }
+.carte-edit .btn { margin: 0; }
+.file-btn { cursor: pointer; }
+@media (max-width: 380px) { .carte-stats { grid-template-columns: repeat(3, 1fr); } }
+
+/* Boutique : avatars */
+.shop-tabs { margin: 6px 0 10px; }
+.avatar-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+.avatar-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 10px; text-align: center;
+  border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+}
+.avatar-item.on { box-shadow: 0 0 0 2px var(--accent), var(--shadow); }
+.avatar-item.locked .avatar-medal { filter: grayscale(.6) opacity(.75); }
+.avatar-item .btn { margin: 6px 0 0; }
+.avatar-item b { margin-top: 6px; }
+.zodiac-tag { font-size: 10px; font-weight: 700; color: #b8821a; }
+
+/* Brevets et examens */
+.exam-list { display: grid; gap: 10px; }
+.exam-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; text-align: left;
+  border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+}
+.exam-row > .ic { color: var(--accent); flex: none; }
+.exam-row.done > .ic { color: var(--ok); }
+.exam-row.locked { opacity: .55; }
+.exam-row.locked .grade-seal { filter: grayscale(1); }
+.exam-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.exam-meta small { font-size: 12px; }
+.ok-text { color: var(--ok); font-weight: 600; }
+.retry { display: block; margin: -4px 0 2px auto; }
+.brevet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.brevet-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; text-align: center;
+  border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+}
+.brevet-tile b { font-size: 12.5px; line-height: 1.2; }
+.brevet-tile small { font-size: 11px; color: var(--muted); }
+.brevet-tile.done small { color: var(--ok); font-weight: 700; }
+.grade-seal.pending { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 2px var(--line); transform: none; }
+
+/* Diplôme */
+.diploma {
+  padding: 10px; border-radius: 6px; margin-top: 4px;
+  background: linear-gradient(135deg, #b8301c, #8e2213);
+  box-shadow: 0 10px 30px rgba(80, 20, 10, .3);
+}
+.diploma-inner {
+  position: relative; padding: 22px 18px 18px; text-align: center; color: #2b2118; border-radius: 3px;
+  background: radial-gradient(120% 100% at 50% 0%, #fffaf0, #f3e4c2);
+  box-shadow: inset 0 0 0 2px #c98b1c, inset 0 0 0 6px #fffaf0, inset 0 0 0 7px #c98b1c;
+}
+.diploma .muted { color: #7d6c58; }
+.diploma-top { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a4b22; }
+.diploma-zh { font-size: 46px; line-height: 1.2; margin: 6px 0 0; color: #b8301c; letter-spacing: .1em; }
+.diploma-zh span { color: inherit !important; }
+.diploma h2 { font-size: 21px; margin: 2px 0 10px; }
+.diploma-name { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; font-size: 20px; }
+.diploma-name .avatar-medal { width: 44px; height: 44px; }
+.diploma-name .avatar-emoji { font-size: 24px; }
+.diploma-seals { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.diploma-stamp {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 8px; transform: rotate(-8deg);
+  border: 3px solid #c8321e; color: #c8321e; font-size: 22px; font-weight: 700; opacity: .85; line-height: 1;
+}
+.diploma-stamp span { color: inherit !important; }
+.diploma-sign { display: flex; flex-direction: column; align-items: flex-end; }
+.diploma-sign .hz { font-size: 24px; }
+.diploma-sign small { font-size: 10px; color: #7d6c58; }
+/* Le bouton de fermeture des fiches reste toujours au-dessus du contenu */
+.sheet-x { z-index: 5; background: color-mix(in srgb, var(--bg) 85%, transparent); }
+.sheet-list > .carte:first-child, .sheet-list > .diploma:first-child { margin-top: 40px; }
+/* Impression : si une fiche (ex. diplôme) est ouverte, on n'imprime qu'elle */
+@media print {
+  body:has(.sheet.open) .view { display: none !important; }
+  .sheet.open, .sheet.open .sheet-panel { position: static !important; transform: none !important; max-height: none !important; overflow: visible !important; background: #fff; }
+  .sheet-backdrop, .sheet-x, .reward { display: none !important; }
+}

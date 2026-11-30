@@ -8,6 +8,8 @@ import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { recordActions } from './views/record.js';
 import { fichesActions } from './views/fiches.js';
+import { profilActions, importBackup } from './views/profil.js';
+import { brevetsActions } from './views/brevets.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
 const TABS = [
@@ -62,6 +64,8 @@ const ACTIONS = {
   ...reglagesActions,
   ...recordActions,
   ...fichesActions,
+  ...profilActions,
+  ...brevetsActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
@@ -84,7 +88,10 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('input', e => { if (e.target.dataset.input === 'rate') onSettingInput(e.target); });
-document.addEventListener('change', e => { if (e.target.dataset.input === 'voice') onSettingInput(e.target); });
+document.addEventListener('change', e => {
+  if (e.target.dataset.input === 'voice') onSettingInput(e.target);
+  if (e.target.dataset.input === 'import') importBackup(e.target);
+});
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 

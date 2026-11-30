@@ -47,9 +47,37 @@ export const BADGES = [
   ['voice', '声', 'Belle voix', 'Réussir 20 prononciations'],
   ['shop', '钱', 'Marchand', 'Faire un premier achat'],
   ['grade', '秀', 'Bachelier', 'Atteindre le grade 秀才 (niveau 5)'],
+  ['brevet', '证', 'Diplômé', 'Obtenir un premier brevet'],
+  ['brevets5', '典', 'Collectionneur', 'Obtenir 5 brevets'],
+  ['palais', '殿', 'Lauréat du palais', 'Réussir l’examen du palais'],
 ];
 
 // Boutique : couleurs de l'app
+// Images de profil (achetées dans la boutique ; les 3 premières sont offertes)
+export const AVATARS = [
+  { id: 'panda', e: '🐼', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', price: 0, bg: '#e6efe1' },
+  { id: 'lanterne', e: '🏮', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne', price: 0, bg: '#fbe1d6' },
+  { id: 'bambou', e: '🎋', hz: '竹子', py: 'zhu2 zi5', fr: 'Bambou', price: 0, bg: '#e1efd6' },
+  { id: 'the', e: '🍵', hz: '茶', py: 'cha2', fr: 'Thé', price: 80, bg: '#e9f0d8' },
+  { id: 'raviolis', e: '🥟', hz: '饺子', py: 'jiao3 zi5', fr: 'Raviolis', price: 100, bg: '#f6ecd6' },
+  { id: 'gateau', e: '🥮', hz: '月饼', py: 'yue4 bing3', fr: 'Gâteau de lune', price: 120, bg: '#f4e2c4' },
+  { id: 'hongbao', e: '🧧', hz: '红包', py: 'hong2 bao1', fr: 'Enveloppe rouge', price: 150, bg: '#fbd9d2' },
+  { id: 'rat', e: '🐀', hz: '鼠', py: 'shu3', fr: 'Rat', price: 120, bg: '#e7e4ef', zodiac: true },
+  { id: 'boeuf', e: '🐂', hz: '牛', py: 'niu2', fr: 'Bœuf', price: 120, bg: '#efe4d8', zodiac: true },
+  { id: 'tigre', e: '🐅', hz: '虎', py: 'hu3', fr: 'Tigre', price: 120, bg: '#fbe8cf', zodiac: true },
+  { id: 'lapin', e: '🐇', hz: '兔', py: 'tu4', fr: 'Lapin', price: 120, bg: '#f1e9f2', zodiac: true },
+  { id: 'dragon', e: '🐉', hz: '龙', py: 'long2', fr: 'Dragon', price: 400, bg: '#f9e7b8', zodiac: true },
+  { id: 'serpent', e: '🐍', hz: '蛇', py: 'she2', fr: 'Serpent', price: 120, bg: '#e1efe3', zodiac: true },
+  { id: 'cheval', e: '🐎', hz: '马', py: 'ma3', fr: 'Cheval', price: 120, bg: '#f0e3d6', zodiac: true },
+  { id: 'chevre', e: '🐐', hz: '羊', py: 'yang2', fr: 'Chèvre', price: 120, bg: '#eef0e6', zodiac: true },
+  { id: 'singe', e: '🐒', hz: '猴', py: 'hou2', fr: 'Singe', price: 120, bg: '#f3e6d4', zodiac: true },
+  { id: 'coq', e: '🐓', hz: '鸡', py: 'ji1', fr: 'Coq', price: 120, bg: '#fbe0d6', zodiac: true },
+  { id: 'chien', e: '🐕', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
+  { id: 'cochon', e: '🐖', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
+  { id: 'palais', e: '🏯', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
+];
+export const avatarOf = id => AVATARS.find(a => a.id === id) || AVATARS[0];
+
 export const SKINS = [
   { id: 'vermillon', hz: '朱砂', fr: 'Vermillon', price: 0, color: '#c23b22' },
   { id: 'jade', hz: '翡翠', fr: 'Jade', price: 150, color: '#1f8a6a' },
@@ -76,7 +104,7 @@ const CHALLENGES = [
 const g = {
   xp: 0, coins: 0, badges: {}, skins: ['vermillon'], skin: 'vermillon',
   counts: { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0 },
-  daily: null, goalDay: null,
+  daily: null, goalDay: null, profile: null, avatars: ['panda', 'lanterne', 'bambou'], brevets: {},
   ...load('game', {}),
 };
 g.counts = { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0, ...g.counts };
@@ -181,6 +209,10 @@ function checkBadges() {
   if (c.spoken >= 20) unlock('voice');
   if (c.purchases >= 1) unlock('shop');
   if (levelInfo().lv >= 5) unlock('grade');
+  const nb = Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length;
+  if (nb >= 1) unlock('brevet');
+  if (nb >= 5) unlock('brevets5');
+  if (g.brevets['exam-palais']) unlock('palais');
 }
 
 function checkGoal() {
@@ -212,6 +244,8 @@ export function reward(event, ctx = {}) {
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
     case 'trace': g.counts.traced++; gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); break;
     case 'lesson': gain(100, 30, 'Leçon terminée !'); break;
+    case 'brevet': gain(150, 60, 'Brevet obtenu !'); break;
+    case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
       if (ctx.hard) progressChallenge('hardQuiz');
@@ -351,24 +385,95 @@ export function openBadges() {
     </div>`);
 }
 
+let shopTab = 'avatars';
+export const setShopTab = t => { shopTab = t; };
+
 export function shopHTML() {
+  const tabs = `<div class="seg compact shop-tabs">
+    <button class="${shopTab === 'avatars' ? 'on' : ''}" data-act="shop-tab" data-id="avatars">Images de profil</button>
+    <button class="${shopTab === 'skins' ? 'on' : ''}" data-act="shop-tab" data-id="skins">Couleurs</button>
+  </div>`;
+  const buyBtn = (kind, item, owned, on) => on ? '<span class="tag">Utilisé</span>'
+    : owned ? `<button class="btn small ghost" data-act="${kind}-equip" data-id="${item.id}">Utiliser</button>`
+    : `<button class="btn small" data-act="${kind}-buy" data-id="${item.id}" ${g.coins < item.price ? 'disabled' : ''}>${coinIcon()} ${item.price}</button>`;
+  const body = shopTab === 'avatars'
+    ? `<p class="muted small">Choisissez votre image pour le registre impérial. Les 12 animaux du zodiaque chinois (生肖) vous attendent !</p>
+      <div class="avatar-shop">${AVATARS.map(a => {
+        const owned = ownsAvatar(a.id);
+        const on = g.profile?.avatar === a.id;
+        return `<div class="avatar-item ${on ? 'on' : ''} ${owned ? '' : 'locked'}">
+          ${avatarHTML(a.id)}
+          <b>${a.fr}</b><span class="small muted"><span class="hz">${hz(a.hz, a.py)}</span> ${pinyinHTML(a.py)}</span>
+          ${a.zodiac ? '<span class="zodiac-tag">生肖 zodiaque</span>' : ''}
+          ${buyBtn('avatar', a, owned, on)}
+        </div>`;
+      }).join('')}</div>`
+    : `<p class="muted small">Changez les couleurs de l’app.</p>
+      <div class="shop-grid">${SKINS.map(sk => {
+        const owned = ownsSkin(sk.id);
+        const on = g.skin === sk.id;
+        return `<div class="shop-item ${on ? 'on' : ''}">
+          <span class="swatch" style="background:${sk.color}"><span class="hz">${hz(sk.hz[0])}</span></span>
+          <div><b>${sk.fr}</b><br><span class="hz muted">${hz(sk.hz)}</span></div>
+          ${buyBtn('skin', sk, owned, on)}
+        </div>`;
+      }).join('')}</div>`;
   return `
     <div class="sheet-list">
       <h2>Boutique <span class="coins-pill">${coinIcon()} ${g.coins}</span></h2>
-      <p class="muted small">Dépensez vos pièces de cuivre (铜钱) pour changer les couleurs de l’app.</p>
-      <div class="shop-grid">${SKINS.map(s => {
-        const owned = ownsSkin(s.id);
-        const on = g.skin === s.id;
-        const btn = on ? '<span class="tag">Utilisé</span>'
-          : owned ? `<button class="btn small ghost" data-act="skin-equip" data-id="${s.id}">Utiliser</button>`
-          : `<button class="btn small" data-act="skin-buy" data-id="${s.id}" ${g.coins < s.price ? 'disabled' : ''}>${coinIcon()} ${s.price}</button>`;
-        return `<div class="shop-item ${on ? 'on' : ''}">
-          <span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span>
-          <div><b>${s.fr}</b><br><span class="hz muted">${hz(s.hz)}</span></div>
-          ${btn}
-        </div>`;
-      }).join('')}</div>
+      ${tabs}
+      ${body}
     </div>`;
 }
 export function openShop() { openSheet(shopHTML()); }
 
+
+/* ---------- Profil (registre impérial) ---------- */
+
+export const profile = () => g.profile;
+export const ownsAvatar = id => g.avatars.includes(id);
+
+export function register(name, avatar) {
+  g.profile = { name: name.trim().slice(0, 24), avatar: ownsAvatar(avatar) ? avatar : 'panda', since: today() };
+  persist();
+}
+export function renameProfile(name) { if (g.profile) { g.profile.name = name.trim().slice(0, 24); persist(); } }
+
+export function buyAvatar(id) {
+  const a = AVATARS.find(x => x.id === id);
+  if (!a || ownsAvatar(id) || g.coins < a.price) return false;
+  g.coins -= a.price;
+  g.avatars.push(id);
+  if (g.profile) g.profile.avatar = id;
+  g.counts.purchases++;
+  persist();
+  checkBadges();
+  return true;
+}
+export function equipAvatar(id) {
+  if (!ownsAvatar(id)) return;
+  if (g.profile) g.profile.avatar = id;
+  else g.pendingAvatar = id;
+  persist();
+}
+
+// Médaillon d'avatar, avec le sceau du grade en option
+export function avatarHTML(id, { size = '', grade = false } = {}) {
+  const a = avatarOf(id);
+  const gr = grade ? gradeOf(levelInfo().lv) : null;
+  return `<span class="avatar-medal ${size}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${a.e}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
+}
+
+/* ---------- Brevets et examens ---------- */
+
+export const brevetOf = id => g.brevets[id] || null;
+export const brevetCount = () => Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length;
+
+// Enregistre une réussite ; renvoie true si c'est la première fois
+export function saveBrevet(id, score, total) {
+  const prev = g.brevets[id];
+  const isNew = !prev;
+  if (!prev || score > prev.score) g.brevets[id] = { score, total, day: prev?.day || today() };
+  persist();
+  return isNew;
+}
