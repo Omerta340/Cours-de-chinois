@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v15';
+const CACHE = 'zhongwen-v16';
 const FILES = [
   './', './index.html', './css/style.css', './fonts/fonts.css',
   './js/app.js', './js/core.js', './js/store.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/audio-index.js', './js/writer.js', './js/speech.js', './js/game.js',
@@ -17,10 +17,12 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
+// Toujours demander la dernière version au serveur (sans cache intermédiaire), sinon utiliser la copie hors ligne
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const sameOrigin = new URL(e.request.url).origin === location.origin;
   e.respondWith(
-    fetch(e.request)
+    (sameOrigin ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request))
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );

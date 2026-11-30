@@ -70,10 +70,21 @@ export function viewAccueil() {
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
     body = started
-      ? `${installBanner()}${backupReminder()}${profileCardHTML()}${review}${nextCard}${challengesCard()}${proverbCard()}`
-      : `${installBanner()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${proverbCard()}`;
+      ? `${installBanner()}${backupReminder()}${profileCardHTML()}${review}${nextCard}${gamesCard()}${challengesCard()}${proverbCard()}`
+      : `${installBanner()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${gamesCard()}${proverbCard()}`;
   }
   return seg + body;
+}
+
+/* ---------- Raccourci vers les mini-jeux ---------- */
+
+function gamesCard() {
+  return `
+    <button class="card games-card" data-act="open-games">
+      <span class="games-emoji">🀄🌧️⏱️🧩</span>
+      <span class="lesson-meta"><small>Mini-jeux</small><b>Jouer pour réviser</b></span>
+      <span class="go">${icon('play')}</span>
+    </button>`;
 }
 
 /* ---------- Rappel de sauvegarde ---------- */
@@ -313,6 +324,7 @@ function viewLesson() {
 }
 
 export const accueilActions = {
+  'open-games'() { state.tab = 'quiz'; state.quizSec = 'jeux'; state.quiz.session = null; save('quizSec', 'jeux'); save('tab', 'quiz'); rerender(false); },
   'home-sec'(el) { state.homeSec = el.dataset.id; save('homeSec', state.homeSec); rerender(false); },
   'lesson-open'(el) {
     state.lesson = { id: el.dataset.id, step: 'intro', quiz: null };

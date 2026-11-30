@@ -100,7 +100,7 @@ function settingsHTML() {
         + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`))}
 
       ${group('ℹ️', 'À propos',
-        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 17 brevets', '')
+        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 8 histoires, 4 mini-jeux · version du 30 novembre (jeux)', '')
         + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
         + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''))}
     </div>`;

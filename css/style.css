@@ -1435,3 +1435,9 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .asm-piece .hz { font-size: 42px; }
 .asm-piece.used { opacity: .3; }
 .asm-piece:active { transform: scale(.94); }
+
+/* Raccourci mini-jeux sur l'accueil */
+.games-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 12px; }
+.games-emoji { font-size: 20px; letter-spacing: 2px; width: 64px; line-height: 1.3; word-break: break-all; flex: none; }
+.games-card .go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.games-card .lesson-meta b { font-size: 17px; }
