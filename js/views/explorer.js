@@ -1,10 +1,11 @@
 // « Explorer » : toute l'app rangée par catégories, pour toujours savoir où aller.
-import { WORDS } from '../data.js';
-import { esc, hz, load, save, state, rerender, art } from '../core.js';
-import { dueWords, nextNewWords } from '../store.js';
+import { WORDS, CHENGYU } from '../data.js';
+import { esc, hz, load, save, state, rerender, art, sayBtn, pinyinHTML } from '../core.js';
+import { dueWords, nextNewWords, today } from '../store.js';
 import { startReview } from './mots.js';
 import { openZodiac } from './zodiaque.js';
-import { openGarden } from './jardin.js';
+import { openGarden, gardenCardHTML } from './jardin.js';
+import { reportLink } from './report.js';
 
 const CATS = [
   { zh: '旅', title: 'Voyager en Chine', sub: 'Préparer son séjour', items: [
@@ -39,11 +40,41 @@ const CATS = [
 
 const seen = load('explored', {});
 
-export function explorerHTML() {
+/* ---------- Proverbe du jour (成语) ---------- */
+
+function proverbCard() {
+  const [h, py, sens, litt, histoire] = CHENGYU[today() % CHENGYU.length];
+  return `
+    <div class="scroll" aria-label="Proverbe du jour">
+      <div class="scroll-rod"></div>
+      <div class="scroll-paper">
+        <p class="eyebrow">成语 · Proverbe du jour</p>
+        <div class="scroll-zh hz">${hz(h, py)}</div>
+        <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
+        <p class="scroll-sens"><b>${esc(sens)}</b> ${reportLink(`proverbe:${h}`, h, true)}</p>
+        <details>
+          <summary class="small">Mot à mot et histoire</summary>
+          <p class="small muted">« ${esc(litt)} »</p>
+          <p class="small">${esc(histoire)}</p>
+        </details>
+      </div>
+      <div class="scroll-rod"></div>
+    </div>`;
+}
+
+/* ---------- Onglet Explorer ---------- */
+
+export function viewExplorer() {
+  return `
+    <p class="muted section-sub explorer-intro">Toute l’app, rangée par catégorie.</p>
+    ${explorerHTML()}
+    ${gardenCardHTML()}
+    ${proverbCard()}`;
+}
+
+function explorerHTML() {
   return `
     <section class="explorer" id="explorer">
-      <h3 class="section-title">Explorer</h3>
-      <p class="muted section-sub">Toute l’app, rangée par catégorie.</p>
       ${CATS.map(c => `
         <div class="ex-cat">
           <div class="ex-cat-head"><span class="theme-seal mini">${hz(c.zh)}</span><b>${c.title}</b><span class="small muted">${c.sub}</span></div>
@@ -58,23 +89,26 @@ export function explorerHTML() {
     </section>`;
 }
 
-function goTab(tab) { state.tab = tab; save('tab', tab); state.ev = null; state.amis = null; state.voyage = null; }
+function goTab(tab) { state.tab = tab; save('tab', tab); state.rp = null; state.ev = null; }
+const home = sec => { goTab('accueil'); state.lesson = null; state.fiche = null; state.homeSec = sec; save('homeSec', sec); };
+// Jeu de rôle et fêtes s'ouvrent ici même, dans l'onglet Explorer
+const page = (key, value) => { state.rp = null; state.ev = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
-  lecons() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.homeSec = 'parcours'; save('homeSec', 'parcours'); },
+  lecons() { home('parcours'); },
   tons() { goTab('tons'); },
   mots() { goTab('mots'); state.cards = null; state.vocabMode = 'liste'; save('vocabMode', 'liste'); },
   logique() { goTab('logique'); state.logicSec = 'construction'; save('logicSec', 'construction'); },
   revisions() { if (!dueWords().length && !nextNewWords().length) { goTab('mots'); state.vocabMode = 'cartes'; save('vocabMode', 'cartes'); return; } startReview(); },
   quiz() { goTab('quiz'); state.quizSec = 'entrainement'; save('quizSec', 'entrainement'); state.quiz.session = null; },
   brevets() { goTab('quiz'); state.quizSec = 'brevets'; save('quizSec', 'brevets'); state.quiz.session = null; },
-  fiches() { goTab('accueil'); state.lesson = null; state.rp = null; state.fiche = null; state.homeSec = 'fiches'; save('homeSec', 'fiches'); },
+  fiches() { home('fiches'); },
   jeux() { goTab('quiz'); state.quizSec = 'jeux'; save('quizSec', 'jeux'); state.quiz.session = null; state.game = null; },
-  role() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = { id: null }; },
-  fetes() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.ev = { id: null }; },
-  amis() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.amis = true; },
-  voyage() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.voyage = { sec: 'prep', sit: null, quiz: null }; },
-  phrases() { goTab('accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
+  role() { page('rp', { id: null }); },
+  fetes() { page('ev', { id: null }); },
+  amis() { goTab('profil'); state.profSec = 'amis'; save('profSec', 'amis'); },
+  voyage() { home('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
+  phrases() { home('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   pinceau() { goTab('logique'); state.logicSec = 'pinceau'; save('logicSec', 'pinceau'); },
   histoires() { goTab('mots'); state.cards = null; state.vocabMode = 'lecture'; save('vocabMode', 'lecture'); },
 };

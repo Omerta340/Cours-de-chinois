@@ -118,7 +118,7 @@ function boxInner() {
     <div class="acct-form">
       ${lastKey ? `
         <p class="small ok-text"><b>Clé de liaison prête !</b></p>
-        <p class="small">Sur l’autre appareil : ouvrez l’app › Profil › Mon compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.</p>
+        <p class="small">Sur l’autre appareil : ouvrez l’app › Profil › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.</p>
         <div class="row-center"><button class="btn" data-act="acct-share">${art('envoyer')} Envoyer la clé</button><button class="btn ghost" data-act="acct-copy">Copier</button></div>
         <p class="small muted">La clé contient votre progression d’aujourd’hui, chiffrée : sans le mot de passe, elle est illisible. Pour transférer de nouveaux progrès plus tard, créez une nouvelle clé.</p>
         <button class="link" data-act="acct-mode" data-mode="">Terminé</button>` : `

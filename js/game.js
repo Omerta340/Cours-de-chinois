@@ -1,8 +1,11 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
-import { WORDS, LESSONS } from './data.js';
+import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
+import { SITUATIONS } from './voyage.js';
+import { SCENES } from './scenes.js';
+import { asleep, spendEnergy, addEnergy, COSTS, SNACKS } from './energie.js';
 
 /* ---------- Données du jeu ---------- */
 
@@ -252,6 +255,8 @@ const queue = [];
 let showing = false;
 
 function gain(x, c = Math.floor(x / 8), why = '') {
+  // Bao dort : moitié moins d'XP et de pièces
+  if (asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (Bao dort : gains ÷ 2)` : 'Bao dort : gains ÷ 2'; }
   const before = levelInfo().lv;
   g.xp += Math.round(x);
   g.coins += c;
@@ -320,6 +325,7 @@ function checkBadges() {
   if (f.level >= 10) unlock('niveau10');
   if (f.level >= 20) unlock('niveau20');
   progressUnlocks();
+  checkTrophies();
 }
 
 function checkGoal() {
@@ -360,10 +366,12 @@ export function reward(event, ctx = {}) {
     case 'story': gain(40, 15, 'Histoire comprise !'); break;
     case 'game':
       g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
+      g.counts.played = (g.counts.played || 0) + 1;
       gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), 'Partie terminée !');
+      tire('jeu');
       break;
     case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
-    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), 'Scène réussie !'); break;
+    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), 'Scène réussie !'); tire('scene'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
       if (ctx.hard) progressChallenge('hardQuiz');
@@ -451,6 +459,20 @@ function flush() {
         <p class="reward-coins">${coinIcon()} +25 pièces</p>
         <button class="btn wide" data-act="reward-close">Continuer</button>
       </div>`;
+  } else if (item.type === 'trophy') {
+    const tr = TROPHIES.find(x => x.id === item.id);
+    let won = 0;
+    for (let t = item.from + 1; t <= item.tier; t++) won += TIERS[t].coins;
+    html = `
+      <div class="reward-card">
+        <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
+        <p class="eyebrow">Trophée ${TIERS[item.tier].fr.toLowerCase()}</p>
+        <div class="reward-cup"><span class="troph-cup">${trophyCup(item.tier)}<span class="troph-ic">${art(tr.art)}</span></span></div>
+        <h3>${esc(tr.fr)} <span class="hz-inline">${hz(tr.zh)}</span></h3>
+        <p class="small muted">${esc(cap(tr.desc(tr.need[item.tier - 1])))}</p>
+        <p class="reward-coins">${coinIcon()} +${won} pièces</p>
+        <button class="btn wide" data-act="reward-close">Magnifique !</button>
+      </div>`;
   } else {
     const b = BADGES.find(x => x[0] === item.id);
     html = `
@@ -468,6 +490,7 @@ function flush() {
   box.classList.add('open');
   // Célébration : gong + dragon pour un nouveau grade, carillon pour un badge
   if (item.type === 'level') { sfx('gong'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
+  else if (item.type === 'trophy' && item.tier === 3) { sfx('gong'); confetti({ count: 80 }); }
   else { sfx('chime'); confetti({ count: 50 }); }
   buzz([20, 60, 40]);
 }
@@ -715,3 +738,98 @@ export function setTitle(id) {
 }
 // Vérifie tout au lancement (pour les joueurs qui remplissent déjà une condition)
 export const refreshUnlocks = () => checkBadges();
+
+/* ---------- Énergie de Bao ---------- */
+
+const TIRED_MSG = {
+  las: 'Bao commence à fatiguer.',
+  fatigue: 'Bao est fatigué : une petite pause, ou une tasse de thé ?',
+  epuise: 'Bao est épuisé… Encore un peu et il va s’endormir.',
+  dort: 'Bao s’est endormi : vous gagnez moitié moins d’XP et de pièces tant qu’il se repose.',
+};
+// Une activité terminée fatigue Bao (voir COSTS dans energie.js)
+export function tire(kind) {
+  const changed = spendEnergy(COSTS[kind]?.n || 0);
+  if (changed && TIRED_MSG[changed.id]) setTimeout(() => toast(TIRED_MSG[changed.id]), 900);
+}
+// Thé ou bambou, contre des pièces
+export function feedBao(id) {
+  const snack = SNACKS.find(x => x.id === id);
+  if (!snack || g.coins < snack.price) return false;
+  g.coins -= snack.price;
+  persist();
+  addEnergy(snack.gain);
+  return true;
+}
+
+/* ---------- Trophées : bronze, argent, or ---------- */
+
+export const TIERS = [null, { id: 'bronze', fr: 'Bronze', coins: 20 }, { id: 'argent', fr: 'Argent', coins: 50 }, { id: 'or', fr: 'Or', coins: 100 }];
+const PHRASES = SITUATIONS.reduce((n, s) => n + s.phrases.length, 0);
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+
+export const TROPHIES = [
+  { id: 'mots', fr: 'Vocabulaire', zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: 'mots maîtrisés', desc: n => `${n} mots maîtrisés` },
+  { id: 'serie', fr: 'Assiduité', zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: 'jours de suite', desc: n => `une série de ${n} jours` },
+  { id: 'lecons', fr: 'Parcours', zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: 'leçons', desc: n => (n === LESSONS.length ? 'toutes les leçons' : `${n} leçons terminées`) },
+  { id: 'reponses', fr: 'Bonnes réponses', zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: 'bonnes réponses', desc: n => `${n} bonnes réponses` },
+  { id: 'tons', fr: 'Oreille musicale', zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: 'tons reconnus', desc: n => `${n} tons reconnus` },
+  { id: 'pinceau', fr: 'Calligraphe', zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: 'caractères tracés', desc: n => `${n} caractères tracés` },
+  { id: 'brevets', fr: 'Diplômé', zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: 'brevets', desc: n => (n === 17 ? 'tous les brevets' : `${n} brevets obtenus`) },
+  { id: 'examens', fr: 'Examens impériaux', zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: 'examens', desc: n => (n === 4 ? 'les 4 examens impériaux' : plural(n, 'examen impérial réussi', 'examens impériaux réussis')) },
+  { id: 'jeux', fr: 'Joueur', zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: 'parties', desc: n => `${n} parties de mini-jeux` },
+  { id: 'scenes', fr: 'Comédien', zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: 'scènes', desc: n => (n === SCENES.length ? 'toute « Une journée en Chine »' : `${n} scènes du jeu de rôle`) },
+  { id: 'histoires', fr: 'Lecteur', zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: 'histoires', desc: n => (n === STORIES.length ? 'toutes les histoires' : `${n} histoires lues`) },
+  { id: 'voyage', fr: 'Prêt à partir', zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: 'phrases de survie', desc: n => (n === PHRASES ? 'toutes les phrases de survie' : `${n} phrases de survie sues`) },
+  { id: 'fetes', fr: 'Fêtes chinoises', zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: 'fêtes', desc: n => plural(n, 'fête célébrée', 'fêtes célébrées') },
+  { id: 'jardin', fr: 'Jardinier', zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 15, 27], unit: 'éléments du jardin', desc: n => (n === 27 ? 'le jardin complet' : `${n} éléments du jardin`) },
+  { id: 'amis', fr: 'Amitié', zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: 'amis', desc: n => plural(n, 'ami', 'amis') },
+  { id: 'niveau', fr: 'Grand lettré', zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: 'niveaux', desc: n => `niveau ${n}` },
+];
+
+export function trophyFacts() {
+  return {
+    phrases: 0,
+    ...unlockFacts(),
+    correct: g.counts.correct || 0,
+    exams: Object.keys(g.brevets).filter(k => k.startsWith('exam-')).length,
+    played: g.counts.played || 0,
+  };
+}
+export const trophyTier = id => (g.trophies || {})[id] || 0;
+export const trophyCount = () => TROPHIES.filter(t => trophyTier(t.id)).length;
+
+function checkTrophies() {
+  const first = !g.trophies; // première fois : on range sans fanfare les trophées déjà mérités
+  g.trophies = g.trophies || {};
+  const f = trophyFacts();
+  let silent = 0;
+  TROPHIES.forEach(tr => {
+    const from = g.trophies[tr.id] || 0;
+    let tier = from;
+    while (tier < 3 && (f[tr.fact] || 0) >= tr.need[tier]) tier++;
+    if (tier === from) return;
+    for (let t = from + 1; t <= tier; t++) g.coins += TIERS[t].coins;
+    g.trophies[tr.id] = tier;
+    if (first) silent += tier - from;
+    else queue.push({ type: 'trophy', id: tr.id, tier, from });
+  });
+  persist();
+  if (silent) setTimeout(() => toast(`${silent} trophée${silent > 1 ? 's' : ''} déjà mérité${silent > 1 ? 's' : ''} : à voir dans Profil › Trophées`), 1500);
+  flush();
+}
+
+// Coupe : grise (pas encore gagnée), bronze, argent ou or
+const CUP = [['#ddd6c9', '#b7af9f'], ['#d08c52', '#975628'], ['#d3dae1', '#8a96a3'], ['#f4c24f', '#c4861a']];
+export function trophyCup(tier = 0) {
+  const [m, d] = CUP[tier] || CUP[0];
+  return `<svg class="art cup" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M14.5 11.5H8.5c0 6.5 3.2 10 7.6 10.6M33.5 11.5h6c0 6.5-3.2 10-7.6 10.6" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M13 6.5h22v8.5c0 8-4.9 13.6-11 13.6S13 23 13 15z" fill="${m}" stroke="${d}" stroke-width="1.4"/>
+    <path d="M17.4 10v5c0 4 1.4 7 3.6 8.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+    <path d="M21.5 28.4h5l1 6.6h-7z" fill="${d}"/>
+    <path d="M15.5 35h17l1.6 5.6H13.9z" fill="${m}" stroke="${d}" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="12" y="40.2" width="24" height="3.8" rx="1.5" fill="${d}"/>
+  </svg>`;
+}

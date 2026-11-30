@@ -2,7 +2,7 @@
 // le code contient seulement le pseudo, l'image et les chiffres de progrès. Pour voir les nouveaux progrès
 // d'un ami, il suffit qu'il renvoie son code (ou un encouragement, qui le contient aussi).
 import { WORDS, LESSONS } from '../data.js';
-import { $, esc, icon, hz, load, save, state, rerender, toast, openSheet, closeSheet, art } from '../core.js';
+import { $, esc, hz, load, save, state, rerender, toast, openSheet, closeSheet, art } from '../core.js';
 import { today, streak, isMastered, isLessonDone } from '../store.js';
 import { profile, avatarHTML, AVATARS, TITLES, titleOf, levelInfo, gradeOf, sealHTML, xp, badgeCount, brevetCount, unlockFacts, registerFact, refreshUnlocks } from '../game.js';
 import { sfx } from '../fx.js';
@@ -126,15 +126,12 @@ function rankingHTML() {
       </button>`).join('')}</div>`;
 }
 
+// Page des amis, affichée dans Profil › Amis
 export function viewAmis() {
   const p = profile();
   const mine = myCard();
   const canPaste = !!navigator.clipboard?.readText;
   return `
-    <div class="lesson-head">
-      <button class="ghost-x" data-act="amis-quit" aria-label="Retour">${icon('back')}</button>
-      <div><small class="muted">Jouer ensemble</small><h2>Mes amis <span class="hz-inline">${hz('朋友')}</span></h2></div>
-    </div>
     <p class="muted">Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.</p>
 
     <div class="card ami-me">
@@ -216,7 +213,7 @@ function inviteHTML(c) {
       <p class="small">${titleLine(c)} · niveau ${lvOf(c.x)} · ${art('flamme')} ${c.s} j · ${c.w} mots</p>
       ${self ? '<p class="small muted">Envoyez ce lien à vos amis : ils pourront vous ajouter.</p>'
         : `<button class="btn wide" data-act="amis-accept">${known ? 'Mettre à jour ses progrès' : 'Ajouter comme ami'}</button>
-          ${standalone ? '' : `<p class="small muted ami-tip">Vous utilisez l’app installée sur l’écran d’accueil ? Elle ne voit pas les liens ouverts dans Safari : copiez ce code, puis collez-le dans l’app (Explorer › Mes amis).</p>
+          ${standalone ? '' : `<p class="small muted ami-tip">Vous utilisez l’app installée sur l’écran d’accueil ? Elle ne voit pas les liens ouverts dans Safari : copiez ce code, puis collez-le dans l’app (Profil › Amis).</p>
           <button class="btn ghost wide" data-act="amis-copy-invite">Copier le code</button>`}`}
     </div>`;
 }
@@ -247,7 +244,7 @@ async function share(text) {
     return false;
   }
 }
-const inviteText = () => `🤝 Ajoute-moi comme ami sur Zhōngwén, l’app pour apprendre le chinois ! Je suis ${profile()?.name || 'un lettré'}.\nOuvre ce lien, ou copie ce message et colle-le dans Explorer › Mes amis :\n${myLink()}`;
+const inviteText = () => `🤝 Ajoute-moi comme ami sur Zhōngwén, l’app pour apprendre le chinois ! Je suis ${profile()?.name || 'un lettré'}.\nOuvre ce lien, ou copie ce message et colle-le dans Profil › Amis :\n${myLink()}`;
 const friendOf = id => friends.find(f => f.i === id);
 
 export const amisActions = {
@@ -257,8 +254,7 @@ export const amisActions = {
     confirmRemove = null;
     openSheet(friendHTML(c));
   },
-  'amis-quit'() { state.amis = null; rerender(false); },
-  'amis-register'() { state.amis = null; state.homeSec = 'jour'; save('homeSec', 'jour'); rerender(false); window.scrollTo(0, 0); },
+  'amis-register'() { state.profSec = 'moi'; save('profSec', 'moi'); rerender(false); window.scrollTo(0, 0); setTimeout(() => $('#reg-name')?.focus(), 300); },
   'amis-share'() { if (profile()) share(inviteText()); },
   async 'amis-copy'() {
     try { await navigator.clipboard.writeText(inviteText()); toast('Code copié : collez-le dans un message à votre ami.'); }
@@ -295,8 +291,8 @@ export const amisActions = {
     if (r.status === 'added' || r.status === 'updated') {
       sfx('chime');
       pending = null;
-      state.tab = 'accueil'; save('tab', 'accueil');
-      state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.voyage = null; state.amis = true;
+      state.tab = 'profil'; save('tab', 'profil');
+      state.profSec = 'amis'; save('profSec', 'amis');
       closeSheet();
       rerender(false);
       window.scrollTo(0, 0);
@@ -304,19 +300,19 @@ export const amisActions = {
   },
   async 'amis-copy-invite'() {
     if (!pending) return;
-    try { await navigator.clipboard.writeText(`${appUrl()}?ami=${pending.raw}`); toast('Code copié : collez-le dans l’app, dans Explorer › Mes amis.'); }
+    try { await navigator.clipboard.writeText(`${appUrl()}?ami=${pending.raw}`); toast('Code copié : collez-le dans l’app, dans Profil › Amis.'); }
     catch { toast('Copie impossible.'); }
   },
   'amis-sort'(el) { sortKey = el.dataset.k; save('amisSort', sortKey); rerender(); },
   'amis-cheer'(el) {
     const c = friendOf(el.dataset.id);
     if (!c) return;
-    share(`加油！(jiāyóu) Courage ${c.n}, continue comme ça ! 💪 — ${profile()?.name || 'ton ami'}\nMes derniers progrès sur Zhōngwén (à coller dans Explorer › Mes amis) :\n${myLink()}`);
+    share(`加油！(jiāyóu) Courage ${c.n}, continue comme ça ! 💪 — ${profile()?.name || 'ton ami'}\nMes derniers progrès sur Zhōngwén (à coller dans Profil › Amis) :\n${myLink()}`);
   },
   'amis-ask'(el) {
     const c = friendOf(el.dataset.id);
     if (!c) return;
-    share(`Salut ${c.n} ! Renvoie-moi ton code d’ami Zhōngwén (Explorer › Mes amis › Envoyer mon code) pour que je voie tes progrès. Voici les miens :\n${myLink()}`);
+    share(`Salut ${c.n} ! Renvoie-moi ton code d’ami Zhōngwén (Profil › Amis › Envoyer mon code) pour que je voie tes progrès. Voici les miens :\n${myLink()}`);
   },
   'amis-remove'(el) {
     const c = friendOf(el.dataset.id);

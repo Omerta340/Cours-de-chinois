@@ -1011,6 +1011,11 @@ body::before {
   backdrop-filter: saturate(1.6) blur(14px);
 }
 .subnav .seg { margin: 0; }
+/* Sélecteur « Apprendre » (Tons · Mots · Caractères), dans la barre du haut */
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+.topnav { flex-basis: 100%; }
+.topnav .seg { margin: 0; }
+.learn-seg button { min-height: 34px; }
 .seg button { min-height: 38px; }
 
 /* Choix du thème : un bouton, puis une grille */
@@ -2125,3 +2130,78 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .acct-form .file-btn { justify-self: start; }
 .acct-actions { display: grid; gap: 8px; justify-items: start; }
 .acct-actions .btn { width: 100%; }
+
+/* =========================================================
+   Profil en onglet, trophées, énergie de Bao
+   ========================================================= */
+
+/* Cinq sous-onglets du profil : texte un peu plus serré */
+.prof-seg button { font-size: 13px; padding: 0 2px; min-width: 0; }
+.explorer-intro { margin-top: 0; }
+.carte-xp { margin: 12px 0 4px; }
+
+/* Trophées */
+.troph-sum { display: flex; justify-content: center; gap: 22px; margin: 4px 0 16px; }
+.troph-sum-item { display: grid; justify-items: center; gap: 1px; }
+.troph-sum-item svg.cup { width: 42px; height: 42px; }
+.troph-sum-item b { font-size: 20px; line-height: 1.1; }
+.troph-sum-item small { color: var(--muted); font-size: 12px; }
+.troph-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.troph {
+  display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px;
+  padding: 12px 10px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); min-width: 0;
+}
+.troph.t3 { background: linear-gradient(180deg, color-mix(in srgb, #f4c24f 16%, var(--surface)), var(--surface) 60%); }
+.troph-cup { position: relative; display: block; width: 62px; height: 62px; }
+.troph-cup svg.cup { width: 62px; height: 62px; }
+.troph-ic { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); font-size: 19px; line-height: 0; }
+.troph.none .troph-ic { filter: grayscale(1); opacity: .6; }
+.troph b { font-size: 14px; line-height: 1.2; }
+.troph-zh { font-size: 13px; color: var(--muted); }
+.troph-tiers { display: flex; gap: 5px; margin: 1px 0 3px; }
+.troph-tiers i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.troph-tiers i.t1 { background: #d08c52; box-shadow: none; }
+.troph-tiers i.t2 { background: #b5c0cb; box-shadow: none; }
+.troph-tiers i.t3 { background: #f4c24f; box-shadow: none; }
+.troph .bar { flex: none; width: 100%; }
+.troph small { font-size: 11.5px; line-height: 1.35; }
+.reward-cup { display: grid; place-items: center; margin: 6px 0; }
+.reward-cup .troph-cup, .reward-cup svg.cup { width: 104px; height: 104px; }
+.reward-cup .troph-ic { top: 15px; font-size: 32px; }
+
+/* Énergie de Bao */
+.energy-line {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 10px 14px;
+  border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: left;
+}
+.energy-bao { font-size: 30px; line-height: 0; flex: none; }
+.energy-txt { display: grid; flex: none; line-height: 1.25; }
+.energy-txt b { font-size: 13px; }
+.energy-txt small { font-size: 12px; color: var(--muted); }
+.energy-bar { flex: 1; min-width: 50px; height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.energy-bar i { display: block; height: 100%; border-radius: inherit; background: var(--ok); transition: width .4s; }
+.s-las .energy-bar i { background: #8aaa2c; }
+.s-fatigue .energy-bar i { background: #d9a033; }
+.s-epuise .energy-bar i { background: #dd7134; }
+.s-dort .energy-bar i { background: #8592a8; }
+.energy-num { min-width: 2.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.mascot.s-epuise .mascot-panda { animation-duration: 4.5s; }
+.mascot.s-dort .mascot-panda { animation-duration: 7s; }
+.energy-sheet { text-align: center; }
+.energy-big { font-size: 104px; line-height: 1; margin: 2px auto 4px; }
+.energy-bar.big { height: 14px; margin: 12px 0 6px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.energy-warn { margin: 10px 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; text-align: left; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.energy-sheet .section-title { text-align: left; }
+.snacks { display: grid; gap: 8px; text-align: left; }
+.snack {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px;
+  border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); color: var(--ink);
+}
+.snack:disabled { opacity: .5; }
+.snack-ic { font-size: 36px; line-height: 0; flex: none; }
+.snack-txt { flex: 1; display: grid; line-height: 1.3; min-width: 0; }
+.snack-txt small { color: var(--muted); }
+.snack-price { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; flex: none; }
+.energy-costs { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
+.energy-costs li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.energy-costs b { color: var(--accent); }

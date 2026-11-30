@@ -48,7 +48,7 @@ const HINTS = {
   brevets: n => `obtenez ${n} brevet${n > 1 ? 's' : ''}`,
   games: n => `essayez les ${n} mini-jeux`,
   stories: n => `lisez ${n} histoires`,
-  friends: n => `ajoutez ${n} ami${n > 1 ? 's' : ''} (Explorer › Mes amis)`,
+  friends: n => `ajoutez ${n} ami${n > 1 ? 's' : ''} (Profil › Amis)`,
   fetes: n => `terminez ${n} événement${n > 1 ? 's' : ''} de fête chinoise`,
 };
 

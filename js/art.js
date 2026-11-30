@@ -8,6 +8,13 @@ const eye = (x, y, r = 2.2) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${K}"
 const cheeks = (x1, x2, y, c = PK) => `<circle cx="${x1}" cy="${y}" r="2.6" fill="${c}" opacity=".55"/><circle cx="${x2}" cy="${y}" r="2.6" fill="${c}" opacity=".55"/>`;
 const smile = (x, y, w = 3) => `<path d="M${x - w} ${y}q${w} ${w * 0.8} ${w * 2} 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
 
+// Bao le panda, de plus en plus fatigué : oreilles (hauteur), yeux, bouche, détails
+const baoHead = (eyes, mouth, extra = '', earY = 12) => `<circle cx="${earY === 12 ? 12 : 11}" cy="${earY}" r="7" fill="${K}"/><circle cx="${earY === 12 ? 36 : 37}" cy="${earY}" r="7" fill="${K}"/>
+    <circle cx="24" cy="27" r="17" fill="${W}" stroke="#e4ddd0" stroke-width="1"/>
+    <ellipse cx="16.5" cy="25" rx="4.6" ry="6.4" fill="${K}" transform="rotate(-28 16.5 25)"/><ellipse cx="31.5" cy="25" rx="4.6" ry="6.4" fill="${K}" transform="rotate(28 31.5 25)"/>
+    ${eyes}<ellipse cx="24" cy="32" rx="3" ry="2.2" fill="${K}"/>${mouth}${extra}`;
+const drop = (x, y) => `<path d="M${x} ${y}c1.7 2.3 2.5 3.5 2.5 4.5a2.5 2.5 0 0 1-5 0c0-1 .8-2.2 2.5-4.5z" fill="${B}" opacity=".75"/>`;
+
 // Personnage (buste) pour le jeu de rôle et les thèmes
 function person({ hair = K, style = 'short', skin = S, outfit = B, collar = W, extra = '' }) {
   const hairBack = {
@@ -41,6 +48,29 @@ export const ART = {
     <ellipse cx="16.5" cy="25" rx="4.6" ry="6.4" fill="${K}" transform="rotate(-28 16.5 25)"/><ellipse cx="31.5" cy="25" rx="4.6" ry="6.4" fill="${K}" transform="rotate(28 31.5 25)"/>
     <circle cx="17.3" cy="24.2" r="1.9" fill="${W}"/><circle cx="30.7" cy="24.2" r="1.9" fill="${W}"/>
     <ellipse cx="24" cy="32" rx="3" ry="2.2" fill="${K}"/>${smile(24, 35.5, 2.4)}${cheeks(12.5, 35.5, 32)}`,
+  // Bao un peu fatigué : paupières à moitié fermées, bouche droite
+  'bao-las': baoHead(
+    `<path d="M15.2 24.4a2.1 2.1 0 0 0 4.2 0z" fill="${W}"/><path d="M28.6 24.4a2.1 2.1 0 0 0 4.2 0z" fill="${W}"/>`,
+    `<path d="M21.8 36h4.4" stroke="${K}" stroke-width="1.5" stroke-linecap="round"/>`,
+    cheeks(12.5, 35.5, 32)),
+  // Bao fatigué : yeux tombants, bouche ondulée, une goutte de sueur
+  'bao-fatigue': baoHead(
+    `<path d="M15 25.8l4.6-1.2M28.4 24.6l4.6 1.2" stroke="${W}" stroke-width="1.5" stroke-linecap="round"/>`,
+    `<path d="M21.2 36.4q1.4-1.2 2.8 0t2.8 0" stroke="${K}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+    drop(38, 13)),
+  // Bao épuisé : oreilles basses, cernes, il bâille
+  'bao-epuise': baoHead(
+    `<path d="M15 24.8h4.6M28.4 24.8h4.6" stroke="${W}" stroke-width="1.4" stroke-linecap="round"/><circle cx="17.3" cy="26.3" r=".9" fill="${W}"/><circle cx="30.7" cy="26.3" r=".9" fill="${W}"/>
+     <path d="M13.6 32.2q2.8 1.5 5.6 0M28.8 32.2q2.8 1.5 5.6 0" stroke="#9d93a8" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+    `<ellipse cx="24" cy="37" rx="2.3" ry="2.8" fill="#7a2a20"/><ellipse cx="24" cy="38.4" rx="1.4" ry="1" fill="${PK}"/>`,
+    drop(38.5, 14) + drop(6.5, 20), 15),
+  // Bao endormi : yeux fermés, bulle, « Z z »
+  'bao-dort': `<g transform="rotate(-12 24 28)">${baoHead(
+    `<path d="M15.1 24.2q2.2 2.2 4.4 0M28.5 24.2q2.2 2.2 4.4 0" stroke="${W}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    `<ellipse cx="24" cy="36.4" rx="1.3" ry="1.1" fill="#7a2a20"/>`,
+    `<circle cx="29" cy="34" r="2.9" fill="#d6ecfa" stroke="${B}" stroke-width=".8" opacity=".9"/>${cheeks(12.5, 35.5, 31.5)}`, 15)}</g>
+    <path d="M34.5 3.5h5.5l-5.5 6.5h5.5" stroke="${B}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M41.8 11.5h3.6l-3.6 4.2h3.6" stroke="${B}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   rat: `<circle cx="11" cy="15" r="8" fill="${GR}"/><circle cx="37" cy="15" r="8" fill="${GR}"/><circle cx="11" cy="15" r="5" fill="${PK}"/><circle cx="37" cy="15" r="5" fill="${PK}"/>
     <path d="M24 13c9 0 14 8 14 15c0 7-6 12-14 16c-8-4-14-9-14-16c0-7 5-15 14-15z" fill="#bdb8b0"/>
     ${eye(19, 26)}${eye(29, 26)}<circle cx="24" cy="38" r="2.4" fill="${PK}"/>

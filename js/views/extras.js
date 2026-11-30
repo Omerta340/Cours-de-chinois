@@ -1,8 +1,9 @@
 // Accueil vivant : la mascotte Bao, le coffre du jour, les fêtes chinoises.
 import { LESSONS } from '../data.js';
-import { esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, art } from '../core.js';
+import { $, esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, toast, art } from '../core.js';
 import { streak, todayCount, isLessonDone, dueWords } from '../store.js';
-import { profile, chestReady, openChest, avatarHTML, coinIcon } from '../game.js';
+import { profile, chestReady, openChest, avatarHTML, coinIcon, coins, feedBao } from '../game.js';
+import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, durationText } from '../energie.js';
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
@@ -18,6 +19,9 @@ function mascotMessage() {
   const goal = settings.goal;
   const fete = currentFete();
   const next = LESSONS.find(l => !isLessonDone(l.id));
+  const st = stageOf();
+  if (st.id === 'dort') return { mood: 'lune', text: `Zzz… Bao s’est endormi. Vous pouvez continuer, mais vous gagnez moitié moins d’XP et de pièces. Il se réveille dans ${durationText(minutesToWake())}… ou offrez-lui un thé !` };
+  if (st.id === 'epuise') return { mood: 'theiere', text: `${hi}je suis épuisé… Encore une partie et je m’endors. Une petite pause, ou une tasse de thé ?` };
   if (fete) return { mood: 'fete', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
   if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: 'salut', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence par les tons ?` };
   if (done >= goal) return { mood: 'etoile', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
@@ -31,10 +35,55 @@ function mascotMessage() {
 
 export function mascotHTML() {
   const m = mascotMessage();
+  const st = stageOf();
   return `
-    <div class="mascot">
-      <div class="mascot-panda" aria-hidden="true"><span class="panda">${art('panda')}</span><span class="mood">${art(m.mood)}</span></div>
+    <div class="mascot s-${st.id}">
+      <div class="mascot-panda" aria-hidden="true"><span class="panda">${art(baoArt(st))}</span><span class="mood">${art(m.mood)}</span></div>
       <div class="mascot-bubble">${m.text}</div>
+    </div>
+    ${energyLineHTML()}`;
+}
+
+/* ---------- Énergie de Bao ---------- */
+
+// Le dessin de Bao selon sa fatigue
+export const baoArt = (st = stageOf()) => (st.id === 'forme' ? 'panda' : `bao-${st.id}`);
+
+// Jauge d'énergie (accueil et onglet Jouer) ; un appui ouvre la fiche de Bao
+export function energyLineHTML(withBao = false) {
+  const e = Math.floor(energy());
+  const st = stageOf();
+  return `
+    <button class="energy-line s-${st.id}" data-act="energy-open" aria-label="Énergie de Bao : ${e} sur ${MAX_ENERGY}, ${st.fr.toLowerCase()}">
+      ${withBao ? `<span class="energy-bao" aria-hidden="true">${art(baoArt(st))}</span>` : ''}
+      <span class="energy-txt"><b>Énergie de Bao</b><small>${st.fr}</small></span>
+      <span class="energy-bar"><i style="width:${e}%"></i></span>
+      <b class="energy-num">${e}</b>
+    </button>`;
+}
+
+function energySheetHTML() {
+  const e = energy();
+  const st = stageOf(e);
+  const full = e >= MAX_ENERGY - 0.5;
+  return `
+    <div class="sheet-body energy-sheet s-${st.id}">
+      <div class="energy-big" aria-hidden="true">${art(baoArt(st))}</div>
+      <h2>Bao est ${st.fr.toLowerCase()} <span class="hz-inline">${hz(st.hz)}</span></h2>
+      <div class="energy-bar big"><i style="width:${Math.floor(e)}%"></i></div>
+      <p class="small muted">Énergie ${Math.floor(e)} / ${MAX_ENERGY} · ${full ? 'au maximum' : `pleine forme dans ${durationText(minutesTo())}`}</p>
+      ${st.id === 'dort' ? `<p class="energy-warn">Tant qu’il dort, vous gagnez <b>moitié moins d’XP et de pièces</b>. Vous pouvez quand même continuer à apprendre : il se réveille dans ${durationText(minutesToWake())}.</p>` : ''}
+      <h3 class="section-title">Le requinquer</h3>
+      <div class="snacks">${SNACKS.map(sn => `
+        <button class="snack" data-act="energy-feed" data-id="${sn.id}" ${full || coins() < sn.price ? 'disabled' : ''}>
+          <span class="snack-ic" aria-hidden="true">${art(sn.art)}</span>
+          <span class="snack-txt"><b>${sn.fr}</b><small><span class="hz">${hz(sn.hz, sn.py)}</span> · ${sn.gain >= MAX_ENERGY ? 'toute son énergie' : `+${sn.gain} d’énergie`}</small></span>
+          <span class="snack-price">${coinIcon()} ${sn.price}</span>
+        </button>`).join('')}</div>
+      <p class="small muted">Vous avez ${coinIcon()} ${coins()} pièces.${full ? ' Bao n’a besoin de rien pour l’instant !' : ''}</p>
+      <h3 class="section-title">Ce qui le fatigue</h3>
+      <ul class="energy-costs">${Object.values(COSTS).map(c => `<li><span>${c.fr}</span><b>−${c.n}</b></li>`).join('')}</ul>
+      <p class="small muted">Les leçons, les révisions, les tons, les histoires, la calligraphie et le volet Voyage ne le fatiguent pas. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
     </div>`;
 }
 
@@ -75,6 +124,15 @@ export function prizeSheet(title, prize) {
 }
 
 export const extrasActions = {
+  'energy-open'() { openSheet(energySheetHTML()); },
+  'energy-feed'(el) {
+    const sn = SNACKS.find(x => x.id === el.dataset.id);
+    if (!sn || !feedBao(sn.id)) { toast('Pas assez de pièces… gagnez-en avec les leçons et les quiz !'); return; }
+    sfx('chime');
+    toast(sn.id === 'the' ? 'Bao boit son thé : +25 d’énergie !' : 'Bao croque son bambou : le voilà en pleine forme !');
+    $('#sheet-content').innerHTML = energySheetHTML();
+    rerender();
+  },
   'chest-open'(el) {
     const c = el.querySelector('.chest');
     if (c) c.classList.add('opening');

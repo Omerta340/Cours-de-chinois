@@ -198,7 +198,7 @@ export function viewEvents() {
 const liveFete = () => { const f = currentFete(); return f && state.ev?.id === f.id ? f : null; };
 
 export const evenementsActions = {
-  'ev-open'(el) { state.tab = 'accueil'; save('tab', 'accueil'); state.lesson = null; state.fiche = null; state.rp = null; state.amis = null; state.voyage = null; state.ev = { id: el.dataset.id || null }; wrong = {}; rerender(false); window.scrollTo(0, 0); },
+  'ev-open'(el) { state.rp = null; state.ev = { id: el.dataset.id || null }; state.pageTab = state.tab; wrong = {}; rerender(false); window.scrollTo(0, 0); },
   'ev-cal'() { state.ev = { id: null }; rerender(false); window.scrollTo(0, 0); },
   'ev-quit'() { state.ev = null; rerender(false); },
   'ev-word'(el) {

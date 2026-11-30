@@ -1,32 +1,23 @@
-import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js';
+import { LESSONS, DIALOGUES, SPEAKERS, WORDS } from '../data.js';
 import { fichesSectionHTML, viewFiche } from './fiches.js';
-import { profileCardHTML } from './profil.js';
+import { registerCardHTML } from './profil.js';
 import { reportLink } from './report.js';
-import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
 import { mascotHTML, chestHTML } from './extras.js';
-import { feteCardHTML, viewEvents } from './evenements.js';
-import { viewAmis } from './amis.js';
-import { viewVoyage, voyageCardHTML } from './voyage.js';
+import { feteCardHTML } from './evenements.js';
+import { viewVoyage } from './voyage.js';
 import { mapHTML } from './carte.js';
-import { gardenCardHTML } from './jardin.js';
-import { explorerHTML } from './explorer.js';
-import { viewRole } from './role.js';
-import { themeSeal, esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save, art } from '../core.js';
-import { dayStats, isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
-import { themeWords, wordList, startReview } from './mots.js';
+import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, state, rerender, load, save, art } from '../core.js';
+import { isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, today } from '../store.js';
+import { themeWords, wordList } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
 import { installBanner, toneCardsHTML, drillHTML } from './tons.js';
-import { xp, levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChallenges, reward, sealHTML, coinIcon } from '../game.js';
+import { xp, dailyChallenges, reward, profile } from '../game.js';
 
 /* ---------- Accueil ---------- */
 
 export function viewAccueil() {
   if (state.lesson) return viewLesson();
   if (state.fiche) return viewFiche();
-  if (state.rp) return viewRole();
-  if (state.ev) return viewEvents();
-  if (state.amis) return viewAmis();
-  if (state.voyage) return viewVoyage();
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -56,8 +47,9 @@ export function viewAccueil() {
       </button>`;
   }).join('');
 
+  const secs = [['jour', 'Aujourd’hui'], ['parcours', 'Parcours'], ['voyage', 'Voyage'], ['fiches', 'Fiches']];
   if (!state.homeSec) state.homeSec = load('homeSec', 'jour');
-  const secs = [['jour', 'Aujourd’hui'], ['parcours', 'Parcours'], ['fiches', 'Fiches'], ['progres', 'Progrès']];
+  if (!secs.some(([id]) => id === state.homeSec)) state.homeSec = 'jour';
   const seg = `<div class="subnav"><div class="seg">${secs.map(([id, label]) =>
     `<button class="${state.homeSec === id ? 'on' : ''}" data-act="home-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
 
@@ -83,18 +75,17 @@ export function viewAccueil() {
       ${view === 'carte' ? mapHTML() : `<div class="lesson-path">${lessons}</div>`}`;
   } else if (state.homeSec === 'fiches') {
     body = fichesSectionHTML();
-  } else if (state.homeSec === 'progres') {
-    body = `${profileCardHTML()}
-      <button class="card share-card" data-act="share-progress"><span class="games-emoji">${art('photo')}</span>
-        <span class="lesson-meta"><small>Partager</small><b>Ma carte de progrès</b></span><span class="go">${icon('play')}</span></button>
-      ${streakCard()}${statsHTML()}`;
+  } else if (state.homeSec === 'voyage') {
+    body = viewVoyage();
   } else {
-    // Pour un débutant : la leçon d'abord, le reste apparaît au fil des progrès
+    // L'essentiel du jour. Pour un débutant : la leçon d'abord, le reste apparaît au fil des progrès.
+    // (Profil et progrès : onglet Profil ; jardin, proverbe et catégories : onglet Explorer.)
     const started = LESSONS.some(l => isLessonDone(l.id));
     const seen = WORDS.some(isSeen);
+    const register = profile() ? '' : registerCardHTML();
     body = started
-      ? `${installBanner()}${mascotHTML()}${feteCardHTML()}${backupReminder()}${chestHTML()}${profileCardHTML()}${review}${nextCard}${voyageCardHTML()}${gardenCardHTML()}${challengesCard()}${explorerHTML()}${proverbCard()}`
-      : `${installBanner()}${mascotHTML()}${feteCardHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${voyageCardHTML()}${profileCardHTML()}${seen ? review : ''}${gardenCardHTML()}${explorerHTML()}${proverbCard()}`;
+      ? `${installBanner()}${mascotHTML()}${feteCardHTML()}${backupReminder()}${chestHTML()}${register}${review}${nextCard}${challengesCard()}`
+      : `${installBanner()}${mascotHTML()}${feteCardHTML()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${register}${seen ? review : ''}`;
   }
   return seg + body;
 }
@@ -111,30 +102,7 @@ function backupReminder() {
     </div>`;
 }
 
-/* ---------- Proverbe du jour (成语) ---------- */
-
-function proverbCard() {
-  const [h, py, sens, litt, histoire] = CHENGYU[today() % CHENGYU.length];
-  return `
-    <div class="scroll" aria-label="Proverbe du jour">
-      <div class="scroll-rod"></div>
-      <div class="scroll-paper">
-        <p class="eyebrow">成语 · Proverbe du jour</p>
-        <div class="scroll-zh hz">${hz(h, py)}</div>
-        <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
-        <p class="scroll-sens"><b>${esc(sens)}</b> ${reportLink(`proverbe:${h}`, h, true)}</p>
-        <details>
-          <summary class="small">Mot à mot et histoire</summary>
-          <p class="small muted">« ${esc(litt)} »</p>
-          <p class="small">${esc(histoire)}</p>
-        </details>
-      </div>
-      <div class="scroll-rod"></div>
-    </div>`;
-}
-
-/* ---------- Profil de jeu ---------- */
-
+/* ---------- Défis du jour ---------- */
 
 function challengesCard() {
   const list = dailyChallenges();
@@ -151,95 +119,6 @@ function challengesCard() {
           <span class="small muted num">${c.prog}/${c.target}</span>
         </div>`).join('')}
     </div>`;
-}
-
-/* ---------- Série et objectif du jour ---------- */
-
-const DAY_NAMES = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-
-function streakCard() {
-  const n = streak();
-  const done = todayCount();
-  const goal = settings.goal;
-  const pct = Math.min(100, Math.round((done / goal) * 100));
-  const days = lastDays(7);
-  const max = Math.max(goal, ...days.map(d => d.n));
-
-  return `
-    <div class="card streak-card">
-      <div class="streak-top">
-        <div class="lantern ${n ? 'lit' : ''}" aria-hidden="true">${art('lanterne')}</div>
-        <div class="streak-info">
-          <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
-          <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
-        </div>
-        <div class="goal-ring" style="--p:${pct}" role="img" aria-label="Objectif du jour : ${Math.min(done, goal)} sur ${goal}">
-          <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
-        </div>
-      </div>
-      <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (cartes, quiz, exercices)`}</div>
-      ${weekChart(days, goal)}
-      <div class="chart-legend small"><span class="goal-key"></span> objectif ${goal} réponses par jour <i class="sw-reached"></i> objectif atteint</div>
-    </div>`;
-}
-
-/* ---------- Statistiques ---------- */
-
-function statsHTML() {
-  const mastered = WORDS.filter(isMastered).length;
-  const { n, ok } = totals();
-  const rate = n ? Math.round((ok / n) * 100) : 0;
-  const s14 = dayStats(14);
-  const s35 = dayStats(35);
-  const activeDays = s35.filter(d => d.n).length;
-  const worst = (() => {
-    let w = null;
-    for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
-      if (a === b) continue;
-      const c = toneCount(a, b);
-      if (c && (!w || c > w.c)) w = { a, b, c };
-    }
-    return w;
-  })();
-  const toneMsg = worst
-    ? `Votre confusion la plus fréquente : entendre le <b class="t${worst.a}">${worst.a}<sup>${worst.a === 1 ? 'er' : 'e'}</sup> ton</b> et répondre le <b class="t${worst.b}">${worst.b}<sup>${worst.b === 1 ? 'er' : 'e'}</sup></b>.`
-    : 'Faites l’exercice « Entraîner son oreille » (onglet Tons) pour voir quels tons vous confondez.';
-  const day = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
-  return `
-    <section>
-      <h3 class="section-title">Mes statistiques</h3>
-      <div class="stat-tiles">
-        <div class="card tile"><b>${mastered}</b><span>mots maîtrisés<br><small class="muted">sur ${WORDS.length}</small></span></div>
-        <div class="card tile"><b>${n ? rate + ' %' : '–'}</b><span>de bonnes réponses<br><small class="muted">${n} au total</small></span></div>
-      </div>
-
-      <div class="card chart-card">
-        <h4>Activité des 5 dernières semaines</h4>
-        <p class="muted small">${activeDays} jour${activeDays > 1 ? 's' : ''} actif${activeDays > 1 ? 's' : ''} sur 35. Plus la case est foncée, plus vous avez travaillé.</p>
-        ${activityMap(s35, settings.goal)}
-      </div>
-
-      <div class="card chart-card">
-        <h4>Bonnes réponses, 14 jours</h4>
-        <p class="muted small">Chaque point est un jour de travail. Touchez-le pour le détail.</p>
-        ${accuracyChart(s14)}
-        ${accRows.length ? dataTable(['Jour', 'Réponses', 'Bonnes', 'Précision'], accRows, 'Voir les valeurs') : ''}
-      </div>
-
-      <div class="card chart-card">
-        <h4>Mots par thème</h4>
-        <p class="muted small">Foncé : maîtrisés. Clair : en cours. Un mot est maîtrisé après 3 bonnes réponses espacées.</p>
-        <div class="theme-stats">${themeBars()}</div>
-        <div class="chart-legend small"><span class="swatches"><i style="background:var(--accent)"></i><i style="background:color-mix(in srgb, var(--accent) 40%, var(--surface-2))"></i></span> maîtrisé · en cours</div>
-      </div>
-
-      <div class="card chart-card">
-        <h4>Tons confondus</h4>
-        <p class="small">${toneMsg}</p>
-        ${toneMatrix(toneCount)}
-      </div>
-    </section>`;
 }
 
 /* ---------- Leçon ---------- */

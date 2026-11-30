@@ -2,7 +2,7 @@
 // et phrases de survie par situation (à écouter, à montrer, à s'entraîner).
 import { SITUATIONS, CHECKLIST } from '../voyage.js';
 import { $, esc, icon, hz, sayBtn, pinyinHTML, speak, load, save, state, rerender, toast, openSheet, shuffle, art } from '../core.js';
-import { reward } from '../game.js';
+import { reward, registerFact, refreshUnlocks } from '../game.js';
 import { sfx } from '../fx.js';
 
 const data = { date: '', hotel: '', check: {}, known: {}, ...load('voyage', {}) };
@@ -13,6 +13,7 @@ const ITEMS = CHECKLIST.flatMap(c => c.items.map(i => i[0]));
 const knownCount = () => ALL.filter(k => data.known[k]).length;
 const checkedCount = () => ITEMS.filter(k => data.check[k]).length;
 const sitOf = id => SITUATIONS.find(s => s.id === id);
+registerFact('phrases', knownCount);
 
 function daysLeft() {
   if (!data.date) return null;
@@ -28,20 +29,6 @@ function advice(n) {
   if (n <= 7) return 'Dernière ligne droite : révisez les phrases de survie et vérifiez votre liste.';
   if (n <= 30) return 'Un mois pour vous préparer : une situation de phrases par jour, et le jeu de rôle « Une journée en Chine ».';
   return 'Vous avez le temps : suivez une leçon par jour, vous partirez avec de vraies bases.';
-}
-
-/* ---------- Carte de l'accueil ---------- */
-
-export function voyageCardHTML() {
-  const n = daysLeft();
-  const title = n === null ? 'Préparer mon voyage en Chine' : n > 0 ? `Plus que ${n} jour${n > 1 ? 's' : ''} avant la Chine` : n === 0 ? 'Départ aujourd’hui !' : 'Bon séjour en Chine !';
-  return `
-    <button class="card voyage-card" data-act="voy-open" data-sec="prep">
-      <span class="voyage-ic" aria-hidden="true">${art('valise')}</span>
-      <span class="lesson-meta"><small>Voyage</small><b>${title}</b>
-        <small>${knownCount()} / ${ALL.length} phrases de survie · ${checkedCount()} / ${ITEMS.length} préparatifs</small></span>
-      <span class="go">${icon('play')}</span>
-    </button>`;
 }
 
 /* ---------- Préparation ---------- */
@@ -171,7 +158,9 @@ function quizHTML(q) {
 
 /* ---------- Vue ---------- */
 
+// Sous-onglet « Voyage » de l'accueil
 export function viewVoyage() {
+  if (!state.voyage) state.voyage = { sec: 'prep', sit: null, quiz: null };
   const v = state.voyage;
   const seg = `<div class="seg voy-seg">
     <button class="${v.sec === 'prep' ? 'on' : ''}" data-act="voy-sec" data-sec="prep">Préparation</button>
@@ -181,13 +170,7 @@ export function viewVoyage() {
   if (v.quiz) body = quizHTML(v.quiz);
   else if (v.sec === 'phrases') body = v.sit ? sitHTML(sitOf(v.sit)) : sitsHTML();
   else body = prepHTML();
-  return `
-    <div class="lesson-head">
-      <button class="ghost-x" data-act="voy-quit" aria-label="Retour">${icon('back')}</button>
-      <div><small class="muted">Voyager en Chine</small><h2>Mon voyage <span class="hz-inline">${hz('旅行')}</span></h2></div>
-    </div>
-    ${v.quiz ? '' : seg}
-    ${body}`;
+  return `${v.quiz ? '' : seg}${body}`;
 }
 
 /* ---------- Actions ---------- */
@@ -205,14 +188,14 @@ function showCard(h, py, fr, lead = '') {
 
 const goVoyage = v => {
   state.tab = 'accueil'; save('tab', 'accueil');
-  state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.amis = null;
+  state.lesson = null; state.fiche = null;
+  state.homeSec = 'voyage'; save('homeSec', 'voyage');
   state.voyage = v;
   rerender(false); window.scrollTo(0, 0);
 };
 
 export const voyageActions = {
   'voy-open'(el) { goVoyage({ sec: el.dataset.sec || 'prep', sit: null, quiz: null }); },
-  'voy-quit'() { state.voyage = null; rerender(false); },
   'voy-sec'(el) { state.voyage = { sec: el.dataset.sec, sit: null, quiz: null }; rerender(false); window.scrollTo(0, 0); },
   'voy-sit'(el) { goVoyage({ sec: 'phrases', sit: el.dataset.id, quiz: null }); },
   'voy-date'() {
@@ -240,7 +223,7 @@ export const voyageActions = {
     const k = `${el.dataset.sit}-${el.dataset.i}`;
     data.known[k] = !data.known[k];
     persist();
-    if (data.known[k]) sfx('ok');
+    if (data.known[k]) { sfx('ok'); refreshUnlocks(); }
     rerender();
   },
   'voy-quiz'(el) { goVoyage({ sec: 'phrases', sit: el.dataset.id, quiz: newQuiz(sitOf(el.dataset.id)) }); },

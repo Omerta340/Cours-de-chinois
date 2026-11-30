@@ -28,7 +28,7 @@ function profileRow() {
   if (!p) {
     return `<button class="set-profile" data-act="settings-register">
       <span class="avatar-medal" style="--abg:#f1e6d0"><span class="avatar-emoji">${art('rouleau')}</span></span>
-      <span class="set-text"><b>Pas encore inscrit</b><small>Inscrivez-vous au registre impérial depuis l’accueil</small></span>
+      <span class="set-text"><b>Pas encore inscrit</b><small>Inscrivez-vous au registre impérial dans l’onglet Profil</small></span>
       ${icon('play')}</button>`;
   }
   const gr = gradeOf(levelInfo().lv);
@@ -141,7 +141,7 @@ export const reglagesActions = {
   'settings-shop'() { setShopTab('skins'); openShop(); },
   'settings-register'() {
     closeSheet();
-    state.tab = 'accueil'; state.homeSec = 'jour'; state.lesson = null; state.fiche = null;
+    state.tab = 'profil'; save('tab', 'profil'); state.profSec = 'moi'; save('profSec', 'moi');
     rerender(false);
     setTimeout(() => $('#reg-name')?.focus(), 300);
   },

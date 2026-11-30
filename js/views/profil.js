@@ -1,19 +1,21 @@
-// Registre impérial : profil local (pseudo, image, grade), carte de lettré, sauvegarde de la progression.
+// Onglet Profil : Moi (carte de lettré, statistiques), Trophées, Collection, Amis, Compte.
 import { WORDS } from '../data.js';
-import { $, esc, icon, hz, toast, save, load, state, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
-import { isMastered, streak, today } from '../store.js';
+import { $, esc, icon, hz, toast, save, load, state, settings, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
+import { isMastered, streak, today, dayStats, totals, toneCount, todayCount, lastDays } from '../store.js';
+import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
 import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
   openShop, setShopTab, shopHTML, xp,
   TITLES, titleOwned, currentTitle, setTitle, unlockHint,
   SKINS, ownsSkin, currentSkin, equipSkin, hasBadge,
+  TROPHIES, TIERS, trophyTier, trophyFacts, trophyCount, trophyCup,
 } from '../game.js';
 import { GARDEN } from './jardin.js';
 import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
-import { myId, prettyId } from './amis.js';
 import { evenementsActions } from './evenements.js';
+import { viewAmis } from './amis.js';
 
 const dayToDate = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -39,27 +41,44 @@ export function registerCardHTML() {
     </div>`;
 }
 
-/* ---------- Carte de profil (accueil) ---------- */
+/* ---------- Onglet Profil ---------- */
 
-export function profileCardHTML() {
+const SECS = [['moi', 'Moi'], ['trophees', 'Trophées'], ['collection', 'Collection'], ['amis', 'Amis'], ['compte', 'Compte']];
+
+export function viewProfil() {
+  if (!state.profSec) state.profSec = load('profSec', 'moi');
+  if (!SECS.some(([id]) => id === state.profSec)) state.profSec = 'moi';
+  const seg = `<div class="subnav"><div class="seg prof-seg">${SECS.map(([id, label]) =>
+    `<button class="${state.profSec === id ? 'on' : ''}" data-act="prof-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
   const p = profile();
-  if (!p) return registerCardHTML() + actionChips();
-  const { lv, into, need } = levelInfo();
-  const gr = gradeOf(lv);
-  const nx = nextGrade(lv);
-  return `
-    <div class="card profile-card">
-      <button class="profile-avatar" data-act="open-carte" aria-label="Ma carte de lettré">${avatarHTML(p.avatar, { grade: true })}</button>
-      <div class="profile-info">
-        <div class="profile-top"><b class="profile-name">${esc(p.name)}</b><span class="lv">Niv. ${lv}</span></div>
-        ${currentTitle() ? `<div class="profile-title small">${hz(currentTitle().zh)} ${esc(currentTitle().fr)}</div>` : ''}
-        <div class="profile-grade small"><span class="hz">${hz(gr.hz)}</span> ${gr.fr}</div>
-        <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>
-        <div class="profile-sub small muted"><span>${into} / ${need} XP</span>${nx ? `<span>${nx.fr} au niv. ${nx.lv}</span>` : ''}</div>
-      </div>
-    </div>
-    ${actionChips()}`;
+  let body;
+  if (state.profSec === 'trophees') body = trophiesHTML();
+  else if (state.profSec === 'collection') body = p ? collectionHTML(p) : needRegister('Inscrivez-vous au registre pour porter vos images, vos couleurs et vos titres.');
+  else if (state.profSec === 'amis') body = viewAmis({ inline: true });
+  else if (state.profSec === 'compte') body = compteHTML();
+  else body = moiHTML();
+  return seg + body;
 }
+
+// Ouvre l'onglet Profil (depuis les réglages, une notification…)
+export function openCarte(sec = 'moi') {
+  closeSheet();
+  state.tab = 'profil'; save('tab', 'profil');
+  state.profSec = sec; save('profSec', sec);
+  rerender(false);
+  window.scrollTo(0, 0);
+}
+
+function needRegister(text) {
+  return `
+    <div class="card locked-panel">
+      <h3>Pas encore inscrit</h3>
+      <p class="muted">${text}</p>
+      <button class="btn" data-act="prof-sec" data-id="moi">${icon('check')} M’inscrire</button>
+    </div>`;
+}
+
+/* ---------- Moi : carte de lettré, pseudo, série et statistiques ---------- */
 
 function actionChips() {
   return `
@@ -70,71 +89,171 @@ function actionChips() {
     </div>`;
 }
 
-/* ---------- Carte de lettré ---------- */
-
-function carteHTML() {
-  const p = profile();
-  const { lv } = levelInfo();
+function carteHTML(p) {
+  const { lv, into, need } = levelInfo();
   const gr = gradeOf(lv);
+  const nx = nextGrade(lv);
   const mastered = WORDS.filter(isMastered).length;
   return `
-    <div class="sheet-list">
-      <div class="carte">
-        <p class="carte-title"><span class="hz">士人名册</span> · Registre des lettrés</p>
-        <div class="carte-main">
-          ${avatarHTML(p.avatar, { size: 'big', grade: true })}
-          <div>
-            <h2 class="carte-name">${esc(p.name)}</h2>
-            <p class="carte-grade"><span class="hz">${hz(gr.hz, gr.py)}</span> ${gr.fr} · niveau ${lv}</p>
-            ${currentTitle() ? `<p class="carte-sub"><span class="hz">${hz(currentTitle().zh)}</span> ${esc(currentTitle().fr)}</p>` : ''}
-            <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
-            <p class="small muted">Inscrit le ${dayToDate(p.since)}</p>
-          </div>
+    <div class="carte">
+      <p class="carte-title"><span class="hz">士人名册</span> · Registre des lettrés</p>
+      <div class="carte-main">
+        ${avatarHTML(p.avatar, { size: 'big', grade: true })}
+        <div>
+          <h2 class="carte-name">${esc(p.name)}</h2>
+          <p class="carte-grade"><span class="hz">${hz(gr.hz, gr.py)}</span> ${gr.fr} · niveau ${lv}</p>
+          ${currentTitle() ? `<p class="carte-sub"><span class="hz">${hz(currentTitle().zh)}</span> ${esc(currentTitle().fr)}</p>` : ''}
+          <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
+          <p class="small muted">Inscrit le ${dayToDate(p.since)}</p>
         </div>
-        <div class="carte-stats">
-          <div><b>${xp()}</b><span>XP</span></div>
-          <div><b>${mastered}</b><span>mots maîtrisés</span></div>
-          <div><b>${brevetCount()}</b><span>brevets</span></div>
-          <div><b>${badgeCount()}</b><span>badges</span></div>
-          <div><b>${streak()}</b><span>jours de série</span></div>
-        </div>
-        <span class="carte-seal" aria-hidden="true">${sealHTML('学士')}</span>
       </div>
-
-      <h3 class="section-title">Mon profil</h3>
-      <div class="carte-edit">
-        <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="Pseudo">
-        <button class="btn small" data-act="profile-rename">Renommer</button>
+      <div class="carte-xp">
+        <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>
+        <div class="profile-sub small muted"><span>${into} / ${need} XP</span>${nx ? `<span>${nx.fr} au niv. ${nx.lv}</span>` : ''}</div>
       </div>
-      ${collectionHTML(p)}
-
-      <h3 class="section-title">Mes amis</h3>
-      ${friendsSectionHTML()}
-
-      <h3 class="section-title">Mon compte</h3>
-      ${accountSectionHTML()}
-
-      <h3 class="section-title">Sauvegarde</h3>
-      <p class="small muted">Votre progression est enregistrée sur cet iPhone. Gardez-en une copie pour la retrouver si vous changez de téléphone ou effacez Safari.</p>
-      <div class="row-center">
-        <button class="btn small" data-act="backup-export">Sauvegarder ma progression</button>
-        <label class="btn small ghost file-btn">Restaurer une sauvegarde<input type="file" accept="application/json,.json" data-input="import" hidden></label>
+      <div class="carte-stats">
+        <div><b>${mastered}</b><span>mots maîtrisés</span></div>
+        <div><b>${trophyCount()}</b><span>trophées</span></div>
+        <div><b>${brevetCount()}</b><span>brevets</span></div>
+        <div><b>${badgeCount()}</b><span>badges</span></div>
+        <div><b>${streak()}</b><span>jours de série</span></div>
       </div>
+      <span class="carte-seal" aria-hidden="true">${sealHTML('学士')}</span>
     </div>`;
 }
 
-/* ---------- Mes amis : raccourci vers la page des amis ---------- */
-
-function friendsSectionHTML() {
-  const n = load('amis', []).length;
+function moiHTML() {
+  const p = profile();
   return `
-    <div class="card acct">
-      <div class="acct-head">
-        <span class="acct-ic" aria-hidden="true">${art('amis')}</span>
-        <div><b>${n ? `${n} ami${n > 1 ? 's' : ''}` : 'Aucun ami pour l’instant'}</b><br><small class="muted">N° d’ami : <b class="ami-id">${prettyId(myId())}</b></small></div>
+    ${p ? carteHTML(p) : registerCardHTML()}
+    ${actionChips()}
+    ${p ? `
+      <h3 class="section-title">Mon pseudo</h3>
+      <div class="carte-edit">
+        <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="Pseudo">
+        <button class="btn small" data-act="profile-rename">Renommer</button>
+      </div>` : ''}
+    <button class="card share-card" data-act="share-progress"><span class="games-emoji">${art('photo')}</span>
+      <span class="lesson-meta"><small>Partager</small><b>Ma carte de progrès</b></span><span class="go">${icon('play')}</span></button>
+    ${streakCard()}${statsHTML()}`;
+}
+
+/* ---------- Série et objectif du jour ---------- */
+
+function streakCard() {
+  const n = streak();
+  const done = todayCount();
+  const goal = settings.goal;
+  const pct = Math.min(100, Math.round((done / goal) * 100));
+  const days = lastDays(7);
+  const max = Math.max(goal, ...days.map(d => d.n));
+
+  return `
+    <div class="card streak-card">
+      <div class="streak-top">
+        <div class="lantern ${n ? 'lit' : ''}" aria-hidden="true">${art('lanterne')}</div>
+        <div class="streak-info">
+          <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
+          <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
+        </div>
+        <div class="goal-ring" style="--p:${pct}" role="img" aria-label="Objectif du jour : ${Math.min(done, goal)} sur ${goal}">
+          <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
+        </div>
       </div>
-      <div class="acct-actions"><button class="btn" data-act="coll-amis">Voir mes amis</button></div>
+      <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (cartes, quiz, exercices)`}</div>
+      ${weekChart(days, goal)}
+      <div class="chart-legend small"><span class="goal-key"></span> objectif ${goal} réponses par jour <i class="sw-reached"></i> objectif atteint</div>
     </div>`;
+}
+
+/* ---------- Statistiques ---------- */
+
+function statsHTML() {
+  const mastered = WORDS.filter(isMastered).length;
+  const { n, ok } = totals();
+  const rate = n ? Math.round((ok / n) * 100) : 0;
+  const s14 = dayStats(14);
+  const s35 = dayStats(35);
+  const activeDays = s35.filter(d => d.n).length;
+  const worst = (() => {
+    let w = null;
+    for (let a = 1; a <= 4; a++) for (let b = 1; b <= 4; b++) {
+      if (a === b) continue;
+      const c = toneCount(a, b);
+      if (c && (!w || c > w.c)) w = { a, b, c };
+    }
+    return w;
+  })();
+  const toneMsg = worst
+    ? `Votre confusion la plus fréquente : entendre le <b class="t${worst.a}">${worst.a}<sup>${worst.a === 1 ? 'er' : 'e'}</sup> ton</b> et répondre le <b class="t${worst.b}">${worst.b}<sup>${worst.b === 1 ? 'er' : 'e'}</sup></b>.`
+    : 'Faites l’exercice « Entraîner son oreille » (Apprendre › Tons) pour voir quels tons vous confondez.';
+  const day = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
+  return `
+    <section>
+      <h3 class="section-title">Mes statistiques</h3>
+      <div class="stat-tiles">
+        <div class="card tile"><b>${mastered}</b><span>mots maîtrisés<br><small class="muted">sur ${WORDS.length}</small></span></div>
+        <div class="card tile"><b>${n ? rate + ' %' : '–'}</b><span>de bonnes réponses<br><small class="muted">${n} au total</small></span></div>
+      </div>
+
+      <div class="card chart-card">
+        <h4>Activité des 5 dernières semaines</h4>
+        <p class="muted small">${activeDays} jour${activeDays > 1 ? 's' : ''} actif${activeDays > 1 ? 's' : ''} sur 35. Plus la case est foncée, plus vous avez travaillé.</p>
+        ${activityMap(s35, settings.goal)}
+      </div>
+
+      <div class="card chart-card">
+        <h4>Bonnes réponses, 14 jours</h4>
+        <p class="muted small">Chaque point est un jour de travail. Touchez-le pour le détail.</p>
+        ${accuracyChart(s14)}
+        ${accRows.length ? dataTable(['Jour', 'Réponses', 'Bonnes', 'Précision'], accRows, 'Voir les valeurs') : ''}
+      </div>
+
+      <div class="card chart-card">
+        <h4>Mots par thème</h4>
+        <p class="muted small">Foncé : maîtrisés. Clair : en cours. Un mot est maîtrisé après 3 bonnes réponses espacées.</p>
+        <div class="theme-stats">${themeBars()}</div>
+        <div class="chart-legend small"><span class="swatches"><i style="background:var(--accent)"></i><i style="background:color-mix(in srgb, var(--accent) 40%, var(--surface-2))"></i></span> maîtrisé · en cours</div>
+      </div>
+
+      <div class="card chart-card">
+        <h4>Tons confondus</h4>
+        <p class="small">${toneMsg}</p>
+        ${toneMatrix(toneCount)}
+      </div>
+    </section>`;
+}
+
+/* ---------- Trophées : bronze, argent, or ---------- */
+
+function trophiesHTML() {
+  const f = trophyFacts();
+  const got = [1, 2, 3].map(t => TROPHIES.filter(tr => trophyTier(tr.id) === t).length);
+  return `
+    <p class="muted section-sub">Les grands objectifs de votre apprentissage. Chaque trophée se gagne en bronze, puis en argent, puis en or.</p>
+    <div class="troph-sum">${[3, 2, 1].map(t => `
+      <div class="troph-sum-item">${trophyCup(t)}<b>${got[t - 1]}</b><small>${TIERS[t].fr}</small></div>`).join('')}
+    </div>
+    <div class="troph-grid">${TROPHIES.map(tr => {
+      const tier = trophyTier(tr.id);
+      const value = Math.min(f[tr.fact] || 0, tr.need[2]);
+      const next = tr.need[tier];
+      const from = tier ? tr.need[tier - 1] : 0;
+      const pct = next ? Math.round(((value - from) / (next - from)) * 100) : 100;
+      return `
+        <div class="troph ${tier ? `t${tier}` : 'none'}">
+          <span class="troph-cup">${trophyCup(tier)}<span class="troph-ic">${art(tr.art)}</span></span>
+          <b>${esc(tr.fr)}</b>
+          <span class="hz troph-zh">${hz(tr.zh)}</span>
+          <span class="troph-tiers" aria-label="Niveau ${tier ? TIERS[tier].fr : 'aucun'}">${[1, 2, 3].map(t => `<i class="${tier >= t ? `on t${t}` : ''}"></i>`).join('')}</span>
+          ${next
+            ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>
+               <small>${value} / ${next} ${esc(tr.unit)}<br><span class="muted">${TIERS[tier + 1].fr} : ${esc(tr.desc(next))}</span></small>`
+            : `<small class="ok-text">Or obtenu ! ${esc(tr.desc(tr.need[2]))}</small>`}
+        </div>`;
+    }).join('')}</div>
+    <p class="small muted center">Bronze : ${TIERS[1].coins} pièces · argent : ${TIERS[2].coins} · or : ${TIERS[3].coins}</p>`;
 }
 
 /* ---------- Ma collection : tout ce qui a été débloqué, pour personnaliser son espace ---------- */
@@ -193,7 +312,6 @@ function collectionHTML(p) {
       <button class="btn small" data-act="coll-fetes">${art('lanterne')} Calendrier des fêtes</button>`;
   }
   return `
-    <h3 class="section-title">Ma collection</h3>
     <div class="coll" id="collection">
       <div class="coll-tabs" role="tablist">${tabs.map(([id, label, n, total]) => `
         <button class="${collTab === id ? 'on' : ''}" role="tab" aria-selected="${collTab === id}" data-act="coll-tab" data-id="${id}">${label}<small>${n}/${total}</small></button>`).join('')}</div>
@@ -201,17 +319,19 @@ function collectionHTML(p) {
     </div>`;
 }
 
-// Redessine la fiche sans remonter en haut
-function refreshCarte() {
-  const panel = $('.sheet-panel');
-  const y = panel ? panel.scrollTop : 0;
-  $('#sheet-content').innerHTML = carteHTML();
-  if (panel) panel.scrollTop = y;
-}
+/* ---------- Compte et sauvegarde ---------- */
 
-export function openCarte() {
-  if (!profile()) { closeSheet(); rerender(); toast('Inscrivez-vous d’abord au registre (en haut de l’accueil).'); return; }
-  openSheet(carteHTML());
+function compteHTML() {
+  return `
+    <h3 class="section-title">Mon compte</h3>
+    ${accountSectionHTML()}
+
+    <h3 class="section-title">Sauvegarde</h3>
+    <p class="small muted">Votre progression est enregistrée sur cet iPhone. Gardez-en une copie pour la retrouver si vous changez de téléphone ou effacez Safari.</p>
+    <div class="row-center">
+      <button class="btn small" data-act="backup-export">Sauvegarder ma progression</button>
+      <label class="btn small ghost file-btn">Restaurer une sauvegarde<input type="file" accept="application/json,.json" data-input="import" hidden></label>
+    </div>`;
 }
 
 /* ---------- Sauvegarde / restauration ---------- */
@@ -275,27 +395,20 @@ export const profilActions = {
     toast(`Bienvenue au registre impérial, ${name} !`);
   },
   'open-carte'() { openCarte(); },
-  'title-set'(el) { setTitle(el.dataset.id || null); refreshCarte(); rerender(); },
-  'coll-tab'(el) { collTab = el.dataset.id; refreshCarte(); },
-  'coll-skin'(el) { equipSkin(el.dataset.id); refreshCarte(); rerender(); },
-  'coll-fetes'() { closeSheet(); evenementsActions['ev-open']({ dataset: {} }); },
-  'coll-amis'() {
-    closeSheet();
-    state.tab = 'accueil'; save('tab', 'accueil');
-    state.lesson = null; state.fiche = null; state.rp = null; state.ev = null; state.voyage = null; state.amis = true;
-    rerender(false);
-    window.scrollTo(0, 0);
-  },
+  'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
+  'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
+  'coll-tab'(el) { collTab = el.dataset.id; rerender(); },
+  'coll-skin'(el) { equipSkin(el.dataset.id); rerender(); },
+  'coll-fetes'() { evenementsActions['ev-open']({ dataset: {} }); },
   'acct-open-link'() { openLinkSheet(); },
   'profile-rename'() {
     const name = $('#profile-name')?.value.trim();
     if (!name) return;
     renameProfile(name);
-    refreshCarte();
     rerender();
     toast('Pseudo modifié.');
   },
-  'profile-avatar'(el) { equipAvatar(el.dataset.id); refreshCarte(); rerender(); },
+  'profile-avatar'(el) { equipAvatar(el.dataset.id); rerender(); },
   'avatar-shop'() { setShopTab('avatars'); openShop(); },
   'shop-tab'(el) { setShopTab(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); },
   'avatar-buy'(el) {

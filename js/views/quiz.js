@@ -5,7 +5,8 @@ import { levelOf, review, logActivity, isSeen } from '../store.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
 import { themePicker, themeWords, wordList } from './mots.js';
-import { DIFFICULTIES, difficultyOf, reward, xp, coins, coinIcon } from '../game.js';
+import { DIFFICULTIES, difficultyOf, reward, xp, coins, coinIcon, tire } from '../game.js';
+import { energyLineHTML } from './extras.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
 import { viewJeux } from './jeux.js';
 import { load, save, closeSheet } from '../core.js';
@@ -151,9 +152,11 @@ function answer(s, ok, kind, item = null) {
 function finish(s) {
   if (s.ended) return;
   s.ended = true;
-  if (s.exam) { finishExam(s); return; }
+  // Une série terminée fatigue Bao : brevet 15, examen 20, quiz 10, quiz de leçon 5
+  if (s.exam) { finishExam(s); tire(s.exam.kind === 'exam' ? 'exam' : 'brevet'); return; }
   const perfect = !s.over && s.score === s.questions.length;
   reward('quiz-end', { mult: difficultyOf(s.diff).mult, perfect, hard: noPinyin(s) && !s.over, expert: s.diff === 'expert' });
+  tire(state.lesson?.quiz === s ? 'lecon' : 'quiz');
 }
 
 /* ---------- Chronomètre (Expert) ---------- */
@@ -337,14 +340,16 @@ export function viewQuiz() {
   if (!state.quizSec) state.quizSec = load('quizSec', 'entrainement');
   if (q.session) return sessionHTML(q.session, q.session.exam ? { restartLabel: 'Repasser' } : {});
   const sub = `<div class="subnav"><div class="seg">
-    <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">Entraînement</button>
-    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">Jeux</button>
+    <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">Quiz</button>
+    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">Mini-jeux</button>
     <button class="${state.quizSec === 'brevets' ? 'on' : ''}" data-act="quiz-sec" data-id="brevets">Brevets</button>
   </div></div>`;
-  if (state.quizSec === 'brevets') return sub + viewBrevets();
-  if (state.quizSec === 'jeux') return (state.game ? '' : sub) + viewJeux();
+  // La jauge d'énergie de Bao, au-dessus des quiz, mini-jeux et brevets
+  const top = sub + energyLineHTML(true);
+  if (state.quizSec === 'brevets') return top + viewBrevets();
+  if (state.quizSec === 'jeux') return (state.game ? '' : top) + viewJeux();
   if (!q.session) {
-    return sub + quizSetupHTML(q);
+    return top + quizSetupHTML(q);
   }
 }
 

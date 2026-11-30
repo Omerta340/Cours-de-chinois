@@ -140,7 +140,7 @@ function finishScene(sc) {
 }
 
 export const roleActions = {
-  'rp-open'() { state.tab = 'accueil'; state.rp = { id: null }; save('tab', 'accueil'); rerender(false); window.scrollTo(0, 0); },
+  'rp-open'() { state.ev = null; state.rp = { id: null }; state.pageTab = state.tab; rerender(false); window.scrollTo(0, 0); },
   'rp-quit'() { state.rp = null; rerender(false); },
   'rp-day'() { state.rp = { id: null }; rerender(false); window.scrollTo(0, 0); },
   'rp-start'(el) {
