@@ -129,7 +129,7 @@ function writingBlock(chars) {
     <div class="card writing">
       <h4>${icon('brush')} Écrire</h4>
       ${chars.length > 1 ? `<div class="char-tabs">${chars.map((ch, i) =>
-        `<button class="${i === 0 ? 'on' : ''}" data-act="writer-char" data-ch="${ch}"><span class="hz">${showHz(ch)}</span></button>`).join('')}</div>` : ''}
+        `<button class="${i === 0 ? 'on' : ''}" data-act="writer-char" data-ch="${ch}"><span class="hz">${ch}</span></button>`).join('')}</div>` : ''}
       ${writerHTML('writer')}
       <div class="row-center">
         <button class="btn small" data-act="writer-animate">${icon('play')} Voir l’ordre des traits</button>
@@ -141,9 +141,11 @@ function writingBlock(chars) {
 export function openWord(w) {
   const theme = THEMES.find(t => t.id === w.theme);
   const chars = [...w.hanzi].filter(isHan);
-  const explained = chars.map(ch => {
+  // Conversion du mot entier (et non caractère par caractère) pour l'écriture traditionnelle
+  const shown = [...showHz(w.hanzi)].filter(isHan);
+  const explained = chars.map((ch, i) => {
     const e = charExplanation(ch);
-    return e ? `<li><span class="hz">${showHz(ch)}</span> <span>${e}</span></li>` : '';
+    return e ? `<li><span class="hz">${shown[i]}</span> <span>${e}</span></li>` : '';
   }).join('');
   openSheet(`
     <div class="sheet-body">
@@ -159,10 +161,10 @@ export function openWord(w) {
       </div>
       <p class="speak-result small" id="speak-result"></p>
       ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
-      ${writingBlock(chars)}
+      ${writingBlock(shown)}
     </div>`);
   speak(w.hanzi);
-  mountWriter('writer', chars[0]);
+  mountWriter('writer', shown[0]);
 }
 
 // Fiche d'un caractère seul (depuis l'onglet Logique)

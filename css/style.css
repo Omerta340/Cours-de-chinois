@@ -516,7 +516,7 @@ section { margin-top: 26px; }
 /* ---------- Écriture (ordre des traits) ---------- */
 .writing h4 .ic { width: 18px; height: 18px; color: var(--accent); }
 .writer { display: flex; flex-direction: column; align-items: center; margin: 10px 0 4px; }
-.writer-box { position: relative; width: min(240px, 70vw); aspect-ratio: 1; }
+.writer-box { position: relative; width: min(240px, 70vw); aspect-ratio: 1; touch-action: none; }
 .writer-target, .mi-grid { position: absolute; inset: 0; width: 100%; height: 100%; }
 .writer-target svg { display: block; }
 .mi-grid rect { fill: var(--surface); stroke: color-mix(in srgb, var(--accent) 55%, transparent); stroke-width: 1.2; }
@@ -605,3 +605,20 @@ section { margin-top: 26px; }
   background: color-mix(in srgb, var(--ko) calc(var(--s) * 70%), var(--surface-2));
 }
 .tone-matrix td.diag { background: color-mix(in srgb, var(--ok) calc(var(--s) * 60%), var(--surface-2)); }
+
+/* ---------- Réglages ---------- */
+.gear { margin-left: auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--muted); }
+.gear:active { background: var(--surface-2); }
+.settings h2 { display: flex; align-items: center; gap: 8px; font-size: 22px; margin: 4px 0 8px; }
+.settings h2 .ic { color: var(--accent); }
+.setting { padding: 14px 0; border-top: 1px solid var(--line); }
+.setting:first-of-type { border-top: 0; }
+.setting-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.setting p { margin: 8px 0 0; }
+.seg.compact { margin-bottom: 0; }
+.rate-row { display: flex; align-items: center; gap: 10px; }
+.rate-row input { flex: 1; accent-color: var(--accent); }
+.switch { position: relative; width: 52px; height: 32px; border-radius: 99px; background: var(--surface-2); transition: background .2s; flex: none; }
+.switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch.on { background: var(--ok); }
+.switch.on i { transform: translateX(20px); }

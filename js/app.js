@@ -5,6 +5,7 @@ import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
+import { reglagesActions, onSettingInput } from './views/reglages.js';
 
 const TABS = [
   ['accueil', 'Accueil', '首页', viewAccueil],
@@ -40,6 +41,7 @@ const ACTIONS = {
   ...motsActions,
   ...logiqueActions,
   ...quizActions,
+  ...reglagesActions,
 };
 
 document.addEventListener('click', e => {
@@ -50,6 +52,8 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   fn(el);
 });
+
+document.addEventListener('input', e => { if (e.target.dataset.input) onSettingInput(e.target); });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
