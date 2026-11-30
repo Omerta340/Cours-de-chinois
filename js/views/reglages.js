@@ -1,5 +1,6 @@
 // Réglages, organisés en groupes : profil, son, affichage, apprentissage, données, à propos.
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak } from '../core.js';
+import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, setShopTab, openShop } from '../game.js';
 
 const choice = (key, values, fmt = v => v) => `
@@ -95,6 +96,7 @@ function settingsHTML() {
       ${group('💾', 'Mes données',
         row('Sauvegarder ma progression', 'Une copie dans un fichier, à garder en lieu sûr', `<button class="btn small" data-act="backup-export">Sauvegarder</button>`)
         + row('Restaurer une sauvegarde', 'Remplace la progression actuelle', `<label class="btn small ghost file-btn">Restaurer<input type="file" accept="application/json,.json" data-input="import" hidden></label>`)
+        + row(`Erreurs signalées <span class="muted small">${reportCount()}</span>`, 'La liste des erreurs que vous avez notées, à partager', `<button class="btn small ghost" data-act="open-reports">Voir</button>`)
         + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`))}
 
       ${group('ℹ️', 'À propos',

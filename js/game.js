@@ -245,6 +245,7 @@ export function reward(event, ctx = {}) {
     case 'trace': g.counts.traced++; gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); break;
     case 'lesson': gain(100, 30, 'Leçon terminée !'); break;
     case 'brevet': gain(150, 60, 'Brevet obtenu !'); break;
+    case 'story': gain(40, 15, 'Histoire comprise !'); break;
     case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');

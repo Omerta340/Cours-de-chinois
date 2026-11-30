@@ -394,23 +394,23 @@ export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => 
 // Les 5 tons. Contour : niveaux de hauteur (1 = grave, 5 = aigu), échelle de Chao.
 export const TONES = [
   { n: 1, name: '1er ton', label: 'haut et plat', contour: [5, 5], say: '妈', py: 'ma1', hanzi: '妈', fr: 'maman',
-    desc: 'La voix reste haute et stable, comme une note tenue en chantant « laaa ».' },
+    desc: 'Haut et plat, comme une note que l’on tient.' },
   { n: 2, name: '2e ton', label: 'montant', contour: [3, 5], say: '麻', py: 'ma2', hanzi: '麻', fr: 'chanvre',
-    desc: 'La voix monte, comme quand on demande « Hein ? » ou « Quoi ? » en français.' },
+    desc: 'La voix monte, comme dans « Hein ? ».' },
   { n: 3, name: '3e ton', label: 'descendant puis montant', contour: [2, 1, 4], say: '马', py: 'ma3', hanzi: '马', fr: 'cheval',
-    desc: 'La voix descend tout en bas puis remonte. Dans une phrase, on n’en prononce souvent que la partie basse.' },
+    desc: 'La voix plonge, puis remonte. En phrase, on garde surtout la partie basse.' },
   { n: 4, name: '4e ton', label: 'descendant', contour: [5, 1], say: '骂', py: 'ma4', hanzi: '骂', fr: 'gronder',
-    desc: 'La voix tombe d’un coup, sec et net, comme un ordre : « Stop ! »' },
+    desc: 'La voix tombe, sèche et nette, comme dans « Stop ! ».' },
   { n: 5, name: 'Ton neutre', label: 'léger et court', contour: [3], say: '妈妈', py: 'ma5', hanzi: '吗', fr: 'particule de question',
-    desc: 'Syllabe courte et légère, sans accent, comme le 2e « ma » de 妈妈 māma.' },
+    desc: 'Court et léger, comme le second « ma » de 妈妈.' },
 ];
 
 export const SANDHI = [
-  { title: '3e ton + 3e ton', rule: 'Le premier 3e ton se prononce comme un 2e ton.',
+  { title: '3e ton + 3e ton', rule: 'Le premier devient un 2e ton.',
     ex: [['你好', 'ni3 hao3', 'ni2 hao3', 'bonjour'], ['很好', 'hen3 hao3', 'hen2 hao3', 'très bien']] },
   { title: '不 bù', rule: 'Devient bú devant un 4e ton.',
     ex: [['不去', 'bu4 qu4', 'bu2 qu4', 'ne pas aller'], ['不是', 'bu4 shi4', 'bu2 shi4', 'ne pas être']] },
-  { title: '一 yī', rule: 'Devient yí devant un 4e ton, et yì devant les tons 1, 2 et 3.',
+  { title: '一 yī', rule: 'Devient yí devant un 4e ton, yì devant les autres.',
     ex: [['一个', 'yi1 ge4', 'yi2 ge4', 'un (objet)'], ['一本', 'yi1 ben3', 'yi4 ben3', 'un (livre)']] },
 ];
 
@@ -441,7 +441,7 @@ export const DRILL = [
 // Les 4 façons de construire un caractère
 export const CHAR_TYPES = [
   { id: 'picto', title: 'Pictogrammes', zh: '象形', py: 'xiang4 xing2',
-    intro: 'Les plus anciens : des dessins d’objets qui se sont simplifiés au fil des siècles.',
+    intro: 'Les plus anciens : des dessins d’objets, simplifiés au fil des siècles.',
     items: [
       ['人', 'ren2', 'personne', 'une silhouette qui marche'],
       ['口', 'kou3', 'bouche', 'une bouche ouverte'],
@@ -457,7 +457,7 @@ export const CHAR_TYPES = [
       ['门', 'men2', 'porte', 'une porte à deux battants'],
     ] },
   { id: 'indic', title: 'Symboles', zh: '指事', py: 'zhi3 shi4',
-    intro: 'Des idées abstraites montrées par des traits ou par un repère ajouté à un dessin.',
+    intro: 'Une idée abstraite, montrée par un trait ou un repère.',
     items: [
       ['一', 'yi1', 'un', 'un trait'],
       ['三', 'san1', 'trois', 'trois traits'],
@@ -467,7 +467,7 @@ export const CHAR_TYPES = [
       ['本', 'ben3', 'racine, origine', 'un trait qui marque le pied de l’arbre 木'],
     ] },
   { id: 'agreg', title: 'Combinaisons de sens', zh: '会意', py: 'hui4 yi4',
-    intro: 'On assemble deux images pour créer une nouvelle idée. C’est comme un petit rébus.',
+    intro: 'Deux images réunies forment une idée nouvelle, comme un rébus.',
     items: [
       ['休', 'xiu1', 'se reposer', '亻 personne + 木 arbre : une personne adossée à un arbre'],
       ['好', 'hao3', 'bien, bon', '女 femme + 子 enfant : une mère et son enfant, c’est bien'],
@@ -480,7 +480,7 @@ export const CHAR_TYPES = [
       ['看', 'kan4', 'regarder', '手 main + 目 œil : la main en visière au-dessus des yeux'],
     ] },
   { id: 'phono', title: 'Sens + son', zh: '形声', py: 'xing2 sheng1',
-    intro: 'Environ 80 % des caractères ! Une partie (la clé) donne le sens, l’autre donne une indication du son.',
+    intro: 'Le cas le plus courant (80 %) : une partie donne le sens, l’autre le son.',
     items: [
       ['妈', 'ma1', 'maman', '女 (femme → sens) + 马 mǎ (→ son)'],
       ['吗', 'ma5', 'particule de question', '口 (bouche, parole → sens) + 马 mǎ (→ son)'],
@@ -521,43 +521,43 @@ export const RADICALS = [
 
 // La grammaire en quelques idées clés
 export const GRAMMAR = [
-  { title: 'Aucune conjugaison', text: 'Le verbe ne change jamais. Le temps est indiqué par un mot comme « hier » ou « demain », ou par la particule 了.',
+  { title: 'Aucune conjugaison', text: 'Le verbe ne change jamais. C’est un mot comme « hier » ou « demain », ou la particule 了, qui situe l’action dans le temps.',
     ex: [
       ['我去北京。', 'wo3|qu4|Bei3 jing1.', 'Je vais à Pékin.'],
       ['我明天去北京。', 'wo3|ming2 tian1|qu4|Bei3 jing1.', "J'irai à Pékin demain."],
       ['我昨天去北京了。', 'wo3|zuo2 tian1|qu4|Bei3 jing1|le5.', 'Je suis allé à Pékin hier.'],
     ] },
-  { title: 'Ni pluriel, ni genre, ni article', text: 'Un mot ne change jamais de forme. 书 veut dire « livre », « le livre » ou « des livres » selon le contexte.',
+  { title: 'Ni pluriel, ni genre, ni article', text: 'Un mot ne change jamais de forme : 书 veut dire « livre », « le livre » ou « des livres ».',
     ex: [
       ['一本书', 'yi4|ben3|shu1', 'un livre'],
       ['三本书', 'san1|ben3|shu1', 'trois livres'],
     ] },
-  { title: 'Les classificateurs', text: 'Entre un nombre et un nom, on place un mot de mesure. 个 est le plus courant ; 本 sert pour les livres. Devant un classificateur, « deux » se dit 两.',
+  { title: 'Les classificateurs', text: 'Entre le nombre et le nom, on glisse un mot de mesure : 个 en général, 本 pour les livres. « Deux » se dit alors 两.',
     ex: [
       ['一个人', 'yi2|ge4|ren2', 'une personne'],
       ['两个朋友', 'liang3|ge4|peng2 you5', 'deux amis'],
     ] },
-  { title: 'Quand et où : avant le verbe', text: 'Ordre de base : sujet + temps + lieu + verbe + complément.',
+  { title: 'Quand et où : avant le verbe', text: 'L’ordre de base : qui, quand, où, puis l’action.',
     ex: [
       ['我今天在家吃饭。', 'wo3|jin1 tian1|zai4|jia1|chi1 fan4.', "Aujourd'hui je mange à la maison. (litt. moi aujourd'hui à maison manger riz)"],
     ] },
-  { title: 'Poser une question', text: 'Ajouter 吗 à la fin donne une question oui/non. Les mots interrogatifs restent à la place de la réponse.',
+  { title: 'Poser une question', text: '吗 en fin de phrase pose une question fermée. Les mots « qui », « quoi », « où » prennent simplement la place de la réponse.',
     ex: [
       ['你是老师吗？', 'ni3|shi4|lao3 shi1|ma5?', 'Es-tu professeur ?'],
       ['你叫什么名字？', 'ni3|jiao4|shen2 me5|ming2 zi5?', "Comment t'appelles-tu ? (litt. tu t'appelles quel nom ?)"],
       ['你去哪儿？', 'ni3|qu4|nar3?', 'Où vas-tu ? (litt. tu vas où ?)'],
     ] },
-  { title: 'Adjectifs sans « être »', text: 'On ne dit pas « je suis content » avec 是. On met 很 (très) devant l’adjectif, même sans insister.',
+  { title: 'Adjectifs sans « être »', text: 'Pas de 是 devant un adjectif : on met 很 (« très »), même sans insister.',
     ex: [
       ['我很高兴。', 'wo3|hen3|gao1 xing4.', 'Je suis content.'],
       ['今天很冷。', 'jin1 tian1|hen3|leng3.', "Aujourd'hui il fait froid."],
     ] },
-  { title: 'Deux négations : 不 et 没', text: '不 nie le présent, le futur ou une habitude. 没 nie 有 (avoir) et les actions passées.',
+  { title: 'Deux négations : 不 et 没', text: '不 nie le présent et le futur. 没 nie le passé et le verbe 有 (avoir).',
     ex: [
       ['我不去。', 'wo3|bu2|qu4.', "Je n'y vais pas."],
       ['我没有钱。', 'wo3|mei2 you3|qian2.', "Je n'ai pas d'argent."],
     ] },
-  { title: 'La possession avec 的', text: '的 relie le possesseur à l’objet, comme un « de » inversé. Pour la famille proche, on l’omet souvent.',
+  { title: 'La possession avec 的', text: '的 relie le possesseur à l’objet, comme un « de » inversé. On l’omet souvent pour la famille proche.',
     ex: [
       ['我的书', 'wo3 de5|shu1', 'mon livre (litt. moi de livre)'],
       ['我妈妈', 'wo3|ma1 ma5', 'ma maman'],
@@ -692,52 +692,52 @@ export const SPEAKERS = { A: { name: 'Wáng Míng', hz: '王明' }, B: { name: '
 // Parcours guidé : une leçon = introduction, vocabulaire, dialogue, quiz
 export const LESSONS = [
   { id: 'tons', title: 'Les tons', zh: '声调', kind: 'tones',
-    intro: 'Avant tout, l’oreille ! Le mandarin a 4 tons et un ton neutre. Écoutez-les, puis entraînez-vous à les reconnaître : 10 bonnes réponses pour valider la leçon.' },
+    intro: 'Tout commence par l’oreille. Écoutez les 4 tons, puis reconnaissez-en 10 pour valider la leçon.' },
   { id: 'saluer', title: 'Saluer', zh: '问好', theme: 'salut', keys: ["你好 se prononce « ní hǎo » : deux 3e tons de suite, le premier devient un 2e ton.", "吗 à la fin d’une phrase en fait une question oui/non : 你好吗？", "Pour renvoyer la question (« et toi ? »), on ajoute 呢 : 你呢？"], grammar: [4],
     dialogue: 'saluer',
-    intro: 'Les premières phrases : dire bonjour, merci et au revoir. Remarquez que 你好 (nǐ hǎo) se prononce « ní hǎo » : deux 3e tons se suivent.' },
+    intro: 'Bonjour, merci, au revoir. Notez que 你好 se dit « ní hǎo » : deux 3e tons se suivent.' },
   { id: 'presenter', title: 'Se présenter', zh: '介绍', theme: 'gens', keys: ["们 marque le pluriel des personnes : 我们, 你们, 他们.", "他 (il) et 她 (elle) se prononcent de la même façon : tā.", "我叫… = je m’appelle… ; 你叫什么名字？ = comment t’appelles-tu ?"], grammar: [4],
     dialogue: 'presenter',
-    intro: 'Je, tu, il… et les gens autour de vous. Le pluriel se fait simplement en ajoutant 们 (men) : 我 → 我们.' },
+    intro: 'Je, tu, il… Pour le pluriel, il suffit d’ajouter 们 : 我 → 我们.' },
   { id: 'compter', title: 'Compter', zh: '数字', theme: 'nombres', keys: ["Les nombres s’additionnent : 十一 = 11, 二十 = 20, 二十五 = 25.", "Nombre + classificateur + nom : 三个人, 一本书.", "Devant un classificateur, « deux » se dit 两 et non 二 : 两个人."], grammar: [1, 2],
     dialogue: 'acheter',
-    intro: 'Les nombres chinois sont très logiques : 十一 (dix-un) = 11, 二十 (deux-dix) = 20. Entre un nombre et un nom, on place un classificateur comme 个.' },
+    intro: 'Des nombres très logiques : 十一 (dix-un) = 11, 二十 (deux-dix) = 20.' },
   { id: 'famille', title: 'La famille', zh: '家庭', theme: 'famille', keys: ["Les mots de famille sont souvent redoublés : 爸爸, 妈妈, 哥哥.", "Pour la famille proche, pas besoin de 的 : 我妈妈.", "有 (avoir) se nie avec 没 : 没有."], grammar: [7, 6],
     dialogue: 'famille',
-    intro: 'La famille et la maison. Les mots de famille sont souvent redoublés : 爸爸, 妈妈.' },
+    intro: 'La famille et la maison. Beaucoup de mots se redoublent : 爸爸, 妈妈.' },
   { id: 'temps', title: 'Le temps', zh: '时间', theme: 'temps', keys: ["Le mot de temps se place avant le verbe : 我明天去.", "Jours de la semaine : 星期 + nombre (星期一 = lundi).", "Une date va du plus grand au plus petit : année, mois, jour."], grammar: [0, 3],
     dialogue: 'temps',
-    intro: 'Dates, heures et météo. Les jours de la semaine se comptent : 星期一 (semaine-un) = lundi.' },
+    intro: 'Dates, heures et météo. Les jours se comptent : 星期一 (semaine-un) = lundi.' },
   { id: 'manger', title: 'Manger', zh: '吃饭', theme: 'manger', keys: ["想 + verbe = avoir envie de : 我想吃米饭.", "好 + verbe donne un adjectif : 好吃 (bon), 好看 (joli).", "Les trois repas : 早饭, 午饭, 晚饭."], grammar: [3],
     dialogue: 'restaurant',
-    intro: 'Au restaurant ! 想 (xiǎng) + verbe = « avoir envie de ». C’est la façon polie de commander.' },
+    intro: 'Au restaurant, 想 + verbe veut dire « avoir envie de » : c’est ainsi qu’on commande poliment.' },
   { id: 'lieux', title: 'Se repérer', zh: '地方', theme: 'lieux', keys: ["在 + lieu = être à : 医院在学校后面.", "Le repère vient d’abord : 学校后面 = derrière l’école.", "哪儿 = où ? ; 这儿 = ici ; 那儿 = là-bas."], grammar: [3, 4],
     dialogue: 'chemin',
-    intro: 'Où est… ? On utilise 在 (zài, « être à ») + lieu. Et on place 前面 (devant) ou 后面 (derrière) après le repère.' },
+    intro: 'Pour dire où se trouve une chose : 在 + lieu. « Devant » (前面) et « derrière » (后面) se placent après le repère.' },
   { id: 'verbes', title: 'Agir', zh: '动词', theme: 'verbes', keys: ["Le verbe ne se conjugue jamais : 我去, 他去, 我们去.", "会 = savoir faire (appris) ; 能 = pouvoir (en être capable).", "了 après le verbe indique une action accomplie."], grammar: [0, 6],
     dialogue: 'projets',
-    intro: 'Les verbes ne se conjuguent jamais ! « Je vais, tu vas, il ira… » se disent tous 去 (qù).' },
+    intro: 'Aucune conjugaison : « je vais », « tu vas », « il ira » se disent tous 去.' },
   { id: 'questions', title: 'Questionner', zh: '问题', theme: 'mots', keys: ["Le mot interrogatif prend la place de la réponse : 这是什么？", "谁 = qui, 什么 = quoi, 哪儿 = où, 几 / 多少 = combien.", "为什么 = pourquoi ; on répond avec 因为… 所以…"], grammar: [4],
     dialogue: 'questions',
-    intro: 'Pour poser une question, on remplace simplement le mot inconnu par 什么 (quoi), 谁 (qui), 哪儿 (où)… sans changer l’ordre de la phrase.' },
+    intro: 'On remplace le mot inconnu par 什么 (quoi), 谁 (qui) ou 哪儿 (où), sans toucher à l’ordre des mots.' },
   { id: 'decrire', title: 'Décrire', zh: '描述', theme: 'objets', keys: ["Pas de 是 devant un adjectif : 我很高兴, 电脑很贵.", "很 est presque obligatoire devant un adjectif seul.", "不太 + adjectif = pas très… : 不太贵."], grammar: [5],
     dialogue: 'decrire',
-    intro: 'Adjectifs et objets du quotidien. Rappel : on ne dit pas 是 devant un adjectif, on dit 很 (très).' },
+    intro: 'Adjectifs et objets du quotidien. Devant un adjectif, on dit 很 et non 是.' },
   { id: 'corps', title: 'Le corps', zh: '身体', theme: 'corps', keys: ["Partie du corps + 疼 = avoir mal à… : 头疼.", "了 en fin de phrase signale un changement : 我感冒了.", "应该 = devoir (il faudrait) : 你应该休息."], grammar: [6],
     dialogue: 'medecin',
-    intro: 'Le corps et la santé. Pour dire « j’ai mal à… », on dit simplement la partie du corps + 疼 : 头疼 = « tête-mal ».' },
+    intro: 'Le corps et la santé. « J’ai mal à la tête » se dit 头疼, littéralement « tête-mal ».' },
   { id: 'couleurs', title: 'Couleurs', zh: '颜色', theme: 'couleurs', keys: ["Adjectif + 的 = celui qui est… : 红色的 = le rouge.", "太 + adjectif + 了 = trop… : 太贵了！", "Les couleurs prennent souvent 色 : 红色, 白色."], grammar: [5],
     dialogue: 'vetements',
-    intro: 'Couleurs et qualités. Avec 的, un adjectif devient « celui qui est… » : 红色的 = le rouge (celui qui est rouge).' },
+    intro: 'Couleurs et qualités. Avec 的, un adjectif devient un nom : 红色的 = « le rouge ».' },
   { id: 'transports', title: 'Voyager', zh: '旅游', theme: 'transports', keys: ["坐 + transport = prendre : 坐地铁, 坐火车.", "离 = être éloigné de : 这儿离机场很远.", "怎么走？ = comment y va-t-on ?"], grammar: [3],
     dialogue: 'metro',
-    intro: 'Se déplacer. Pour prendre un transport, on utilise 坐 (s’asseoir) : 坐地铁 = prendre le métro.' },
+    intro: 'Se déplacer. On « s’assoit » dans un transport : 坐地铁 = prendre le métro.' },
   { id: 'loisirs', title: 'Loisirs', zh: '爱好', theme: 'loisirs', keys: ["吧 en fin de phrase = proposition : 我们走吧！", "一起 (ensemble) se place avant le verbe : 一起去.", "喜欢 + verbe = aimer faire : 喜欢游泳."], grammar: [3],
     dialogue: 'weekend',
-    intro: 'Sports et passe-temps. 吧 à la fin d’une phrase transforme une affirmation en proposition : « Allons-y ! »' },
+    intro: 'Sports et loisirs. 吧 en fin de phrase transforme une phrase en proposition : « Allons-y ! »' },
   { id: 'travail', title: 'À l’école', zh: '学校', theme: 'travail', keys: ["了 = changement d’état : 我懂了 (ça y est, j’ai compris).", "Verbe + 好 = action menée à bien : 准备好了.", "知道 = savoir une information ; 会 = savoir faire."], grammar: [0],
     dialogue: 'ecole',
-    intro: 'L’école et le travail. 了 après un verbe ou un adjectif signale un changement : 我懂了 = « ça y est, j’ai compris ».' },
+    intro: 'L’école et le travail. 了 marque un changement : 我懂了 = « ça y est, j’ai compris ».' },
 ];
 
 // Proverbes chinois (成语 chéngyǔ) : [caractères, pinyin, sens, mot à mot, histoire]
@@ -760,4 +760,96 @@ export const CHENGYU = [
   ['马马虎虎', 'ma3 ma3 hu1 hu1', 'Comme ci, comme ça.', 'cheval cheval tigre tigre', 'Un peintre dessina une bête mi-tigre mi-cheval : on l’appela « cheval-tigre », pour dire « ni l’un ni l’autre ».'],
   ['学而不厌', 'xue2|er2|bu2|yan4', 'Apprendre sans jamais se lasser.', 'étudier sans se lasser', 'Confucius se décrivait ainsi : toujours curieux, jamais fatigué d’apprendre.'],
   ['三人行，必有我师', 'san1|ren2|xing2,|bi4|you3|wo3|shi1', 'On peut apprendre de tout le monde.', 'parmi trois personnes qui marchent, il y a forcément mon maître', 'Encore Confucius : chacun a quelque chose à nous apprendre.'],
+];
+
+// Noms propres utilisés dans les histoires
+export const NAMES = { '小明': 'Xiaoming (prénom)', '小白': 'Petit Blanc (nom du chat)' };
+
+// Mini-histoires : chaque histoire se débloque avec une leçon.
+// lines : [caractères, pinyin, traduction] ; quiz : [question, bonne réponse, autres réponses]
+export const STORIES = [
+  { id: 'h-ecole', lesson: 'presenter', title: 'Bonjour, professeure !', zh: '你好，老师', lines: [
+    ['你好！我叫小明。', 'ni3 hao3!|wo3|jiao4|Xiao3 Ming2.', 'Bonjour ! Je m’appelle Xiaoming.'],
+    ['我是学生。', 'wo3|shi4|xue2 sheng5.', 'Je suis élève.'],
+    ['这是我的老师。', 'zhe4|shi4|wo3 de5|lao3 shi1.', 'Voici ma professeure.'],
+    ['老师，你好！', 'lao3 shi1,|ni3 hao3!', 'Bonjour, professeure !'],
+    ['老师说：“你好，小明！”', 'lao3 shi1|shuo1:|ni3 hao3,|Xiao3 Ming2!', 'La professeure dit : « Bonjour, Xiaoming ! »'],
+    ['我很高兴。', 'wo3|hen3|gao1 xing4.', 'Je suis très content.'],
+  ], quiz: [
+    ['Qui est Xiaoming ?', 'Un élève', ['Un professeur', 'Un médecin']],
+    ['Comment se sent Xiaoming ?', 'Content', ['Fatigué', 'Malade']],
+  ] },
+  { id: 'h-famille', lesson: 'famille', title: 'Ma famille', zh: '我的家', lines: [
+    ['我家有四个人。', 'wo3|jia1|you3|si4|ge4|ren2.', 'Nous sommes quatre dans ma famille.'],
+    ['爸爸、妈妈、姐姐和我。', 'ba4 ba5,|ma1 ma5,|jie3 jie5|he2|wo3.', 'Papa, maman, ma grande sœur et moi.'],
+    ['我们家还有一只猫。', 'wo3 men5|jia1|hai2|you3|yi4|zhi1|mao1.', 'Nous avons aussi un chat.'],
+    ['猫叫小白。', 'mao1|jiao4|Xiao3 Bai2.', 'Le chat s’appelle Petit Blanc.'],
+    ['小白很漂亮，也很小。', 'Xiao3 Bai2|hen3|piao4 liang5,|ye3|hen3|xiao3.', 'Petit Blanc est très joli, et tout petit.'],
+    ['我很爱我的家。', 'wo3|hen3|ai4|wo3 de5|jia1.', 'J’aime beaucoup ma famille.'],
+  ], quiz: [
+    ['Combien sont-ils dans la famille ?', 'Quatre', ['Trois', 'Cinq']],
+    ['Quel animal ont-ils ?', 'Un chat', ['Un chien', 'Un poisson']],
+  ] },
+  { id: 'h-temps', lesson: 'temps', title: 'Un samedi pluvieux', zh: '下雨了', lines: [
+    ['今天星期六。', 'jin1 tian1|xing1 qi1|liu4.', 'Aujourd’hui, c’est samedi.'],
+    ['现在上午九点。', 'xian4 zai4|shang4 wu3|jiu3|dian3.', 'Il est neuf heures du matin.'],
+    ['天气很冷，下雨了。', 'tian1 qi4|hen3|leng3,|xia4 yu3|le5.', 'Il fait froid, il s’est mis à pleuvoir.'],
+    ['我不想出去。', 'wo3|bu4|xiang3|chu1|qu4.', 'Je n’ai pas envie de sortir.'],
+    ['我在家看书，喝茶。', 'wo3|zai4|jia1|kan4 shu1,|he1|cha2.', 'Je lis à la maison et je bois du thé.'],
+    ['明天天气会很好。', 'ming2 tian1|tian1 qi4|hui4|hen3|hao3.', 'Demain, il fera beau.'],
+  ], quiz: [
+    ['Quel jour sommes-nous ?', 'Samedi', ['Lundi', 'Mercredi']],
+    ['Quel temps fait-il ?', 'Il pleut', ['Il fait chaud', 'Il neige']],
+  ] },
+  { id: 'h-restaurant', lesson: 'manger', title: 'Au restaurant', zh: '在饭店', lines: [
+    ['今天中午，我和朋友去饭店。', 'jin1 tian1|zhong1 wu3,|wo3|he2|peng2 you5|qu4|fan4 dian4.', 'Ce midi, je vais au restaurant avec un ami.'],
+    ['我想吃米饭和菜。', 'wo3|xiang3|chi1|mi3 fan4|he2|cai4.', 'Je voudrais du riz et un plat.'],
+    ['朋友想吃面条。', 'peng2 you5|xiang3|chi1|mian4 tiao2.', 'Mon ami veut des nouilles.'],
+    ['我们都喝茶。', 'wo3 men5|dou1|he1|cha2.', 'Nous buvons tous les deux du thé.'],
+    ['菜很好吃，也不贵！', 'cai4|hen3|hao3 chi1,|ye3|bu2|gui4!', 'Le plat est délicieux, et pas cher !'],
+  ], quiz: [
+    ['Que mange l’ami ?', 'Des nouilles', ['Du riz', 'Une pomme']],
+    ['Le repas est-il cher ?', 'Non', ['Oui, très', 'Oui, trop']],
+  ] },
+  { id: 'h-gare', lesson: 'lieux', title: 'Où est la gare ?', zh: '火车站在哪儿', lines: [
+    ['我是法国人，我在北京。', 'wo3|shi4|Fa3 guo2|ren2,|wo3|zai4|Bei3 jing1.', 'Je suis français, je suis à Pékin.'],
+    ['今天我想去火车站。', 'jin1 tian1|wo3|xiang3|qu4|huo3 che1 zhan4.', 'Aujourd’hui, je veux aller à la gare.'],
+    ['我问一个人：“请问，火车站在哪儿？”', 'wo3|wen4|yi2|ge4|ren2:|qing3 wen4,|huo3 che1 zhan4|zai4|nar3?', 'Je demande à quelqu’un : « Excusez-moi, où est la gare ? »'],
+    ['他说：“火车站在银行旁边，不远。”', 'ta1|shuo1:|huo3 che1 zhan4|zai4|yin2 hang2|pang2 bian1,|bu4|yuan3.', 'Il dit : « La gare est à côté de la banque, ce n’est pas loin. »'],
+    ['我说：“谢谢！”', 'wo3|shuo1:|xie4 xie5!', 'Je dis : « Merci ! »'],
+  ], quiz: [
+    ['Où est la gare ?', 'À côté de la banque', ['Derrière l’école', 'Devant le magasin']],
+    ['Dans quelle ville est le narrateur ?', 'Pékin', ['Paris', 'Shanghai']],
+  ] },
+  { id: 'h-weekend', lesson: 'loisirs', title: 'Le week-end', zh: '周末', lines: [
+    ['周末我不上班。', 'zhou1 mo4|wo3|bu2|shang4 ban1.', 'Le week-end, je ne travaille pas.'],
+    ['早上，我去公园跑步。', 'zao3 shang5,|wo3|qu4|gong1 yuan2|pao3 bu4.', 'Le matin, je vais courir au parc.'],
+    ['下午，我和朋友一起踢足球。', 'xia4 wu3,|wo3|he2|peng2 you5|yi4 qi3|ti1 zu2 qiu2.', 'L’après-midi, je joue au foot avec des amis.'],
+    ['晚上，我们看电影。', 'wan3 shang5,|wo3 men5|kan4|dian4 ying3.', 'Le soir, nous regardons un film.'],
+    ['电影很有意思！', 'dian4 ying3|hen3|you3 yi4 si5!', 'Le film est très intéressant !'],
+    ['我很累，但是很高兴。', 'wo3|hen3|lei4,|dan4 shi4|hen3|gao1 xing4.', 'Je suis fatigué, mais très content.'],
+  ], quiz: [
+    ['Que fait-il le matin ?', 'Il court au parc', ['Il joue au foot', 'Il regarde un film']],
+    ['Comment est le film ?', 'Intéressant', ['Ennuyeux', 'Trop long']],
+  ] },
+  { id: 'h-medecin', lesson: 'corps', title: 'Un rhume', zh: '我感冒了', lines: [
+    ['昨天我生病了。', 'zuo2 tian1|wo3|sheng1 bing4|le5.', 'Hier, je suis tombé malade.'],
+    ['我头疼，也很累。', 'wo3|tou2|teng2,|ye3|hen3|lei4.', 'J’avais mal à la tête et j’étais très fatigué.'],
+    ['妈妈说：“你感冒了，去医院吧。”', 'ma1 ma5|shuo1:|ni3|gan3 mao4|le5,|qu4|yi1 yuan4|ba5.', 'Maman a dit : « Tu as un rhume, va à l’hôpital. »'],
+    ['医生说：“你要多喝水，多休息。”', 'yi1 sheng1|shuo1:|ni3|yao4|duo1|he1|shui3,|duo1|xiu1 xi5.', 'Le médecin a dit : « Il faut boire beaucoup d’eau et bien te reposer. »'],
+    ['今天我好了！', 'jin1 tian1|wo3|hao3|le5!', 'Aujourd’hui, je suis guéri !'],
+  ], quiz: [
+    ['Qu’avait-il ?', 'Un rhume', ['Mal au pied', 'Faim']],
+    ['Que conseille le médecin ?', 'Boire de l’eau et se reposer', ['Courir', 'Manger beaucoup']],
+  ] },
+  { id: 'h-chinois', lesson: 'travail', title: 'J’apprends le chinois', zh: '学习汉语', lines: [
+    ['我是学生，我在学习汉语。', 'wo3|shi4|xue2 sheng5,|wo3|zai4|xue2 xi2|Han4 yu3.', 'Je suis étudiant, j’apprends le chinois.'],
+    ['汉语不太难，也很有意思。', 'Han4 yu3|bu2|tai4|nan2,|ye3|hen3|you3 yi4 si5.', 'Le chinois n’est pas trop difficile, et c’est très intéressant.'],
+    ['每天我听老师说话。', 'mei3|tian1|wo3|ting1|lao3 shi1|shuo1|hua4.', 'Chaque jour, j’écoute parler le professeur.'],
+    ['我也写汉字。', 'wo3|ye3|xie3|Han4|zi4.', 'J’écris aussi des caractères chinois.'],
+    ['明天有考试，我准备好了！', 'ming2 tian1|you3|kao3 shi4,|wo3|zhun3 bei4|hao3|le5!', 'Demain, il y a un examen : je suis prêt !'],
+  ], quiz: [
+    ['Quelle langue apprend-il ?', 'Le chinois', ['Le français', 'L’anglais']],
+    ['Qu’y a-t-il demain ?', 'Un examen', ['Des vacances', 'Un film']],
+  ] },
 ];

@@ -1,5 +1,6 @@
 // Brevets par thème et examens impériaux, avec diplôme.
-import { THEMES, WORDS, DRILL } from '../data.js';
+import { THEMES, WORDS, DRILL, LESSONS } from '../data.js';
+import { isLessonDone } from '../store.js';
 import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state, rerender, speak, save } from '../core.js';
 import { brevetOf, brevetCount, saveBrevet, reward, sealHTML, profile, avatarHTML, gradeOf, levelInfo, xp, coins } from '../game.js';
 import { makeChoice, buildOrder } from './quiz.js';
@@ -78,6 +79,17 @@ export function examResultHTML(s) {
 /* ---------- Écran « Brevets » ---------- */
 
 export function viewBrevets() {
+  const lessonsDone = LESSONS.filter(l => isLessonDone(l.id)).length;
+  if (lessonsDone < 2 && !brevetCount()) {
+    return `
+      <div class="card locked-panel">
+        ${sealHTML('科举', 'pending big')}
+        <h3>Bientôt les examens !</h3>
+        <p class="muted">Terminez 2 leçons pour débloquer les brevets et les examens impériaux.</p>
+        <div class="bar"><i style="width:${lessonsDone * 50}%"></i></div>
+        <p class="small muted">${lessonsDone} / 2 leçons</p>
+      </div>`;
+  }
   const exams = EXAMS.map((e, i) => {
     const r = brevetOf(e.id);
     const open = examUnlocked(i);
@@ -103,7 +115,7 @@ export function viewBrevets() {
     <section class="hero">
       <p class="eyebrow">科举 · Les examens impériaux</p>
       <h2>Obtenez vos diplômes</h2>
-      <p>En Chine ancienne, le <b>Ministère des Rites</b> (<span class="hz">${hz('礼部')}</span>) organisait les examens. Réussissez avec au moins 80 % de bonnes réponses pour recevoir votre diplôme.</p>
+      <p>En Chine ancienne, le <b>Ministère des Rites</b> (<span class="hz">${hz('礼部')}</span>) organisait les examens. 80 % de bonnes réponses, et le diplôme est à vous.</p>
     </section>
     <section>
       <h3 class="section-title">Examens de niveau</h3>

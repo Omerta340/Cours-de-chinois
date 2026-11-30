@@ -325,7 +325,7 @@ function quizSetupHTML(q) {
       <section class="hero">
         <p class="eyebrow">Quiz</p>
         <h2>Testez-vous</h2>
-        <p>Vos réponses font progresser votre niveau sur chaque mot.</p>
+        <p>Chaque bonne réponse fait progresser le mot dans vos révisions.</p>
       </section>
       <h3 class="section-title">Type d’exercice</h3>
       <div class="mode-grid">${QUIZ_MODES.map(m => {

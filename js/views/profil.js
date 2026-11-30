@@ -1,7 +1,7 @@
 // Registre impérial : profil local (pseudo, image, grade), carte de lettré, sauvegarde de la progression.
 import { WORDS } from '../data.js';
-import { $, esc, icon, hz, toast, pinyinHTML, openSheet, closeSheet, rerender } from '../core.js';
-import { isMastered, streak } from '../store.js';
+import { $, esc, icon, hz, toast, save, pinyinHTML, openSheet, closeSheet, rerender } from '../core.js';
+import { isMastered, streak, today } from '../store.js';
 import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
@@ -124,6 +124,7 @@ async function exportBackup() {
     const k = localStorage.key(i);
     if (k.startsWith('zhongwen_')) data[k] = localStorage.getItem(k);
   }
+  save('lastBackup', today());
   const json = JSON.stringify({ app: 'zhongwen', version: 1, date: new Date().toISOString(), data });
   const name = `zhongwen-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
   const file = new File([json], name, { type: 'application/json' });

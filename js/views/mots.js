@@ -5,6 +5,8 @@ import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
 import { reward } from '../game.js';
+import { viewLecture } from './lecture.js';
+import { reportLink } from './report.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -59,7 +61,9 @@ export function viewMots() {
     <div class="subnav"><div class="seg">
       <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">Liste</button>
       <button class="${state.vocabMode === 'cartes' ? 'on' : ''}" data-act="vmode" data-mode="cartes">Cartes</button>
+      <button class="${state.vocabMode === 'lecture' ? 'on' : ''}" data-act="vmode" data-mode="lecture">Lecture</button>
     </div></div>`;
+  if (state.vocabMode === 'lecture') return seg + viewLecture();
   const head = `
     <div class="progress-line">
       <div class="bar"><i style="width:${pct}%"></i></div>
@@ -194,6 +198,7 @@ export function openWord(w) {
         ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} Prononcer</button>` : ''}
       </div>
       <p class="speak-result small" id="speak-result"></p>
+      ${reportLink(`mot:${w.id}`, w.hanzi)}
       <div id="speak-zone" class="speak-zone"></div>
       ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(shown)}

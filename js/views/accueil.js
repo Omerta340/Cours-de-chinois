@@ -1,12 +1,13 @@
 import { LESSONS, DIALOGUES, SPEAKERS, THEMES, WORDS, CHENGYU } from '../data.js';
 import { fichesSectionHTML, viewFiche } from './fiches.js';
 import { profileCardHTML } from './profil.js';
+import { reportLink } from './report.js';
 import { esc, icon, sayBtn, speakAll, hz, pinyinHTML, settings, state, rerender, load, save } from '../core.js';
-import { dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
+import { isSeen, dueWords, nextNewWords, isLessonDone, completeLesson, isMastered, streak, todayCount, lastDays, totals, toneCount, today } from '../store.js';
 import { themeWords, wordList, startReview } from './mots.js';
 import { newSession, sessionHTML } from './quiz.js';
 import { installBanner, toneCardsHTML, drillHTML } from './tons.js';
-import { levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChallenges, reward, sealHTML, coinIcon } from '../game.js';
+import { xp, levelInfo, gradeOf, nextGrade, coins, badgeCount, BADGES, dailyChallenges, reward, sealHTML, coinIcon } from '../game.js';
 
 /* ---------- Accueil ---------- */
 
@@ -65,9 +66,26 @@ export function viewAccueil() {
   } else if (state.homeSec === 'progres') {
     body = `${profileCardHTML()}${streakCard()}${statsHTML()}`;
   } else {
-    body = `${installBanner()}${profileCardHTML()}${review}${nextCard}${challengesCard()}${proverbCard()}`;
+    // Pour un débutant : la leçon d'abord, le reste apparaît au fil des progrès
+    const started = LESSONS.some(l => isLessonDone(l.id));
+    const seen = WORDS.some(isSeen);
+    body = started
+      ? `${installBanner()}${backupReminder()}${profileCardHTML()}${review}${nextCard}${challengesCard()}${proverbCard()}`
+      : `${installBanner()}${nextCard.replace('Leçon suivante', 'Commencez ici')}${profileCardHTML()}${seen ? review : ''}${proverbCard()}`;
   }
   return seg + body;
+}
+
+/* ---------- Rappel de sauvegarde ---------- */
+
+function backupReminder() {
+  const last = load('lastBackup', 0);
+  if (xp() < 300 || today() - last < 14) return '';
+  return `
+    <div class="banner">
+      <div><strong>Pensez à sauvegarder</strong><br>${last ? 'Dernière sauvegarde il y a plus de 2 semaines.' : 'Votre progression n’est enregistrée que sur cet iPhone.'}</div>
+      <button class="btn small" data-act="backup-export">Sauvegarder</button>
+    </div>`;
 }
 
 /* ---------- Proverbe du jour (成语) ---------- */
@@ -81,7 +99,7 @@ function proverbCard() {
         <p class="eyebrow">成语 · Proverbe du jour</p>
         <div class="scroll-zh hz">${hz(h, py)}</div>
         <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
-        <p class="scroll-sens"><b>${esc(sens)}</b></p>
+        <p class="scroll-sens"><b>${esc(sens)}</b> ${reportLink(`proverbe:${h}`, h, true)}</p>
         <details>
           <summary class="small">Mot à mot et histoire</summary>
           <p class="small muted">« ${esc(litt)} »</p>
@@ -226,7 +244,7 @@ export function dialogueHTML(d) {
           <div class="bubble">
             <div class="bubble-zh"><span class="hz">${hz(h, py)}</span>${sayBtn(h)}</div>
             <div class="small">${pinyinHTML(py)}</div>
-            <div class="bubble-fr muted small">${esc(fr)}</div>
+            <div class="bubble-fr muted small">${esc(fr)} ${reportLink(`dialogue:${i}`, h, true)}</div>
           </div>
         </div>`).join('')}
     </div>`;

@@ -11,7 +11,7 @@ export function viewLogique() {
       <section class="hero">
         <p class="eyebrow">La logique de l’écriture</p>
         <h2>Les caractères ne sont pas des dessins au hasard</h2>
-        <p>Chaque caractère est construit selon l’un de ces 4 principes. Touchez un caractère pour l’écouter et voir comment il s’écrit.</p>
+        <p>Chaque caractère suit l’un de ces 4 principes. Touchez-en un pour l’écouter et le voir s’écrire.</p>
       </section>
       ${CHAR_TYPES.map((t, i) => `
         <section>
@@ -30,7 +30,7 @@ export function viewLogique() {
       <section class="hero">
         <p class="eyebrow">Les clés (radicaux)</p>
         <h2>Le sens se cache dans les morceaux</h2>
-        <p>La <b>clé</b> est la partie d’un caractère qui indique sa famille de sens. Tout ce qui contient 氵 parle d’eau, tout ce qui contient 口 parle de la bouche…</p>
+        <p>La <b>clé</b> est la partie d’un caractère qui indique sa famille de sens. 氵 parle d’eau, 口 de la bouche…</p>
       </section>
       <div class="radical-grid">
         ${RADICALS.map(([r, fr, ex]) => `
@@ -46,7 +46,7 @@ export function viewLogique() {
       <section class="hero">
         <p class="eyebrow">La logique de la phrase</p>
         <h2>Une grammaire étonnamment simple</h2>
-        <p>Pas de conjugaison, pas d’accord, pas de genre. L’ordre des mots fait presque tout le travail.</p>
+        <p>Ni conjugaison, ni accord, ni genre : l’ordre des mots fait presque tout.</p>
       </section>
       <div class="stack">
         ${GRAMMAR.map((g, i) => `

@@ -1,0 +1,174 @@
+// Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
+import { STORIES, LESSONS, WORDS, NAMES } from '../data.js';
+import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender } from '../core.js';
+import { segment } from '../pinyin.js';
+import { isLessonDone } from '../store.js';
+import { reward, sealHTML } from '../game.js';
+import { openWord } from './mots.js';
+import { reportLink } from './report.js';
+
+const done = load('stories', {});
+const opts = { py: load('storyPy', false), fr: load('storyFr', false) };
+
+const byHanzi = h => WORDS.find(w => w.hanzi === h);
+const unlocked = st => isLessonDone(st.lesson);
+
+/* ---------- Liste des histoires ---------- */
+
+function listHTML() {
+  const open = STORIES.filter(unlocked).length;
+  return `
+    <section class="hero">
+      <p class="eyebrow">故事 · Lecture</p>
+      <h2>Lire de vraies histoires</h2>
+      <p>Des textes courts écrits avec les mots de vos leçons. Touchez un mot pour voir son sens.</p>
+    </section>
+    <p class="muted section-sub">${open} / ${STORIES.length} histoires débloquées · une nouvelle à chaque leçon terminée.</p>
+    <div class="story-list">${STORIES.map((st, i) => {
+      const ok = unlocked(st);
+      const lesson = LESSONS.find(l => l.id === st.lesson);
+      return `
+        <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
+          ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
+          <span class="lesson-meta">
+            <small>Histoire ${i + 1}${done[st.id] ? ' · <b class="ok-text">lue ✓</b>' : ''}</small>
+            <b>${st.title}</b>
+            ${ok ? '' : `<small class="muted">Après la leçon « ${lesson.title} »</small>`}
+          </span>
+          ${ok ? icon('play') : icon('lock')}
+        </button>`;
+    }).join('')}</div>`;
+}
+
+/* ---------- Lecture d'une histoire ---------- */
+
+// Découpe une phrase en mots (boutons) et ponctuation, dans l'ordre
+function tokens(h, py) {
+  const segs = segment(h, py);
+  const chars = [...h];
+  const out = [];
+  let k = 0;
+  for (let i = 0; i < chars.length;) {
+    if (!/\p{Script=Han}/u.test(chars[i])) { out.push({ p: chars[i] }); i++; continue; }
+    const w = segs[k++];
+    out.push({ w });
+    i += [...w.hz].length;
+  }
+  return out;
+}
+
+// Regroupe chaque mot avec la ponctuation qui le touche (pour qu'elle ne passe jamais seule à la ligne)
+function groups(h, py) {
+  const out = [];
+  let pending = '';
+  for (const t of tokens(h, py)) {
+    if (t.w) { out.push({ w: t.w, before: pending, after: '' }); pending = ''; }
+    else if (out.length && !/[“‘（《]/.test(t.p)) out[out.length - 1].after += t.p;
+    else pending += t.p;
+  }
+  return out;
+}
+
+function readerHTML(st) {
+  const quiz = state.storyQuiz || (state.storyQuiz = { id: st.id, answers: {} });
+  const lines = st.lines.map(([h, py, fr], i) => `
+    <div class="story-line" data-line="${i}">
+      <p class="story-zh">${groups(h, py).map(g => `<span class="sw">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
+      <div class="story-tools">${sayBtn(h)}${reportLink(`histoire:${st.id}:${i}`, h, true)}</div>
+      ${opts.fr ? `<p class="story-fr">${esc(fr)}</p>` : ''}
+    </div>`).join('');
+
+  const questions = st.quiz.map(([q, good, bad], qi) => {
+    const choices = [good, ...bad].sort((a, b) => ((a.length * 7 + qi) % 5) - ((b.length * 7 + qi) % 5));
+    const picked = quiz.answers[qi];
+    return `
+      <div class="story-q">
+        <b>${qi + 1}. ${esc(q)}</b>
+        <div class="story-choices">${choices.map(c => {
+          let cls = '';
+          if (picked !== undefined && c === good) cls = 'right';
+          else if (picked === c) cls = 'wrong';
+          return `<button class="opt small-opt ${cls}" data-act="story-answer" data-q="${qi}" data-c="${esc(c)}" ${picked !== undefined ? 'disabled' : ''}>${esc(c)}</button>`;
+        }).join('')}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="lesson-head">
+      <button class="ghost-x" data-act="story-close" aria-label="Retour">${icon('back')}</button>
+      <div><small class="muted">Lecture</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
+    </div>
+    <div class="story-bar">
+      <button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">Pinyin</button>
+      <button class="chip ${opts.fr ? 'on' : ''}" data-act="story-opt" data-k="fr">Traduction</button>
+      <button class="chip" data-act="story-play">${icon('play')} Tout écouter</button>
+    </div>
+    <div class="story-paper">${lines}</div>
+    <h3 class="section-title">Avez-vous compris ?</h3>
+    <div class="story-quiz">${questions}</div>
+    ${st.quiz.every((_, i) => quiz.answers[i] !== undefined) ? (st.quiz.every(([, g], i) => quiz.answers[i] === g)
+      ? '<p class="pass center">🏮 Bravo, histoire comprise !</p>'
+      : '<div class="row-center"><button class="btn small" data-act="story-retry">Réessayer</button></div>') : ''}`;
+}
+
+export function viewLecture() {
+  const st = STORIES.find(s => s.id === state.story);
+  return st ? readerHTML(st) : listHTML();
+}
+
+/* ---------- Fiche d'un mot touché ---------- */
+
+function openPiece(h, py) {
+  const w = byHanzi(h);
+  if (w) { openWord(w); return; }
+  const parts = [...h].map(c => byHanzi(c)).filter(Boolean);
+  openSheet(`
+    <div class="sheet-body">
+      <div class="hz giant">${hz(h, py)}</div>
+      <div class="py-big">${pinyinHTML(py.replace(/\s+/g, ' '))}</div>
+      ${NAMES[h] ? `<div class="fr-big">${esc(NAMES[h])}</div>` : ''}
+      ${parts.length ? `<div class="card"><h4>Mot à mot</h4><ul class="explain">${parts.map(p => `
+        <li><button class="link-row" data-act="word" data-id="${esc(p.id)}"><span class="hz">${showHz(p.hanzi)}</span> <span>${esc(p.fr)}</span></button></li>`).join('')}</ul></div>` : ''}
+      <div class="row-center"><button class="btn" data-act="say" data-say="${esc(h)}">${icon('sound')} Écouter</button></div>
+    </div>`);
+}
+
+export const lectureActions = {
+  'story-open'(el) {
+    const st = STORIES.find(s => s.id === el.dataset.id);
+    if (!unlocked(st)) { toast(`Terminez la leçon « ${LESSONS.find(l => l.id === st.lesson).title} » pour lire cette histoire.`); return; }
+    state.story = st.id;
+    state.storyQuiz = null;
+    rerender(false);
+  },
+  'story-retry'() { state.storyQuiz = null; rerender(); },
+  'story-close'() { state.story = null; rerender(false); },
+  'story-opt'(el) {
+    const k = el.dataset.k;
+    opts[k] = !opts[k];
+    save(k === 'py' ? 'storyPy' : 'storyFr', opts[k]);
+    rerender();
+  },
+  'story-word'(el) { openPiece(el.dataset.hz, el.dataset.py); },
+  'story-play'() {
+    const st = STORIES.find(s => s.id === state.story);
+    speakAll(st.lines.map(l => l[0]), i => {
+      document.querySelectorAll('.story-line').forEach(r => r.classList.toggle('speaking', Number(r.dataset.line) === i));
+    });
+  },
+  'story-answer'(el) {
+    const st = STORIES.find(s => s.id === state.story);
+    const q = state.storyQuiz;
+    const qi = Number(el.dataset.q);
+    if (q.answers[qi] !== undefined) return;
+    q.answers[qi] = el.dataset.c;
+    const all = st.quiz.every((_, i) => q.answers[i] !== undefined);
+    const perfect = st.quiz.every(([, good], i) => q.answers[i] === good);
+    rerender();
+    if (all && perfect && !done[st.id]) {
+      done[st.id] = true;
+      save('stories', done);
+      reward('story');
+    }
+  },
+};

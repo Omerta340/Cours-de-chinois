@@ -10,6 +10,9 @@ import { recordActions } from './views/record.js';
 import { fichesActions } from './views/fiches.js';
 import { profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
+import { lectureActions } from './views/lecture.js';
+import { reportActions } from './views/report.js';
+import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
 
 const TABS = [
@@ -29,7 +32,7 @@ function render(keepScroll = true) {
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(TABS[i][2]); });
   window.scrollTo(0, keepScroll ? y : 0);
 }
-hooks.render = render;
+hooks.render = (k) => { render(k); measureTopbar(); };
 const scrollMemory = {};
 
 const ACTIONS = {
@@ -66,6 +69,9 @@ const ACTIONS = {
   ...fichesActions,
   ...profilActions,
   ...brevetsActions,
+  ...lectureActions,
+  ...reportActions,
+  ...onboardingActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
@@ -101,8 +107,10 @@ applySettings();
 applySkin();
 
 // Hauteur de la barre du haut, pour que les onglets internes restent collés juste dessous
+// (la valeur est divisée par la taille du texte, car les onglets internes sont eux-mêmes agrandis)
 function measureTopbar() {
-  document.documentElement.style.setProperty('--topbar-h', `${$('.topbar').offsetHeight}px`);
+  const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
+  document.documentElement.style.setProperty('--topbar-h', `${$('.topbar').getBoundingClientRect().height / zoom}px`);
 }
 measureTopbar();
 window.addEventListener('resize', measureTopbar);
@@ -112,6 +120,7 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + TABS.ma
   </button>`).join('');
 if (!TABS.some(t => t[0] === state.tab)) state.tab = 'accueil';
 render(false);
+startOnboarding();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});

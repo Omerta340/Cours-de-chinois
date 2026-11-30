@@ -61,7 +61,7 @@ export function viewTons() {
     <section class="hero" id="t-tons">
       <p class="eyebrow">Les tons</p>
       <h2>Une syllabe, quatre sens</h2>
-      <p>Le mandarin est une langue <b>tonale</b> : la mélodie de la voix change le sens du mot. <b>mā</b> (maman) et <b>mǎ</b> (cheval) ne sont pas le même mot ! Touchez une carte pour l’écouter.</p>
+      <p>En mandarin, la mélodie de la voix change le sens : <b>mā</b>, c’est « maman », <b>mǎ</b>, c’est « cheval ». Touchez une carte pour écouter.</p>
       <button class="btn" data-act="tone-sequence">${icon('play')} Écouter les 4 tons à la suite</button>
     </section>
 
