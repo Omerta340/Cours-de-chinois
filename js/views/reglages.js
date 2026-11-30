@@ -1,76 +1,40 @@
-import { $, esc, settings, saveSettings, openSheet, icon, rerender, chineseVoices, currentVoice, setVoice, speak } from '../core.js';
+// Réglages, organisés en groupes : profil, son, affichage, apprentissage, données, à propos.
+import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak } from '../core.js';
+import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, setShopTab, openShop } from '../game.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
     `<button class="${settings[key] === v ? 'on' : ''}" data-act="set" data-key="${key}" data-value="${v}">${fmt(v)}</button>`).join('')}
   </div>`;
 
-function settingsHTML() {
-  return `
-    <div class="settings">
-      <h2>${icon('gear')} Réglages</h2>
+const toggle = (key, label) =>
+  `<button class="switch ${settings[key] !== false ? 'on' : ''}" data-act="toggle" data-key="${key}" role="switch" aria-checked="${settings[key] !== false}" aria-label="${label}"><i></i></button>`;
 
-      <div class="setting">
-        <div class="setting-head"><b>Voix humaine</b>
-          <button class="switch ${settings.human ? 'on' : ''}" data-act="toggle" data-key="human" role="switch" aria-checked="${settings.human}" aria-label="Voix humaine"><i></i></button>
-        </div>
-        <p class="muted small">Près de 400 mots sont prononcés par de vrais locuteurs natifs. Les phrases et les autres mots utilisent la voix de l’iPhone ci-dessous.</p>
-        <button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>
-      </div>
+const group = (ico, title, rows) => `
+  <section class="set-group">
+    <h3 class="set-title"><span class="set-ico">${ico}</span>${title}</h3>
+    <div class="set-card">${rows}</div>
+  </section>`;
 
-      <div class="setting">
-        <div class="setting-head"><b>Voix de l’iPhone</b></div>
-        ${voicePicker()}
-        <button class="btn small ghost" data-act="voice-test">${icon('sound')} Tester une phrase</button>
-        <details class="voice-help">
-          <summary class="small">La voix est trop robotique ? Installez une voix « Premium » (gratuit)</summary>
-          <ol class="small">
-            <li>Ouvrez <b>Réglages</b> › <b>Accessibilité</b> › <b>Contenu énoncé</b> › <b>Voix</b>.</li>
-            <li>Touchez <b>Chinois (Chine continentale)</b>.</li>
-            <li>Choisissez une voix marquée <b>Premium</b> ou <b>Améliorée</b> (par exemple Lilian ou Yu-shu) et touchez le bouton de téléchargement.</li>
-            <li>Revenez ici et sélectionnez-la dans la liste ci-dessus.</li>
-          </ol>
-        </details>
-      </div>
+const row = (title, sub, control = '', extra = '') => `
+  <div class="set-row">
+    <div class="set-line"><div class="set-text"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${control}</div>
+    ${extra}
+  </div>`;
 
-      <div class="setting">
-        <div class="setting-head"><b>Vitesse de la voix</b><span class="muted small" id="rate-label">${Math.round(settings.rate * 100)} %</span></div>
-        <div class="rate-row">
-          <span class="small muted">Lente</span>
-          <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="Vitesse de la voix">
-          <span class="small muted">Normale</span>
-        </div>
-        <button class="btn small ghost" data-act="say" data-say="你好，我是你的中文老师。">${icon('sound')} Tester</button>
-      </div>
-
-      <div class="setting">
-        <div class="setting-head"><b>Couleurs des tons</b>
-          <button class="switch ${settings.colors ? 'on' : ''}" data-act="toggle" data-key="colors" role="switch" aria-checked="${settings.colors}" aria-label="Couleurs des tons"><i></i></button>
-        </div>
-        <p class="muted small">Colore le pinyin et les caractères selon le ton :
-          <span class="t1">1er</span> · <span class="t2">2e</span> · <span class="t3">3e</span> · <span class="t4">4e</span> · <span class="t5">neutre</span>.</p>
-      </div>
-
-      <div class="setting">
-        <div class="setting-head"><b>Écriture</b></div>
-        ${choice('trad', [false, true], v => (v ? 'Traditionnelle' : 'Simplifiée'))}
-        <p class="muted small">Simplifiée : Chine continentale (说话). Traditionnelle : Taïwan, Hong Kong (說話).</p>
-      </div>
-
-      <div class="setting">
-        <div class="setting-head"><b>Objectif du jour</b></div>
-        ${choice('goal', [10, 20, 30, 50], v => `${v}`)}
-        <p class="muted small">Nombre de réponses par jour (cartes, quiz, exercices) pour prolonger votre série.</p>
-      </div>
-
-      <div class="setting">
-        <div class="setting-head"><b>Nouveaux mots par jour</b></div>
-        ${choice('newPerDay', [5, 10, 15, 20], v => `${v}`)}
-        <p class="muted small">Ajoutés aux révisions du jour, dans l’ordre des leçons.</p>
-      </div>
-
-      <p class="credits small muted">Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (licence CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).</p>
-    </div>`;
+function profileRow() {
+  const p = profile();
+  if (!p) {
+    return `<button class="set-profile" data-act="settings-register">
+      <span class="avatar-medal" style="--abg:#f1e6d0"><span class="avatar-emoji">📜</span></span>
+      <span class="set-text"><b>Pas encore inscrit</b><small>Inscrivez-vous au registre impérial depuis l’accueil</small></span>
+      ${icon('play')}</button>`;
+  }
+  const gr = gradeOf(levelInfo().lv);
+  return `<button class="set-profile" data-act="open-carte">
+    ${avatarHTML(p.avatar, { grade: true })}
+    <span class="set-text"><b>${esc(p.name)}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr} · niveau ${levelInfo().lv}</small></span>
+    ${icon('play')}</button>`;
 }
 
 function voicePicker() {
@@ -83,6 +47,61 @@ function voicePicker() {
   };
   return `<select class="voice-select" data-input="voice" aria-label="Voix de l’iPhone">${voices.map(v =>
     `<option value="${esc(v.voiceURI)}" ${cur && cur.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(label(v))}</option>`).join('')}</select>`;
+}
+
+function settingsHTML() {
+  const diff = load('diff', 'normal');
+  return `
+    <div class="settings">
+      <h2>${icon('gear')} Réglages <span class="hz-inline">${hz('设置')}</span></h2>
+
+      ${profileRow()}
+
+      ${group('🔊', 'Son et voix',
+        row('Voix humaine', 'Près de 400 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
+          `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
+        + row('Lecture automatique', 'Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse', toggle('autoplay', 'Lecture automatique'))
+        + row(`Vitesse <span class="muted small" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, 'Pour la voix de l’iPhone ; « Lentement » ralentit aussi les enregistrements', '',
+          `<div class="rate-row"><span class="small muted">Lente</span>
+            <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="Vitesse de la voix">
+            <span class="small muted">Normale</span></div>`)
+        + row('Voix de l’iPhone', 'Pour les phrases et les mots sans enregistrement', '',
+          `${voicePicker()}
+          <button class="btn small ghost" data-act="voice-test">${icon('sound')} Tester une phrase</button>
+          <details class="voice-help">
+            <summary class="small">Voix trop robotique ? Installez une voix « Premium » (gratuit)</summary>
+            <ol class="small">
+              <li>Ouvrez <b>Réglages</b> › <b>Accessibilité</b> › <b>Contenu énoncé</b> › <b>Voix</b>.</li>
+              <li>Touchez <b>Chinois (Chine continentale)</b>.</li>
+              <li>Choisissez une voix <b>Premium</b> ou <b>Améliorée</b> (ex. Lilian ou Yu-shu) et téléchargez-la.</li>
+              <li>Revenez ici et sélectionnez-la dans la liste.</li>
+            </ol>
+          </details>`))}
+
+      ${group('🎨', 'Affichage',
+        row('Apparence', '', '', choice('theme', ['auto', 'light', 'dark'], v => ({ auto: 'Auto', light: 'Clair', dark: 'Sombre' }[v])))
+        + row('Taille du texte', '', '', choice('zoom', [1, 1.1, 1.2], v => ({ 1: 'Normale', 1.1: 'Grande', 1.2: 'Très grande' }[v])))
+        + row('Couleurs des tons', `Colore le pinyin et les caractères : <span class="t1">1er</span> · <span class="t2">2e</span> · <span class="t3">3e</span> · <span class="t4">4e</span> · <span class="t5">neutre</span>`, toggle('colors', 'Couleurs des tons'))
+        + row('Écriture', 'Simplifiée : Chine continentale (说话) · Traditionnelle : Taïwan, Hong Kong (說話)', '',
+          choice('trad', [false, true], v => (v ? 'Traditionnelle' : 'Simplifiée')))
+        + row('Couleurs de l’app', 'Débloquez de nouvelles couleurs dans la boutique', `<button class="btn small ghost" data-act="settings-shop">Boutique</button>`))}
+
+      ${group('🎯', 'Apprentissage',
+        row('Objectif du jour', 'Réponses par jour pour prolonger votre série', '', choice('goal', [10, 20, 30, 50], v => `${v}`))
+        + row('Nouveaux mots par jour', 'Ajoutés aux révisions du jour', '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
+        + row('Difficulté des quiz par défaut', '', '', `<div class="seg compact">${DIFFICULTIES.map(d =>
+          `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`))}
+
+      ${group('💾', 'Mes données',
+        row('Sauvegarder ma progression', 'Une copie dans un fichier, à garder en lieu sûr', `<button class="btn small" data-act="backup-export">Sauvegarder</button>`)
+        + row('Restaurer une sauvegarde', 'Remplace la progression actuelle', `<label class="btn small ghost file-btn">Restaurer<input type="file" accept="application/json,.json" data-input="import" hidden></label>`)
+        + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`))}
+
+      ${group('ℹ️', 'À propos',
+        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 17 brevets', '')
+        + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
+        + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''))}
+    </div>`;
 }
 
 export function openSettings() { openSheet(settingsHTML()); }
@@ -98,7 +117,7 @@ function refresh() {
 function parse(v) {
   if (v === 'true') return true;
   if (v === 'false') return false;
-  return Number(v);
+  return Number.isNaN(Number(v)) ? v : Number(v);
 }
 
 export const reglagesActions = {
@@ -110,13 +129,28 @@ export const reglagesActions = {
     refresh();
   },
   toggle(el) {
-    settings[el.dataset.key] = !settings[el.dataset.key];
+    settings[el.dataset.key] = settings[el.dataset.key] === false;
     saveSettings();
     refresh();
   },
+  'set-diff'(el) { save('diff', el.dataset.id); state.quiz.diff = el.dataset.id; refresh(); },
+  'settings-shop'() { setShopTab('skins'); openShop(); },
+  'settings-register'() {
+    closeSheet();
+    state.tab = 'accueil'; state.homeSec = 'jour'; state.lesson = null; state.fiche = null;
+    rerender(false);
+    setTimeout(() => $('#reg-name')?.focus(), 300);
+  },
+  'reset-all'() {
+    if (!confirm('Tout effacer ? Votre progression, votre profil et vos réglages seront supprimés de cet iPhone.')) return;
+    if (!confirm('Vraiment ? Cette action est définitive (sauf si vous avez une sauvegarde).')) return;
+    Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
+    toast('Tout a été réinitialisé.');
+    setTimeout(() => location.reload(), 600);
+  },
 };
 
-// Curseur de vitesse (événement « input »)
+// Curseur de vitesse et choix de la voix
 export function onSettingInput(el) {
   if (el.dataset.input === 'voice') { setVoice(el.value); reglagesActions['voice-test'](); return; }
   if (el.dataset.input !== 'rate') return;
@@ -124,4 +158,3 @@ export function onSettingInput(el) {
   document.getElementById('rate-label').textContent = `${Math.round(settings.rate * 100)} %`;
   saveSettings();
 }
-

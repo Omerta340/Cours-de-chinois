@@ -18,11 +18,14 @@ export function save(key, value) {
 
 /* ---------- Réglages ---------- */
 
-export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '' };
+export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true };
 export const settings = { ...DEFAULT_SETTINGS, ...load('settings', {}) };
 export function saveSettings() { save('settings', settings); applySettings(); }
 export function applySettings() {
-  document.documentElement.classList.toggle('no-colors', !settings.colors);
+  const root = document.documentElement;
+  root.classList.toggle('no-colors', !settings.colors);
+  if (settings.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = settings.theme;
+  root.style.setProperty('--zoom', settings.zoom || 1);
 }
 
 /* ---------- Rendu (branché par app.js) ---------- */
@@ -103,6 +106,9 @@ function speakTTS(text, rate) {
   speechSynthesis.cancel();
   speechSynthesis.speak(utter(text, rate));
 }
+
+// Lecture automatique (désactivable dans les réglages)
+export function autoSpeak(text) { if (settings.autoplay !== false) speak(text); }
 
 export function speak(text, rate = settings.rate) {
   if (hasRecording(text)) { playRecording(text, rate < 0.6); return; }

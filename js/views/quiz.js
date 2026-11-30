@@ -1,5 +1,5 @@
 import { WORDS, DIALOGUES, GRAMMAR } from '../data.js';
-import { esc, shuffle, icon, sayBtn, speak, hz, toast, pinyinHTML, pinyinText, state, rerender } from '../core.js';
+import { esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, state, rerender } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity } from '../store.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
@@ -373,7 +373,7 @@ export const quizActions = {
     review(item.word, ok);
     answer(s, ok, 'quiz');
     rerender();
-    if ((item.mode || s.mode) !== 'audio-hanzi') speak(item.word.hanzi);
+    if ((item.mode || s.mode) !== 'audio-hanzi') autoSpeak(item.word.hanzi);
   },
   'quiz-next'() {
     const s = activeSession();

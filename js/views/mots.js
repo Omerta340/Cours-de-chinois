@@ -1,5 +1,5 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
+import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
@@ -198,7 +198,7 @@ export function openWord(w) {
       ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(shown)}
     </div>`);
-  speak(w.hanzi);
+  autoSpeak(w.hanzi);
   mountWriter('writer', shown[0]);
 }
 
@@ -213,7 +213,7 @@ export function openChar(ch, py, fr, how) {
       <div class="row-center"><button class="btn" data-act="say" data-say="${esc(ch)}">${icon('sound')} Écouter</button></div>
       ${writingBlock([ch])}
     </div>`);
-  speak(ch);
+  autoSpeak(ch);
   mountWriter('writer', ch);
 }
 
@@ -256,7 +256,7 @@ export const motsActions = {
     c.flipped = !c.flipped;
     $('.flash').classList.toggle('flipped', c.flipped);
     $('.card-actions').classList.toggle('hidden', !c.flipped);
-    if (c.flipped) speak(c.queue[c.pos].hanzi);
+    if (c.flipped) autoSpeak(c.queue[c.pos].hanzi);
   },
   'card-know'() { const c = state.cards; review(c.queue[c.pos], true); reward('card-ok'); c.known++; c.pos++; c.flipped = false; rerender(); },
   'card-again'() {
