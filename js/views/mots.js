@@ -1,7 +1,8 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet } from '../core.js';
+import { $, esc, shuffle, icon, sayBtn, speak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
+import { canListen, listen, listenErrorMessage } from '../speech.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -154,7 +155,9 @@ export function openWord(w) {
       <div class="row-center">
         <button class="btn" data-act="say" data-say="${esc(w.hanzi)}">${icon('sound')} Écouter</button>
         <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">Lentement</button>
+        ${canListen ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} Prononcer</button>` : ''}
       </div>
+      <p class="speak-result small" id="speak-result"></p>
       ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(chars)}
     </div>`);
@@ -185,6 +188,20 @@ export const motsActions = {
   'writer-char'(el) {
     document.querySelectorAll('.char-tabs button').forEach(b => b.classList.toggle('on', b === el));
     mountWriter('writer', el.dataset.ch);
+  },
+  async 'word-speak'(el) {
+    const w = WORDS.find(x => x.id === el.dataset.id);
+    const out = $('#speak-result');
+    out.textContent = 'J’écoute… prononcez le mot.';
+    out.className = 'speak-result small';
+    try {
+      const { ok, heard } = await listen(w.hanzi, w.py);
+      out.innerHTML = ok ? 'Parfait, c’est bien prononcé !' : `Pas tout à fait${heard ? ` : j’ai entendu <span class="hz">${hz(heard)}</span>` : ''}. Réessayez !`;
+      out.className = `speak-result small ${ok ? 'ok' : 'ko'}`;
+    } catch (err) {
+      out.textContent = '';
+      toast(listenErrorMessage(err));
+    }
   },
   'writer-animate'() { animate(); },
   'writer-practice'() { practice(); },
