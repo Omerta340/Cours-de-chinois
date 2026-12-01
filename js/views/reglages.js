@@ -1,7 +1,7 @@
 // Réglages, organisés en groupes : profil, son, affichage, apprentissage, données, à propos.
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak, art } from '../core.js';
 import { reportCount } from './report.js';
-import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, setShopTab, openShop } from '../game.js';
+import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -33,7 +33,7 @@ function profileRow() {
   }
   const gr = gradeOf(levelInfo().lv);
   return `<button class="set-profile" data-act="open-carte">
-    ${avatarHTML(p.avatar, { grade: true })}
+    ${avatarHTML(p.avatar, { grade: true, frame: currentFrame() })}
     <span class="set-text"><b>${esc(p.name)}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr} · niveau ${levelInfo().lv}</small></span>
     ${icon('play')}</button>`;
 }
@@ -137,7 +137,7 @@ export const reglagesActions = {
     refresh();
   },
   'set-diff'(el) { save('diff', el.dataset.id); state.quiz.diff = el.dataset.id; refresh(); },
-  'settings-shop'() { setShopTab('skins'); openShop(); },
+  'settings-shop'() { openShop('couleurs'); },
   'settings-register'() {
     closeSheet();
     state.tab = 'profil'; state.profSec = 'moi'; save('profSec', 'moi');

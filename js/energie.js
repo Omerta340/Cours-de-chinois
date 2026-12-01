@@ -18,6 +18,8 @@ export const COSTS = {
 // De quoi le requinquer, contre des pièces
 export const SNACKS = [
   { id: 'the', art: 'theiere', hz: '茶', py: 'cha2', fr: 'Une tasse de thé', gain: 25, price: 15 },
+  { id: 'jiaozi', art: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: 'Des raviolis', gain: 40, price: 22 },
+  { id: 'yuebing', art: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: 'Un gâteau de lune', gain: 60, price: 30 },
   { id: 'bambou', art: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: 'Une botte de bambou', gain: 100, price: 40 },
 ];
 

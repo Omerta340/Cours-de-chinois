@@ -66,11 +66,20 @@ export function logActivity(ok) {
 export const todayCount = () => activity[today()]?.n || 0;
 export const goalReached = day => (activity[day]?.n || 0) >= settings.goal;
 
+// Jours protégés par une lanterne de série (boutique) : la série continue sans eux
+const protectedDays = new Set(load('frozen', []));
+export const dayKept = d => goalReached(d) || protectedDays.has(d);
+export const isProtected = d => protectedDays.has(d);
+export function protectDay(d) {
+  protectedDays.add(d);
+  save('frozen', [...protectedDays].filter(x => x > today() - 400));
+}
+
 export function streak() {
   let d = today();
   if (!goalReached(d)) d--; // la série d'aujourd'hui n'est pas encore perdue
   let n = 0;
-  while (goalReached(d)) { n++; d--; }
+  while (dayKept(d)) { if (goalReached(d)) n++; d--; }
   return n;
 }
 

@@ -1,0 +1,454 @@
+// La boutique (商店) : une vraie page, ouverte par le compteur de pièces en haut de chaque écran.
+// Le marchand parle chinois : il accueille, annonce les prix, et l'on peut marchander en retrouvant le prix entendu.
+import {
+  AVATARS, SKINS, FRAMES, OBJETS, coins, coinIcon, avatarHTML, avatarOf, profile, owns, purchase, buyFudai,
+  equipAvatar, equipSkin, equipFrame, currentSkin, currentFrame, applySkin, itemCount, boostLeft, haggleOf, setHaggle,
+  promoOfDay, wish, setWish, feedBao, countAnswer, gradeOf, levelInfo,
+} from '../game.js';
+import { SNACKS, energy, MAX_ENERGY } from '../energie.js';
+import { $, esc, icon, hz, art, pinyinHTML, sayBtn, speak, autoSpeak, shuffle, state, rerender, openSheet, closeSheet, toast, hooks } from '../core.js';
+import { energyLineHTML } from './extras.js';
+import { sfx, confetti } from '../fx.js';
+import { today } from '../store.js';
+
+/* ---------- Catalogue ---------- */
+
+// Seuls les articles à vendre : ce qui se débloque autrement reste dans la Collection
+const KINDS = {
+  snack: { rayon: 'bao', list: () => SNACKS },
+  objet: { rayon: 'objets', list: () => OBJETS },
+  avatar: { rayon: 'images', list: () => AVATARS.filter(a => a.price > 0 && !a.rare && !a.unlock) },
+  skin: { rayon: 'couleurs', list: () => SKINS.filter(s => s.price > 0 && !s.unlock) },
+  frame: { rayon: 'cadres', list: () => FRAMES },
+};
+const RAYONS = [['bao', 'Bao'], ['objets', 'Objets'], ['images', 'Images'], ['couleurs', 'Couleurs'], ['cadres', 'Cadres']];
+const itemOf = (kind, id) => KINDS[kind]?.list().find(x => x.id === id);
+const keyOf = (kind, id) => `${kind}:${id}`;
+const durable = kind => kind === 'avatar' || kind === 'skin' || kind === 'frame';
+const KIND_FR = { avatar: 'Image de profil', skin: 'Couleur de l’app', frame: 'Cadre de profil', objet: 'Objet', snack: 'Pour Bao' };
+
+/* ---------- Prix : promo du jour (−30 %) et marchandage (−20 %) ---------- */
+
+const round5 = n => Math.max(5, Math.round(n / 5) * 5);
+const isPromo = (kind, id) => { const p = promoOfDay(); return !!p && p.kind === kind && p.id === id; };
+function priceOf(kind, item) {
+  if (isPromo(kind, item.id)) return round5(item.price * 0.7);
+  const h = haggleOf(keyOf(kind, item.id));
+  return h > 0 ? h : item.price;
+}
+
+/* ---------- Les nombres en chinois (pour les prix) ---------- */
+
+const D = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const DP = ['ling2', 'yi1', 'er4', 'san1', 'si4', 'wu3', 'liu4', 'qi1', 'ba1', 'jiu3'];
+export function zhNumber(n) {
+  const words = [];
+  let w = [];
+  const push = (h, p) => w.push([h, p]);
+  const close = () => { if (w.length) words.push(w); w = []; };
+  const digit = (d, before) => push(D[d], d === 1 && (before === '百' || before === '千') ? 'yi4' : DP[d]);
+  const k = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, u = n % 10;
+  if (k) { if (k === 2) push('两', 'liang3'); else digit(k, '千'); push('千', 'qian1'); close(); }
+  if (h) { if (h === 2) push('两', 'liang3'); else digit(h, '百'); push('百', 'bai3'); close(); }
+  else if (k && (t || u)) { push('零', 'ling2'); close(); }
+  if (t) { if (!(t === 1 && !k && !h)) digit(t, '十'); push('十', 'shi2'); if (u) digit(u); close(); }
+  else {
+    if ((k || h) && u && !(words.length && words[words.length - 1][0][0] === '零')) push('零', 'ling2');
+    if (u || (!k && !h)) digit(u);
+    close();
+  }
+  return { hz: words.flat().map(x => x[0]).join(''), py: words.map(x => x.map(s => s[1]).join(' ')).join('|') };
+}
+// « 这个一百二十块。» : ce que dit le marchand
+const priceLine = n => { const z = zhNumber(n); return { h: `这个${z.hz}块。`, py: `zhe4 ge5|${z.py}|kuai4.`, fr: `Celui-ci, c’est ${n} pièces.` }; };
+
+/* ---------- Le marchand ---------- */
+
+const HELLO = [
+  ['欢迎光临！', 'huan1 ying2|guang1 lin2!', 'Bienvenue dans ma boutique !'],
+  ['随便看看！', 'sui2 bian4|kan4 kan5!', 'Regardez, je vous en prie !'],
+  ['你想买什么？', 'ni3|xiang3|mai3|shen2 me5?', 'Que voulez-vous acheter ?'],
+  ['今天有特价！', 'jin1 tian1|you3|te4 jia4!', 'Aujourd’hui, il y a une promotion !'],
+];
+const LINES = {
+  haggle: ['太贵了？好吧，我给你便宜一点儿。', 'tai4 gui4|le5?|hao3 ba5,|wo3|gei3|ni3|pian2 yi5|yi4 dianr3.', 'Trop cher ? Bon, je vous fais un petit prix.'],
+  deal: ['成交！', 'cheng2 jiao1!', 'Marché conclu !'],
+  no: ['不行，不行！', 'bu4 xing2,|bu4 xing2!', 'Ah non, pas question !'],
+  thanks: ['谢谢惠顾！', 'xie4 xie5|hui4 gu4!', 'Merci pour votre achat !'],
+  promo: ['今天特价！', 'jin1 tian1|te4 jia4!', 'Prix spécial aujourd’hui !'],
+};
+const bubble = ([h, py, fr], extra = '') => `
+  <div class="merchant">
+    <span class="merchant-face" aria-hidden="true">${art('marchand')}</span>
+    <div class="merchant-bubble">
+      <span class="merchant-zh"><span class="hz">${hz(h, py)}</span>${sayBtn(h)}</span>
+      <small>${pinyinHTML(py)}</small>
+      <small class="muted">${esc(fr)}</small>${extra}
+    </div>
+  </div>`;
+
+/* ---------- Aperçus ---------- */
+
+function previewHTML(kind, it, size = '') {
+  if (kind === 'avatar') return avatarHTML(it.id, { size, frame: size === 'big' ? currentFrame() : '' });
+  if (kind === 'frame') return avatarHTML(profile()?.avatar || 'panda', { size, frame: it.id });
+  if (kind === 'skin') return `<span class="swatch ${size}" style="background:${it.color}"><span class="hz">${hz(it.hz[0])}</span></span>`;
+  return `<span class="shop-art ${size}" aria-hidden="true">${art(it.art)}</span>`;
+}
+// La carte de lettré avec l'image ou le cadre essayé
+function miniCarte(kind, it) {
+  const p = profile();
+  const av = kind === 'avatar' ? it.id : p?.avatar || 'panda';
+  const fr = kind === 'frame' ? it.id : currentFrame();
+  const gr = gradeOf(levelInfo().lv);
+  return `<div class="mini-carte">${avatarHTML(av, { size: 'big', frame: fr })}
+    <div><small class="muted">Sur votre carte</small><b>${esc(p?.name || 'Vous')}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr}</small></div></div>`;
+}
+
+const priceTag = (kind, it) => {
+  const p = priceOf(kind, it);
+  return `<span class="price">${p < it.price ? `<s>${it.price}</s> ` : ''}${coinIcon()} <b>${p}</b></span>`;
+};
+
+/* ---------- La page ---------- */
+
+let rayon = 'images';
+
+function tileHTML(kind, it) {
+  const owned = durable(kind) && owns(kind, it.id);
+  const on = owned && ((kind === 'avatar' && profile()?.avatar === it.id) || (kind === 'skin' && currentSkin() === it.id) || (kind === 'frame' && currentFrame() === it.id));
+  let status;
+  if (on) status = '<span class="tag">Utilisé</span>';
+  else if (owned) status = '<span class="tag own">À vous</span>';
+  else if (kind === 'objet' && it.max && itemCount(it.id) >= it.max) status = `<span class="tag own">${itemCount(it.id)} / ${it.max}</span>`;
+  else status = priceTag(kind, it);
+  const promo = isPromo(kind, it.id);
+  const sub = kind === 'snack' ? `+${it.gain} d’énergie` : kind === 'objet' && it.max ? `Vous en avez ${itemCount(it.id)} / ${it.max}` : '';
+  return `
+    <button class="shop-tile ${owned ? 'owned' : ''} ${on ? 'on' : ''} ${coins() < priceOf(kind, it) && !owned ? 'short' : ''}" data-act="shop-item" data-kind="${kind}" data-id="${it.id}">
+      ${promo ? '<span class="promo-tag hz">特价</span>' : ''}
+      ${previewHTML(kind, it)}
+      <b>${esc(it.fr)}</b>
+      <small class="hz">${hz(it.hz)}</small>
+      ${sub ? `<small class="muted">${sub}</small>` : ''}
+      ${status}
+    </button>`;
+}
+
+function rayonHTML() {
+  const kind = Object.keys(KINDS).find(k => KINDS[k].rayon === rayon);
+  const list = KINDS[kind].list();
+  // À vendre d'abord, du moins cher au plus cher ; ce qu'on possède déjà passe en bas
+  const forSale = list.filter(it => !(durable(kind) && owns(kind, it.id))).sort((a, b) => priceOf(kind, a) - priceOf(kind, b));
+  const mine = list.filter(it => durable(kind) && owns(kind, it.id));
+  const intro = {
+    bao: `<p class="muted small">Bao se fatigue au fil des exercices. Offrez-lui de quoi reprendre des forces.</p>${energyLineHTML(true)}`,
+    objets: '<p class="muted small">Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.</p>',
+    images: '<p class="muted small">Votre image sur la carte de lettré. Touchez-en une pour l’essayer.</p>',
+    couleurs: '<p class="muted small">La couleur de toute l’app. On peut l’essayer avant de l’acheter.</p>',
+    cadres: `<p class="muted small">Un cadre autour de votre image de profil.</p>${currentFrame() ? '<button class="link" data-act="shop-equip" data-kind="frame" data-id="">Retirer mon cadre</button>' : ''}`,
+  }[rayon];
+  return `
+    ${intro}
+    ${forSale.length ? `<div class="shop-grid2 k-${kind}">${forSale.map(it => tileHTML(kind, it)).join('')}</div>` : '<p class="muted center">Vous avez tout ce rayon. Bravo !</p>'}
+    ${mine.length ? `<h3 class="section-title shop-mine">Déjà à vous <small class="muted">${mine.length}</small></h3>
+      <div class="shop-grid2 k-${kind}">${mine.map(it => tileHTML(kind, it)).join('')}</div>` : ''}`;
+}
+
+function featuredHTML() {
+  const p = promoOfDay();
+  const it = p && itemOf(p.kind, p.id);
+  if (!it || owns(p.kind, p.id)) return '';
+  return `
+    <button class="card promo-card" data-act="shop-item" data-kind="${p.kind}" data-id="${p.id}">
+      <span class="promo-tag hz">特价</span>
+      ${previewHTML(p.kind, it)}
+      <span class="lesson-meta"><small>Promo du jour · −30 %</small><b>${esc(it.fr)}</b><small>${KIND_FR[p.kind]}</small></span>
+      ${priceTag(p.kind, it)}
+    </button>`;
+}
+
+function wishCardHTML(row = false) {
+  const w = wish();
+  const it = w && itemOf(w.kind, w.id);
+  if (!it || owns(w.kind, w.id)) return '';
+  const p = priceOf(w.kind, it);
+  const miss = p - coins();
+  const pct = Math.min(100, Math.round((coins() / p) * 100));
+  return `
+    <button class="${row ? 'slim-row' : 'card'} wish-card ${miss <= 0 ? 'ready' : ''}" data-act="wish-open">
+      ${previewHTML(w.kind, it)}
+      <span class="wish-txt"><b>Mon envie : ${esc(it.fr)}</b>
+        <small>${miss > 0 ? `Encore ${miss} pièce${miss > 1 ? 's' : ''} (${coins()} / ${p})` : 'Vous pouvez l’acheter !'}</small>
+        <span class="bar"><i style="width:${pct}%"></i></span></span>
+      ${icon('play')}
+    </button>`;
+}
+// Petite ligne sur l'accueil
+export const wishRowHTML = () => wishCardHTML(true);
+export function boostRowHTML() {
+  const left = boostLeft();
+  if (!left) return '';
+  return `<button class="slim-row boost-row" data-act="shop-open" data-rayon="objets">${art('encens')}
+    <span><b>Encens allumé</b> · XP × 2 encore ${Math.ceil(left / 60000)} min</span>${icon('play')}</button>`;
+}
+
+const EARN = [
+  ['Une bonne réponse', '+1'], ['Une partie de la série', '+8'], ['Une unité terminée', '+30'], ['Un brevet', '+60'],
+  ['Un examen impérial', '+150'], ['Un défi du jour', '+15'], ['Les 3 défis du jour', '+20'], ['L’objectif du jour', '+10'],
+  ['Un niveau de plus', '+25'], ['Un badge', '+50'], ['Un trophée (bronze, argent, or)', '+20 · +50 · +100'],
+  ['Le coffre du jour', '10 à 40'], ['Un événement de fête', '+100'], ['Mini-jeux, jeu de rôle, histoires', 'selon le score'],
+];
+
+export function viewBoutique() {
+  const hello = HELLO[today() % HELLO.length];
+  const left = boostLeft();
+  const lanterns = itemCount('lanterne');
+  return `
+    ${bubble(hello)}
+    <div class="shop-purse">
+      <span class="purse-n">${coinIcon()} <b>${coins()}</b> pièces</span>
+      ${left ? `<span class="small">${art('encens')} XP × 2 encore ${Math.ceil(left / 60000)} min</span>` : ''}
+      ${lanterns ? `<span class="small">${art('lanterne')} ${lanterns} lanterne${lanterns > 1 ? 's' : ''} de série</span>` : ''}
+    </div>
+    ${wishCardHTML()}
+    ${featuredHTML()}
+    <div class="subnav"><div class="seg shop-seg">${RAYONS.map(([id, label]) =>
+      `<button class="${rayon === id ? 'on' : ''}" data-act="shop-rayon" data-id="${id}">${label}</button>`).join('')}</div></div>
+    ${rayonHTML()}
+    <details class="card earn">
+      <summary>${coinIcon()} Comment gagner des pièces ?</summary>
+      <ul>${EARN.map(([what, n]) => `<li><span>${what}</span><b>${n}</b></li>`).join('')}</ul>
+    </details>`;
+}
+
+/* ---------- Fiche d'un article ---------- */
+
+function itemSheetHTML(kind, id) {
+  const it = itemOf(kind, id);
+  const base = it.price;
+  const p = priceOf(kind, it);
+  const promo = isPromo(kind, id);
+  const h = haggleOf(keyOf(kind, id));
+  const owned = durable(kind) && owns(kind, id);
+  const full = kind === 'snack' && energy() >= MAX_ENERGY - 0.5;
+  const maxed = kind === 'objet' && it.max && itemCount(id) >= it.max;
+  const line = promo ? [`${LINES.promo[0]}${priceLine(p).h.replace('这个', '')}`, `${LINES.promo[1]}|${zhNumber(p).py}|kuai4.`, `Prix spécial aujourd’hui : ${p} pièces.`] : (() => { const l = priceLine(p); return [l.h, l.py, l.fr]; })();
+  const on = (kind === 'avatar' && profile()?.avatar === id) || (kind === 'skin' && currentSkin() === id) || (kind === 'frame' && currentFrame() === id);
+  const isWish = wish()?.kind === kind && wish()?.id === id;
+  let actions;
+  if (owned) {
+    actions = on ? '<span class="tag">Utilisé</span>' : `<button class="btn" data-act="shop-equip" data-kind="${kind}" data-id="${id}">${icon('check')} Utiliser</button>`;
+  } else {
+    const short = coins() < p;
+    actions = `
+      <button class="btn wide" data-act="shop-buy" data-kind="${kind}" data-id="${id}" ${short || full || maxed ? 'disabled' : ''}>
+        ${kind === 'snack' ? 'Offrir à Bao' : 'Acheter'} · ${coinIcon()} ${p}</button>
+      ${short ? `<p class="small muted center">Il vous manque ${p - coins()} pièces.</p>` : ''}
+      ${full ? '<p class="small muted center">Bao est en pleine forme : il n’a besoin de rien pour l’instant.</p>' : ''}
+      ${maxed ? `<p class="small muted center">Vous en avez déjà ${it.max} : c’est le maximum.</p>` : ''}
+      <div class="row-center">
+        ${!promo && h === undefined ? `<button class="btn ghost" data-act="shop-haggle" data-kind="${kind}" data-id="${id}">${art('piece')} Marchander</button>` : ''}
+        ${kind === 'skin' ? `<button class="btn ghost" data-act="shop-try" data-id="${id}">Essayer</button>` : ''}
+        ${durable(kind) ? `<button class="btn ghost ${isWish ? 'on' : ''}" data-act="shop-wish" data-kind="${kind}" data-id="${id}">${isWish ? '♥ Mon envie' : '♡ Mon envie'}</button>` : ''}
+      </div>
+      ${h === 0 ? '<p class="small muted center">Le marchand ne baissera plus son prix aujourd’hui.</p>' : ''}
+      ${h > 0 ? `<p class="small ok-text center">Prix marchandé : ${h} au lieu de ${base}.</p>` : ''}`;
+  }
+  return `
+    <div class="sheet-body item-sheet">
+      <p class="eyebrow">${KIND_FR[kind]}</p>
+      ${kind === 'avatar' || kind === 'frame' ? miniCarte(kind, it) : previewHTML(kind, it, 'big')}
+      <h2>${esc(it.fr)}</h2>
+      <p class="item-zh"><span class="hz">${hz(it.hz, it.py)}</span> ${it.py ? pinyinHTML(it.py) : ''} ${sayBtn(it.hz)}</p>
+      ${it.desc ? `<p class="small">${esc(it.desc)}</p>` : ''}
+      ${kind === 'snack' ? `<p class="small">Rend <b>${it.gain >= MAX_ENERGY ? 'toute son énergie' : `${it.gain} d’énergie`}</b> à Bao.</p>` : ''}
+      ${owned ? '' : `${bubble(line)}<p class="item-price">${priceTag(kind, it)}${promo ? ' <span class="small ok-text">promo du jour</span>' : ''}</p>`}
+      ${actions}
+    </div>`;
+}
+
+let current = null;
+function openItem(kind, id, speakPrice = true) {
+  const it = itemOf(kind, id);
+  if (!it) return;
+  current = { kind, id };
+  openSheet(itemSheetHTML(kind, id));
+  if (speakPrice && !(durable(kind) && owns(kind, id))) {
+    const p = priceOf(kind, it);
+    autoSpeak(isPromo(kind, id) ? `今天特价！${zhNumber(p).hz}块。` : priceLine(p).h);
+  }
+}
+const refreshSheet = () => { if (current && $('#sheet').classList.contains('open') && $('.item-sheet')) $('#sheet-content').innerHTML = itemSheetHTML(current.kind, current.id); };
+
+/* ---------- Marchander ---------- */
+
+let haggle = null;
+function offerOptions(n) {
+  const swap = Number(String(n).split('').reverse().join(''));
+  const cands = [n + 5, n - 5, n + 10, n - 10, n + 20, n - 20, swap, n + 100, n - 100].filter(x => x > 0 && x !== n);
+  return shuffle([n, ...shuffle([...new Set(cands)]).slice(0, 3)]);
+}
+function haggleHTML() {
+  const { kind, id, offer, options, picked } = haggle;
+  const it = itemOf(kind, id);
+  const z = zhNumber(offer);
+  const say = `${z.hz}块，怎么样？`;
+  const answered = picked !== null;
+  const ok = picked === offer;
+  const opts = options.map(n => `<button class="opt ${answered && n === offer ? 'right' : answered && n === picked ? 'wrong' : ''}" data-act="shop-haggle-pick" data-n="${n}" ${answered ? 'disabled' : ''}>
+    <span>${coinIcon()} ${n}</span></button>`).join('');
+  return `
+    <div class="sheet-body haggle">
+      <p class="eyebrow">Marchander · ${esc(it.fr)}</p>
+      ${bubble(answered ? (ok ? LINES.deal : LINES.no) : LINES.haggle)}
+      <div class="card prompt">
+        <button class="play-big" data-act="say" data-say="${esc(say)}" aria-label="Écouter le marchand">${icon('sound')}</button>
+        <span class="muted">${answered ? `<span class="hz big">${hz(say, `${z.py}|kuai4,|zen3 me5 yang4?`)}</span><br>${pinyinHTML(`${z.py}|kuai4,|zen3 me5 yang4?`)}<br><span class="small">« ${offer} pièces, ça vous va ? »</span>` : 'Quel prix vous propose-t-il ?'}</span>
+      </div>
+      <div class="opts text">${opts}</div>
+      ${answered ? `<p class="center ${ok ? 'ok-text' : ''}"><b>${ok ? `Vous payez ${offer} au lieu de ${it.price} !` : `Il avait dit ${offer}. Le prix reste ${it.price}.`}</b></p>
+        <button class="btn wide" data-act="shop-item" data-kind="${kind}" data-id="${id}" data-quiet="1">Retour à l’article</button>` : ''}
+    </div>`;
+}
+
+/* ---------- Essayer une couleur ---------- */
+
+function showTryBar(id) {
+  const sk = itemOf('skin', id);
+  let bar = $('#try-bar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'try-bar'; bar.className = 'try-bar'; document.body.appendChild(bar); }
+  const p = priceOf('skin', sk);
+  bar.innerHTML = `<span>Aperçu : <b>${esc(sk.fr)}</b></span>
+    <button class="btn small" data-act="shop-buy" data-kind="skin" data-id="${id}" ${coins() < p ? 'disabled' : ''}>${coinIcon()} ${p}</button>
+    <button class="btn small ghost" data-act="shop-try-stop">Annuler</button>`;
+}
+function stopTry() { state.trySkin = null; $('#try-bar')?.remove(); applySkin(); }
+
+/* ---------- Ouvrir la boutique ---------- */
+
+export function openBoutique(r, item) {
+  if (r && RAYONS.some(([id]) => id === r)) rayon = r;
+  if (item?.kind) rayon = KINDS[item.kind].rayon;
+  closeSheet();
+  if (state.tab !== 'boutique') state.shopFrom = state.tab;
+  state.tab = 'boutique';
+  rerender(false);
+  window.scrollTo(0, 0);
+  if (item?.kind) setTimeout(() => openItem(item.kind, item.id), 150);
+}
+hooks.openShop = openBoutique;
+
+function celebrate(kind, it) {
+  sfx('coin'); confetti({ count: 50 });
+  openSheet(`
+    <div class="sheet-body item-sheet bought">
+      ${bubble(LINES.thanks)}
+      ${kind === 'avatar' || kind === 'frame' ? miniCarte(kind, it) : previewHTML(kind, it, 'big')}
+      <h2>${esc(it.fr)} est à vous !</h2>
+      <p class="small muted">${kind === 'skin' ? 'L’app porte maintenant cette couleur.' : kind === 'avatar' ? 'C’est maintenant votre image de profil.' : kind === 'frame' ? 'Votre image porte maintenant ce cadre.' : kind === 'objet' && it.id === 'lanterne' ? `Vous avez ${itemCount('lanterne')} lanterne${itemCount('lanterne') > 1 ? 's' : ''} : votre série est protégée.` : 'Encens allumé : XP × 2 pendant 30 minutes.'}</p>
+      <button class="btn" data-act="sheet-close">Merci !</button>
+    </div>`);
+  autoSpeak(LINES.thanks[0]);
+}
+
+function fudaiSheet(prize) {
+  const it = prize.item;
+  const what = prize.kind === 'coins' ? `${coinIcon()} ${prize.coins} pièces` : `${KIND_FR[prize.kind]} : <b>${esc(it.fr)}</b>`;
+  openSheet(`
+    <div class="sheet-body item-sheet fudai-prize">
+      <div class="fudai-open" aria-hidden="true">${art('fudai')}</div>
+      <h2><span class="hz">${hz('恭喜！')}</span> Félicitations !</h2>
+      ${prize.kind === 'coins' ? '<p>Vous avez déjà tout ce que contient le sac : il était rempli de pièces !</p>' : previewHTML(prize.kind, it, 'big')}
+      <p>${what}${prize.rare ? ' <span class="tag rare-tag">rare</span>' : ''}</p>
+      ${prize.kind !== 'coins' ? `<button class="btn" data-act="shop-equip" data-kind="${prize.kind}" data-id="${it.id}">${icon('check')} Utiliser maintenant</button>` : ''}
+      <button class="btn ghost" data-act="sheet-close">Merci !</button>
+    </div>`);
+}
+
+/* ---------- Actions ---------- */
+
+export const boutiqueActions = {
+  'shop-open'(el) { openBoutique(el?.dataset?.rayon); },
+  'shop-back'() { stopTryIfNeeded(); state.tab = state.shopFrom || 'accueil'; rerender(false); window.scrollTo(0, 0); },
+  'shop-rayon'(el) { rayon = el.dataset.id; rerender(); },
+  'shop-item'(el) { openItem(el.dataset.kind, el.dataset.id, !el.dataset.quiet); },
+  'wish-open'() { const w = wish(); if (w) openBoutique(null, w); },
+  'shop-buy'(el) {
+    const { kind, id } = el.dataset;
+    const it = itemOf(kind, id);
+    if (!it) return;
+    const p = priceOf(kind, it);
+    if (coins() < p) { toast(`Il vous manque ${p - coins()} pièces.`); return; }
+    const key = keyOf(kind, id);
+    if (kind === 'snack') {
+      if (energy() >= MAX_ENERGY - 0.5) { toast('Bao est en pleine forme : il n’a besoin de rien.'); return; }
+      if (!feedBao(id, p)) return;
+      if (haggleOf(key) > 0) setHaggle(key, -1);
+      sfx('chime');
+      toast(`Bao savoure ${it.fr.toLowerCase()} : ${it.gain >= MAX_ENERGY ? 'le voilà en pleine forme' : `+${it.gain} d’énergie`} !`);
+      closeSheet(); rerender(); return;
+    }
+    if (kind === 'objet' && id === 'fudai') {
+      const prize = buyFudai(p);
+      if (!prize) return;
+      if (haggleOf(key) > 0) setHaggle(key, -1);
+      sfx('chime'); confetti({ count: 70 });
+      rerender();
+      fudaiSheet(prize);
+      return;
+    }
+    if (!purchase(kind, id, p)) { toast('Achat impossible.'); return; }
+    if (!durable(kind) && haggleOf(key) > 0) setHaggle(key, -1);
+    if (kind === 'skin' && state.trySkin) { state.trySkin = null; $('#try-bar')?.remove(); }
+    rerender();
+    celebrate(kind, it);
+  },
+  'shop-equip'(el) {
+    const { kind, id } = el.dataset;
+    if (kind === 'avatar') equipAvatar(id);
+    else if (kind === 'skin') equipSkin(id);
+    else if (kind === 'frame') equipFrame(id);
+    if (kind === 'skin') { state.trySkin = null; $('#try-bar')?.remove(); }
+    if ($('.fudai-prize')) closeSheet(); else refreshSheet();
+    rerender();
+  },
+  'shop-wish'(el) {
+    const { kind, id } = el.dataset;
+    const w = wish();
+    setWish(w?.kind === kind && w?.id === id ? null : { kind, id });
+    toast(wish() ? 'Ajouté comme « Mon envie » : l’accueil vous dira quand vous pourrez l’acheter.' : 'Retiré de « Mon envie ».');
+    refreshSheet();
+    rerender();
+  },
+  'shop-try'(el) {
+    state.trySkin = el.dataset.id;
+    document.documentElement.dataset.skin = el.dataset.id;
+    closeSheet();
+    showTryBar(el.dataset.id);
+  },
+  'shop-try-stop'() { stopTry(); },
+  'shop-haggle'(el) {
+    const { kind, id } = el.dataset;
+    const it = itemOf(kind, id);
+    const offer = round5(it.price * 0.8);
+    haggle = { kind, id, offer, options: offerOptions(offer), picked: null };
+    $('#sheet-content').innerHTML = haggleHTML();
+    // Le marchand parle, puis annonce son nouveau prix
+    speak(LINES.haggle[0]);
+    setTimeout(() => { if (haggle && haggle.picked === null) speak(`${zhNumber(offer).hz}块，怎么样？`); }, 2600);
+  },
+  'shop-haggle-pick'(el) {
+    if (!haggle || haggle.picked !== null) return;
+    haggle.picked = Number(el.dataset.n);
+    const ok = haggle.picked === haggle.offer;
+    countAnswer(ok);
+    setHaggle(keyOf(haggle.kind, haggle.id), ok ? haggle.offer : 0);
+    sfx(ok ? 'ok' : 'ko');
+    if (ok) confetti({ count: 30 });
+    $('#sheet-content').innerHTML = haggleHTML();
+    speak(ok ? LINES.deal[0] : LINES.no[0]);
+    rerender();
+  },
+};
+function stopTryIfNeeded() { if (state.trySkin) stopTry(); }

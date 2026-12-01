@@ -80,7 +80,8 @@ function energySheetHTML() {
           <span class="snack-txt"><b>${sn.fr}</b><small><span class="hz">${hz(sn.hz, sn.py)}</span> · ${sn.gain >= MAX_ENERGY ? 'toute son énergie' : `+${sn.gain} d’énergie`}</small></span>
           <span class="snack-price">${coinIcon()} ${sn.price}</span>
         </button>`).join('')}</div>
-      <p class="small muted">Vous avez ${coinIcon()} ${coins()} pièces.${full ? ' Bao n’a besoin de rien pour l’instant !' : ''}</p>
+      <p class="small muted">Vous avez ${coinIcon()} ${coins()} pièces.${full ? ' Bao n’a besoin de rien pour l’instant !' : ''}
+        <button class="link" data-act="shop-open" data-rayon="bao">Marchander à la boutique</button></p>
       <h3 class="section-title">Ce qui le fatigue</h3>
       <ul class="energy-costs">${Object.values(COSTS).map(c => `<li><span>${c.fr}</span><b>−${c.n}</b></li>`).join('')}</ul>
       <p class="small muted">Les révisions, les histoires, la calligraphie et le volet Voyage ne le fatiguent pas. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
@@ -125,7 +126,7 @@ export const extrasActions = {
     const sn = SNACKS.find(x => x.id === el.dataset.id);
     if (!sn || !feedBao(sn.id)) { toast('Pas assez de pièces… gagnez-en avec la série et l’entraînement !'); return; }
     sfx('chime');
-    toast(sn.id === 'the' ? 'Bao boit son thé : +25 d’énergie !' : 'Bao croque son bambou : le voilà en pleine forme !');
+    toast(`Bao savoure ${sn.fr.toLowerCase()} : ${sn.gain >= MAX_ENERGY ? 'le voilà en pleine forme' : `+${sn.gain} d’énergie`} !`);
     $('#sheet-content').innerHTML = energySheetHTML();
     rerender();
   },

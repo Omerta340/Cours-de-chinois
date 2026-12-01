@@ -407,6 +407,17 @@ export const ART = {
   taxi: `<path d="M6 30l4-10c1-3 3-4 6-4h16c3 0 5 1 6 4l4 10v8H6z" fill="${Y}"/><path d="M6 30h36" stroke="${G2}" stroke-width="1.4"/>
     <path d="M12 24l3-6h18l3 6z" fill="#bcd7ea"/><path d="M24 18v6" stroke="${Y}" stroke-width="1.6"/><rect x="19" y="11" width="10" height="5" rx="1" fill="${R}"/>
     <rect x="6" y="31" width="36" height="4" fill="#3b6fb5"/><circle cx="14" cy="39" r="4.5" fill="${K}"/><circle cx="34" cy="39" r="4.5" fill="${K}"/><circle cx="14" cy="39" r="1.8" fill="${GR}"/><circle cx="34" cy="39" r="1.8" fill="${GR}"/>`,
+  encens: `<path d="M8 27h32v4H8z" fill="${G2}"/><path d="M10 31h28l-3 9H13z" fill="${BR}"/><path d="M14 40l-2 5M34 40l2 5" stroke="${BR2}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M16 35h16" stroke="${G}" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M19 27V15M24 27V11M29 27V15" stroke="${R2}" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="19" cy="14.5" r="1.5" fill="${O}"/><circle cx="24" cy="10.5" r="1.5" fill="${O}"/><circle cx="29" cy="14.5" r="1.5" fill="${O}"/>
+    <path d="M24 9c-3-2 2-4-1-7M19 13c-2-2 1-3-1-6M29 13c2-2-1-3 1-6" stroke="${GR}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".85"/>`,
+  fudai: `<path d="M13 18c-5 6-7 14-5 20c2 5 8 7 16 7s14-2 16-7c2-6 0-14-5-20z" fill="${R}"/>
+    <path d="M15 18c2-5 5-7 9-7s7 2 9 7z" fill="${R2}"/><path d="M14 18c6 2.5 14 2.5 20 0" stroke="${G}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M24 19l-4 6M24 19l4 6" stroke="${G}" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="18" y="26" width="12" height="12" rx="1" transform="rotate(45 24 32)" fill="${G}"/>
+    <path d="M21 29.5h6M24 27.5v9M21 32.5h6M22 35.5h4" stroke="${R2}" stroke-width="1.3" stroke-linecap="round"/>
+    <ellipse cx="17" cy="30" rx="2.5" ry="5" fill="${W}" opacity=".15"/>`,
   receptionniste: person({ hair: K, style: 'bun', outfit: '#3d5a80', collar: W, extra: `<rect x="28" y="40" width="7" height="3" rx="1" fill="${G}"/>` }),
   marchand: person({ hair: K, style: 'straw', skin: '#f0c49c', outfit: '#5f8f45', collar: '#e9dcc0' }),
   serveur: person({ hair: K, style: 'chef', outfit: W, collar: R, extra: `<path d="M20 36l4 3l4-3" stroke="${R}" stroke-width="2" fill="none"/>` }),

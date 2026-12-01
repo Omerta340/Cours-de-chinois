@@ -4,9 +4,9 @@ import { $, esc, icon, hz, toast, save, load, state, settings, pinyinHTML, openS
 import { isMastered, streak, today, dayStats, totals, toneCount, todayCount, lastDays } from '../store.js';
 import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
 import {
-  AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar, buyAvatar,
+  AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
-  openShop, setShopTab, shopHTML, xp,
+  openShop, xp, FRAMES, ownsFrame, currentFrame, equipFrame, itemCount,
   TITLES, titleOwned, currentTitle, setTitle, unlockHint,
   SKINS, ownsSkin, currentSkin, equipSkin, hasBadge,
   TROPHIES, TIERS, trophyTier, trophyFacts, trophyCount, trophyCup,
@@ -98,7 +98,7 @@ function carteHTML(p) {
     <div class="carte">
       <p class="carte-title"><span class="hz">士人名册</span> · Registre des lettrés</p>
       <div class="carte-main">
-        ${avatarHTML(p.avatar, { size: 'big', grade: true })}
+        ${avatarHTML(p.avatar, { size: 'big', grade: true, frame: currentFrame() })}
         <div>
           <h2 class="carte-name">${esc(p.name)}</h2>
           <p class="carte-grade"><span class="hz">${hz(gr.hz, gr.py)}</span> ${gr.fr} · niveau ${lv}</p>
@@ -157,6 +157,7 @@ function streakCard() {
         <div class="streak-info">
           <b class="streak-n">${n} jour${n > 1 ? 's' : ''}</b>
           <span class="muted small">${n ? 'd’affilée, continuez !' : 'Atteignez l’objectif du jour pour lancer votre série.'}</span>
+          ${itemCount('lanterne') ? `<span class="small streak-lanterns">${art('lanterne')} ${itemCount('lanterne')} lanterne${itemCount('lanterne') > 1 ? 's' : ''} de série : protégée si vous oubliez un jour</span>` : ''}
         </div>
         <div class="goal-ring" style="--p:${pct}" role="img" aria-label="Objectif du jour : ${Math.min(done, goal)} sur ${goal}">
           <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
@@ -266,7 +267,7 @@ function lockText(item) {
   if (item.unlock) return unlockHint(item.unlock);
   if (item.rare === 'coffre') return `${art('cadeau')} Coffre du jour`;
   if (item.rare === 'fete') return `${art('lanterne')} Pendant une fête`;
-  return `${coinIcon()} ${item.price} · boutique`;
+  return `${coinIcon()} ${item.price} · en boutique`;
 }
 
 // Ce qu'on possède d'abord ; le reste est replié sous « À débloquer »
@@ -288,6 +289,7 @@ function collectionHTML(p) {
     ['badges', 'Badges', badgeCount(), BADGES.length],
     ['jardin', 'Jardin', GARDEN.filter(e => planted[e.id]).length, GARDEN.length],
     ['fetes', 'Fêtes', ownedFetes, FETES.length],
+    ['cadres', 'Cadres', FRAMES.filter(f => ownsFrame(f.id)).length, FRAMES.length],
   ];
   let body = '';
   if (collTab === 'images') {
@@ -295,12 +297,20 @@ function collectionHTML(p) {
       ${ownedFirst(AVATARS, a => ownsAvatar(a.id),
         a => `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`,
         a => `<div class="coll-item locked">${avatarHTML(a.id)}<small>${esc(a.fr)}</small><em>${lockText(a)}</em></div>`, 'coll-grid')}
-      <button class="btn small ghost" data-act="avatar-shop">${coinIcon()} Ouvrir la boutique</button>`;
+      <button class="btn small ghost" data-act="open-shop" data-rayon="images">${coinIcon()} Images en boutique</button>`;
   } else if (collTab === 'couleurs') {
     body = `<p class="small muted">La couleur de toute l’app.</p>
       ${ownedFirst(SKINS, s => ownsSkin(s.id),
         s => `<button class="coll-item ${currentSkin() === s.id ? 'on' : ''}" data-act="coll-skin" data-id="${s.id}"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small></button>`,
-        s => `<div class="coll-item locked"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small><em>${lockText(s)}</em></div>`, 'coll-grid colors')}`;
+        s => `<div class="coll-item locked"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small><em>${lockText(s)}</em></div>`, 'coll-grid colors')}
+      <button class="btn small ghost" data-act="open-shop" data-rayon="couleurs">${coinIcon()} Couleurs en boutique</button>`;
+  } else if (collTab === 'cadres') {
+    body = `<p class="small muted">Un cadre autour de votre image de profil.</p>
+      ${ownedFirst(FRAMES, f => ownsFrame(f.id),
+        f => `<button class="coll-item ${currentFrame() === f.id ? 'on' : ''}" data-act="coll-frame" data-id="${f.id}">${avatarHTML(p.avatar, { frame: f.id })}<small>${esc(f.fr)}</small></button>`,
+        f => `<div class="coll-item locked">${avatarHTML(p.avatar, { frame: f.id })}<small>${esc(f.fr)}</small><em>${lockText(f)}</em></div>`, 'coll-grid')}
+      ${currentFrame() ? '<p class="link-row"><button class="link" data-act="coll-frame" data-id="">Ne porter aucun cadre</button></p>' : ''}
+      <button class="btn small ghost" data-act="open-shop" data-rayon="cadres">${coinIcon()} Cadres en boutique</button>`;
   } else if (collTab === 'titres') {
     body = `<p class="small muted">Touchez un titre pour le porter sous votre nom.</p>
       ${ownedFirst(TITLES, t => titleOwned(t.id),
@@ -421,14 +431,6 @@ export const profilActions = {
     toast('Pseudo modifié.');
   },
   'profile-avatar'(el) { equipAvatar(el.dataset.id); rerender(); },
-  'avatar-shop'() { setShopTab('avatars'); openShop(); },
-  'shop-tab'(el) { setShopTab(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); },
-  'avatar-buy'(el) {
-    if (!buyAvatar(el.dataset.id)) { toast('Pas assez de pièces… gagnez de l’expérience !'); return; }
-    $('#sheet-content').innerHTML = shopHTML();
-    rerender();
-    toast(`Nouvelle image : ${avatarOf(el.dataset.id).fr} !`);
-  },
-  'avatar-equip'(el) { equipAvatar(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); rerender(); },
+  'coll-frame'(el) { equipFrame(el.dataset.id); rerender(); },
   'backup-export'() { exportBackup(); },
 };

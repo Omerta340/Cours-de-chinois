@@ -1,7 +1,7 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS, STORIES } from './data.js';
-import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art } from './core.js';
-import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone } from './store.js';
+import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
+import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay } from './store.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
@@ -101,6 +101,16 @@ export const AVATARS = [
   { id: 'chien', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
   { id: 'cochon', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
   { id: 'palais', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
+  { id: 'chrysantheme', hz: '菊花', py: 'ju2 hua1', fr: 'Chrysanthème', price: 90, bg: '#fbefd0' },
+  { id: 'flocon', hz: '雪花', py: 'xue3 hua1', fr: 'Flocon de neige', price: 90, bg: '#e3eef8' },
+  { id: 'saule', hz: '柳树', py: 'liu3 shu4', fr: 'Saule', price: 90, bg: '#e3f0dc' },
+  { id: 'soleil', hz: '太阳', py: 'tai4 yang2', fr: 'Soleil', price: 110, bg: '#fdf0c8' },
+  { id: 'lune', hz: '月亮', py: 'yue4 liang5', fr: 'Lune', price: 110, bg: '#e4e3f3' },
+  { id: 'avion', hz: '飞机', py: 'fei1 ji1', fr: 'Avion', price: 140, bg: '#e1ecf6' },
+  { id: 'taxi', hz: '出租车', py: 'chu1 zu1 che1', fr: 'Taxi', price: 140, bg: '#fdf3cf' },
+  { id: 'valise', hz: '行李箱', py: 'xing2 li5 xiang1', fr: 'Valise', price: 140, bg: '#fbe1d6' },
+  { id: 'mamie', hz: '奶奶', py: 'nai3 nai5', fr: 'Mamie', price: 160, bg: '#f6e2ea' },
+  { id: 'marchand', hz: '老板', py: 'lao3 ban3', fr: 'Le marchand', price: 200, bg: '#e4efd8' },
   // Rares : seulement dans le coffre du jour
   { id: 'tetedragon', hz: '龙头', py: 'long2 tou2', fr: 'Tête de dragon', rare: 'coffre', bg: '#f3e3a8' },
   { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: 'Fleur de prunier', rare: 'coffre', bg: '#fbe3ea' },
@@ -153,6 +163,30 @@ export const SKINS = [
   { id: 'prune', hz: '绛紫', fr: 'Prune', price: 0, color: '#7b3f61', unlock: { type: 'fetes', need: 2 } },
   { id: 'celadon', hz: '青瓷', fr: 'Céladon', price: 0, color: '#3a7366', unlock: { type: 'traced', need: 25 } },
   { id: 'brunthe', hz: '茶褐', fr: 'Brun thé', price: 0, color: '#7a5636', unlock: { type: 'level', need: 15 } },
+  { id: 'olive', hz: '橄榄', fr: 'Olive', price: 140, color: '#66721e' },
+  { id: 'ardoise', hz: '石青', fr: 'Bleu ardoise', price: 160, color: '#4b6070' },
+  { id: 'paon', hz: '孔雀', fr: 'Bleu paon', price: 180, color: '#0e6d8f' },
+  { id: 'indigo', hz: '靛青', fr: 'Indigo', price: 220, color: '#3b4a9c' },
+  { id: 'pecher', hz: '桃红', fr: 'Fleur de pêcher', price: 220, color: '#c2306b' },
+];
+
+// Cadres autour de l'image de profil (boutique)
+export const FRAMES = [
+  { id: 'fil', hz: '红绳', py: 'hong2 sheng2', fr: 'Fil rouge', price: 100 },
+  { id: 'or', hz: '金边', py: 'jin1 bian1', fr: 'Bordure d’or', price: 120 },
+  { id: 'jade', hz: '玉环', py: 'yu4 huan2', fr: 'Anneau de jade', price: 150 },
+  { id: 'nuages', hz: '祥云', py: 'xiang2 yun2', fr: 'Nuages porte-bonheur', price: 200 },
+  { id: 'dragon', hz: '龙鳞', py: 'long2 lin2', fr: 'Écailles de dragon', price: 300 },
+];
+
+// Objets utiles (boutique)
+export const OBJETS = [
+  { id: 'lanterne', art: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne de série', price: 50, max: 2,
+    desc: 'Si vous oubliez un jour, elle s’allume à votre place : votre série de jours continue. On peut en garder 2.' },
+  { id: 'encens', art: 'encens', hz: '香', py: 'xiang1', fr: 'Bâton d’encens', price: 60,
+    desc: 'Il s’allume dès l’achat : toute l’XP gagnée compte double pendant 30 minutes.' },
+  { id: 'fudai', art: 'fudai', hz: '福袋', py: 'fu2 dai4', fr: 'Sac surprise', price: 100,
+    desc: 'Le sac porte-bonheur : une image, une couleur ou un cadre au hasard, parfois une image rare du coffre.' },
 ];
 
 // Défis du jour possibles
@@ -193,10 +227,15 @@ const g = {
   xp: 0, coins: 0, badges: {}, skins: ['vermillon'], skin: 'vermillon',
   counts: { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0 },
   daily: null, goalDay: null, profile: null, avatars: ['panda', 'lanterne', 'bambou'], brevets: {}, titles: {},
+  items: {}, frames: [], frame: null,
   ...load('game', {}),
 };
 g.counts = { correct: 0, tones: 0, traced: 0, spoken: 0, bestCombo: 0, purchases: 0, ...g.counts };
-const persist = () => save('game', g);
+const persist = () => {
+  save('game', g);
+  const n = document.getElementById('coins-n');
+  if (n) n.textContent = g.coins;
+};
 
 /* ---------- Niveaux ---------- */
 
@@ -258,6 +297,8 @@ let showing = false;
 function gain(x, c = Math.floor(x / 8), why = '') {
   // Bao dort : moitié moins d'XP et de pièces
   if (asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (Bao dort : gains ÷ 2)` : 'Bao dort : gains ÷ 2'; }
+  // Encens allumé : XP double
+  if (boostLeft()) { x *= 2; why = why ? `${why} · encens : XP × 2` : 'Encens : XP × 2'; }
   const before = levelInfo().lv;
   g.xp += Math.round(x);
   g.coins += c;
@@ -405,19 +446,6 @@ export function applySkin() {
 export const ownsSkin = id => g.skins.includes(id);
 export const currentSkin = () => g.skin;
 
-export function buySkin(id) {
-  const s = SKINS.find(x => x.id === id);
-  if (!s || s.unlock || ownsSkin(id)) return false;
-  if (g.coins < s.price) return false;
-  g.coins -= s.price;
-  g.skins.push(id);
-  g.skin = id;
-  g.counts.purchases++;
-  persist();
-  applySkin();
-  checkBadges();
-  return true;
-}
 export function equipSkin(id) {
   if (!ownsSkin(id)) return;
   g.skin = id;
@@ -511,7 +539,7 @@ export function closeReward() {
   else rerender();
 }
 
-/* ---------- Fiches : grades, badges, boutique ---------- */
+/* ---------- Fiches : grades, badges ---------- */
 
 export function openGrades() {
   const { lv } = levelInfo();
@@ -539,49 +567,96 @@ export function openBadges() {
     </div>`);
 }
 
-let shopTab = 'avatars';
-export const setShopTab = t => { shopTab = t; };
+/* ---------- Boutique : achats, sac surprise, marchandage, promo, envie ---------- */
 
-export function shopHTML() {
-  const tabs = `<div class="seg compact shop-tabs">
-    <button class="${shopTab === 'avatars' ? 'on' : ''}" data-act="shop-tab" data-id="avatars">Images de profil</button>
-    <button class="${shopTab === 'skins' ? 'on' : ''}" data-act="shop-tab" data-id="skins">Couleurs</button>
-  </div>`;
-  const buyBtn = (kind, item, owned, on) => on ? '<span class="tag">Utilisé</span>'
-    : owned ? `<button class="btn small ghost" data-act="${kind}-equip" data-id="${item.id}">Utiliser</button>`
-    : item.unlock ? `<span class="tag">${unlockHint(item.unlock)}</span>`
-    : item.rare ? `<span class="tag rare-tag">${item.rare === 'coffre' ? `${art('cadeau')} Coffre du jour` : `${art('lanterne')} Pendant une fête`}</span>`
-    : `<button class="btn small" data-act="${kind}-buy" data-id="${item.id}" ${g.coins < item.price ? 'disabled' : ''}>${coinIcon()} ${item.price}</button>`;
-  const body = shopTab === 'avatars'
-    ? `<p class="muted small">Choisissez votre image pour le registre impérial. Les 12 animaux du zodiaque chinois (生肖) vous attendent !</p>
-      <div class="avatar-shop">${AVATARS.map(a => {
-        const owned = ownsAvatar(a.id);
-        const on = g.profile?.avatar === a.id;
-        return `<div class="avatar-item ${on ? 'on' : ''} ${owned ? '' : 'locked'}">
-          ${avatarHTML(a.id)}
-          <b>${a.fr}</b><span class="small muted"><span class="hz">${hz(a.hz, a.py)}</span> ${pinyinHTML(a.py)}</span>
-          ${a.zodiac ? '<span class="zodiac-tag">生肖 zodiaque</span>' : ''}
-          ${buyBtn('avatar', a, owned, on)}
-        </div>`;
-      }).join('')}</div>`
-    : `<p class="muted small">Changez les couleurs de l’app.</p>
-      <div class="shop-grid">${SKINS.map(sk => {
-        const owned = ownsSkin(sk.id);
-        const on = g.skin === sk.id;
-        return `<div class="shop-item ${on ? 'on' : ''}">
-          <span class="swatch" style="background:${sk.color}"><span class="hz">${hz(sk.hz[0])}</span></span>
-          <div><b>${sk.fr}</b><br><span class="hz muted">${hz(sk.hz)}</span></div>
-          ${buyBtn('skin', sk, owned, on)}
-        </div>`;
-      }).join('')}</div>`;
-  return `
-    <div class="sheet-list">
-      <h2>Boutique <span class="coins-pill">${coinIcon()} ${g.coins}</span></h2>
-      ${tabs}
-      ${body}
-    </div>`;
+export const ownsFrame = id => (g.frames || []).includes(id);
+export const currentFrame = () => (g.frame && ownsFrame(g.frame) ? g.frame : '');
+export function equipFrame(id) { g.frame = id && ownsFrame(id) ? id : null; persist(); }
+export const itemCount = id => (g.items || {})[id] || 0;
+export const boostLeft = () => Math.max(0, (g.boostUntil || 0) - Date.now());
+const ownsOf = { avatar: id => ownsAvatar(id), skin: id => ownsSkin(id), frame: id => ownsFrame(id) };
+export const owns = (kind, id) => !!ownsOf[kind]?.(id);
+
+// Achat d'un article au prix donné (promo ou marchandage compris) ; renvoie false si impossible
+export function purchase(kind, id, price) {
+  if (g.coins < price) return false;
+  if (kind === 'avatar') { if (ownsAvatar(id)) return false; g.avatars.push(id); if (g.profile) g.profile.avatar = id; }
+  else if (kind === 'skin') { if (ownsSkin(id)) return false; g.skins.push(id); g.skin = id; }
+  else if (kind === 'frame') { if (ownsFrame(id)) return false; g.frames = [...(g.frames || []), id]; g.frame = id; }
+  else if (kind === 'objet' && id === 'lanterne') { if (itemCount('lanterne') >= 2) return false; g.items = { ...g.items, lanterne: itemCount('lanterne') + 1 }; }
+  else if (kind === 'objet' && id === 'encens') g.boostUntil = Math.min(Math.max(Date.now(), g.boostUntil || 0) + 30 * 60000, Date.now() + 2 * 3600000);
+  else return false;
+  g.coins -= price;
+  g.counts.purchases++;
+  if (g.wish?.kind === kind && g.wish?.id === id) g.wish = null;
+  persist();
+  if (kind === 'skin') applySkin();
+  checkBadges();
+  return true;
 }
-export function openShop() { openSheet(shopHTML()); }
+
+// Sac surprise (福袋) : une image, une couleur ou un cadre pas encore possédé ; parfois une image rare du coffre
+export function buyFudai(price) {
+  if (g.coins < price) return null;
+  const pool = [
+    ...AVATARS.filter(a => a.price && !a.rare && !a.unlock && !ownsAvatar(a.id)).map(item => ({ kind: 'avatar', item })),
+    ...SKINS.filter(sk => sk.price && !sk.unlock && !ownsSkin(sk.id)).map(item => ({ kind: 'skin', item })),
+    ...FRAMES.filter(f => !ownsFrame(f.id)).map(item => ({ kind: 'frame', item })),
+  ];
+  const rares = AVATARS.filter(a => a.rare === 'coffre' && !ownsAvatar(a.id)).map(item => ({ kind: 'avatar', item, rare: true }));
+  const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+  const prize = rares.length && (Math.random() < 0.15 || !pool.length) ? pickOne(rares) : pool.length ? pickOne(pool) : { kind: 'coins', coins: 150 };
+  g.coins -= price;
+  g.counts.purchases++;
+  if (prize.kind === 'avatar') g.avatars.push(prize.item.id);
+  else if (prize.kind === 'skin') g.skins.push(prize.item.id);
+  else if (prize.kind === 'frame') g.frames = [...(g.frames || []), prize.item.id];
+  else g.coins += prize.coins;
+  persist();
+  checkBadges();
+  return prize;
+}
+
+// Marchandage : une tentative par article et par jour (prix obtenu, ou 0 si raté)
+function haggleDay() {
+  if (!g.haggle || g.haggle.day !== today()) g.haggle = { day: today(), res: {} };
+  return g.haggle.res;
+}
+export const haggleOf = key => haggleDay()[key];
+export function setHaggle(key, price) { haggleDay()[key] = price; persist(); }
+
+// Promo du jour : un article pas encore possédé, choisi une fois pour toute la journée
+export function promoOfDay() {
+  if (g.promo?.day === today()) return g.promo.kind ? g.promo : null;
+  const cands = [
+    ...AVATARS.filter(a => a.price && !a.rare && !a.unlock && !ownsAvatar(a.id)).map(a => ({ kind: 'avatar', id: a.id })),
+    ...SKINS.filter(sk => sk.price && !sk.unlock && !ownsSkin(sk.id)).map(sk => ({ kind: 'skin', id: sk.id })),
+    ...FRAMES.filter(f => !ownsFrame(f.id)).map(f => ({ kind: 'frame', id: f.id })),
+  ];
+  const c = cands.length ? cands[Math.floor(seeded(today() * 13 + 5) * cands.length)] : null;
+  g.promo = { day: today(), ...(c || {}) };
+  persist();
+  return c ? g.promo : null;
+}
+
+// Mon envie : l'article que l'on vise
+export const wish = () => g.wish || null;
+export function setWish(w) { g.wish = w; persist(); }
+
+// Lanternes de série : protègent les jours oubliés depuis la dernière fois (au plus 2)
+export function useStreakLanterns() {
+  const t = today();
+  const missed = [];
+  let d = t - 1;
+  while (!dayKept(d) && missed.length <= 2) { missed.push(d); d--; }
+  if (!missed.length || missed.length > itemCount('lanterne') || !dayKept(d)) return 0;
+  missed.forEach(protectDay);
+  g.items = { ...g.items, lanterne: itemCount('lanterne') - missed.length };
+  persist();
+  return missed.length;
+}
+
+export function openShop(rayon, item) { hooks.openShop?.(rayon, item); }
 
 
 /* ---------- Profil (registre impérial) ---------- */
@@ -595,17 +670,6 @@ export function register(name, avatar) {
 }
 export function renameProfile(name) { if (g.profile) { g.profile.name = name.trim().slice(0, 24); persist(); } }
 
-export function buyAvatar(id) {
-  const a = AVATARS.find(x => x.id === id);
-  if (!a || a.rare || a.unlock || ownsAvatar(id) || g.coins < a.price) return false;
-  g.coins -= a.price;
-  g.avatars.push(id);
-  if (g.profile) g.profile.avatar = id;
-  g.counts.purchases++;
-  persist();
-  checkBadges();
-  return true;
-}
 export function equipAvatar(id) {
   if (!ownsAvatar(id)) return;
   if (g.profile) g.profile.avatar = id;
@@ -614,10 +678,10 @@ export function equipAvatar(id) {
 }
 
 // Médaillon d'avatar, avec le sceau du grade en option
-export function avatarHTML(id, { size = '', grade = false } = {}) {
+export function avatarHTML(id, { size = '', grade = false, frame = '' } = {}) {
   const a = avatarOf(id);
   const gr = grade ? gradeOf(levelInfo().lv) : null;
-  return `<span class="avatar-medal ${size}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${art(a.id)}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
+  return `<span class="avatar-medal ${size} ${frame ? `frame-${frame}` : ''}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${art(a.id)}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
 }
 
 /* ---------- Brevets et examens ---------- */
@@ -762,10 +826,12 @@ export function tire(kind) {
   if (changed && TIRED_MSG[changed.id]) setTimeout(() => toast(TIRED_MSG[changed.id]), 900);
 }
 // Thé ou bambou, contre des pièces
-export function feedBao(id) {
+export function feedBao(id, price) {
   const snack = SNACKS.find(x => x.id === id);
-  if (!snack || g.coins < snack.price) return false;
-  g.coins -= snack.price;
+  if (!snack) return false;
+  price = price ?? snack.price;
+  if (g.coins < price) return false;
+  g.coins -= price;
   persist();
   addEnergy(snack.gain);
   return true;

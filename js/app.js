@@ -30,7 +30,8 @@ import { amisActions, readFriendLink } from './views/amis.js';
 import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile } from './views/compte.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
-import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
+import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
+import { viewBoutique, boutiqueActions } from './views/boutique.js';
 
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
@@ -46,6 +47,8 @@ const VIEWS = {
   fiches: ['Fiches', '卡片', viewFiches],
   histoires: ['Histoires', '故事', viewLecture],
   voyage: ['Voyage', '旅行', viewVoyage],
+  // La boutique, ouverte par le compteur de pièces en haut de l'écran
+  boutique: ['Boutique', '商店', viewBoutique],
 };
 const LIB = ['tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
 // Barre du bas : identifiant, libellé, chinois, icône
@@ -56,7 +59,7 @@ const NAV = [
   ['explorer', 'Explorer', '探索', 'explorer'],
   ['profil', 'Profil', '我的', 'profil'],
 ];
-const navOf = tab => (LIB.includes(tab) ? 'explorer' : tab);
+const navOf = tab => (LIB.includes(tab) ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
 let brandBack = null;
 function render(keepScroll = true) {
@@ -66,15 +69,23 @@ function render(keepScroll = true) {
   // La page « Caractères » porte le nom de la rubrique ouverte
   if (state.tab === 'logique') [label, zh] = { grammaire: ['Grammaire', '语法'], pinceau: ['Calligraphie', '书法'] }[state.logicSec] || [label, zh];
   const nav = navOf(state.tab);
-  $('#title').innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
-  // Dans une page de la Bibliothèque, le sceau devient un bouton « retour à Explorer »
-  const back = LIB.includes(state.tab);
+  const title = $('#title');
+  title.innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
+  // Dans une page de la Bibliothèque ou dans la boutique, le sceau devient un bouton « retour »
+  const back = LIB.includes(state.tab) ? 'lib' : state.tab === 'boutique' ? 'shop' : '';
   if (back !== brandBack) {
     brandBack = back;
-    $('.brand').innerHTML = back
+    $('.brand').innerHTML = back === 'lib'
       ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="Retour à Explorer">${icon('back')}</button>`
+      : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="Retour">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
   }
+  // Les pièces, en haut de chaque écran (un appui ouvre la boutique)
+  const boost = boostLeft();
+  $('#coins-btn').innerHTML = `${coinIcon()}<b id="coins-n">${coins()}</b>${boost ? '<i class="boost-badge">×2</i>' : ''}`;
+  $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
+  title.classList.remove('tight');
+  if (title.scrollWidth > title.clientWidth) title.classList.add('tight');
   // Jeu de rôle et fêtes s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
   const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : null);
   $('#view').innerHTML = page ? page() : view();
@@ -144,16 +155,11 @@ const ACTIONS = {
   ...amisActions,
   ...voyageActions,
   ...compteActions,
+  ...boutiqueActions,
   'reward-close'() { closeReward(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
-  'open-shop'() { openShop(); },
-  'skin-buy'(el) {
-    if (!buySkin(el.dataset.id)) { toast('Pas assez de pièces… gagnez de l’expérience !'); return; }
-    $('#sheet-content').innerHTML = shopHTML();
-    render();
-  },
-  'skin-equip'(el) { equipSkin(el.dataset.id); $('#sheet-content').innerHTML = shopHTML(); render(); },
+  'open-shop'(el) { openShop(el?.dataset?.rayon); },
 };
 
 document.addEventListener('click', e => {
@@ -195,6 +201,9 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
 // Au lancement, toujours l'accueil
 state.tab = 'accueil';
 render(false);
+// Jours oubliés : les lanternes de série s'allument à votre place
+const lit = useStreakLanterns();
+if (lit) setTimeout(() => { toast(lit > 1 ? `Vos ${lit} lanternes de série se sont allumées : votre série continue !` : 'Votre lanterne de série s’est allumée : votre série continue !'); render(); }, 1800);
 splash();
 startOnboarding();
 readChallenge();

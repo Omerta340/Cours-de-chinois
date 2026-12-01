@@ -1,6 +1,6 @@
 // Le zodiaque chinois (生肖) : votre animal et votre élément, la légende de la Grande Course.
 import { $, esc, hz, showHz, sayBtn, pinyinHTML, openSheet, load, save, toast, art } from '../core.js';
-import { setShopTab, openShop } from '../game.js';
+import { openShop, ownsAvatar } from '../game.js';
 import { sfx, confetti } from '../fx.js';
 
 // Date du Nouvel An chinois (mois + jour) de 1920 à 2040, calculée avec le calendrier chinois
@@ -143,7 +143,7 @@ export function openZodiac() {
 export const zodiacActions = {
   'zo-open'() { openZodiac(); },
   'zo-change'() { openSheet(formHTML(load('zodiac', null)?.date || '')); },
-  'zo-shop'() { setShopTab('avatars'); openShop(); },
+  'zo-shop'(el) { const id = el.dataset.id; openShop('images', ownsAvatar(id) ? null : { kind: 'avatar', id }); },
   'zo-reveal'() {
     const v = $('#zo-date')?.value;
     if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v) || Number(v.slice(0, 4)) < 1920) { toast('Choisissez votre date de naissance.'); $('#zo-date')?.focus(); return; }

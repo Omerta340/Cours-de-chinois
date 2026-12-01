@@ -4,7 +4,7 @@
 import { WORDS, LESSONS } from '../data.js';
 import { $, esc, hz, load, save, state, rerender, toast, openSheet, closeSheet, art } from '../core.js';
 import { today, streak, isMastered, isLessonDone } from '../store.js';
-import { profile, avatarHTML, AVATARS, TITLES, titleOf, levelInfo, gradeOf, sealHTML, xp, badgeCount, brevetCount, unlockFacts, registerFact, refreshUnlocks } from '../game.js';
+import { profile, avatarHTML, AVATARS, TITLES, titleOf, levelInfo, gradeOf, sealHTML, xp, badgeCount, brevetCount, unlockFacts, registerFact, refreshUnlocks, currentFrame } from '../game.js';
 import { sfx } from '../fx.js';
 
 export const MAX_FRIENDS = 30; // une classe entière, et un classement qui reste lisible
@@ -137,7 +137,7 @@ export function viewAmis() {
     <div class="card ami-me">
       <p class="eyebrow">Ma carte d’ami</p>
       ${p ? `
-        <div class="ami-me-head">${avatarHTML(mine.a, { size: 'big' })}
+        <div class="ami-me-head">${avatarHTML(mine.a, { size: 'big', frame: currentFrame() })}
           <div><b class="ami-me-name">${esc(p.name)}</b><br><span class="small">${titleLine(mine)}</span>
           <br><span class="small muted">Niveau ${lvOf(mine.x)} · ${art('flamme')} ${mine.s} j · ${mine.w} mots</span></div></div>
         <p class="small muted">N° d’ami : <b class="ami-id">${prettyId(mine.i)}</b></p>

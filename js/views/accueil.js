@@ -9,6 +9,7 @@ import { installBanner } from './tons.js';
 import { xp, dailyChallenges, profile } from '../game.js';
 import { nextCardHTML, placementCardHTML, erreursCardHTML } from './serie.js';
 import { unitsDone } from '../serie.js';
+import { wishRowHTML, boostRowHTML } from './boutique.js';
 
 export function viewAccueil() {
   // Révisions du jour en cours
@@ -18,7 +19,7 @@ export function viewAccueil() {
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
   return started
     ? `${installBanner()}${mascotHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
-       <div class="slim-list">${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
+       <div class="slim-list">${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
     : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
 }
