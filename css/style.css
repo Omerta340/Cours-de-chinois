@@ -2477,3 +2477,28 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 :root[data-theme="dark"][data-skin="paon"] { --accent: #4fb6dc; }
 :root[data-theme="dark"][data-skin="indigo"] { --accent: #8e9cf0; }
 :root[data-theme="dark"][data-skin="pecher"] { --accent: #ec7aa6; }
+
+/* Jardin : éléments à planter, récolte du jour */
+.garden-item.ready { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 60%, transparent); }
+.garden-item.ready .btn { margin-left: auto; flex: none; }
+.garden-item .btn svg.coin, .garden-item small svg.coin { width: 14px; height: 14px; }
+.garden-harvest {
+  display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px;
+  background: linear-gradient(120deg, color-mix(in srgb, #8dbd71 30%, var(--surface)), var(--surface)); animation: comboPop .5s ease;
+}
+.garden-harvest > svg.art { width: 34px; height: 34px; flex: none; }
+.garden-sheet .section-title { margin-top: 16px; }
+.garden-sheet > .btn { margin-top: 14px; }
+.garden-seal {
+  display: grid; place-items: center; min-width: 56px; height: 56px; padding: 0 8px; border-radius: 16px; margin-bottom: 4px;
+  background: linear-gradient(160deg, #a7cd8b, #6ea64a); color: #fff; font-size: 22px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35);
+}
+.garden-seal .hz * { color: inherit !important; }
+.garden-seal.big { min-width: 96px; height: 96px; font-size: 36px; border-radius: 22px; margin: 0 auto; }
+.shop-seg button { font-size: 12px; padding-left: 2px; padding-right: 2px; }
+
+/* Amis : mise à jour automatique et progrès */
+.sync-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 2px 0; color: var(--muted); }
+.sync-line svg.art { width: 16px; height: 16px; vertical-align: -3px; }
+.ami-up { font-style: normal; font-weight: 800; font-size: 12px; color: var(--ok); margin-left: 4px; white-space: nowrap; }
+.ami-delta-note { color: var(--ok); margin-top: -4px; }

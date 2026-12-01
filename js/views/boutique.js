@@ -3,8 +3,9 @@
 import {
   AVATARS, SKINS, FRAMES, OBJETS, coins, coinIcon, avatarHTML, avatarOf, profile, owns, purchase, buyFudai,
   equipAvatar, equipSkin, equipFrame, currentSkin, currentFrame, applySkin, itemCount, boostLeft, haggleOf, setHaggle,
-  promoOfDay, wish, setWish, feedBao, countAnswer, gradeOf, levelInfo,
+  promoOfDay, wish, setWish, feedBao, countAnswer, gradeOf, levelInfo, spendCoins,
 } from '../game.js';
+import { GARDEN, gardenOwned, gardenReady, plantGarden, gardenHint } from './jardin.js';
 import { SNACKS, energy, MAX_ENERGY } from '../energie.js';
 import { $, esc, icon, hz, art, pinyinHTML, sayBtn, speak, autoSpeak, shuffle, state, rerender, openSheet, closeSheet, toast, hooks } from '../core.js';
 import { energyLineHTML } from './extras.js';
@@ -20,12 +21,14 @@ const KINDS = {
   avatar: { rayon: 'images', list: () => AVATARS.filter(a => a.price > 0 && !a.rare && !a.unlock) },
   skin: { rayon: 'couleurs', list: () => SKINS.filter(s => s.price > 0 && !s.unlock) },
   frame: { rayon: 'cadres', list: () => FRAMES },
+  garden: { rayon: 'jardin', list: () => GARDEN },
 };
-const RAYONS = [['bao', 'Bao'], ['objets', 'Objets'], ['images', 'Images'], ['couleurs', 'Couleurs'], ['cadres', 'Cadres']];
+const RAYONS = [['bao', 'Bao'], ['objets', 'Objets'], ['images', 'Images'], ['couleurs', 'Couleurs'], ['cadres', 'Cadres'], ['jardin', 'Jardin']];
 const itemOf = (kind, id) => KINDS[kind]?.list().find(x => x.id === id);
 const keyOf = (kind, id) => `${kind}:${id}`;
-const durable = kind => kind === 'avatar' || kind === 'skin' || kind === 'frame';
-const KIND_FR = { avatar: 'Image de profil', skin: 'Couleur de l’app', frame: 'Cadre de profil', objet: 'Objet', snack: 'Pour Bao' };
+const durable = kind => kind === 'avatar' || kind === 'skin' || kind === 'frame' || kind === 'garden';
+const isOwned = (kind, id) => (kind === 'garden' ? gardenOwned(id) : owns(kind, id));
+const KIND_FR = { avatar: 'Image de profil', skin: 'Couleur de l’app', frame: 'Cadre de profil', objet: 'Objet', snack: 'Pour Bao', garden: 'Pour le jardin' };
 
 /* ---------- Prix : promo du jour (−30 %) et marchandage (−20 %) ---------- */
 
@@ -93,6 +96,7 @@ function previewHTML(kind, it, size = '') {
   if (kind === 'avatar') return avatarHTML(it.id, { size, frame: size === 'big' ? currentFrame() : '' });
   if (kind === 'frame') return avatarHTML(profile()?.avatar || 'panda', { size, frame: it.id });
   if (kind === 'skin') return `<span class="swatch ${size}" style="background:${it.color}"><span class="hz">${hz(it.hz[0])}</span></span>`;
+  if (kind === 'garden') return `<span class="garden-seal ${size}"><span class="hz">${hz(it.hz)}</span></span>`;
   return `<span class="shop-art ${size}" aria-hidden="true">${art(it.art)}</span>`;
 }
 // La carte de lettré avec l'image ou le cadre essayé
@@ -115,11 +119,11 @@ const priceTag = (kind, it) => {
 let rayon = 'images';
 
 function tileHTML(kind, it) {
-  const owned = durable(kind) && owns(kind, it.id);
+  const owned = durable(kind) && isOwned(kind, it.id);
   const on = owned && ((kind === 'avatar' && profile()?.avatar === it.id) || (kind === 'skin' && currentSkin() === it.id) || (kind === 'frame' && currentFrame() === it.id));
   let status;
   if (on) status = '<span class="tag">Utilisé</span>';
-  else if (owned) status = '<span class="tag own">À vous</span>';
+  else if (owned) status = `<span class="tag own">${kind === 'garden' ? 'Planté' : 'À vous'}</span>`;
   else if (kind === 'objet' && it.max && itemCount(it.id) >= it.max) status = `<span class="tag own">${itemCount(it.id)} / ${it.max}</span>`;
   else status = priceTag(kind, it);
   const promo = isPromo(kind, it.id);
@@ -139,18 +143,22 @@ function rayonHTML() {
   const kind = Object.keys(KINDS).find(k => KINDS[k].rayon === rayon);
   const list = KINDS[kind].list();
   // À vendre d'abord, du moins cher au plus cher ; ce qu'on possède déjà passe en bas
-  const forSale = list.filter(it => !(durable(kind) && owns(kind, it.id))).sort((a, b) => priceOf(kind, a) - priceOf(kind, b));
-  const mine = list.filter(it => durable(kind) && owns(kind, it.id));
+  // (jardin : seulement ce qui est déjà débloqué ; le reste se débloque en progressant)
+  const forSale = list.filter(it => !(durable(kind) && isOwned(kind, it.id)) && (kind !== 'garden' || gardenReady(it))).sort((a, b) => priceOf(kind, a) - priceOf(kind, b));
+  const lockedGarden = kind === 'garden' ? list.filter(it => !isOwned(kind, it.id) && !gardenReady(it)).length : 0;
+  const mine = list.filter(it => durable(kind) && isOwned(kind, it.id));
   const intro = {
     bao: `<p class="muted small">Bao se fatigue au fil des exercices. Offrez-lui de quoi reprendre des forces.</p>${energyLineHTML(true)}`,
     objets: '<p class="muted small">Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.</p>',
     images: '<p class="muted small">Votre image sur la carte de lettré. Touchez-en une pour l’essayer.</p>',
     couleurs: '<p class="muted small">La couleur de toute l’app. On peut l’essayer avant de l’acheter.</p>',
     cadres: `<p class="muted small">Un cadre autour de votre image de profil.</p>${currentFrame() ? '<button class="link" data-act="shop-equip" data-kind="frame" data-id="">Retirer mon cadre</button>' : ''}`,
+    jardin: '<p class="muted small">Les éléments du jardin du lettré que vous avez débloqués en progressant. Une fois achetés, ils y poussent pour toujours.</p>',
   }[rayon];
   return `
     ${intro}
-    ${forSale.length ? `<div class="shop-grid2 k-${kind}">${forSale.map(it => tileHTML(kind, it)).join('')}</div>` : '<p class="muted center">Vous avez tout ce rayon. Bravo !</p>'}
+    ${forSale.length ? `<div class="shop-grid2 k-${kind}">${forSale.map(it => tileHTML(kind, it)).join('')}</div>` : lockedGarden ? '<p class="muted center">Rien à planter pour l’instant : continuez à progresser !</p>' : '<p class="muted center">Vous avez tout ce rayon. Bravo !</p>'}
+    ${lockedGarden ? `<button class="slim-row" data-act="garden-open">${art('jardin')}<span><b>${lockedGarden} élément${lockedGarden > 1 ? 's' : ''} à débloquer</b> · voir les conditions dans le jardin</span>${icon('play')}</button>` : ''}
     ${mine.length ? `<h3 class="section-title shop-mine">Déjà à vous <small class="muted">${mine.length}</small></h3>
       <div class="shop-grid2 k-${kind}">${mine.map(it => tileHTML(kind, it)).join('')}</div>` : ''}`;
 }
@@ -158,7 +166,7 @@ function rayonHTML() {
 function featuredHTML() {
   const p = promoOfDay();
   const it = p && itemOf(p.kind, p.id);
-  if (!it || owns(p.kind, p.id)) return '';
+  if (!it || isOwned(p.kind, p.id)) return '';
   return `
     <button class="card promo-card" data-act="shop-item" data-kind="${p.kind}" data-id="${p.id}">
       <span class="promo-tag hz">特价</span>
@@ -171,7 +179,7 @@ function featuredHTML() {
 function wishCardHTML(row = false) {
   const w = wish();
   const it = w && itemOf(w.kind, w.id);
-  if (!it || owns(w.kind, w.id)) return '';
+  if (!it || isOwned(w.kind, w.id)) return '';
   const p = priceOf(w.kind, it);
   const miss = p - coins();
   const pct = Math.min(100, Math.round((coins() / p) * 100));
@@ -230,20 +238,24 @@ function itemSheetHTML(kind, id) {
   const p = priceOf(kind, it);
   const promo = isPromo(kind, id);
   const h = haggleOf(keyOf(kind, id));
-  const owned = durable(kind) && owns(kind, id);
+  const owned = durable(kind) && isOwned(kind, id);
   const full = kind === 'snack' && energy() >= MAX_ENERGY - 0.5;
   const maxed = kind === 'objet' && it.max && itemCount(id) >= it.max;
   const line = promo ? [`${LINES.promo[0]}${priceLine(p).h.replace('这个', '')}`, `${LINES.promo[1]}|${zhNumber(p).py}|kuai4.`, `Prix spécial aujourd’hui : ${p} pièces.`] : (() => { const l = priceLine(p); return [l.h, l.py, l.fr]; })();
   const on = (kind === 'avatar' && profile()?.avatar === id) || (kind === 'skin' && currentSkin() === id) || (kind === 'frame' && currentFrame() === id);
   const isWish = wish()?.kind === kind && wish()?.id === id;
   let actions;
-  if (owned) {
+  if (owned && kind === 'garden') {
+    actions = `<p class="small ok-text">Il pousse déjà dans votre jardin.</p><button class="btn" data-act="garden-open">${art('jardin')} Voir mon jardin</button>`;
+  } else if (owned) {
     actions = on ? '<span class="tag">Utilisé</span>' : `<button class="btn" data-act="shop-equip" data-kind="${kind}" data-id="${id}">${icon('check')} Utiliser</button>`;
+  } else if (kind === 'garden' && !gardenReady(it)) {
+    actions = `<p class="small muted">Pour le débloquer : ${gardenHint(it)}.</p>`;
   } else {
     const short = coins() < p;
     actions = `
       <button class="btn wide" data-act="shop-buy" data-kind="${kind}" data-id="${id}" ${short || full || maxed ? 'disabled' : ''}>
-        ${kind === 'snack' ? 'Offrir à Bao' : 'Acheter'} · ${coinIcon()} ${p}</button>
+        ${kind === 'snack' ? 'Offrir à Bao' : kind === 'garden' ? 'Planter' : 'Acheter'} · ${coinIcon()} ${p}</button>
       ${short ? `<p class="small muted center">Il vous manque ${p - coins()} pièces.</p>` : ''}
       ${full ? '<p class="small muted center">Bao est en pleine forme : il n’a besoin de rien pour l’instant.</p>' : ''}
       ${maxed ? `<p class="small muted center">Vous en avez déjà ${it.max} : c’est le maximum.</p>` : ''}
@@ -263,6 +275,7 @@ function itemSheetHTML(kind, id) {
       <p class="item-zh"><span class="hz">${hz(it.hz, it.py)}</span> ${it.py ? pinyinHTML(it.py) : ''} ${sayBtn(it.hz)}</p>
       ${it.desc ? `<p class="small">${esc(it.desc)}</p>` : ''}
       ${kind === 'snack' ? `<p class="small">Rend <b>${it.gain >= MAX_ENERGY ? 'toute son énergie' : `${it.gain} d’énergie`}</b> à Bao.</p>` : ''}
+      ${kind === 'garden' && gardenReady(it) && !owned ? `<p class="small">Débloqué : vous avez réussi à ${gardenHint(it).replace(/^(\S+)/, w => ({ terminez: 'terminer', maîtrisez: 'maîtriser', reconnaissez: 'reconnaître', faites: 'faire', tracez: 'tracer', atteignez: 'atteindre', réussissez: 'réussir', encadrez: 'encadrer', obtenez: 'obtenir', essayez: 'essayer', lisez: 'lire', ajoutez: 'ajouter', plantez: 'planter' }[w] || w))}.</p>` : ''}
       ${owned ? '' : `${bubble(line)}<p class="item-price">${priceTag(kind, it)}${promo ? ' <span class="small ok-text">promo du jour</span>' : ''}</p>`}
       ${actions}
     </div>`;
@@ -274,7 +287,7 @@ function openItem(kind, id, speakPrice = true) {
   if (!it) return;
   current = { kind, id };
   openSheet(itemSheetHTML(kind, id));
-  if (speakPrice && !(durable(kind) && owns(kind, id))) {
+  if (speakPrice && !(durable(kind) && isOwned(kind, id))) {
     const p = priceOf(kind, it);
     autoSpeak(isPromo(kind, id) ? `今天特价！${zhNumber(p).hz}块。` : priceLine(p).h);
   }
@@ -347,8 +360,8 @@ function celebrate(kind, it) {
       ${bubble(LINES.thanks)}
       ${kind === 'avatar' || kind === 'frame' ? miniCarte(kind, it) : previewHTML(kind, it, 'big')}
       <h2>${esc(it.fr)} est à vous !</h2>
-      <p class="small muted">${kind === 'skin' ? 'L’app porte maintenant cette couleur.' : kind === 'avatar' ? 'C’est maintenant votre image de profil.' : kind === 'frame' ? 'Votre image porte maintenant ce cadre.' : kind === 'objet' && it.id === 'lanterne' ? `Vous avez ${itemCount('lanterne')} lanterne${itemCount('lanterne') > 1 ? 's' : ''} : votre série est protégée.` : 'Encens allumé : XP × 2 pendant 30 minutes.'}</p>
-      <button class="btn" data-act="sheet-close">Merci !</button>
+      <p class="small muted">${kind === 'garden' ? 'Désormais dans votre jardin du lettré, pour toujours.' : kind === 'skin' ? 'L’app porte maintenant cette couleur.' : kind === 'avatar' ? 'C’est maintenant votre image de profil.' : kind === 'frame' ? 'Votre image porte maintenant ce cadre.' : kind === 'objet' && it.id === 'lanterne' ? `Vous avez ${itemCount('lanterne')} lanterne${itemCount('lanterne') > 1 ? 's' : ''} : votre série est protégée.` : 'Encens allumé : XP × 2 pendant 30 minutes.'}</p>
+      ${kind === 'garden' ? `<button class="btn" data-act="garden-open">${art('jardin')} Voir mon jardin</button>` : '<button class="btn" data-act="sheet-close">Merci !</button>'}
     </div>`);
   autoSpeak(LINES.thanks[0]);
 }
@@ -389,6 +402,14 @@ export const boutiqueActions = {
       sfx('chime');
       toast(`Bao savoure ${it.fr.toLowerCase()} : ${it.gain >= MAX_ENERGY ? 'le voilà en pleine forme' : `+${it.gain} d’énergie`} !`);
       closeSheet(); rerender(); return;
+    }
+    if (kind === 'garden') {
+      if (!gardenReady(it) || gardenOwned(id) || !spendCoins(p)) return;
+      plantGarden(id);
+      if (haggleOf(key) > 0) setHaggle(key, -1);
+      rerender();
+      celebrate(kind, it);
+      return;
     }
     if (kind === 'objet' && id === 'fudai') {
       const prize = buyFudai(p);

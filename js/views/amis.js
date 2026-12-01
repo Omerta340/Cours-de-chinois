@@ -1,11 +1,12 @@
-// Mes amis : sans compte ni serveur. Chacun envoie son code d'ami (un lien) par message ;
-// le code contient seulement le pseudo, l'image et les chiffres de progrès. Pour voir les nouveaux progrès
-// d'un ami, il suffit qu'il renvoie son code (ou un encouragement, qui le contient aussi).
+// Mes amis : chacun envoie son code d'ami (un lien) par message ; le code contient seulement le pseudo,
+// l'image et les chiffres de progrès. Avec le serveur des amis (js/config.js), les progrès se mettent ensuite
+// à jour tout seuls ; sans lui, il faut que l'ami renvoie son code (ou un encouragement, qui le contient aussi).
 import { WORDS, LESSONS } from '../data.js';
 import { $, esc, hz, load, save, state, rerender, toast, openSheet, closeSheet, art } from '../core.js';
 import { today, streak, isMastered, isLessonDone } from '../store.js';
 import { profile, avatarHTML, AVATARS, TITLES, titleOf, levelInfo, gradeOf, sealHTML, xp, badgeCount, brevetCount, unlockFacts, registerFact, refreshUnlocks, currentFrame } from '../game.js';
 import { sfx } from '../fx.js';
+import { syncOn, publishCard, fetchCards } from '../amis-sync.js';
 
 export const MAX_FRIENDS = 30; // une classe entière, et un classement qui reste lisible
 
@@ -74,12 +75,31 @@ function findCard(text) {
 
 /* ---------- Liste ---------- */
 
+// Chiffres comparés d'une carte à l'autre
+const STATS = ['x', 's', 'w', 'le', 'b', 'g', 'j', 'f'];
+const sameCard = (a, b) => STATS.every(k => a[k] === b[k]) && a.n === b.n && a.a === b.a && a.t === b.t;
+const levelUps = [];
+// Nouvelle carte d'un ami : on garde les anciens chiffres pour montrer ce qui a changé
+function applyCard(k, card, extra = {}) {
+  const old = friends[k];
+  if (sameCard(card, old)) { friends[k] = { ...old, d: Math.max(old.d, card.d), ...extra }; return false; }
+  friends[k] = { ...card, added: old.added, prev: Object.fromEntries(STATS.map(key => [key, old[key]])), seen: false, ...extra };
+  if (lvOf(card.x) > lvOf(old.x)) levelUps.push(`${card.n} monte au niveau ${lvOf(card.x)} !`);
+  return true;
+}
+function announceLevelUps() {
+  if (!levelUps.length) return;
+  toast(levelUps.length > 2 ? `${levelUps.length} amis ont changé de niveau !` : levelUps.join(' '));
+  sfx('chime');
+  levelUps.length = 0;
+}
+
 function addFriend(card) {
   if (card.i === myId()) return { status: 'self' };
   const k = friends.findIndex(f => f.i === card.i);
   if (k >= 0) {
     if (card.d < friends[k].d) return { status: 'old', friend: friends[k] };
-    friends[k] = { ...card, added: friends[k].added };
+    applyCard(k, card);
     persist();
     return { status: 'updated', friend: friends[k] };
   }
@@ -96,9 +116,69 @@ function addMessage(r) {
     self: 'C’est votre propre code ! Envoyez-le à vos amis, et collez ici le leur.',
     full: `Votre liste est pleine (${MAX_FRIENDS} amis). Retirez un ami pour en ajouter un autre.`,
     old: r.friend ? `Ce code de ${r.friend.n} est plus ancien que celui que vous avez déjà.` : '',
-    updated: r.friend ? `Progrès de ${r.friend.n} mis à jour !` : '',
+    updated: r.friend ? (levelUps.length ? levelUps.splice(0).join(' ') : `Progrès de ${r.friend.n} mis à jour !`) : '',
     added: r.friend ? `${r.friend.n} fait maintenant partie de vos amis !` : '',
   }[r.status];
+}
+
+/* ---------- Mise à jour automatique (serveur des amis) ---------- */
+
+let syncing = false;
+let sync = load('amisSync', { at: 0, ok: null });
+let published = load('amiPublished', '');
+
+// Publie ma carte si elle a changé depuis la dernière fois
+export async function publishMine({ force = false, keepalive = false } = {}) {
+  if (!syncOn() || !profile()) return;
+  const card = myCard();
+  const key = JSON.stringify({ ...card, d: 0 });
+  if (key === published && !force) return;
+  await publishCard(card, keepalive);
+  published = key;
+  save('amiPublished', key);
+}
+
+export async function syncFriends({ force = false } = {}) {
+  if (!syncOn() || syncing) return;
+  // Après une erreur, on attend une minute avant de réessayer (sauf « Actualiser »)
+  if (!force && sync.ok === false && Date.now() - sync.at < 60000) return;
+  syncing = true;
+  let show = false;
+  try {
+    await publishMine({ force });
+    // Les cartes de mes amis : au plus une fois par minute, sauf « Actualiser »
+    if (force || sync.ok !== true || Date.now() - sync.at >= 60000) {
+      let changed = false;
+      for (const row of (await fetchCards(friends.map(f => f.i))) || []) {
+        const card = clean(row?.carte);
+        const k = card && card.i === row.id ? friends.findIndex(f => f.i === card.i) : -1;
+        if (k >= 0 && applyCard(k, card, { maj: row.maj, auto: true })) changed = true;
+      }
+      persist();
+      sync = { at: Date.now(), ok: true };
+      if (changed) announceLevelUps();
+      show = true;
+    }
+  } catch (e) {
+    sync = { at: Date.now(), ok: false, err: e?.message === 'secret' ? 'secret' : 'reseau' };
+    show = true;
+  }
+  save('amisSync', sync);
+  syncing = false;
+  if (show && state.tab === 'profil' && state.profSec === 'amis') rerender();
+}
+
+const agoTime = t => {
+  const m = Math.round((Date.now() - t) / 60000);
+  return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`;
+};
+function syncLineHTML() {
+  if (!syncOn()) return friends.length ? '<p class="small muted center">Pour voir les nouveaux progrès d’un ami, demandez-lui de vous renvoyer son code.</p>' : '';
+  const status = syncing ? 'Mise à jour en cours…'
+    : sync.ok === false ? (sync.err === 'secret' ? 'Votre numéro d’ami est déjà utilisé sur un autre appareil.' : 'Pas de connexion : nouvel essai bientôt.')
+    : sync.at ? `Mis à jour ${agoTime(sync.at)}` : 'Bientôt mis à jour';
+  return `<div class="sync-line small"><span>${art('revision')} <b>Mise à jour automatique</b> · ${status}</span>
+    <button class="link" data-act="amis-sync">Actualiser</button></div>`;
 }
 
 const ago = d => { const n = today() - d; return n <= 0 ? 'aujourd’hui' : n === 1 ? 'hier' : `il y a ${n} jours`; };
@@ -122,17 +202,20 @@ function rankingHTML() {
         <span class="ami-rank">${medal(i)}</span>
         ${avatarHTML(c.a)}
         <span class="lesson-meta"><b>${c.me ? 'Vous' : esc(c.n)}</b><small>${titleLine(c)}${c.me ? '' : ` · <span class="muted">${ago(c.d)}</span>`}</small></span>
-        <span class="ami-val">${valueOf(c, sortKey)}</span>
+        <span class="ami-val">${valueOf(c, sortKey)}${!c.me && c.prev && !c.seen && lvOf(c.x) > lvOf(c.prev.x) ? `<em class="ami-up">↑ niv. ${lvOf(c.x)}</em>` : !c.me && c.prev && !c.seen && c[sortKey] > c.prev[sortKey] ? '<em class="ami-up">↑</em>' : ''}</span>
       </button>`).join('')}</div>`;
 }
 
 // Page des amis, affichée dans Profil › Amis
 export function viewAmis() {
+  if (syncOn()) setTimeout(() => syncFriends(), 0);
   const p = profile();
   const mine = myCard();
   const canPaste = !!navigator.clipboard?.readText;
   return `
-    <p class="muted">Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.</p>
+    <p class="muted">${syncOn()
+      ? 'Ajoutez vos amis une seule fois avec leur code : ensuite, leurs progrès se mettent à jour tout seuls. Comparez-vous et encouragez-vous !'
+      : 'Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.'}</p>
 
     <div class="card ami-me">
       <p class="eyebrow">Ma carte d’ami</p>
@@ -145,7 +228,7 @@ export function viewAmis() {
           <button class="btn" data-act="amis-share">${art('envoyer')} Envoyer mon code</button>
           <button class="btn ghost" data-act="amis-copy">Copier</button>
         </div>
-        <p class="small muted">Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.</p>`
+        <p class="small muted">${syncOn() ? 'Votre pseudo, votre image et vos chiffres de progrès sont aussi publiés en ligne, pour vos amis seulement (ils ne sont lisibles qu’avec votre numéro d’ami).' : 'Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.'}</p>`
       : `<p>Pour avoir un code d’ami, inscrivez-vous d’abord au registre impérial avec un pseudo.</p>
         <button class="btn" data-act="amis-register">M’inscrire</button>`}
     </div>
@@ -162,13 +245,14 @@ export function viewAmis() {
 
     <h3 class="section-title">Classement <span class="muted small">${friends.length} / ${MAX_FRIENDS} amis</span></h3>
     ${friends.length ? rankingHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !</p></div>`}
-    ${friends.length ? '<p class="small muted center">Pour voir les nouveaux progrès d’un ami, demandez-lui de vous renvoyer son code.</p>' : ''}`;
+    ${syncLineHTML()}`;
 }
 
 /* ---------- Fiche d'un ami ---------- */
 
-function compareRow(label, a, b) {
-  return `<tr><th scope="row">${label}</th><td class="${a > b ? 'win' : ''}">${a}</td><td class="${b > a ? 'win' : ''}">${b}</td></tr>`;
+function compareRow(label, a, b, before) {
+  const delta = before !== undefined && b > before ? ` <em class="ami-up">+${b - before}</em>` : '';
+  return `<tr><th scope="row">${label}</th><td class="${a > b ? 'win' : ''}">${a}</td><td class="${b > a ? 'win' : ''}">${b}${delta}</td></tr>`;
 }
 
 function friendHTML(c) {
@@ -181,22 +265,24 @@ function friendHTML(c) {
       <h2>${esc(c.n)}</h2>
       ${c.t ? `<p class="small">${titleLine(c)}</p>` : ''}
       <div class="ami-grade">${sealHTML(gradeOf(lv).hz)}<span class="small">${esc(gradeOf(lv).fr)} · niveau ${lv}</span></div>
-      <p class="small muted">Code reçu ${ago(c.d)} · ami depuis ${ago(c.added).replace('il y a ', '')}</p>
+      <p class="small muted">${c.auto && c.maj ? `Mis à jour automatiquement ${agoTime(Date.parse(c.maj))}` : `Code reçu ${ago(c.d)}`} · ami depuis ${ago(c.added).replace('il y a ', '')}</p>
+      ${c.prev ? '<p class="small ami-delta-note">En vert : ses progrès depuis la mise à jour précédente.</p>' : ''}
       <table class="ami-compare">
         <thead><tr><th></th><th scope="col">Vous</th><th scope="col">${esc(c.n)}</th></tr></thead>
         <tbody>
-          ${compareRow('Niveau', lvOf(me.x), lv)}
-          ${compareRow('Série (jours)', me.s, c.s)}
-          ${compareRow('Mots maîtrisés', me.w, c.w)}
-          ${compareRow('Unités', me.le, c.le)}
-          ${compareRow('Brevets', me.b, c.b)}
-          ${compareRow('Badges', me.g, c.g)}
-          ${compareRow('Jardin', me.j, c.j)}
-          ${compareRow('Fêtes', me.f, c.f)}
+          ${compareRow('Niveau', lvOf(me.x), lv, c.prev && lvOf(c.prev.x))}
+          ${compareRow('Série (jours)', me.s, c.s, c.prev?.s)}
+          ${compareRow('Mots maîtrisés', me.w, c.w, c.prev?.w)}
+          ${compareRow('Unités', me.le, c.le, c.prev?.le)}
+          ${compareRow('Brevets', me.b, c.b, c.prev?.b)}
+          ${compareRow('Badges', me.g, c.g, c.prev?.g)}
+          ${compareRow('Jardin', me.j, c.j, c.prev?.j)}
+          ${compareRow('Fêtes', me.f, c.f, c.prev?.f)}
         </tbody>
       </table>
       <button class="btn wide" data-act="amis-cheer" data-id="${c.i}">${art('force')} Envoyer un encouragement</button>
-      <button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">${art('revision')} Lui demander son nouveau code</button>
+      ${syncOn() && c.auto ? '' : `<button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">${art('revision')} Lui demander son nouveau code</button>
+      ${syncOn() ? '<p class="small muted">Ses progrès se mettront à jour tout seuls dès qu’il aura la dernière version de l’app.</p>' : ''}`}
       <button class="link danger-link" data-act="amis-remove" data-id="${c.i}">${removing ? `Confirmer : retirer ${esc(c.n)}` : 'Retirer de mes amis'}</button>
     </div>`;
 }
@@ -253,7 +339,10 @@ export const amisActions = {
     if (!c) return;
     confirmRemove = null;
     openSheet(friendHTML(c));
+    // Les nouveautés sont vues : la flèche du classement disparaît
+    if (!c.seen) { c.seen = true; persist(); rerender(); }
   },
+  'amis-sync'() { syncFriends({ force: true }); rerender(); },
   'amis-register'() { state.profSec = 'moi'; save('profSec', 'moi'); rerender(false); window.scrollTo(0, 0); setTimeout(() => $('#reg-name')?.focus(), 300); },
   'amis-share'() { if (profile()) share(inviteText()); },
   async 'amis-copy'() {

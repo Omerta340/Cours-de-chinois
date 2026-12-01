@@ -67,7 +67,7 @@ export const BADGES = [
   ['journee', '游', 'Une journée en Chine', 'Réussir les 6 scènes du jeu de rôle'],
   ['rouleau', '卷', 'Premier rouleau', 'Encadrer une calligraphie en rouleau'],
   ['shenpin', '神', 'Œuvre divine', 'Obtenir 神品 au pinceau'],
-  ['jardin10', '园', 'Main verte', 'Faire pousser 10 éléments du jardin'],
+  ['jardin10', '园', 'Main verte', 'Planter 10 éléments dans le jardin'],
   ['jardin', '景', 'Jardin complet', 'Compléter le jardin du lettré'],
   ['ami', '友', 'Premier ami', 'Ajouter un ami'],
   ['amis10', '朋', 'Cercle d’amis', 'Avoir 10 amis'],
@@ -368,6 +368,7 @@ function checkBadges() {
   if (f.level >= 20) unlock('niveau20');
   progressUnlocks();
   checkTrophies();
+  checks.forEach(fn => fn());
 }
 
 function checkGoal() {
@@ -376,6 +377,22 @@ function checkGoal() {
     persist();
     gain(50, 10, 'Objectif du jour atteint !');
   }
+}
+
+// Pièces gagnées sans XP (récolte du jardin…)
+export function earnCoins(n, why = '') {
+  g.coins += n;
+  persist();
+  pop(`+${n} pièces`, why);
+}
+// Dépense de pièces (jardin) ; renvoie false s'il n'y en a pas assez
+export function spendCoins(n) {
+  if (g.coins < n) return false;
+  g.coins -= n;
+  g.counts.purchases++;
+  persist();
+  checkBadges();
+  return true;
 }
 
 // Une réponse donnée hors des quiz (mini-jeux, jeu de rôle, histoires) : elle compte pour l'objectif du jour
@@ -811,6 +828,9 @@ export function setTitle(id) {
 }
 // Vérifie tout au lancement (pour les joueurs qui remplissent déjà une condition)
 export const refreshUnlocks = () => checkBadges();
+// Autres vérifications après chaque progrès (ex. : éléments du jardin qui deviennent disponibles)
+const checks = [];
+export const onProgress = fn => checks.push(fn);
 
 /* ---------- Énergie de Bao ---------- */
 
@@ -843,6 +863,7 @@ export const TIERS = [null, { id: 'bronze', fr: 'Bronze', coins: 20 }, { id: 'ar
 const PHRASES = SITUATIONS.reduce((n, s) => n + s.phrases.length, 0);
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
+const GARDEN_SIZE = 37; // éléments du jardin (js/views/jardin.js)
 
 export const TROPHIES = [
   { id: 'mots', fr: 'Vocabulaire', zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: 'mots maîtrisés', desc: n => `${n} mots maîtrisés` },
@@ -858,7 +879,7 @@ export const TROPHIES = [
   { id: 'histoires', fr: 'Lecteur', zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: 'histoires', desc: n => (n === STORIES.length ? 'toutes les histoires' : `${n} histoires lues`) },
   { id: 'voyage', fr: 'Prêt à partir', zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: 'phrases de survie', desc: n => (n === PHRASES ? 'toutes les phrases de survie' : `${n} phrases de survie sues`) },
   { id: 'fetes', fr: 'Fêtes chinoises', zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: 'fêtes', one: 'fête', desc: n => plural(n, 'fête célébrée', 'fêtes célébrées') },
-  { id: 'jardin', fr: 'Jardinier', zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 15, 27], unit: 'éléments du jardin', desc: n => (n === 27 ? 'le jardin complet' : `${n} éléments du jardin`) },
+  { id: 'jardin', fr: 'Jardinier', zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 20, GARDEN_SIZE], unit: 'éléments du jardin', desc: n => (n === GARDEN_SIZE ? 'le jardin complet' : `${n} éléments du jardin`) },
   { id: 'amis', fr: 'Amitié', zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: 'amis', one: 'ami', desc: n => plural(n, 'ami', 'amis') },
   { id: 'niveau', fr: 'Grand lettré', zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: 'niveaux', desc: n => `niveau ${n}` },
 ];

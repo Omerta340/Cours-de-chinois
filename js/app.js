@@ -26,7 +26,7 @@ import { pinceauActions } from './views/pinceau.js';
 import { jardinActions } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
-import { amisActions, readFriendLink } from './views/amis.js';
+import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
 import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile } from './views/compte.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
@@ -208,6 +208,12 @@ splash();
 startOnboarding();
 readChallenge();
 readFriendLink();
+// Serveur des amis : ma carte et celles de mes amis se mettent à jour à l'ouverture et au retour dans l'app
+setTimeout(() => syncFriends(), 2500);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') syncFriends();
+  else publishMine({ keepalive: true }).catch(() => {});
+});
 refreshUnlocks();
 initChartTips();
 
