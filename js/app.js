@@ -13,7 +13,7 @@ import { brevetsActions } from './views/brevets.js';
 import { lectureActions, viewLecture } from './views/lecture.js';
 import { jeuxActions } from './views/jeux.js';
 import { extrasActions, applyFeteDecor } from './views/extras.js';
-import { carteActions } from './views/carte.js';
+import { carteActions, onMapInput } from './views/carte.js';
 import { partageActions, readChallenge } from './views/partage.js';
 import { splash } from './fx.js';
 import { refreshUnlocks } from './game.js';
@@ -176,7 +176,10 @@ document.addEventListener('click', e => {
   fn(el);
 });
 
-document.addEventListener('input', e => { if (e.target.dataset.input === 'rate') onSettingInput(e.target); });
+document.addEventListener('input', e => {
+  if (e.target.dataset.input === 'rate') onSettingInput(e.target);
+  if (e.target.dataset.input === 'carte-temps') onMapInput(e.target);
+});
 document.addEventListener('change', e => {
   if (e.target.dataset.input === 'voice') onSettingInput(e.target);
   if (e.target.dataset.input === 'import') importBackup(e.target);

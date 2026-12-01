@@ -1557,11 +1557,8 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .parcours-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .mini-seg { width: 160px; flex: none; }
 .mini-seg button { min-height: 32px; font-size: 13px; }
-.map-wrap { position: relative; width: 100%; aspect-ratio: 4 / 5; margin: 10px 0 8px; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid #e0cc9e; }
+.map-wrap { position: relative; width: 100%; aspect-ratio: 4 / 5; margin: 10px 0 8px; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid #e0cc9e; background: #f3e6c8 url("../art/carte/fond.webp") center / 100% 100% no-repeat; }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map-mountains path { fill: rgba(120, 90, 50, .14); }
-.map-river { fill: none; stroke: rgba(70, 120, 160, .35); stroke-width: .9; stroke-linecap: round; }
-.map-sea { fill: rgba(70, 120, 160, .12); }
 .map-route { fill: none; stroke: rgba(120, 90, 50, .35); stroke-width: .6; stroke-dasharray: 1.4 1.4; vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
 .map-route.done { stroke: var(--accent); stroke-dasharray: none; stroke-width: 3.5px; opacity: .8; }
 .city { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0; }
@@ -1573,7 +1570,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .city.next .city-dot { background: #e5b04a; color: #fff; border-color: #fff; animation: pulseCity 1.6s ease-in-out infinite; }
 .city.locked { opacity: .7; }
 @keyframes pulseCity { 50% { box-shadow: 0 0 0 8px rgba(229, 176, 74, .35); } }
-.city-name { font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: rgba(255, 250, 240, .85); color: #3b2a12; }
+.city-name { font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: rgba(255, 250, 240, .85); color: #3b2a12; white-space: nowrap; }
 .city-name .hz span { color: inherit !important; }
 .map-compass { position: absolute; right: 10px; bottom: 10px; font-family: var(--hz-font); font-size: 14px; color: #8a4b22; text-align: center; line-height: 1; }
 .city-fact { max-width: 440px; font-size: 14.5px; }
@@ -2623,7 +2620,7 @@ body::before { display: none; }
 }
 
 /* Boutons : rouge vermillon comme un sceau, papier pour les secondaires */
-.btn:not(.ghost) {
+.btn:not(.ghost):not(.again):not(.know):not(.danger) {
   background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 14px -6px color-mix(in srgb, var(--accent) 70%, transparent);
 }
@@ -2879,3 +2876,119 @@ body::before { display: none; }
 .gi-prog .bar { flex: 1; height: 6px; }
 .gi-prog small { flex: none; font-size: 11.5px; color: var(--muted); }
 .gi-price { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+/* =========================================================
+   Nuages porte-bonheur (祥云) : en filigrane sur ce qui se touche, sous les titres et dans le coin des cartes
+   ========================================================= */
+:root {
+  --xiangyun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 18.6c-3.6 0-5.4-4.2-2.8-6.6c2.4-2.1 6.2-.6 6 2.4c-.1 1.7-1.9 2.3-3 1.4'/%3E%3Cpath d='M11.2 11.6c-.5-4.8 4-8 8.4-6.7c2.8.8 4 4 2.8 6.3c-1.2 1.9-3.8 1.9-4.6 0c-.5-1.4.9-2.5 2.1-1.9'/%3E%3Cpath d='M22.6 10.6c2.5-3.6 8.4-3.6 10.3.4c1.7 3.6-1.3 7.1-4.6 6.5c-2.1-.4-2.7-2.9-1.2-4.2c1.2-.7 2.5.2 2.3 1.4'/%3E%3Cpath d='M8 18.6h28.4c4.2 0 6.8 1.5 8.6 3.8'/%3E%3C/svg%3E");
+  --xiangyun-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='%23fff' stroke-opacity='.3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 18.6c-3.6 0-5.4-4.2-2.8-6.6c2.4-2.1 6.2-.6 6 2.4c-.1 1.7-1.9 2.3-3 1.4'/%3E%3Cpath d='M11.2 11.6c-.5-4.8 4-8 8.4-6.7c2.8.8 4 4 2.8 6.3c-1.2 1.9-3.8 1.9-4.6 0c-.5-1.4.9-2.5 2.1-1.9'/%3E%3Cpath d='M22.6 10.6c2.5-3.6 8.4-3.6 10.3.4c1.7 3.6-1.3 7.1-4.6 6.5c-2.1-.4-2.7-2.9-1.2-4.2c1.2-.7 2.5.2 2.3 1.4'/%3E%3Cpath d='M8 18.6h28.4c4.2 0 6.8 1.5 8.6 3.8'/%3E%3C/svg%3E");
+  --xiangyun-w2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='%23fff' stroke-opacity='.22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='matrix%28-1 0 0 -1 48 24%29'%3E%3Cpath d='M8 18.6c-3.6 0-5.4-4.2-2.8-6.6c2.4-2.1 6.2-.6 6 2.4c-.1 1.7-1.9 2.3-3 1.4'/%3E%3Cpath d='M11.2 11.6c-.5-4.8 4-8 8.4-6.7c2.8.8 4 4 2.8 6.3c-1.2 1.9-3.8 1.9-4.6 0c-.5-1.4.9-2.5 2.1-1.9'/%3E%3Cpath d='M22.6 10.6c2.5-3.6 8.4-3.6 10.3.4c1.7 3.6-1.3 7.1-4.6 6.5c-2.1-.4-2.7-2.9-1.2-4.2c1.2-.7 2.5.2 2.3 1.4'/%3E%3Cpath d='M8 18.6h28.4c4.2 0 6.8 1.5 8.6 3.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* Boutons rouges : un nuage blanc en bas à droite (deux sur les grands boutons) */
+.btn:not(.ghost):not(.again):not(.know):not(.danger) {
+  background:
+    var(--xiangyun-w) right -4px bottom -3px / 38px auto no-repeat,
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
+}
+.btn.small:not(.ghost):not(.again):not(.know):not(.danger) { background-size: 26px auto, auto; background-position: right -5px bottom -3px, 0 0; }
+.btn.wide:not(.ghost):not(.again):not(.know):not(.danger) {
+  background:
+    var(--xiangyun-w) right 8px bottom -2px / 42px auto no-repeat,
+    var(--xiangyun-w2) left 8px top -3px / 32px auto no-repeat,
+    linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
+}
+/* Onglet actif de la barre du bas */
+.tabbar button.on .tab-ic { background: var(--xiangyun-w) right -6px bottom -5px / 26px auto no-repeat, var(--accent); }
+/* Titres de section : un petit nuage après le titre */
+.section-title::after {
+  content: ""; flex: none; width: 28px; height: 14px; margin-left: 2px; background: var(--accent); opacity: .38;
+  -webkit-mask: var(--xiangyun) center / contain no-repeat; mask: var(--xiangyun) center / contain no-repeat;
+}
+/* Cartes et cases à toucher : un nuage très léger dans un coin */
+.card, .ex-tile, .set-entry, .mythe-tile, .frise-item, .game-tile { position: relative; isolation: isolate; }
+.card::after, .ex-tile::before, .set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; width: 46px; height: 23px; right: 10px; top: 9px;
+  background: var(--accent); opacity: .11;
+  -webkit-mask: var(--xiangyun) center / contain no-repeat; mask: var(--xiangyun) center / contain no-repeat;
+}
+.ex-tile::before, .set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile::before { width: 34px; height: 17px; top: 7px; right: 8px; opacity: .14; }
+.set-entry::before, .game-tile::before { top: auto; bottom: 7px; right: 30px; }
+.game-tile::before { right: 10px; }
+/* Bao en entier sur l'accueil : plus grand, posé sur la page */
+.mascot .mascot-panda { width: 82px; height: 88px; border-radius: 0; background: none; box-shadow: none; place-items: end center; }
+.mascot .mascot-panda .panda { font-size: 88px; line-height: 0; }
+.mascot .mascot-panda .panda svg.art { width: 1em; height: 1em; }
+.mascot .mascot-panda .mood { right: -8px; top: 0; font-size: 22px; }
+.energy-bao { font-size: 40px; }
+.energy-big { font-size: 140px; }
+
+/* =========================================================
+   Carte de la série : fond peint, lieux d'histoire, capitales, voyage dans le temps, histoire des villes
+   ========================================================= */
+.map-label { position: absolute; transform: translate(-50%, -50%); font-size: 11px; letter-spacing: .12em; color: rgba(55, 85, 105, .75); pointer-events: none; }
+.map-label .hz span { color: inherit !important; }
+.map-label.sea { writing-mode: vertical-rl; font-size: 12px; }
+.map-lieu {
+  position: absolute; transform: translate(-50%, -50%) rotate(-6deg); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 5px;
+  background: var(--accent); color: #fff; font-size: 14px; box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 45%, var(--accent)), 0 2px 6px rgba(90, 20, 10, .35); z-index: 2;
+}
+.map-lieu .hz span { color: #fff !important; }
+.map-lieu:active { transform: translate(-50%, -50%) rotate(-6deg) scale(.92); }
+.map-cap { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.map-cap i { width: 12px; height: 12px; border-radius: 50%; background: #d9a440; box-shadow: 0 0 0 3px #fff6d8, 0 0 14px 5px rgba(217, 164, 64, .75); }
+.map-cap .hz { font-size: 11px; padding: 1px 4px; border-radius: 5px; background: #fff6d8; color: #6a4a12; }
+.map-cap .hz span { color: inherit !important; }
+.map-cap.capital { opacity: 1; }
+.city.capital .city-dot { box-shadow: 0 0 0 3px #f6d88c, 0 0 16px 6px rgba(217, 164, 64, .8); }
+.city.capital .city-name { background: #fff1c8; color: #6a4a12; box-shadow: 0 0 0 1px #e8c26a; }
+.city, .map-cap { transition: filter .3s; }
+.map-legend { margin: 4px 2px 12px; text-align: center; color: var(--muted); line-height: 1.6; }
+.map-legend .link { font-size: inherit; }
+.map-seal-mini { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 3px; transform: rotate(-6deg); background: var(--accent); color: #fff; font-size: 10px; vertical-align: 1px; }
+.map-seal-mini span { color: #fff !important; }
+
+.temps { padding: 12px 14px 14px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: var(--shadow); }
+.temps-head { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.temps-head .set-seal { grid-row: span 2; }
+.temps-head b { font-family: var(--title-font); font-size: 17px; }
+.temps-head small { font-size: 12px; color: var(--muted); }
+.temps input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 10px 0 0; background: transparent; accent-color: var(--accent); }
+.temps input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #b98a45, var(--accent), var(--indigo)); opacity: .75; }
+.temps input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 5px; transform: rotate(-6deg); background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(90, 20, 10, .35); }
+.temps input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #b98a45, var(--accent), var(--indigo)); }
+.temps input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); border: 3px solid var(--surface); }
+.temps-ticks { display: flex; justify-content: space-between; padding: 0 4px; font-size: 11px; color: var(--muted); }
+.temps-ticks span { flex: 1; text-align: center; white-space: nowrap; }
+.temps-ticks span:first-child { text-align: left; } .temps-ticks span:last-child { text-align: right; }
+.temps-info { margin: 10px 0 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.45; min-height: 84px; }
+.temps-info b .hz { color: var(--accent); }
+.temps-info small { color: var(--gold); font-weight: 700; }
+.temps-caps { color: var(--ink); }
+.temps-info .link { align-self: flex-start; font-size: 13.5px; }
+
+.map-back { align-self: flex-start; margin: -4px 0 4px; padding: 4px 0; font-size: 14px; font-weight: 600; color: var(--accent); }
+.city-hist { text-align: left; }
+.city-hist .eyebrow { margin: 0 0 2px; }
+.city-hist h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 18px; }
+.city-hist h4 { margin: 16px 0 8px; font-family: var(--title-font); font-size: 15.5px; }
+.city-hist p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; }
+.city-hist .hz { color: var(--accent); }
+.city-caps { padding: 8px 10px; border-radius: 10px; background: #fff3d2; color: #6a4a12; font-size: 14px !important; }
+:root[data-theme="dark"] .city-caps { background: #3a3020; color: #f0d79a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .city-caps { background: #3a3020; color: #f0d79a; } }
+.city-dates { list-style: none; margin: 0; padding: 0 0 0 12px; display: grid; gap: 8px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.city-dates li { display: grid; gap: 1px; position: relative; }
+.city-dates li::before { content: ""; position: absolute; left: -18.5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2.5px var(--accent); }
+.city-dates b { font-size: 13px; color: var(--gold); }
+.city-dates span { font-size: 14.5px; line-height: 1.4; }
+.city-voir { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
+.city-voir li::marker { color: var(--accent); }
+.lien-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lien-chip { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; text-align: left; color: var(--ink); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+.lien-chip img { flex: none; width: 36px; height: 36px; }
+.lien-chip span { display: flex; flex-direction: column; min-width: 0; }
+.lien-chip small { font-size: 11px; color: var(--muted); }
+.lien-chip b { font-size: 13px; line-height: 1.25; }
+.lieu-img { width: 112px; height: 112px; margin: 2px auto 0; }
+.city-sheet .small-giant { font-size: 46px; }

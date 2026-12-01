@@ -1,6 +1,6 @@
 // « Histoire et légendes » (Explorer) : la frise de l'histoire de la Chine et les grands mythes, avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
-import { esc, hz, state, rerender, icon, pinyinHTML } from '../core.js';
+import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet } from '../core.js';
 
 const img = (id, cls) => `<img class="${cls}" src="art/recits/${id}.webp" alt="" loading="lazy" decoding="async">`;
 // Texte français où les caractères chinois suivent le réglage simplifié / traditionnel
@@ -115,4 +115,10 @@ export const recitsActions = {
   'myth-open'(el) { show('mythes', el.dataset.id); },
   'myth-list'() { show('mythes'); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
+  // Depuis la carte de la série : ouvrir une période de la frise ou un mythe dans Explorer
+  'hist-goto'(el) {
+    closeSheet();
+    state.tab = 'explorer'; state.rp = null; state.ev = null;
+    show(el.dataset.sec === 'mythes' ? 'mythes' : 'histoire', el.dataset.id);
+  },
 };

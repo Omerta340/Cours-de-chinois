@@ -147,6 +147,15 @@ export const RECITS = {
     ${wash(circ(22.2, 25.6, 3.2), CRIMSON, 0.9)}${wash(circ(22.2, 14.8, 2.1), CRIMSON, 0.9)}
     ${ink('M33.6 19h2M33.6 23h2M33.6 27h2M39 15h1.6M39 19h1.6M39 23h1.6', 0.5, PAPER, 0.7)}`,
 
+  // La Grande Muraille sur ses crêtes (carte de la série)
+  muraille: `${bg(JADE2)}
+    ${wash('M3 40l9-12l8 6l10-14l9 9l6-5v21H3z', JADE, 0.55)}${wash('M3 44l10-6l10 4l12-8l10 5v10H3z', '#8fa48a', 0.6)}
+    ${washS('M3 33l7-4l6 3l7-9l7 4l6-8l9 2', '#c9a06a', 4.6, 0.9)}${ink('M3 33l7-4l6 3l7-9l7 4l6-8l9 2', 1.2, '#7a4a28')}
+    ${ink('M4.6 31.6v-2.4h2v2.2M12.6 28.4v-2.4h2v2.2M18.4 30.4v-2.4h2v2.2M25 22.4v-2.4h2v2.2M31.6 25.6v-2.4h2v2.2M38.6 19.6v-2.4h2v2.2', 0.8, '#7a4a28')}
+    ${wash('M21 23.6h6v-6h-6z', '#b98a5c', 0.95)}${blot('M19.8 17.8l4.2-3.4l4.2 3.4z', '#5a3a24', 0.9)}
+    ${wash('M40 17.6h5v-5h-5z', '#b98a5c', 0.95)}${blot('M39 12.8l3.5-2.8l3.5 2.8z', '#5a3a24', 0.9)}
+    ${ink('M8 12q2-1.6 4 0q2-1.6 4 0', 0.8, INK, 0.6)}`,
+
   /* ---------- Mythologie ---------- */
 
   // Pangu sépare le ciel et la terre

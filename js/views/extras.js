@@ -47,7 +47,7 @@ export function mascotHTML() {
 /* ---------- Énergie de Bao ---------- */
 
 // Le dessin de Bao selon sa fatigue
-export const baoArt = (st = stageOf()) => (st.id === 'forme' ? 'panda' : `bao-${st.id}`);
+export const baoArt = (st = stageOf()) => `bao-${st.id}`;
 
 // Jauge d'énergie (accueil et onglet Jouer) ; un appui ouvre la fiche de Bao
 export function energyLineHTML(withBao = false) {

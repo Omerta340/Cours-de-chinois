@@ -1,6 +1,6 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
 import { WORDS, TONES, DRILL, SANDHI } from '../data.js';
-import { esc, icon, hz, shuffle, pick, isHan, state, rerender, openSheet, closeSheet, toast, art } from '../core.js';
+import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
@@ -13,7 +13,7 @@ import {
 import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakCurrent, finish } from './quiz.js';
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
-import { mapHTML } from './carte.js';
+import { openMap } from './carte.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
 const PART_NAMES_TONES = ['Les 4 tons', 'Le ton neutre', 'Quand les tons changent'];
@@ -394,5 +394,5 @@ export const serieActions = {
     state.serieOpen = cur === u.id ? '' : u.id;
     rerender();
   },
-  'serie-map'() { openSheet(`<div class="sheet-list"><h2>La route de la série</h2>${mapHTML()}</div>`); },
+  'serie-map'() { openMap(); },
 };

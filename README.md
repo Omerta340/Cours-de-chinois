@@ -40,6 +40,10 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/21-reglages.jpg" width="200" alt="Les réglages : le profil et six catégories, chacune avec un résumé des choix"> | <img src="docs/captures/22-histoire.jpg" width="200" alt="La frise de l’histoire de la Chine, des premiers villages à aujourd’hui"> | <img src="docs/captures/23-periode.jpg" width="200" alt="La fiche des Tang : vignette peinte, dates et récit"> | <img src="docs/captures/24-mythe.jpg" width="200" alt="Le mythe de Chang’e qui s’envole vers la lune"> |
 
+| La carte de la série | Une ville et son histoire | Voyage dans le temps | Un grand lieu d’histoire |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/25-carte.jpg" width="200" alt="La carte de la série peinte à l’aquarelle : les villes, la Grande Muraille, la route de la soie et le Grand Canal"> | <img src="docs/captures/26-ville.jpg" width="200" alt="L’histoire de Xi’an, l’ancienne Chang’an, et les dynasties dont elle fut la capitale"> | <img src="docs/captures/27-temps.jpg" width="200" alt="Le voyage dans le temps : sous les Song, Kaifeng et Hangzhou s’allument"> | <img src="docs/captures/28-muraille.jpg" width="200" alt="La fiche de la Grande Muraille"> |
+
 ## Comment l’app est rangée
 
 Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
@@ -61,6 +65,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Un test de placement** de 2 minutes valide directement les unités déjà connues.
 - **« Mes erreurs »** : une partie spéciale reprend les mots et les phrases ratés.
 - **Des révisions espacées** : chaque mot revient au bon moment pour être retenu.
+- **La carte de la série**, peinte à l’aquarelle : chaque unité est une ville de Chine. Chaque ville raconte son histoire et celle de sa région (grandes dates, lieux à voir, liens vers la frise). La Grande Muraille, la route de la soie et le Grand Canal se touchent aussi, et le **« Voyage dans le temps »** allume la capitale de chaque époque, des Xia à aujourd’hui.
 
 ### Relire et approfondir (la Bibliothèque)
 - **Les 4 tons** expliqués, avec un exercice d’écoute.
@@ -102,7 +107,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - Les pièces se gagnent en apprenant : bonnes réponses, parties de la série, brevets, défis du jour, trophées, coffre du jour, fêtes… La boutique explique tout.
 
 ### Rester motivé
-- **Bao le panda** vous accompagne. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
+- **Bao le panda**, en petit gilet chinois, vous accompagne. Sa pose suit son énergie : il mâche son bambou, boit son thé, bâille, puis s’endort sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.

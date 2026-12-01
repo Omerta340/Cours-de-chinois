@@ -169,10 +169,6 @@ export const ENCRE = {
 
 const lidEyes = `${ink('M15.4 25q2 1.2 4 0M28.6 25q2 1.2 4 0', 0.9, PAPER)}`;
 Object.assign(ENCRE, {
-  'bao-las': baoInk({ eyes: `${baoEyes(0.9)}${ink('M15.4 23.4h4M28.6 23.4h4', 0.8, INK)}`, mouth: ink('M22 34.4h4', 0.8) }),
-  'bao-fatigue': baoInk({ droop: 2, eyes: lidEyes, mouth: ink('M21.8 34.8q2.2-1.2 4.4 0', 0.8), extra: wash('M37.6 15c1.6 2.2 2.4 3.4 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1 .8-2.2 2.4-4.4z', INDIGO2, 0.8) }),
-  'bao-epuise': baoInk({ droop: 3.5, eyes: `${ink('M15.6 23.2l3.6 3.2M19.2 23.2l-3.6 3.2M28.8 23.2l3.6 3.2M32.4 23.2l-3.6 3.2', 0.8, PAPER)}`, mouth: ink('M21.6 35.2q1.2-1.2 2.4 0q1.2 1.2 2.4 0', 0.8), extra: wash('M38 13c1.6 2.2 2.4 3.4 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1 .8-2.2 2.4-4.4z', INDIGO2, 0.8) }),
-  'bao-dort': baoInk({ droop: 2, eyes: lidEyes, mouth: `<ellipse cx="24" cy="35" rx="1.2" ry=".9" fill="${INK}" opacity=".8"/>`, extra: `${ink('M38 4h5l-5 5h5M33.4 11h3.4l-3.4 3.4h3.4', 0.9, INDIGO)}` }),
 });
 
 /* ---------- Les 12 animaux du zodiaque, en papier découpé rouge (剪纸) ---------- */
@@ -562,4 +558,4 @@ export const DECOR_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 
 // Outils partagés avec les autres sources de dessins (jardin, histoire, mythologie)
 export const PAL = { INK, VERM, VERM2, CRIMSON, PINK, PINK2, INDIGO, INDIGO2, OCHRE, OCHRE2, JADE, JADE2, PAPER, LEAF, BROWN, SKIN, SKIN2 };
-export { circ, ell, wash, ink, blot, blossom, bud, petal, leaf, lanternInk, branchSeg };
+export { circ, ell, wash, ink, blot, blossom, bud, petal, leaf, lanternInk, branchSeg, baoInk, baoEyes, lidEyes };
