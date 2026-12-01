@@ -1,6 +1,7 @@
 // « Explorer » : la Bibliothèque (pour relire), le voyage et la culture chinoise.
 import { CHENGYU } from '../data.js';
-import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet } from '../core.js';
+import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet, closeSheet, load, save } from '../core.js';
+import { startGame } from './jeux.js';
 import { today } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
@@ -30,7 +31,15 @@ const CATS = [
 
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
-const proverbOfDay = () => CHENGYU[today() % CHENGYU.length];
+const todayIndex = () => today() % CHENGYU.length;
+const proverbOfDay = () => CHENGYU[todayIndex()];
+
+// Mon recueil : les proverbes du jour déjà ouverts (indices dans CHENGYU, du plus ancien au plus récent)
+export const proverbsCollected = () => load('proverbes', []);
+function collect(i) {
+  const c = proverbsCollected();
+  if (!c.includes(i)) { c.push(i); save('proverbes', c); }
+}
 
 export function proverbRowHTML() {
   const [h, py, sens] = proverbOfDay();
@@ -45,13 +54,14 @@ export function proverbRowHTML() {
     </button>`;
 }
 
-function proverbCard() {
-  const [h, py, sens, litt, histoire] = proverbOfDay();
+function proverbCard(i = todayIndex()) {
+  const [h, py, sens, litt, histoire] = CHENGYU[i];
+  const label = i === todayIndex() ? 'Proverbe du jour' : 'Mon recueil';
   return `
-    <div class="scroll" aria-label="Proverbe du jour">
+    <div class="scroll" aria-label="${label}">
       <div class="scroll-rod"></div>
       <div class="scroll-paper">
-        <p class="eyebrow">成语 · Proverbe du jour</p>
+        <p class="eyebrow">成语 · ${label}</p>
         <div class="scroll-zh hz">${hz(h, py)}</div>
         <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
         <p class="scroll-sens"><b>${esc(sens)}</b> ${reportLink(`proverbe:${h}`, h, true)}</p>
@@ -106,8 +116,49 @@ const SHEETS = {
   jardin: openGarden,
 };
 
+// Sous le rouleau : le recueil, et le jeu dès 4 proverbes
+function recueilButtons() {
+  const n = proverbsCollected().length;
+  return `
+    <button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} Mon recueil · ${n} proverbe${n > 1 ? 's' : ''} sur ${CHENGYU.length}</button>
+    ${n >= 4 ? '<button class="link" data-act="proverbe-jeu">Jouer à « Quel est le sens ? »</button>' : `<p class="small muted center">Encore ${4 - n} proverbe${4 - n > 1 ? 's' : ''} à découvrir pour ouvrir le jeu « Quel est le sens ? ».</p>`}`;
+}
+
+function recueilHTML() {
+  const list = [...proverbsCollected()].reverse();
+  return `
+    <div class="sheet-list recueil">
+      <h2>Mon recueil <span class="hz-inline">${hz('成语')}</span></h2>
+      <p class="small muted">${list.length} proverbe${list.length > 1 ? 's' : ''} sur ${CHENGYU.length}. Un nouveau chaque jour : ouvrez le proverbe du jour sur l’Accueil.</p>
+      ${list.map(i => {
+        const [h, py, sens] = CHENGYU[i];
+        return `<button class="slim-row prov-row" data-act="proverbe-voir" data-i="${i}"><span class="hz">${hz(h, py)}</span>
+          <span>${pinyinHTML(py)}<br><small>${esc(sens)}</small></span>${icon('play')}</button>`;
+      }).join('')}
+      ${list.length >= 4 ? '<button class="btn wide" data-act="proverbe-jeu">Jouer à « Quel est le sens ? »</button>' : ''}
+    </div>`;
+}
+
 export const explorerActions = {
-  'proverbe-open'() { openSheet(`<div class="sheet-body">${proverbCard()}</div>`); },
+  'proverbe-open'() {
+    collect(todayIndex());
+    openSheet(`<div class="sheet-body">${proverbCard()}${recueilButtons()}</div>`);
+  },
+  'proverbe-recueil'() { openSheet(recueilHTML()); },
+  'proverbe-voir'(el) {
+    const i = Number(el.dataset.i);
+    openSheet(`<div class="sheet-body">${proverbCard(i)}<button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} Retour au recueil</button></div>`);
+  },
+  'proverbe-jeu'() {
+    closeSheet();
+    state.tab = 'quiz';
+    state.quizSec = 'jeux';
+    save('quizSec', 'jeux');
+    state.quiz.session = null;
+    startGame('proverbes');
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
   explore(el) {
     const to = el.dataset.to;
     if (SHEETS[to]) { SHEETS[to](); return; }

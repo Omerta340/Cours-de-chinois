@@ -12,8 +12,12 @@ export const isHan = ch => /\p{Script=Han}/u.test(ch);
 export function load(key, fallback) {
   try { const v = localStorage.getItem('zhongwen_' + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
 }
+// Prévenus à chaque enregistrement (la sauvegarde en ligne sait ainsi que la progression a changé)
+const saveListeners = [];
+export const onSave = fn => saveListeners.push(fn);
 export function save(key, value) {
   try { localStorage.setItem('zhongwen_' + key, JSON.stringify(value)); } catch { /* stockage indisponible */ }
+  saveListeners.forEach(fn => fn(key));
 }
 
 /* ---------- Réglages ---------- */

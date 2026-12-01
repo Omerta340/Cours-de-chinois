@@ -1,4 +1,4 @@
-// Mise à jour automatique des amis, par un petit serveur gratuit (Supabase).
+// Mise à jour automatique des amis, sauvegarde en ligne et duels, par un petit serveur gratuit (Supabase).
 // Chaque joueur publie sa carte d'ami (pseudo, image, chiffres de progrès) sous son numéro d'ami ;
 // un secret, gardé sur l'appareil, empêche quiconque d'autre de la modifier.
 // On lit ensuite les cartes de ses amis à partir de leurs numéros.
@@ -8,7 +8,7 @@ import { load, save } from './core.js';
 export const syncOn = () => !!(AMIS_SERVEUR.url && AMIS_SERVEUR.cle);
 
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-function secret() {
+export function secret() {
   let s = load('amiSecret', null);
   if (!s) {
     s = [...crypto.getRandomValues(new Uint8Array(24))].map(x => ALPHA[x % ALPHA.length]).join('');
@@ -30,7 +30,8 @@ async function rpc(name, body, keepalive = false) {
       body: JSON.stringify(body),
     });
     const text = await res.text();
-    if (!res.ok) throw new Error(/secret/i.test(text) ? 'secret' : `serveur ${res.status}`);
+    // secret : mauvais secret ; absent : le script du serveur n'est pas encore installé ; indisponible : duel expiré ou déjà joué
+    if (!res.ok) throw new Error(/secret/i.test(text) ? 'secret' : /indisponible/.test(text) ? 'indisponible' : res.status === 404 || /PGRST202|Could not find the function/.test(text) ? 'absent' : `serveur ${res.status}`);
     return text ? JSON.parse(text) : null;
   } finally {
     clearTimeout(timer);
@@ -41,3 +42,15 @@ async function rpc(name, body, keepalive = false) {
 export const publishCard = (card, keepalive = false) => rpc('publier_carte', { p_id: card.i, p_secret: secret(), p_carte: card }, keepalive);
 // Les cartes de mes amis : [{ id, carte, maj }]
 export const fetchCards = ids => (ids.length ? rpc('lire_cartes', { p_ids: ids.slice(0, 50) }) : Promise.resolve([]));
+
+/* ---------- Sauvegarde en ligne (docs/serveur-sauvegarde-duels.sql) ---------- */
+
+// La progression arrive déjà chiffrée ; lecture : jeton tiré du mot de passe
+export const saveBackup = (id, lecture, donnees) => rpc('sauver', { p_id: id, p_secret: secret(), p_lecture: lecture, p_donnees: donnees });
+export const loadBackup = (id, lecture) => rpc('recuperer', { p_id: id, p_lecture: lecture }).then(rows => rows?.[0] || null);
+
+/* ---------- Duels ---------- */
+
+export const launchDuel = (de, a, questions, score) => rpc('lancer_duel', { p_de: de, p_secret: secret(), p_a: a, p_questions: questions, p_score: score });
+export const fetchDuels = id => rpc('mes_duels', { p_id: id, p_secret: secret() });
+export const playDuel = (duel, id, score) => rpc('jouer_duel', { p_duel: duel, p_id: id, p_secret: secret(), p_score: score });

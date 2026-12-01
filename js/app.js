@@ -27,7 +27,9 @@ import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
 import { voyageActions, viewVoyage } from './views/voyage.js';
-import { compteActions, readKeyFile } from './views/compte.js';
+import { compteActions, readKeyFile, initCloud } from './views/compte.js';
+import { semaineActions, trackWeek } from './views/semaine.js';
+import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
@@ -149,6 +151,8 @@ const ACTIONS = {
   ...pinceauActions,
   ...jardinActions,
   ...explorerActions,
+  ...semaineActions,
+  ...duelsActions,
   ...evenementsActions,
   ...amisActions,
   ...voyageActions,
@@ -196,7 +200,8 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
   `<button data-act="tab" data-tab="${id}" class="${id === navOf(state.tab) ? 'on' : ''}">
     <span class="tab-ic">${icon(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
-// Au lancement, toujours l'accueil
+// Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
+trackWeek();
 state.tab = 'accueil';
 render(false);
 // Jours oubliés : les lanternes de série s'allument à votre place
@@ -207,12 +212,13 @@ startOnboarding();
 readChallenge();
 readFriendLink();
 // Serveur des amis : ma carte et celles de mes amis se mettent à jour à l'ouverture et au retour dans l'app
-setTimeout(() => syncFriends(), 2500);
+setTimeout(() => { syncFriends(); syncDuels(); }, 2500);
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') syncFriends();
+  if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); }
   else publishMine({ keepalive: true }).catch(() => {});
 });
 refreshUnlocks();
+initCloud(); // sauvegarde en ligne automatique
 initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

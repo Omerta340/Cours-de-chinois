@@ -1,0 +1,157 @@
+-- Sauvegarde en ligne et duels entre amis (Zhōngwén) : à coller une fois dans Supabase › SQL Editor, puis « Run ».
+-- À faire après docs/serveur-amis.sql (les duels utilisent le secret des cartes d'ami).
+--
+-- Sauvegarde : la progression est chiffrée sur le téléphone avec le mot de passe du compte.
+-- Le serveur ne garde qu'un bloc illisible ; pour le relire, il faut un jeton tiré du mot de passe.
+-- Duels : un joueur lance 10 questions à un ami, qui a 3 jours pour jouer les mêmes.
+-- Comme pour les cartes, aucun accès direct aux tables : tout passe par les fonctions ci-dessous.
+
+create extension if not exists pgcrypto with schema extensions;
+
+/* ---------- Sauvegardes ---------- */
+
+create table if not exists public.sauvegardes (
+  id text primary key check (id ~ '^[A-Z2-9]{8}$'),
+  donnees text not null,          -- progression chiffrée (AES-GCM) : illisible sans le mot de passe
+  ecriture_hash text not null,    -- secret du téléphone, pour mettre à jour
+  lecture_hash text not null,     -- jeton tiré du mot de passe, pour récupérer
+  maj timestamptz not null default now()
+);
+alter table public.sauvegardes enable row level security;
+revoke all on public.sauvegardes from anon, authenticated;
+
+-- Enregistrer (ou mettre à jour) sa sauvegarde
+create or replace function public.sauver(p_id text, p_secret text, p_lecture text, p_donnees text)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  h text;
+begin
+  if p_id !~ '^[A-Z2-9]{8}$' or length(p_secret) < 16 or length(p_lecture) < 16 or length(p_donnees) > 2000000 then
+    raise exception 'sauvegarde invalide';
+  end if;
+  select ecriture_hash into h from public.sauvegardes where id = p_id;
+  if h is null then
+    insert into public.sauvegardes (id, donnees, ecriture_hash, lecture_hash)
+    values (p_id, p_donnees, crypt(p_secret, gen_salt('bf')), crypt(p_lecture, gen_salt('bf')));
+  elsif h = crypt(p_secret, h) then
+    update public.sauvegardes
+    set donnees = p_donnees, lecture_hash = crypt(p_lecture, gen_salt('bf')), maj = now()
+    where id = p_id;
+  else
+    raise exception 'secret incorrect';
+  end if;
+end;
+$$;
+
+-- Récupérer sa sauvegarde : numéro de compte + jeton tiré du mot de passe
+create or replace function public.recuperer(p_id text, p_lecture text)
+returns table (donnees text, maj timestamptz)
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select s.donnees, s.maj from public.sauvegardes s
+  where s.id = p_id and s.lecture_hash = crypt(p_lecture, s.lecture_hash);
+$$;
+
+/* ---------- Duels ---------- */
+
+create table if not exists public.duels (
+  id uuid primary key default gen_random_uuid(),
+  de text not null check (de ~ '^[A-Z2-9]{8}$'),
+  a text not null check (a ~ '^[A-Z2-9]{8}$'),
+  questions jsonb not null,
+  score_de int not null,
+  score_a int,
+  cree timestamptz not null default now(),
+  joue timestamptz
+);
+create index if not exists duels_de on public.duels (de);
+create index if not exists duels_a on public.duels (a);
+alter table public.duels enable row level security;
+revoke all on public.duels from anon, authenticated;
+
+-- Le secret d'un joueur est celui de sa carte d'ami (fonction interne)
+create or replace function public.secret_ok(p_id text, p_secret text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, extensions
+as $$
+  select exists (select 1 from public.cartes c where c.id = p_id and c.secret_hash = crypt(p_secret, c.secret_hash));
+$$;
+revoke all on function public.secret_ok(text, text) from public;
+
+-- Lancer un duel, avec son propre score
+create or replace function public.lancer_duel(p_de text, p_secret text, p_a text, p_questions jsonb, p_score int)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  nid uuid;
+begin
+  if not public.secret_ok(p_de, p_secret) then raise exception 'secret incorrect'; end if;
+  if p_a !~ '^[A-Z2-9]{8}$' or p_a = p_de or pg_column_size(p_questions) > 8000 or p_score not between 0 and 20 then
+    raise exception 'duel invalide';
+  end if;
+  if (select count(*) from public.duels d where d.de = p_de and d.cree > now() - interval '1 day') >= 20 then
+    raise exception 'trop de duels';
+  end if;
+  insert into public.duels (de, a, questions, score_de) values (p_de, p_a, p_questions, p_score) returning id into nid;
+  return nid;
+end;
+$$;
+
+-- Mes duels des deux dernières semaines (lancés ou reçus)
+create or replace function public.mes_duels(p_id text, p_secret text)
+returns table (id uuid, de text, a text, questions jsonb, score_de int, score_a int, cree timestamptz, joue timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.secret_ok(p_id, p_secret) then raise exception 'secret incorrect'; end if;
+  return query
+    select d.id, d.de, d.a, d.questions, d.score_de, d.score_a, d.cree, d.joue
+    from public.duels d
+    where (d.de = p_id or d.a = p_id) and d.cree > now() - interval '14 days'
+    order by d.cree desc
+    limit 30;
+end;
+$$;
+
+-- Jouer un duel reçu (dans les 3 jours)
+create or replace function public.jouer_duel(p_duel uuid, p_id text, p_secret text, p_score int)
+returns void
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+begin
+  if not public.secret_ok(p_id, p_secret) then raise exception 'secret incorrect'; end if;
+  if p_score not between 0 and 20 then raise exception 'duel invalide'; end if;
+  update public.duels d set score_a = p_score, joue = now()
+  where d.id = p_duel and d.a = p_id and d.score_a is null and d.cree > now() - interval '3 days';
+  if not found then raise exception 'duel indisponible'; end if;
+end;
+$$;
+
+revoke all on function public.sauver(text, text, text, text) from public;
+revoke all on function public.recuperer(text, text) from public;
+revoke all on function public.lancer_duel(text, text, text, jsonb, int) from public;
+revoke all on function public.mes_duels(text, text) from public;
+revoke all on function public.jouer_duel(uuid, text, text, int) from public;
+grant execute on function public.sauver(text, text, text, text) to anon;
+grant execute on function public.recuperer(text, text) to anon;
+grant execute on function public.lancer_duel(text, text, text, jsonb, int) to anon;
+grant execute on function public.mes_duels(text, text) to anon;
+grant execute on function public.jouer_duel(uuid, text, text, int) to anon;

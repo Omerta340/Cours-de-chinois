@@ -13,6 +13,7 @@ import { difficultyOf, reward, xp, coins, coinIcon, tire } from '../game.js';
 import { energyLineHTML } from './extras.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
 import { viewJeux } from './jeux.js';
+import { onDuelEnd, duelSessionOpts } from './duels.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -172,6 +173,7 @@ export function finish(s) {
   const perfect = !s.over && s.score >= scoredCount(s);
   reward('quiz-end', { mult: difficultyOf(s.diff).mult, perfect, expert: s.diff === 'expert' });
   if (kind) onSerieEnd(s);
+  if (s.duel) onDuelEnd(s);
   tire(kind ? 'lecon' : 'quiz');
 }
 
@@ -485,7 +487,7 @@ export function viewQuiz() {
   q.diff = load('diff', 'facile');
   if (!state.quizSec || state.quizSec === 'brevets') state.quizSec = load('quizSec', 'entrainement');
   if (!['entrainement', 'jeux', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
-  if (q.session) return sessionHTML(q.session, q.session.exam ? { restartLabel: 'Repasser' } : {});
+  if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: 'Repasser' } : {});
   const sub = `<div class="subnav"><div class="seg">
     <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">Entraînement</button>
     <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">Mini-jeux</button>

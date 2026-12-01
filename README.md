@@ -2,7 +2,7 @@
 
 **Apprendre le chinois pour préparer son voyage en Chine.**
 
-Zhōngwén est une application gratuite, en français, pour les débutants complets. Elle s’installe sur l’iPhone comme une vraie app, fonctionne sans connexion, et ne demande ni compte en ligne ni publicité. Son objectif : arriver en Chine en sachant saluer, commander au restaurant, prendre un taxi, marchander au marché et se débrouiller en cas de souci.
+Zhōngwén est une application gratuite, en français, pour les débutants complets. Elle s’installe sur l’iPhone comme une vraie app, fonctionne sans connexion, et n’a pas de publicité. Un compte est facultatif : il sert seulement à sauvegarder sa progression en ligne. Son objectif : arriver en Chine en sachant saluer, commander au restaurant, prendre un taxi, marchander au marché et se débrouiller en cas de souci.
 
 **Ouvrir l’app : [omerta340.github.io/Cours-de-chinois](https://omerta340.github.io/Cours-de-chinois/)**
 
@@ -32,11 +32,15 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/13-boutique.jpg" width="200" alt="La boutique : le marchand, la promo du jour et les rayons"> | <img src="docs/captures/14-article.jpg" width="200" alt="Un article : aperçu sur la carte et prix annoncé en chinois"> | <img src="docs/captures/15-marchander.jpg" width="200" alt="Marchander : retrouver le prix entendu en chinois"> | <img src="docs/captures/16-sac-surprise.jpg" width="200" alt="Le sac surprise porte-bonheur"> |
 
+| Le bilan de la semaine | Un duel entre amis | Mon recueil de proverbes | Quel est le sens ? |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/17-semaine.jpg" width="200" alt="Le bilan de la semaine : jours d’entraînement, mots appris, comparaison avec la semaine d’avant"> | <img src="docs/captures/18-duel.jpg" width="200" alt="Un duel gagné contre une amie : 9 à 6, 30 pièces"> | <img src="docs/captures/19-recueil.jpg" width="200" alt="Le recueil des proverbes déjà découverts"> | <img src="docs/captures/20-sens.jpg" width="200" alt="Le jeu : retrouver le sens d’un proverbe"> |
+
 ## Comment l’app est rangée
 
 Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
 
-- **Accueil** : l’essentiel du jour (la suite de la série, les révisions, les défis).
+- **Accueil** : l’essentiel du jour (le proverbe du jour, la suite de la série, les révisions, les défis, et le lundi le bilan de la semaine).
 - **Apprendre** : la série d’unités.
 - **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
 - **Explorer** : la Bibliothèque pour relire les cours, le voyage et la culture chinoise.
@@ -67,7 +71,7 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 
 ### S’entraîner sans se décourager
 - **L’entraînement rapide** : 10 questions mélangées sur les mots déjà vus, en 4 niveaux de difficulté. Facile et Normal affichent le pinyin et proposent un bouton **Indice** ; un mot raté revient en fin de série.
-- **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères.
+- **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères, et **« Quel est le sens ? »** pour retrouver le sens des proverbes de son recueil.
 - **Les examens impériaux**, pour valider son niveau.
 
 ### Découvrir la culture
@@ -75,7 +79,7 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - **Le zodiaque chinois** : votre animal et votre élément, selon la vraie date du Nouvel An chinois.
 - **La calligraphie au pinceau**, notée par le maître.
 - **Le jardin du lettré**, qui grandit avec vos progrès et change avec l’heure et les saisons.
-- **Un proverbe chinois** (成语) chaque jour.
+- **Un proverbe chinois** (成语) chaque jour, en tête de l’accueil. Chaque proverbe ouvert rejoint **mon recueil**, à relire quand on veut.
 
 ### La boutique
 - **Un marchand qui parle chinois** : il vous accueille (欢迎光临 !) et annonce chaque prix à voix haute, comme au marché.
@@ -91,16 +95,20 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - **Bao le panda** vous accompagne. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
+- **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.
 - **Ma collection** : toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
 - **Mes amis** : on s’ajoute une seule fois avec un code d’ami ; ensuite, les progrès de chacun se mettent à jour tout seuls. On compare, on s’encourage, et l’app annonce quand un ami change de niveau.
+- **Les duels** : on lance 10 questions à un ami, sur les unités finies par les deux. Il a 3 jours pour jouer les mêmes ; le gagnant reçoit 30 pièces.
 
 ## Vie privée
 
-Votre progression reste **sur votre appareil**. Une seule chose est envoyée en ligne : votre **carte d’ami**, pour que vos amis voient vos progrès.
+Votre progression reste **sur votre appareil**. Seules trois choses peuvent passer par un petit serveur ([Supabase](https://supabase.com)) :
 
-- **La carte d’ami** contient seulement le pseudo, l’image de profil et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée sur un petit serveur ([Supabase](https://supabase.com)) seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
-- **Mon compte** (Profil › Compte) : un mot de passe, modifiable, protège une **clé de liaison chiffrée**. Pour retrouver sa progression sur un autre appareil, on y colle la clé et on tape le mot de passe.
-- Une **sauvegarde** de la progression peut aussi être enregistrée dans un fichier (Profil › Compte).
+- **La carte d’ami** contient seulement le pseudo, l’image de profil et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
+- **La sauvegarde en ligne**, seulement si vous créez un compte (Profil › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien.
+- **Les duels** : les numéros d’ami des deux joueurs, les questions et les scores.
+
+Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre avec une **clé de liaison chiffrée** (Profil › Compte), ou l’enregistrer dans un **fichier de sauvegarde**.
 
 ## Côté technique
 

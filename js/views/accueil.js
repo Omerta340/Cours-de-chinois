@@ -10,6 +10,10 @@ import { xp, dailyChallenges, profile } from '../game.js';
 import { nextCardHTML, placementCardHTML, erreursCardHTML } from './serie.js';
 import { unitsDone } from '../serie.js';
 import { wishRowHTML, boostRowHTML } from './boutique.js';
+import { cloudActive } from './compte.js';
+import { weekCardHTML } from './semaine.js';
+import { duelCardsHTML } from './duels.js';
+import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
 
 export function viewAccueil() {
@@ -20,7 +24,7 @@ export function viewAccueil() {
   // Le proverbe du jour, sous Bao, pour tous.
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
   return started
-    ? `${installBanner()}${mascotHTML()}${proverbRowHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
+    ? `${installBanner()}${mascotHTML()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
        <div class="slim-list">${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
     : `${installBanner()}${mascotHTML()}${proverbRowHTML()}${nextCardHTML()}${placementCardHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
@@ -47,10 +51,12 @@ function reviewCard() {
 /* ---------- Petites lignes : sauvegarde, inscription ---------- */
 
 function backupReminder() {
+  // Sauvegarde en ligne active : plus besoin d'y penser
+  if (cloudActive()) return '';
   const last = load('lastBackup', 0);
   if (xp() < 300 || today() - last < 14) return '';
   return `<button class="slim-row" data-act="open-carte" data-sec="compte">${art('coffre')}
-    <span><b>Pensez à sauvegarder</b> · ${last ? 'dernière sauvegarde il y a plus de 2 semaines' : 'votre progression n’est que sur cet iPhone'}</span>${icon('play')}</button>`;
+    <span><b>Pensez à sauvegarder</b> · ${syncOn() ? 'activez la sauvegarde en ligne avec un compte' : last ? 'dernière sauvegarde il y a plus de 2 semaines' : 'votre progression n’est que sur cet iPhone'}</span>${icon('play')}</button>`;
 }
 
 function registerRow() {

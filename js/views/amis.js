@@ -10,7 +10,9 @@ import { syncOn, publishCard, fetchCards } from '../amis-sync.js';
 
 export const MAX_FRIENDS = 30; // une classe entière, et un classement qui reste lisible
 
+import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
 const friends = load('amis', []);
+export const friendsList = () => friends;
 const persist = () => save('amis', friends);
 registerFact('friends', () => friends.length);
 let sortKey = load('amisSort', 'x');
@@ -244,7 +246,7 @@ export function viewAmis() {
     </div>
 
     <h3 class="section-title">Classement <span class="muted small">${friends.length} / ${MAX_FRIENDS} amis</span></h3>
-    ${friends.length ? rankingHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !</p></div>`}
+    ${friends.length ? rankingHTML() + duelsSectionHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !</p></div>`}
     ${syncLineHTML()}`;
 }
 
@@ -280,7 +282,8 @@ function friendHTML(c) {
           ${compareRow('Fêtes', me.f, c.f, c.prev?.f)}
         </tbody>
       </table>
-      <button class="btn wide" data-act="amis-cheer" data-id="${c.i}">${art('force')} Envoyer un encouragement</button>
+      ${duelButtonHTML(c)}
+      <button class="btn ${duelsOn() && c.auto ? 'ghost' : ''} wide" data-act="amis-cheer" data-id="${c.i}">${art('force')} Envoyer un encouragement</button>
       ${syncOn() && c.auto ? '' : `<button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">${art('revision')} Lui demander son nouveau code</button>
       ${syncOn() ? '<p class="small muted">Ses progrès se mettront à jour tout seuls dès qu’il aura la dernière version de l’app.</p>' : ''}`}
       <button class="link danger-link" data-act="amis-remove" data-id="${c.i}">${removing ? `Confirmer : retirer ${esc(c.n)}` : 'Retirer de mes amis'}</button>

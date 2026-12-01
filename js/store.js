@@ -64,6 +64,8 @@ export function logActivity(ok) {
 }
 
 export const todayCount = () => activity[today()]?.n || 0;
+// Réponses d'un jour donné : { n, ok }
+export const activityOn = d => activity[d] || { n: 0, ok: 0 };
 export const goalReached = day => (activity[day]?.n || 0) >= settings.goal;
 
 // Jours protégés par une lanterne de série (boutique) : la série continue sans eux

@@ -1,10 +1,13 @@
-// Mon compte, sans serveur : un mot de passe (modifiable) protège une « clé de liaison » chiffrée.
-// Pour retrouver sa progression sur un autre appareil, on y colle la clé et on tape le mot de passe.
-// Le chiffrement (AES-GCM, clé dérivée du mot de passe par PBKDF2) se fait sur l'appareil : rien ne part sur Internet.
-import { $, esc, icon, load, save, toast, openSheet, art } from '../core.js';
+// Mon compte : un mot de passe (modifiable) protège toute la progression.
+// - Sauvegarde en ligne automatique : la progression est chiffrée sur l'appareil puis envoyée au serveur
+//   (docs/serveur-sauvegarde-duels.sql). Sur un autre appareil : numéro de compte + mot de passe.
+// - Sans Internet : une « clé de liaison » chiffrée, à coller sur l'autre appareil.
+// Le chiffrement (AES-GCM, clé dérivée du mot de passe par PBKDF2) se fait sur l'appareil : le serveur ne peut rien lire.
+import { $, esc, icon, load, save, toast, openSheet, art, onSave } from '../core.js';
 import { today } from '../store.js';
 import { profile, levelInfo } from '../game.js';
 import { myId, prettyId } from './amis.js';
+import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
 
 const ITER = 150000;
 const MIN = 6;
@@ -64,7 +67,7 @@ async function makeKey(password) {
 }
 
 async function openKey(text, password) {
-  const m = String(text || '').match(/ZWK1\.([A-Za-z0-9_-]+)/);
+  const m = String(text || '').match(/ZW[KC]1\.([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('format');
   const raw = unb64url(m[1]);
   const salt = raw.slice(1, 17), iv = raw.slice(17, 29), cipher = raw.slice(29);
@@ -75,20 +78,114 @@ async function openKey(text, password) {
   return obj;
 }
 
+/* ---------- Sauvegarde en ligne (automatique, chiffrée) ---------- */
+
+// zhongwen_cloud : { key : clé de chiffrement (tirée du mot de passe), salt, lecture : jeton pour relire, at, ok, err }
+let cloud = load('cloud', null);
+export const cloudActive = () => syncOn() && !!account() && !!cloud?.key;
+
+// Jeton de lecture : tiré du numéro de compte et du mot de passe (le même sur tous les appareils)
+async function lectureToken(id, password) {
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: te.encode(`zhongwen-lecture:${id}`), iterations: ITER, hash: 'SHA-256' }, await baseKey(password), 256);
+  return b64(new Uint8Array(bits));
+}
+// Active la sauvegarde en ligne (ou la renouvelle après un changement de mot de passe)
+async function enableCloud(password) {
+  const salt = rand(16);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, await baseKey(password), 256);
+  cloud = { key: b64(new Uint8Array(bits)), salt: b64(salt), lecture: await lectureToken(account().id, password), at: 0, ok: null };
+  save('cloud', cloud);
+}
+
+// Toute la progression, chiffrée avec la clé du compte (même format qu'une clé de liaison)
+async function sealCloud() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith('zhongwen_')) data[k] = localStorage.getItem(k);
+  }
+  const p = profile();
+  const plain = te.encode(JSON.stringify({ app: 'zhongwen', v: 1, id: account().id, name: p?.name || '', lv: levelInfo().lv, date: new Date().toISOString(), data }));
+  const zipped = await squeeze(plain, 'in');
+  const body = zipped || plain;
+  const key = await crypto.subtle.importKey('raw', unb64(cloud.key), 'AES-GCM', false, ['encrypt']);
+  const iv = rand(12);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, body));
+  const out = new Uint8Array(1 + 16 + 12 + cipher.length);
+  out[0] = zipped ? 1 : 0; out.set(unb64(cloud.salt), 1); out.set(iv, 17); out.set(cipher, 29);
+  return `ZWC1.${b64url(out)}`;
+}
+
+// Envoi : 20 secondes après le dernier changement, au plus une fois par minute, et en quittant l'app
+const QUIET = new Set(['cloud', 'amisSync', 'amiPublished', 'duels', 'duelsNoms']); // copies du serveur, qui changent toutes seules
+let timer = null, running = false, dirty = false;
+const schedule = ms => { clearTimeout(timer); timer = setTimeout(() => backupNow(), ms); };
+export async function backupNow({ force = false } = {}) {
+  if (!cloudActive() || running) return;
+  if (!force && !dirty && cloud.ok) return;
+  const wait = 60000 - (Date.now() - (cloud.at || 0));
+  if (!force && wait > 0) { schedule(wait); return; }
+  running = true;
+  dirty = false;
+  try {
+    await saveBackup(account().id, cloud.lecture, await sealCloud());
+    cloud = { ...cloud, at: Date.now(), ok: true, err: null };
+  } catch (e) {
+    dirty = true;
+    cloud = { ...cloud, at: Date.now(), ok: false, err: e?.message || 'reseau' };
+    schedule(90000);
+  }
+  save('cloud', cloud);
+  running = false;
+  redraw();
+}
+export function initCloud() {
+  onSave(key => { if (QUIET.has(key) || !cloudActive()) return; dirty = true; schedule(20000); });
+  // À l'ouverture : une sauvegarde si la dernière date de plus de 10 minutes (l'app a pu être fermée avant l'envoi)
+  if (cloudActive() && (!cloud.ok || Date.now() - cloud.at > 600000)) { dirty = true; schedule(8000); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) backupNow({ force: true }); });
+}
+
+const agoMin = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+function cloudLine() {
+  if (!syncOn()) return '';
+  if (!cloud?.key) return `
+    <div class="acct-form">
+      <p class="small"><b>Sauvegarde en ligne</b><br><span class="muted">Tapez votre mot de passe une fois : ensuite, toute votre progression est sauvegardée automatiquement, chiffrée.</span></p>
+      ${pw('acct-pass', 'Mot de passe du compte')}
+      <button class="btn small" data-act="acct-cloud-on">Activer la sauvegarde en ligne</button>
+    </div>`;
+  const msg = cloud.ok === true ? `à jour · ${agoMin(cloud.at)}`
+    : cloud.ok === null ? 'première sauvegarde en cours…'
+    : cloud.err === 'absent' ? 'en attente : le serveur doit encore être préparé'
+    : cloud.err === 'secret' ? 'refusée : ce compte est sauvegardé depuis un autre appareil'
+    : 'pas de connexion pour l’instant, nouvel essai bientôt';
+  return `<p class="small acct-cloud ${cloud.ok === false ? 'ko-text' : ''}"><span><b>Sauvegarde en ligne</b> : ${msg}</span>
+    <button class="link" data-act="acct-cloud-now">Sauvegarder maintenant</button></p>`;
+}
+
 /* ---------- Affichage ---------- */
 
 const pw = (id, label, auto = 'current-password') => `<input class="text-input" id="${id}" type="password" minlength="${MIN}" autocomplete="${auto}" placeholder="${label}" aria-label="${label}">`;
 const dayText = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function linkForm() {
-  return `
-    <div class="acct-form">
-      <p class="small"><b>Lier cet appareil à mon compte</b><br><span class="muted">Collez la clé de liaison créée sur votre autre appareil (ou choisissez son fichier), puis tapez votre mot de passe.</span></p>
+  const keyForm = `
+      <p class="small"><b>${syncOn() ? 'Sans Internet : avec une clé de liaison' : 'Lier cet appareil à mon compte'}</b><br><span class="muted">Collez la clé de liaison créée sur votre autre appareil (ou choisissez son fichier), puis tapez votre mot de passe.</span></p>
       <textarea class="text-input" id="acct-key" rows="3" placeholder="ZWK1.…" aria-label="Clé de liaison"></textarea>
       <label class="btn small ghost file-btn">Choisir le fichier de la clé<input type="file" accept=".txt,.zwk,text/plain" data-input="acct-file" hidden></label>
-      ${pw('acct-pass', 'Mot de passe du compte')}
+      ${pw('acct-pass2', 'Mot de passe du compte')}
+      <div class="row-center"><button class="btn ${syncOn() ? 'ghost' : ''}" data-act="acct-link">Lier cet appareil</button></div>`;
+  return `
+    <div class="acct-form">
+      ${syncOn() ? `
+        <p class="small"><b>Retrouver ma progression</b><br><span class="muted">Tapez votre numéro de compte (Profil › Compte sur l’autre appareil) et votre mot de passe.</span></p>
+        <input class="text-input" id="acct-id" autocomplete="username" autocapitalize="characters" placeholder="Numéro de compte (ABCD-2345)" aria-label="Numéro de compte">
+        ${pw('acct-pass', 'Mot de passe du compte')}
+        <div class="row-center"><button class="btn" data-act="acct-fetch">Récupérer ma progression</button></div>
+        <details class="acct-more"><summary class="small">Sans Internet : avec une clé de liaison</summary>${keyForm.replace(/<p class="small"><b>Sans Internet : avec une clé de liaison<\/b><br>/, '<p class="small">')}</details>` : keyForm}
       <p class="small ko-text">Attention : la progression actuelle de cet appareil sera remplacée par celle du compte.</p>
-      <div class="row-center"><button class="btn" data-act="acct-link">Lier cet appareil</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
+      <button class="link" data-act="acct-mode" data-mode="">Annuler</button>
     </div>`;
 }
 
@@ -97,13 +194,13 @@ function boxInner() {
   if (!a) {
     if (mode === 'create') return `
       <div class="acct-form">
-        <p class="small muted">Choisissez un mot de passe d’au moins ${MIN} caractères. Notez-le bien : sans serveur, personne ne pourra le retrouver pour vous.</p>
+        <p class="small muted">Choisissez un mot de passe d’au moins ${MIN} caractères. Notez-le bien : il chiffre votre progression, personne ne pourra le retrouver pour vous.</p>
         ${pw('acct-new', 'Mot de passe', 'new-password')}${pw('acct-new2', 'Confirmer le mot de passe', 'new-password')}
         <div class="row-center"><button class="btn" data-act="acct-create">Créer mon compte</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
       </div>`;
     if (mode === 'link') return linkForm();
     return `
-      <p class="small">Un compte protégé par un mot de passe vous permet de retrouver toute votre progression sur un autre appareil (nouveau téléphone, iPad…).</p>
+      <p class="small">${syncOn() ? 'Un compte protégé par un mot de passe sauvegarde automatiquement toute votre progression en ligne, chiffrée. Sur un autre appareil (nouveau téléphone, iPad, ou l’app installée après Safari), votre numéro de compte et votre mot de passe suffisent.' : 'Un compte protégé par un mot de passe vous permet de retrouver toute votre progression sur un autre appareil (nouveau téléphone, iPad…).'}</p>
       <div class="row-center">
         <button class="btn" data-act="acct-mode" data-mode="create">${icon('check')} Créer mon compte</button>
         <button class="btn ghost" data-act="acct-mode" data-mode="link">J’ai déjà un compte</button>
@@ -133,14 +230,15 @@ function boxInner() {
     </div>`;
   if (mode === 'forgot') return `${head}
     <div class="acct-form">
-      <p class="small">Sans serveur, personne ne peut retrouver votre mot de passe. Votre progression reste bien sur cet appareil : vous pouvez choisir un nouveau mot de passe. Les clés de liaison déjà créées ne fonctionneront plus.</p>
+      <p class="small">Personne ne peut retrouver votre mot de passe. Votre progression reste bien sur cet appareil : vous pouvez choisir un nouveau mot de passe. Les clés de liaison déjà créées ne fonctionneront plus${syncOn() ? ', et la sauvegarde en ligne sera refaite avec le nouveau' : ''}.</p>
       ${pw('acct-new', 'Nouveau mot de passe', 'new-password')}${pw('acct-new2', 'Confirmer le mot de passe', 'new-password')}
       <div class="row-center"><button class="btn" data-act="acct-reset">Choisir ce mot de passe</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
     </div>`;
   if (mode === 'link') return head + linkForm();
   return `${head}
+    ${cloudLine()}
     <div class="acct-actions">
-      <button class="btn" data-act="acct-mode" data-mode="key">${art('envoyer')} Lier un autre appareil</button>
+      <button class="btn ${cloudActive() ? 'ghost' : ''}" data-act="acct-mode" data-mode="key">${art('envoyer')} ${cloudActive() ? 'Clé de liaison (sans Internet)' : 'Lier un autre appareil'}</button>
       <button class="btn ghost" data-act="acct-mode" data-mode="change">Changer le mot de passe</button>
       <button class="link" data-act="acct-mode" data-mode="link">Récupérer un compte sur cet appareil</button>
       <button class="link" data-act="acct-mode" data-mode="forgot">Mot de passe oublié ?</button>
@@ -176,15 +274,50 @@ export async function readKeyFile(input) {
   if (box) box.value = text.trim();
 }
 
+// Remplace la progression de cet appareil par celle du compte
+function restore(obj, who) {
+  if (!confirm(`Remplacer la progression de cet appareil par celle de ${who} ?`)) return;
+  Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
+  Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
+  location.reload();
+}
+
 export const compteActions = {
   'acct-mode'(el) { mode = el.dataset.mode || null; lastKey = null; redraw(); },
   async 'acct-create'() {
     const p = await newPasswordOK();
     if (!p) return;
     await setPassword(p);
+    if (syncOn()) await enableCloud(p);
     mode = null;
     redraw();
-    toast('Compte créé ! Vous pouvez maintenant lier un autre appareil.');
+    toast(syncOn() ? 'Compte créé ! Votre progression est maintenant sauvegardée en ligne.' : 'Compte créé ! Vous pouvez maintenant lier un autre appareil.');
+    backupNow({ force: true });
+  },
+  async 'acct-cloud-on'() {
+    const p = val('acct-pass');
+    if (!(await checkPassword(p))) { toast('Mot de passe incorrect.'); return; }
+    await enableCloud(p);
+    redraw();
+    toast('Sauvegarde en ligne activée.');
+    backupNow({ force: true });
+  },
+  'acct-cloud-now'() { backupNow({ force: true }); toast('Sauvegarde en cours…'); },
+  async 'acct-fetch'() {
+    const id = val('acct-id').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const p = val('acct-pass');
+    if (!/^[A-Z2-9]{8}$/.test(id)) { toast('Le numéro de compte a 8 lettres et chiffres, comme ABCD-2345.'); return; }
+    if (!p) { toast('Tapez votre mot de passe.'); return; }
+    toast('Recherche de votre sauvegarde…');
+    let row;
+    try { row = await loadBackup(id, await lectureToken(id, p)); } catch (e) {
+      toast(e?.message === 'absent' ? 'Le serveur n’est pas encore prêt pour la sauvegarde en ligne.' : 'Pas de connexion : réessayez dans un moment.');
+      return;
+    }
+    if (!row) { toast('Aucune sauvegarde pour ce numéro et ce mot de passe.'); return; }
+    let obj;
+    try { obj = await openKey(row.donnees, p); } catch { toast('Sauvegarde illisible avec ce mot de passe.'); return; }
+    restore(obj, `${obj.name || 'ce compte'} (niveau ${obj.lv || '?'}, sauvegardée le ${new Date(row.maj).toLocaleDateString('fr-FR')})`);
   },
   async 'acct-key'() {
     const p = val('acct-pass');
@@ -214,26 +347,26 @@ export const compteActions = {
     const p = await newPasswordOK();
     if (!p) return;
     await setPassword(p);
+    if (syncOn() && cloud?.key) await enableCloud(p);
     mode = null;
     redraw();
     toast('Mot de passe changé. Les anciennes clés restent protégées par l’ancien mot de passe.');
+    backupNow({ force: true });
   },
   async 'acct-reset'() {
     const p = await newPasswordOK();
     if (!p) return;
     await setPassword(p);
+    if (syncOn() && cloud?.key) await enableCloud(p);
     mode = null;
     redraw();
     toast('Nouveau mot de passe enregistré.');
+    backupNow({ force: true });
   },
   async 'acct-link'() {
     let obj;
-    try { obj = await openKey(val('acct-key'), val('acct-pass')); }
+    try { obj = await openKey(val('acct-key'), val('acct-pass2') || val('acct-pass')); }
     catch (e) { toast(e?.message === 'format' ? 'Clé non reconnue : collez la clé complète (elle commence par ZWK1.).' : 'Mot de passe incorrect, ou clé abîmée.'); return; }
-    const who = `${obj.name || 'ce compte'} (niveau ${obj.lv || '?'}, clé du ${new Date(obj.date).toLocaleDateString('fr-FR')})`;
-    if (!confirm(`Remplacer la progression de cet appareil par celle de ${who} ?`)) return;
-    Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
-    Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
-    location.reload();
+    restore(obj, `${obj.name || 'ce compte'} (niveau ${obj.lv || '?'}, clé du ${new Date(obj.date).toLocaleDateString('fr-FR')})`);
   },
 };

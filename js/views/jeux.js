@@ -1,6 +1,7 @@
-// Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères.
-import { WORDS, DRILL, TONES } from '../data.js';
-import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
+// Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes).
+import { WORDS, DRILL, TONES, CHENGYU } from '../data.js';
+import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
+import { proverbsCollected } from './explorer.js';
 import { tonesOf } from '../pinyin.js';
 import { isSeen } from '../store.js';
 import { reward, countAnswer } from '../game.js';
@@ -12,7 +13,11 @@ export const GAMES = [
   { id: 'pluie', title: 'Pluie de caractères', zh: '字雨', icon: 'pluie', desc: 'Touchez le bon caractère avant qu’il ne tombe.' },
   { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: 'chrono', desc: 'Un maximum de tons justes en 60 secondes.' },
   { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: 'puzzle', desc: 'Réunissez deux morceaux pour former un caractère.' },
+  { id: 'proverbes', title: 'Quel est le sens ?', zh: '成语', icon: 'rouleau', desc: 'Retrouvez le sens des proverbes de votre recueil.' },
 ];
+// Le jeu des proverbes s'ouvre avec 4 proverbes dans le recueil
+const PROV_MIN = 4;
+const gameLocked = g => g.id === 'proverbes' && proverbsCollected().length < PROV_MIN;
 
 const best = load('bestScores', {});
 const setBest = (id, score, lowerIsBetter = false) => {
@@ -37,14 +42,14 @@ function menuHTML() {
     <section class="hero">
       <p class="eyebrow">游戏 · Mini-jeux</p>
       <h2>Apprendre en s’amusant</h2>
-      <p>Quatre petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
+      <p>Cinq petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
     </section>
     <div class="game-grid">${GAMES.map(g => `
-      <button class="game-tile g-${g.id}" data-act="game-start" data-id="${g.id}">
+      <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
         <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
-        <small>${g.desc}</small>
+        <small>${gameLocked(g) ? `Dès ${PROV_MIN} proverbes dans votre recueil (${proverbsCollected().length} / ${PROV_MIN})` : g.desc}</small>
         ${best[g.id] !== undefined ? `<span class="game-best">Record : ${g.id === 'paires' ? `${best[g.id]} s` : best[g.id]}</span>` : ''}
       </button>`).join('')}
     </div>`;
@@ -398,6 +403,42 @@ function pickPiece(k) {
   rerender();
 }
 
+/* =========================================================
+   5. Quel est le sens ? (proverbes du recueil)
+   ========================================================= */
+
+function startProverbes() {
+  const mine = proverbsCollected();
+  const all = CHENGYU.map((_, k) => k);
+  const list = shuffle(mine).slice(0, 8).map(i => ({ i, options: shuffle([i, ...shuffle(all.filter(k => k !== i)).slice(0, 3)]), picked: null }));
+  state.game = { id: 'proverbes', emoji: 'rouleau', list, pos: 0, score: 0, end: false };
+}
+
+function proverbesHTML(g) {
+  if (g.end) {
+    return topHTML('Quel est le sens ?') + endHTML(g, `<h3>${g.score === g.list.length ? 'Un vrai lettré !' : 'Bien joué !'}</h3>
+      <p><b>${g.score}</b> / ${g.list.length} proverbes compris</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+  }
+  const q = g.list[g.pos];
+  const [h, py, , litt] = CHENGYU[q.i];
+  const answered = q.picked !== null;
+  const opts = q.options.map(k => {
+    const cls = answered && k === q.i ? 'right' : answered && k === q.picked ? 'wrong' : '';
+    return `<button class="opt ${cls}" data-act="prov-pick" data-k="${k}" ${answered ? 'disabled' : ''}><span>${esc(CHENGYU[k][2])}</span></button>`;
+  }).join('');
+  return `${topHTML('Quel est le sens ?', `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">Que veut dire ce proverbe ?</p>
+    <div class="card prompt small-prompt">
+      <span class="hz big">${hz(h, py)}</span>
+      <span>${pinyinHTML(py)}</span>
+      ${sayBtn(h)}
+    </div>
+    <div class="opts text">${opts}</div>
+    ${answered ? `
+      <div class="quiz-fb ${q.picked === q.i ? 'ok' : 'ko'} column"><b>${q.picked === q.i ? 'Bravo !' : 'Presque…'}</b><span class="small">Mot à mot : « ${esc(litt)} »</span></div>
+      <button class="btn wide" data-act="prov-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : ''}`;
+}
+
 /* ---------- Vue et actions ---------- */
 
 export function viewJeux() {
@@ -411,13 +452,17 @@ export function viewJeux() {
   }
   if (g.id === 'paires' && !g.end) setTimeout(tickPaires, 300);
   if (g.id === 'course') return courseHTML(g);
+  if (g.id === 'proverbes') return proverbesHTML(g);
   return assembleurHTML(g);
 }
 
-const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur };
+const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes };
+// Lancer un jeu depuis un autre écran (le recueil de proverbes)
+export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
 
 export const jeuxActions = {
   'game-start'(el) {
+    if (gameLocked({ id: el.dataset.id })) { toast('Ouvrez le proverbe du jour sur l’Accueil chaque jour : dès 4 proverbes dans votre recueil, ce jeu s’ouvre.'); return; }
     cancelAnimationFrame(rainFrame);
     STARTERS[el.dataset.id]();
     rerender(false);
@@ -455,5 +500,28 @@ export const jeuxActions = {
     } else newTray();
     rerender(false);
   },
+  'prov-pick'(el) {
+    const g = state.game;
+    const q = g?.list[g.pos];
+    if (!q || q.picked !== null) return;
+    q.picked = Number(el.dataset.k);
+    const ok = q.picked === q.i;
+    if (ok) g.score++;
+    sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok);
+    speak(CHENGYU[q.i][0]);
+    rerender();
+  },
+  'prov-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) g.pos++;
+    else {
+      g.end = true;
+      g.newBest = setBest('proverbes', g.score);
+      if (g.score) reward('game', { id: 'proverbes', xp: 10 + g.score * 5 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
 };
-
