@@ -86,7 +86,8 @@ set search_path = public, extensions
 as $$
   select exists (select 1 from public.cartes c where c.id = p_id and c.secret_hash = crypt(p_secret, c.secret_hash));
 $$;
-revoke all on function public.secret_ok(text, text) from public;
+-- Fonction interne : Supabase donne d'office l'exécution à anon et authenticated, on la leur retire
+revoke all on function public.secret_ok(text, text) from public, anon, authenticated;
 
 -- Lancer un duel, avec son propre score
 create or replace function public.lancer_duel(p_de text, p_secret text, p_a text, p_questions jsonb, p_score int)
