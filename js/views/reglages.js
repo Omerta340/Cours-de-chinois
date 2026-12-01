@@ -92,17 +92,16 @@ function settingsHTML() {
       ${group('cible', 'Apprentissage',
         row('Objectif du jour', 'Réponses par jour pour prolonger votre série', '', choice('goal', [10, 20, 30, 50], v => `${v}`))
         + row('Nouveaux mots par jour', 'Ajoutés aux révisions du jour', '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
-        + row('Difficulté des quiz par défaut', '', '', `<div class="seg compact">${DIFFICULTIES.map(d =>
+        + row('Difficulté de l’entraînement', 'Onglet Jouer › Entraînement', '', `<div class="seg compact">${DIFFICULTIES.map(d =>
           `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`))}
 
       ${group('coffre', 'Mes données',
-        row('Sauvegarder ma progression', 'Une copie dans un fichier, à garder en lieu sûr', `<button class="btn small" data-act="backup-export">Sauvegarder</button>`)
-        + row('Restaurer une sauvegarde', 'Remplace la progression actuelle', `<label class="btn small ghost file-btn">Restaurer<input type="file" accept="application/json,.json" data-input="import" hidden></label>`)
+        row('Sauvegarde et compte', 'Sauvegarder, restaurer ou retrouver sa progression : Profil › Compte', `<button class="btn small" data-act="open-carte" data-sec="compte">Ouvrir</button>`)
         + row(`Erreurs signalées <span class="muted small">${reportCount()}</span>`, 'La liste des erreurs que vous avez notées, à partager', `<button class="btn small ghost" data-act="open-reports">Voir</button>`)
         + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`))}
 
       ${group('ℹ️', 'À propos',
-        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 leçons, 8 histoires, 4 mini-jeux · version du 30 novembre (carte et fêtes)', '')
+        row('Zhōngwén', 'Apprendre le mandarin depuis le français · 352 mots, 16 unités, 8 histoires, 4 mini-jeux · version du 1er décembre (la série en unités)', '')
         + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
         + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''))}
     </div>`;
@@ -141,7 +140,7 @@ export const reglagesActions = {
   'settings-shop'() { setShopTab('skins'); openShop(); },
   'settings-register'() {
     closeSheet();
-    state.tab = 'profil'; save('tab', 'profil'); state.profSec = 'moi'; save('profSec', 'moi');
+    state.tab = 'profil'; state.profSec = 'moi'; save('profSec', 'moi');
     rerender(false);
     setTimeout(() => $('#reg-name')?.focus(), 300);
   },

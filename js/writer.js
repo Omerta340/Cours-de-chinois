@@ -80,6 +80,12 @@ export function practice() {
   });
 }
 
+// Tracé noté dans la série : onDone(nombre d'erreurs) à la fin
+export function traceQuiz(onDone) {
+  if (!current) return;
+  current.quiz({ showHintAfterMisses: 2, onComplete: ({ totalMistakes }) => onDone(totalMistakes) });
+}
+
 function setMsg(t) {
   const m = document.querySelector('.writer .writer-msg');
   if (m) m.textContent = t;

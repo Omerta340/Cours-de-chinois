@@ -429,7 +429,7 @@ async function openScroll(id) {
 /* ---------- Actions ---------- */
 
 export const pinceauActions = {
-  'calli-open'() { state.tab = 'logique'; state.logicSec = 'pinceau'; save('logicSec', 'pinceau'); save('tab', 'logique'); rerender(false); window.scrollTo(0, 0); },
+  'calli-open'() { state.tab = 'logique'; state.logicSec = 'pinceau'; save('logicSec', 'pinceau'); rerender(false); window.scrollTo(0, 0); },
   'calli-char'(el) {
     C.ch = el.dataset.ch; save('calliChar', C.ch);
     C.strokes = []; C.result = null; C.glyph = null;

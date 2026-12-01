@@ -1,7 +1,7 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art } from './core.js';
-import { today, streak, isMastered, isLessonDone, todayCount } from './store.js';
+import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone } from './store.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
@@ -35,16 +35,16 @@ export const difficultyOf = id => DIFFICULTIES.find(d => d.id === id) || DIFFICU
 // Badges : [id, caractère, nom, condition]
 export const BADGES = [
   ['first', '始', 'Premier pas', 'Donner une première bonne réponse'],
-  ['lesson', '课', 'Premier cours', 'Terminer une leçon'],
-  ['allLessons', '全', 'Lettré accompli', 'Terminer toutes les leçons'],
+  ['lesson', '课', 'Premier cours', 'Terminer une unité de la série'],
+  ['allLessons', '全', 'Lettré accompli', 'Terminer toutes les unités'],
   ['streak3', '三', 'Trois jours', 'Série de 3 jours'],
   ['streak7', '周', 'Une semaine', 'Série de 7 jours'],
   ['streak30', '月', 'Un mois', 'Série de 30 jours'],
   ['words50', '词', 'Vocabulaire', 'Maîtriser 50 mots'],
   ['words150', '博', 'Érudit', 'Maîtriser 150 mots'],
   ['words300', '圣', 'Sage', 'Maîtriser 300 mots'],
-  ['perfect', '完', 'Sans faute', 'Réussir un quiz sans erreur'],
-  ['expert', '龙', 'Cœur de dragon', 'Réussir un quiz Expert sans erreur'],
+  ['perfect', '完', 'Sans faute', 'Finir une partie ou un entraînement sans erreur'],
+  ['expert', '龙', 'Cœur de dragon', 'Finir un entraînement Expert sans erreur'],
   ['ear', '耳', 'Oreille d’or', 'Reconnaître 50 tons à l’oreille'],
   ['brush', '笔', 'Calligraphe', 'Tracer 10 caractères'],
   ['combo', '连', 'Enchaînement', 'Faire un combo de 10'],
@@ -55,11 +55,11 @@ export const BADGES = [
   ['brevet', '证', 'Diplômé', 'Obtenir un premier brevet'],
   ['brevets5', '典', 'Collectionneur', 'Obtenir 5 brevets'],
   ['palais', '殿', 'Lauréat du palais', 'Réussir l’examen du palais'],
-  ['centurion', '百', 'Centurion', 'Réussir 100 réponses de quiz'],
+  ['centurion', '百', 'Centurion', 'Donner 100 bonnes réponses'],
   ['oreille200', '调', 'Oreille parfaite', 'Reconnaître 200 tons'],
   ['streak14', '半', 'Deux semaines', 'Série de 14 jours'],
   ['conteur', '故', 'Conteur', 'Lire 8 histoires'],
-  ['sansfaute5', '满', 'Cinq sans faute', 'Réussir 5 quiz sans aucune erreur'],
+  ['sansfaute5', '满', 'Cinq sans faute', 'Finir 5 séries d’exercices sans aucune erreur'],
   ['voyage', '旅', 'Grand voyageur', 'Terminer 8 étapes du voyage'],
   ['chasseur', '宝', 'Chasseur de trésors', 'Ouvrir 7 coffres du jour'],
   ['festival', '节', 'Festivalier', 'Participer à une fête chinoise'],
@@ -157,11 +157,11 @@ export const SKINS = [
 
 // Défis du jour possibles
 const CHALLENGES = [
-  { id: 'correct', target: 10, label: 'Réussir 10 réponses de quiz' },
+  { id: 'correct', target: 10, label: 'Donner 10 bonnes réponses' },
   { id: 'tones', target: 8, label: 'Reconnaître 8 tons à l’oreille' },
   { id: 'cards', target: 15, label: 'Réviser 15 cartes' },
   { id: 'trace', target: 2, label: 'Tracer 2 caractères' },
-  { id: 'hardQuiz', target: 1, label: 'Finir un quiz en Difficile ou Expert' },
+  { id: 'part', target: 2, label: 'Terminer 2 parties de la série' },
   { id: 'combo', target: 6, label: 'Faire un combo de 6' },
   { id: 'speak', target: 3, label: 'Prononcer 3 mots' },
   { id: 'ordre', target: 3, label: 'Remettre 3 phrases dans l’ordre' },
@@ -220,7 +220,8 @@ function seeded(n) { let x = Math.sin(n * 9301 + 49297) * 233280; return x - Mat
 
 export function dailyChallenges() {
   const t = today();
-  if (!g.daily || g.daily.day !== t) {
+  // (un défi qui n'existe plus, d'une ancienne version, fait retirer les défis du jour)
+  if (!g.daily || g.daily.day !== t || g.daily.ids.some(id => !CHALLENGES.some(c => c.id === id))) {
     const pool = [...CHALLENGES];
     const picked = [];
     for (let i = 0; i < 3; i++) picked.push(pool.splice(Math.floor(seeded(t * 7 + i) * pool.length), 1)[0].id);
@@ -336,6 +337,14 @@ function checkGoal() {
   }
 }
 
+// Une réponse donnée hors des quiz (mini-jeux, jeu de rôle, histoires) : elle compte pour l'objectif du jour
+export function countAnswer(ok, { tone = null } = {}) {
+  if (tone !== null) logTone(tone.actual, tone.picked); else logActivity(ok);
+  if (tone !== null && ok) { g.counts.tones++; progressChallenge('tones'); }
+  persist();
+  checkGoal();
+}
+
 /* Événements envoyés par les écrans.
    ctx : { mult (difficulté), combo } */
 export function reward(event, ctx = {}) {
@@ -359,9 +368,10 @@ export function reward(event, ctx = {}) {
     case 'ordre-ok': g.counts.correct++; gain(15 * mult * comboBonus); progressChallenge('ordre'); progressChallenge('correct'); break;
     case 'ordre-ko': gain(3); break;
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
-    case 'trace': g.counts.traced++; gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
+    case 'trace': g.counts.traced++; logActivity(true); gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
     case 'fete-mission': gain(30, 10, 'Mission de fête réussie !'); break;
-    case 'lesson': gain(100, 30, 'Leçon terminée !'); break;
+    case 'part': gain(30, 8, 'Partie terminée !'); progressChallenge('part'); break;
+    case 'lesson': gain(100, 30, 'Unité terminée !'); break;
     case 'brevet': gain(150, 60, 'Brevet obtenu !'); break;
     case 'story': gain(40, 15, 'Histoire comprise !'); break;
     case 'game':
@@ -373,8 +383,7 @@ export function reward(event, ctx = {}) {
     case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
     case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), 'Scène réussie !'); tire('scene'); break;
     case 'quiz-end':
-      if (ctx.perfect) gain(50 * mult, 20, 'Quiz sans faute !');
-      if (ctx.hard) progressChallenge('hardQuiz');
+      if (ctx.perfect) gain(50 * mult, 20, 'Sans faute !');
       if (ctx.perfect) { g.counts.perfect = (g.counts.perfect || 0) + 1; unlock('perfect'); }
       if (ctx.perfect && ctx.expert) unlock('expert');
       break;
@@ -670,7 +679,7 @@ export const festivalClaimed = fete => !!(g.festivals || {})[`${fete.id}-${fete.
 
 const UNLOCK_TEXT = {
   level: n => `niveau ${n}`,
-  lessons: n => `${n} leçons`,
+  lessons: n => `${n} unités`,
   streak: n => `série de ${n} jours`,
   words: n => `${n} mots maîtrisés`,
   brevets: n => `${n} brevet${n > 1 ? 's' : ''}`,
@@ -772,19 +781,19 @@ const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 export const TROPHIES = [
   { id: 'mots', fr: 'Vocabulaire', zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: 'mots maîtrisés', desc: n => `${n} mots maîtrisés` },
   { id: 'serie', fr: 'Assiduité', zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: 'jours de suite', desc: n => `une série de ${n} jours` },
-  { id: 'lecons', fr: 'Parcours', zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: 'leçons', desc: n => (n === LESSONS.length ? 'toutes les leçons' : `${n} leçons terminées`) },
+  { id: 'lecons', fr: 'Série', zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: 'unités', desc: n => (n === LESSONS.length ? 'toutes les unités' : `${n} unités terminées`) },
   { id: 'reponses', fr: 'Bonnes réponses', zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: 'bonnes réponses', desc: n => `${n} bonnes réponses` },
   { id: 'tons', fr: 'Oreille musicale', zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: 'tons reconnus', desc: n => `${n} tons reconnus` },
   { id: 'pinceau', fr: 'Calligraphe', zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: 'caractères tracés', desc: n => `${n} caractères tracés` },
   { id: 'brevets', fr: 'Diplômé', zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: 'brevets', desc: n => (n === 17 ? 'tous les brevets' : `${n} brevets obtenus`) },
-  { id: 'examens', fr: 'Examens impériaux', zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: 'examens', desc: n => (n === 4 ? 'les 4 examens impériaux' : plural(n, 'examen impérial réussi', 'examens impériaux réussis')) },
+  { id: 'examens', fr: 'Examens impériaux', zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: 'examens', one: 'examen', desc: n => (n === 4 ? 'les 4 examens impériaux' : plural(n, 'examen impérial réussi', 'examens impériaux réussis')) },
   { id: 'jeux', fr: 'Joueur', zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: 'parties', desc: n => `${n} parties de mini-jeux` },
   { id: 'scenes', fr: 'Comédien', zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: 'scènes', desc: n => (n === SCENES.length ? 'toute « Une journée en Chine »' : `${n} scènes du jeu de rôle`) },
   { id: 'histoires', fr: 'Lecteur', zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: 'histoires', desc: n => (n === STORIES.length ? 'toutes les histoires' : `${n} histoires lues`) },
   { id: 'voyage', fr: 'Prêt à partir', zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: 'phrases de survie', desc: n => (n === PHRASES ? 'toutes les phrases de survie' : `${n} phrases de survie sues`) },
-  { id: 'fetes', fr: 'Fêtes chinoises', zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: 'fêtes', desc: n => plural(n, 'fête célébrée', 'fêtes célébrées') },
+  { id: 'fetes', fr: 'Fêtes chinoises', zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: 'fêtes', one: 'fête', desc: n => plural(n, 'fête célébrée', 'fêtes célébrées') },
   { id: 'jardin', fr: 'Jardinier', zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 15, 27], unit: 'éléments du jardin', desc: n => (n === 27 ? 'le jardin complet' : `${n} éléments du jardin`) },
-  { id: 'amis', fr: 'Amitié', zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: 'amis', desc: n => plural(n, 'ami', 'amis') },
+  { id: 'amis', fr: 'Amitié', zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: 'amis', one: 'ami', desc: n => plural(n, 'ami', 'amis') },
   { id: 'niveau', fr: 'Grand lettré', zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: 'niveaux', desc: n => `niveau ${n}` },
 ];
 

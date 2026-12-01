@@ -188,7 +188,7 @@ function friendHTML(c) {
           ${compareRow('Niveau', lvOf(me.x), lv)}
           ${compareRow('Série (jours)', me.s, c.s)}
           ${compareRow('Mots maîtrisés', me.w, c.w)}
-          ${compareRow('Leçons', me.le, c.le)}
+          ${compareRow('Unités', me.le, c.le)}
           ${compareRow('Brevets', me.b, c.b)}
           ${compareRow('Badges', me.g, c.g)}
           ${compareRow('Jardin', me.j, c.j)}
@@ -291,7 +291,7 @@ export const amisActions = {
     if (r.status === 'added' || r.status === 'updated') {
       sfx('chime');
       pending = null;
-      state.tab = 'profil'; save('tab', 'profil');
+      state.tab = 'profil';
       state.profSec = 'amis'; save('profSec', 'amis');
       closeSheet();
       rerender(false);

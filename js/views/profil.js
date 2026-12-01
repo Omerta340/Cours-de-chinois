@@ -63,7 +63,7 @@ export function viewProfil() {
 // Ouvre l'onglet Profil (depuis les réglages, une notification…)
 export function openCarte(sec = 'moi') {
   closeSheet();
-  state.tab = 'profil'; save('tab', 'profil');
+  state.tab = 'profil';
   state.profSec = sec; save('profSec', sec);
   rerender(false);
   window.scrollTo(0, 0);
@@ -84,7 +84,7 @@ function actionChips() {
   return `
     <div class="profile-actions">
       <button class="chip" data-act="open-badges"><span class="hz">章</span> Badges <small>${badgeCount()}/${BADGES.length}</small></button>
-      <button class="chip" data-act="open-shop" aria-label="Boutique">${coinIcon()} ${coins()}</button>
+      <button class="chip" data-act="open-shop">${coinIcon()} Boutique <small>${coins()}</small></button>
       <button class="chip" data-act="open-grades"><span class="hz">科</span> Grades</button>
     </div>`;
 }
@@ -133,9 +133,11 @@ function moiHTML() {
         <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="Pseudo">
         <button class="btn small" data-act="profile-rename">Renommer</button>
       </div>` : ''}
-    <button class="card share-card" data-act="share-progress"><span class="games-emoji">${art('photo')}</span>
-      <span class="lesson-meta"><small>Partager</small><b>Ma carte de progrès</b></span><span class="go">${icon('play')}</span></button>
-    ${streakCard()}${statsHTML()}`;
+    ${streakCard()}
+    <div class="slim-list">
+      <button class="slim-row" data-act="open-stats">${art('cible')}<span><b>Mes statistiques</b> · activité, mots par thème, tons confondus</span>${icon('play')}</button>
+      <button class="slim-row" data-act="share-progress">${art('photo')}<span><b>Partager</b> · ma carte de progrès</span>${icon('play')}</button>
+    </div>`;
 }
 
 /* ---------- Série et objectif du jour ---------- */
@@ -160,7 +162,7 @@ function streakCard() {
           <span><b>${Math.min(done, goal)}</b><small>/${goal}</small></span>
         </div>
       </div>
-      <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (cartes, quiz, exercices)`}</div>
+      <div class="goal-line small">${done >= goal ? '✓ Objectif du jour atteint !' : `Objectif du jour : ${goal} réponses (série, cartes, jeux…)`}</div>
       ${weekChart(days, goal)}
       <div class="chart-legend small"><span class="goal-key"></span> objectif ${goal} réponses par jour <i class="sw-reached"></i> objectif atteint</div>
     </div>`;
@@ -186,7 +188,7 @@ function statsHTML() {
   })();
   const toneMsg = worst
     ? `Votre confusion la plus fréquente : entendre le <b class="t${worst.a}">${worst.a}<sup>${worst.a === 1 ? 'er' : 'e'}</sup> ton</b> et répondre le <b class="t${worst.b}">${worst.b}<sup>${worst.b === 1 ? 'er' : 'e'}</sup></b>.`
-    : 'Faites l’exercice « Entraîner son oreille » (Apprendre › Tons) pour voir quels tons vous confondez.';
+    : 'Reconnaissez des tons à l’oreille (unité 1 de la série, ou Explorer › Les tons) pour voir lesquels vous confondez.';
   const day = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
   return `
@@ -249,7 +251,7 @@ function trophiesHTML() {
           <span class="troph-tiers" aria-label="Niveau ${tier ? TIERS[tier].fr : 'aucun'}">${[1, 2, 3].map(t => `<i class="${tier >= t ? `on t${t}` : ''}"></i>`).join('')}</span>
           ${next
             ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>
-               <small>${value} / ${next} ${esc(tr.unit)}<br><span class="muted">${TIERS[tier + 1].fr} : ${esc(tr.desc(next))}</span></small>`
+               <small>${value} / ${next} ${esc(next > 1 || !tr.one ? tr.unit : tr.one)}<br><span class="muted">${TIERS[tier + 1].fr} : ${esc(tr.desc(next))}</span></small>`
             : `<small class="ok-text">Or obtenu ! ${esc(tr.desc(tr.need[2]))}</small>`}
         </div>`;
     }).join('')}</div>
@@ -267,6 +269,14 @@ function lockText(item) {
   return `${coinIcon()} ${item.price} · boutique`;
 }
 
+// Ce qu'on possède d'abord ; le reste est replié sous « À débloquer »
+function ownedFirst(items, owned, ownedHTML, lockedHTML, cls) {
+  const have = items.filter(owned);
+  const rest = items.filter(x => !owned(x));
+  return `${have.length ? `<div class="${cls}">${have.map(ownedHTML).join('')}</div>` : ''}
+    ${rest.length ? `<details class="coll-more"><summary>À débloquer <small>${rest.length}</small></summary><div class="${cls}">${rest.map(lockedHTML).join('')}</div></details>` : ''}`;
+}
+
 function collectionHTML(p) {
   const planted = load('garden', {});
   const festivals = Object.keys((load('game', {}).festivals) || {}).length;
@@ -282,33 +292,34 @@ function collectionHTML(p) {
   let body = '';
   if (collTab === 'images') {
     body = `<p class="small muted">Touchez une image pour la porter.</p>
-      <div class="coll-grid">${AVATARS.map(a => ownsAvatar(a.id)
-        ? `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`
-        : `<div class="coll-item locked">${avatarHTML(a.id)}<small>${esc(a.fr)}</small><em>${lockText(a)}</em></div>`).join('')}</div>
+      ${ownedFirst(AVATARS, a => ownsAvatar(a.id),
+        a => `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`,
+        a => `<div class="coll-item locked">${avatarHTML(a.id)}<small>${esc(a.fr)}</small><em>${lockText(a)}</em></div>`, 'coll-grid')}
       <button class="btn small ghost" data-act="avatar-shop">${coinIcon()} Ouvrir la boutique</button>`;
   } else if (collTab === 'couleurs') {
     body = `<p class="small muted">La couleur de toute l’app.</p>
-      <div class="coll-grid colors">${SKINS.map(s => ownsSkin(s.id)
-        ? `<button class="coll-item ${currentSkin() === s.id ? 'on' : ''}" data-act="coll-skin" data-id="${s.id}"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small></button>`
-        : `<div class="coll-item locked"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small><em>${lockText(s)}</em></div>`).join('')}</div>`;
+      ${ownedFirst(SKINS, s => ownsSkin(s.id),
+        s => `<button class="coll-item ${currentSkin() === s.id ? 'on' : ''}" data-act="coll-skin" data-id="${s.id}"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small></button>`,
+        s => `<div class="coll-item locked"><span class="swatch" style="background:${s.color}"><span class="hz">${hz(s.hz[0])}</span></span><small>${esc(s.fr)}</small><em>${lockText(s)}</em></div>`, 'coll-grid colors')}`;
   } else if (collTab === 'titres') {
     body = `<p class="small muted">Touchez un titre pour le porter sous votre nom.</p>
-      <div class="title-list">${TITLES.map(t => titleOwned(t.id)
-        ? `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`
-        : `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`).join('')}</div>
+      ${ownedFirst(TITLES, t => titleOwned(t.id),
+        t => `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`,
+        t => `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`, 'title-list')}
       ${p.title ? '<p class="link-row"><button class="link" data-act="title-set" data-id="">Ne porter aucun titre</button></p>' : ''}`;
   } else if (collTab === 'badges') {
-    body = `<div class="badge-grid">${BADGES.map(([id, ch, name, cond]) => `
-      <div class="badge ${hasBadge(id) ? 'got' : ''}">${sealHTML(ch, 'round')}<b>${name}</b><small>${cond}</small></div>`).join('')}</div>`;
+    const badge = ([id, ch, name, cond]) => `<div class="badge ${hasBadge(id) ? 'got' : ''}">${sealHTML(ch, 'round')}<b>${name}</b><small>${cond}</small></div>`;
+    body = ownedFirst(BADGES, ([id]) => hasBadge(id), badge, badge, 'badge-grid');
   } else if (collTab === 'jardin') {
-    body = `<div class="coll-list">${GARDEN.map(e => planted[e.id]
-      ? `<div class="coll-row"><span class="hz">${hz(e.hz, e.py)}</span><span><b>${esc(e.fr)}</b><br><small>${pinyinHTML(e.py)}</small></span></div>`
-      : `<div class="coll-row locked"><span class="garden-q">?</span><span><b>${esc(e.fr)}</b></span></div>`).join('')}</div>
+    body = `${ownedFirst(GARDEN, e => planted[e.id],
+      e => `<div class="coll-row"><span class="hz">${hz(e.hz, e.py)}</span><span><b>${esc(e.fr)}</b><br><small>${pinyinHTML(e.py)}</small></span></div>`,
+      e => `<div class="coll-row locked"><span class="garden-q">?</span><span><b>${esc(e.fr)}</b></span></div>`, 'coll-list')}
       <button class="btn small" data-act="garden-open">Voir mon jardin</button>`;
   } else {
     body = `<p class="small muted">${festivals} événement${festivals > 1 ? 's' : ''} de fête terminé${festivals > 1 ? 's' : ''}.</p>
-      <div class="coll-grid">${FETES.map(f => `
-        <div class="coll-item ${ownsAvatar(f.avatar) ? '' : 'locked'}">${avatarHTML(f.avatar)}<small>${esc(f.fr)}</small>${ownsAvatar(f.avatar) ? '' : '<em>Pendant la fête</em>'}</div>`).join('')}</div>
+      ${ownedFirst(FETES, f => ownsAvatar(f.avatar),
+        f => `<div class="coll-item">${avatarHTML(f.avatar)}<small>${esc(f.fr)}</small></div>`,
+        f => `<div class="coll-item locked">${avatarHTML(f.avatar)}<small>${esc(f.fr)}</small><em>Pendant la fête</em></div>`, 'coll-grid')}
       <button class="btn small" data-act="coll-fetes">${art('lanterne')} Calendrier des fêtes</button>`;
   }
   return `
@@ -394,7 +405,8 @@ export const profilActions = {
     rerender();
     toast(`Bienvenue au registre impérial, ${name} !`);
   },
-  'open-carte'() { openCarte(); },
+  'open-carte'(el) { openCarte(el?.dataset?.sec || 'moi'); },
+  'open-stats'() { openSheet(`<div class="sheet-list stats-sheet">${statsHTML()}</div>`); },
   'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
   'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
   'coll-tab'(el) { collTab = el.dataset.id; rerender(); },

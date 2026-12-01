@@ -1,16 +1,17 @@
 // Point d'entrée : onglets, rendu et actions.
-import { $, save, load, hooks, state, icon, speak, hz, toast, closeSheet, applySettings } from './core.js';
+import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings } from './core.js';
 import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
+import { viewApprendre, serieActions } from './views/serie.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { recordActions } from './views/record.js';
-import { fichesActions } from './views/fiches.js';
+import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
-import { lectureActions } from './views/lecture.js';
+import { lectureActions, viewLecture } from './views/lecture.js';
 import { jeuxActions } from './views/jeux.js';
 import { extrasActions, applyFeteDecor } from './views/extras.js';
 import { carteActions } from './views/carte.js';
@@ -26,7 +27,7 @@ import { jardinActions } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { amisActions, readFriendLink } from './views/amis.js';
-import { voyageActions } from './views/voyage.js';
+import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile } from './views/compte.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buySkin, equipSkin } from './game.js';
@@ -34,15 +35,19 @@ import { applySkin, closeReward, openGrades, openBadges, openShop, shopHTML, buy
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
   accueil: ['Accueil', '首页', viewAccueil],
-  tons: ['Apprendre', '学习', viewTons],
-  mots: ['Apprendre', '学习', viewMots],
-  logique: ['Apprendre', '学习', viewLogique],
+  apprendre: ['Apprendre', '学习', viewApprendre],
   quiz: ['Jouer', '游戏', viewQuiz],
   explorer: ['Explorer', '探索', viewExplorer],
   profil: ['Profil', '我的', viewProfil],
+  // Bibliothèque et voyage : pages rangées dans Explorer
+  tons: ['Les tons', '声调', viewTons],
+  mots: ['Vocabulaire', '词汇', viewMots],
+  logique: ['Caractères', '汉字', viewLogique],
+  fiches: ['Fiches', '卡片', viewFiches],
+  histoires: ['Histoires', '故事', viewLecture],
+  voyage: ['Voyage', '旅行', viewVoyage],
 };
-// « Apprendre » regroupe trois écrans, choisis en haut de l'écran
-const LEARN = [['tons', 'Tons'], ['mots', 'Mots'], ['logique', 'Caractères']];
+const LIB = ['tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
 // Barre du bas : identifiant, libellé, chinois, icône
 const NAV = [
   ['accueil', 'Accueil', '首页', 'accueil'],
@@ -51,19 +56,25 @@ const NAV = [
   ['explorer', 'Explorer', '探索', 'explorer'],
   ['profil', 'Profil', '我的', 'profil'],
 ];
-const navOf = tab => (LEARN.some(l => l[0] === tab) ? 'apprendre' : tab);
+const navOf = tab => (LIB.includes(tab) ? 'explorer' : tab);
 
+let brandBack = null;
 function render(keepScroll = true) {
   const y = window.scrollY;
   if (!VIEWS[state.tab]) state.tab = 'accueil';
-  const [label, zh, view] = VIEWS[state.tab];
+  let [label, zh, view] = VIEWS[state.tab];
+  // La page « Caractères » porte le nom de la rubrique ouverte
+  if (state.tab === 'logique') [label, zh] = { grammaire: ['Grammaire', '语法'], pinceau: ['Calligraphie', '书法'] }[state.logicSec] || [label, zh];
   const nav = navOf(state.tab);
   $('#title').innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
-  const top = $('#topnav');
-  top.hidden = nav !== 'apprendre';
-  top.innerHTML = nav === 'apprendre' ? `<div class="seg learn-seg">${LEARN.map(([id, l]) =>
-    `<button class="${id === state.tab ? 'on' : ''}" data-act="learn-tab" data-tab="${id}">${l}</button>`).join('')}</div>` : '';
-  if (nav === 'apprendre') save('learnTab', state.tab);
+  // Dans une page de la Bibliothèque, le sceau devient un bouton « retour à Explorer »
+  const back = LIB.includes(state.tab);
+  if (back !== brandBack) {
+    brandBack = back;
+    $('.brand').innerHTML = back
+      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="Retour à Explorer">${icon('back')}</button>`
+      : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
+  }
   // Jeu de rôle et fêtes s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
   const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : null);
   $('#view').innerHTML = page ? page() : view();
@@ -79,8 +90,8 @@ function goTo(target) {
   // Chaque écran retrouve sa position de défilement
   scrollMemory[state.tab] = window.scrollY;
   state.tab = target;
-  save('tab', state.tab);
-  if (state.tab !== 'mots' && state.cards?.source === 'review') state.cards = null;
+  // Des révisions en cours s'arrêtent quand on change d'écran
+  if (state.cards?.source === 'review') state.cards = null;
   render(false);
   window.scrollTo(0, scrollMemory[target] || 0);
 }
@@ -89,20 +100,19 @@ const ACTIONS = {
   tab(el) {
     const target = el.dataset.tab;
     // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
-    if (target === navOf(state.tab)) {
-      state.lesson = null;
+    if (target === state.tab) {
       state.fiche = null;
       state.rp = null;
       state.ev = null;
-      state.voyage = null;
+      state.story = null;
+      state.runOpen = false;
       if (state.cards?.source === 'review') state.cards = null;
       render(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    goTo(target === 'apprendre' ? load('learnTab', 'tons') : target);
+    goTo(target);
   },
-  'learn-tab'(el) { if (el.dataset.tab !== state.tab) goTo(el.dataset.tab); },
   say(el) { speak(el.dataset.say); },
   jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'say-slow'(el) { speak(el.dataset.say, 0.45); },
@@ -111,6 +121,7 @@ const ACTIONS = {
   ...tonsActions,
   ...motsActions,
   ...logiqueActions,
+  ...serieActions,
   ...quizActions,
   ...reglagesActions,
   ...recordActions,
@@ -181,7 +192,8 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
   `<button data-act="tab" data-tab="${id}" class="${id === navOf(state.tab) ? 'on' : ''}">
     <span class="tab-ic">${icon(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
-if (!VIEWS[state.tab]) state.tab = 'accueil';
+// Au lancement, toujours l'accueil
+state.tab = 'accueil';
 render(false);
 splash();
 startOnboarding();

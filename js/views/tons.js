@@ -17,7 +17,12 @@ export function installBanner() {
 }
 
 export function toneCardsHTML() {
-  return `<div class="tone-grid">${TONES.map(t => `
+  return `<div class="tone-grid">${TONES.map(toneCardHTML).join('')}</div>`;
+}
+
+// Une carte de ton (aussi utilisée dans la série)
+export function toneCardHTML(t) {
+  return `
     <button class="tone-card t${t.n}" data-act="say" data-say="${t.say}">
       <div class="tone-top">
         <span class="tone-num">${t.n === 5 ? '·' : t.n}</span>
@@ -30,7 +35,7 @@ export function toneCardsHTML() {
         <span class="tone-fr">${t.fr}</span>
       </div>
       <p class="tone-desc">${t.desc}</p>
-    </button>`).join('')}</div>`;
+    </button>`;
 }
 
 export function viewTons() {
@@ -144,8 +149,6 @@ export const tonsActions = {
     logTone(d.tone, d.picked);
     reward(d.picked === d.tone ? 'tone-ok' : 'tone-ko');
     refreshDrill();
-    // La leçon « tons » se valide après 10 bonnes réponses
-    if (state.lesson?.id === 'tons' && d.score >= 10) rerender();
   },
   'drill-next'() {
     state.drill = newDrill(state.drill);

@@ -110,7 +110,7 @@ export const CHECKLIST = [
   ] },
   { title: 'Avec l’app', art: 'livre', items: [
     ['essentiels', 'Connaître les phrases essentielles', 'Section « Phrases de survie » › Les essentiels.', 'politesse'],
-    ['nombres', 'Savoir compter et lire les prix', 'Leçon et vocabulaire des nombres.'],
+    ['nombres', 'Savoir compter et lire les prix', 'Unité « Compter » de la série.'],
     ['journee', 'Jouer « Une journée en Chine »', 'Le jeu de rôle : hôtel, marché, restaurant, taxi…'],
   ] },
 ];

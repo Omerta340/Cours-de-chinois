@@ -2205,3 +2205,107 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .energy-costs { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
 .energy-costs li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .energy-costs b { color: var(--accent); }
+
+/* =========================================================
+   La série (onglet Apprendre), pages condensées
+   ========================================================= */
+
+/* Bouton retour à la place du sceau (pages de la Bibliothèque) */
+.brand { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.back-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.back-btn:active { transform: scale(.94); }
+
+/* En-tête : unités terminées */
+.serie-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.serie-count { display: flex; flex-direction: column; line-height: 1.1; }
+.serie-count b { font-size: 20px; }
+.serie-count small { color: var(--muted); font-size: 12px; }
+.serie-head .btn { flex: none; }
+
+/* Points de progression (4 parties) */
+.unit-dots { display: inline-flex; gap: 4px; flex: none; }
+.unit-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.unit-dots i.on { background: var(--ok); box-shadow: none; }
+.next-lesson .unit-dots { margin-top: 6px; }
+.next-lesson .bar { margin-top: 8px; flex: none; width: 100%; }
+
+/* Les unités */
+.units { display: grid; gap: 10px; }
+.unit { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.unit-head { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 16px 12px 14px; }
+.unit-head .lesson-meta b { font-size: 16px; }
+.unit.is-done .lesson-seal { background: var(--ok); color: #fff; }
+.unit.open:not(.is-done) .lesson-seal { background: var(--accent); color: #fff; transform: rotate(-3deg); }
+.unit.open:not(.is-done) .lesson-seal .hz * { color: inherit; }
+.unit.locked { opacity: .55; }
+.unit.locked .unit-head > .ic { color: var(--muted); }
+.unit.open { box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+.unit-body { padding: 0 14px 14px; display: grid; gap: 8px; }
+.unit-body > p { margin: 0 2px 4px; }
+.part-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.part-row:active { transform: scale(.98); }
+.part-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; background: var(--surface); color: var(--muted); }
+.part-row.is-done .part-ic { background: var(--ok); color: #fff; }
+.part-row.next { box-shadow: inset 0 0 0 2px var(--accent); }
+.part-row.next .part-ic { background: var(--accent); color: #fff; }
+.part-row.locked { opacity: .6; }
+.part-txt { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.part-txt small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Cartes de la série sur l'accueil */
+.placement { margin-bottom: 12px; }
+.placement p { margin: 0 0 10px; }
+.erreurs-card .lesson-seal { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--accent); }
+.done-all .lesson-seal { background: var(--ok); color: #fff; }
+
+/* Exercices de la série */
+.run-label { font-weight: 600; }
+.card.discover { gap: 6px; }
+.card.discover .row-center { margin-top: 8px; }
+.card.savoir { margin: 8px 0 16px; border-left: 4px solid var(--accent); }
+.card.savoir .eyebrow { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.card.savoir h3 { font-size: 18px; margin: 0 0 4px; }
+.card.savoir p { margin: 0; font-size: 16px; line-height: 1.5; }
+.card.savoir .sentence { margin-top: 12px; }
+.tone-solo { max-width: 320px; margin: 8px auto 16px; }
+.tone-solo .tone-card { width: 100%; }
+.trace-ex { display: grid; place-items: center; margin: 8px 0; }
+.trace-ex .writer-box { width: min(220px, 60vw); }
+
+/* Petites lignes (fête, coffre, sauvegarde, inscription, statistiques) */
+.slim-list { display: grid; gap: 8px; margin: 4px 0 12px; }
+.slim-list:empty { display: none; }
+.slim-list > * { margin: 0; }
+.slim-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 10px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow);
+  font-size: 14px; line-height: 1.35; color: var(--ink);
+}
+.slim-row > svg.art { width: 26px; height: 26px; flex: none; }
+.slim-row > span { flex: 1; min-width: 0; }
+.slim-row > .ic { color: var(--muted); width: 16px; height: 16px; flex: none; }
+.slim-row.chest-card { background: linear-gradient(120deg, color-mix(in srgb, #e5b04a 22%, var(--surface)), var(--surface)); }
+.slim-row .chest { font-size: 26px; display: grid; }
+.slim-row .chest svg.art { width: 26px; height: 26px; }
+
+/* Jouer : entraînement rapide, examens */
+.hero.quick .btn { margin-top: 10px; }
+.quick-diff { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hero.compact { padding: 16px 18px; }
+.hero.compact p { margin: 4px 0 0; }
+.exam-list + section { margin-top: 22px; }
+
+/* Collection : le reste replié */
+.coll-more { margin-top: 12px; }
+.coll-more summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 6px 2px; list-style: none; display: flex; align-items: center; gap: 6px; }
+.coll-more summary::-webkit-details-marker { display: none; }
+.coll-more summary::before { content: "▸"; transition: transform .2s; }
+.coll-more[open] summary::before { transform: rotate(90deg); }
+.coll-more summary small { background: var(--surface-2); border-radius: 99px; padding: 1px 8px; font-size: 12px; }
+.coll-more > div { margin-top: 8px; }
+
+/* Statistiques dans une fenêtre */
+.stats-sheet .section-title:first-of-type { margin-top: 8px; }
+
+/* Premier lancement : lien vers le test de placement */
+.ob-placement { display: block; margin: 12px auto 0; font-size: 14px; }

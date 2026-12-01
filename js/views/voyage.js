@@ -3,6 +3,7 @@
 import { SITUATIONS, CHECKLIST } from '../voyage.js';
 import { $, esc, icon, hz, sayBtn, pinyinHTML, speak, load, save, state, rerender, toast, openSheet, shuffle, art } from '../core.js';
 import { reward, registerFact, refreshUnlocks } from '../game.js';
+import { logActivity } from '../store.js';
 import { sfx } from '../fx.js';
 
 const data = { date: '', hotel: '', check: {}, known: {}, ...load('voyage', {}) };
@@ -28,7 +29,7 @@ function advice(n) {
   if (n === 0) return 'C’est le grand jour ! Les phrases et l’adresse de votre hôtel sont prêtes à être montrées.';
   if (n <= 7) return 'Dernière ligne droite : révisez les phrases de survie et vérifiez votre liste.';
   if (n <= 30) return 'Un mois pour vous préparer : une situation de phrases par jour, et le jeu de rôle « Une journée en Chine ».';
-  return 'Vous avez le temps : suivez une leçon par jour, vous partirez avec de vraies bases.';
+  return 'Vous avez le temps : une partie de la série par jour, et vous partirez avec de vraies bases.';
 }
 
 /* ---------- Préparation ---------- */
@@ -158,7 +159,7 @@ function quizHTML(q) {
 
 /* ---------- Vue ---------- */
 
-// Sous-onglet « Voyage » de l'accueil
+// Page « Voyage » (onglet Explorer)
 export function viewVoyage() {
   if (!state.voyage) state.voyage = { sec: 'prep', sit: null, quiz: null };
   const v = state.voyage;
@@ -187,9 +188,7 @@ function showCard(h, py, fr, lead = '') {
 }
 
 const goVoyage = v => {
-  state.tab = 'accueil'; save('tab', 'accueil');
-  state.lesson = null; state.fiche = null;
-  state.homeSec = 'voyage'; save('homeSec', 'voyage');
+  state.tab = 'voyage';
   state.voyage = v;
   rerender(false); window.scrollTo(0, 0);
 };
@@ -234,6 +233,7 @@ export const voyageActions = {
     it.picked = Number(el.dataset.k);
     const ok = it.options[it.picked].i === it.i;
     if (ok) { q.score++; data.known[`${q.sit}-${it.i}`] = true; persist(); }
+    logActivity(ok);
     reward(ok ? 'quiz-ok' : 'quiz-ko');
     speak(it.p[0]);
     rerender();

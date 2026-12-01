@@ -1,5 +1,5 @@
 // Progression : répétition espacée, activité du jour, statistiques.
-import { WORDS } from './data.js';
+import { WORDS, LESSONS } from './data.js';
 import { load, save, settings } from './core.js';
 
 export const today = () => {
@@ -39,7 +39,11 @@ function newLog() {
 }
 function countNew() { const log = newLog(); log.n++; save('newlog', log); }
 export const newLeftToday = () => Math.max(0, settings.newPerDay - newLog().n);
-export const nextNewWords = () => WORDS.filter(w => !progress[w.id]).slice(0, newLeftToday());
+// Les nouveaux mots des révisions viennent des unités terminées (au-delà des 15 mots vus dans la série)
+export const nextNewWords = () => {
+  const themes = new Set(LESSONS.filter(l => l.theme && lessonsDone[l.id]).map(l => l.theme));
+  return WORDS.filter(w => !progress[w.id] && themes.has(w.theme)).slice(0, newLeftToday());
+};
 
 export function reviewQueue() {
   const due = dueWords().sort((a, b) => levelOf(a) - levelOf(b));

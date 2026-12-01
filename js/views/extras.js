@@ -23,11 +23,11 @@ function mascotMessage() {
   if (st.id === 'dort') return { mood: 'lune', text: `Zzz… Bao s’est endormi. Vous pouvez continuer, mais vous gagnez moitié moins d’XP et de pièces. Il se réveille dans ${durationText(minutesToWake())}… ou offrez-lui un thé !` };
   if (st.id === 'epuise') return { mood: 'theiere', text: `${hi}je suis épuisé… Encore une partie et je m’endors. Une petite pause, ou une tasse de thé ?` };
   if (fete) return { mood: 'fete', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
-  if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: 'salut', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence par les tons ?` };
+  if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: 'salut', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence la série par les tons ?` };
   if (done >= goal) return { mood: 'etoile', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
   if (s >= 3 && done < goal) return { mood: 'flamme', text: `${hi}${s} jours de suite ! Encore ${goal - done} réponse${goal - done > 1 ? 's' : ''} pour garder la série.` };
   if (dueWords().length >= 5) return { mood: 'livres', text: `${hi}${dueWords().length} mots vous attendent dans les révisions. Quelques minutes suffisent !` };
-  if (next) return { mood: 'sourire', text: `${hi}prochaine étape : la leçon « ${next.title} ». On y va ?` };
+  if (next) return { mood: 'sourire', text: `${hi}une petite partie de la série aujourd’hui ? Elle ne prend que quelques minutes.` };
   if (h < 11) return { mood: 'soleil', text: `${hi}<span class="hz">${hz('早上好')}</span> ! Bonne journée de chinois.` };
   if (h >= 21) return { mood: 'lune', text: `${hi}<span class="hz">${hz('晚安')}</span> ! Une petite révision avant de dormir ?` };
   return { mood: 'sourire', text: `${hi}<span class="hz">${hz('加油')}</span> (jiāyóu) : courage, continuez comme ça !` };
@@ -83,7 +83,7 @@ function energySheetHTML() {
       <p class="small muted">Vous avez ${coinIcon()} ${coins()} pièces.${full ? ' Bao n’a besoin de rien pour l’instant !' : ''}</p>
       <h3 class="section-title">Ce qui le fatigue</h3>
       <ul class="energy-costs">${Object.values(COSTS).map(c => `<li><span>${c.fr}</span><b>−${c.n}</b></li>`).join('')}</ul>
-      <p class="small muted">Les leçons, les révisions, les tons, les histoires, la calligraphie et le volet Voyage ne le fatiguent pas. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
+      <p class="small muted">Les révisions, les histoires, la calligraphie et le volet Voyage ne le fatiguent pas. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
     </div>`;
 }
 
@@ -91,12 +91,8 @@ function energySheetHTML() {
 
 export function chestHTML() {
   if (!chestReady()) return '';
-  return `
-    <button class="card chest-card" data-act="chest-open">
-      <span class="chest" aria-hidden="true">${art('coffre')}</span>
-      <span class="lesson-meta"><small>Coffre du jour</small><b>Une surprise vous attend</b></span>
-      <span class="go">${icon('play')}</span>
-    </button>`;
+  return `<button class="slim-row chest-card" data-act="chest-open"><span class="chest" aria-hidden="true">${art('coffre')}</span>
+    <span><b>Coffre du jour</b> · une surprise vous attend</span>${icon('play')}</button>`;
 }
 
 /* ---------- Fêtes ---------- */
@@ -127,7 +123,7 @@ export const extrasActions = {
   'energy-open'() { openSheet(energySheetHTML()); },
   'energy-feed'(el) {
     const sn = SNACKS.find(x => x.id === el.dataset.id);
-    if (!sn || !feedBao(sn.id)) { toast('Pas assez de pièces… gagnez-en avec les leçons et les quiz !'); return; }
+    if (!sn || !feedBao(sn.id)) { toast('Pas assez de pièces… gagnez-en avec la série et l’entraînement !'); return; }
     sfx('chime');
     toast(sn.id === 'the' ? 'Bao boit son thé : +25 d’énergie !' : 'Bao croque son bambou : le voilà en pleine forme !');
     $('#sheet-content').innerHTML = energySheetHTML();

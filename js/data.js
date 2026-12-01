@@ -2,7 +2,7 @@
 // Pinyin numéroté : 1-4 = tons, 5 = ton neutre. Espace entre syllabes, "|" entre mots.
 
 export const THEMES = [
-  { id: 'salut', name: 'Salutations', icon: 'salut', words: [
+  { id: 'salut', name: 'Saluer', icon: 'salut', words: [
     ['你好', 'ni3 hao3', 'bonjour', 'Deux 3e tons qui se suivent : le premier se prononce au 2e ton → ní hǎo.'],
     ['您', 'nin2', 'vous (politesse)'],
     ['谢谢', 'xie4 xie5', 'merci'],
@@ -22,7 +22,7 @@ export const THEMES = [
     ['晚安', 'wan3 an1', 'bonne nuit'],
     ['不用谢', 'bu2 yong4|xie4', 'de rien', 'Littéralement « pas besoin de remercier ».'],
   ]},
-  { id: 'gens', name: 'Personnes', icon: 'gens', words: [
+  { id: 'gens', name: 'Se présenter', icon: 'gens', words: [
     ['我', 'wo3', 'je, moi'],
     ['你', 'ni3', 'tu, toi'],
     ['他', 'ta1', 'il, lui'],
@@ -47,7 +47,7 @@ export const THEMES = [
     ['自己', 'zi4 ji3', 'soi-même'],
     ['别人', 'bie2 ren2', 'les autres'],
   ]},
-  { id: 'famille', name: 'Famille & maison', icon: 'maison', words: [
+  { id: 'famille', name: 'La famille', icon: 'maison', words: [
     ['爸爸', 'ba4 ba5', 'papa'],
     ['妈妈', 'ma1 ma5', 'maman'],
     ['儿子', 'er2 zi5', 'fils'],
@@ -71,7 +71,7 @@ export const THEMES = [
     ['床', 'chuang2', 'lit'],
     ['鱼', 'yu2', 'poisson'],
   ]},
-  { id: 'nombres', name: 'Nombres', icon: 'boulier', words: [
+  { id: 'nombres', name: 'Compter', icon: 'boulier', words: [
     ['一', 'yi1', 'un', 'yī seul ; yí devant un 4e ton ; yì devant les autres tons.'],
     ['二', 'er4', 'deux'],
     ['三', 'san1', 'trois'],
@@ -101,7 +101,7 @@ export const THEMES = [
     ['一点儿', 'yi4 dianr3', 'un peu'],
     ['元', 'yuan2', 'yuan (monnaie, à l’écrit)'],
   ]},
-  { id: 'temps', name: 'Temps & météo', icon: 'calendrier', words: [
+  { id: 'temps', name: 'Le temps', icon: 'calendrier', words: [
     ['今天', 'jin1 tian1', "aujourd'hui"],
     ['明天', 'ming2 tian1', 'demain'],
     ['昨天', 'zuo2 tian1', 'hier'],
@@ -133,7 +133,7 @@ export const THEMES = [
     ['生日', 'sheng1 ri4', 'anniversaire', 'Littéralement « jour de naissance ».'],
     ['周末', 'zhou1 mo4', 'week-end'],
   ]},
-  { id: 'manger', name: 'Nourriture', icon: 'nouilles', words: [
+  { id: 'manger', name: 'Manger', icon: 'nouilles', words: [
     ['吃', 'chi1', 'manger'],
     ['喝', 'he1', 'boire'],
     ['水', 'shui3', 'eau'],
@@ -159,7 +159,7 @@ export const THEMES = [
     ['晚饭', 'wan3 fan4', 'dîner'],
     ['筷子', 'kuai4 zi5', 'baguettes'],
   ]},
-  { id: 'lieux', name: 'Lieux', icon: 'epingle', words: [
+  { id: 'lieux', name: 'Se repérer', icon: 'epingle', words: [
     ['中国', 'Zhong1 guo2', 'Chine', 'Littéralement « le pays du milieu ».'],
     ['法国', 'Fa3 guo2', 'France'],
     ['北京', 'Bei3 jing1', 'Pékin', 'Littéralement « capitale du nord ».'],
@@ -188,7 +188,7 @@ export const THEMES = [
     ['西', 'xi1', 'ouest'],
     ['北', 'bei3', 'nord'],
   ]},
-  { id: 'verbes', name: 'Verbes', icon: 'course', words: [
+  { id: 'verbes', name: 'Agir', icon: 'course', words: [
     ['有', 'you3', 'avoir ; il y a'],
     ['没有', 'mei2 you3', 'ne pas avoir'],
     ['在', 'zai4', 'être à (un lieu)'],
@@ -233,7 +233,7 @@ export const THEMES = [
     ['要', 'yao4', 'vouloir ; devoir'],
     ['应该', 'ying1 gai1', 'devoir (il faudrait)'],
   ]},
-  { id: 'mots', name: 'Questions & petits mots', icon: 'question', words: [
+  { id: 'mots', name: 'Questionner', icon: 'question', words: [
     ['这', 'zhe4', 'ce, ceci'],
     ['那', 'na4', 'cela'],
     ['哪', 'na3', 'lequel ?'],
@@ -267,7 +267,7 @@ export const THEMES = [
     ['别', 'bie2', 'ne… pas (interdiction)'],
     ['吧', 'ba5', 'particule de suggestion'],
   ]},
-  { id: 'objets', name: 'Adjectifs & objets', icon: 'ombrelle', words: [
+  { id: 'objets', name: 'Décrire', icon: 'ombrelle', words: [
     ['大', 'da4', 'grand'],
     ['小', 'xiao3', 'petit'],
     ['新', 'xin1', 'nouveau'],
@@ -292,7 +292,7 @@ export const THEMES = [
     ['钥匙', 'yao4 shi5', 'clé'],
     ['纸', 'zhi3', 'papier'],
   ]},
-  { id: 'corps', name: 'Corps & santé', icon: 'coeur', words: [
+  { id: 'corps', name: 'Le corps', icon: 'coeur', words: [
     ['身体', 'shen1 ti3', 'corps ; santé'],
     ['头', 'tou2', 'tête'],
     ['头发', 'tou2 fa5', 'cheveux'],
@@ -310,7 +310,7 @@ export const THEMES = [
     ['休息', 'xiu1 xi5', 'se reposer'],
     ['运动', 'yun4 dong4', 'sport ; faire du sport'],
   ]},
-  { id: 'couleurs', name: 'Couleurs & qualités', icon: 'palette', words: [
+  { id: 'couleurs', name: 'Couleurs', icon: 'palette', words: [
     ['颜色', 'yan2 se4', 'couleur'],
     ['红', 'hong2', 'rouge', 'Le rouge porte bonheur en Chine.'],
     ['白', 'bai2', 'blanc'],
@@ -332,7 +332,7 @@ export const THEMES = [
     ['容易', 'rong2 yi4', 'facile'],
     ['忙', 'mang2', 'occupé'],
   ]},
-  { id: 'transports', name: 'Transports & voyage', icon: 'train', words: [
+  { id: 'transports', name: 'Voyager', icon: 'train', words: [
     ['公共汽车', 'gong1 gong4|qi4 che1', 'bus'],
     ['地铁', 'di4 tie3', 'métro', 'Littéralement « fer souterrain ».'],
     ['自行车', 'zi4 xing2 che1', 'vélo', 'Littéralement « véhicule qui avance tout seul ».'],
@@ -363,7 +363,7 @@ export const THEMES = [
     ['有意思', 'you3|yi4 si5', 'intéressant'],
     ['一起', 'yi4 qi3', 'ensemble'],
   ]},
-  { id: 'travail', name: 'École & travail', icon: 'livres', words: [
+  { id: 'travail', name: 'À l’école', icon: 'livres', words: [
     ['上班', 'shang4|ban1', 'aller au travail'],
     ['公司', 'gong1 si1', 'entreprise'],
     ['教室', 'jiao4 shi4', 'salle de classe'],
@@ -689,10 +689,10 @@ export const DIALOGUES = {
 
 export const SPEAKERS = { A: { name: 'Wáng Míng', hz: '王明' }, B: { name: 'Léa', hz: '莉亚' } };
 
-// Parcours guidé : une leçon = introduction, vocabulaire, dialogue, quiz
+// La série : une unité par thème (introduction, mots, dialogue, points clés, grammaire)
 export const LESSONS = [
   { id: 'tons', title: 'Les tons', zh: '声调', kind: 'tones',
-    intro: 'Tout commence par l’oreille. Écoutez les 4 tons, puis reconnaissez-en 10 pour valider la leçon.' },
+    intro: 'Tout commence par l’oreille : en chinois, la mélodie de la voix change le sens des mots. Écoutez les 4 tons, puis reconnaissez-les.' },
   { id: 'saluer', title: 'Saluer', zh: '问好', theme: 'salut', keys: ["你好 se prononce « ní hǎo » : deux 3e tons de suite, le premier devient un 2e ton.", "吗 à la fin d’une phrase en fait une question oui/non : 你好吗？", "Pour renvoyer la question (« et toi ? »), on ajoute 呢 : 你呢？"], grammar: [4],
     dialogue: 'saluer',
     intro: 'Bonjour, merci, au revoir. Notez que 你好 se dit « ní hǎo » : deux 3e tons se suivent.' },

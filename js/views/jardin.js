@@ -37,7 +37,7 @@ export const GARDEN = [
 ];
 
 const HINTS = {
-  lessons: n => `terminez ${n} leçon${n > 1 ? 's' : ''}`,
+  lessons: n => `terminez ${n} unité${n > 1 ? 's' : ''}`,
   words: n => `maîtrisez ${n} mots`,
   tones: n => `reconnaissez ${n} tons à l’oreille`,
   streak: n => `faites une série de ${n} jours`,

@@ -1,9 +1,9 @@
-// Carte du voyage : chaque leçon est une ville de Chine, avec une anecdote culturelle.
+// Carte de la série : chaque unité est une ville de Chine, avec une anecdote culturelle.
 import { LESSONS } from '../data.js';
 import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender } from '../core.js';
 import { isLessonDone } from '../store.js';
 
-// [leçon, caractères, pinyin, nom, x, y, anecdote] — x, y en % (carte stylisée, sans frontières)
+// [unité, caractères, pinyin, nom, x, y, anecdote] — x, y en % (carte stylisée, sans frontières)
 export const CITIES = [
   ['tons', '北京', 'Bei3 jing1', 'Pékin', 64, 19, 'Le chinois standard, le 普通话 (pǔtōnghuà), se base sur la prononciation de Pékin. Votre voyage commence ici !'],
   ['saluer', '天津', 'Tian1 jin1', 'Tianjin', 82, 25, 'Grand port voisin de Pékin, célèbre pour ses petits pains farcis à la vapeur, les 包子 (bāozi).'],
@@ -64,7 +64,7 @@ export function mapHTML() {
       }).join('')}
       <span class="map-compass" aria-hidden="true">北<br>↑</span>
     </div>
-    <p class="muted small center">Touchez une ville : chaque leçon terminée vous fait avancer sur la route.</p>`;
+    <p class="muted small center">Touchez une ville : chaque unité terminée vous fait avancer sur la route.</p>`;
 }
 
 function citySheet(id) {
@@ -76,12 +76,12 @@ function citySheet(id) {
   const open = done || (next && next.id === id);
   openSheet(`
     <div class="sheet-body city-sheet">
-      <span class="muted small">Étape ${i + 1} · Leçon « ${l.title} »</span>
+      <span class="muted small">Unité ${i + 1} · « ${l.title} »</span>
       <div class="hz giant">${hz(c[1], c[2])}</div>
       <div class="py-big">${pinyinHTML(c[2])} ${sayBtn(c[1])}</div>
       <div class="fr-big">${esc(c[3])}</div>
       <p class="note city-fact">${esc(c[6])}</p>
-      ${open ? `<button class="btn" data-act="city-lesson" data-id="${id}">${icon('play')} ${done ? 'Revoir la leçon' : 'Commencer la leçon'}</button>`
+      ${open ? `<button class="btn" data-act="city-lesson" data-id="${id}">${icon('play')} ${done ? 'Revoir l’unité' : 'Ouvrir l’unité'}</button>`
         : '<p class="muted small">Terminez les étapes précédentes pour atteindre cette ville.</p>'}
     </div>`);
 }
@@ -90,8 +90,10 @@ export const carteActions = {
   'city-open'(el) { citySheet(el.dataset.id); },
   'city-lesson'(el) {
     closeSheet();
-    state.lesson = { id: el.dataset.id, step: 'intro', quiz: null };
-    if (el.dataset.id === 'tons') state.drill = null;
+    state.tab = 'apprendre';
+    state.runOpen = false;
+    state.serieOpen = el.dataset.id;
     rerender(false);
+    setTimeout(() => document.getElementById(`unit-${el.dataset.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
   },
 };

@@ -239,14 +239,13 @@ export function contourSVG(contour, tone) {
 /* ---------- État partagé de l'interface ---------- */
 
 export const state = {
-  tab: load('tab', 'accueil'),
-  vocabTheme: 'all',
+  tab: 'accueil', // l'app s'ouvre toujours sur l'accueil
+  vocabTheme: 'salut',
   vocabMode: load('vocabMode', 'liste'),
   cards: null,
   logicSec: load('logicSec', 'construction'),
   drill: null,
   quiz: { mode: 'hanzi-fr', theme: 'all', session: null },
-  lesson: null,
   fiche: null,
   game: null,
 };

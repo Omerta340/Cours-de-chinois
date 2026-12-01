@@ -3,7 +3,7 @@ import { WORDS, DRILL, TONES } from '../data.js';
 import { $, esc, icon, hz, shuffle, pick, speak, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isSeen } from '../store.js';
-import { reward } from '../game.js';
+import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
 
@@ -122,6 +122,7 @@ function flipCard(i) {
     if (a.pair === b.pair) {
       g.found.add(a.pair);
       sfx('ok');
+      countAnswer(true);
       g.open = [];
       if (g.found.size === g.cards.length / 2) {
         g.end = Math.round((Date.now() - g.start) / 1000);
@@ -207,6 +208,7 @@ function loseLife(msg) {
   const g = state.game;
   g.lives--;
   sfx('ko'); buzz([30, 40, 30]);
+  countAnswer(false);
   toast(msg);
   $('#rain-lives') && ($('#rain-lives').innerHTML = art('lanterne').repeat(Math.max(0, g.lives)));
   $('#rain-field')?.classList.add('shake');
@@ -228,6 +230,7 @@ function hitRain(k) {
   if (d.w === g.round.target) {
     g.score++;
     sfx('ok');
+    countAnswer(true);
     speak(d.w.hanzi);
     $('#rain-score').textContent = g.score;
     const el = $('#rain-field').children[k];
@@ -380,11 +383,13 @@ function pickPiece(k) {
     if (ok) {
       g.solved = true;
       sfx('ok');
+      countAnswer(true);
       if (!g.missed) g.score++;
       speak(ch);
     } else {
       g.wrong = true;
       sfx('ko');
+      countAnswer(false);
       g.missed = true;
       g.errors++;
       setTimeout(() => { if (state.game === g) { g.picked = []; rerender(); } }, 700);
@@ -431,6 +436,7 @@ export const jeuxActions = {
     const ok = n === g.cur.tone;
     if (ok) g.score++; else g.errors++;
     sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok, { tone: { actual: g.cur.tone, picked: n } });
     const fb = { ok, hz: g.cur.hz, tone: g.cur.tone };
     nextTone();
     g.feedback = fb;

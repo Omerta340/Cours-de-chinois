@@ -1,7 +1,8 @@
-// Premier lancement : quatre écrans pour découvrir l'app, puis directement la leçon 1.
+// Premier lancement : quatre écrans pour découvrir l'app, puis directement l'unité 1 (ou le test de placement).
 import { $, icon, hz, load, save, contourSVG, pinyinHTML, state, rerender, art } from '../core.js';
 import { TONES } from '../data.js';
 import { AVATARS, ownsAvatar, avatarHTML, register, profile } from '../game.js';
+import { serieActions } from './serie.js';
 
 let step = 0;
 let avatar = 'panda';
@@ -36,7 +37,7 @@ const STEPS = [
   () => `
     <h2>Quelques minutes par jour</h2>
     <ol class="ob-steps">
-      <li><b>Une leçon</b><span>Des mots, un dialogue et un petit quiz.</span></li>
+      <li><b>Une partie de la série</b><span>Quelques minutes d’exercices mélangés : écouter, lire, tracer, parler.</span></li>
       <li><b>Les révisions du jour</b><span>L’app vous redonne les mots au bon moment.</span></li>
       <li><b>Des grades impériaux</b><span>De candidat à Grand Secrétaire !</span></li>
     </ol>`,
@@ -57,8 +58,9 @@ function html() {
       <div class="ob-dots">${STEPS.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>
       <div class="ob-actions">
         ${step ? `<button class="btn ghost" data-act="ob-prev">Retour</button>` : `<button class="btn ghost" data-act="ob-skip">Passer</button>`}
-        <button class="btn" data-act="${last ? 'ob-start' : 'ob-next'}">${last ? `${icon('play')} Commencer la leçon 1` : 'Suivant'}</button>
+        <button class="btn" data-act="${last ? 'ob-start' : 'ob-next'}">${last ? `${icon('play')} Commencer l’unité 1` : 'Suivant'}</button>
       </div>
+      ${last ? '<button class="link ob-placement" data-act="ob-placement">Je connais déjà un peu le chinois : test de placement (2 min)</button>' : ''}
     </div>`;
 }
 
@@ -92,10 +94,14 @@ export const onboardingActions = {
     const name = $('#ob-name')?.value.trim();
     if (name && !profile()) register(name, avatar);
     close();
-    state.tab = 'accueil';
-    state.lesson = { id: 'tons', step: 'intro', quiz: null };
-    state.drill = null;
-    rerender(false);
+    // Directement la première partie de la série
+    serieActions['part-start']({ dataset: { id: 'tons', p: '0' } });
+  },
+  'ob-placement'() {
+    const name = $('#ob-name')?.value.trim();
+    if (name && !profile()) register(name, avatar);
+    close();
+    serieActions['serie-placement']();
   },
 };
 

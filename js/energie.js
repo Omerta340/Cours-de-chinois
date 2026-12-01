@@ -5,15 +5,14 @@ import { load, save } from './core.js';
 export const MAX_ENERGY = 100;
 const FULL_MS = 4 * 3600 * 1000; // de 0 à 100 en 4 heures (25 par heure)
 
-// Ce que coûte une activité terminée (les leçons, révisions, histoires et le volet Voyage sont gratuits,
-// sauf le petit quiz de fin de leçon)
+// Ce que coûte une activité terminée (les révisions, histoires, la calligraphie et le volet Voyage sont gratuits)
 export const COSTS = {
-  quiz: { n: 10, fr: 'Un quiz' },
+  lecon: { n: 5, fr: 'Une partie de la série' },
+  quiz: { n: 10, fr: 'Un entraînement' },
   jeu: { n: 10, fr: 'Une partie de mini-jeu' },
   scene: { n: 10, fr: 'Une scène du jeu de rôle' },
   brevet: { n: 15, fr: 'Un brevet' },
   exam: { n: 20, fr: 'Un examen impérial' },
-  lecon: { n: 5, fr: 'Le quiz d’une leçon' },
 };
 
 // De quoi le requinquer, contre des pièces

@@ -3,7 +3,7 @@ import { STORIES, LESSONS, WORDS, NAMES } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone } from '../store.js';
-import { reward, sealHTML } from '../game.js';
+import { reward, sealHTML, countAnswer } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
 
@@ -21,9 +21,9 @@ function listHTML() {
     <section class="hero">
       <p class="eyebrow">故事 · Lecture</p>
       <h2>Lire de vraies histoires</h2>
-      <p>Des textes courts écrits avec les mots de vos leçons. Touchez un mot pour voir son sens.</p>
+      <p>Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.</p>
     </section>
-    <p class="muted section-sub">${open} / ${STORIES.length} histoires débloquées · une nouvelle à chaque leçon terminée.</p>
+    <p class="muted section-sub">${open} / ${STORIES.length} histoires débloquées · une nouvelle avec certaines unités de la série.</p>
     <div class="story-list">${STORIES.map((st, i) => {
       const ok = unlocked(st);
       const lesson = LESSONS.find(l => l.id === st.lesson);
@@ -33,7 +33,7 @@ function listHTML() {
           <span class="lesson-meta">
             <small>Histoire ${i + 1}${done[st.id] ? ' · <b class="ok-text">lue ✓</b>' : ''}</small>
             <b>${st.title}</b>
-            ${ok ? '' : `<small class="muted">Après la leçon « ${lesson.title} »</small>`}
+            ${ok ? '' : `<small class="muted">Après l’unité « ${lesson.title} »</small>`}
           </span>
           ${ok ? icon('play') : icon('lock')}
         </button>`;
@@ -136,7 +136,7 @@ function openPiece(h, py) {
 export const lectureActions = {
   'story-open'(el) {
     const st = STORIES.find(s => s.id === el.dataset.id);
-    if (!unlocked(st)) { toast(`Terminez la leçon « ${LESSONS.find(l => l.id === st.lesson).title} » pour lire cette histoire.`); return; }
+    if (!unlocked(st)) { toast(`Terminez l’unité « ${LESSONS.find(l => l.id === st.lesson).title} » de la série pour lire cette histoire.`); return; }
     state.story = st.id;
     state.storyQuiz = null;
     rerender(false);
@@ -162,6 +162,7 @@ export const lectureActions = {
     const qi = Number(el.dataset.q);
     if (q.answers[qi] !== undefined) return;
     q.answers[qi] = el.dataset.c;
+    countAnswer(el.dataset.c === st.quiz[qi][1]);
     const all = st.quiz.every((_, i) => q.answers[i] !== undefined);
     const perfect = st.quiz.every(([, good], i) => q.answers[i] === good);
     rerender();

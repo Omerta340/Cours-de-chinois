@@ -5,7 +5,6 @@ import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
 import { resetRec, recordPanelHTML } from './record.js';
 import { reward } from '../game.js';
-import { viewLecture } from './lecture.js';
 import { reportLink } from './report.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
@@ -54,6 +53,7 @@ export function themeChips(current, act) {
 
 export function viewMots() {
   if (state.cards?.source === 'review') return flashcardHTML();
+  if (state.vocabMode !== 'cartes') state.vocabMode = 'liste';
   const words = themeWords(state.vocabTheme);
   const mastered = words.filter(isMastered).length;
   const pct = Math.round((mastered / words.length) * 100);
@@ -61,9 +61,7 @@ export function viewMots() {
     <div class="subnav"><div class="seg">
       <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">Liste</button>
       <button class="${state.vocabMode === 'cartes' ? 'on' : ''}" data-act="vmode" data-mode="cartes">Cartes</button>
-      <button class="${state.vocabMode === 'lecture' ? 'on' : ''}" data-act="vmode" data-mode="lecture">Lecture</button>
     </div></div>`;
-  if (state.vocabMode === 'lecture') return seg + viewLecture();
   const head = `
     <div class="progress-line">
       <div class="bar"><i style="width:${pct}%"></i></div>
@@ -98,7 +96,6 @@ function buildThemeCards() {
 export function startReview() {
   const queue = reviewQueue();
   state.cards = { source: 'review', queue, pos: 0, flipped: false, known: 0, again: 0 };
-  state.tab = 'mots';
 }
 
 export function flashcardHTML() {
@@ -118,7 +115,7 @@ export function flashcardHTML() {
       <div class="card done">
         <div class="done-emoji">${art(c.queue.length ? 'fete' : 'the')}</div>
         <h3>${c.queue.length ? 'Série terminée !' : 'Rien à réviser pour l’instant'}</h3>
-        ${c.queue.length ? `<p><b>${c.known}</b> connus · <b>${c.again}</b> à revoir</p>` : '<p class="muted">Revenez demain, ou apprenez de nouveaux mots dans une leçon.</p>'}
+        ${c.queue.length ? `<p><b>${c.known}</b> connus · <b>${c.again}</b> à revoir</p>` : '<p class="muted">Revenez demain, ou apprenez de nouveaux mots dans la série.</p>'}
         ${isReview
           ? `<button class="btn" data-act="review-quit">Terminer</button>`
           : `<button class="btn" data-act="cards-restart">${icon('redo')} Nouvelle série</button>`}
@@ -275,7 +272,6 @@ export const motsActions = {
     c.pos++; c.flipped = false; rerender();
   },
   'cards-restart'() { buildThemeCards(); rerender(); },
-  'review-start'() { startReview(); rerender(false); },
-  'review-quit'() { state.cards = null; state.tab = 'accueil'; rerender(false); },
+  'review-quit'() { state.cards = null; rerender(false); window.scrollTo(0, 0); },
 };
 

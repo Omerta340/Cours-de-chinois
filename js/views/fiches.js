@@ -1,8 +1,9 @@
-// Fiches de révision : un résumé de chaque leçon terminée, des tons et des mots déjà vus.
+// Fiches de révision (Explorer › Bibliothèque) : un résumé de chaque unité terminée, des tons et des mots déjà vus.
 import { LESSONS, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
 import { themeSeal, esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
 import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';
 import { newSession } from './quiz.js';
+import { flashcardHTML } from './mots.js';
 import { sealHTML } from '../game.js';
 
 // Remplace chaque suite de caractères chinois par sa version affichée (simplifiée ou traditionnelle)
@@ -10,7 +11,14 @@ const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class=
 
 const lessonWords = l => (l.theme ? WORDS.filter(w => w.theme === l.theme) : []);
 
-/* ---------- Liste des fiches (sur l'accueil) ---------- */
+/* ---------- Page « Fiches » ---------- */
+
+export function viewFiches() {
+  if (state.cards?.source === 'review') return flashcardHTML();
+  return state.fiche ? viewFiche() : fichesSectionHTML();
+}
+
+/* ---------- Liste des fiches ---------- */
 
 export function fichesSectionHTML() {
   const seen = WORDS.filter(isSeen).length;
@@ -27,8 +35,7 @@ export function fichesSectionHTML() {
   const done = LESSONS.filter(l => isLessonDone(l.id)).length;
   return `
     <section>
-      <h3 class="section-title">Fiches de révision</h3>
-      <p class="muted section-sub">${done ? `${done} fiche${done > 1 ? 's' : ''} débloquée${done > 1 ? 's' : ''} · terminez une leçon pour débloquer sa fiche.` : 'Terminez une leçon pour débloquer sa fiche de révision.'}</p>
+      <p class="muted section-sub">${done ? `${done} fiche${done > 1 ? 's' : ''} débloquée${done > 1 ? 's' : ''} · chaque unité terminée débloque sa fiche.` : 'Chaque unité terminée de la série débloque sa fiche de révision.'}</p>
       <button class="card fiche-all" data-act="fiche-open" data-id="mots" ${seen ? '' : 'disabled'}>
         ${sealHTML('词汇')}
         <span><b>Tous mes mots</b><br><span class="small muted">${seen} mot${seen > 1 ? 's' : ''} déjà rencontré${seen > 1 ? 's' : ''}, classés par thème</span></span>
@@ -81,7 +88,7 @@ function lessonFiche(l) {
   const words = lessonWords(l);
   const d = DIALOGUES[l.dialogue];
   const lines = d ? d.lines.slice(0, 4) : [];
-  return `${ficheHead(l.zh, `${l.title}`, `Leçon ${LESSONS.indexOf(l) + 1} · ${words.length} mots`)}
+  return `${ficheHead(l.zh, `${l.title}`, `Unité ${LESSONS.indexOf(l) + 1} · ${words.length} mots`)}
       <h3 class="fiche-h"><span class="hz">要点</span> À retenir</h3>
       <ul class="fiche-keys">${(l.keys || []).map(k => `<li>${hzText(k)}</li>`).join('')}</ul>
 
@@ -99,7 +106,7 @@ function lessonFiche(l) {
 }
 
 function tonesFiche() {
-  return `${ficheHead('声调', 'Les tons', 'Leçon 1 · l’essentiel à savoir')}
+  return `${ficheHead('声调', 'Les tons', 'Unité 1 · l’essentiel à savoir')}
       <h3 class="fiche-h"><span class="hz">四声</span> Les 4 tons + le ton neutre</h3>
       <div class="fiche-tones">${TONES.map(t => `
         <button class="fiche-tone" data-act="say" data-say="${t.say}">
@@ -148,7 +155,7 @@ export const fichesActions = {
   'fiche-open'(el) {
     const id = el.dataset.id;
     if (id !== 'mots' && !isLessonDone(id)) {
-      toast('Terminez d’abord cette leçon pour débloquer sa fiche.');
+      toast('Terminez d’abord cette unité de la série pour débloquer sa fiche.');
       return;
     }
     state.fiche = id;
@@ -159,14 +166,14 @@ export const fichesActions = {
   'fiche-review'() {
     const words = shuffle(ficheWords()).slice(0, 25);
     state.cards = { source: 'review', queue: words, pos: 0, flipped: false, known: 0, again: 0 };
-    state.tab = 'mots';
     rerender(false);
+    window.scrollTo(0, 0);
   },
   'fiche-quiz'() {
     state.quiz.session = newSession(ficheWords(), 'hanzi-fr', { diff: state.quiz.diff || 'normal' });
     state.tab = 'quiz';
     rerender(false);
   },
-  'fiche-drill'() { state.tab = 'tons'; state.fiche = null; rerender(false); setTimeout(() => document.getElementById('drill')?.scrollIntoView({ block: 'center' }), 50); },
+  'fiche-drill'() { state.tab = 'tons'; rerender(false); setTimeout(() => document.getElementById('drill')?.scrollIntoView({ block: 'center' }), 50); },
 };
 
