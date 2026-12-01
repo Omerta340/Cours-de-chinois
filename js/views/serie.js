@@ -2,10 +2,11 @@
 import { WORDS, TONES, DRILL, SANDHI } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, openSheet, closeSheet, toast, art } from '../core.js';
 import { tonesOf } from '../pinyin.js';
-import { isLessonDone } from '../store.js';
+import { isLessonDone, isSeen } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
 import {
   UNITS, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
+  partTips, knownWords, partSentences,
   partsDone, unitsDone, markPartDone, markBrevetTried, nextStep, saveRun, loadRun, clearRun,
   errorCount, errorKeys, ERR_MIN, placementOffered, placeUpTo, setPlacementDone,
 } from '../serie.js';
@@ -27,17 +28,20 @@ function runOf(questions, serie, extra = {}) {
   };
 }
 
-// Question à choix (3 réponses bien différentes, pinyin affiché)
-function choice(w, pool, mode) {
+// Question à choix (3 réponses, pinyin affiché) : les mauvaises réponses sont des mots déjà appris.
+// Tout au début de la série, il en manque : on complète avec les autres mots de la partie (spare).
+function choice(w, known, mode, spare = []) {
   if (mode === 'hanzi-py' && !/[1-4]/.test(w.py)) mode = 'hanzi-fr';
-  return { ...makeChoice(w, pool.length >= 4 ? pool : WORDS, mode, 3, { distinct: 'theme' }), mode, fresh: false };
+  let item = makeChoice(w, known, mode, 3, { distinct: 'pool' });
+  if (item.options.length < 3 && spare.length) item = makeChoice(w, [...known, ...spare.filter(x => !known.includes(x))], mode, 3, { distinct: 'pool' });
+  return { ...item, mode, fresh: false };
 }
 
-// Comprendre une phrase : sa traduction parmi d'autres
+// Comprendre une phrase : sa traduction parmi d'autres (gloss : les mots pas encore appris, traduits)
 function phraseItem(sent, others) {
   const fr = [...new Set(shuffle(others).map(o => o.fr).filter(f => f !== sent.fr))];
   if (fr.length < 2) fr.push(...shuffle(sentencePool()).map(o => o.fr).filter(f => f !== sent.fr && !fr.includes(f)).slice(0, 2));
-  return { mode: 'phrase', h: sent.h, py: sent.py, fr: sent.fr, options: shuffle([sent.fr, ...fr.slice(0, 2)]), picked: null };
+  return { mode: 'phrase', h: sent.h, py: sent.py, fr: sent.fr, gloss: sent.gloss || [], options: shuffle([sent.fr, ...fr.slice(0, 2)]), picked: null };
 }
 
 // Une syllabe à reconnaître à l'oreille
@@ -78,30 +82,30 @@ function tonesPart(u, p) {
 
 function wordsPart(u, p) {
   const N = partWords(u, p);
-  const pool = unitWords(u);
+  const known = knownWords(u, p);
+  const before = known.filter(w => !N.includes(w));
   const q = [];
-  if (u.keys?.[p]) q.push({ mode: 'savoir', text: u.keys[p], info: true });
   // Les mots arrivent deux par deux : on les découvre, puis on s'exerce aussitôt
+  // (les mauvaises réponses : des mots déjà appris, jamais un mot encore inconnu)
   const modes = ['hanzi-fr', 'audio-hanzi', 'fr-hanzi', 'py-hanzi', 'hanzi-fr'];
   for (let i = 0; i < N.length; i += 2) {
     const pair = N.slice(i, i + 2);
     pair.forEach(w => q.push({ mode: 'decouvrir', word: w, info: true }));
-    pair.forEach((w, k) => q.push(choice(w, pool, modes[i + k])));
+    const seen = [...before, ...N.slice(0, i + 2)];
+    pair.forEach((w, k) => q.push(choice(w, seen, modes[i + k], N)));
   }
-  // Puis le ton d'un mot, une phrase du dialogue, une phrase à remettre en ordre
+  // Les astuces de la partie, une fois ses mots appris
+  partTips(u, p).forEach(text => q.push({ mode: 'savoir', text, info: true }));
+  // Puis le ton d'un mot, une phrase à comprendre, une phrase à remettre en ordre
   const toned = shuffle(N).find(w => /[1-4]/.test(w.py));
-  if (toned) q.push(choice(toned, pool, 'hanzi-py'));
-  const sents = unitSentences(u);
-  if (sents.length) {
-    const ph = sents[(p * 2) % sents.length];
-    q.push(phraseItem(ph, sents));
-    const ord = [...sents.slice((p * 2 + 1) % sents.length), ...sents].map(orderable).find(o => o && o.h !== ph.h);
-    if (ord) q.push(orderQuestion(ord));
-  }
+  if (toned) q.push(choice(toned, known, 'hanzi-py'));
+  const { phrase, ordre } = partSentences(u)[p];
+  if (phrase) q.push(phraseItem(phrase, unitSentences(u)));
+  if (ordre) q.push(orderQuestion(ordre));
   // Dernière partie : un mot des parties précédentes, à l'oreille
   if (p === 2) {
-    const before = [...partWords(u, 0), ...partWords(u, 1)];
-    if (before.length) q.push(choice(pick(before), pool, 'audio-hanzi'));
+    const prev = [...partWords(u, 0), ...partWords(u, 1)];
+    if (prev.length) q.push(choice(pick(prev), known, 'audio-hanzi'));
   }
   // Prononcer (partie 2, si le micro est là) ou tracer un caractère
   const single = N.find(w => [...w.hanzi].length === 1) || N[0];
@@ -124,13 +128,17 @@ function buildPart(u, p) {
     return s;
   }
   const qs = u.kind === 'tones' ? tonesPart(u, p) : wordsPart(u, p);
-  return runOf(qs, { kind: 'part', unit: u.id, part: p, label: labelOf(u, p) }, { pool: u.theme ? unitWords(u) : WORDS });
+  // pool : les mots connus, pour les questions reposées après une erreur
+  return runOf(qs, { kind: 'part', unit: u.id, part: p, label: labelOf(u, p) }, { pool: u.theme ? knownWords(u, p) : WORDS });
 }
 
 // Mes erreurs : les mots et phrases ratés récemment
 function buildErreurs() {
   const all = [...UNITS.flatMap(unitSentences), ...sentencePool()];
   const modes = ['hanzi-fr', 'audio-hanzi', 'fr-hanzi'];
+  // Mauvaises réponses : des mots déjà vus (du même thème s'il y en a assez)
+  const seen = WORDS.filter(isSeen);
+  const seenOf = w => { const t = seen.filter(x => x.theme === w.theme); return t.length >= 4 ? t : seen; };
   const qs = errorKeys().slice(0, 10).map((k, i) => {
     if (k.startsWith('s:')) {
       const sent = all.find(x => x.h === k.slice(2));
@@ -139,9 +147,9 @@ function buildErreurs() {
       return ord ? orderQuestion(ord) : phraseItem(sent, all);
     }
     const w = WMAP.get(k);
-    return w ? choice(w, WORDS.filter(x => x.theme === w.theme), modes[i % 3]) : null;
+    return w ? choice(w, seenOf(w), modes[i % 3]) : null;
   }).filter(Boolean);
-  return runOf(qs, { kind: 'erreurs', label: 'Mes erreurs' });
+  return runOf(qs, { kind: 'erreurs', label: 'Mes erreurs' }, { pool: seen.length >= 4 ? seen : WORDS });
 }
 
 // Test de placement : 2 questions par unité, dans l'ordre ; la première erreur arrête le test

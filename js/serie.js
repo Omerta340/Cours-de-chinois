@@ -3,6 +3,7 @@
 // Tout est enregistré après chaque réponse : on reprend exactement où on s'était arrêté.
 import { LESSONS, WORDS, DIALOGUES, GRAMMAR } from './data.js';
 import { load, save } from './core.js';
+import { segment } from './pinyin.js';
 import { isLessonDone, completeLesson } from './store.js';
 import { brevetOf } from './game.js';
 
@@ -30,6 +31,79 @@ export function unitSentences(u) {
     ...(d ? d.lines.map(([, h, py, fr]) => ({ h, py, fr })) : []),
     ...(u.grammar || []).flatMap(i => GRAMMAR[i].ex.map(([h, py, fr]) => ({ h, py, fr }))),
   ];
+}
+
+/* ---------- Ce qui est déjà connu ---------- */
+
+// Les astuces d'une partie (keyParts : la partie de chaque astuce ; par défaut une par partie)
+export const partTips = (u, p) => (u.keys || []).filter((k, i) => (u.keyParts?.[i] ?? i) === p);
+const upTo = p => [...Array(p + 1).keys()];
+
+// Mots appris dans les unités précédentes, puis dans les parties 0 à p de l'unité
+export function knownWords(u, p) {
+  return [...UNITS.slice(0, unitIndex(u)).flatMap(unitWords), ...upTo(p).flatMap(i => partWords(u, i))];
+}
+// Caractères connus : ceux des mots appris et des astuces déjà lues (吗, 呢, 们…)
+function knownChars(u, p) {
+  const set = new Set(knownWords(u, p).flatMap(w => [...w.hanzi]));
+  const tips = [...UNITS.slice(0, unitIndex(u)).flatMap(x => x.keys || []), ...upTo(p).flatMap(i => partTips(u, i))];
+  tips.forEach(t => (t.match(/\p{Script=Han}/gu) || []).forEach(c => set.add(c)));
+  return set;
+}
+
+// Les mots pas encore appris d'une phrase, avec leur traduction (missing : mot absent du vocabulaire)
+const BY_HANZI = new Map(WORDS.map(w => [w.hanzi, w]));
+const glossOf = w => ({ h: w.hanzi, py: w.py, fr: w.fr });
+function unknownIn(sent, known) {
+  const out = new Map();
+  for (const seg of segment(sent.h, sent.py)) {
+    if (!seg.hz || [...seg.hz].every(c => known.has(c))) continue;
+    const w = BY_HANZI.get(seg.hz);
+    if (w) { out.set(w.hanzi, glossOf(w)); continue; }
+    // Mot composé (中国人 = 中国 + 人) : on le découpe en mots du vocabulaire, du plus long au plus court
+    const chars = [...seg.hz];
+    for (let i = 0; i < chars.length;) {
+      let j = chars.length;
+      while (j > i + 1 && !BY_HANZI.has(chars.slice(i, j).join(''))) j--;
+      const part = chars.slice(i, j).join('');
+      if (![...part].every(c => known.has(c))) out.set(part, BY_HANZI.has(part) ? glossOf(BY_HANZI.get(part)) : { h: part, missing: true });
+      i = j;
+    }
+  }
+  return [...out.values()];
+}
+
+// Les phrases de chaque partie : une à comprendre, une à remettre en ordre.
+// Elles sont prises dans le dialogue et la grammaire de l'unité, avec le moins possible de mots
+// pas encore appris (2 au plus, traduits sous la phrase), et ne reviennent pas d'une partie à l'autre
+// (ni, si possible, d'une unité à l'autre).
+const sentCache = new Map(); // id de l'unité → { parts, seen : phrases vues jusqu'à cette unité comprise }
+export const partSentences = u => sentsOf(u).parts;
+function sentsOf(u) {
+  if (sentCache.has(u.id)) return sentCache.get(u.id);
+  const i = unitIndex(u);
+  const earlier = i > 0 ? sentsOf(UNITS[i - 1]).seen : new Set();
+  const sents = unitSentences(u).map(s => ({ ...s, words: segment(s.h, s.py) }));
+  const used = new Set();
+  const out = [0, 1, 2].map(p => {
+    const known = knownChars(u, p);
+    const mine = new Set(partWords(u, p).flatMap(w => [...w.hanzi]));
+    const cands = sents.filter(s => !used.has(s.h)).map(s => {
+      const gloss = unknownIn(s, known);
+      return { s, gloss, n: gloss.length, old: earlier.has(s.h) ? 1 : 0, hit: [...s.h].some(c => mine.has(c)) ? 1 : 0, len: s.words.length };
+    }).filter(x => !x.gloss.some(g => g.missing));
+    // Une phrase pas encore vue dans la série, avec le moins de mots inconnus, les mots de la partie, la plus longue
+    const best = list => list.sort((a, b) => (a.old - b.old) || (a.n - b.n) || (b.hit - a.hit) || (b.len - a.len))[0] || null;
+    const ph = best(cands.filter(x => x.n <= 2 && x.len >= 2));
+    if (ph) used.add(ph.s.h);
+    const ord = best(cands.filter(x => !used.has(x.s.h) && x.n <= 2 && x.len >= 3 && x.len <= 7));
+    if (ord) used.add(ord.s.h);
+    const pack = x => x && { ...x.s, gloss: x.gloss };
+    return { phrase: pack(ph), ordre: pack(ord) };
+  });
+  const res = { parts: out, seen: new Set([...earlier, ...used]) };
+  sentCache.set(u.id, res);
+  return res;
 }
 
 /* ---------- Progression ---------- */

@@ -1,66 +1,35 @@
-// Mode « S'enregistrer » : on s'écoute après le modèle et on juge soi-même.
-import { $, icon, speakThen, toast, rerender } from '../core.js';
-import { startRecording, stopRecording, playRecording, recordErrorMessage } from '../speech.js';
+// Résultat d'une prononciation (exercice « Prononcer » et fiche d'un mot), noté automatiquement.
+import { esc, hz, pinyinHTML } from '../core.js';
+import { TONE_SHAPE_FR } from '../tons-voix.js';
 
-// État de l'enregistrement en cours (fiche d'un mot ou question de quiz)
-export const rec = { word: null, scope: null, recording: false, url: null };
+const nth = n => `${n}<sup>${n === 1 ? 'er' : 'e'}</sup> ton`;
 
-export function resetRec(word, scope) {
-  if (rec.word !== word || rec.scope !== scope) Object.assign(rec, { word, scope, recording: false, url: null });
-}
-
-export function recordPanelHTML({ selfEval = false, answered = null } = {}) {
-  const btn = `<button class="mic-btn ${rec.recording ? 'on' : ''}" data-act="rec-toggle" aria-label="${rec.recording ? 'Arrêter' : 'S’enregistrer'}">${icon(rec.recording ? 'stop' : 'mic')}</button>`;
-  let help;
-  if (rec.recording) help = 'J’enregistre… prononcez le mot (touchez pour arrêter).';
-  else if (!rec.url) help = 'Écoutez le modèle, puis touchez le micro et prononcez le mot.';
-  else help = 'Comparez : le modèle, puis votre voix.';
+// res : { method, ok, heard?, reason?, sylls? } ; w : le mot prononcé
+export function speakResultHTML(res, w) {
+  if (!res) return '';
+  if (res.method === 'auto') {
+    return res.ok
+      ? '<div class="quiz-fb ok">Parfait, c’est bien prononcé !</div>'
+      : `<div class="quiz-fb ko column"><span>Pas tout à fait${res.heard ? ` : j’ai entendu <b class="hz">${hz(res.heard)}</b>` : ''}.</span><span class="small muted">Écoutez le modèle, puis réessayez.</span></div>`;
+  }
+  if (res.reason === 'silence') {
+    return '<div class="quiz-fb ko column"><span>Je n’ai rien entendu.</span><span class="small muted">Parlez près du micro, juste après l’avoir touché.</span></div>';
+  }
+  // Analyse des tons : une pastille par syllabe
+  const sylls = w.py.split(/[\s|]+/).filter(Boolean);
+  const chips = [], tips = [];
+  (res.sylls || []).forEach((x, i) => {
+    const syl = sylls[i] || '';
+    if (x.expected === 5) { chips.push(`<span class="syl">${pinyinHTML(syl)}<small>ton neutre</small></span>`); return; }
+    const say = x.ok ? `${nth(x.expected)} ✓` : x.heard ? `entendu : ${nth(x.heard)}` : 'pas assez net';
+    chips.push(`<span class="syl ${x.ok ? 'ok' : 'ko'}">${pinyinHTML(syl)}<small>${say}</small></span>`);
+    const sandhi = syl.endsWith('3') && x.expected === 2 ? ' (devant un 3e ton)' : '';
+    if (!x.ok) tips.push(`${pinyinHTML(syl)} : il faut un ${nth(x.expected)}${sandhi}, ${esc(TONE_SHAPE_FR[x.expected])}.`);
+  });
   return `
-    <div class="record-panel">
-      ${btn}
-      <p class="center muted small">${help}</p>
-      ${rec.url && !rec.recording ? `
-        <div class="row-center">
-          <button class="btn small" data-act="rec-compare">${icon('play')} Comparer</button>
-          <button class="btn small ghost" data-act="rec-mine">Ma voix seule</button>
-        </div>
-        ${selfEval ? `
-          <p class="center small"><b>Alors, c’était comment ?</b></p>
-          <div class="row-center">
-            <button class="btn small know ${answered === true ? 'picked' : ''}" data-act="rec-good">${icon('check')} Bien prononcé</button>
-            <button class="btn small again ${answered === false ? 'picked' : ''}" data-act="rec-bad">À retravailler</button>
-          </div>` : ''}` : ''}
+    <div class="quiz-fb ${res.ok ? 'ok' : 'ko'} column">
+      <span>${res.ok ? 'Bravo, les tons sont justes !' : 'Pas tout à fait : écoutez le modèle, puis réessayez.'}</span>
+      <div class="syls">${chips.join('')}</div>
+      ${tips.length ? `<span class="small">${tips.join('<br>')}</span>` : ''}
     </div>`;
 }
-
-function refresh() {
-  if (rec.scope === 'sheet') {
-    const zone = $('#speak-zone');
-    if (zone) zone.innerHTML = recordPanelHTML();
-  } else rerender();
-}
-
-export const recordActions = {
-  async 'rec-toggle'() {
-    if (rec.recording) { stopRecording(); return; }
-    try {
-      rec.recording = true;
-      refresh();
-      await startRecording(url => {
-        rec.recording = false;
-        rec.url = url;
-        refresh();
-      });
-    } catch {
-      rec.recording = false;
-      refresh();
-      toast(recordErrorMessage());
-    }
-  },
-  'rec-compare'() {
-    if (!rec.word || !rec.url) return;
-    speakThen(rec.word.hanzi, () => playRecording(rec.url));
-  },
-  'rec-mine'() { if (rec.url) playRecording(rec.url); },
-};
-

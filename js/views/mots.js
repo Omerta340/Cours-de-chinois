@@ -2,8 +2,8 @@ import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
 import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
-import { canPractiseSpeaking, useRecognition, listen, listenErrorMessage } from '../speech.js';
-import { resetRec, recordPanelHTML } from './record.js';
+import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice } from '../speech.js';
+import { speakResultHTML } from './record.js';
 import { reward } from '../game.js';
 import { reportLink } from './report.js';
 
@@ -196,7 +196,6 @@ export function openWord(w) {
       </div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}
-      <div id="speak-zone" class="speak-zone"></div>
       ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(shown)}
     </div>`);
@@ -219,6 +218,8 @@ export function openChar(ch, py, fr, how) {
   mountWriter('writer', ch);
 }
 
+let speaking = false;
+
 export const motsActions = {
   theme(el) { state.vocabTheme = el.dataset.id; closeSheet(); rerender(false); },
   'theme-sheet'(el) { openSheet(themeSheetHTML(el.dataset.current, el.dataset.target)); },
@@ -229,27 +230,28 @@ export const motsActions = {
     document.querySelectorAll('.char-tabs button').forEach(b => b.classList.toggle('on', b === el));
     mountWriter('writer', el.dataset.ch);
   },
+  // Prononcer le mot : noté automatiquement (reconnaissance vocale, ou analyse des tons)
   async 'word-speak'(el) {
     const w = WORDS.find(x => x.id === el.dataset.id);
     const out = $('#speak-result');
-    const showRecorder = () => {
-      out.textContent = '';
-      resetRec(w, 'sheet');
-      $('#speak-zone').innerHTML = recordPanelHTML();
-      $('#speak-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    };
-    if (!useRecognition()) { showRecorder(); return; }
-    out.textContent = 'J’écoute… prononcez le mot.';
+    if (speaking) { if (speechMethod() === 'tons') stopVoice(); return; }
+    speaking = true;
+    const tons = speechMethod() === 'tons';
     out.className = 'speak-result small';
+    out.textContent = tons ? 'J’écoute… dites le mot (je m’arrête tout seul).' : 'J’écoute… prononcez le mot.';
     try {
-      const { ok, heard } = await listen(w.hanzi, w.py);
-      if (ok) reward('speak-ok');
-      out.innerHTML = ok ? 'Parfait, c’est bien prononcé !' : `Pas tout à fait${heard ? ` : j’ai entendu <span class="hz">${hz(heard)}</span>` : ''}. Réessayez !`;
-      out.className = `speak-result small ${ok ? 'ok' : 'ko'}`;
+      const res = await checkWord(w);
+      if (res.ok) reward('speak-ok');
+      out.className = 'speak-result';
+      out.innerHTML = speakResultHTML(res, w);
     } catch (err) {
-      if (['unsupported', 'service-not-allowed', 'network', 'language-not-supported'].includes(err?.message)) showRecorder();
-      else { out.textContent = ''; toast(listenErrorMessage(err)); }
+      out.textContent = '';
+      if (!tons && recognitionUnavailable(err) && canAnalyse) {
+        setSpeechMethod('tons');
+        out.textContent = 'La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau « Prononcer » : l’app vérifiera vos tons.';
+      } else toast(speakErrorMessage(err));
     }
+    speaking = false;
   },
   'writer-animate'() { animate(); },
   'writer-practice'() { practice(); },

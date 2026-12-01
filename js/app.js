@@ -7,7 +7,6 @@ import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewApprendre, serieActions } from './views/serie.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
-import { recordActions } from './views/record.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
@@ -135,7 +134,6 @@ const ACTIONS = {
   ...serieActions,
   ...quizActions,
   ...reglagesActions,
-  ...recordActions,
   ...fichesActions,
   ...profilActions,
   ...brevetsActions,

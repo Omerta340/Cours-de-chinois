@@ -1,9 +1,23 @@
-// Reconnaissance vocale : vérifie si un mot chinois a été bien prononcé.
+// Prononciation notée automatiquement, de deux façons :
+// - la reconnaissance vocale de l'appareil (elle vérifie le mot entier, avec Internet) ;
+// - sinon, l'analyse de la mélodie de la voix (elle vérifie les tons, sans connexion).
 import { WORDS } from './data.js';
-import { segment, pinyinText } from './pinyin.js';
+import { segment, pinyinText, tonesOf } from './pinyin.js';
+import { load, save } from './core.js';
+import { canAnalyse, recordVoice, stopVoice, analyseTones } from './tons-voix.js';
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!Recognition;
+export const canPractiseSpeaking = canListen || canAnalyse;
+export { canAnalyse, stopVoice };
+
+// La méthode retenue sur cet appareil : 'auto' (reconnaissance) ou 'tons' (mélodie de la voix)
+export const speechMethod = () => (canListen && load('voix', 'auto') !== 'tons' ? 'auto' : 'tons');
+export const setSpeechMethod = m => save('voix', m);
+// La reconnaissance n'est pas disponible ici (par exemple dans l'app installée sur l'iPhone)
+export const recognitionUnavailable = err => ['unsupported', 'service-not-allowed', 'network', 'language-not-supported', 'timeout'].includes(err?.message);
+
+/* ---------- Reconnaissance vocale ---------- */
 
 // Pinyin (avec tons) de chaque caractère connu, pour accepter les homophones (他 / 她…)
 const charPy = {};
@@ -34,65 +48,38 @@ export function listen(target, targetPy) {
     r.interimResults = false;
     r.maxAlternatives = 5;
     let done = false;
+    // Sans réponse du service au bout de 10 secondes, on abandonne
+    const timer = setTimeout(() => { if (done) return; done = true; try { r.abort(); } catch { /* déjà arrêtée */ } reject(new Error('timeout')); }, 10000);
     r.onresult = e => {
+      if (done) return;
       done = true;
+      clearTimeout(timer);
       const alts = [...e.results[0]].map(a => clean(a.transcript));
       const goal = clean(target);
       const ok = alts.some(a => a === goal || a.includes(goal) || samePronunciation(a, goal, targetPy));
       resolve({ ok, heard: alts[0] || '' });
     };
-    r.onerror = e => { done = true; reject(new Error(e.error || 'error')); };
-    r.onend = () => { if (!done) resolve({ ok: false, heard: '' }); };
-    try { r.start(); } catch (err) { reject(err); }
+    r.onerror = e => { if (done) return; done = true; clearTimeout(timer); reject(new Error(e.error || 'error')); };
+    r.onend = () => { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, heard: '' }); };
+    try { r.start(); } catch (err) { done = true; clearTimeout(timer); reject(err); }
   });
 }
 
-export function listenErrorMessage(err) {
+/* ---------- Écoute et note d'un mot ---------- */
+
+// Renvoie { method, ok, heard?, reason?, sylls? }. À appeler pendant un appui (iOS n'ouvre le micro qu'à ce moment-là).
+export async function checkWord(w, method = speechMethod()) {
+  if (method === 'auto') return { method, ...(await listen(w.hanzi, w.py)) };
+  const { samples, rate } = await recordVoice();
+  return { method: 'tons', ...analyseTones(samples, rate, tonesOf(w.py)) };
+}
+
+export function speakErrorMessage(err) {
   const code = err?.message;
-  if (code === 'unsupported') return 'La reconnaissance vocale n’est pas disponible ici : utilisez l’enregistrement pour comparer à l’oreille.';
-  if (code === 'not-allowed' || code === 'service-not-allowed') return 'Micro refusé. Autorisez le micro et la dictée (Réglages › Général › Clavier › Dictée).';
+  if (err?.name === 'NotAllowedError' || code === 'not-allowed' || code === 'service-not-allowed') {
+    return 'Micro refusé. Autorisez le micro pour cette app (Réglages de l’iPhone › Confidentialité › Micro), puis réessayez.';
+  }
   if (code === 'no-speech') return 'Je n’ai rien entendu. Réessayez en parlant près du micro.';
-  return 'La reconnaissance vocale a échoué. Vérifiez votre connexion et réessayez.';
-}
-
-/* ---------- Enregistrement de sa propre voix (solution qui marche partout) ---------- */
-
-export const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
-const isStandalone = () => window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-// Depuis l'écran d'accueil, iOS ne garantit pas la reconnaissance : on passe directement à l'enregistrement
-export const useRecognition = () => canListen && !isStandalone();
-export const canPractiseSpeaking = canListen || canRecord;
-
-let rec = null;
-let timer = null;
-let lastUrl = null;
-
-export async function startRecording(onStop, maxMs = 4000) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const chunks = [];
-  const r = new MediaRecorder(stream);
-  rec = r;
-  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-  r.onstop = () => {
-    clearTimeout(timer);
-    stream.getTracks().forEach(t => t.stop());
-    if (lastUrl) URL.revokeObjectURL(lastUrl);
-    lastUrl = URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/mp4' }));
-    rec = null;
-    onStop(lastUrl);
-  };
-  r.start();
-  timer = setTimeout(stopRecording, maxMs);
-}
-
-export function stopRecording() {
-  if (rec && rec.state !== 'inactive') rec.stop();
-}
-
-export function playRecording(url) {
-  return new Audio(url).play().catch(() => {});
-}
-
-export function recordErrorMessage() {
-  return 'Micro inaccessible. Autorisez le micro pour cette app (Réglages › Safari › Micro, ou dans la fenêtre qui s’affiche).';
+  if (err?.name === 'NotFoundError') return 'Aucun micro trouvé sur cet appareil.';
+  return 'L’écoute a échoué. Réessayez.';
 }
