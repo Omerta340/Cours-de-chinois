@@ -1,6 +1,6 @@
 // « Explorer » : la Bibliothèque (pour relire), le voyage et la culture chinoise.
 import { CHENGYU } from '../data.js';
-import { esc, hz, state, rerender, art, sayBtn, pinyinHTML, openSheet } from '../core.js';
+import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet } from '../core.js';
 import { today } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
@@ -25,14 +25,28 @@ const CATS = [
     ['fetes', 'lanterne', 'Fêtes chinoises', 'Les événements'],
     ['zodiaque', 'dragon', 'Mon signe chinois', 'Le zodiaque'],
     ['jardin', 'jardin', 'Mon jardin', 'Il grandit avec vous'],
-    ['proverbe', 'rouleau', 'Proverbe du jour', 'Un 成语 par jour'],
   ] },
 ];
 
-/* ---------- Proverbe du jour (成语) ---------- */
+/* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
+
+const proverbOfDay = () => CHENGYU[today() % CHENGYU.length];
+
+export function proverbRowHTML() {
+  const [h, py, sens] = proverbOfDay();
+  return `
+    <button class="proverb-row" data-act="proverbe-open" aria-label="Proverbe du jour : ${esc(sens)}">
+      <span class="proverb-txt">
+        <small class="eyebrow">成语 · Proverbe du jour</small>
+        <span class="proverb-zh"><span class="hz">${hz(h, py)}</span>${pinyinHTML(py)}</span>
+        <span class="proverb-sens">${esc(sens)}</span>
+      </span>
+      ${icon('play')}
+    </button>`;
+}
 
 function proverbCard() {
-  const [h, py, sens, litt, histoire] = CHENGYU[today() % CHENGYU.length];
+  const [h, py, sens, litt, histoire] = proverbOfDay();
   return `
     <div class="scroll" aria-label="Proverbe du jour">
       <div class="scroll-rod"></div>
@@ -90,10 +104,10 @@ const ROUTES = {
 const SHEETS = {
   zodiaque: openZodiac,
   jardin: openGarden,
-  proverbe: () => openSheet(`<div class="sheet-body">${proverbCard()}</div>`),
 };
 
 export const explorerActions = {
+  'proverbe-open'() { openSheet(`<div class="sheet-body">${proverbCard()}</div>`); },
   explore(el) {
     const to = el.dataset.to;
     if (SHEETS[to]) { SHEETS[to](); return; }

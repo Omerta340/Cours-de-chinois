@@ -10,17 +10,19 @@ import { xp, dailyChallenges, profile } from '../game.js';
 import { nextCardHTML, placementCardHTML, erreursCardHTML } from './serie.js';
 import { unitsDone } from '../serie.js';
 import { wishRowHTML, boostRowHTML } from './boutique.js';
+import { proverbRowHTML } from './explorer.js';
 
 export function viewAccueil() {
   // Révisions du jour en cours
   if (state.cards?.source === 'review') return flashcardHTML();
   const started = unitsDone() > 0 || WORDS.some(isSeen);
   // Pour un débutant : la série d'abord, le reste apparaît au fil des progrès.
+  // Le proverbe du jour, sous Bao, pour tous.
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
   return started
-    ? `${installBanner()}${mascotHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
+    ? `${installBanner()}${mascotHTML()}${proverbRowHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
        <div class="slim-list">${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
-    : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}
+    : `${installBanner()}${mascotHTML()}${proverbRowHTML()}${nextCardHTML()}${placementCardHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
 }
 

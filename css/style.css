@@ -902,6 +902,29 @@ body::before {
 :root[data-theme="dark"] .scroll .muted { color: #c9b89a; }
 :root[data-theme="dark"] .scroll details summary { color: #e0b04a; }
 
+/* Bandeau du proverbe du jour (Accueil) : un petit rouleau entre deux baguettes */
+.proverb-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 10px 14px 10px 20px;
+  text-align: left; border-radius: 6px; color: #2b2118;
+  background: radial-gradient(120% 90% at 50% 40%, #fbf3e0, #efe1bf);
+  box-shadow: inset 7px 0 0 #6b3514, inset -7px 0 0 #6b3514, 0 6px 14px rgba(80, 40, 10, .16);
+}
+.proverb-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.proverb-row .eyebrow { color: #a3401f; }
+.proverb-zh { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.proverb-zh .hz { font-size: 24px; line-height: 1.25; letter-spacing: .06em; }
+.proverb-zh .py { font-size: 13px; color: #6b5a44; }
+.proverb-sens { font-size: 14px; line-height: 1.35; font-weight: 600; }
+.proverb-row > .ic { flex: none; width: 16px; height: 16px; color: #8a4b22; margin-right: 4px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .proverb-row { background: radial-gradient(120% 90% at 50% 40%, #3a2f22, #2a2219); color: #f3e6cc; box-shadow: inset 7px 0 0 #8a4b22, inset -7px 0 0 #8a4b22, 0 6px 14px rgba(0, 0, 0, .3); }
+  :root:not([data-theme="light"]) .proverb-row .eyebrow, :root:not([data-theme="light"]) .proverb-row > .ic { color: #e0b04a; }
+  :root:not([data-theme="light"]) .proverb-zh .py { color: #c9b89a; }
+}
+:root[data-theme="dark"] .proverb-row { background: radial-gradient(120% 90% at 50% 40%, #3a2f22, #2a2219); color: #f3e6cc; box-shadow: inset 7px 0 0 #8a4b22, inset -7px 0 0 #8a4b22, 0 6px 14px rgba(0, 0, 0, .3); }
+:root[data-theme="dark"] .proverb-row .eyebrow, :root[data-theme="dark"] .proverb-row > .ic { color: #e0b04a; }
+:root[data-theme="dark"] .proverb-zh .py { color: #c9b89a; }
+
 
 /* ---------- Fiches : lamelles de bambou (竹简) ---------- */
 .fiche-all { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 12px; }
