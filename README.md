@@ -28,9 +28,13 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré qui grandit avec les progrès"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
 
+| La boutique | Un article | Marchander | Le sac surprise |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/13-boutique.jpg" width="200" alt="La boutique : le marchand, la promo du jour et les rayons"> | <img src="docs/captures/14-article.jpg" width="200" alt="Un article : aperçu sur la carte et prix annoncé en chinois"> | <img src="docs/captures/15-marchander.jpg" width="200" alt="Marchander : retrouver le prix entendu en chinois"> | <img src="docs/captures/16-sac-surprise.jpg" width="200" alt="Le sac surprise porte-bonheur"> |
+
 ## Comment l’app est rangée
 
-Cinq onglets, et l’app s’ouvre toujours sur l’accueil :
+Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
 
 - **Accueil** : l’essentiel du jour (la suite de la série, les révisions, les défis).
 - **Apprendre** : la série d’unités.
@@ -72,6 +76,16 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil :
 - **La calligraphie au pinceau**, notée par le maître.
 - **Le jardin du lettré**, qui grandit avec vos progrès et change avec l’heure et les saisons.
 - **Un proverbe chinois** (成语) chaque jour.
+
+### La boutique
+- **Un marchand qui parle chinois** : il vous accueille (欢迎光临 !) et annonce chaque prix à voix haute, comme au marché.
+- **Marchander** : il propose un prix plus bas, seulement à l’oral. Reconnaissez le bon nombre et vous payez 20 % de moins. Idéal pour apprendre à comprendre les prix avant le voyage.
+- **Cinq rayons** :
+  - **Bao** : thé, raviolis, gâteau de lune et bambou pour lui rendre de l’énergie ;
+  - **Objets** : la **lanterne de série** qui protège la série si l’on oublie un jour, le **bâton d’encens** qui double l’XP pendant 30 minutes, et le **sac surprise 福袋** ;
+  - **Images de profil**, **couleurs de l’app** et **cadres** autour de l’image de profil.
+- **Une promo du jour** (特价, −30 %), l’**aperçu** d’une couleur sur toute l’app ou d’une image sur sa carte avant de l’acheter, et **« Mon envie »** : l’accueil indique combien de pièces il manque.
+- Les pièces se gagnent en apprenant : bonnes réponses, parties de la série, brevets, défis du jour, trophées, coffre du jour, fêtes… La boutique explique tout.
 
 ### Rester motivé
 - **Bao le panda** vous accompagne. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.

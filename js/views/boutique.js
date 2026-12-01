@@ -285,8 +285,9 @@ const refreshSheet = () => { if (current && $('#sheet').classList.contains('open
 
 let haggle = null;
 function offerOptions(n) {
-  const swap = Number(String(n).split('').reverse().join(''));
-  const cands = [n + 5, n - 5, n + 10, n - 10, n + 20, n - 20, swap, n + 100, n - 100].filter(x => x > 0 && x !== n);
+  // Chiffres inversés (95 → 59) seulement s'ils restent un vrai prix (pas 90 → 9)
+  const swap = n % 10 ? Number(String(n).split('').reverse().join('')) : 0;
+  const cands = [n + 5, n - 5, n + 10, n - 10, n + 20, n - 20, swap, n + 100, n - 100].filter(x => x >= 5 && x !== n);
   return shuffle([n, ...shuffle([...new Set(cands)]).slice(0, 3)]);
 }
 function haggleHTML() {

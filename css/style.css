@@ -2418,6 +2418,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .mini-carte small { color: #7a5a35; }
 .mini-carte .muted { color: #9a7a55; }
 .fudai-open { font-size: 84px; animation: fudaiPop .6s ease; }
+.fudai-open svg.art { width: 84px; height: 84px; }
 @keyframes fudaiPop { 0% { transform: scale(.4) rotate(-15deg); } 60% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
 
 /* Marchander */
