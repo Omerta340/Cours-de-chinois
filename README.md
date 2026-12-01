@@ -107,7 +107,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - Les pièces se gagnent en apprenant : bonnes réponses, parties de la série, brevets, défis du jour, trophées, coffre du jour, fêtes… La boutique explique tout.
 
 ### Rester motivé
-- **Bao le panda**, en petit gilet chinois, vous accompagne. Sa pose suit son énergie : il mâche son bambou, boit son thé, bâille, puis s’endort sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
+- **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.

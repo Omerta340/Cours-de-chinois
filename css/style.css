@@ -2916,8 +2916,8 @@ body::before { display: none; }
 .set-entry::before, .game-tile::before { top: auto; bottom: 7px; right: 30px; }
 .game-tile::before { right: 10px; }
 /* Bao en entier sur l'accueil : plus grand, posé sur la page */
-.mascot .mascot-panda { width: 82px; height: 88px; border-radius: 0; background: none; box-shadow: none; place-items: end center; }
-.mascot .mascot-panda .panda { font-size: 88px; line-height: 0; }
+.mascot .mascot-panda { width: 94px; height: 100px; border-radius: 0; background: none; box-shadow: none; place-items: end center; }
+.mascot .mascot-panda .panda { font-size: 100px; line-height: 0; }
 .mascot .mascot-panda .panda svg.art { width: 1em; height: 1em; }
 .mascot .mascot-panda .mood { right: -8px; top: 0; font-size: 22px; }
 .energy-bao { font-size: 40px; }

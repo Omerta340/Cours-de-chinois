@@ -1,79 +1,190 @@
-// Bao le panda en entier, à l'encre et à l'aquarelle (source des images de art/bao/).
-// Assis, en petit gilet chinois rouge à boutons noués ; sa pose suit son énergie :
-// en forme il mâche du bambou, un peu las il boit son thé, fatigué il bâille, épuisé il s'affaisse, endormi il dort sur son coussin.
-import { PAL, circ, ell, wash, ink, blot, leaf, baoInk, baoEyes, lidEyes } from './art-encre.js';
+// Bao le panda, moine de Shaolin (少林), à l'encre et à l'aquarelle (source des images de art/bao/).
+// Robe safran à col croisé, ceinture rouge nouée, chapelet de bois, bandes molletières et bâton de moine.
+// Sa pose suit son énergie : en forme il salue poing contre paume, un peu las il boit son thé assis en tailleur,
+// fatigué il bâille appuyé sur son bâton, épuisé il s'affaisse, endormi il médite… et s'endort sur son coussin.
+// Dessin dans un carré de 96 × 96.
+import { PAL, circ, ell, wash, ink, blot } from './art-encre.js';
 
-const { INK, VERM, PINK, PINK2, INDIGO, INDIGO2, OCHRE, JADE, PAPER, LEAF } = PAL;
-const GOLD = '#d9a440', RED2 = '#9a2418';
+const { INK, VERM, PINK, INDIGO, INDIGO2, PAPER } = PAL;
+const ROBE = '#df9a3c', ROBE2 = '#c47a26', ROBE3 = '#f0be6e', COLLAR = '#8e3a1f', SASH = '#a8301f', WOOD = '#8a5a2c', BEAD = '#6b3a1c';
+const FUR = '#2b2624', FUR2 = '#4a4340', WRAP = '#ece1c6', CREAM = '#fbf7ee';
+const washS = (d, c, w, o = 0.9) => `<g filter="url(#aq)"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/></g>`;
+// Fond plein sous un lavis : le grain de l'aquarelle ne laisse plus voir ce qui est derrière
+const solid = (d, c) => `<path d="${d}" fill="${c}"/>`;
+const at = (x, y, body, extra = '') => `<g transform="translate(${x} ${y})${extra}">${body}</g>`;
 
-// La tête (dessin de la tête de Bao, réduit et posé sur le corps)
-const head = (o, dx = 0, dy = 0, rot = 0) => `<g transform="translate(${14.7 + dx} ${1.6 + dy}) rotate(${rot} 24 27) scale(.72)">${baoInk(o)}</g>`;
+/* ---------- La tête : ronde, grande, avec de grands yeux brillants ---------- */
 
-// Le corps assis : ventre blanc, jambes noires, gilet rouge à col montant et boutons noués
-function body({ dy = 0, slump = 0 } = {}) {
-  const y = v => v + dy;
-  return `${wash(`M19 ${y(50)}c-2-9 2-16 13-16s15 7 13 16c-1 6-6 9-13 9s-12-3-13-9z`, PAPER, 0.98)}
-    ${ink(`M19.4 ${y(50)}c-1.6-8 2-15.6 12.6-15.6s14.2 7.6 12.6 15.6`, 0.6, INK, 0.45)}
-    ${blot(ell(22.5 - slump, y(55), 6.2, 4.3), INK, 0.9)}${blot(ell(41.5 + slump, y(55), 6.2, 4.3), INK, 0.9)}
-    ${wash(ell(21.6 - slump, y(55.6), 2.6, 1.9), '#7a6f6a', 0.7, false)}${wash(ell(42.4 + slump, y(55.6), 2.6, 1.9), '#7a6f6a', 0.7, false)}
-    ${wash(`M22.4 ${y(37)}q9.6-4.2 19.2 0l2 13.4q-11.6 3.4-23.2 0z`, VERM, 0.93)}
-    ${ink(`M22.4 ${y(37)}q9.6-4.2 19.2 0l2 13.4q-11.6 3.4-23.2 0z`, 0.5, RED2, 0.7)}
-    ${ink(`M22.8 ${y(49.6)}q9.2 2.6 18.4 0`, 0.9, GOLD, 0.9)}
-    ${wash(`M27.4 ${y(35.2)}q4.6-1.8 9.2 0l-.4 2.2q-4.2-1.3-8.4 0z`, RED2, 0.95)}
-    ${ink(`M32 ${y(36.4)}v13.6`, 0.6, RED2, 0.8)}
-    ${[40, 43.8, 47.6].map(b => `${ink(`M30.2 ${y(b)}h3.6`, 0.8, GOLD)}${blot(circ(32, y(b), 0.9), GOLD, 0.95)}`).join('')}`;
+// Œil ouvert : grand iris brun, pupille, un gros reflet et un petit
+const eyeOpen = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.7" ry="4.1" fill="${CREAM}"/><ellipse cx="${x + 0.15}" cy="${y + 0.35}" rx="3.1" ry="3.5" fill="#5e3416"/>
+  <ellipse cx="${x + 0.15}" cy="${y + 0.9}" rx="2" ry="2.2" fill="#120d0b"/><ellipse cx="${x + 0.2}" cy="${y + 2.2}" rx="2.2" ry="1" fill="#8a5a2e" opacity=".55"/>
+  <circle cx="${x + 1.2}" cy="${y - 1}" r="1.45" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.7}" r=".6" fill="#fff" opacity=".9"/>`;
+const EL = 38.6, ER = 57.4, EY = 38;
+const EYES = {
+  open: `${eyeOpen(EL, EY)}${eyeOpen(ER, EY)}`,
+  // Paupières mi-closes (las)
+  lids: `${eyeOpen(EL, EY + 0.6)}${eyeOpen(ER, EY + 0.6)}${blot(`M${EL - 4} ${EY}q4-4 8 0v-4.6h-8z`, FUR, 1)}${blot(`M${ER - 4} ${EY}q4-4 8 0v-4.6h-8z`, FUR, 1)}${ink(`M${EL - 4} ${EY + 0.2}q4-2 8 0M${ER - 4} ${EY + 0.2}q4-2 8 0`, 0.8, CREAM, 0.9)}`,
+  // Yeux fermés, en arcs souriants (bâillement, sommeil)
+  closed: ink(`M${EL - 3.2} ${EY + 0.4}q3.2 2.8 6.4 0M${ER - 3.2} ${EY + 0.4}q3.2 2.8 6.4 0`, 1.2, CREAM, 0.95),
+  // Yeux épuisés (en spirale)
+  spiral: ink(`M${EL} ${EY}m-.4 0a.4 .4 0 1 1 .8 0a1.3 1.3 0 1 1-2.2 -.6a2.2 2.2 0 1 1 3.8 1.5M${ER} ${EY}m-.4 0a.4 .4 0 1 1 .8 0a1.3 1.3 0 1 1-2.2 -.6a2.2 2.2 0 1 1 3.8 1.5`, 0.85, CREAM, 0.95),
+};
+const MOUTHS = {
+  // Petit museau en « ω », langue rose
+  smile: `${ink('M45.6 46.2q1.2 1.5 2.4 0q1.2 1.5 2.4 0', 0.85, FUR)}${wash('M46.6 47q1.4 1.8 2.8 0q-1.4.8-2.8 0z', '#e07a86', 0.8, false)}`,
+  flat: ink('M46 46.6q2 .7 4 0', 0.85, FUR),
+  yawn: `${blot(ell(48, 47.4, 2.6, 3), '#3a1a16', 0.95)}${wash(ell(48, 48.6, 1.7, 1.2), '#e07a86', 0.95, false)}`,
+  wobble: ink('M45.4 46.8q.9-1 1.8 0q.9 1 1.8 0q.9-1 1.8 0', 0.8, FUR),
+  sleep: `<ellipse cx="48" cy="46.6" rx="1.1" ry=".85" fill="${FUR}" opacity=".85"/>`,
+};
+
+function head({ eyes = 'open', mouth = 'smile', blush = 0.6 } = {}) {
+  const FACE = 'M23.4 35.4c0-13.8 10.6-21.6 24.6-21.6s24.6 7.8 24.6 21.6c0 12.4-10.8 19.8-24.6 19.8S23.4 47.8 23.4 35.4z';
+  return `${blot(circ(28.4, 18, 8.2), FUR, 0.95)}${blot(circ(67.6, 18, 8.2), FUR, 0.95)}
+    ${wash(circ(29.2, 19, 4.2), '#7a6a66', 0.7, false)}${wash(circ(66.8, 19, 4.2), '#7a6a66', 0.7, false)}
+    ${solid('M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z', CREAM)}${wash(FACE, CREAM, 1, false)}
+    ${wash(ell(44, 21.6, 10, 4.4), '#ffffff', 0.75, false)}
+    ${ink('M46.4 14.6q.4-3.2 2.8-3.6q-1 1.6-.4 3.6M49.6 14.4q1.8-2.4 3.8-1.9q-1.6.8-1.9 2.1', 0.95, FUR, 0.8)}
+    ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, '#9a908a', 0.8)}
+    ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', '#d8d0c4', 0.45, false)}
+    ${ink('M23.6 37.4c1 11.4 10.8 17.6 24.4 17.6s23.4-6.2 24.4-17.6', 1.25, FUR, 0.55)}${ink('M37.4 16.2c3.4-1.4 7-2.2 10.6-2.2s7.2.8 10.6 2.2', 0.9, FUR, 0.28)}
+    <g transform="rotate(34 ${EL - 0.4} ${EY - 0.4})">${blot(ell(EL - 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
+    <g transform="rotate(-34 ${ER + 0.4} ${EY - 0.4})">${blot(ell(ER + 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
+    ${EYES[eyes]}
+    ${blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', FUR, 0.96)}<ellipse cx="47.2" cy="42.9" rx=".9" ry=".45" fill="#fff" opacity=".6"/>
+    ${MOUTHS[mouth]}
+    ${blush ? `${wash(ell(31.4, 45.4, 3.8, 2.5), PINK, blush, false)}${wash(ell(64.6, 45.4, 3.8, 2.5), PINK, blush, false)}` : ''}`;
 }
 
-// Bras noirs (traits épais au pinceau)
-const arm = d => `${ink(d, 5.2, INK, 0.9)}`;
-const paw = (x, y) => blot(circ(x, y, 2.8), INK, 0.92);
-const sweat = (x, y) => wash(`M${x} ${y}c1.6 2.2 2.4 3.4 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1 .8-2.2 2.4-4.4z`, INDIGO2, 0.85);
+/* ---------- Le moine : robe, ceinture, chapelet ---------- */
 
-// Une tige de bambou avec ses feuilles
-const bamboo = `${wash('M46.2 60.6l3.4-40.4l2.4.2l-3.4 40.4z', '#86ad6c', 0.92)}${ink('M47.4 50.6l2.6.2M48.2 40.6l2.6.2M49 30.6l2.6.2', 1.1, LEAF, 0.85)}
-  ${leaf(50.4, 22, -60, 9, LEAF)}${leaf(50.8, 24, -20, 8, '#3f6b45')}${leaf(49.4, 33, 200, 8, LEAF)}`;
+// Chapelet de bois autour du cou, avec la grosse perle et son gland rouge
+function beads(cx = 48, cy = 52, rx = 13.4, ry = 8.4, from = 0.06, to = 0.94) {
+  let s = '';
+  for (let i = 0; i <= 12; i++) {
+    const t = from + (to - from) * (i / 12);
+    const a = Math.PI * t;
+    const x = cx - Math.cos(a) * rx, y = cy + Math.sin(a) * ry;
+    s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.75" fill="${BEAD}"/><circle cx="${(x - 0.5).toFixed(2)}" cy="${(y - 0.6).toFixed(2)}" r=".55" fill="#c98a52" opacity=".9"/>`;
+  }
+  const by = cy + ry + 2.6;
+  return `${s}<circle cx="${cx}" cy="${by}" r="2.6" fill="${BEAD}"/><circle cx="${cx - 0.8}" cy="${by - 0.9}" r=".8" fill="#c98a52"/>
+    ${ink(`M${cx} ${by + 2.4}v3.2`, 1, SASH)}${blot(`M${cx - 1.6} ${by + 5.2}h3.2l.8 4.4h-4.8z`, SASH, 0.9)}`;
+}
+
+// Robe debout : col croisé, plis, ceinture nouée, bandes molletières et chaussons
+function robeStanding({ legs = 'stance' } = {}) {
+  const feet = legs === 'stance'
+    ? `${wash('M32.4 79h9l-.8 7.4h-7.4z', WRAP, 0.96)}${wash('M54.6 79h9l-.8 7.4h-7.4z', WRAP, 0.96)}
+       ${ink('M32.8 81.4l8.2 1.4M33 84l7.8 1.4M55 81.4l8.2 1.4M55.2 84l7.8 1.4', 0.6, '#a8987a', 0.9)}
+       ${blot(ell(36.4, 89.2, 6.2, 3), FUR, 0.95)}${blot(ell(59.6, 89.2, 6.2, 3), FUR, 0.95)}`
+    : `${wash('M37.6 79h8.4l-.6 7.4h-7.2z', WRAP, 0.96)}${wash('M50 79h8.4l-.6 7.4h-7.2z', WRAP, 0.96)}
+       ${ink('M38 81.4l7.6 1.2M38.2 84l7.2 1.2M50.4 81.4l7.6 1.2M50.6 84l7.2 1.2', 0.6, '#a8987a', 0.9)}
+       ${blot(ell(41.6, 89.2, 5.6, 2.8), FUR, 0.95)}${blot(ell(54.4, 89.2, 5.6, 2.8), FUR, 0.95)}`;
+  return `${feet}
+    ${solid('M30.6 50.4c-4.2 7.4-7.4 16.2-7.2 24.4c.2 4.4 9 6.4 24.6 6.4s24.4-2 24.6-6.4c.2-8.2-3-17-7.2-24.4c-7-3.8-27.8-3.8-34.8 0z', ROBE)}${wash('M30 50c-4.4 7.6-7.6 16.6-7.4 25c.2 4.6 9.2 6.6 25.4 6.6s25.2-2 25.4-6.6c.2-8.4-3-17.4-7.4-25c-7-4-29-4-36 0z', ROBE, 0.97)}
+    ${wash('M30 50c-4.4 7.6-7.6 16.6-7.4 25c.4 2 2.6 3.4 6.4 4.4c.6-10.6 1.6-20.6 3.4-30z', ROBE2, 0.45, false)}
+    ${wash('M66 50c4.4 7.6 7.6 16.6 7.4 25c-.4 2-2.6 3.4-6.4 4.4c-.6-10.6-1.6-20.6-3.4-30z', ROBE2, 0.45, false)}
+    ${ink('M36 70.4c-.4 3.4-.6 6.4-.6 9.4M48 70.8v10.6M60 70.4c.4 3.4.6 6.4.6 9.4M42 71c-.2 3.2-.2 6.2-.2 9.8M54 71c.2 3.2.2 6.2.2 9.8', 0.6, ROBE2, 0.85)}
+    ${wash('M23 74.4c.2 4.6 9.2 6.6 25 6.6s24.8-2 25-6.6l.2 1.2c-.2 4.6-9.2 6.6-25.2 6.6s-25-2-25.2-6.6z', ROBE2, 0.85, false)}
+    ${ink('M30 50c-4.4 7.6-7.6 16.6-7.4 25c.2 4.6 9.2 6.6 25.4 6.6s25.2-2 25.4-6.6c.2-8.4-3-17.4-7.4-25', 0.9, '#7a4a16', 0.6)}
+    ${wash('M40 54c3 3 6 5 8 9c2-4 5-6 8-9c-4-1-12-1-16 0z', ROBE3, 0.55, false)}
+    ${wash('M37.4 47.4l17.8 20.2l3.4-2.4l-15.8-19.6z', COLLAR, 0.92)}${wash('M58.6 47.4l-9.6 11l2.6 2.4l9.6-11.6z', COLLAR, 0.9)}
+    ${ink('M37.8 46.8l17.6 20M58.4 46.8l-9.4 10.8', 0.7, CREAM, 0.85)}
+    ${wash('M25.4 64.6q22.6 4.4 45.2 0l.6 5.2q-23.2 4.2-46.4 0z', SASH, 0.94)}${ink('M25.4 64.6q22.6 4.4 45.2 0', 0.6, '#6a1a10', 0.7)}
+    ${blot(circ(59.4, 67.2, 2.4), SASH, 0.96)}${wash('M58.4 68.8l-2.4 9.4l2.4.4l1.8-9.4zM60.4 68.8l2.4 9l-2.2.8l-1.8-9.2z', SASH, 0.92)}`;
+}
+
+// Robe assise en tailleur : la robe s'étale, les jambes croisées devant
+function robeSeated(dy = 0) {
+  const y = v => (v + dy).toFixed(1);
+  return `${solid(`M31 ${y(50)}c-3 8-6 16-10 22c-3.6 5.6-1.6 11 5.6 12.4c12 2 31 2 43 0c7.2-1.4 9.2-6.8 5.6-12.4c-4-6-7-14-10-22c-7-3.8-27.2-3.8-34.2 0z`, ROBE)}${wash(`M30.4 ${y(49.6)}c-3 8-6 16-10 22c-4 6-2 12 6 13.4c12 2 32 2 44 0c8-1.4 10-7.4 6-13.4c-4-6-7-14-10-22c-7-4.2-28.2-4.2-35.2 0z`, ROBE, 0.97)}
+    ${wash(`M30.4 ${y(49.6)}c-3 8-6 16-10 22c-2 3-2.4 6-1.2 8.4c3-6 7-17 11.2-30.4z`, ROBE2, 0.45, false)}
+    ${wash(`M65.6 ${y(49.6)}c3 8 6 16 10 22c2 3 2.4 6 1.2 8.4c-3-6-7-17-11.2-30.4z`, ROBE2, 0.45, false)}
+    ${wash(`M22 ${y(80)}c8-6 18-7.4 26-7.4s18 1.4 26 7.4c-6 4-18 5.4-26 5.4s-20-1.4-26-5.4z`, ROBE3, 0.75, false)}
+    ${ink(`M24 ${y(80.4)}c8-5.6 16-7 24-7s16 1.4 24 7M34 ${y(74)}q4 6 2 11M62 ${y(74)}q-4 6-2 11`, 0.7, ROBE2, 0.85)}
+    ${blot(ell(30, +y(82.4), 7.4, 3.4), FUR, 0.94)}${blot(ell(66, +y(82.4), 7.4, 3.4), FUR, 0.94)}
+    ${wash(ell(27.6, +y(82.6), 2.8, 1.8), '#7a6f6a', 0.7, false)}${wash(ell(68.4, +y(82.6), 2.8, 1.8), '#7a6f6a', 0.7, false)}
+    ${wash(`M37.4 ${y(47.4)}l17.8 20.2l3.4-2.4l-15.8-19.6z`, COLLAR, 0.92)}${wash(`M58.6 ${y(47.4)}l-9.6 11l2.6 2.4l9.6-11.6z`, COLLAR, 0.9)}
+    ${wash(`M27.4 ${y(64.6)}q20.6 4.4 41.2 0l.6 5.2q-21.2 4.2-42.4 0z`, SASH, 0.94)}${blot(circ(59.4, +y(67.2), 2.4), SASH, 0.96)}`;
+}
+
+// Manche large et patte qui en sort
+const sleeve = (d, folds = '') => `${solid(d, ROBE)}${wash(d, ROBE, 0.97)}${folds ? ink(folds, 0.6, ROBE2, 0.9) : ''}${ink(d, 0.7, '#7a4a16', 0.55)}`;
+// Bande de tissu blanc au poignet, comme les moines combattants
+const wrap = (x, y, rot = 0) => `<g transform="rotate(${rot} ${x} ${y})">${wash(`M${x - 3.4} ${y - 1.6}h6.8v3.2h-6.8z`, WRAP, 0.97)}${ink(`M${x - 3} ${y - 0.4}l6 .8M${x - 3} ${y + 1}l6 .8`, 0.5, '#a8987a', 0.9)}</g>`;
+const cuff = d => wash(d, COLLAR, 0.9);
+const paw = (x, y, r = 3.4) => `${blot(circ(x, y, r), FUR, 0.95)}${wash(circ(x - r * 0.3, y - r * 0.3, r * 0.35), FUR2, 0.6, false)}`;
+// Bâton de moine, cerclé de rouge aux deux bouts
+const staff = (x1, y1, x2, y2) => {
+  const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+  const band = t => `M${(x1 + dx * t - ux * 1.6).toFixed(1)} ${(y1 + dy * t - uy * 1.6).toFixed(1)}L${(x1 + dx * t + ux * 1.6).toFixed(1)} ${(y1 + dy * t + uy * 1.6).toFixed(1)}`;
+  return `${washS(`M${x1} ${y1}L${x2} ${y2}`, WOOD, 3.4, 0.95)}${ink(`M${x1} ${y1}L${x2} ${y2}`, 0.5, '#4a2a10', 0.7)}${ink(`M${x1 + 0.6} ${y1}L${x2 + 0.6} ${y2}`, 0.6, '#c48a50', 0.6)}
+    ${ink(band(0.05) + band(0.95), 3.6, VERM, 0.95)}`;
+};
+const shadow = (w = 26) => wash(ell(48, 90.6, w, 3), INK, 0.13, false);
+const sweat = (x, y) => wash(`M${x} ${y}c1.8 2.4 2.8 3.8 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.2 1-2.6 2.8-5z`, INDIGO2, 0.9);
 
 export const BAO = {
-  // En pleine forme : il salue d'une patte et tient sa tige de bambou de l'autre
-  'bao-forme': `${wash(ell(32, 60.4, 18, 2.4), INK, 0.12, false)}
-    ${bamboo}${body()}
-    ${arm('M41.6 39.6q4 1.6 6 1.2')}${paw(47.6, 40.4)}
-    ${arm('M22.4 39q-5.4-3-7.2-9.4')}${paw(15, 28.4)}
-    ${head({ eyes: baoEyes(), mouth: ink('M21.4 34.2q1.3 1.4 2.6 0q1.3 1.4 2.6 0', 0.8) })}
-    ${leaf(36.4, 27.8, -10, 6, JADE)}
-    ${ink('M8.6 22.6l-1.6-1.6M10.6 20.4l-.4-2.4M12.4 21.8l1.4-1.8', 0.8, OCHRE)}`,
+  // En pleine forme : le salut de Shaolin, poing droit contre paume gauche, bâton dans le dos
+  'bao-forme': `${shadow()}
+    ${staff(20, 89, 78, 20)}
+    ${robeStanding()}
+    ${sleeve('M31 50.6c-5.6 4.4-8 10-6.4 14.6c1.8 3.4 9.4 2.4 15.4-1.8l3.2-4.6c-3-4.4-7-7.4-12.2-8.2z', 'M28 58q3 2 8 0M27 62q4 1.6 9-.6')}${cuff('M38.4 67.6l4.4-5.8l2.4 1.6l-4.6 5.8z')}
+    ${sleeve('M65 50.6c5.6 4.4 8 10 6.4 14.6c-1.8 3.4-9.4 2.4-15.4-1.8l-3.2-4.6c3-4.4 7-7.4 12.2-8.2z', 'M68 58q-3 2-8 0M69 62q-4 1.6-9-.6')}${cuff('M57.6 67.6l-4.4-5.8l-2.4 1.6l4.6 5.8z')}
+    ${wrap(42.4, 65.2, -50)}${wrap(53.6, 65.2, 50)}
+    ${beads()}
+    ${blot('M50.6 56.4c2.4-.6 4.2.8 4.4 3.4l.4 7.4c.1 1.8-1.4 3-3.2 2.8l-3.2-.4c-1.4-.2-2.2-1.4-2.2-2.8l.2-7.6c0-1.4 1.6-2.6 3.6-2.8z', FUR, 0.95)}
+    ${ink('M50.6 57.6v4M52.6 57.4v4.2M54.2 58.4v3.6', 0.55, FUR2, 0.95)}
+    ${paw(44.2, 64.8, 4.2)}${ink('M41.4 63.2q2.8-1.2 5.6 0M41.6 65.6q2.8-1.2 5.4 0M41.8 68q2.6-1 5 0', 0.6, '#6a625e', 0.95)}
+    ${head({ eyes: 'open', mouth: 'smile' })}
+    ${['M12 30l1.2 2.8l2.8 1.2l-2.8 1.2l-1.2 2.8l-1.2-2.8l-2.8-1.2l2.8-1.2z', 'M83 40l.9 2.1l2.1.9l-2.1.9l-.9 2.1l-.9-2.1l-2.1-.9l2.1-.9z', 'M17 14l.7 1.6l1.6.7l-1.6.7l-.7 1.6l-.7-1.6l-1.6-.7l1.6-.7z'].map(d => wash(d, '#e8b84a', 0.95)).join('')}
+    ${wash('M86 30.6c-1.2-1.6-3.6-.8-3.4 1.2c.2 1.8 3.4 3.6 3.4 3.6s3.2-1.8 3.4-3.6c.2-2-2.2-2.8-3.4-1.2z', '#e0707e', 0.9)}`,
 
-  // Un peu las : une tasse de thé chaud entre les pattes
-  'bao-las': `${wash(ell(32, 60.4, 18, 2.4), INK, 0.12, false)}
-    ${body()}
-    ${arm('M22.8 40q-2 4.4 2.4 6.4')}${arm('M41.2 40q2 4.4-2.4 6.4')}
-    ${wash('M25.6 42.4h12.8l-1.8 7.6q-4.6 2-9.2 0z', PAPER, 0.98)}${ink('M25.6 42.4h12.8l-1.8 7.6q-4.6 2-9.2 0z', 0.6, INDIGO, 0.9)}
-    ${wash(ell(32, 42.4, 6.4, 1.3), '#b98a55', 0.9, false)}${ink('M27.4 45.6q2.4-1.6 4.6 0t4.6 0', 0.8, VERM)}
-    ${paw(25.4, 46.4)}${paw(38.6, 46.4)}
-    ${ink('M29.6 40.4q-1.6-2.4.4-4.6M33 40.4q-1.6-2.4.4-4.6M36.2 40.6q-1.2-2 .4-3.8', 0.7, INDIGO2, 0.95)}
-    ${head({ eyes: `${baoEyes(0.9)}${ink('M15.4 23.4h4M28.6 23.4h4', 0.8, INK)}`, mouth: ink('M22 34.4h4', 0.8) })}`,
+  // Un peu las : assis en tailleur, il boit son thé ; le bâton repose à côté
+  'bao-las': `${shadow(32)}
+    ${staff(76, 88, 86, 30)}
+    ${robeSeated()}
+    ${sleeve('M31 50.6c-5 5-7 11-5 15.6c2 3.4 9 3 14.6-.6l2-4.4c-3-4.4-6.6-9.4-11.6-10.6z')}${cuff('M37.6 65.4l3.6-5.6l2.6 1.4l-3.6 5.8z')}
+    ${sleeve('M65 50.6c5 5 7 11 5 15.6c-2 3.4-9 3-14.6-.6l-2-4.4c3-4.4 6.6-9.4 11.6-10.6z')}${cuff('M58.4 65.4l-3.6-5.6l-2.6 1.4l3.6 5.8z')}
+    ${beads()}
+    ${wash('M40.4 61.6h15.2l-2.2 8.8q-5.4 2.2-10.8 0z', CREAM, 1)}${ink('M40.4 61.6h15.2l-2.2 8.8q-5.4 2.2-10.8 0z', 0.7, INDIGO, 0.9)}
+    ${wash(ell(48, 61.6, 7.6, 1.5), '#a8783e', 0.9, false)}${ink('M42.4 65.8q2.8-1.8 5.6 0t5.6 0', 0.9, INDIGO)}
+    ${paw(40.6, 66, 3.4)}${paw(55.4, 66, 3.4)}
+    ${ink('M45.4 59.6q-1.4-2.2.3-4.2M50.6 59.6q-1.4-2.2.3-4.2', 0.7, INDIGO2, 0.85)}
+    ${head({ eyes: 'lids', mouth: 'flat', blush: 0.3 })}`,
 
-  // Fatigué : il bâille et se frotte l'œil
-  'bao-fatigue': `${wash(ell(32, 60.4, 18, 2.4), INK, 0.12, false)}
-    ${body({ dy: 0.6 })}
-    ${arm('M22.6 40q-3.4 6 0 11')}${paw(23.6, 51.4)}
-    ${arm('M41.6 39.6q3 -6 -1.6-10.6')}${paw(39.6, 28.6)}
-    ${head({ droop: 2, eyes: lidEyes, mouth: `${wash(ell(24, 34.6, 2.4, 2.2), INK, 0.88, false)}${wash(ell(24, 35.6, 1.4, 0.9), PINK, 0.9, false)}` }, 0, 0.6, -4)}
-    ${sweat(13, 14)}`,
+  // Fatigué : appuyé sur son bâton, il bâille et se frotte l'œil
+  'bao-fatigue': `${shadow()}
+    ${staff(73, 90, 73, 22)}
+    ${robeStanding({ legs: 'close' })}
+    ${sleeve('M65 50.6c4.4 3 6.4 6.4 7 9.6l-.2 4.6c-3.6 1.4-7.4-.2-9.4-3.4l-2.2-5.8c.8-2.4 2.6-4.4 4.8-5z')}${cuff('M68.6 62.6l5.8.2l-.4 3l-5.8-.4z')}
+    ${paw(73, 61.6, 3.6)}
+    ${sleeve('M31 50.6c-4.4 2-6.6 6-6.6 10c0 4 2.6 6 6.6 5.4l4-6.4c-.2-4-1.6-7.2-4-9z')}
+    ${beads()}
+    ${head({ eyes: 'closed', mouth: 'yawn', blush: 0.35 })}
+    ${sleeve('M28.6 52.4c-2.4 5.6-1.8 11.4 1.8 13.8c3.4 2.2 6.6-.4 7.2-4.6l1.8-14.4c-4.8-1-9 1.6-10.8 5.2z')}${cuff('M36.2 49.4l3.2-.4l-.6 5.4l-3.2.2z')}
+    ${ink('M37.8 50.4L37.4 43', 5.4, FUR, 0.92)}${paw(37.2, 41.4, 3.8)}
+    ${sweat(17, 18)}`,
 
-  // Épuisé : affaissé, les bras ballants
-  'bao-epuise': `${wash(ell(32, 60.4, 19, 2.4), INK, 0.12, false)}
-    ${body({ dy: 1.4, slump: 1.6 })}
-    ${arm('M22.4 40.6q-4 5-3.4 12')}${paw(19.2, 53)}${arm('M41.6 40.6q4 5 3.4 12')}${paw(44.8, 53)}
-    ${head({ droop: 3.5, eyes: `${ink('M15.6 23.2l3.6 3.2M19.2 23.2l-3.6 3.2M28.8 23.2l3.6 3.2M32.4 23.2l-3.6 3.2', 0.8, PAPER)}`, mouth: ink('M21.6 35.2q1.2-1.2 2.4 0q1.2 1.2 2.4 0', 0.8) }, 0, 2, 8)}
-    ${sweat(48, 12)}${sweat(52.4, 20)}`,
+  // Épuisé : assis par terre, affaissé, le bâton tombé à côté
+  'bao-epuise': `${shadow(32)}
+    ${staff(10, 88, 86, 84)}
+    <g transform="translate(0 2)">${robeSeated()}</g>
+    ${sleeve('M31 52.6c-4.6 4.4-6.4 12-5 19.4c1 3.4 4.6 4 7 1.4l2.4-8.6c-.6-5-2-9.6-4.4-12.2z')}${paw(29.4, 74.6, 3.4)}
+    ${sleeve('M65 52.6c4.6 4.4 6.4 12 5 19.4c-1 3.4-4.6 4-7 1.4l-2.4-8.6c.6-5 2-9.6 4.4-12.2z')}${paw(66.6, 74.6, 3.4)}
+    ${beads(48, 55)}
+    <g transform="rotate(9 48 46) translate(0 2)">${head({ eyes: 'spiral', mouth: 'wobble', blush: 0.2 })}</g>
+    ${sweat(74, 14)}${sweat(79.6, 23)}`,
 
-  // Endormi : roulé sur son coussin rouge, sous la lune
-  'bao-dort': `${wash(ell(32, 57.6, 23, 5.4), VERM, 0.92)}${ink(ell(32, 57.6, 23, 5.4), 0.6, RED2, 0.7)}
-    ${ink('M12 59.4q20 4 40 0', 0.8, GOLD, 0.9)}${ink('M9.4 57.6l-2 5M54.6 57.6l2 5', 1.2, GOLD)}
-    <g transform="translate(0 -3)">${body()}</g>
-    ${arm('M22.8 39.4q.6 4.4 6.2 5.6')}${arm('M41.2 39.4q-.6 4.4-6.2 5.6')}${paw(29.6, 45.2)}${paw(34.4, 45.2)}
-    ${head({ droop: 2, eyes: lidEyes, mouth: `<ellipse cx="24" cy="35" rx="1.2" ry=".9" fill="${INK}" opacity=".8"/>` }, -1, -1, 12)}
-    ${wash('M52 6a6 6 0 1 0 4 10a5 5 0 1 1-4-10z', '#f3e3b0', 0.95)}
-    ${ink('M44 16h4.4l-4.4 4.4h4.4M50.4 24h3.2l-3.2 3.2h3.2', 0.9, INDIGO)}`,
+  // Endormi : il méditait sur son coussin… et s'est endormi
+  'bao-dort': `${wash(ell(48, 86, 31, 6.6), '#d9a24a', 0.95)}${ink(ell(48, 86, 31, 6.6), 0.8, '#8a5a1a', 0.7)}
+    ${ink('M24 86q24-6 48 0M30 89.6q18-4 36 0M20 84q28-9 56 0', 0.6, '#a8742a', 0.8)}
+    ${robeSeated(-3)}
+    ${sleeve('M31 47.6c-5 5-6.6 11.4-4.6 16c2.4 3 8.6 3.8 14 1.4l3-3.6c-3.4-5.6-7.2-11-12.4-13.8z')}
+    ${sleeve('M65 47.6c5 5 6.6 11.4 4.6 16c-2.4 3-8.6 3.8-14 1.4l-3-3.6c3.4-5.6 7.2-11 12.4-13.8z')}
+    ${paw(43.6, 64.6, 3.4)}${paw(52.4, 64.6, 3.4)}${beads(48, 60, 6.6, 3.6, 0, 1)}
+    <g transform="rotate(-7 48 44) translate(0 1.4)">${head({ eyes: 'closed', mouth: 'sleep', blush: 0.35 })}</g>
+    ${wash('M80 7a7 7 0 1 0 5 12a6 6 0 1 1-5-12z', '#f3e3b0', 0.95)}
+    ${ink('M76.6 24h5l-5 5h5M84 33h3.6l-3.6 3.6h3.6', 1, INDIGO)}`,
 };
