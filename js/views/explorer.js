@@ -27,6 +27,10 @@ const CATS = [
     ['zodiaque', 'dragon', 'Mon signe chinois', 'Le zodiaque'],
     ['jardin', 'jardin', 'Mon jardin', 'Il grandit avec vous'],
   ] },
+  { zh: '史', title: 'Histoire et légendes', sub: 'Cinq mille ans de récits', items: [
+    ['histoire', 'qin', 'Histoire de la Chine', 'Des origines à aujourd’hui'],
+    ['mythes', 'change', 'Mythologie', 'Dieux, héros et légendes'],
+  ] },
 ];
 
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
@@ -94,9 +98,9 @@ export function viewExplorer() {
 }
 const hzDesc = d => esc(d).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; };
-// Jeu de rôle et fêtes s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state[key] = value; state.pageTab = 'explorer'; };
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; };
+// Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -110,6 +114,8 @@ const ROUTES = {
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
+  histoire() { page('hist', { sec: 'histoire', id: null }); },
+  mythes() { page('hist', { sec: 'mythes', id: null }); },
 };
 const SHEETS = {
   zodiaque: openZodiac,

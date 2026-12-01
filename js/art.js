@@ -2,7 +2,10 @@
 // Les dessins sont décrits dans js/art-encre.js, puis préparés une fois pour toutes en images (art/<nom>.webp) :
 // l'app n'a ainsi aucun filtre à recalculer, même avec beaucoup de dessins à l'écran.
 const IDS = new Set(['amis', 'ampoule', 'avion', 'baguettes', 'bambou', 'bao-dort', 'bao-epuise', 'bao-fatigue', 'bao-las', 'bateau', 'boeuf', 'bol', 'bonhomme', 'boulier', 'boussole', 'bubbletea', 'cadeau', 'calendrier', 'caractere', 'carpe', 'carte', 'casque', 'cerfvolant', 'chauffeur', 'cheval', 'chevre', 'chien', 'chrono', 'chrysantheme', 'cible', 'cochon', 'coeur', 'coffre', 'coller', 'coq', 'course', 'diplome', 'doigt', 'dragon', 'dragonor', 'ecrire', 'encens', 'envoyer', 'epees', 'epingle', 'etincelles', 'etoile', 'eventail', 'fete', 'feuxartifice', 'fiches', 'flamme', 'flocon', 'force', 'fudai', 'gateau', 'gens', 'guichetiere', 'histoires', 'hongbao', 'hotel', 'jardin', 'labazhou', 'lanterne', 'lanternes', 'lapin', 'lettre', 'lion', 'livre', 'livres', 'lotus', 'lune', 'mahjong', 'maison', 'mamie', 'marchand', 'medaille1', 'medaille2', 'medaille3', 'montagne', 'musique', 'nouilles', 'ombrelle', 'opera', 'palais', 'palette', 'panda', 'panier', 'paon', 'peche', 'petards', 'photo', 'piece', 'pinceau', 'pleinelune', 'pluie', 'pousse', 'prunier', 'puzzle', 'question', 'rat', 'raviolis', 'receptionniste', 'reflexion', 'revision', 'rouleau', 'salut', 'saule', 'serpent', 'serveur', 'singe', 'soleil', 'son', 'sourire', 'tangyuan', 'taxi', 'tetedragon', 'the', 'theiere', 'tigre', 'tons', 'tortue', 'train', 'trophee', 'valise', 'voielactee']);
-const src = id => `art/${IDS.has(id) ? id : 'lanterne'}.webp`;
+// Vignettes de l'histoire et de la mythologie (art/recits/, voir js/recits-encre.js)
+const RECITS = new Set(['origines', 'xia', 'shang', 'zhou', 'qin', 'han', 'troisroyaumes', 'sui', 'tang', 'song', 'yuan', 'ming', 'qing', 'republique', 'rpc',
+  'pangu', 'nuwa', 'houyi', 'change', 'yu', 'jingwei', 'kuafu', 'qixi', 'wukong', 'serpentblanc', 'nian', 'baxian']);
+const src = id => (IDS.has(id) ? `art/${id}.webp` : RECITS.has(id) ? `art/recits/${id}.webp` : 'art/lanterne.webp');
 
 // SVG prêt à insérer, à la taille du texte (1em)
 export function art(id, cls = '', label = '') {

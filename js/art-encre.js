@@ -559,3 +559,7 @@ export const DECOR_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
   ${[[60, 160, 20], [120, 182, -30], [204, 172, 40], [36, 138, 10], [272, 196, -10], [164, 206, 25], [232, 214, 60], [90, 218, -40], [250, 160, 15]].map(([x, y, r], i) => petal(x, y, r, i % 2 ? PINK2 : PINK)).join('')}
   ${ink('M88 82v34M176 106v32M130 88v26', 0.8)}
   ${glowLantern(88, 130, 1.55)}${glowLantern(176, 152, 1.3)}${glowLantern(130, 124, 0.95)}</svg>`;
+
+// Outils partagés avec les autres sources de dessins (jardin, histoire, mythologie)
+export const PAL = { INK, VERM, VERM2, CRIMSON, PINK, PINK2, INDIGO, INDIGO2, OCHRE, OCHRE2, JADE, JADE2, PAPER, LEAF, BROWN, SKIN, SKIN2 };
+export { circ, ell, wash, ink, blot, blossom, bud, petal, leaf, lanternInk, branchSeg };

@@ -530,7 +530,7 @@ function quickHTML(q) {
       <h2>10 questions, tout mélangé</h2>
       <p>Sens, écoute, caractères, tons et phrases, sur ${seen >= 8 ? `les ${seen} mots que vous avez déjà vus` : 'les premiers mots de la série'}. Chaque bonne réponse fait progresser le mot dans vos révisions.</p>
       <button class="btn wide" data-act="quiz-start">${icon('play')} Entraînement rapide</button>
-      <p class="small muted quick-diff">Difficulté : <span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span> · <button class="link" data-act="settings">changer dans les Réglages</button></p>
+      <p class="small muted quick-diff">Difficulté : <span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span> · <button class="link" data-act="settings" data-cat="apprentissage">changer dans les Réglages</button></p>
     </section>`;
 }
 

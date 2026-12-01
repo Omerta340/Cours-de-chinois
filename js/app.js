@@ -25,6 +25,7 @@ import { pinceauActions } from './views/pinceau.js';
 import { jardinActions } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
+import { viewRecits, recitsActions } from './views/recits.js';
 import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
 import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile, initCloud } from './views/compte.js';
@@ -87,8 +88,8 @@ function render(keepScroll = true) {
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
   title.classList.remove('tight');
   if (title.scrollWidth > title.clientWidth) title.classList.add('tight');
-  // Jeu de rôle et fêtes s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : null);
+  // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
+  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : null);
   $('#view').innerHTML = page ? page() : view();
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(NAV[i][2]); });
@@ -116,6 +117,7 @@ const ACTIONS = {
       state.fiche = null;
       state.rp = null;
       state.ev = null;
+      state.hist = null;
       state.story = null;
       state.runOpen = false;
       if (state.cards?.source === 'review') state.cards = null;
@@ -154,6 +156,7 @@ const ACTIONS = {
   ...semaineActions,
   ...duelsActions,
   ...evenementsActions,
+  ...recitsActions,
   ...amisActions,
   ...voyageActions,
   ...compteActions,

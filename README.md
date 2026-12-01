@@ -26,7 +26,7 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 
 | Le jardin du lettré | Calligraphie | Fêtes chinoises | Ma collection |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré qui grandit avec les progrès"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
+| <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré, peint à l’aquarelle, qui grandit avec les progrès"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
 
 | La boutique | Un article | Marchander | Le sac surprise |
 |:---:|:---:|:---:|:---:|
@@ -36,6 +36,10 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/17-semaine.jpg" width="200" alt="Le bilan de la semaine : jours d’entraînement, mots appris, comparaison avec la semaine d’avant"> | <img src="docs/captures/18-duel.jpg" width="200" alt="Un duel gagné contre une amie : 9 à 6, 30 pièces"> | <img src="docs/captures/19-recueil.jpg" width="200" alt="Le recueil des proverbes déjà découverts"> | <img src="docs/captures/20-sens.jpg" width="200" alt="Le jeu : retrouver le sens d’un proverbe"> |
 
+| Les réglages | Histoire de la Chine | Une période | Un mythe |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/21-reglages.jpg" width="200" alt="Les réglages : le profil et six catégories, chacune avec un résumé des choix"> | <img src="docs/captures/22-histoire.jpg" width="200" alt="La frise de l’histoire de la Chine, des premiers villages à aujourd’hui"> | <img src="docs/captures/23-periode.jpg" width="200" alt="La fiche des Tang : vignette peinte, dates et récit"> | <img src="docs/captures/24-mythe.jpg" width="200" alt="Le mythe de Chang’e qui s’envole vers la lune"> |
+
 ## Comment l’app est rangée
 
 Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
@@ -43,8 +47,10 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - **Accueil** : l’essentiel du jour (le proverbe du jour, la suite de la série, les révisions, les défis, et le lundi le bilan de la semaine).
 - **Apprendre** : la série d’unités.
 - **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
-- **Explorer** : la Bibliothèque pour relire les cours, le voyage et la culture chinoise.
+- **Explorer** : la Bibliothèque pour relire les cours, le voyage, la culture chinoise, l’histoire et la mythologie.
 - **Profil** : sa carte de lettré, ses trophées, sa collection, ses amis et son compte.
+
+La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six catégories : Son, Voix et vitesse, Affichage, Apprentissage, Mes données et À propos. Chaque catégorie affiche un résumé des choix actuels et s’ouvre sur sa propre page ; l’affichage a un aperçu en direct de la taille du texte, des couleurs des tons et de l’écriture.
 
 ## À quoi sert l’app ?
 
@@ -78,8 +84,12 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - **Les 9 grandes fêtes chinoises** deviennent des événements : vocabulaire, quiz et récompense exclusive pendant chaque fête.
 - **Le zodiaque chinois** : votre animal et votre élément, selon la vraie date du Nouvel An chinois.
 - **La calligraphie au pinceau**, notée par le maître.
-- **Le jardin du lettré**, qui grandit avec vos progrès et change avec l’heure et les saisons.
+- **Le jardin du lettré**, peint à l’encre et à l’aquarelle, qui grandit avec vos progrès et change avec l’heure et les saisons.
 - **Un proverbe chinois** (成语) chaque jour, en tête de l’accueil. Chaque proverbe ouvert rejoint **mon recueil**, à relire quand on veut.
+
+### Histoire et légendes
+- **L’histoire de la Chine** sur une frise en 15 étapes, des premiers villages aux Xia, des Qin et des Tang jusqu’à la Chine d’aujourd’hui. Chaque période a sa vignette peinte, ses dates, un récit et l’essentiel à retenir.
+- **La mythologie** : 12 grands mythes racontés en français (Pangu, Nüwa, Houyi et les dix soleils, Chang’e, le Roi singe, Nian…), avec ce qu’il en reste aujourd’hui dans les fêtes et les expressions.
 
 ### La boutique
 - **Un marchand qui parle chinois** : il vous accueille (欢迎光临 !) et annonce chaque prix à voix haute, comme au marché.
@@ -113,7 +123,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 ## Côté technique
 
 - Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne.
-- Illustrations dessinées pour l’app, aux couleurs de la Chine.
+- Illustrations peintes pour l’app, à l’encre et à l’aquarelle.
 - Ressources libres utilisées :
   - Enregistrements audio : projet [audio-cmn](https://github.com/hugolpz/audio-cmn), licence CC BY-SA (voir `audio/CREDITS.txt`).
   - Tracés des caractères : [Hanzi Writer](https://chanind.github.io/hanzi-writer) (licence MIT) et ses données, issues de Make Me a Hanzi (licence Arphic, voir `strokes/LICENSE-ARPHIC.txt`).
