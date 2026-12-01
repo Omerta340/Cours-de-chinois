@@ -2564,3 +2564,100 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .duel-card .lesson-seal { background: linear-gradient(135deg, #2f6f9f, #1d4b73); }
 .week-card .lesson-seal .hz, .duel-card .lesson-seal .hz { color: #fff; }
 .duel-row small { color: var(--muted); }
+
+/* =========================================================
+   Thème « encre et aquarelle » : papier de riz, encre, lavis rose, indigo et ocre, sceaux rouges
+   ========================================================= */
+:root {
+  --bg: #f4ede2;
+  --surface: #fdf9f2;
+  --surface-2: #efe5d6;
+  --ink: #2a2420;
+  --muted: #86786d;
+  --line: #e4d7c4;
+  --accent: #c8372d;
+  --accent-soft: #f6dcd5;
+  --gold: #b98a45;
+  --blossom: #e98fa0;
+  --indigo: #3f5f80;
+  --shadow: 0 1px 2px rgba(70, 40, 20, .05), 0 10px 26px -8px rgba(70, 40, 20, .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17161b; --surface: #222027; --surface-2: #2c2931; --ink: #efe7dc; --muted: #a59c93; --line: #37333b;
+    --accent: #e0604f; --accent-soft: #3a2326; --blossom: #d77a8c; --indigo: #8fa9c6;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17161b; --surface: #222027; --surface-2: #2c2931; --ink: #efe7dc; --muted: #a59c93; --line: #37333b;
+  --accent: #e0604f; --accent-soft: #3a2326; --blossom: #d77a8c; --indigo: #8fa9c6;
+}
+
+/* Le papier : grain, lavis rose en haut, lavis indigo en bas */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(110% 55% at 100% 0%, color-mix(in srgb, var(--blossom) 22%, transparent), transparent 62%),
+    radial-gradient(90% 45% at 0% 100%, color-mix(in srgb, var(--indigo) 12%, transparent), transparent 65%),
+    url("../art/papier.webp");
+  background-attachment: fixed;
+}
+/* Plus de nuages en filigrane : place au décor peint */
+body::before { display: none; }
+.decor { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* Le tableau peint : un bandeau en haut de page, qui défile avec elle */
+.decor-scene { position: absolute; left: 0; right: 0; top: 0; z-index: -1; pointer-events: none; height: 230px; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.decor-scene { background: url("../art/decor-scene.webp") center top / cover no-repeat; }
+.view { padding-top: 96px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .decor-scene { opacity: .5; } }
+:root[data-theme="dark"] .decor-scene { opacity: .5; }
+.decor-mountains { position: absolute; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); height: 150px; opacity: .55;
+  background: url("../art/decor-montagnes.webp") center bottom / cover no-repeat; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .decor { opacity: .45; } }
+:root[data-theme="dark"] .decor { opacity: .45; }
+
+/* Cartes : feuilles de papier posées sur le bureau */
+.card, .slim-row, .energy-line, .ex-tile, .game-tile, .unit, .wk-row {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* Titres de section : un sceau rouge (印章) */
+.section-title { font-family: var(--title-font); letter-spacing: .01em; }
+.section-title::before {
+  width: 13px; height: 13px; border-radius: 2px; transform: rotate(-6deg);
+  background: var(--accent); box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 55%, var(--accent)), 0 1px 2px rgba(90, 20, 10, .25);
+}
+
+/* Boutons : rouge vermillon comme un sceau, papier pour les secondaires */
+.btn:not(.ghost) {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 6px 14px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.btn.ghost { background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* Barres de progression : un trait de pinceau rouge et rose */
+.bar { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bar i { background: linear-gradient(90deg, var(--accent), var(--blossom)); }
+
+/* Barre du bas : papier et trait de pinceau à la place de la frise */
+.tabbar { background: color-mix(in srgb, var(--surface) 84%, transparent); }
+.fret {
+  height: 6px; top: -2px; opacity: .55; background: var(--ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.4C40 2 80 4.6 140 3.2S260 1.6 320 3.4S380 4.4 400 2.6V4C360 5.6 300 4.4 240 4.8S90 5.6 0 4.6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.4C40 2 80 4.6 140 3.2S260 1.6 320 3.4S380 4.4 400 2.6V4C360 5.6 300 4.4 240 4.8S90 5.6 0 4.6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+.tabbar button.on .tab-ic { background: var(--accent); color: #fff; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 80%, transparent); }
+
+/* Bandeaux : montagnes au lavis rose et indigo plutôt qu'en aplat */
+.hero::after { background: linear-gradient(180deg, var(--indigo), var(--blossom)); opacity: .16; }
+
+/* La barre du haut laisse voir le tableau */
+.topbar { background: color-mix(in srgb, var(--bg) 55%, transparent); }
+/* Bulle de Bao : papier et trait d'encre */
+.mascot-bubble { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* Mode sombre : un léger halo autour des dessins, pour que l'encre reste visible */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) svg.art { filter: drop-shadow(0 0 .8px rgba(255, 246, 230, .55)); } }
+:root[data-theme="dark"] svg.art { filter: drop-shadow(0 0 .8px rgba(255, 246, 230, .55)); }
