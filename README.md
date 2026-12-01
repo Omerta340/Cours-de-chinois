@@ -16,49 +16,67 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 
 ## Aperçu
 
-| Accueil | Préparer mon voyage | Phrases de survie | À montrer |
+| Accueil | La série | Un nouveau mot | Un exercice |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/captures/01-accueil.jpg" width="200" alt="Accueil de l’app"> | <img src="docs/captures/02-voyage.jpg" width="200" alt="Préparer mon voyage : compte à rebours et adresse de l’hôtel"> | <img src="docs/captures/03-phrases.jpg" width="200" alt="Phrases de survie au restaurant"> | <img src="docs/captures/04-montrer.jpg" width="200" alt="Une phrase affichée en grand pour la montrer"> |
+| <img src="docs/captures/01-accueil.jpg" width="200" alt="Accueil de l’app : Bao le panda, la suite de la série, les révisions et les défis du jour"> | <img src="docs/captures/02-serie.jpg" width="200" alt="La série : les unités et leurs parties"> | <img src="docs/captures/03-decouvrir.jpg" width="200" alt="Découvrir un nouveau mot dans une partie"> | <img src="docs/captures/04-exercice.jpg" width="200" alt="Un exercice réussi dans une partie"> |
 
-| Jeu de rôle | Quiz avec indices | Le jardin du lettré |
-|:---:|:---:|:---:|
-| <img src="docs/captures/05-jeu-de-role.jpg" width="200" alt="Jeu de rôle au restaurant"> | <img src="docs/captures/06-quiz.jpg" width="200" alt="Quiz facile avec pinyin et indice"> | <img src="docs/captures/07-jardin.jpg" width="200" alt="Le jardin du lettré qui grandit avec les progrès"> |
+| Préparer mon voyage | Phrases de survie | À montrer | Jeu de rôle |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/05-voyage.jpg" width="200" alt="Préparer mon voyage : compte à rebours et adresse de l’hôtel"> | <img src="docs/captures/06-phrases.jpg" width="200" alt="Phrases de survie au restaurant"> | <img src="docs/captures/07-montrer.jpg" width="200" alt="Une phrase affichée en grand pour la montrer"> | <img src="docs/captures/08-jeu-de-role.jpg" width="200" alt="Jeu de rôle au restaurant"> |
 
-| Calligraphie | Fêtes chinoises | Ma collection |
-|:---:|:---:|:---:|
-| <img src="docs/captures/08-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/09-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/10-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
+| Le jardin du lettré | Calligraphie | Fêtes chinoises | Ma collection |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré qui grandit avec les progrès"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
+
+## Comment l’app est rangée
+
+Cinq onglets, et l’app s’ouvre toujours sur l’accueil :
+
+- **Accueil** : l’essentiel du jour (la suite de la série, les révisions, les défis).
+- **Apprendre** : la série d’unités.
+- **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
+- **Explorer** : la Bibliothèque pour relire les cours, le voyage et la culture chinoise.
+- **Profil** : sa carte de lettré, ses trophées, sa collection, ses amis et son compte.
 
 ## À quoi sert l’app ?
+
+### Apprendre pas à pas, avec la série
+- **16 unités** : les tons, saluer, se présenter, compter, la famille, le temps, manger, se repérer…
+- Chaque unité compte **4 parties courtes**. Les trois premières mélangent les exercices : découvrir un mot, retrouver son sens, l’écouter, reconnaître le caractère ou le ton, comprendre une phrase, remettre une phrase dans l’ordre, prononcer, tracer au doigt. La quatrième est le **brevet de l’unité**.
+- **Tout est enregistré après chaque réponse** : on reprend exactement là où on s’était arrêté.
+- **Un test de placement** de 2 minutes valide directement les unités déjà connues.
+- **« Mes erreurs »** : une partie spéciale reprend les mots et les phrases ratés.
+- **Des révisions espacées** : chaque mot revient au bon moment pour être retenu.
+
+### Relire et approfondir (la Bibliothèque)
+- **Les 4 tons** expliqués, avec un exercice d’écoute.
+- **352 mots** rangés par thème, prononcés par de vrais locuteurs chinois.
+- **Les caractères** (comment ils se construisent) et **la grammaire** en quelques idées clés.
+- **Des histoires** courtes à lire en chinois et une **fiche de révision** par unité.
 
 ### Préparer son voyage
 - **Phrases de survie** classées par situation : les essentiels, l’aéroport, le taxi et les transports, l’hôtel, le restaurant, les achats, s’orienter, la santé et les urgences. Chaque phrase s’écoute, se coche quand on la sait, et s’affiche **en grand pour la montrer** à son interlocuteur.
 - **L’adresse de l’hôtel en chinois**, prête à montrer au chauffeur de taxi.
 - **Une liste de préparation** : formalités, argent et téléphone, santé, bagages, numéros d’urgence…
 - **Un compte à rebours** avant le départ, avec des conseils adaptés au temps qu’il reste.
-
-### Apprendre pas à pas
-- **16 leçons guidées** et les **4 tons** expliqués, avec des exercices d’écoute.
-- **352 mots** rangés par thème, prononcés par de vrais locuteurs chinois.
-- **Les caractères** expliqués (comment ils se construisent) et **tracés au doigt**.
-- **Des révisions espacées** : chaque mot revient au bon moment pour être retenu.
+- **Jeu de rôle « Une journée en Chine »** : six scènes de la vie à Pékin (hôtel, marché, restaurant, taxi, salon de thé, gare). On choisit ses répliques, les personnages répondent à voix haute.
 
 ### S’entraîner sans se décourager
-- **Des quiz à 4 niveaux** : Facile et Normal affichent le pinyin, proposent des réponses bien différentes et un bouton **Indice**. Un mot raté revient en fin de série.
+- **L’entraînement rapide** : 10 questions mélangées sur les mots déjà vus, en 4 niveaux de difficulté. Facile et Normal affichent le pinyin et proposent un bouton **Indice** ; un mot raté revient en fin de série.
 - **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères.
-- **Des brevets** par thème et des **examens impériaux**.
-
-### Se mettre en situation
-- **Jeu de rôle « Une journée en Chine »** : six scènes de la vie à Pékin (hôtel, marché, restaurant, taxi, salon de thé, gare). On choisit ses répliques, les personnages répondent à voix haute.
-- **Des histoires** courtes à lire en chinois.
+- **Les examens impériaux**, pour valider son niveau.
 
 ### Découvrir la culture
 - **Les 9 grandes fêtes chinoises** deviennent des événements : vocabulaire, quiz et récompense exclusive pendant chaque fête.
 - **Le zodiaque chinois** : votre animal et votre élément, selon la vraie date du Nouvel An chinois.
 - **La calligraphie au pinceau**, notée par le maître.
 - **Le jardin du lettré**, qui grandit avec vos progrès et change avec l’heure et les saisons.
+- **Un proverbe chinois** (成语) chaque jour.
 
 ### Rester motivé
-- Expérience, **grades des examens impériaux**, badges et défis du jour.
+- **Bao le panda** vous accompagne. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
+- Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
+- **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Ma collection** : toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
 - **Mes amis** : on s’ajoute avec un code d’ami, on compare ses progrès et on s’encourage.
 
@@ -66,9 +84,9 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 
 Tout reste **sur votre appareil** : l’app n’a pas de serveur et n’envoie rien sur Internet.
 
-- **Mon compte** (dans le profil) : un mot de passe, modifiable, protège une **clé de liaison chiffrée**. Pour retrouver sa progression sur un autre appareil, on y colle la clé et on tape le mot de passe.
+- **Mon compte** (Profil › Compte) : un mot de passe, modifiable, protège une **clé de liaison chiffrée**. Pour retrouver sa progression sur un autre appareil, on y colle la clé et on tape le mot de passe.
 - **Les codes d’ami** contiennent seulement le pseudo, l’image de profil et les chiffres de progression.
-- Une **sauvegarde** de la progression peut aussi être enregistrée dans un fichier.
+- Une **sauvegarde** de la progression peut aussi être enregistrée dans un fichier (Profil › Compte).
 
 ## Côté technique
 
