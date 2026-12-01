@@ -92,14 +92,14 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Ma collection** : toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
-- **Mes amis** : on s’ajoute avec un code d’ami, on compare ses progrès et on s’encourage.
+- **Mes amis** : on s’ajoute une seule fois avec un code d’ami ; ensuite, les progrès de chacun se mettent à jour tout seuls. On compare, on s’encourage, et l’app annonce quand un ami change de niveau.
 
 ## Vie privée
 
-Tout reste **sur votre appareil** : l’app n’a pas de serveur et n’envoie rien sur Internet.
+Votre progression reste **sur votre appareil**. Une seule chose est envoyée en ligne : votre **carte d’ami**, pour que vos amis voient vos progrès.
 
+- **La carte d’ami** contient seulement le pseudo, l’image de profil et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée sur un petit serveur ([Supabase](https://supabase.com)) seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
 - **Mon compte** (Profil › Compte) : un mot de passe, modifiable, protège une **clé de liaison chiffrée**. Pour retrouver sa progression sur un autre appareil, on y colle la clé et on tape le mot de passe.
-- **Les codes d’ami** contiennent seulement le pseudo, l’image de profil et les chiffres de progression.
 - Une **sauvegarde** de la progression peut aussi être enregistrée dans un fichier (Profil › Compte).
 
 ## Côté technique

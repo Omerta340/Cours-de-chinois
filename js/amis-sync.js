@@ -25,7 +25,8 @@ async function rpc(name, body, keepalive = false) {
       method: 'POST',
       signal: ctrl.signal,
       keepalive, // la requête part même si l'app passe en arrière-plan
-      headers: { apikey: AMIS_SERVEUR.cle, Authorization: `Bearer ${AMIS_SERVEUR.cle}`, 'Content-Type': 'application/json' },
+      // (une ancienne clé « anon » s'envoie aussi en Authorization ; une clé « publishable » seulement en apikey)
+      headers: { apikey: AMIS_SERVEUR.cle, ...(AMIS_SERVEUR.cle.startsWith('eyJ') ? { Authorization: `Bearer ${AMIS_SERVEUR.cle}` } : {}), 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
     const text = await res.text();
