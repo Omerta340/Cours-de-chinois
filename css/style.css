@@ -1772,12 +1772,6 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 }
 .garden-sheet h2 { margin-bottom: 4px; }
 .garden.big { margin: 12px 0 14px; }
-.garden-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.garden-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); text-align: left; }
-.garden-item > .hz { font-size: 21px; white-space: nowrap; flex: none; }
-.garden-item > span:not(.hz):not(.garden-q) { min-width: 0; line-height: 1.3; font-size: 14px; }
-.garden-item .say { margin-left: auto; width: 30px; height: 30px; flex: none; }
-.garden-item.locked { background: var(--surface-2); border-style: dashed; }
 .garden-q { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--line); color: var(--muted); font-weight: 700; }
 
 /* =========================================================
@@ -2496,9 +2490,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 :root[data-theme="dark"][data-skin="pecher"] { --accent: #ec7aa6; }
 
 /* Jardin : éléments à planter, récolte du jour */
-.garden-item.ready { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 60%, transparent); }
-.garden-item.ready .btn { margin-left: auto; flex: none; }
-.garden-item .btn svg.coin, .garden-item small svg.coin { width: 14px; height: 14px; }
 .garden-harvest {
   display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; padding: 10px 12px; border-radius: 14px;
   background: linear-gradient(120deg, color-mix(in srgb, #8dbd71 30%, var(--surface)), var(--surface)); animation: comboPop .5s ease;
@@ -2859,3 +2850,32 @@ body::before { display: none; }
 .set-page-head .set-seal { width: 32px; height: 32px; font-size: 18px; }
 .set-page-head small { display: block; font-size: 12px; }
 .settings .set-page-head h2 { margin: 0; font-size: 24px; }
+
+/* Jardin : cellules des éléments (l'élément peint, ses noms, puis le prix ou ce qu'il reste à faire) */
+.garden-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 560px) { .garden-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.garden-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 10px 12px; border-radius: 16px; text-align: center;
+  background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: var(--shadow);
+}
+.gi-pic {
+  display: grid; place-items: center; width: 100%; height: 76px; margin-bottom: 6px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(80% 90% at 50% 60%, color-mix(in srgb, var(--blossom) 14%, transparent), transparent 75%), color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.gi-art { width: 86%; height: 66px; }
+.gi-zh { font-size: 22px; line-height: 1.2; }
+.gi-py { font-size: 13px; line-height: 1.3; }
+.gi-fr { font-size: 14px; line-height: 1.25; margin: 2px 0 8px; }
+.gi-foot { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: auto; }
+.gi-foot .say { width: 32px; height: 32px; }
+.garden-item .gi-buy { width: 100%; margin-top: auto; justify-content: center; white-space: nowrap; }
+.garden-item svg.coin { width: 14px; height: 14px; vertical-align: -2px; }
+.garden-item.ready { border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), var(--shadow); }
+.garden-item.locked { background: color-mix(in srgb, var(--surface-2) 70%, transparent); border-style: dashed; box-shadow: none; }
+.garden-item.locked .gi-art { filter: grayscale(1); opacity: .32; }
+.garden-item.locked .gi-zh, .garden-item.locked .gi-py { opacity: .55; }
+.gi-hint { margin-bottom: 8px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.gi-prog { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: auto; }
+.gi-prog .bar { flex: 1; height: 6px; }
+.gi-prog small { flex: none; font-size: 11.5px; color: var(--muted); }
+.gi-price { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); }

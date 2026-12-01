@@ -126,6 +126,7 @@ const SEASON_FR = { printemps: 'printemps', ete: 'été', automne: 'automne', hi
 const el = (id, body, label) => has(id)
   ? `<g class="gd-el ${fresh.has(id) ? 'gd-new' : ''}" data-act="garden-tap" data-id="${id}" role="button" aria-label="${esc(label)}">${body}</g>` : '';
 
+const bloomSeason = season => season === 'printemps' || season === 'ete';
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
 // Une image du jardin, à sa place ; les grands dessins se touchent sur leur zone peinte, pas sur tout leur cadre
@@ -134,8 +135,14 @@ function img(id, attrs = '') {
   const s = `art/jardin/${id}.webp`;
   return `<image href="${s}" xlink:href="${s}" x="${x}" y="${y}" width="${w}" height="${h}" ${zone ? 'pointer-events="none"' : ''} ${attrs}/>${zone ? `<path class="gd-hit" d="${zone}"/>` : ''}`;
 }
+// L'image d'un élément selon la saison (fleurs, feuillage, neige)
+function spriteOf(id, season) {
+  return {
+    prunier: `prunier-${season}`, lotus: bloomSeason(season) ? 'lotus-fleur' : 'lotus', pin: season === 'hiver' ? 'pin-hiver' : 'pin',
+    pivoines: bloomSeason(season) ? 'pivoines-fleurs' : `pivoines-${season}`, saule: season === 'automne' ? 'saule-automne' : season === 'hiver' ? 'saule-hiver' : 'saule',
+  }[id] || id;
+}
 const at = (x, y, body, scale = 1) => `<g transform="translate(${x} ${y})${scale !== 1 ? ` scale(${scale})` : ''}">${body}</g>`;
-const bloomSeason = season => season === 'printemps' || season === 'ete';
 
 function koi() {
   return `<g>${img('koi1')}<animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="M200 197a42 11 0 1 0 84 0a42 11 0 1 0 -84 0"/></g>
@@ -224,8 +231,8 @@ export function gardenSVG(big = false) {
     ${bg(`sol-${season}`)}
     ${el('portelune', img('portelune'), 'Porte de lune')}
     ${el('lions', img('lions'), 'Lions gardiens')}
-    ${el('saule', img(season === 'automne' ? 'saule-automne' : season === 'hiver' ? 'saule-hiver' : 'saule'), 'Saule pleureur')}
-    ${el('prunier', img(`prunier-${season}`), 'Prunier en fleurs')}
+    ${el('saule', img(spriteOf('saule', season)), 'Saule pleureur')}
+    ${el('prunier', img(spriteOf('prunier', season)), 'Prunier en fleurs')}
     ${el('pies', img('pies'), 'Pies porte-bonheur')}
     ${el('pavillon', img('pavillon'), 'Pavillon')}
     ${el('chrysanthemes', img('chrysanthemes'), 'Chrysanthèmes')}
@@ -233,7 +240,7 @@ export function gardenSVG(big = false) {
     ${el('the', img('the'), 'Service à thé')}
     ${el('pierre', img('pierre'), 'Pierre de lettré')}
     ${el('carpes', koi(), 'Carpes koï')}
-    ${el('lotus', img(bloomSeason(season) ? 'lotus-fleur' : 'lotus'), 'Lotus')}
+    ${el('lotus', img(spriteOf('lotus', season)), 'Lotus')}
     ${el('canards', ducks(), 'Canards mandarins')}
     ${el('tortue', img('tortue'), 'Tortue')}
     ${el('grenouille', img('grenouille'), 'Grenouille')}
@@ -245,8 +252,8 @@ export function gardenSVG(big = false) {
     ${el('lapin', img('lapin'), 'Lapin')}
     ${el('bambou', img('bambou'), 'Bambou')}
     ${el('panda', img('panda'), 'Panda')}
-    ${el('pin', img(season === 'hiver' ? 'pin-hiver' : 'pin'), 'Pin')}
-    ${el('pivoines', img(bloomSeason(season) ? 'pivoines-fleurs' : `pivoines-${season}`), 'Pivoines')}
+    ${el('pin', img(spriteOf('pin', season)), 'Pin')}
+    ${el('pivoines', img(spriteOf('pivoines', season)), 'Pivoines')}
     ${el('paon', img('paon'), 'Paon')}
     ${el('papillons', butterflies(), 'Papillons')}
     ${el('libellules', dragonflies(), 'Libellules')}
@@ -296,16 +303,44 @@ export function harvestOfDay() {
   return coins;
 }
 
-function itemHTML(e, f) {
-  const sound = `<span class="hz">${hz(e.hz, e.py)}</span>`;
-  if (has(e.id)) return `<div class="garden-item">${sound}<span>${pinyinHTML(e.py)}<br><b>${e.fr}</b></span>${sayBtn(e.hz)}</div>`;
-  const [type, n] = e.need;
-  if (gardenReady(e, f)) {
-    return `<div class="garden-item ready">${sound}<span>${pinyinHTML(e.py)}<br><b>${e.fr}</b></span>
-      <button class="btn small" data-act="shop-item" data-kind="garden" data-id="${e.id}">${coinIcon()} ${e.price}</button></div>`;
+// Petit tableau d'un élément pour sa cellule : ses images peintes, cadrées au plus près
+const THUMBS = {
+  carpes: [['koi1'], ['koi2', 8, 9]], papillons: [['papillon1'], ['papillon2', 16, 7]], grue: [['grue'], ['grue-aile']], phenix: [['phenix'], ['phenix-aile']],
+  libellules: [['libellule1'], ['libellule-ailes'], ['libellule2', 6, 11], ['libellule-ailes', 6, 11]], kongming: [['kongming'], ['kongming', 13, -7]],
+};
+function thumbHTML(e, season) {
+  if (e.id === 'lucioles') {
+    const dots = [[8, 14], [20, 8], [30, 18], [14, 24], [34, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="url(#gi-glow)"/><circle cx="${x}" cy="${y}" r="1.4" fill="#f2d24a"/>`).join('');
+    return `<svg class="gi-art" viewBox="0 0 42 30" aria-hidden="true"><defs><radialGradient id="gi-glow"><stop offset="0" stop-color="#f2d24a" stop-opacity=".7"/><stop offset="1" stop-color="#f2d24a" stop-opacity="0"/></radialGradient></defs>${dots}</svg>`;
   }
+  const parts = THUMBS[e.id] || [[spriteOf(e.id, season)]];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const imgs = parts.map(([id, dx = 0, dy = 0]) => {
+    const [x, y, w, h] = SPRITES[id];
+    x0 = Math.min(x0, x + dx); y0 = Math.min(y0, y + dy); x1 = Math.max(x1, x + dx + w); y1 = Math.max(y1, y + dy + h);
+    const src = `art/jardin/${id}.webp`;
+    return `<image href="${src}" xlink:href="${src}" x="${x + dx}" y="${y + dy}" width="${w}" height="${h}"/>`;
+  }).join('');
+  return `<svg class="gi-art" viewBox="${(x0 - 1).toFixed(1)} ${(y0 - 1).toFixed(1)} ${(x1 - x0 + 2).toFixed(1)} ${(y1 - y0 + 2).toFixed(1)}" aria-hidden="true">${imgs}</svg>`;
+}
+
+// Une cellule : l'élément peint, son nom (chinois, pinyin, français), puis le prix, le son ou ce qu'il reste à faire
+function itemHTML(e, f, season) {
+  const names = `<div class="gi-pic">${thumbHTML(e, season)}</div>
+    <div class="gi-zh"><span class="hz">${hz(e.hz, e.py)}</span></div>
+    <div class="gi-py">${pinyinHTML(e.py)}</div>
+    <b class="gi-fr">${e.fr}</b>`;
+  if (has(e.id)) return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(e.hz)}<span class="tag own">Planté</span></div></div>`;
+  if (gardenReady(e, f)) {
+    return `<div class="garden-item ready">${names}
+      <button class="btn small gi-buy" data-act="shop-item" data-kind="garden" data-id="${e.id}">Planter · ${coinIcon()} ${e.price}</button></div>`;
+  }
+  const [type, n] = e.need;
   const cur = Math.min(f[type] || 0, n);
-  return `<div class="garden-item locked"><span class="garden-q">?</span><span><b>${e.fr}</b><br><small class="muted">${HINTS[type](n)} (${cur}/${n}) · ${coinIcon()} ${e.price}</small></span></div>`;
+  return `<div class="garden-item locked">${names}
+    <small class="gi-hint">Pour le débloquer : ${HINTS[type](n)}</small>
+    <div class="gi-prog"><span class="bar"><i style="width:${Math.round((cur / n) * 100)}%"></i></span><small>${cur} / ${n}</small></div>
+    <small class="gi-price">${coinIcon()} ${e.price}</small></div>`;
 }
 
 export function openGarden() {
@@ -323,11 +358,11 @@ export function openGarden() {
       <p class="small muted">Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : ${TIME_FR[time]}, ${SEASON_FR[season]}.</p>
       <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${mine.length ? `${art('doigt')} Touchez un élément pour entendre son nom` : `${art('pousse')} Votre jardin attend sa première plante`}</div></div>
       ${ready.length ? `<h3 class="section-title">À planter <span class="muted small">${ready.length}</span></h3>
-        <div class="garden-list">${ready.map(e => itemHTML(e, f)).join('')}</div>` : ''}
+        <div class="garden-list">${ready.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
       ${mine.length ? `<h3 class="section-title">Dans mon jardin <span class="muted small">${mine.length}</span></h3>
-        <div class="garden-list">${mine.map(e => itemHTML(e, f)).join('')}</div>` : ''}
+        <div class="garden-list">${mine.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
       ${locked.length ? `<details class="coll-more"><summary>À débloquer <small>${locked.length}</small></summary>
-        <div class="garden-list">${locked.map(e => itemHTML(e, f)).join('')}</div></details>` : ''}
+        <div class="garden-list">${locked.map(e => itemHTML(e, f, season)).join('')}</div></details>` : ''}
       <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} Rayon jardin de la boutique</button>
     </div>`);
   fresh = new Set();
