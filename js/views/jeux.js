@@ -1,8 +1,11 @@
-// Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes).
+// Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes),
+// Dictée, Comprendre les prix.
 import { WORDS, DRILL, TONES, CHENGYU } from '../data.js';
-import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art } from '../core.js';
+import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art, hasRecording } from '../core.js';
 import { proverbsCollected } from './explorer.js';
-import { tonesOf } from '../pinyin.js';
+import { tonesOf, segment } from '../pinyin.js';
+import { sentencePool } from './quiz.js';
+import { zhNumber } from './boutique.js';
 import { isSeen } from '../store.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
@@ -14,6 +17,8 @@ export const GAMES = [
   { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: 'chrono', desc: 'Un maximum de tons justes en 60 secondes.' },
   { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: 'puzzle', desc: 'Réunissez deux morceaux pour former un caractère.' },
   { id: 'proverbes', title: 'Quel est le sens ?', zh: '成语', icon: 'rouleau', desc: 'Retrouvez le sens des proverbes de votre recueil.' },
+  { id: 'dictee', title: 'Dictée', zh: '听写', icon: 'ecrire', desc: 'Écoutez : écrivez le mot en pinyin ou remettez la phrase dans l’ordre.' },
+  { id: 'prix', title: 'Comprendre les prix', zh: '多少钱', icon: 'piece', desc: 'Écoutez le prix annoncé et trouvez le bon montant.' },
 ];
 // Le jeu des proverbes s'ouvre avec 4 proverbes dans le recueil
 const PROV_MIN = 4;
@@ -42,7 +47,7 @@ function menuHTML() {
     <section class="hero">
       <p class="eyebrow">游戏 · Mini-jeux</p>
       <h2>Apprendre en s’amusant</h2>
-      <p>Cinq petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
+      <p>Sept petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
     </section>
     <div class="game-grid">${GAMES.map(g => `
       <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
@@ -439,6 +444,172 @@ function proverbesHTML(g) {
       <button class="btn wide" data-act="prov-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : ''}`;
 }
 
+/* =========================================================
+   6. Dictée : un mot à écrire en pinyin, une phrase à remettre dans l'ordre
+   ========================================================= */
+
+// Lettres seules (sans tons ni espaces), ü accepté sous la forme ü, v ou u
+const letters = s => s.toLowerCase().replace(/ü|u:/g, 'v').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z]/g, '').replace(/v/g, 'u');
+// Les tons tapés (chiffres ou accents), s'il y en a
+function typedTones(s) {
+  const digits = s.match(/[1-5]/g);
+  if (digits) return digits.map(Number);
+  const marks = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
+  const t = []; for (const ch of s.normalize('NFD')) if (marks[ch]) t.push(marks[ch]);
+  return t.length ? t : null;
+}
+
+function startDictee() {
+  const words = shuffle(pool(8, w => [...w.hanzi].length <= 3 && /[1-4]/.test(w.py) && hasRecording(w.hanzi)));
+  const sents = shuffle(sentencePool().filter(x => x.words.length <= 6 && hasRecording(x.h)));
+  const list = [];
+  for (let k = 0; k < 8; k++) {
+    const sent = k % 2 === 1 ? sents.pop() : null;
+    if (sent) {
+      const ids = sent.words.map((_, i) => i);
+      let order = shuffle(ids);
+      for (let j = 0; j < 5 && order.join() === ids.join(); j++) order = shuffle(ids);
+      list.push({ kind: 'phrase', ...sent, order, picked: [], ok: null });
+    } else if (words.length) list.push({ kind: 'mot', w: words.pop(), typed: '', ok: null });
+  }
+  state.game = { id: 'dictee', emoji: 'ecrire', list, pos: 0, score: 0, end: false };
+  setTimeout(sayDictee, 400);
+}
+function sayDictee() {
+  const g = state.game;
+  if (g?.id !== 'dictee' || g.end) return;
+  const q = g.list[g.pos];
+  speak(q.kind === 'mot' ? q.w.hanzi : q.h);
+}
+
+function dicteeHTML(g) {
+  if (g.end) {
+    return topHTML('Dictée') + endHTML(g, `<h3>${g.score === g.list.length ? 'Une oreille parfaite !' : 'Bien écouté !'}</h3>
+      <p><b>${g.score}</b> / ${g.list.length} justes</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+  }
+  const q = g.list[g.pos];
+  const done = q.ok !== null;
+  const replay = `<button class="play-big" data-act="dict-say" aria-label="Réécouter">${icon('sound')}</button>`;
+  const next = done ? `<button class="btn wide" data-act="dict-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : '';
+  let body;
+  if (q.kind === 'mot') {
+    const tones = done && q.tonesOk !== null ? `<span class="small">${q.tonesOk ? 'Et les tons sont justes !' : 'Attention aux tons.'}</span>` : '';
+    body = `
+      <p class="eyebrow center">Écrivez ce mot en pinyin</p>
+      <div class="card prompt small-prompt">${replay}<span class="muted small">Les tons sont facultatifs : « ni hao », « ni3 hao3 » ou « nǐ hǎo ».</span></div>
+      <div class="dict-row">
+        <input id="dict-input" class="text-input" value="${esc(q.typed)}" ${done ? 'disabled' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pinyin" aria-label="Pinyin entendu">
+        ${done ? '' : '<button class="btn" data-act="dict-check">Vérifier</button>'}
+      </div>
+      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? 'Bravo !' : 'C’était :'}</b>
+        <span class="hz big">${hz(q.w.hanzi, q.w.py)}</span><span>${pinyinHTML(q.w.py)} · ${esc(q.w.fr)}</span>${tones}</div>${next}` : ''}`;
+  } else {
+    const chip = i => `<span class="hz">${hz(q.words[i].hz)}</span><small>${esc(q.words[i].py)}</small>`;
+    const answer = q.picked.length
+      ? q.picked.map((i, k) => `<button class="word-chip" data-act="dict-unpick" data-k="${k}" ${done ? 'disabled' : ''}>${chip(i)}</button>`).join('')
+      : '<span class="muted small">Touchez les mots dans l’ordre entendu</span>';
+    const rest = q.order.filter(i => !q.picked.includes(i)).map(i => `<button class="word-chip" data-act="dict-pick" data-i="${i}">${chip(i)}</button>`).join('');
+    body = `
+      <p class="eyebrow center">Remettez la phrase entendue dans l’ordre</p>
+      <div class="card prompt small-prompt">${replay}</div>
+      <div class="answer-zone ${done ? (q.ok ? 'ok' : 'ko') : ''}">${answer}</div>
+      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? 'Bravo !' : 'La phrase :'}</b>
+        <span class="hz big">${hz(q.h, q.py)}</span><span>${pinyinHTML(q.py)}</span><span class="small">${esc(q.fr)}</span></div>${next}`
+        : `<div class="chip-pool">${rest}</div>${q.picked.length === q.words.length ? '<button class="btn wide" data-act="dict-check">Vérifier</button>' : ''}`}`;
+  }
+  return `${topHTML('Dictée', `${g.pos + 1} / ${g.list.length}`)}${body}`;
+}
+
+function checkDictee() {
+  const g = state.game;
+  const q = g?.list[g.pos];
+  if (!q || q.ok !== null) return;
+  if (q.kind === 'mot') {
+    q.typed = $('#dict-input')?.value || '';
+    if (!letters(q.typed)) { toast('Écrivez ce que vous avez entendu.'); return; }
+    q.ok = letters(q.typed) === letters(q.w.py);
+    const t = typedTones(q.typed);
+    q.tonesOk = q.ok && t ? t.join() === tonesOf(q.w.py).join() : null;
+  } else {
+    if (q.picked.length !== q.words.length) return;
+    q.ok = q.picked.map(i => q.words[i].hz).join('') === q.words.map(x => x.hz).join('');
+  }
+  if (q.ok) g.score++;
+  sfx(q.ok ? 'ok' : 'ko');
+  countAnswer(q.ok);
+  rerender();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'dict-input') { e.preventDefault(); checkDictee(); } });
+
+/* =========================================================
+   7. Comprendre les prix : un prix entendu, le bon montant à trouver
+   ========================================================= */
+
+// « 两 » remplace « 二 » devant le mot de mesure 块
+const zhPrice = v => {
+  const n = Math.floor(v), z = n === 2 ? { hz: '两', py: 'liang3' } : zhNumber(n);
+  return v % 1 ? { hz: `${z.hz}块五`, py: `${z.py}|kuai4|wu3` } : { hz: `${z.hz}块`, py: `${z.py}|kuai4` };
+};
+const fmtPrice = v => `${Math.floor(v)}${v % 1 ? ',5' : ''} ¥`;
+const rnd = (a, b, step = 1) => a + step * Math.floor(Math.random() * (Math.floor((b - a) / step) + 1));
+
+function priceOptions(v) {
+  const n = Math.floor(v), half = v % 1 !== 0;
+  const near = [];
+  if (half) near.push(n, n + 1, v + 1, v - 1, v + 10, n + 0.5 === v ? n * 10 + 5 : 0);
+  else if (n <= 100) {
+    const t = Math.floor(n / 10), u = n % 10;
+    if (t && u && t !== u) near.push(u * 10 + t);       // 35 ↔ 53
+    if (n > 10 && n < 20) near.push(u * 10);             // 十四 ↔ 四十
+    if (u === 0 && t > 1 && t < 10) near.push(10 + t);   // 四十 ↔ 十四
+    near.push(n + 10, n - 10, n + 1, n - 1, n + 2);
+  } else {
+    const r = n % 100, h = n - r;
+    if (r && r < 10) near.push(h + r * 10);               // 一百零五 ↔ 一百五十
+    if (r && r % 10 === 0) near.push(h + r / 10);         // 一百五十 ↔ 一百零五
+    near.push(n + 100, n - 100, n + 50, n - 50, n + 5, n - 5);
+  }
+  const cands = [...new Set(near)].filter(x => x > 0 && x !== v && x < 1000);
+  return shuffle([v, ...cands.slice(0, 2), ...shuffle(cands.slice(2)).slice(0, 3)].slice(0, 4));
+}
+
+function startPrix() {
+  const vals = [];
+  while (vals.length < 3) { const v = Math.random() < 0.35 ? rnd(1, 20) + 0.5 : rnd(1, 20); if (!vals.includes(v)) vals.push(v); }
+  while (vals.length < 7) { const v = rnd(21, 100); if (!vals.includes(v)) vals.push(v); }
+  while (vals.length < 10) { const v = rnd(105, 995, 5); if (!vals.includes(v)) vals.push(v); }
+  state.game = { id: 'prix', emoji: 'piece', list: vals.map(v => ({ v, options: priceOptions(v), picked: null })), pos: 0, score: 0, end: false };
+  setTimeout(sayPrix, 400);
+}
+function sayPrix() { const g = state.game; if (g?.id === 'prix' && !g.end) speak(zhPrice(g.list[g.pos].v).hz); }
+
+function prixHTML(g) {
+  if (g.end) {
+    return topHTML('Comprendre les prix') + endHTML(g, `<h3>${g.score === g.list.length ? 'Prêt pour le marché !' : 'Bien joué !'}</h3>
+      <p><b>${g.score}</b> / ${g.list.length} prix compris</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+  }
+  const q = g.list[g.pos];
+  const answered = q.picked !== null;
+  const z = zhPrice(q.v);
+  const n = Math.floor(q.v);
+  const tip = n === 2 || (n >= 200 && n < 300) ? '两 (liǎng) remplace 二 devant 块 et devant 百.'
+    : n > 100 && n % 100 && n % 100 < 10 ? '零 (líng) marque le zéro du milieu : 一百零五 = 105.'
+    : q.v % 1 ? '块五 : « et cinquante » (五毛). 三块五 = 3,50 ¥.'
+    : n > 10 && n < 20 ? 'De 11 à 19, on dit 十 puis l’unité : 十四 = 14 (et 四十 = 40).' : '';
+  const opts = q.options.map(v => {
+    const cls = answered && v === q.v ? 'right' : answered && v === q.picked ? 'wrong' : '';
+    return `<button class="opt ${cls}" data-act="prix-pick" data-v="${v}" ${answered ? 'disabled' : ''}><span>${fmtPrice(v)}</span></button>`;
+  }).join('');
+  return `${topHTML('Comprendre les prix', `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">Combien coûte-t-il ?</p>
+    <div class="card prompt small-prompt"><button class="play-big" data-act="prix-say" aria-label="Réécouter le prix">${icon('sound')}</button>
+      ${answered ? `<span class="hz big">${hz(z.hz, z.py)}</span><span>${pinyinHTML(z.py)}</span>` : '<span class="muted small">Le marchand annonce son prix</span>'}</div>
+    <div class="opts text">${opts}</div>
+    ${answered ? `${tip ? `<p class="small center muted">${tip}</p>` : ''}
+      <button class="btn wide" data-act="prix-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : ''}`;
+}
+
 /* ---------- Vue et actions ---------- */
 
 export function viewJeux() {
@@ -453,10 +624,12 @@ export function viewJeux() {
   if (g.id === 'paires' && !g.end) setTimeout(tickPaires, 300);
   if (g.id === 'course') return courseHTML(g);
   if (g.id === 'proverbes') return proverbesHTML(g);
+  if (g.id === 'dictee') return dicteeHTML(g);
+  if (g.id === 'prix') return prixHTML(g);
   return assembleurHTML(g);
 }
 
-const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes };
+const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix };
 // Lancer un jeu depuis un autre écran (le recueil de proverbes)
 export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
 
@@ -511,6 +684,46 @@ export const jeuxActions = {
     countAnswer(ok);
     speak(CHENGYU[q.i][0]);
     rerender();
+  },
+  'dict-say'() { sayDictee(); },
+  'dict-pick'(el) { const q = state.game?.list[state.game.pos]; if (!q || q.ok !== null) return; q.picked.push(Number(el.dataset.i)); rerender(); },
+  'dict-unpick'(el) { const q = state.game?.list[state.game.pos]; if (!q || q.ok !== null) return; q.picked.splice(Number(el.dataset.k), 1); rerender(); },
+  'dict-check'() { checkDictee(); },
+  'dict-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) { g.pos++; setTimeout(sayDictee, 250); }
+    else {
+      g.end = true;
+      g.newBest = setBest('dictee', g.score);
+      if (g.score) reward('game', { id: 'dictee', xp: 10 + g.score * 6 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
+  'prix-say'() { sayPrix(); },
+  'prix-pick'(el) {
+    const g = state.game;
+    const q = g?.list[g.pos];
+    if (!q || q.picked !== null) return;
+    q.picked = Number(el.dataset.v);
+    const ok = q.picked === q.v;
+    if (ok) g.score++;
+    sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok);
+    rerender();
+  },
+  'prix-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) { g.pos++; setTimeout(sayPrix, 250); }
+    else {
+      g.end = true;
+      g.newBest = setBest('prix', g.score);
+      if (g.score) reward('game', { id: 'prix', xp: 10 + g.score * 5 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
   },
   'prov-next'() {
     const g = state.game;

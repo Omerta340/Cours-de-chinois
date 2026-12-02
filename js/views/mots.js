@@ -6,6 +6,7 @@ import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWo
 import { speakResultHTML } from './record.js';
 import { reward } from '../game.js';
 import { reportLink } from './report.js';
+import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -68,7 +69,24 @@ export function viewMots() {
       <span>${mastered} / ${words.length} maîtrisés</span>
     </div>`;
   const body = state.vocabMode === 'liste' ? wordList(words) : flashcardHTML();
-  return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${body}`;
+  return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
+}
+
+// Thème hors série : ses 3 parties d'exercices
+function bonusHTML(id) {
+  const t = bonusOf(id);
+  if (!t) return '';
+  const parts = [0, 1, 2].map(p => {
+    const done = bonusDone(id, p), open = bonusOpen(id, p);
+    return `<button class="bonus-part ${done ? 'done' : ''} ${open ? '' : 'locked'}" data-act="bonus-start" data-id="${id}" data-p="${p}">
+      <b>Partie ${p + 1}</b><small>${bonusWords(t, p).length} mots</small>${done ? icon('check') : open ? icon('play') : icon('lock')}</button>`;
+  }).join('');
+  return `
+    <div class="card bonus-card">
+      <p class="eyebrow">Parcours du thème</p>
+      <p class="small muted">Trois parties d’exercices, comme dans la série : on découvre les mots deux par deux, puis on s’exerce aussitôt.</p>
+      <div class="bonus-parts">${parts}</div>
+    </div>`;
 }
 
 export function wordList(words, compact = false) {

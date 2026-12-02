@@ -3138,3 +3138,50 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .tr-card *, .tr-card::after, .tr-stage *, .tr-reveal *, .carte-tresor *, .bao-layer, .bao-fig { animation: none !important; }
 }
+
+/* ---------- Voyage : hors ligne et carte santé ---------- */
+.voy-pack, .voy-sante { margin-bottom: 12px; display: grid; gap: 8px; }
+.voy-pack p, .voy-sante p { margin: 0; }
+.voy-pack-bar { height: 8px; }
+.voy-urgences b { color: var(--accent); }
+.sante-edit h4 { margin: 14px 0 6px; }
+.sante-edit .text-input { width: 100%; margin: 0; font-size: 16px; }
+.sante-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sante-chips .chip { cursor: pointer; }
+.sante-chips .chip .hz { font-size: 15px; opacity: .8; }
+.sante-seg { margin-bottom: 8px; }
+.sante-check { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 15px; }
+.sante-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.sante-edit .btn.wide { margin-top: 16px; }
+.sante-show { display: grid; gap: 8px; }
+.sante-show p { margin: 0; }
+.sante-titre { font-size: 34px; color: var(--accent); }
+.sante-intro { font-size: 20px; }
+.sante-lines { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.sante-lines li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.sante-zh { font-size: 28px; line-height: 1.35; }
+.sante-val { font-size: 20px; word-break: break-word; }
+.sante-lines small { color: var(--muted); }
+.sante-sos { font-size: 18px; margin-top: 6px !important; }
+.sante-sos b { color: var(--accent); font-size: 22px; }
+.sante-show .btn { justify-self: center; }
+.sante-edit { text-align: left; }
+.sante-edit h2, .sante-edit > p { text-align: center; }
+.sante-check { justify-content: flex-start; }
+.sante-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ---------- Dictée ---------- */
+.dict-row { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.dict-row .text-input { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
+.g-dictee .game-icon, .g-prix .game-icon { display: inline-grid; }
+
+/* ---------- Parcours des thèmes hors série ---------- */
+.bonus-card { margin: 0 0 12px; display: grid; gap: 8px; }
+.bonus-card p { margin: 0; }
+.bonus-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.bonus-part { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.bonus-part small { color: var(--muted); }
+.bonus-part .ic { width: 18px; height: 18px; margin-top: 2px; }
+.bonus-part.done { border-color: var(--ok); }
+.bonus-part.done .ic { color: var(--ok); }
+.bonus-part.locked { opacity: .55; }

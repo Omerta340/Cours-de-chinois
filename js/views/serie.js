@@ -1,6 +1,6 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
 import { WORDS, TONES, DRILL, SANDHI } from '../data.js';
-import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art } from '../core.js';
+import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, THEME_SEALS } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
@@ -9,6 +9,7 @@ import {
   partTips, knownWords, partSentences,
   partsDone, unitsDone, markPartDone, markBrevetTried, nextStep, saveRun, loadRun, clearRun,
   errorCount, errorKeys, ERR_MIN, placementOffered, placeUpTo, setPlacementDone,
+  bonusOf, bonusWords, bonusOpen, bonusDone, markBonusDone,
 } from '../serie.js';
 import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakCurrent, finish } from './quiz.js';
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
@@ -132,6 +133,32 @@ function buildPart(u, p) {
   return runOf(qs, { kind: 'part', unit: u.id, part: p, label: labelOf(u, p) }, { pool: u.theme ? knownWords(u, p) : WORDS });
 }
 
+// Thème hors série : mêmes exercices que la série, sur une dizaine de mots par partie
+function bonusPart(t, p) {
+  const N = bonusWords(t, p);
+  const mine = [0, 1, 2].filter(i => i <= p).flatMap(i => bonusWords(t, i));
+  const known = [...new Set([...WORDS.filter(isSeen), ...mine])];
+  const before = known.filter(w => !N.includes(w));
+  const q = [];
+  const modes = ['hanzi-fr', 'audio-hanzi', 'fr-hanzi', 'py-hanzi'];
+  for (let i = 0; i < N.length; i += 2) {
+    const pair = N.slice(i, i + 2);
+    pair.forEach(w => q.push({ mode: 'decouvrir', word: w, info: true }));
+    const seen = [...before, ...N.slice(0, i + 2)];
+    pair.forEach((w, k) => q.push(choice(w, seen, modes[(i + k) % modes.length], N)));
+  }
+  const toned = shuffle(N).find(w => /[1-4]/.test(w.py));
+  if (toned) q.push(choice(toned, known, 'hanzi-py'));
+  if (p > 0) q.push(choice(pick(mine.filter(w => !N.includes(w))), known, 'audio-hanzi'));
+  const single = N.find(w => [...w.hanzi].length === 1) || N[0];
+  if (single) q.push({ mode: 'tracer', word: single, ch: [...single.hanzi].find(isHan), info: true, done: false });
+  return { q, known };
+}
+function buildBonus(t, p) {
+  const { q, known } = bonusPart(t, p);
+  return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · Partie ${p + 1}`, seal: THEME_SEALS[t.id] }, { pool: known });
+}
+
 // Mes erreurs : les mots et phrases ratés récemment
 function buildErreurs() {
   const all = [...UNITS.flatMap(unitSentences), ...sentencePool()];
@@ -173,6 +200,9 @@ export function onSerieEnd(s) {
     reward('part');
     s.unitDone = markPartDone(u, s.serie.part);
     if (s.unitDone) setTimeout(() => reward('lesson'), 400);
+  } else if (k === 'bonus') {
+    reward('part');
+    s.bonusAll = markBonusDone(s.serie.theme, s.serie.part);
   } else if (k === 'placement') {
     s.placed = s.stopAt ?? UNITS.length;
     if (s.placed > 0) placeUpTo(s.placed); else setPlacementDone();
@@ -210,6 +240,11 @@ function runHTML(s) {
     opts.extraResult = s.unitDone
       ? `<p class="pass">${art('lanterne')} Unité « ${esc(u.title)} » terminée ! Dernière étape : son brevet.</p>`
       : `<p class="pass">${art('lanterne')} Partie terminée, elle est enregistrée.</p>`;
+  } else if (over && k === 'bonus') {
+    const t = bonusOf(s.serie.theme);
+    opts.extraResult = s.bonusAll ? `<p class="pass">${art('lanterne')} Thème « ${esc(t.name)} » terminé ! Ses mots reviendront dans vos révisions.</p>`
+      : `<p class="pass">${art('lanterne')} Partie terminée, elle est enregistrée.</p>`;
+    opts = { ...opts, onRestart: 'bonus-continue', restartLabel: s.serie.part < 2 ? 'Partie suivante' : 'Retour au thème' };
   } else if (over && k === 'brevet' && !s.exam.pass) {
     opts = { ...opts, onRestart: 'serie-retry', restartLabel: 'Repasser', restartIcon: 'redo' };
   } else if (over && k === 'erreurs') {
@@ -237,7 +272,7 @@ export function nextCardHTML() {
     const u = run.serie.unit ? unitOf(run.serie.unit) : null;
     return `
       <button class="card next-lesson resume" data-act="serie-resume">
-        <span class="lesson-seal next-seal"><span class="hz">${hz(u ? u.zh[0] : '错')}</span></span>
+        <span class="lesson-seal next-seal"><span class="hz">${hz(u ? u.zh[0] : run.serie.seal || '错')}</span></span>
         <span class="lesson-meta"><small>Reprendre · ${esc(run.serie.label)}</small><b>${u ? esc(u.title) : esc(run.serie.label)}</b>
           <span class="bar"><i style="width:${Math.round((run.pos / total) * 100)}%"></i></span></span>
         <span class="go">${icon('play')}</span>
@@ -364,6 +399,8 @@ export const serieActions = {
     setTimeout(() => speakCurrent(run), 250);
   },
   'serie-quit'() {
+    const bonus = state.run?.serie?.kind === 'bonus' ? state.run.serie.theme : null;
+    if (bonus) { state.tab = 'mots'; state.vocabTheme = bonus; }
     if (state.run?.ended) state.run = null;
     else if (state.run) toast('Partie gardée : vous la reprendrez où vous vous êtes arrêté.');
     state.runOpen = false;
@@ -382,6 +419,27 @@ export const serieActions = {
     startRun(buildPart(unitOf(s.serie.unit), s.serie.part));
   },
   'serie-erreurs'() { startRun(buildErreurs()); },
+  'bonus-start'(el) {
+    const t = bonusOf(el.dataset.id);
+    const p = Number(el.dataset.p);
+    if (!t) return;
+    if (!bonusOpen(t.id, p)) { toast('Terminez d’abord la partie précédente.'); return; }
+    const run = currentRun();
+    const same = run && run.serie.kind === 'bonus' && run.serie.theme === t.id && run.serie.part === p;
+    if (same) { state.runOpen = true; state.tab = 'apprendre'; rerender(false); window.scrollTo(0, 0); setTimeout(() => speakCurrent(run), 250); return; }
+    if (run && run.pos > 0 && !confirm(`Abandonner la partie en cours (${run.serie.label}) ?`)) return;
+    startRun(buildBonus(t, p));
+  },
+  'bonus-continue'() {
+    const s = state.run;
+    const t = bonusOf(s?.serie.theme);
+    state.run = null;
+    if (t && s.serie.part < 2) { startRun(buildBonus(t, s.serie.part + 1)); return; }
+    state.runOpen = false;
+    if (t) { state.tab = 'mots'; state.vocabTheme = t.id; }
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
   'serie-placement'() { startRun(buildPlacement()); },
   'placement-skip'() { setPlacementDone(); rerender(); },
   'unit-toggle'(el) {

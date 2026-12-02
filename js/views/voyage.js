@@ -5,8 +5,13 @@ import { $, esc, icon, hz, sayBtn, pinyinHTML, speak, load, save, state, rerende
 import { reward, registerFact, refreshUnlocks } from '../game.js';
 import { logActivity } from '../store.js';
 import { sfx } from '../fx.js';
+import { packStatus, downloadPack, packRunning } from '../horsligne.js';
+import { SANTE_TITRE, SANTE_INTRO, ALLERGIES, MALADIES, TRAITEMENTS, ENCEINTE, GROUPES,
+  phraseAllergie, phraseMaladie, phraseTraitement, phraseSang } from '../sante.js';
 
 const data = { date: '', hotel: '', check: {}, known: {}, ...load('voyage', {}) };
+const SANTE0 = { allergies: [], maladies: [], traitements: [], enceinte: false, sang: '', rh: '', autre: '', contact: '', assurance: '' };
+data.sante = { ...SANTE0, ...(data.sante || {}) };
 const persist = () => save('voyage', data);
 
 const ALL = SITUATIONS.flatMap(s => s.phrases.map((p, i) => `${s.id}-${i}`));
@@ -59,6 +64,9 @@ function prepHTML() {
       <button class="btn ghost small" data-act="voy-hotel">Enregistrer l’adresse</button>
     </div>
 
+    ${santeCardHTML()}
+    ${packHTML()}
+
     <h3 class="section-title">Ma liste de préparation <span class="muted small">${done} / ${ITEMS.length}</span></h3>
     <div class="bar voy-bar"><i style="width:${Math.round(done / ITEMS.length * 100)}%"></i></div>
     ${CHECKLIST.map(c => `
@@ -72,6 +80,110 @@ function prepHTML() {
           </label>`).join('')}
       </div>`).join('')}
     <p class="small muted center">Ces conseils sont généraux : vérifiez toujours les règles en vigueur avant de partir.</p>`;
+}
+
+/* ---------- Hors ligne pour le voyage ---------- */
+
+function packHTML() {
+  setTimeout(refreshPack, 0);
+  return `
+    <div class="card voy-pack">
+      <p class="eyebrow">Hors ligne pour le voyage</p>
+      <p class="small">En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 25 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.</p>
+      <div class="bar voy-pack-bar"><i id="voy-pack-fill" style="width:0%"></i></div>
+      <p class="small muted" id="voy-pack-state" aria-live="polite">Vérification…</p>
+      <button class="btn wide" id="voy-pack-btn" data-act="voy-pack">Tout télécharger</button>
+    </div>`;
+}
+function showPack(have, total, running) {
+  const fill = document.getElementById('voy-pack-fill'), st = document.getElementById('voy-pack-state'), btn = document.getElementById('voy-pack-btn');
+  if (!st) return;
+  const pct = total ? Math.round((have / total) * 100) : 0;
+  fill.style.width = pct + '%';
+  if (running) { st.textContent = `Téléchargement… ${pct} % (${have} / ${total})`; btn.disabled = true; return; }
+  btn.disabled = false;
+  if (total && have >= total) {
+    st.innerHTML = '<b class="ok-text">Tout est prêt : l’app marche sans Internet.</b>';
+    btn.textContent = 'Mettre à jour'; btn.classList.add('ghost'); btn.dataset.refresh = '1';
+  } else {
+    st.textContent = have ? `${have} fichiers sur ${total} déjà téléchargés.` : `${total} sons et tracés à télécharger.`;
+    btn.textContent = have ? 'Terminer le téléchargement' : 'Tout télécharger'; btn.classList.remove('ghost'); delete btn.dataset.refresh;
+  }
+}
+async function refreshPack() {
+  if (!document.getElementById('voy-pack-state') || packRunning()) return;
+  const r = await packStatus();
+  if (r.unsupported) { document.getElementById('voy-pack-state').textContent = 'Ce navigateur ne permet pas le téléchargement.'; return; }
+  showPack(r.have, r.total, false);
+}
+
+/* ---------- Carte « Santé et urgences » ---------- */
+
+const santeFilled = () => { const d = data.sante; return !!(d.allergies.length || d.maladies.length || d.traitements.length || d.enceinte || d.sang || d.autre || d.contact || d.assurance); };
+
+function santeCardHTML() {
+  return `
+    <div class="card voy-sante">
+      <p class="eyebrow">Ma carte santé et urgences</p>
+      <p class="small muted">Allergies, groupe sanguin, maladies, traitement, contact : remplissez-la une fois, elle s’affiche en chinois pour un médecin ou un secouriste.</p>
+      ${santeFilled()
+        ? `<button class="btn wide" data-act="voy-sante-show">${art('coeur')} Montrer ma carte</button>
+           <button class="btn ghost small" data-act="voy-sante-edit">Modifier</button>`
+        : `<button class="btn wide" data-act="voy-sante-edit">${art('coeur')} Remplir ma carte</button>`}
+      <p class="small voy-urgences">Urgences en Chine : <b>120</b> ambulance · <b>110</b> police · <b>119</b> pompiers</p>
+    </div>`;
+}
+
+function santeEditHTML() {
+  const d = data.sante;
+  const chips = (k, list) => `<div class="sante-chips">${list.map(([id, h, , fr]) =>
+    `<button class="chip ${d[k].includes(id) ? 'on' : ''}" data-act="voy-sante-toggle" data-k="${k}" data-id="${id}" aria-pressed="${d[k].includes(id)}">${esc(fr)} <span class="hz">${h}</span></button>`).join('')}</div>`;
+  const seg = (k, vals, labels) => `<div class="seg sante-seg">${vals.map((v, i) =>
+    `<button class="${d[k] === v ? 'on' : ''}" data-act="voy-sante-set" data-k="${k}" data-v="${v}">${labels[i]}</button>`).join('')}</div>`;
+  return `
+    <div class="sheet-body sante-edit">
+      <h2>Ma carte santé</h2>
+      <p class="small muted">Tout reste sur votre téléphone. Cochez ce qui vous concerne.</p>
+      <h4>Allergies</h4>${chips('allergies', ALLERGIES)}
+      <h4>Groupe sanguin</h4>
+      ${seg('sang', ['', ...GROUPES], ['?', ...GROUPES])}
+      ${seg('rh', ['', '+', '-'], ['Rhésus ?', 'Positif', 'Négatif'])}
+      <h4>Maladies</h4>${chips('maladies', MALADIES)}
+      <label class="sante-check"><input type="checkbox" data-act="voy-sante-enceinte" ${d.enceinte ? 'checked' : ''}> Je suis enceinte <span class="hz">我怀孕了</span></label>
+      <h4>Traitement</h4>${chips('traitements', TRAITEMENTS)}
+      <input class="text-input" id="sante-autre" value="${esc(d.autre)}" placeholder="Autre médicament (nom en lettres latines)" aria-label="Autre médicament">
+      <h4>Contact d’urgence</h4>
+      <input class="text-input" id="sante-contact" value="${esc(d.contact)}" placeholder="Nom et téléphone (avec +33)" aria-label="Contact d’urgence">
+      <h4>Assurance voyage</h4>
+      <input class="text-input" id="sante-assurance" value="${esc(d.assurance)}" placeholder="Nom de l’assurance et numéro de contrat" aria-label="Assurance voyage">
+      <button class="btn wide" data-act="voy-sante-save">Enregistrer et voir ma carte</button>
+    </div>`;
+}
+
+function santeShowHTML() {
+  const d = data.sante;
+  const lines = [
+    ...ALLERGIES.filter(a => d.allergies.includes(a[0])).map(phraseAllergie),
+    ...(d.sang ? [phraseSang(d.sang, d.rh)] : []),
+    ...MALADIES.filter(m => d.maladies.includes(m[0])).map(phraseMaladie),
+    ...(d.enceinte ? [ENCEINTE] : []),
+    ...TRAITEMENTS.filter(t => d.traitements.includes(t[0])).map(phraseTraitement),
+  ];
+  const free = [['其他药物', 'qi2 ta1|yao4 wu4', 'Autre médicament', d.autre], ['紧急联系人', 'jin3 ji2|lian2 xi4 ren2', 'Contact d’urgence', d.contact],
+    ['保险', 'bao3 xian3', 'Assurance', d.assurance]].filter(x => x[3]);
+  return `
+    <div class="sheet-body sante-show">
+      <p class="small muted center">Tournez l’écran vers votre interlocuteur</p>
+      <p class="hz sante-titre center">${SANTE_TITRE[0]}</p>
+      <p class="hz sante-intro center">${SANTE_INTRO[0]}</p>
+      <ul class="sante-lines">
+        ${lines.map(([h, py, fr]) => `<li><span class="sante-row"><span class="hz sante-zh">${h}</span>${/[A-Za-z]/.test(h) ? '' : sayBtn(h)}</span><small>${pinyinHTML(py)} · ${esc(fr)}</small></li>`).join('')}
+        ${free.map(([h, py, fr, v]) => `<li><span class="hz sante-zh">${h}：</span><b class="sante-val">${esc(v)}</b><small>${pinyinHTML(py)} · ${esc(fr)}</small></li>`).join('')}
+      </ul>
+      ${lines.length || free.length ? '' : '<p class="muted center">Votre carte est vide : touchez « Modifier » pour la remplir.</p>'}
+      <p class="center sante-sos"><span class="hz">急救</span> <b>120</b> · <span class="hz">报警</span> <b>110</b> · <span class="hz">火警</span> <b>119</b></p>
+      <button class="btn ghost small" data-act="voy-sante-edit">Modifier</button>
+    </div>`;
 }
 
 /* ---------- Phrases de survie ---------- */
@@ -193,7 +305,34 @@ const goVoyage = v => {
   rerender(false); window.scrollTo(0, 0);
 };
 
+const santeSheet = () => { $('#sheet-content').innerHTML = santeEditHTML(); };
+
 export const voyageActions = {
+  async 'voy-pack'(el) {
+    if (packRunning()) return;
+    const r = await downloadPack((have, total) => showPack(have, total, true), !!el.dataset.refresh);
+    if (!r) return;
+    if (r.failed) toast(`${r.failed} fichiers n’ont pas pu être téléchargés : réessayez avec une meilleure connexion.`);
+    else { toast('Tout est prêt pour le voyage !'); data.check.horsligne = true; persist(); }
+    refreshPack();
+  },
+  'voy-sante-edit'() { openSheet(santeEditHTML()); },
+  'voy-sante-show'() { openSheet(santeShowHTML()); },
+  'voy-sante-toggle'(el) {
+    const list = data.sante[el.dataset.k];
+    const i = list.indexOf(el.dataset.id);
+    if (i >= 0) list.splice(i, 1); else list.push(el.dataset.id);
+    persist(); santeSheet();
+  },
+  'voy-sante-set'(el) { data.sante[el.dataset.k] = el.dataset.v; persist(); santeSheet(); },
+  'voy-sante-enceinte'(el) { data.sante.enceinte = el.checked; persist(); },
+  'voy-sante-save'() {
+    for (const k of ['autre', 'contact', 'assurance']) data.sante[k] = ($('#sante-' + k)?.value || '').trim();
+    if (santeFilled()) data.check['carte-sante'] = true;
+    persist();
+    openSheet(santeShowHTML());
+    rerender();
+  },
   'voy-open'(el) { goVoyage({ sec: el.dataset.sec || 'prep', sit: null, quiz: null }); },
   'voy-sec'(el) { state.voyage = { sec: el.dataset.sec, sit: null, quiz: null }; rerender(false); window.scrollTo(0, 0); },
   'voy-sit'(el) { goVoyage({ sec: 'phrases', sit: el.dataset.id, quiz: null }); },

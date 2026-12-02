@@ -556,8 +556,7 @@ export const DECOR_BRANCH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
 export const DECOR_MOUNTAINS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice">${DEFS}
   ${wash('M0 92L40 58l26 18l48-46l44 40l30-22l52 38l40-30l50 34l30-14l40 22V130H0z', INDIGO2, 0.45)}
   ${wash('M0 130V104l50-26l36 20l44-30l52 40l34-16l60 30l48-26l76 36v-2z', PINK2, 0.6)}
-  ${wash('M0 130v-14l70-18l46 16l60-14l70 18l64-10l90 22z', CRIMSON, 0.35)}
-  ${ink('M60 30q4-3 7 0q3-3 7 0M86 22q3-2 5 0q2-2 5 0M44 40q2-1.6 4 0q2-1.6 4 0', 1)}</svg>`;
+  ${wash('M0 130v-14l70-18l46 16l60-14l70 18l64-10l90 22z', CRIMSON, 0.35)}</svg>`;
 
 // Grain du papier (motif répété)
 export const PAPER_GRAIN = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="p" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .55 -.18"/></filter><rect width="160" height="160" filter="url(#p)"/></svg>`;

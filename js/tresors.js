@@ -41,7 +41,7 @@ export const TRESORS = [
     text: 'Gardien de l’Ouest et de l’automne. Les rayures de son front dessinent le caractère 王, « roi ».' },
   { id: 'zhuque', fam: 'creature', hz: '朱雀', py: 'zhu1 que4', fr: 'L’oiseau vermillon', rar: 'epique', how: ['exploit', 'perfect', 50],
     text: 'Gardien du Sud et de l’été, oiseau de feu aux longues plumes rouges.' },
-  { id: 'xuanwu', fam: 'creature', hz: '玄武', py: 'xuan2 wu3', fr: 'La tortue noire', rar: 'legendaire', how: ['exploit', 'words', 'tous'],
+  { id: 'xuanwu', fam: 'creature', hz: '玄武', py: 'xuan2 wu3', fr: 'La tortue noire', rar: 'legendaire', how: ['exploit', 'words', 400],
     text: 'Gardien du Nord et de l’hiver : une tortue enlacée par un serpent, symbole de longévité.' },
   { id: 'qilin', fam: 'creature', hz: '麒麟', py: 'qi2 lin2', fr: 'Le qilin', rar: 'legendaire', how: ['trouvaille'],
     text: 'Animal de bon augure au corps couvert d’écailles. On racontait qu’il apparaissait à la naissance des sages, comme Confucius.' },

@@ -69,7 +69,9 @@ function playRecording(text, slow, onEnd) {
   player.pause();
   player.muted = false;
   player.src = recordingOf(text);
-  player.playbackRate = slow ? 0.7 : 1;
+  // Le curseur de vitesse agit aussi sur les enregistrements (75 % = vitesse normale) ; « Lentement » ralentit encore
+  const pace = Math.min(1.35, Math.max(0.55, settings.rate / 0.75));
+  player.playbackRate = slow ? Math.min(0.7, pace) : pace;
   player.preservesPitch = true;
   player.onended = onEnd || null;
   player.play().catch(() => { if (onEnd) onEnd(); });
@@ -210,7 +212,7 @@ export { art, artURL } from './art.js';
 
 /* ---------- Sceaux des thèmes ---------- */
 
-const THEME_SEALS = {
+export const THEME_SEALS = {
   all: '全', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
   mots: '问', objets: '物', corps: '身', couleurs: '色', transports: '行', loisirs: '乐', travail: '学',
   achats: '买', ville: '城', nature: '天', emotions: '心',

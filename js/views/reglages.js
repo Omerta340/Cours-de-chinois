@@ -86,7 +86,7 @@ const CATS = [
       const v = currentVoice();
       return `Vitesse ${Math.round(settings.rate * 100)} % · ${v ? esc(v.name.replace(/\s*\(.*\)/, '')) : 'voix de l’appareil'}`;
     },
-    rows: () => row(`Vitesse <span class="set-val" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, 'Pour la voix de l’iPhone ; « Lentement » ralentit aussi les enregistrements', '',
+    rows: () => row(`Vitesse <span class="set-val" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, 'Pour toutes les voix (75 % = vitesse normale) ; « Lentement » ralentit encore', '',
         `<div class="rate-row"><span class="rate-ic" aria-hidden="true">${art('tortue')}</span>
           <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="Vitesse de la voix" style="--fill:${Math.round(((settings.rate - 0.4) / 0.7) * 100)}%">
           <span class="rate-ic" aria-hidden="true">${art('cheval')}</span></div>`)
@@ -138,7 +138,7 @@ const CATS = [
   {
     id: 'apropos', seal: '关', ico: 'rouleau', title: 'À propos',
     sum: () => 'Version, installation sur l’iPhone, crédits',
-    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>Zhōngwén</b><small>Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 4 mini-jeux · version du 1er décembre (la série en unités)</small></div></div>`
+    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>Zhōngwén</b><small>Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 7 mini-jeux · version du 2 décembre (voyage hors ligne, carte santé, dictée)</small></div></div>`
       + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
       + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''),
   },

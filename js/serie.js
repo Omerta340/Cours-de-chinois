@@ -1,7 +1,7 @@
 // La série : 16 unités (une par leçon), chacune en 4 parties.
 // Parties 1 à 3 : exercices mélangés sur 4 ou 5 mots. Partie 4 : le brevet de l'unité.
 // Tout est enregistré après chaque réponse : on reprend exactement où on s'était arrêté.
-import { LESSONS, WORDS, DIALOGUES, GRAMMAR } from './data.js';
+import { LESSONS, WORDS, DIALOGUES, GRAMMAR, THEMES } from './data.js';
 import { load, save } from './core.js';
 import { segment } from './pinyin.js';
 import { isLessonDone, completeLesson } from './store.js';
@@ -140,6 +140,25 @@ export function nextStep() {
   if (cur) return { u: cur, p: [0, 1, 2].find(p => !partDone(cur, p)) ?? 0 };
   const noBrevet = UNITS.find(u => !partDone(u, 3));
   return noBrevet ? { u: noBrevet, p: 3 } : null;
+}
+
+/* ---------- Thèmes hors série : 3 parties d'exercices chacun (depuis la Bibliothèque) ---------- */
+
+export const BONUS = THEMES.filter(t => !LESSONS.some(l => l.theme === t.id));
+export const bonusOf = id => BONUS.find(t => t.id === id);
+export function bonusWords(t, p) {
+  const ws = WORDS.filter(w => w.theme === t.id);
+  const cut = i => Math.round((ws.length * i) / 3);
+  return ws.slice(cut(p), cut(p + 1));
+}
+const bprog = load('bonus', {});
+export const bonusDone = (id, p) => !!bprog[id]?.[p];
+export const bonusOpen = (id, p) => p === 0 || bonusDone(id, p - 1);
+// Une partie terminée ; renvoie true quand les 3 parties du thème sont faites
+export function markBonusDone(id, p) {
+  (bprog[id] ||= [false, false, false])[p] = true;
+  save('bonus', bprog);
+  return [0, 1, 2].every(i => bprog[id][i]);
 }
 
 /* ---------- Partie en cours (sauvegardée après chaque réponse) ---------- */

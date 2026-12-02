@@ -101,6 +101,7 @@ export const CHECKLIST = [
   { title: 'Santé et bagages', art: 'coeur', items: [
     ['vaccins', 'Faire le point sur ses vaccins avec un médecin', 'Quelques semaines avant le départ.'],
     ['pharmacie', 'Préparer une petite trousse de pharmacie', 'Et vos médicaments avec leur ordonnance.'],
+    ['carte-sante', 'Remplir sa carte « Santé et urgences »', 'Plus haut sur cette page : allergies, groupe sanguin, traitement, affichés en chinois.'],
     ['adaptateur', 'Prendre un adaptateur de prise', 'En Chine : prises de type A et I (et souvent C), en 220 V.'],
   ] },
   { title: 'Sur place', art: 'epingle', items: [
@@ -110,7 +111,8 @@ export const CHECKLIST = [
   ] },
   { title: 'Avec l’app', art: 'livre', items: [
     ['essentiels', 'Connaître les phrases essentielles', 'Section « Phrases de survie » › Les essentiels.', 'politesse'],
-    ['nombres', 'Savoir compter et lire les prix', 'Unité « Compter » de la série.'],
+    ['nombres', 'Savoir compter et lire les prix', 'Unité « Compter » de la série, puis le jeu « Comprendre les prix ».'],
     ['journee', 'Jouer « Une journée en Chine »', 'Le jeu de rôle : hôtel, marché, restaurant, taxi…'],
+    ['horsligne', 'Télécharger les sons pour le hors-ligne', 'Bouton « Tout télécharger » plus haut sur cette page.'],
   ] },
 ];

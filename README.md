@@ -48,6 +48,10 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/29-tresor.jpg" width="200" alt="Exploit accompli : Bao reçoit le bandeau de kung-fu, au milieu des rayons et des étincelles"> | <img src="docs/captures/30-vitrine.jpg" width="200" alt="La vitrine des trésors : les objets trouvés brillent, les autres restent à découvrir"> | <img src="docs/captures/31-legendaire.jpg" width="200" alt="La perle du dragon, trésor légendaire, entourée de rayons dorés"> | <img src="docs/captures/32-bao.jpg" width="200" alt="Bao sur l’accueil, avec son bonnet de tigre et son aura dorée"> |
 
+| Comprendre les prix | La dictée | Ma carte santé | Hors ligne pour le voyage |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/33-prix.jpg" width="200" alt="Le jeu des prix : 二十七块 entendu, 27 ¥ trouvé parmi quatre montants"> | <img src="docs/captures/34-dictee.jpg" width="200" alt="La dictée : remettre dans l’ordre les mots d’une phrase entendue"> | <img src="docs/captures/35-sante.jpg" width="200" alt="La carte santé en chinois : allergies, groupe sanguin, asthme, chaque phrase avec un bouton pour l’écouter"> | <img src="docs/captures/36-hors-ligne.jpg" width="200" alt="Voyage › Préparation : la carte santé et le téléchargement de tous les sons, prêt sans Internet"> |
+
 ## Comment l’app est rangée
 
 Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
@@ -74,21 +78,23 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 ### Relire et approfondir (la Bibliothèque)
 - **Les 4 tons** expliqués, avec un exercice d’écoute.
 - **604 mots** rangés en 19 thèmes. Plus de 500 sont prononcés par de vrais locuteurs chinois, les autres par une voix naturelle.
-- **Quatre thèmes en plus de la série**, à découvrir en liste ou en cartes : Acheter (prix, remise, WeChat, Alipay, vêtements…), Maison et ville (wifi, batterie externe, pharmacie, poste, police…), Météo et nature (saisons, paysages, animaux), Émotions et santé (sentiments, fièvre, allergie, urgences…). Les mots vus reviennent ensuite dans les révisions.
+- **Quatre thèmes en plus de la série**, à découvrir en liste ou en cartes : Acheter (prix, remise, WeChat, Alipay, vêtements…), Maison et ville (wifi, batterie externe, pharmacie, poste, police…), Météo et nature (saisons, paysages, animaux), Émotions et santé (sentiments, fièvre, allergie, urgences…). Chacun a son **parcours de 3 parties d’exercices**, comme dans la série, et les mots vus reviennent ensuite dans les révisions.
 - **Les caractères** (comment ils se construisent) et **la grammaire** en quelques idées clés.
 - **Des histoires** courtes à lire en chinois et une **fiche de révision** par unité.
-- **Une voix naturelle** lit toutes les phrases (dialogues, histoires, voyage, jeu de rôle, fêtes) : la même sur tous les appareils, même hors ligne, et fidèle au pinyin affiché.
+- **Une voix naturelle** lit toutes les phrases (dialogues, histoires, voyage, jeu de rôle, fêtes) : la même sur tous les appareils, même hors ligne, et fidèle au pinyin affiché. La vitesse se règle pour toutes les voix.
 
 ### Préparer son voyage
 - **Phrases de survie** classées par situation : les essentiels, l’aéroport, le taxi et les transports, l’hôtel, le restaurant, les achats, s’orienter, la santé et les urgences. Chaque phrase s’écoute, se coche quand on la sait, et s’affiche **en grand pour la montrer** à son interlocuteur.
 - **L’adresse de l’hôtel en chinois**, prête à montrer au chauffeur de taxi.
 - **Une liste de préparation** : formalités, argent et téléphone, santé, bagages, numéros d’urgence…
+- **Ma carte « Santé et urgences »** : allergies, groupe sanguin, maladies, traitement, contact d’urgence et assurance, cochés une fois, puis affichés en grand en chinois pour un médecin ou un secouriste (chaque phrase peut aussi être écoutée).
+- **Tout télécharger avant de partir** : un bouton enregistre tous les sons et les tracés (environ 25 Mo). En Chine, la connexion peut être lente ou filtrée : l’app marche alors entièrement sans Internet, et passe à sa copie locale si le réseau traîne.
 - **Un compte à rebours** avant le départ, avec des conseils adaptés au temps qu’il reste.
 - **Jeu de rôle « Une journée en Chine »** : six scènes de la vie à Pékin (hôtel, marché, restaurant, taxi, salon de thé, gare). On choisit ses répliques, les personnages répondent à voix haute.
 
 ### S’entraîner sans se décourager
 - **L’entraînement rapide** : 10 questions mélangées sur les mots déjà vus, en 4 niveaux de difficulté. Facile et Normal affichent le pinyin et proposent un bouton **Indice** ; un mot raté revient en fin de série.
-- **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères, et **« Quel est le sens ? »** pour retrouver le sens des proverbes de son recueil.
+- **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères, **« Quel est le sens ? »** pour retrouver le sens des proverbes de son recueil, la **dictée** (écrire en pinyin un mot entendu, remettre dans l’ordre une phrase entendue) et **« Comprendre les prix »** (de 3,5 ¥ à 995 ¥, avec les pièges classiques comme 十四 et 四十).
 - **Les examens impériaux**, pour valider son niveau.
 
 ### Découvrir la culture
@@ -117,7 +123,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
   - **Trésors de la Chine** : le sceau impérial de jade, le vase bleu et blanc, la perle du dragon, le cheval volant…
   - **Créatures légendaires** : les quatre gardiens (dragon d’azur, tigre blanc, oiseau vermillon, tortue noire), le qilin, le phénix, le renard à neuf queues…
   - **Accessoires de Bao** : bonnet de tigre, bandeau de kung-fu, chapeau de lettré, petit nuage volant, aura dorée… Bao les porte sur l’accueil, et le chapeau suit sa tête quand il somnole.
-- **Deux façons de les obtenir** : accomplir un **exploit** (100 jours de série, 16 brevets, tous les mots appris, le jardin complet…) ou faire une **trouvaille rare**, par chance, après une partie sans faute ou dans le coffre du jour.
+- **Deux façons de les obtenir** : accomplir un **exploit** (100 jours de série, 16 brevets, 400 mots maîtrisés, le jardin complet…) ou faire une **trouvaille rare**, par chance, après une partie sans faute ou dans le coffre du jour.
 - **Trois raretés**, chacune avec ses effets : Rare (halo), Épique (halo et reflet), Légendaire (rayons dorés, étincelles et objet qui flotte). Chaque découverte apparaît en grand, avec son nom en chinois, son pinyin et son histoire.
 - **La vitrine** (Profil › Collection) montre les trésors trouvés et la silhouette des autres, avec ce qu’il faut faire pour les gagner. On peut **exposer son trésor préféré** sur sa carte de lettré : les amis le voient.
 
@@ -135,7 +141,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 Votre progression reste **sur votre appareil**. Seules trois choses peuvent passer par un petit serveur ([Supabase](https://supabase.com)) :
 
 - **La carte d’ami** contient seulement le pseudo, l’image de profil, le trésor exposé et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
-- **La sauvegarde en ligne**, seulement si vous créez un compte (Profil › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien.
+- **La sauvegarde en ligne**, seulement si vous créez un compte (Profil › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien. Votre carte santé reste sur votre appareil, et n’en part que dans cette sauvegarde chiffrée.
 - **Les duels** : les numéros d’ami des deux joueurs, les questions et les scores.
 
 Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre avec une **clé de liaison chiffrée** (Profil › Compte), ou l’enregistrer dans un **fichier de sauvegarde**.
