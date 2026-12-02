@@ -1,5 +1,5 @@
 // Réglages : un sommaire (profil + six catégories), chaque catégorie sur sa propre page.
-import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speak, art, sayBtn, pinyinHTML } from '../core.js';
+import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 
@@ -74,7 +74,7 @@ const CATS = [
       const on = [['human', 'voix humaine'], ['sfx', 'sons du jeu'], ['autoplay', 'lecture auto'], ['haptics', 'vibrations']].filter(([k]) => settings[k] !== false).map(([, l]) => l);
       return on.length ? on.join(' · ').replace(/^./, c => c.toUpperCase()) : 'Tout est coupé';
     },
-    rows: () => row('Voix humaine', 'Près de 400 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
+    rows: () => row('Voix humaine', 'Plus de 500 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
         `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
       + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, gong et pétards pour les réussites', toggle('sfx', 'Sons du jeu'))
       + row('Lecture automatique', 'Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse', toggle('autoplay', 'Lecture automatique'))
@@ -90,7 +90,7 @@ const CATS = [
         `<div class="rate-row"><span class="rate-ic" aria-hidden="true">${art('tortue')}</span>
           <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="Vitesse de la voix" style="--fill:${Math.round(((settings.rate - 0.4) / 0.7) * 100)}%">
           <span class="rate-ic" aria-hidden="true">${art('cheval')}</span></div>`)
-      + row('Voix de l’iPhone', 'Pour les phrases et les mots sans enregistrement', '',
+      + row('Voix de l’iPhone', 'En secours, pour les rares textes sans enregistrement', '',
         `${voicePicker()}
         <button class="btn small ghost" data-act="voice-test">${icon('sound')} Tester une phrase</button>
         <details class="voice-help">
@@ -138,9 +138,9 @@ const CATS = [
   {
     id: 'apropos', seal: '关', ico: 'rouleau', title: 'À propos',
     sum: () => 'Version, installation sur l’iPhone, crédits',
-    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>Zhōngwén</b><small>Apprendre le mandarin depuis le français · 352 mots, 16 unités, 8 histoires, 4 mini-jeux · version du 1er décembre (la série en unités)</small></div></div>`
+    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>Zhōngwén</b><small>Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 4 mini-jeux · version du 1er décembre (la série en unités)</small></div></div>`
       + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
-      + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''),
+      + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''),
   },
 ];
 
@@ -203,7 +203,7 @@ export const reglagesActions = {
   settings(el) { openSettings(el?.dataset?.cat || null); },
   'set-open'(el) { current = el.dataset.cat; openSheet(settingsHTML()); $('.sheet-panel').scrollTop = 0; },
   'set-back'() { current = null; openSheet(settingsHTML()); $('.sheet-panel').scrollTop = 0; },
-  'voice-test'() { speak('你好，我是你的中文老师。今天我们一起学习汉语吧！'); },
+  'voice-test'() { speakDevice('你好，我是你的中文老师。今天我们一起学习汉语吧！'); },
   set(el) {
     settings[el.dataset.key] = parse(el.dataset.value);
     saveSettings();

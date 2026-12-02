@@ -73,9 +73,11 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 
 ### Relire et approfondir (la Bibliothèque)
 - **Les 4 tons** expliqués, avec un exercice d’écoute.
-- **352 mots** rangés par thème, prononcés par de vrais locuteurs chinois.
+- **604 mots** rangés en 19 thèmes. Plus de 500 sont prononcés par de vrais locuteurs chinois, les autres par une voix naturelle.
+- **Quatre thèmes en plus de la série**, à découvrir en liste ou en cartes : Acheter (prix, remise, WeChat, Alipay, vêtements…), Maison et ville (wifi, batterie externe, pharmacie, poste, police…), Météo et nature (saisons, paysages, animaux), Émotions et santé (sentiments, fièvre, allergie, urgences…). Les mots vus reviennent ensuite dans les révisions.
 - **Les caractères** (comment ils se construisent) et **la grammaire** en quelques idées clés.
 - **Des histoires** courtes à lire en chinois et une **fiche de révision** par unité.
+- **Une voix naturelle** lit toutes les phrases (dialogues, histoires, voyage, jeu de rôle, fêtes) : la même sur tous les appareils, même hors ligne, et fidèle au pinyin affiché.
 
 ### Préparer son voyage
 - **Phrases de survie** classées par situation : les essentiels, l’aéroport, le taxi et les transports, l’hôtel, le restaurant, les achats, s’orienter, la santé et les urgences. Chaque phrase s’écoute, se coche quand on la sait, et s’affiche **en grand pour la montrer** à son interlocuteur.
@@ -144,6 +146,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 - Illustrations peintes pour l’app, à l’encre et à l’aquarelle, en haute définition pour rester nettes sur les écrans d’iPhone.
 - Ressources libres utilisées :
   - Enregistrements audio : projet [audio-cmn](https://github.com/hugolpz/audio-cmn), licence CC BY-SA (voir `audio/CREDITS.txt`).
+  - Voix naturelle des phrases : modèle libre [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) de hexgrad, licence Apache 2.0, préparée à l’avance (voir `voix/CREDITS.txt`).
   - Tracés des caractères : [Hanzi Writer](https://chanind.github.io/hanzi-writer) (licence MIT) et ses données, issues de Make Me a Hanzi (licence Arphic, voir `strokes/LICENSE-ARPHIC.txt`).
   - Polices : LXGW WenKai, Inter et Lora (SIL Open Font License).
 

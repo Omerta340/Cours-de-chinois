@@ -1,0 +1,4 @@
+Voix naturelle des phrases et des mots qui n'ont pas d'enregistrement de locuteur natif (dossier audio/).
+Générée à l'avance avec le modèle libre Kokoro-82M v1.1-zh de hexgrad (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh),
+licence Apache 2.0, voix « zf_001 ». Les données chinoises du modèle ont été fournies par la société 龙猫数据.
+La lecture suit le pinyin écrit dans l'app quand il est connu.

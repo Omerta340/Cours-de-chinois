@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v37';
+const CACHE = 'zhongwen-v38';
 const FILES = [
   './', './index.html', './css/style.css', './fonts/fonts.css',
   './js/app.js', './js/core.js', './js/store.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/audio-index.js', './js/writer.js', './js/speech.js', './js/tons-voix.js', './art/index.json', './js/views/duels.js', './js/views/semaine.js', './js/game.js',

@@ -1,7 +1,7 @@
 // Socle commun : utilitaires, réglages, voix, icônes, affichage des caractères.
 import { pinyinHTML, pinyinText, hanziHTML } from './pinyin.js';
 import { toTrad } from './trad.js';
-import { HAS_AUDIO } from './audio-index.js';
+import { HAS_AUDIO, HAS_VOIX } from './audio-index.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,10 +39,12 @@ export const rerender = (keepScroll = true) => hooks.render(keepScroll);
 
 /* ---------- Voix ---------- */
 /* 1) Enregistrements de locuteurs natifs (dossier audio/) quand ils existent.
-   2) Sinon, la meilleure voix chinoise de l'appareil (« Premium » / « Améliorée » en priorité). */
+   2) Sinon, la voix naturelle préparée à l'avance pour les phrases et les autres mots (dossier voix/).
+   3) En secours (textes composés à la volée), la meilleure voix chinoise de l'appareil. */
 
 const player = new Audio();
 player.preload = 'auto';
+let chain = 0; // numéro de la lecture en cours de plusieurs phrases (speakAll)
 
 // iOS n'autorise le son qu'après un premier geste : on « débloque » le lecteur au premier toucher
 function unlock() {
@@ -53,13 +55,20 @@ function unlock() {
 }
 window.addEventListener('pointerdown', unlock, { once: true });
 
-export const hasRecording = text => settings.human !== false && HAS_AUDIO.has(text.trim());
+// Le fichier à lire pour ce texte : locuteur natif d'abord, puis voix naturelle
+function recordingOf(text) {
+  const t = text.trim();
+  if (settings.human !== false && HAS_AUDIO.has(t)) return 'audio/' + encodeURIComponent(t) + '.mp3';
+  if (HAS_VOIX.has(t)) return 'voix/' + encodeURIComponent(t) + '.mp3';
+  return null;
+}
+export const hasRecording = text => !!recordingOf(text);
 
 function playRecording(text, slow, onEnd) {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   player.pause();
   player.muted = false;
-  player.src = 'audio/' + encodeURIComponent(text.trim()) + '.mp3';
+  player.src = recordingOf(text);
   player.playbackRate = slow ? 0.7 : 1;
   player.preservesPitch = true;
   player.onended = onEnd || null;
@@ -111,16 +120,21 @@ function speakTTS(text, rate) {
   speechSynthesis.speak(utter(text, rate));
 }
 
+// La voix de l'appareil seule (pour l'essayer dans les réglages)
+export function speakDevice(text) { chain++; speakTTS(text, settings.rate); }
+
 // Lecture automatique (désactivable dans les réglages)
 export function autoSpeak(text) { if (settings.autoplay !== false) speak(text); }
 
 export function speak(text, rate = settings.rate) {
+  chain++; // arrête une lecture en cours de plusieurs phrases
   if (hasRecording(text)) { playRecording(text, rate < 0.6); return; }
   speakTTS(text, rate);
 }
 
 // Lit un texte puis appelle cb à la fin (avec une sécurité si la fin n'est jamais signalée)
 export function speakThen(text, cb) {
+  chain++;
   let called = false;
   const done = () => { if (!called) { called = true; cb(); } };
   setTimeout(done, 1500 + text.length * 700 / settings.rate);
@@ -134,17 +148,23 @@ export function speakThen(text, cb) {
   speechSynthesis.speak(u);
 }
 
-// Lit plusieurs phrases à la suite
+// Lit plusieurs phrases à la suite (enregistrement s'il existe, sinon voix de l'appareil)
 export function speakAll(texts, onLine) {
-  if (!('speechSynthesis' in window)) return;
-  player.pause();
-  speechSynthesis.cancel();
-  texts.forEach((t, i) => {
-    const u = utter(t, settings.rate);
-    if (onLine) u.onstart = () => onLine(i);
-    if (onLine && i === texts.length - 1) u.onend = () => onLine(-1);
+  const id = ++chain;
+  const next = i => {
+    if (id !== chain) return;
+    if (i >= texts.length) { if (onLine) onLine(-1); return; }
+    if (onLine) onLine(i);
+    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => setTimeout(() => next(i + 1), 250)); return; }
+    if (!('speechSynthesis' in window)) { next(i + 1); return; }
+    player.pause();
+    speechSynthesis.cancel();
+    const u = utter(texts[i], settings.rate);
+    u.onend = () => setTimeout(() => next(i + 1), 150);
+    u.onerror = () => { if (id === chain) chain++; };
     speechSynthesis.speak(u);
-  });
+  };
+  next(0);
 }
 
 let toastTimer;
@@ -193,6 +213,7 @@ export { art, artURL } from './art.js';
 const THEME_SEALS = {
   all: '全', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
   mots: '问', objets: '物', corps: '身', couleurs: '色', transports: '行', loisirs: '乐', travail: '学',
+  achats: '买', ville: '城', nature: '天', emotions: '心',
 };
 export const themeSeal = (id, cls = '') => `<span class="theme-seal ${cls}" aria-hidden="true">${showHz(THEME_SEALS[id] || '字')}</span>`;
 
