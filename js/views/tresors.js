@@ -35,7 +35,7 @@ function wardrobeHTML() {
     return `
       <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
         aria-label="${esc(it.fr)}${own ? (worn ? ' (porté : toucher pour le retirer)' : ' (toucher pour le mettre)') : ' (à découvrir)'}" ${own ? `aria-pressed="${worn}"` : ''}>
-        <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : '<i class="tr-q" aria-hidden="true">?</i>'}</span>
+        <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
         <b>${esc(it.fr)}</b>
         <small>${own ? (worn ? 'Porté' : 'Le mettre') : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
         ${worn ? '<em class="tr-flag">Porté</em>' : ''}
@@ -69,7 +69,7 @@ function cardHTML(it) {
   const worn = it.fam === 'bao' && Object.values(baoTenue()).includes(it.id);
   return `
     <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ' (à découvrir)'}">
-      <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : '<i class="tr-q" aria-hidden="true">?</i>'}</span>
+      <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
       <b>${own ? esc(it.fr) : esc(it.fr)}</b>
       <small>${own ? `<span class="hz">${hz(it.hz)}</span>` : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
       ${fav ? '<em class="tr-flag">Exposé</em>' : worn ? '<em class="tr-flag">Porté</em>' : ''}

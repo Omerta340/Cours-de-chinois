@@ -3201,3 +3201,36 @@ button.mascot-panda:active { transform: scale(.94); }
 .wardrobe .tr-card.worn { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wardrobe-actions { display: grid; justify-items: center; gap: 6px; margin-top: 4px; }
 .avatar-medal.big.framed { margin: 12px 14px 12px 12px; }
+
+/* ---------- Éléments à débloquer : en couleur, un peu voilés, derrière des nuages qui dérivent ---------- */
+.coll-item.locked .avatar-medal, .coll-item.locked .swatch { filter: saturate(.7); opacity: .82; }
+.garden-item.locked .gi-art { filter: saturate(.7); opacity: .8; }
+.tr-card.locked .tr-pic img { filter: saturate(.7); opacity: .82; }
+.tr-sheet.locked .tr-big { filter: saturate(.75); opacity: .9; animation: none; }
+.coll-item.locked .avatar-medal, .coll-item.locked .swatch, .garden-item.locked .gi-pic, .tr-card.locked .tr-pic, .tr-sheet.locked .tr-stage { position: relative; }
+.coll-item.locked .avatar-medal::before, .coll-item.locked .avatar-medal::after,
+.coll-item.locked .swatch::before, .coll-item.locked .swatch::after,
+.garden-item.locked .gi-pic::before, .garden-item.locked .gi-pic::after,
+.tr-card.locked .tr-pic::before, .tr-card.locked .tr-pic::after,
+.tr-sheet.locked .tr-stage::before, .tr-sheet.locked .tr-stage::after {
+  content: ""; position: absolute; inset: -14%; z-index: 5; pointer-events: none;
+  background: url("../art/voiles/voile-1.webp") center / 100% 100% no-repeat;
+  animation: veilDrift 7s ease-in-out infinite alternate;
+}
+.coll-item.locked .avatar-medal::after, .coll-item.locked .swatch::after, .garden-item.locked .gi-pic::after,
+.tr-card.locked .tr-pic::after, .tr-sheet.locked .tr-stage::after {
+  background-image: url("../art/voiles/voile-2.webp"); animation-duration: 9s; animation-direction: alternate-reverse;
+}
+/* La fiche d'un trésor à découvrir : le voile ne dépasse pas trop */
+.tr-sheet.locked .tr-stage::before, .tr-sheet.locked .tr-stage::after { inset: 2% 6%; }
+@keyframes veilDrift { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+@media (prefers-reduced-motion: reduce) {
+  .coll-item.locked .avatar-medal::before, .coll-item.locked .avatar-medal::after, .coll-item.locked .swatch::before, .coll-item.locked .swatch::after,
+  .garden-item.locked .gi-pic::before, .garden-item.locked .gi-pic::after, .tr-card.locked .tr-pic::before, .tr-card.locked .tr-pic::after,
+  .tr-sheet.locked .tr-stage::before, .tr-sheet.locked .tr-stage::after { animation: none; }
+}
+.garden-item.locked .gi-pic::before, .garden-item.locked .gi-pic::after { inset: -6% 0; background-size: auto 112%; background-repeat: repeat-x; background-position: center bottom; }
+/* Le voile s'arrête au-dessus du nom de l'élément */
+.coll-item.locked .avatar-medal::before, .coll-item.locked .avatar-medal::after,
+.coll-item.locked .swatch::before, .coll-item.locked .swatch::after { inset: -12% -16% -2%; }
+.tr-card.locked .tr-pic::before, .tr-card.locked .tr-pic::after { inset: -6% -8% 3%; }

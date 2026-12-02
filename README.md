@@ -126,14 +126,14 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
   - **Accessoires de Bao** : bonnet de tigre, bandeau de kung-fu, chapeau de lettré, petit nuage volant, aura dorée… Bao les porte sur l’accueil, et le chapeau suit sa tête quand il somnole. **Toucher Bao sur l’accueil ouvre sa garde-robe** : on lui met ou retire un accessoire d’un geste, et ceux qui manquent montrent comment les gagner.
 - **Deux façons de les obtenir** : accomplir un **exploit** (100 jours de série, 16 brevets, 400 mots maîtrisés, le jardin complet…) ou faire une **trouvaille rare**, par chance, après une partie sans faute ou dans le coffre du jour.
 - **Trois raretés**, chacune avec ses effets : Rare (halo), Épique (halo et reflet), Légendaire (rayons dorés, étincelles et objet qui flotte). Chaque découverte apparaît en grand, avec son nom en chinois, son pinyin et son histoire.
-- **La vitrine** (Profil › Collection) montre les trésors trouvés et la silhouette des autres, avec ce qu’il faut faire pour les gagner. On peut **exposer son trésor préféré** sur sa carte de lettré : les amis le voient.
+- **La vitrine** (Profil › Collection) montre les trésors trouvés, et les autres derrière un voile de nuages, avec ce qu’il faut faire pour les gagner. On peut **exposer son trésor préféré** sur sa carte de lettré : les amis le voient.
 
 ### Rester motivé
 - **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou, et, en le touchant sur l’accueil, lui faire porter les accessoires trouvés.
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.
-- **Ma collection** : les trésors, toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
+- **Ma collection** : les trésors, toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste. Ce qui reste à débloquer se devine derrière des nuages à l’aquarelle qui dérivent doucement.
 - **Mes amis** : on s’ajoute une seule fois avec un code d’ami ; ensuite, les progrès de chacun se mettent à jour tout seuls. On compare, on s’encourage, et l’app annonce quand un ami change de niveau.
 - **Les duels** : on lance 10 questions à un ami, sur les unités finies par les deux. Il a 3 jours pour jouer les mêmes ; le gagnant reçoit 30 pièces.
 
