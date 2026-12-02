@@ -3234,3 +3234,10 @@ button.mascot-panda:active { transform: scale(.94); }
 .coll-item.locked .avatar-medal::before, .coll-item.locked .avatar-medal::after,
 .coll-item.locked .swatch::before, .coll-item.locked .swatch::after { inset: -12% -16% -2%; }
 .tr-card.locked .tr-pic::before, .tr-card.locked .tr-pic::after { inset: -6% -8% 3%; }
+/* Plus mystérieux : seule l'ombre de l'élément se devine derrière les nuages */
+.coll-item.locked .avatar-medal { filter: none; opacity: 1; background: color-mix(in srgb, var(--surface-2) 75%, #a9b3bf); box-shadow: 0 0 0 2px color-mix(in srgb, var(--line) 80%, #8c96a3); }
+.coll-item.locked .avatar-emoji, .coll-item.locked .frame-art { filter: brightness(0); opacity: .26; }
+.coll-item.locked .swatch { filter: grayscale(1) brightness(.8); opacity: .4; }
+.garden-item.locked .gi-art { filter: brightness(0); opacity: .22; }
+.tr-card.locked .tr-pic img { filter: brightness(0); opacity: .22; }
+.tr-sheet.locked .tr-big { filter: brightness(0); opacity: .24; animation: none; }

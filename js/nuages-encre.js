@@ -21,8 +21,10 @@ function cloud(x, y, s, flip = false) {
 const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${DEFS}${body}</svg>`;
 
 export const VOILES = {
-  // Un banc de nuages en bas, un petit nuage en haut à gauche
-  1: () => svg(`${cloud(18, 88, 1.05)}${cloud(52, 92, 1.2, true)}${cloud(86, 87, 1)}${cloud(14, 16, 0.62)}`),
-  // Un nuage sur le côté droit et un autre en haut à droite
-  2: () => svg(`${cloud(88, 54, 0.8, true)}${cloud(80, 14, 0.7)}${cloud(10, 60, 0.6)}`),
+  // Une brume légère sur tout l'élément, un épais banc de nuages en bas, un nuage en haut à gauche
+  1: () => svg(`<g filter="url(#aq)"><rect x="4" y="4" width="92" height="92" rx="30" fill="${CLOUD}" opacity=".38"/></g>
+    ${cloud(16, 80, 1.15)}${cloud(50, 84, 1.35, true)}${cloud(86, 79, 1.1)}${cloud(30, 66, 0.85, true)}${cloud(72, 64, 0.8)}
+    ${cloud(16, 18, 0.72)}`),
+  // Des nuages sur les côtés et en haut à droite, qui ne laissent deviner que la forme
+  2: () => svg(`${cloud(88, 46, 0.95, true)}${cloud(80, 14, 0.8)}${cloud(10, 48, 0.85)}${cloud(50, 26, 0.55, true)}`),
 };
