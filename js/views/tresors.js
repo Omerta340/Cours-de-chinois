@@ -1,6 +1,6 @@
 // Vitrine des trésors (Profil › Collection), fiche d'un trésor, révélation animée d'une découverte,
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
-import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
+import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
 import { TRESORS, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
@@ -21,6 +21,45 @@ export function baoFigure(artId, pose) {
   };
   return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}">${t.dessous ? layer(t.dessous, 'dessous') : ''}${art(artId)}${t.dessus ? layer(t.dessus, 'dessus') : ''}</span>`;
 }
+
+/* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
+
+let wardrobeBao = ['bao-forme', 'forme'];
+function wardrobeHTML() {
+  const t = baoTenue();
+  const items = TRESORS.filter(it => it.fam === 'bao');
+  const n = items.filter(it => ownsTresor(it.id)).length;
+  const card = it => {
+    const own = ownsTresor(it.id);
+    const worn = t[it.couche] === it.id;
+    return `
+      <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
+        aria-label="${esc(it.fr)}${own ? (worn ? ' (porté : toucher pour le retirer)' : ' (toucher pour le mettre)') : ' (à découvrir)'}" ${own ? `aria-pressed="${worn}"` : ''}>
+        <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : '<i class="tr-q" aria-hidden="true">?</i>'}</span>
+        <b>${esc(it.fr)}</b>
+        <small>${own ? (worn ? 'Porté' : 'Le mettre') : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
+        ${worn ? '<em class="tr-flag">Porté</em>' : ''}
+      </button>`;
+  };
+  return `
+    <div class="sheet-body wardrobe">
+      <p class="eyebrow">衣柜 · La garde-robe de Bao</p>
+      <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...wardrobeBao)}</div>
+      <p class="small muted">${n ? `${n} accessoire${n > 1 ? 's' : ''} sur ${items.length}. Touchez-en un pour le lui mettre ou le lui retirer.` : 'Bao n’a pas encore d’accessoire.'}
+        Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.</p>
+      <h3 class="section-title">Sur la tête</h3>
+      <div class="tr-grid">${items.filter(it => it.couche === 'dessus').map(card).join('')}</div>
+      <h3 class="section-title">Autour de lui</h3>
+      <div class="tr-grid">${items.filter(it => it.couche === 'dessous').map(card).join('')}</div>
+      <div class="wardrobe-actions">
+        ${t.dessus || t.dessous ? '<button class="btn ghost small" data-act="bao-retirer">Tout lui retirer</button>' : ''}
+        <button class="link" data-act="bao-vitrine">Voir ma vitrine de trésors</button>
+      </div>
+    </div>`;
+}
+// Bao est dessiné dans sa pose du moment (selon son énergie)
+export function openWardrobe(artId, pose) { wardrobeBao = [artId, pose]; openSheet(wardrobeHTML()); }
+const refreshWardrobe = () => { const el = document.querySelector('#sheet-content .wardrobe'); if (el) el.outerHTML = wardrobeHTML(); };
 
 /* ---------- Vitrine ---------- */
 
@@ -149,4 +188,7 @@ export const tresorsActions = {
     rerender();
   },
   'tresor-close'() { closeSheet(); },
+  'bao-porter'(el) { toggleBaoTenue(el.dataset.id); refreshWardrobe(); rerender(); },
+  'bao-retirer'() { save('baoTenue', { dessus: null, dessous: null }); refreshWardrobe(); rerender(); },
+  'bao-vitrine'() { closeSheet(); openVitrine(); },
 };

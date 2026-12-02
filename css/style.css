@@ -3185,3 +3185,14 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .bonus-part.done { border-color: var(--ok); }
 .bonus-part.done .ic { color: var(--ok); }
 .bonus-part.locked { opacity: .55; }
+
+/* ---------- Garde-robe de Bao (toucher Bao sur l'Accueil) ---------- */
+button.mascot-panda { border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+button.mascot-panda:active { transform: scale(.94); }
+.wardrobe { display: grid; gap: 8px; }
+.wardrobe > p { margin: 0; text-align: center; }
+.wardrobe .eyebrow { text-align: center; }
+.wardrobe-bao { justify-self: center; width: 150px; height: 150px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, var(--surface), var(--surface-2)); box-shadow: var(--shadow); font-size: 120px; }
+.wardrobe .tr-card.worn { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wardrobe-actions { display: grid; justify-items: center; gap: 6px; margin-top: 4px; }

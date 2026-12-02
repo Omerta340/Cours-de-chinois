@@ -8,7 +8,7 @@ import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
 import { rollTrouvaille } from '../tresors.js';
-import { baoFigure, flushReveals } from './tresors.js';
+import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
 
 /* ---------- Mascotte : Bao le panda (宝宝) ---------- */
 
@@ -40,7 +40,7 @@ export function mascotHTML() {
   const st = stageOf();
   return `
     <div class="mascot s-${st.id}">
-      <div class="mascot-panda" aria-hidden="true"><span class="panda">${baoFigure(baoArt(st), st.id)}</span><span class="mood">${art(m.mood)}</span></div>
+      <button class="mascot-panda" data-act="bao-garderobe" aria-label="Habiller Bao : sa garde-robe"><span class="panda">${baoFigure(baoArt(st), st.id)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}</div>
     </div>
     ${energyLineHTML()}`;
@@ -124,6 +124,7 @@ export function prizeSheet(title, prize) {
 
 export const extrasActions = {
   'energy-open'() { openSheet(energySheetHTML()); },
+  'bao-garderobe'() { const st = stageOf(); openWardrobe(baoArt(st), st.id); },
   'energy-feed'(el) {
     const sn = SNACKS.find(x => x.id === el.dataset.id);
     if (!sn || !feedBao(sn.id)) { toast('Pas assez de pièces… gagnez-en avec la série et l’entraînement !'); return; }
