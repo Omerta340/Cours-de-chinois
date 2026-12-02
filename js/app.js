@@ -26,6 +26,7 @@ import { jardinActions } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { viewRecits, recitsActions } from './views/recits.js';
+import { tresorsActions, flushReveals } from './views/tresors.js';
 import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
 import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile, initCloud } from './views/compte.js';
@@ -97,16 +98,24 @@ function render(keepScroll = true) {
   window.scrollTo(0, keepScroll ? y : 0);
 }
 hooks.render = (k) => render(k);
-const scrollMemory = {};
-
-function goTo(target) {
-  // Chaque écran retrouve sa position de défilement
-  scrollMemory[state.tab] = window.scrollY;
-  state.tab = target;
-  // Des révisions en cours s'arrêtent quand on change d'écran
+// L'écran principal d'un onglet : on ferme les pages ouvertes par-dessus (une partie en cours reste enregistrée)
+function mainScreen() {
+  state.fiche = null;
+  state.rp = null;
+  state.ev = null;
+  state.hist = null;
+  state.story = null;
+  state.runOpen = false;
   if (state.cards?.source === 'review') state.cards = null;
+}
+
+// Changer d'onglet : il s'ouvre toujours en haut, sur son écran principal
+function goTo(target) {
+  state.tab = target;
+  mainScreen();
   render(false);
-  window.scrollTo(0, scrollMemory[target] || 0);
+  window.scrollTo(0, 0);
+  flushReveals();
 }
 
 const ACTIONS = {
@@ -114,13 +123,7 @@ const ACTIONS = {
     const target = el.dataset.tab;
     // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
     if (target === state.tab) {
-      state.fiche = null;
-      state.rp = null;
-      state.ev = null;
-      state.hist = null;
-      state.story = null;
-      state.runOpen = false;
-      if (state.cards?.source === 'review') state.cards = null;
+      mainScreen();
       render(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -157,6 +160,7 @@ const ACTIONS = {
   ...duelsActions,
   ...evenementsActions,
   ...recitsActions,
+  ...tresorsActions,
   ...amisActions,
   ...voyageActions,
   ...compteActions,
@@ -187,6 +191,23 @@ document.addEventListener('change', e => {
 });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// Fiche ouverte : sur iPhone, un glissement ne doit jamais faire défiler la page derrière.
+// Hors de la fiche on bloque ; dans la fiche, on bloque seulement quand elle est déjà en haut ou en bas.
+let touchX = 0, touchY = 0;
+document.addEventListener('touchstart', e => { touchX = e.touches[0]?.clientX ?? 0; touchY = e.touches[0]?.clientY ?? 0; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!document.documentElement.classList.contains('sheet-open')) return;
+  const t = e.touches[0];
+  if (!t) return;
+  const dx = t.clientX - touchX, dy = t.clientY - touchY;
+  if (e.target.closest?.('input[type="range"]') || Math.abs(dx) > Math.abs(dy)) return; // curseurs et listes horizontales
+  const panel = e.target.closest?.('.sheet-panel');
+  if (!panel) { e.preventDefault(); return; }
+  const atTop = panel.scrollTop <= 0;
+  const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+  if ((atTop && dy > 0) || (atBottom && dy < 0)) e.preventDefault();
+}, { passive: false });
 
 /* ---------- Démarrage ---------- */
 
@@ -225,6 +246,7 @@ document.addEventListener('visibilitychange', () => {
 });
 refreshUnlocks();
 initCloud(); // sauvegarde en ligne automatique
+setTimeout(flushReveals, 1800); // trésors découverts (exploits déjà accomplis, trouvailles en attente)
 initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

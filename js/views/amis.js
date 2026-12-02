@@ -11,6 +11,7 @@ import { syncOn, publishCard, fetchCards } from '../amis-sync.js';
 export const MAX_FRIENDS = 30; // une classe entière, et un classement qui reste lisible
 
 import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
+import { TRESORS, tresorOf, favTresor } from '../tresors.js';
 const friends = load('amis', []);
 export const friendsList = () => friends;
 const persist = () => save('amis', friends);
@@ -38,7 +39,7 @@ function myCard() {
   const f = unlockFacts();
   return { v: 1, i: myId(), n: p?.name || 'Un lettré', a: p?.avatar || 'panda', t: p?.title || null,
     x: xp(), s: streak(), w: WORDS.filter(isMastered).length, le: LESSONS.filter(l => isLessonDone(l.id)).length,
-    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today() };
+    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor() };
 }
 
 const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -58,6 +59,7 @@ function clean(o) {
     t: TITLES.some(t => t.id === o.t) ? o.t : null,
     x: num(o.x, 1e8), s: num(o.s, 1e5), w: num(o.w, 1e5), le: num(o.le, 1e3), b: num(o.b, 1e3),
     g: num(o.g, 1e3), j: num(o.j, 1e3), f: num(o.f, 1e4), d: Math.min(num(o.d, 1e7), today()),
+    o: TRESORS.some(t => t.id === o.o) ? o.o : null,
   };
 }
 function decode(token) {
@@ -267,6 +269,7 @@ function friendHTML(c) {
       <h2>${esc(c.n)}</h2>
       ${c.t ? `<p class="small">${titleLine(c)}</p>` : ''}
       <div class="ami-grade">${sealHTML(gradeOf(lv).hz)}<span class="small">${esc(gradeOf(lv).fr)} · niveau ${lv}</span></div>
+      ${c.o ? `<div class="carte-tresor r-${tresorOf(c.o).rar}"><span class="tr-pic"><img src="art/tresors/${c.o}.webp" alt=""><i class="tr-glint" aria-hidden="true"></i></span><span><small>Son trésor exposé</small><b>${esc(tresorOf(c.o).fr)}</b></span></div>` : ''}
       <p class="small muted">${c.auto && c.maj ? `Mis à jour automatiquement ${agoTime(Date.parse(c.maj))}` : `Code reçu ${ago(c.d)}`} · ami depuis ${ago(c.added).replace('il y a ', '')}</p>
       ${c.prev ? '<p class="small ami-delta-note">En vert : ses progrès depuis la mise à jour précédente.</p>' : ''}
       <table class="ami-compare">

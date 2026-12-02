@@ -5,6 +5,7 @@ import { today } from '../store.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx } from '../fx.js';
 import { SPRITES } from '../jardin-sprites.js';
+import { musicOn, gardenMusicToggle } from '../musique.js';
 
 // Éléments du jardin : chacun se débloque par une condition, puis s'achète avec des pièces (bouton « Planter »,
 // ou rayon « Jardin » de la boutique). Le prix suit la difficulté de la condition.
@@ -353,7 +354,8 @@ export function openGarden() {
   openSheet(`
     <div class="sheet-list garden-sheet">
       <p class="eyebrow">文人园林 · Le jardin du lettré</p>
-      <h2>Mon jardin <span class="muted small">${mine.length} / ${GARDEN.length}</span></h2>
+      <div class="garden-title"><h2>Mon jardin <span class="muted small">${mine.length} / ${GARDEN.length}</span></h2>
+        <button class="music-btn ${musicOn() ? 'on' : ''}" data-act="garden-music" aria-pressed="${musicOn()}" aria-label="Musique du jardin">${musicIcon()}<span>${musicOn() ? 'Musique' : 'Sans musique'}</span></button></div>
       ${harvest ? `<div class="garden-harvest">${art('panier')}<span><b>Récolte du jour : +${harvest} pièces</b><br><small>Votre jardin vous rapporte 2 pièces, plus 1 par élément planté, chaque jour où vous le visitez.</small></span></div>` : ''}
       <p class="small muted">Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : ${TIME_FR[time]}, ${SEASON_FR[season]}.</p>
       <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${mine.length ? `${art('doigt')} Touchez un élément pour entendre son nom` : `${art('pousse')} Votre jardin attend sa première plante`}</div></div>
@@ -368,8 +370,17 @@ export function openGarden() {
   fresh = new Set();
 }
 
+// Note de musique (barrée quand la musique est coupée)
+const musicIcon = () => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/>${musicOn() ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
+
 export const jardinActions = {
   'garden-open'() { openGarden(); },
+  'garden-music'(el) {
+    const on = gardenMusicToggle();
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', on);
+    el.innerHTML = `${musicIcon()}<span>${on ? 'Musique' : 'Sans musique'}</span>`;
+  },
   'garden-tap'(node) {
     const e = GARDEN.find(x => x.id === node.dataset.id);
     if (!e) return;

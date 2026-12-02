@@ -13,6 +13,7 @@ function ctx() {
   if (ac.state === 'suspended') ac.resume();
   return ac;
 }
+export const audioCtx = ctx;
 // iOS n'autorise le son qu'après un geste : on prépare le moteur audio au premier toucher
 window.addEventListener('pointerdown', () => ctx(), { once: true });
 

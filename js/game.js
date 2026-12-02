@@ -798,6 +798,8 @@ export function unlockFacts() {
     games: Object.keys(c.games || {}).length,
     tones: c.tones || 0,
     traced: c.traced || 0,
+    chests: c.chests || 0,
+    perfect: c.perfect || 0,
   };
 }
 

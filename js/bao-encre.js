@@ -188,3 +188,8 @@ export const BAO = {
     ${wash('M80 7a7 7 0 1 0 5 12a6 6 0 1 1-5-12z', '#f3e3b0', 0.95)}
     ${ink('M76.6 24h5l-5 5h5M84 33h3.6l-3.6 3.6h3.6', 1, INDIGO)}`,
 };
+
+// L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)
+export const ICONES = {
+  panda: `<g transform="translate(-11.5 .5) scale(.74)">${head({ eyes: 'open', mouth: 'smile' })}</g>`,
+};

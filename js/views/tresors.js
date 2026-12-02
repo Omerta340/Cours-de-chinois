@@ -1,0 +1,152 @@
+// Vitrine des trésors (Profil › Collection), fiche d'un trésor, révélation animée d'une découverte,
+// trésor exposé sur la carte de lettré et accessoires portés par Bao.
+import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
+import { sfx, confetti } from '../fx.js';
+import { TRESORS, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
+  howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
+
+const img = (id, cls = '') => `<img class="${cls}" src="art/tresors/${id}.webp" alt="" loading="lazy" decoding="async">`;
+const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)} ${RARETES[it.rar].fr}</span>`;
+
+/* ---------- Bao et ses accessoires ---------- */
+
+// Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
+const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)' };
+export function baoFigure(artId, pose) {
+  const t = baoTenue();
+  const layer = (id, l) => {
+    const s = `art/tresors/porte-${id}-${l}.webp`;
+    const tr = l === 'dessus' && POSE[pose] ? ` transform="${POSE[pose]}"` : '';
+    return `<svg class="bao-layer ${l} t-${id}" viewBox="0 0 96 96" aria-hidden="true"><image href="${s}" xlink:href="${s}" width="96" height="96"${tr}/></svg>`;
+  };
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}">${t.dessous ? layer(t.dessous, 'dessous') : ''}${art(artId)}${t.dessus ? layer(t.dessus, 'dessus') : ''}</span>`;
+}
+
+/* ---------- Vitrine ---------- */
+
+function cardHTML(it) {
+  const own = ownsTresor(it.id);
+  const fav = favTresor() === it.id;
+  const worn = it.fam === 'bao' && Object.values(baoTenue()).includes(it.id);
+  return `
+    <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ' (à découvrir)'}">
+      <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : '<i class="tr-q" aria-hidden="true">?</i>'}</span>
+      <b>${own ? esc(it.fr) : esc(it.fr)}</b>
+      <small>${own ? `<span class="hz">${hz(it.hz)}</span>` : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
+      ${fav ? '<em class="tr-flag">Exposé</em>' : worn ? '<em class="tr-flag">Porté</em>' : ''}
+    </button>`;
+}
+
+export function vitrineHTML() {
+  const n = tresorCount();
+  return `
+    <div class="vitrine">
+      <p class="small muted">${n} trésor${n > 1 ? 's' : ''} sur ${TRESORS.length}. Certains récompensent un exploit, d’autres se trouvent par chance après une partie sans faute ou dans le coffre du jour. Touchez-en un pour le voir de près.</p>
+      ${Object.entries(FAMILLES).map(([fam, f]) => {
+        const list = TRESORS.filter(t => t.fam === fam);
+        return `<h3 class="section-title tr-fam">${f.fr} <span class="muted small">${list.filter(t => ownsTresor(t.id)).length} / ${list.length}</span></h3>
+          <div class="tr-grid">${list.map(cardHTML).join('')}</div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ---------- Fiche d'un trésor ---------- */
+
+function sheetHTML(id) {
+  const it = tresorOf(id);
+  const own = ownsTresor(id);
+  const fam = FAMILLES[it.fam];
+  let actions = '';
+  if (own) {
+    const fav = favTresor() === id;
+    actions += `<button class="btn ${fav ? 'ghost' : ''} wide" data-act="tresor-fav" data-id="${id}">${fav ? 'Ne plus l’exposer sur ma carte' : `${art('carte')} Exposer sur ma carte de lettré`}</button>`;
+    if (it.fam === 'bao') {
+      const worn = Object.values(baoTenue()).includes(id);
+      actions += `<button class="btn ${worn ? 'ghost' : ''} wide" data-act="tresor-porter" data-id="${id}">${worn ? 'Le retirer à Bao' : `${art('panda')} Le faire porter à Bao`}</button>`;
+    }
+  }
+  const prog = !own && it.how[0] === 'exploit' ? exploitProgress(it) : null;
+  return `
+    <div class="sheet-body tr-sheet r-${it.rar} ${own ? 'own' : 'locked'}">
+      <p class="eyebrow">${fam.fr}</p>
+      <div class="tr-stage">${own ? '<span class="tr-rays" aria-hidden="true"></span>' : ''}${img(id, 'tr-big')}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</div>
+      ${rarTag(it)}
+      ${own ? `<div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div><div class="py-big">${pinyinHTML(it.py)} ${sayBtn(it.hz)}</div>` : ''}
+      <h2>${esc(it.fr)}</h2>
+      ${own ? `<p class="tr-text">${esc(it.text)}</p>` : `<p class="tr-how">${esc(howText(it))}.</p>`}
+      ${prog ? `<div class="tr-prog"><span class="bar"><i style="width:${Math.round((prog[0] / prog[1]) * 100)}%"></i></span><small>${prog[0]} / ${prog[1]}</small></div>` : ''}
+      ${actions}
+    </div>`;
+}
+export const openTresor = id => openSheet(sheetHTML(id));
+
+/* ---------- Révélation d'une découverte ---------- */
+
+let showing = false;
+// Montre une à une les découvertes en attente : rayons, étincelles, l'objet qui apparaît
+export function flushReveals() {
+  if (showing) return;
+  checkExploits();
+  const next = takeNewTresors();
+  if (!next.length) return;
+  const queue = [...next];
+  const show = () => {
+    const [it, why] = queue.shift();
+    showing = true;
+    const legend = it.rar === 'legendaire';
+    sfx(legend ? 'gong' : 'chime');
+    if (legend) confetti({ count: 80, y: 0.3 });
+    const sparks = Array.from({ length: 22 }, (_, i) => {
+      const a = (i / 22) * Math.PI * 2, d = 90 + (i % 5) * 26;
+      return `<i style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px;--d:${(i % 7) * 0.09}s"></i>`;
+    }).join('');
+    const el = document.createElement('div');
+    el.className = `tr-reveal r-${it.rar}`;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', `Nouveau trésor : ${it.fr}`);
+    el.innerHTML = `
+      <div class="tr-reveal-box">
+        <p class="tr-reveal-kicker">${why === 'exploit' ? 'Exploit accompli !' : 'Trouvaille rare !'}</p>
+        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${img(it.id, 'tr-big')}</div>
+        ${rarTag(it)}
+        <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
+        <div class="py-big">${pinyinHTML(it.py)}</div>
+        <h2>${esc(it.fr)}</h2>
+        <p class="tr-text">${esc(it.text)}</p>
+        <button class="btn wide" data-tr-close>${queue.length ? 'Suivant' : 'Magnifique !'}</button>
+        <button class="link" data-tr-see="${it.id}">Voir ma vitrine</button>
+      </div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('open'));
+    const close = goSee => {
+      el.classList.remove('open');
+      setTimeout(() => el.remove(), 300);
+      showing = false;
+      if (goSee) { openVitrine(); return; }
+      if (queue.length) setTimeout(show, 350);
+    };
+    el.querySelector('[data-tr-close]').addEventListener('click', () => close(false));
+    el.querySelector('[data-tr-see]').addEventListener('click', () => { queue.length = 0; close(true); });
+  };
+  show();
+}
+
+// Ouvre la vitrine dans Profil › Collection
+let openVitrine = () => {};
+export const setVitrineOpener = fn => { openVitrine = fn; };
+
+export const tresorsActions = {
+  'tresor-open'(el) { openTresor(el.dataset.id); },
+  'tresor-fav'(el) {
+    const id = el.dataset.id;
+    setFavTresor(favTresor() === id ? null : id);
+    openTresor(id);
+    rerender();
+  },
+  'tresor-porter'(el) {
+    toggleBaoTenue(el.dataset.id);
+    openTresor(el.dataset.id);
+    rerender();
+  },
+  'tresor-close'() { closeSheet(); },
+};

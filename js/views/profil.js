@@ -12,6 +12,8 @@ import {
   TROPHIES, TIERS, trophyTier, trophyFacts, trophyCount, trophyCup,
 } from '../game.js';
 import { GARDEN } from './jardin.js';
+import { TRESORS, tresorCount, favTresor, tresorOf } from '../tresors.js';
+import { vitrineHTML, setVitrineOpener } from './tresors.js';
 import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
 import { evenementsActions } from './evenements.js';
@@ -118,6 +120,7 @@ function carteHTML(p) {
         <div><b>${badgeCount()}</b><span>badges</span></div>
         <div><b>${streak()}</b><span>jours de série</span></div>
       </div>
+      ${favRowHTML()}
       <span class="carte-seal" aria-hidden="true">${sealHTML('学士')}</span>
     </div>`;
 }
@@ -261,7 +264,24 @@ function trophiesHTML() {
 
 /* ---------- Ma collection : tout ce qui a été débloqué, pour personnaliser son espace ---------- */
 
-let collTab = 'images';
+let collTab = 'tresors';
+
+// « Voir ma vitrine » depuis la révélation d'un trésor
+setVitrineOpener(() => {
+  closeSheet();
+  state.tab = 'profil'; state.profSec = 'collection'; save('profSec', 'collection');
+  collTab = 'tresors';
+  rerender(false);
+  window.scrollTo(0, 0);
+});
+
+// Le trésor exposé sur la carte de lettré
+function favRowHTML() {
+  const id = favTresor();
+  if (!id) return '';
+  const it = tresorOf(id);
+  return `<button class="carte-tresor r-${it.rar}" data-act="tresor-open" data-id="${id}"><span class="tr-pic"><img src="art/tresors/${id}.webp" alt=""><i class="tr-glint" aria-hidden="true"></i></span><span><small>Trésor exposé</small><b>${esc(it.fr)}</b></span></button>`;
+}
 
 function lockText(item) {
   if (item.unlock) return unlockHint(item.unlock);
@@ -283,6 +303,7 @@ function collectionHTML(p) {
   const festivals = Object.keys((load('game', {}).festivals) || {}).length;
   const ownedFetes = FETES.filter(f => ownsAvatar(f.avatar)).length;
   const tabs = [
+    ['tresors', 'Trésors', tresorCount(), TRESORS.length],
     ['images', 'Images', AVATARS.filter(a => ownsAvatar(a.id)).length, AVATARS.length],
     ['couleurs', 'Couleurs', SKINS.filter(s => ownsSkin(s.id)).length, SKINS.length],
     ['titres', 'Titres', TITLES.filter(t => titleOwned(t.id)).length, TITLES.length],
@@ -292,7 +313,9 @@ function collectionHTML(p) {
     ['cadres', 'Cadres', FRAMES.filter(f => ownsFrame(f.id)).length, FRAMES.length],
   ];
   let body = '';
-  if (collTab === 'images') {
+  if (collTab === 'tresors') {
+    body = vitrineHTML();
+  } else if (collTab === 'images') {
     body = `<p class="small muted">Touchez une image pour la porter.</p>
       ${ownedFirst(AVATARS, a => ownsAvatar(a.id),
         a => `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`,

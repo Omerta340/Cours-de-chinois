@@ -14,6 +14,8 @@ import { energyLineHTML } from './extras.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
 import { viewJeux } from './jeux.js';
 import { onDuelEnd, duelSessionOpts } from './duels.js';
+import { rollTrouvaille } from '../tresors.js';
+import { flushReveals } from './tresors.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -175,6 +177,9 @@ export function finish(s) {
   if (kind) onSerieEnd(s);
   if (s.duel) onDuelEnd(s);
   tire(kind ? 'lecon' : 'quiz');
+  // Une partie sans faute peut faire découvrir un trésor ; les exploits accomplis s'affichent aussi
+  if (perfect && !s.duel) rollTrouvaille('parfait');
+  setTimeout(flushReveals, 1600);
 }
 
 /* ---------- Chronomètre (Expert) ---------- */

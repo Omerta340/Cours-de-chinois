@@ -7,6 +7,8 @@ import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, d
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
+import { rollTrouvaille } from '../tresors.js';
+import { baoFigure, flushReveals } from './tresors.js';
 
 /* ---------- Mascotte : Bao le panda (宝宝) ---------- */
 
@@ -38,7 +40,7 @@ export function mascotHTML() {
   const st = stageOf();
   return `
     <div class="mascot s-${st.id}">
-      <div class="mascot-panda" aria-hidden="true"><span class="panda">${art(baoArt(st))}</span><span class="mood">${art(m.mood)}</span></div>
+      <div class="mascot-panda" aria-hidden="true"><span class="panda">${baoFigure(baoArt(st), st.id)}</span><span class="mood">${art(m.mood)}</span></div>
       <div class="mascot-bubble">${m.text}</div>
     </div>
     ${energyLineHTML()}`;
@@ -55,7 +57,7 @@ export function energyLineHTML(withBao = false) {
   const st = stageOf();
   return `
     <button class="energy-line s-${st.id}" data-act="energy-open" aria-label="Énergie de Bao : ${e} sur ${MAX_ENERGY}, ${st.fr.toLowerCase()}">
-      ${withBao ? `<span class="energy-bao" aria-hidden="true">${art(baoArt(st))}</span>` : ''}
+      ${withBao ? `<span class="energy-bao" aria-hidden="true">${baoFigure(baoArt(st), st.id)}</span>` : ''}
       <span class="energy-txt"><b>Énergie de Bao</b><small>${st.fr}</small></span>
       <span class="energy-bar"><i style="width:${e}%"></i></span>
       <b class="energy-num">${e}</b>
@@ -68,7 +70,7 @@ function energySheetHTML() {
   const full = e >= MAX_ENERGY - 0.5;
   return `
     <div class="sheet-body energy-sheet s-${st.id}">
-      <div class="energy-big" aria-hidden="true">${art(baoArt(st))}</div>
+      <div class="energy-big" aria-hidden="true">${baoFigure(baoArt(st), st.id)}</div>
       <h2>Bao est ${st.fr.toLowerCase()} <span class="hz-inline">${hz(st.hz)}</span></h2>
       <div class="energy-bar big"><i style="width:${Math.floor(e)}%"></i></div>
       <p class="small muted">Énergie ${Math.floor(e)} / ${MAX_ENERGY} · ${full ? 'au maximum' : `pleine forme dans ${durationText(minutesTo())}`}</p>
@@ -141,6 +143,9 @@ export const extrasActions = {
       sfx(prize.avatar ? 'chime' : 'coin');
       prizeSheet(prize.avatar ? 'Incroyable !' : 'Coffre ouvert !', prize);
       rerender();
+      // Le coffre peut aussi cacher un trésor
+      rollTrouvaille('coffre');
+      setTimeout(flushReveals, 1100);
     }, 450);
   },
 };

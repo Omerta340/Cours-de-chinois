@@ -158,15 +158,23 @@ export function toast(msg) {
 
 /* ---------- Fiche (panneau qui monte du bas) ---------- */
 
+// Fonctions appelées à chaque ouverture ou fermeture de fiche (ex. : la musique du jardin)
+export const sheetHooks = [];
+
 export function openSheet(html) {
   $('#sheet-content').innerHTML = html;
+  // La page derrière la fiche ne défile plus
+  document.documentElement.classList.add('sheet-open');
   $('#sheet').classList.add('open');
   $('#sheet').setAttribute('aria-hidden', 'false');
   $('.sheet-panel').scrollTop = 0;
+  sheetHooks.forEach(f => f());
 }
 export function closeSheet() {
+  document.documentElement.classList.remove('sheet-open');
   $('#sheet').classList.remove('open');
   $('#sheet').setAttribute('aria-hidden', 'true');
+  sheetHooks.forEach(f => f());
 }
 
 /* ---------- Affichage des caractères ---------- */

@@ -26,7 +26,7 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 
 | Le jardin du lettré | Calligraphie | Fêtes chinoises | Ma collection |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré, peint à l’aquarelle, qui grandit avec les progrès"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
+| <img src="docs/captures/09-jardin.jpg" width="200" alt="Le jardin du lettré, peint à l’aquarelle, avec le bouton de sa musique au guzheng"> | <img src="docs/captures/10-calligraphie.jpg" width="200" alt="Calligraphie au pinceau"> | <img src="docs/captures/11-fete.jpg" width="200" alt="Événement de la fête de la Lune"> | <img src="docs/captures/12-collection.jpg" width="200" alt="Collection des éléments débloqués"> |
 
 | La boutique | Un article | Marchander | Le sac surprise |
 |:---:|:---:|:---:|:---:|
@@ -43,6 +43,10 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 | La carte de la série | Une ville et son histoire | Voyage dans le temps | Un grand lieu d’histoire |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/25-carte.jpg" width="200" alt="La carte de la série peinte à l’aquarelle : les villes, la Grande Muraille, la route de la soie et le Grand Canal"> | <img src="docs/captures/26-ville.jpg" width="200" alt="L’histoire de Xi’an, l’ancienne Chang’an, et les dynasties dont elle fut la capitale"> | <img src="docs/captures/27-temps.jpg" width="200" alt="Le voyage dans le temps : sous les Song, Kaifeng et Hangzhou s’allument"> | <img src="docs/captures/28-muraille.jpg" width="200" alt="La fiche de la Grande Muraille"> |
+
+| Un trésor découvert | La vitrine des trésors | Un trésor légendaire | Bao et ses accessoires |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/29-tresor.jpg" width="200" alt="Exploit accompli : Bao reçoit le bandeau de kung-fu, au milieu des rayons et des étincelles"> | <img src="docs/captures/30-vitrine.jpg" width="200" alt="La vitrine des trésors : les objets trouvés brillent, les autres restent à découvrir"> | <img src="docs/captures/31-legendaire.jpg" width="200" alt="La perle du dragon, trésor légendaire, entourée de rayons dorés"> | <img src="docs/captures/32-bao.jpg" width="200" alt="Bao sur l’accueil, avec son bonnet de tigre et son aura dorée"> |
 
 ## Comment l’app est rangée
 
@@ -89,7 +93,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Les 9 grandes fêtes chinoises** deviennent des événements : vocabulaire, quiz et récompense exclusive pendant chaque fête.
 - **Le zodiaque chinois** : votre animal et votre élément, selon la vraie date du Nouvel An chinois.
 - **La calligraphie au pinceau**, notée par le maître.
-- **Le jardin du lettré**, peint à l’encre et à l’aquarelle, qui grandit avec vos progrès et change avec l’heure et les saisons.
+- **Le jardin du lettré**, peint à l’encre et à l’aquarelle, qui grandit avec vos progrès et change avec l’heure et les saisons. Une petite musique tendre au guzheng l’accompagne, avec le bruit de l’eau et des oiseaux ; un bouton la coupe, et l’app s’en souvient.
 - **Un proverbe chinois** (成语) chaque jour, en tête de l’accueil. Chaque proverbe ouvert rejoint **mon recueil**, à relire quand on veut.
 
 ### Histoire et légendes
@@ -106,12 +110,21 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Une promo du jour** (特价, −30 %), l’**aperçu** d’une couleur sur toute l’app ou d’une image sur sa carte avant de l’acheter, et **« Mon envie »** : l’accueil indique combien de pièces il manque.
 - Les pièces se gagnent en apprenant : bonnes réponses, parties de la série, brevets, défis du jour, trophées, coffre du jour, fêtes… La boutique explique tout.
 
+### Les trésors à collectionner
+- **24 trésors rares**, durs à obtenir, en trois familles :
+  - **Trésors de la Chine** : le sceau impérial de jade, le vase bleu et blanc, la perle du dragon, le cheval volant…
+  - **Créatures légendaires** : les quatre gardiens (dragon d’azur, tigre blanc, oiseau vermillon, tortue noire), le qilin, le phénix, le renard à neuf queues…
+  - **Accessoires de Bao** : bonnet de tigre, bandeau de kung-fu, chapeau de lettré, petit nuage volant, aura dorée… Bao les porte sur l’accueil, et le chapeau suit sa tête quand il somnole.
+- **Deux façons de les obtenir** : accomplir un **exploit** (100 jours de série, 16 brevets, tous les mots appris, le jardin complet…) ou faire une **trouvaille rare**, par chance, après une partie sans faute ou dans le coffre du jour.
+- **Trois raretés**, chacune avec ses effets : Rare (halo), Épique (halo et reflet), Légendaire (rayons dorés, étincelles et objet qui flotte). Chaque découverte apparaît en grand, avec son nom en chinois, son pinyin et son histoire.
+- **La vitrine** (Profil › Collection) montre les trésors trouvés et la silhouette des autres, avec ce qu’il faut faire pour les gagner. On peut **exposer son trésor préféré** sur sa carte de lettré : les amis le voient.
+
 ### Rester motivé
-- **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou.
+- **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou, et lui faire porter les accessoires trouvés.
 - Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.
-- **Ma collection** : toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
+- **Ma collection** : les trésors, toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste.
 - **Mes amis** : on s’ajoute une seule fois avec un code d’ami ; ensuite, les progrès de chacun se mettent à jour tout seuls. On compare, on s’encourage, et l’app annonce quand un ami change de niveau.
 - **Les duels** : on lance 10 questions à un ami, sur les unités finies par les deux. Il a 3 jours pour jouer les mêmes ; le gagnant reçoit 30 pièces.
 
@@ -119,7 +132,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 
 Votre progression reste **sur votre appareil**. Seules trois choses peuvent passer par un petit serveur ([Supabase](https://supabase.com)) :
 
-- **La carte d’ami** contient seulement le pseudo, l’image de profil et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
+- **La carte d’ami** contient seulement le pseudo, l’image de profil, le trésor exposé et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
 - **La sauvegarde en ligne**, seulement si vous créez un compte (Profil › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien.
 - **Les duels** : les numéros d’ami des deux joueurs, les questions et les scores.
 
@@ -128,7 +141,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 ## Côté technique
 
 - Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne.
-- Illustrations peintes pour l’app, à l’encre et à l’aquarelle.
+- Illustrations peintes pour l’app, à l’encre et à l’aquarelle, en haute définition pour rester nettes sur les écrans d’iPhone.
 - Ressources libres utilisées :
   - Enregistrements audio : projet [audio-cmn](https://github.com/hugolpz/audio-cmn), licence CC BY-SA (voir `audio/CREDITS.txt`).
   - Tracés des caractères : [Hanzi Writer](https://chanind.github.io/hanzi-writer) (licence MIT) et ses données, issues de Make Me a Hanzi (licence Arphic, voir `strokes/LICENSE-ARPHIC.txt`).

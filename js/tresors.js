@@ -1,0 +1,162 @@
+// Trésors à collectionner : trésors de la Chine, créatures légendaires et accessoires de Bao.
+// Certains récompensent un vrai exploit, d'autres sont des trouvailles très rares (partie sans faute, coffre du jour).
+// Images : art/tresors/ (dessins dans js/tresors-encre.js).
+import { load, save } from './core.js';
+import { unlockFacts, registerFact, onProgress } from './game.js';
+import { WORDS } from './data.js';
+
+export const RARETES = {
+  rare: { fr: 'Rare', hz: '珍' },
+  epique: { fr: 'Épique', hz: '宝' },
+  legendaire: { fr: 'Légendaire', hz: '圣' },
+};
+export const FAMILLES = {
+  tresor: { fr: 'Trésors de la Chine', hz: '宝' },
+  creature: { fr: 'Créatures légendaires', hz: '灵' },
+  bao: { fr: 'Accessoires de Bao', hz: '饰' },
+};
+
+// how : ['exploit', fait, nombre] ou ['trouvaille'] ; couche : où Bao porte l'accessoire
+export const TRESORS = [
+  { id: 'yuxi', fam: 'tresor', hz: '玉玺', py: 'yu4 xi3', fr: 'Le sceau impérial de jade', rar: 'legendaire', how: ['exploit', 'brevets', 16],
+    text: 'Le premier empereur l’aurait fait tailler dans un jade légendaire. Il passa de dynastie en dynastie, comme la preuve du Mandat du Ciel.' },
+  { id: 'qinghuaci', fam: 'tresor', hz: '青花瓷', py: 'qing1 hua1 ci2', fr: 'Le vase bleu et blanc', rar: 'epique', how: ['exploit', 'words', 200],
+    text: 'La porcelaine de Jingdezhen, peinte au bleu de cobalt, fit sous les Ming la renommée de la Chine dans le monde entier.' },
+  { id: 'tongjing', fam: 'tresor', hz: '铜镜', py: 'tong2 jing4', fr: 'Le miroir de bronze', rar: 'rare', how: ['trouvaille'],
+    text: 'Avant le verre, on se mirait dans le bronze poli ; le dos des miroirs était orné de motifs porte-bonheur.' },
+  { id: 'longzhu', fam: 'tresor', hz: '龙珠', py: 'long2 zhu1', fr: 'La perle du dragon', rar: 'legendaire', how: ['trouvaille'],
+    text: 'Les dragons chinois jouent avec une perle de feu, symbole de sagesse et de prospérité. On dit qu’elle exauce les vœux.' },
+  { id: 'tuanshan', fam: 'tresor', hz: '团扇', py: 'tuan2 shan4', fr: 'L’éventail de soie', rar: 'rare', how: ['trouvaille'],
+    text: 'L’éventail rond en soie peinte, compagnon des lettrés et des poètes, orné de fleurs, d’oiseaux ou de paysages.' },
+  { id: 'luopan', fam: 'tresor', hz: '罗盘', py: 'luo2 pan2', fr: 'La boussole du géomancien', rar: 'epique', how: ['exploit', 'scenes', 6],
+    text: 'La boussole du fengshui, aux anneaux gravés, sert depuis des siècles à orienter les maisons en harmonie avec la nature.' },
+  { id: 'matafeiyan', fam: 'tresor', hz: '马踏飞燕', py: 'ma3 ta4 fei1 yan4', fr: 'Le cheval volant', rar: 'epique', how: ['trouvaille'],
+    text: 'Ce bronze des Han, découvert en 1969 dans le Gansu, montre un cheval si rapide qu’il prend appui sur une hirondelle en plein vol.' },
+  { id: 'yuanbao', fam: 'tresor', hz: '元宝', py: 'yuan2 bao3', fr: 'Le lingot d’or', rar: 'rare', how: ['exploit', 'chests', 30],
+    text: 'Ces lingots en forme de barque servaient de monnaie. Au Nouvel An, on en offre encore des copies pour souhaiter la richesse.' },
+
+  { id: 'qinglong', fam: 'creature', hz: '青龙', py: 'qing1 long2', fr: 'Le dragon d’azur', rar: 'legendaire', how: ['exploit', 'streak', 100],
+    text: 'Gardien de l’Est et du printemps, le premier des quatre animaux des points cardinaux.' },
+  { id: 'baihu', fam: 'creature', hz: '白虎', py: 'bai2 hu3', fr: 'Le tigre blanc', rar: 'epique', how: ['exploit', 'streak', 30],
+    text: 'Gardien de l’Ouest et de l’automne. Les rayures de son front dessinent le caractère 王, « roi ».' },
+  { id: 'zhuque', fam: 'creature', hz: '朱雀', py: 'zhu1 que4', fr: 'L’oiseau vermillon', rar: 'epique', how: ['exploit', 'perfect', 50],
+    text: 'Gardien du Sud et de l’été, oiseau de feu aux longues plumes rouges.' },
+  { id: 'xuanwu', fam: 'creature', hz: '玄武', py: 'xuan2 wu3', fr: 'La tortue noire', rar: 'legendaire', how: ['exploit', 'words', 'tous'],
+    text: 'Gardien du Nord et de l’hiver : une tortue enlacée par un serpent, symbole de longévité.' },
+  { id: 'qilin', fam: 'creature', hz: '麒麟', py: 'qi2 lin2', fr: 'Le qilin', rar: 'legendaire', how: ['trouvaille'],
+    text: 'Animal de bon augure au corps couvert d’écailles. On racontait qu’il apparaissait à la naissance des sages, comme Confucius.' },
+  { id: 'pixiu', fam: 'creature', hz: '貔貅', py: 'pi2 xiu1', fr: 'Le pixiu', rar: 'rare', how: ['trouvaille'],
+    text: 'Lion ailé gardien des trésors : selon la tradition, il attire la richesse et ne la laisse jamais repartir.' },
+  { id: 'jiuweihu', fam: 'creature', hz: '九尾狐', py: 'jiu3 wei3 hu2', fr: 'Le renard à neuf queues', rar: 'epique', how: ['trouvaille'],
+    text: 'Créature du Classique des monts et des mers, tantôt porte-bonheur, tantôt esprit malicieux selon les récits.' },
+  { id: 'fenghuang', fam: 'creature', hz: '凤凰', py: 'feng4 huang2', fr: 'Le phénix', rar: 'legendaire', how: ['exploit', 'garden', 37],
+    text: 'Reine des oiseaux, symbole de paix et de vertu. On l’associe à l’impératrice, comme le dragon à l’empereur.' },
+
+  { id: 'hutoumao', fam: 'bao', couche: 'dessus', hz: '虎头帽', py: 'hu3 tou2 mao4', fr: 'Le bonnet de tigre', rar: 'rare', how: ['trouvaille'],
+    text: 'On le met aux petits enfants pour les protéger : le tigre chasse les mauvais esprits.' },
+  { id: 'toujin', fam: 'bao', couche: 'dessus', hz: '头巾', py: 'tou2 jin1', fr: 'Le bandeau de kung-fu', rar: 'rare', how: ['exploit', 'level', 15],
+    text: 'Le bandeau rouge des élèves de kung-fu, pour garder la concentration… et le style.' },
+  { id: 'douli', fam: 'bao', couche: 'dessus', hz: '斗笠', py: 'dou3 li4', fr: 'Le chapeau de paille', rar: 'rare', how: ['trouvaille'],
+    text: 'Le chapeau conique des paysans et des voyageurs, qui protège du soleil comme de la pluie.' },
+  { id: 'meihuaguan', fam: 'bao', couche: 'dessus', hz: '梅花冠', py: 'mei2 hua1 guan1', fr: 'La couronne de prunier', rar: 'epique', how: ['exploit', 'proverbes', 30],
+    text: 'Le prunier fleurit en plein hiver : il symbolise le courage et la persévérance.' },
+  { id: 'rujin', fam: 'bao', couche: 'dessus', hz: '儒巾', py: 'ru2 jin1', fr: 'Le chapeau de lettré', rar: 'epique', how: ['exploit', 'level', 25],
+    text: 'Le chapeau noir des lettrés, qui passaient les examens impériaux.' },
+  { id: 'yanjing', fam: 'bao', couche: 'dessus', hz: '眼镜', py: 'yan3 jing4', fr: 'Les lunettes du sage', rar: 'rare', how: ['exploit', 'stories', 8],
+    text: 'Pour lire les classiques jusque tard dans la nuit.' },
+  { id: 'yun', fam: 'bao', couche: 'dessous', hz: '飞云', py: 'fei1 yun2', fr: 'Le petit nuage volant', rar: 'legendaire', how: ['trouvaille'],
+    text: 'Un nuage porte-bonheur sur lequel Bao flotte doucement, comme les immortels des légendes.' },
+  { id: 'jinguang', fam: 'bao', couche: 'dessous', hz: '金光', py: 'jin1 guang1', fr: 'L’aura dorée', rar: 'legendaire', how: ['exploit', 'fetes', 9],
+    text: 'La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.' },
+];
+export const tresorOf = id => TRESORS.find(t => t.id === id);
+
+/* ---------- Ce qu'on possède ---------- */
+
+const owned = () => load('tresors', {});
+export const ownsTresor = id => !!owned()[id];
+export const tresorCount = () => TRESORS.filter(t => ownsTresor(t.id)).length;
+
+// Objet exposé sur la carte de lettré (visible par les amis)
+export const favTresor = () => { const f = load('tresorFav', null); return f && ownsTresor(f) ? f : null; };
+export const setFavTresor = id => save('tresorFav', id && ownsTresor(id) ? id : null);
+
+// Accessoires portés par Bao : un par-dessus (chapeau…), un par-dessous (aura, nuage)
+export function baoTenue() {
+  const t = load('baoTenue', {});
+  return { dessus: t.dessus && ownsTresor(t.dessus) ? t.dessus : null, dessous: t.dessous && ownsTresor(t.dessous) ? t.dessous : null };
+}
+export function toggleBaoTenue(id) {
+  const it = tresorOf(id);
+  if (!it || it.fam !== 'bao' || !ownsTresor(id)) return;
+  const t = baoTenue();
+  t[it.couche] = t[it.couche] === id ? null : id;
+  save('baoTenue', t);
+}
+
+/* ---------- Exploits ---------- */
+
+// Chiffres en plus de ceux du jeu
+registerFact('proverbes', () => load('proverbes', []).length);
+
+const target = how => (how[2] === 'tous' ? WORDS.length : how[2]);
+export const exploitProgress = (it, f = unlockFacts()) => [Math.min(f[it.how[1]] || 0, target(it.how)), target(it.how)];
+const EXPLOIT_FR = {
+  brevets: n => `obtenez les ${n} brevets`,
+  words: n => `maîtrisez ${n} mots`,
+  scenes: n => `réussissez les ${n} scènes du jeu de rôle`,
+  chests: n => `ouvrez ${n} coffres du jour`,
+  streak: n => `faites une série de ${n} jours`,
+  perfect: n => `terminez ${n} parties sans faute`,
+  garden: n => `plantez les ${n} éléments du jardin`,
+  level: n => `atteignez le niveau ${n}`,
+  proverbes: n => `rassemblez ${n} proverbes dans votre recueil`,
+  stories: n => `lisez les ${n} histoires`,
+  fetes: n => `vivez les ${n} fêtes chinoises`,
+};
+export const howText = it => (it.how[0] === 'exploit'
+  ? `Exploit : ${EXPLOIT_FR[it.how[1]](target(it.how))}`
+  : 'Trouvaille très rare : on la découvre par chance après une partie sans faute ou dans le coffre du jour');
+
+function grant(id, why) {
+  const o = owned();
+  if (o[id]) return false;
+  o[id] = Date.now();
+  save('tresors', o);
+  const q = load('tresorsNew', []);
+  q.push([id, why]);
+  save('tresorsNew', q);
+  return true;
+}
+
+// Les exploits sont vérifiés à chaque progrès
+function checkExploits() {
+  const f = unlockFacts();
+  TRESORS.forEach(it => {
+    if (it.how[0] === 'exploit' && !ownsTresor(it.id) && (f[it.how[1]] || 0) >= target(it.how)) grant(it.id, 'exploit');
+  });
+}
+onProgress(checkExploits);
+export { checkExploits };
+
+/* ---------- Trouvailles ---------- */
+
+const CHANCE = { parfait: 0.05, coffre: 0.06 };
+const POIDS = { rare: 6, epique: 3, legendaire: 1 };
+
+// Après une partie sans faute ou en ouvrant le coffre : une petite chance de trouvaille
+export function rollTrouvaille(source) {
+  const pool = TRESORS.filter(t => t.how[0] === 'trouvaille' && !ownsTresor(t.id));
+  if (!pool.length || Math.random() >= (CHANCE[source] || 0)) return null;
+  let r = Math.random() * pool.reduce((s, t) => s + POIDS[t.rar], 0);
+  const it = pool.find(t => (r -= POIDS[t.rar]) < 0) || pool[0];
+  grant(it.id, 'trouvaille');
+  return it;
+}
+
+// Les nouvelles découvertes à montrer (révélation animée)
+export function takeNewTresors() {
+  const q = load('tresorsNew', []);
+  save('tresorsNew', []);
+  return q.map(([id, why]) => [tresorOf(id), why]).filter(([it]) => it);
+}
