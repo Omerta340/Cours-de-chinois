@@ -2450,22 +2450,26 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .streak-lanterns { display: flex; align-items: center; gap: 4px; margin-top: 3px; color: var(--muted); }
 .streak-lanterns svg.art { width: 16px; height: 16px; }
 
-/* Cadres autour de l'image de profil */
-.avatar-medal.frame-fil { box-shadow: 0 0 0 3px #d9452c, 0 0 0 5px #fbe3d6, 0 0 0 7px #d9452c, 0 4px 12px rgba(80, 40, 10, .2); }
-.avatar-medal.frame-fil::after {
-  content: ""; position: absolute; bottom: -9px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px;
-  background: #d9452c; transform: rotate(45deg); border-radius: 2px; box-shadow: 0 0 0 2px #fbe3d6;
+/* Cadres autour de l'image de profil : dessins à l'encre (art/cadres/), qui débordent du médaillon */
+.avatar-medal.framed { box-shadow: 0 4px 12px rgba(80, 40, 10, .18); }
+.avatar-medal .frame-art { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; pointer-events: none; z-index: 2; }
+.avatar-medal .avatar-grade { z-index: 4; }
+/* Cadres prestigieux : lueur qui respire et reflet qui passe sur le dessin */
+.avatar-medal.frame-rare .frame-art { animation: frameGlow 2.8s ease-in-out infinite alternate; }
+.frame-panlong { --fglow: rgba(233, 182, 64, .75); }
+.frame-fenghuang { --fglow: rgba(232, 96, 60, .7); }
+.frame-haishui { --fglow: rgba(80, 160, 200, .7); }
+.frame-glint {
+  position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; z-index: 3; pointer-events: none;
+  -webkit-mask: var(--fmask) center / contain no-repeat; mask: var(--fmask) center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 250, 225, .85) 50%, transparent 62%) 0 0 / 300% 100% no-repeat;
+  animation: frameGlint 5s ease-in-out infinite;
 }
-.avatar-medal.frame-or { box-shadow: 0 0 0 3px #f6d97a, 0 0 0 6px #b8860b, 0 0 0 8px #f6d97a, 0 0 14px 6px rgba(229, 176, 74, .45); }
-.avatar-medal.frame-jade { box-shadow: 0 0 0 4px #4fb38d, 0 0 0 7px #1f6b52, 0 0 0 9px #a8dcc6, 0 4px 12px rgba(20, 60, 40, .25); }
-.avatar-medal.frame-nuages { box-shadow: 0 0 0 3px #e5b04a, 0 4px 12px rgba(80, 40, 10, .2); outline: 3px dashed #4a7fb5; outline-offset: 4px; }
-.avatar-medal.frame-dragon { box-shadow: 0 4px 14px rgba(120, 30, 15, .3); }
-.avatar-medal.frame-dragon::before {
-  content: ""; position: absolute; inset: -9px; border-radius: 50%;
-  background: repeating-conic-gradient(#e5b04a 0 12deg, #d9452c 12deg 24deg);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
-}
+@keyframes frameGlow { from { filter: drop-shadow(0 0 1px var(--fglow, #fff0)); } to { filter: drop-shadow(0 0 6px var(--fglow, #fff0)); } }
+@keyframes frameGlint { 0%, 55% { background-position: 120% 0; } 85%, 100% { background-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) { .avatar-medal.frame-rare .frame-art, .frame-glint { animation: none !important; } }
+/* De la place pour le cadre qui déborde */
+.coll-item .avatar-medal.framed, .shop-tile .avatar-medal.framed { margin: 10px auto 12px; }
 
 /* Nouvelles couleurs de la boutique */
 :root[data-skin="olive"] { --accent: #66721e; }
@@ -3196,3 +3200,4 @@ button.mascot-panda:active { transform: scale(.94); }
   background: radial-gradient(circle at 50% 45%, var(--surface), var(--surface-2)); box-shadow: var(--shadow); font-size: 120px; }
 .wardrobe .tr-card.worn { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wardrobe-actions { display: grid; justify-items: center; gap: 6px; margin-top: 4px; }
+.avatar-medal.big.framed { margin: 12px 14px 12px 12px; }

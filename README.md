@@ -114,7 +114,8 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Cinq rayons** :
   - **Bao** : thé, raviolis, gâteau de lune et bambou pour lui rendre de l’énergie ;
   - **Objets** : la **lanterne de série** qui protège la série si l’on oublie un jour, le **bâton d’encens** qui double l’XP pendant 30 minutes, et le **sac surprise 福袋** ;
-  - **Images de profil**, **couleurs de l’app** et **cadres** autour de l’image de profil.
+  - **Images de profil**, **couleurs de l’app** et **cadres** autour de l’image de profil : de vrais cadres peints à l’encre et à l’aquarelle (fil rouge et nœud chinois, bordure d’or gravée, anneau de jade, nuages porte-bonheur, écailles de dragon, branche de prunier, bambou, étang de lotus, fenêtre ajourée).
+- **Trois cadres prestigieux**, qui brillent doucement, ne s’achètent pas : le **dragon enroulé** (les 16 unités de la série), le **phénix vermillon** (60 jours de série) et **vagues et montagnes**, le motif des robes impériales (250 mots maîtrisés).
 - **Une promo du jour** (特价, −30 %), l’**aperçu** d’une couleur sur toute l’app ou d’une image sur sa carte avant de l’acheter, et **« Mon envie »** : l’accueil indique combien de pièces il manque.
 - Les pièces se gagnent en apprenant : bonnes réponses, parties de la série, brevets, défis du jour, trophées, coffre du jour, fêtes… La boutique explique tout.
 

@@ -20,7 +20,7 @@ const KINDS = {
   objet: { rayon: 'objets', list: () => OBJETS },
   avatar: { rayon: 'images', list: () => AVATARS.filter(a => a.price > 0 && !a.rare && !a.unlock) },
   skin: { rayon: 'couleurs', list: () => SKINS.filter(s => s.price > 0 && !s.unlock) },
-  frame: { rayon: 'cadres', list: () => FRAMES },
+  frame: { rayon: 'cadres', list: () => FRAMES.filter(f => !f.unlock) },
   garden: { rayon: 'jardin', list: () => GARDEN },
 };
 const RAYONS = [['bao', 'Bao'], ['objets', 'Objets'], ['images', 'Images'], ['couleurs', 'Couleurs'], ['cadres', 'Cadres'], ['jardin', 'Jardin']];

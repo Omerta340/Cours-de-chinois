@@ -177,7 +177,16 @@ export const FRAMES = [
   { id: 'jade', hz: '玉环', py: 'yu4 huan2', fr: 'Anneau de jade', price: 150 },
   { id: 'nuages', hz: '祥云', py: 'xiang2 yun2', fr: 'Nuages porte-bonheur', price: 200 },
   { id: 'dragon', hz: '龙鳞', py: 'long2 lin2', fr: 'Écailles de dragon', price: 300 },
+  { id: 'prunier', hz: '梅枝', py: 'mei2 zhi1', fr: 'Branche de prunier', price: 160 },
+  { id: 'bambou', hz: '竹影', py: 'zhu2 ying3', fr: 'Ombre de bambou', price: 180 },
+  { id: 'lotus', hz: '荷塘', py: 'he2 tang2', fr: 'Étang de lotus', price: 220 },
+  { id: 'fenetre', hz: '花窗', py: 'hua1 chuang1', fr: 'Fenêtre ajourée', price: 260 },
+  // Cadres prestigieux : gagnés par un exploit, avec une lueur animée
+  { id: 'panlong', hz: '盘龙', py: 'pan2 long2', fr: 'Dragon enroulé', price: 0, rare: true, unlock: { type: 'lessons', need: 16 } },
+  { id: 'fenghuang', hz: '丹凤', py: 'dan1 feng4', fr: 'Phénix vermillon', price: 0, rare: true, unlock: { type: 'streak', need: 60 } },
+  { id: 'haishui', hz: '海水江崖', py: 'hai3 shui3|jiang1 ya2', fr: 'Vagues et montagnes', price: 0, rare: true, unlock: { type: 'words', need: 250 } },
 ];
+export const frameOf = id => FRAMES.find(f => f.id === id);
 
 // Objets utiles (boutique)
 export const OBJETS = [
@@ -618,7 +627,7 @@ export function buyFudai(price) {
   const pool = [
     ...AVATARS.filter(a => a.price && !a.rare && !a.unlock && !ownsAvatar(a.id)).map(item => ({ kind: 'avatar', item })),
     ...SKINS.filter(sk => sk.price && !sk.unlock && !ownsSkin(sk.id)).map(item => ({ kind: 'skin', item })),
-    ...FRAMES.filter(f => !ownsFrame(f.id)).map(item => ({ kind: 'frame', item })),
+    ...FRAMES.filter(f => !f.unlock && !ownsFrame(f.id)).map(item => ({ kind: 'frame', item })),
   ];
   const rares = AVATARS.filter(a => a.rare === 'coffre' && !ownsAvatar(a.id)).map(item => ({ kind: 'avatar', item, rare: true }));
   const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -648,7 +657,7 @@ export function promoOfDay() {
   const cands = [
     ...AVATARS.filter(a => a.price && !a.rare && !a.unlock && !ownsAvatar(a.id)).map(a => ({ kind: 'avatar', id: a.id })),
     ...SKINS.filter(sk => sk.price && !sk.unlock && !ownsSkin(sk.id)).map(sk => ({ kind: 'skin', id: sk.id })),
-    ...FRAMES.filter(f => !ownsFrame(f.id)).map(f => ({ kind: 'frame', id: f.id })),
+    ...FRAMES.filter(f => !f.unlock && !ownsFrame(f.id)).map(f => ({ kind: 'frame', id: f.id })),
   ];
   const c = cands.length ? cands[Math.floor(seeded(today() * 13 + 5) * cands.length)] : null;
   g.promo = { day: today(), ...(c || {}) };
@@ -698,7 +707,10 @@ export function equipAvatar(id) {
 export function avatarHTML(id, { size = '', grade = false, frame = '' } = {}) {
   const a = avatarOf(id);
   const gr = grade ? gradeOf(levelInfo().lv) : null;
-  return `<span class="avatar-medal ${size} ${frame ? `frame-${frame}` : ''}" style="--abg:${a.bg}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${art(a.id)}</span>${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
+  // Cadre illustré (art/cadres/) posé autour du médaillon ; les cadres prestigieux brillent
+  const fr = frame ? frameOf(frame) : null;
+  const src = fr ? `art/cadres/${fr.id}.webp` : '';
+  return `<span class="avatar-medal ${size} ${fr ? `framed frame-${fr.id}${fr.rare ? ' frame-rare' : ''}` : ''}" style="--abg:${a.bg}${fr?.rare ? `;--fmask:url('${new URL(src, document.baseURI).href}')` : ''}"><span class="avatar-emoji" role="img" aria-label="${a.fr}">${art(a.id)}</span>${fr ? `<img class="frame-art" src="${src}" alt="" aria-hidden="true" decoding="async">${fr.rare ? '<i class="frame-glint" aria-hidden="true"></i>' : ''}` : ''}${gr ? `<span class="avatar-grade">${sealHTML(gr.hz)}</span>` : ''}</span>`;
 }
 
 /* ---------- Brevets et examens ---------- */
@@ -816,6 +828,9 @@ function progressUnlocks() {
   });
   TITLES.forEach(t => {
     if (metUnlock(t.unlock, f) && !g.titles[t.id]) { g.titles[t.id] = today(); toast(`Titre obtenu : ${t.fr}`); }
+  });
+  FRAMES.forEach(fr => {
+    if (metUnlock(fr.unlock, f) && !ownsFrame(fr.id)) { g.frames = [...(g.frames || []), fr.id]; toast(`Cadre prestigieux débloqué : ${fr.fr}`); }
   });
   persist();
 }
