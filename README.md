@@ -12,13 +12,13 @@ Zhōngwén est une application gratuite, en français, pour les débutants compl
 2. Touchez le bouton **Partager** (le carré avec une flèche).
 3. Choisissez **« Sur l’écran d’accueil »**.
 
-L’app apparaît alors avec son icône, s’ouvre en plein écran et marche même en mode avion. Elle se met à jour toute seule.
+L’app apparaît alors avec son icône, le visage de Bao sur une lune dorée, s’ouvre en plein écran et marche même en mode avion. Elle se met à jour toute seule.
 
 ## Aperçu
 
 | Accueil | La série | Un nouveau mot | Un exercice |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/captures/01-accueil.jpg" width="200" alt="Accueil de l’app : Bao le panda, la suite de la série, les révisions et les défis du jour"> | <img src="docs/captures/02-serie.jpg" width="200" alt="La série : les unités et leurs parties"> | <img src="docs/captures/03-decouvrir.jpg" width="200" alt="Découvrir un nouveau mot dans une partie"> | <img src="docs/captures/04-exercice.jpg" width="200" alt="Un exercice réussi dans une partie"> |
+| <img src="docs/captures/01-accueil.jpg" width="200" alt="Accueil de l’app : Bao le panda et son énergie, les révisions du jour, la suite de la série et le proverbe du jour"> | <img src="docs/captures/02-serie.jpg" width="200" alt="La série : les unités et leurs parties"> | <img src="docs/captures/03-decouvrir.jpg" width="200" alt="Découvrir un nouveau mot dans une partie"> | <img src="docs/captures/04-exercice.jpg" width="200" alt="Un exercice réussi dans une partie"> |
 
 | Préparer mon voyage | Phrases de survie | À montrer | Jeu de rôle |
 |:---:|:---:|:---:|:---:|
@@ -52,11 +52,15 @@ L’app apparaît alors avec son icône, s’ouvre en plein écran et marche mê
 |:---:|:---:|:---:|:---:|
 | <img src="docs/captures/33-prix.jpg" width="200" alt="Le jeu des prix : 二十七块 entendu, 27 ¥ trouvé parmi quatre montants"> | <img src="docs/captures/34-dictee.jpg" width="200" alt="La dictée : remettre dans l’ordre les mots d’une phrase entendue"> | <img src="docs/captures/35-sante.jpg" width="200" alt="La carte santé en chinois : allergies, groupe sanguin, asthme, chaque phrase avec un bouton pour l’écouter"> | <img src="docs/captures/36-hors-ligne.jpg" width="200" alt="Voyage › Préparation : la carte santé et le téléchargement de tous les sons, prêt sans Internet"> |
 
+| Prononcer | Tracer au doigt | Superstitions chinoises | Une superstition |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/captures/37-prononcer.jpg" width="200" alt="对不起 prononcé : trois étoiles et la courbe de la voix par-dessus la mélodie attendue de chaque syllabe"> | <img src="docs/captures/38-tracer.jpg" width="200" alt="Tracer 您 : la flèche du premier trait, 撇 piě, qui descend vers la gauche"> | <img src="docs/captures/39-superstitions.jpg" width="200" alt="Les superstitions chinoises, rangées par thème, avec leurs badges porte-bonheur ou à éviter"> | <img src="docs/captures/40-superstition.jpg" width="200" alt="Le 4, chiffre de la mort : 四 sì se prononce presque comme 死 sǐ, mourir"> |
+
 ## Comment l’app est rangée
 
 Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
 
-- **Accueil** : l’essentiel du jour (le proverbe du jour, la suite de la série, les révisions, les défis, et le lundi le bilan de la semaine).
+- **Accueil** : l’essentiel du jour. Juste sous Bao et son énergie : les révisions quand des mots attendent, puis la suite de la série. Ensuite le proverbe du jour, les défis, et le lundi le bilan de la semaine.
 - **Apprendre** : la série d’unités.
 - **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
 - **Explorer** : la Bibliothèque pour relire les cours, le voyage, la culture chinoise, l’histoire et la mythologie.
@@ -69,6 +73,10 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 ### Apprendre pas à pas, avec la série
 - **16 unités** : les tons, saluer, se présenter, compter, la famille, le temps, manger, se repérer…
 - Chaque unité compte **4 parties courtes**. Les trois premières mélangent les exercices : découvrir un mot, retrouver son sens, l’écouter, reconnaître le caractère ou le ton, comprendre une phrase, remettre une phrase dans l’ordre, prononcer, tracer au doigt. La quatrième est le **brevet de l’unité**.
+- **Un bouton Indice** dans tous les exercices, sauf en Expert et aux examens. Chaque indice baisse l’XP de la question : −40 %, puis −65 %, puis −80 %.
+- **Prononcer, avec la courbe de sa voix** : l’app trace la mélodie de votre voix par-dessus celle attendue pour chaque syllabe, donne de 1 à 3 étoiles et indique le ton à reprendre. On peut réécouter sa voix, ou le modèle puis sa voix. En indice, la mélodie de chaque ton s’affiche avant de parler.
+- **Tracer au doigt**, en trois étapes : regarder l’ordre des traits, tracer en suivant la flèche (chaque trait est nommé : 撇 piě, « descend vers la gauche »…), puis de mémoire pour plus d’XP. Chaque tracé reçoit des étoiles.
+- **Une petite musique chinoise** salue chaque réussite : guzheng, flûte de bambou, tambour et gong, plus ample pour une unité, un brevet ou un nouveau niveau.
 - **Tout est enregistré après chaque réponse** : on reprend exactement là où on s’était arrêté.
 - **Un test de placement** de 2 minutes valide directement les unités déjà connues.
 - **« Mes erreurs »** : une partie spéciale reprend les mots et les phrases ratés.
@@ -93,7 +101,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Jeu de rôle « Une journée en Chine »** : six scènes de la vie à Pékin (hôtel, marché, restaurant, taxi, salon de thé, gare). On choisit ses répliques, les personnages répondent à voix haute.
 
 ### S’entraîner sans se décourager
-- **L’entraînement rapide** : 10 questions mélangées sur les mots déjà vus, en 4 niveaux de difficulté. Facile et Normal affichent le pinyin et proposent un bouton **Indice** ; un mot raté revient en fin de série.
+- **L’entraînement rapide** : 10 questions mélangées sur les mots déjà vus, en 4 niveaux de difficulté. Facile et Normal affichent le pinyin ; le bouton **Indice** aide partout sauf en Expert ; un mot raté revient en fin de série.
 - **Des mini-jeux** : paires, pluie de caractères, course de tons, assembleur de caractères, **« Quel est le sens ? »** pour retrouver le sens des proverbes de son recueil, la **dictée** (écrire en pinyin un mot entendu, remettre dans l’ordre une phrase entendue) et **« Comprendre les prix »** (de 3,5 ¥ à 995 ¥, avec les pièges classiques comme 十四 et 四十).
 - **Les examens impériaux**, pour valider son niveau.
 
@@ -102,11 +110,12 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **Le zodiaque chinois** : votre animal et votre élément, selon la vraie date du Nouvel An chinois.
 - **La calligraphie au pinceau**, notée par le maître.
 - **Le jardin du lettré**, peint à l’encre et à l’aquarelle, qui grandit avec vos progrès et change avec l’heure et les saisons. Une petite musique tendre au guzheng l’accompagne, avec le bruit de l’eau et des oiseaux ; un bouton la coupe, et l’app s’en souvient.
-- **Un proverbe chinois** (成语) chaque jour, en tête de l’accueil. Chaque proverbe ouvert rejoint **mon recueil**, à relire quand on veut.
+- **Un proverbe chinois** (成语) chaque jour, sur l’accueil. Chaque proverbe ouvert rejoint **mon recueil**, à relire quand on veut.
 
 ### Histoire et légendes
 - **L’histoire de la Chine** sur une frise en 15 étapes, des premiers villages aux Xia, des Qin et des Tang jusqu’à la Chine d’aujourd’hui. Chaque période a sa vignette peinte, ses dates, un récit et l’essentiel à retenir.
 - **La mythologie** : 12 grands mythes racontés en français (Pangu, Nüwa, Houyi et les dix soleils, Chang’e, le Roi singe, Nian…), avec ce qu’il en reste aujourd’hui dans les fêtes et les expressions.
+- **Les superstitions chinoises** : 18 croyances illustrées, en 6 thèmes (les nombres, les couleurs, les cadeaux, à table, le Nouvel An et le zodiaque, présages et esprits). Pourquoi on évite le 4 et on aime le 8, pourquoi on n’offre ni horloge ni chapeau vert, pourquoi on colle 福 à l’envers… Chacune montre le jeu de sons d’où elle vient (四 sì et 死 sǐ, 八 bā et 发 fā…), à écouter, et donne un conseil pour le voyage.
 
 ### La boutique
 - **Un marchand qui parle chinois** : il vous accueille (欢迎光临 !) et annonce chaque prix à voix haute, comme au marché.
@@ -129,8 +138,8 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 - **La vitrine** (Profil › Collection) montre les trésors trouvés, et seulement l’ombre des autres derrière des nuages, avec ce qu’il faut faire pour les gagner. On peut **exposer son trésor préféré** sur sa carte de lettré : les amis le voient.
 
 ### Rester motivé
-- **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Il se fatigue au fil des exercices et se repose tout seul ; on peut lui offrir un thé ou du bambou, et, en le touchant sur l’accueil, lui faire porter les accessoires trouvés.
-- Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or.
+- **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Les mini-jeux, les scènes du jeu de rôle et les duels le fatiguent ; apprendre ne le fatigue jamais (la série, les révisions, l’entraînement, les brevets et les examens sont gratuits). Il se repose tout seul, et quand il dort, seuls ces jeux rapportent moitié moins. On peut lui offrir un thé ou du bambou, et, en le touchant sur l’accueil, lui faire porter les accessoires trouvés.
+- Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or. Une bonne réponse sur les tons rapporte autant qu’une question de quiz ; une mauvaise réponse ne rapporte pas d’XP, mais le mot revient dans les révisions.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.
 - **Ma collection** : les trésors, toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste. Ce qui reste à débloquer n’apparaît qu’en ombre, derrière une brume et des nuages à l’aquarelle qui dérivent doucement.

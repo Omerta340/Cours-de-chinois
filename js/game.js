@@ -303,9 +303,12 @@ function progressChallenge(id, amount = 1, mode = 'add') {
 const queue = [];
 let showing = false;
 
+// Vrai pendant les gains d'un jeu (mini-jeu, scène, duel) : eux seuls sont divisés par deux quand Bao dort
+let playing = false;
+
 function gain(x, c = Math.floor(x / 8), why = '') {
-  // Bao dort : moitié moins d'XP et de pièces
-  if (asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (Bao dort : gains ÷ 2)` : 'Bao dort : gains ÷ 2'; }
+  // Bao dort : les jeux rapportent moitié moins d'XP et de pièces (apprendre n'est jamais freiné)
+  if (playing && asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (Bao dort : gains ÷ 2)` : 'Bao dort : gains ÷ 2'; }
   // Encens allumé : XP double
   if (boostLeft()) { x *= 2; why = why ? `${why} · encens : XP × 2` : 'Encens : XP × 2'; }
   const before = levelInfo().lv;
@@ -425,19 +428,19 @@ export function reward(event, ctx = {}) {
   else if (event === 'quiz-end' && !ctx.over && (ctx.perfect || ctx.ratio >= 0.6)) victory(ctx.perfect ? 'moyenne' : 'petite');
   const mult = ctx.mult || 1;
   const comboBonus = 1 + Math.min(ctx.combo || 0, 10) * 0.05;
+  playing = event === 'game' || event === 'scene' || !!ctx.duel;
   switch (event) {
     case 'quiz-ok':
       g.counts.correct++;
       gain(10 * mult * comboBonus);
       progressChallenge('correct');
       break;
-    case 'quiz-ko': gain(2); break;
+    // Une mauvaise réponse ne rapporte pas d'XP (le mot reste dans les révisions)
     case 'card-ok': gain(4); progressChallenge('cards'); break;
-    case 'card-ko': gain(1); progressChallenge('cards'); break;
-    case 'tone-ok': g.counts.tones++; gain(4 * mult); progressChallenge('tones'); break;
-    case 'tone-ko': gain(1); break;
+    case 'card-ko': progressChallenge('cards'); break;
+    // Les tons : aussi bien payés qu'une question de quiz
+    case 'tone-ok': g.counts.tones++; gain(10 * mult); progressChallenge('tones'); break;
     case 'ordre-ok': g.counts.correct++; gain(15 * mult * comboBonus); progressChallenge('ordre'); progressChallenge('correct'); break;
-    case 'ordre-ko': gain(3); break;
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
     // Tracé : 15 XP sans faute, 8 sinon ; de mémoire (sans modèle) : 20 ou 10. Les indices réduisent l'XP.
     case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 20 : 10) : (ctx.perfect ? 15 : 8)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
@@ -460,6 +463,7 @@ export function reward(event, ctx = {}) {
       if (ctx.perfect && ctx.expert) unlock('expert');
       break;
   }
+  playing = false;
   if (ctx.combo) {
     g.counts.bestCombo = Math.max(g.counts.bestCombo, ctx.combo);
     progressChallenge('combo', ctx.combo, 'max');
@@ -860,9 +864,9 @@ const TIRED_MSG = {
   las: 'Bao commence à fatiguer.',
   fatigue: 'Bao est fatigué : une petite pause, ou une tasse de thé ?',
   epuise: 'Bao est épuisé… Encore un peu et il va s’endormir.',
-  dort: 'Bao s’est endormi : vous gagnez moitié moins d’XP et de pièces tant qu’il se repose.',
+  dort: 'Bao s’est endormi : les mini-jeux, les scènes et les duels rapportent moitié moins tant qu’il se repose. Apprendre n’est pas touché.',
 };
-// Une activité terminée fatigue Bao (voir COSTS dans energie.js)
+// Un jeu terminé fatigue Bao (voir COSTS dans energie.js)
 export function tire(kind) {
   const changed = spendEnergy(COSTS[kind]?.n || 0);
   if (changed && TIRED_MSG[changed.id]) setTimeout(() => toast(TIRED_MSG[changed.id]), 900);

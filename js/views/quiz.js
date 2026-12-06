@@ -177,11 +177,11 @@ function answer(s, ok, kind, item = null) {
   if (ok) {
     s.score++;
     s.combo++;
-    reward(`${kind}-ok`, { mult, combo: s.combo });
+    reward(`${kind}-ok`, { mult, combo: s.combo, duel: !!s.duel });
   } else {
     s.combo = 0;
     if (s.lives !== null) { s.lives--; if (s.lives <= 0) s.over = true; }
-    reward(`${kind}-ko`, { mult });
+    reward(`${kind}-ko`, { mult, duel: !!s.duel });
   }
 }
 
@@ -189,14 +189,13 @@ export function finish(s) {
   if (s.ended) return;
   s.ended = true;
   const kind = s.serie?.kind;
-  // Une série terminée fatigue Bao : brevet 15, examen 20, entraînement 10, partie de la série 5
-  if (s.exam) { finishExam(s); tire(s.exam.kind === 'exam' ? 'exam' : 'brevet'); if (kind) onSerieEnd(s); return; }
+  // Apprendre ne fatigue pas Bao : seul un duel entre amis lui coûte de l'énergie
+  if (s.exam) { finishExam(s); if (kind) onSerieEnd(s); return; }
   if (kind === 'placement') { onSerieEnd(s); return; }
   const perfect = !s.over && s.score >= scoredCount(s);
-  reward('quiz-end', { mult: difficultyOf(s.diff).mult, perfect, expert: s.diff === 'expert', over: s.over, ratio: s.score / (scoredCount(s) || 1) });
+  reward('quiz-end', { mult: difficultyOf(s.diff).mult, perfect, expert: s.diff === 'expert', over: s.over, ratio: s.score / (scoredCount(s) || 1), duel: !!s.duel });
   if (kind) onSerieEnd(s);
-  if (s.duel) onDuelEnd(s);
-  tire(kind ? 'lecon' : 'quiz');
+  if (s.duel) { onDuelEnd(s); tire('duel'); }
   // Une partie sans faute peut faire découvrir un trésor ; les exploits accomplis s'affichent aussi
   if (perfect && !s.duel) rollTrouvaille('parfait');
   setTimeout(flushReveals, 1600);

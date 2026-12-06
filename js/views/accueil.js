@@ -21,12 +21,14 @@ export function viewAccueil() {
   if (state.cards?.source === 'review') return flashcardHTML();
   const started = unitsDone() > 0 || WORDS.some(isSeen);
   // Pour un débutant : la série d'abord, le reste apparaît au fil des progrès.
-  // Le proverbe du jour, sous Bao, pour tous.
+  // Juste sous Bao (et son énergie, dans sa bulle) : ce qu'il y a à faire. Des mots à revoir passent en premier.
+  // Le proverbe du jour tient sur une ligne, après.
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
+  const due = dueWords().length > 0;
   return started
-    ? `${installBanner()}${mascotHTML()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${nextCardHTML()}${erreursCardHTML()}${reviewCard()}${challengesCard()}
+    ? `${installBanner()}${mascotHTML()}${due ? reviewCard() : ''}${nextCardHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}
        <div class="slim-list">${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
-    : `${installBanner()}${mascotHTML()}${proverbRowHTML()}${nextCardHTML()}${placementCardHTML()}
+    : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
 }
 

@@ -22,8 +22,8 @@ function mascotMessage() {
   const fete = currentFete();
   const next = LESSONS.find(l => !isLessonDone(l.id));
   const st = stageOf();
-  if (st.id === 'dort') return { mood: 'lune', text: `Zzz… Bao s’est endormi. Vous pouvez continuer, mais vous gagnez moitié moins d’XP et de pièces. Il se réveille dans ${durationText(minutesToWake())}… ou offrez-lui un thé !` };
-  if (st.id === 'epuise') return { mood: 'theiere', text: `${hi}je suis épuisé… Encore une partie et je m’endors. Une petite pause, ou une tasse de thé ?` };
+  if (st.id === 'dort') return { mood: 'lune', text: `Zzz… Bao s’est endormi. Les mini-jeux, les scènes et les duels rapportent moitié moins d’XP et de pièces ; la série et les révisions, elles, ne changent pas. Il se réveille dans ${durationText(minutesToWake())}… ou offrez-lui un thé !` };
+  if (st.id === 'epuise') return { mood: 'theiere', text: `${hi}je suis épuisé… Encore un jeu et je m’endors. La série, elle, ne me fatigue pas !` };
   if (fete) return { mood: 'fete', text: `${fete.wishFr} <span class="hz">${hz(fete.wish)}</span> Un événement de fête est ouvert : trois missions et une récompense exclusive vous attendent !` };
   if (!LESSONS.some(l => isLessonDone(l.id))) return { mood: 'salut', text: `${hi || 'B'}${hi ? 'b' : ''}ienvenue ! Je suis Bao <span class="hz">${hz('宝宝')}</span>. On commence la série par les tons ?` };
   if (done >= goal) return { mood: 'etoile', text: `${hi}objectif du jour atteint, bravo ! ${s > 1 ? `${s} jours d’affilée !` : 'Revenez demain pour lancer la série.'}` };
@@ -41,9 +41,17 @@ export function mascotHTML() {
   return `
     <div class="mascot s-${st.id}">
       <button class="mascot-panda" data-act="bao-garderobe" aria-label="Habiller Bao : sa garde-robe"><span class="panda">${baoFigure(baoArt(st), st.id)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
-      <div class="mascot-bubble">${m.text}</div>
-    </div>
-    ${energyLineHTML()}`;
+      <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
+    </div>`;
+}
+
+// L'énergie de Bao, en bas de sa bulle ; un appui ouvre sa fiche
+function bubbleEnergyHTML(st) {
+  const e = Math.floor(energy());
+  return `
+    <button class="bubble-energy s-${st.id}" data-act="energy-open" aria-label="Énergie de Bao : ${e} sur ${MAX_ENERGY}, ${st.fr.toLowerCase()}">
+      <span class="be-label">Énergie</span><span class="energy-bar"><i style="width:${e}%"></i></span><b class="energy-num">${e}</b>
+    </button>`;
 }
 
 /* ---------- Énergie de Bao ---------- */
@@ -74,7 +82,7 @@ function energySheetHTML() {
       <h2>Bao est ${st.fr.toLowerCase()} <span class="hz-inline">${hz(st.hz)}</span></h2>
       <div class="energy-bar big"><i style="width:${Math.floor(e)}%"></i></div>
       <p class="small muted">Énergie ${Math.floor(e)} / ${MAX_ENERGY} · ${full ? 'au maximum' : `pleine forme dans ${durationText(minutesTo())}`}</p>
-      ${st.id === 'dort' ? `<p class="energy-warn">Tant qu’il dort, vous gagnez <b>moitié moins d’XP et de pièces</b>. Vous pouvez quand même continuer à apprendre : il se réveille dans ${durationText(minutesToWake())}.</p>` : ''}
+      ${st.id === 'dort' ? `<p class="energy-warn">Tant qu’il dort, les mini-jeux, les scènes et les duels rapportent <b>moitié moins d’XP et de pièces</b>. Apprendre n’est pas touché. Il se réveille dans ${durationText(minutesToWake())}.</p>` : ''}
       <h3 class="section-title">Le requinquer</h3>
       <div class="snacks">${SNACKS.map(sn => `
         <button class="snack" data-act="energy-feed" data-id="${sn.id}" ${full || coins() < sn.price ? 'disabled' : ''}>
@@ -86,7 +94,7 @@ function energySheetHTML() {
         <button class="link" data-act="shop-open" data-rayon="bao">Marchander à la boutique</button></p>
       <h3 class="section-title">Ce qui le fatigue</h3>
       <ul class="energy-costs">${Object.values(COSTS).map(c => `<li><span>${c.fr}</span><b>−${c.n}</b></li>`).join('')}</ul>
-      <p class="small muted">Les révisions, les histoires, la calligraphie et le volet Voyage ne le fatiguent pas. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
+      <p class="small muted">Apprendre ne le fatigue jamais : la série, les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.</p>
     </div>`;
 }
 

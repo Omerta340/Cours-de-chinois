@@ -1,18 +1,16 @@
-// Énergie de Bao le panda : les quiz, mini-jeux, scènes et brevets le fatiguent, il récupère tout seul avec le temps.
-// Quand il dort, on peut continuer à apprendre, mais on gagne moitié moins d'XP et de pièces.
+// Énergie de Bao le panda : les mini-jeux, les scènes du jeu de rôle et les duels le fatiguent, il récupère tout seul avec le temps.
+// Apprendre ne le fatigue jamais (série, révisions, entraînement, brevets, examens).
+// Quand il dort, les jeux rapportent moitié moins d'XP et de pièces ; apprendre n'est pas touché.
 import { load, save } from './core.js';
 
 export const MAX_ENERGY = 100;
 const FULL_MS = 4 * 3600 * 1000; // de 0 à 100 en 4 heures (25 par heure)
 
-// Ce que coûte une activité terminée (les révisions, histoires, la calligraphie et le volet Voyage sont gratuits)
+// Ce que coûte un jeu terminé (tout ce qui sert à apprendre est gratuit)
 export const COSTS = {
-  lecon: { n: 5, fr: 'Une partie de la série' },
-  quiz: { n: 10, fr: 'Un entraînement' },
   jeu: { n: 10, fr: 'Une partie de mini-jeu' },
   scene: { n: 10, fr: 'Une scène du jeu de rôle' },
-  brevet: { n: 15, fr: 'Un brevet' },
-  exam: { n: 20, fr: 'Un examen impérial' },
+  duel: { n: 10, fr: 'Un duel entre amis' },
 };
 
 // De quoi le requinquer, contre des pièces

@@ -49,12 +49,10 @@ function collect(i) {
 export function proverbRowHTML() {
   const [h, py, sens] = proverbOfDay();
   return `
-    <button class="proverb-row" data-act="proverbe-open" aria-label="Proverbe du jour : ${esc(sens)}">
-      <span class="proverb-txt">
-        <small class="eyebrow">成语 · Proverbe du jour</small>
-        <span class="proverb-zh"><span class="hz">${hz(h, py)}</span>${pinyinHTML(py)}</span>
-        <span class="proverb-sens">${esc(sens)}</span>
-      </span>
+    <button class="proverb-row line" data-act="proverbe-open" aria-label="Proverbe du jour : ${esc(sens)}">
+      <small class="eyebrow">成语</small>
+      <span class="hz">${hz(h, py)}</span>
+      <span class="proverb-sens">${esc(sens)}</span>
       ${icon('play')}
     </button>`;
 }
