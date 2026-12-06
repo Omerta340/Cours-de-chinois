@@ -8,7 +8,7 @@ import { UNITS, unitWords } from '../serie.js';
 import { syncOn, launchDuel, fetchDuels, playDuel, fetchCards } from '../amis-sync.js';
 import { myId, prettyId, friendsList } from './amis.js';
 import { makeChoice, speakCurrent } from './quiz.js';
-import { sfx } from '../fx.js';
+import { victory } from '../fx.js';
 
 const DAYS = 3;
 const PRIZE = 30;
@@ -56,7 +56,7 @@ function settleLaunched() {
     if (d.de !== me || d.score_a === null || done.rewarded.includes(d.id)) continue;
     done.rewarded.push(d.id);
     const who = nameOf(d.a);
-    if (d.score_de > d.score_a) { earnCoins(PRIZE, 'duel gagné'); sfx('chime'); toast(`Duel gagné contre ${who} (${d.score_de} à ${d.score_a}) : +${PRIZE} pièces !`); }
+    if (d.score_de > d.score_a) { earnCoins(PRIZE, 'duel gagné'); victory('moyenne'); toast(`Duel gagné contre ${who} (${d.score_de} à ${d.score_a}) : +${PRIZE} pièces !`); }
     else if (d.score_de === d.score_a) { earnCoins(PRIZE / 2, 'duel'); toast(`Égalité avec ${who} (${d.score_de} partout) : +${PRIZE / 2} pièces chacun.`); }
     else toast(`${who} a gagné votre duel (${d.score_a} à ${d.score_de}). Revanche ?`);
   }
@@ -120,7 +120,7 @@ export async function onDuelEnd(s) {
       d.status = 'sent';
       done.rewarded.push(d.id);
       persistDone();
-      if (s.score > d.score_de) { earnCoins(PRIZE, 'duel gagné'); sfx('chime'); }
+      if (s.score > d.score_de) { earnCoins(PRIZE, 'duel gagné'); victory('moyenne'); }
       else if (s.score === d.score_de) earnCoins(PRIZE / 2, 'duel');
     }
     syncDuels({ force: true });

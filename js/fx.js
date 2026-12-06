@@ -1,5 +1,6 @@
 // Effets : sons de jeu (synthétisés), vibrations, confettis et pétards, dragon volant, écran de démarrage.
 import { settings, art } from './core.js';
+import { playVictory, prepareVictories } from './victoire.js';
 
 /* ---------- Sons ---------- */
 
@@ -15,7 +16,7 @@ function ctx() {
 }
 export const audioCtx = ctx;
 // iOS n'autorise le son qu'après un geste : on prépare le moteur audio au premier toucher
-window.addEventListener('pointerdown', () => ctx(), { once: true });
+window.addEventListener('pointerdown', () => { const a = ctx(); if (a && settings.sfx !== false) prepareVictories(a); }, { once: true });
 
 function tone(freq, start, dur, { type = 'sine', gain = 0.18, slide = 0 } = {}) {
   const a = ctx();
@@ -42,6 +43,8 @@ const SOUNDS = {
   ko() { tone(220, 0, 0.22, { type: 'sawtooth', gain: 0.07, slide: 0.7 }); },
   coin() { tone(1318, 0, 0.08, { type: 'square', gain: 0.05 }); tone(1760, 0.06, 0.18, { type: 'square', gain: 0.05 }); },
   flip() { tone(700, 0, 0.06, { type: 'triangle', gain: 0.08, slide: 1.4 }); },
+  // Un trait réussi : un petit « toc » de bois, très discret
+  trait() { tone(1180, 0, 0.05, { type: 'sine', gain: 0.07 }); tone(2720, 0, 0.03, { type: 'sine', gain: 0.025 }); },
   chime() { PENTA.forEach((f, i) => tone(f * 2, i * 0.07, 0.5, { type: 'sine', gain: 0.1 })); },
   gong() {
     // Gong : plusieurs harmoniques graves qui résonnent longtemps
@@ -70,6 +73,12 @@ const SOUNDS = {
 export function sfx(name) {
   if (settings.sfx === false) return;
   try { SOUNDS[name]?.(); } catch { /* audio indisponible */ }
+}
+
+// Petite musique de victoire : 'petite', 'moyenne' ou 'grande' (voir victoire.js)
+export function victory(level = 'petite') {
+  if (settings.sfx === false) return;
+  try { const a = ctx(); if (a) playVictory(a, level); } catch { /* audio indisponible */ }
 }
 
 /* ---------- Vibrations (Android ; l'iPhone ne les permet pas aux sites web) ---------- */
@@ -101,9 +110,9 @@ export function confetti({ count = 70, y = 0.35 } = {}) {
   setTimeout(() => layer.remove(), 2200);
 }
 
-// Guirlande de pétards rouges qui explose
-export function firecrackers() {
-  sfx('firecracker');
+// Guirlande de pétards rouges qui explose, avec la grande musique de victoire
+export function firecrackers(level = 'grande') {
+  victory(level);
   buzz([20, 40, 20, 40, 20]);
   confetti({ count: 90, y: 0.3 });
 }

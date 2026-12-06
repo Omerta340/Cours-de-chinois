@@ -13,7 +13,8 @@ export const stopVoice = () => current?.finish();
 export const isRecordingVoice = () => !!current;
 
 // Renvoie { samples, rate }. À appeler pendant un appui (iOS n'ouvre le son qu'à ce moment-là).
-export function recordVoice(maxMs = 4000) {
+// onLevel(0..1) : le volume de la voix pendant l'enregistrement (pour l'animer à l'écran)
+export function recordVoice(maxMs = 4000, onLevel = null) {
   const ctx = new Ctx();
   ctx.resume?.();
   return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
@@ -42,6 +43,7 @@ export function recordVoice(maxMs = 4000) {
         let sum = 0;
         for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
         const rms = Math.sqrt(sum / d.length);
+        try { onLevel?.(Math.min(1, rms * 9)); } catch { /* affichage seulement */ }
         // Les premiers instants donnent le bruit de fond
         if (n++ < 3) { noise = Math.max(noise, rms); return; }
         if (rms > Math.max(0.015, noise * 3)) { voiced = true; quiet = 0; }
@@ -244,6 +246,42 @@ function contour(v, ref, [a, b]) {
 }
 
 // Les tons attendus, avec la règle 3e + 3e ton → 2e + 3e
+// De quoi dessiner la voix : la hauteur (demi-tons autour de la voix moyenne) trame par trame,
+// les syllabes trouvées, et la forme attendue de chaque ton à cet endroit
+function plotData(v, ref, segs, want, sylls = []) {
+  const voiced = v.map((x, i) => (x ? i : -1)).filter(i => i >= 0);
+  if (!voiced.length) return null;
+  const a = Math.max(0, voiced[0] - 3), b = Math.min(v.length - 1, voiced[voiced.length - 1] + 3);
+  const pts = [];
+  for (let i = a; i <= b; i++) pts.push(v[i] ? Math.round(st(v[i], ref) * 10) / 10 : null);
+  // La forme attendue est posée sur la voix (même hauteur moyenne, même ampleur) : on compare les formes.
+  // Syllabe juste : la variante du ton la plus proche de la voix ; à reprendre : la forme à apprendre.
+  const fit = (c, shape) => {
+    let num = 0, den = 0;
+    for (let i = 0; i < 5; i++) { num += c[i] * shape[i]; den += shape[i] * shape[i]; }
+    return den ? num / den : 1;
+  };
+  const cts = want.map((tone, k) => (segs[k] && tone !== 5 ? contour(v, ref, segs[k]) : null));
+  const scales = cts.map((ct, k) => (ct && sylls[k]?.ok ? fit(ct.c, SHAPES.s.find(([t]) => t === want[k])[1]) : null)).filter(x => x > 0);
+  const voiceScale = scales.length ? Math.max(1, Math.min(2.2, scales.reduce((p, x) => p + x, 0) / scales.length)) : 1.2;
+  const model = want.map((tone, k) => {
+    const seg = segs[k];
+    if (!seg || tone === 5) return null;
+    const pos = want.length === 1 ? 's' : k === want.length - 1 ? 'f' : 'm';
+    const forms = SHAPES[pos].filter(([t]) => t === tone);
+    const ct = cts[k];
+    const good = ct && sylls[k]?.ok !== false;
+    let form = forms[0];
+    if (good) form = forms.reduce((m, f) => (distance(ct.c, f[1]) < distance(ct.c, m[1]) ? f : m));
+    else if (tone === 3 && pos !== 'm') form = [3, T3_FULL, forms[0][2]];
+    const [, shape, level] = form;
+    const k2 = good ? Math.max(0.8, Math.min(2.2, fit(ct.c, shape))) : voiceScale;
+    const base = ct ? ct.level : level;
+    return { tone, from: seg[0] - a, to: seg[1] - a, ys: shape.map(y => Math.round((k2 * y + base) * 10) / 10) };
+  });
+  return { pts, segs: segs.map(([x, y]) => [x - a, y - a]), model };
+}
+
 export function expectedTones(tones) {
   const t = [...tones];
   for (let i = t.length - 2; i >= 0; i--) if (t[i] === 3 && t[i + 1] === 3) t[i] = 2;
@@ -273,7 +311,7 @@ export function analyseTones(samples, rate, tones) {
     const dExp = scores.find(x => x.tone === exp).d;
     // Juste, ou presque aussi proche de la bonne forme que de la plus proche
     const ok = dExp <= scores[0].d + TUNE.margin;
-    return { expected: exp, heard: ok ? exp : scores[0].tone, ok };
+    return { expected: exp, heard: ok ? exp : scores[0].tone, ok, pos };
   });
-  return { ok: sylls.every(s => s.ok), sylls };
+  return { ok: sylls.every(s => s.ok), sylls, plot: plotData(v, ref, segs, want, sylls) };
 }

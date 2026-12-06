@@ -2,7 +2,7 @@
 import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay } from './store.js';
-import { sfx, buzz, confetti, firecrackers, dragonFlight } from './fx.js';
+import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
 import { asleep, spendEnergy, addEnergy, COSTS, SNACKS } from './energie.js';
@@ -417,8 +417,12 @@ export function countAnswer(ok, { tone = null } = {}) {
 export function reward(event, ctx = {}) {
   // Retour sonore immédiat
   if (/-ok$/.test(event)) { sfx('ok'); buzz(10); } else if (/-ko$/.test(event)) { sfx('ko'); buzz([30, 40, 30]); }
-  else if (event === 'lesson' || event === 'brevet' || event === 'exam') firecrackers();
-  else if (event === 'game' || event === 'story' || event === 'trace' || event === 'scene') { sfx('chime'); confetti({ count: 45 }); }
+  else if (event === 'lesson' || event === 'brevet' || event === 'exam') firecrackers('grande');
+  else if (event === 'game' || event === 'story' || event === 'scene') { victory('moyenne'); confetti({ count: 45 }); }
+  else if (event === 'trace') { victory('petite'); confetti({ count: 45 }); }
+  else if (event === 'fete-mission') victory('petite');
+  // Fin d'un entraînement ou d'une partie : une musique si c'est réussi (au moins 60 %), plus belle sans faute
+  else if (event === 'quiz-end' && !ctx.over && (ctx.perfect || ctx.ratio >= 0.6)) victory(ctx.perfect ? 'moyenne' : 'petite');
   const mult = ctx.mult || 1;
   const comboBonus = 1 + Math.min(ctx.combo || 0, 10) * 0.05;
   switch (event) {
@@ -430,12 +434,13 @@ export function reward(event, ctx = {}) {
     case 'quiz-ko': gain(2); break;
     case 'card-ok': gain(4); progressChallenge('cards'); break;
     case 'card-ko': gain(1); progressChallenge('cards'); break;
-    case 'tone-ok': g.counts.tones++; gain(4); progressChallenge('tones'); break;
+    case 'tone-ok': g.counts.tones++; gain(4 * mult); progressChallenge('tones'); break;
     case 'tone-ko': gain(1); break;
     case 'ordre-ok': g.counts.correct++; gain(15 * mult * comboBonus); progressChallenge('ordre'); progressChallenge('correct'); break;
     case 'ordre-ko': gain(3); break;
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
-    case 'trace': g.counts.traced++; logActivity(true); gain(ctx.perfect ? 15 : 8); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
+    // Tracé : 15 XP sans faute, 8 sinon ; de mémoire (sans modèle) : 20 ou 10. Les indices réduisent l'XP.
+    case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 20 : 10) : (ctx.perfect ? 15 : 8)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
     case 'fete-mission': gain(30, 10, 'Mission de fête réussie !'); break;
     case 'part': gain(30, 8, 'Partie terminée !'); progressChallenge('part'); break;
     case 'lesson': gain(100, 30, 'Unité terminée !'); break;
@@ -552,9 +557,9 @@ function flush() {
   box.innerHTML = html;
   box.classList.add('open');
   // Célébration : gong + dragon pour un nouveau grade, carillon pour un badge
-  if (item.type === 'level') { sfx('gong'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
-  else if (item.type === 'trophy' && item.tier === 3) { sfx('gong'); confetti({ count: 80 }); }
-  else { sfx('chime'); confetti({ count: 50 }); }
+  if (item.type === 'level') { victory('grande'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
+  else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); confetti({ count: 80 }); }
+  else { victory('petite'); confetti({ count: 50 }); }
   buzz([20, 60, 40]);
 }
 

@@ -593,4 +593,4 @@ export const DECOR_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0
 
 // Outils partagés avec les autres sources de dessins (jardin, histoire, mythologie)
 export const PAL = { INK, VERM, VERM2, CRIMSON, PINK, PINK2, INDIGO, INDIGO2, OCHRE, OCHRE2, JADE, JADE2, PAPER, LEAF, BROWN, SKIN, SKIN2 };
-export { circ, ell, wash, ink, blot, blossom, bud, petal, leaf, lanternInk, branchSeg, baoInk, baoEyes, lidEyes };
+export { circ, ell, wash, ink, blot, blossom, bud, petal, leaf, lanternInk, branchSeg, baoInk, baoEyes, lidEyes, coin, hanzi };

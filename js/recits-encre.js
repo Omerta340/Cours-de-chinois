@@ -1,6 +1,6 @@
-// Vignettes de l'histoire de la Chine et de la mythologie, à l'encre et à l'aquarelle (source des images de art/recits/).
+// Vignettes de l'histoire de la Chine, de la mythologie et des superstitions, à l'encre et à l'aquarelle (source des images de art/recits/).
 // Chaque vignette tient dans un carré de 48 × 48, posée sur un médaillon de papier teinté, comme un éventail peint.
-import { PAL, circ, ell, wash, ink, blot, blossom, leaf } from './art-encre.js';
+import { PAL, circ, ell, wash, ink, blot, blossom, leaf, coin, hanzi } from './art-encre.js';
 
 const { INK, VERM, VERM2, CRIMSON, PINK, PINK2, INDIGO, INDIGO2, OCHRE, OCHRE2, JADE, JADE2, PAPER, LEAF, BROWN, SKIN, SKIN2 } = PAL;
 const GOLD = '#d9a440', SEA = '#7fa9bd', NIGHT = '#2c3a5e';
@@ -256,3 +256,149 @@ export const RECITS = {
     ${wash('M30 9q8-3 11 4q-2 7-10 9q-4-6-1-13z', '#cfb37a', 0.92)}${ink('M31 22q2-7 9-10M33 21l3-6M31.6 15l4-3', 0.5, BROWN, 0.8)}${ink('M31 22l-3 6', 1.4, BROWN)}
     ${ink('M20 34l14-6', 1.6, JADE)}${ink('M23 32.6l.6 0M26 31.4h.6M29 30.2h.6', 0.8, LEAF)}`,
 };
+
+/* ---------- Superstitions ---------- */
+
+const GREY = '#8d877c', PORC = '#fbfaf6';
+const digit = (t, x, y, size, c = INK) => `<text x="${x}" y="${y}" font-family="Lora, Georgia, serif" font-weight="700" font-size="${size}" text-anchor="middle" fill="${c}">${t}</text>`;
+const turn = (a, x, y, inner) => `<g transform="rotate(${a} ${x} ${y})">${inner}</g>`;
+// Un trigramme du yi jing (1 = trait plein, 0 = trait brisé), posé sur un côté du miroir bagua
+const trigram = (bits, a) => turn(a, 24, 24, bits.map((b, i) => ink(b ? `M20.6 ${9.6 + i * 1.7}h6.8` : `M20.6 ${9.6 + i * 1.7}h2.8M24.6 ${9.6 + i * 1.7}h2.8`, 0.9, GOLD)).join(''));
+const lotusLamp = (x, y) => `${wash(circ(x, y - 4.4, 4.6), '#ffd98a', 0.3, false)}${wash(ell(x, y - 4.2, 1, 1.9), '#ffcf5a', 0.95, false)}
+  ${wash(`M${x - 5.4} ${y}q.6-3.6 3-3.2q.6-2.8 2.4-3.4q1.8.6 2.4 3.4q2.4-.4 3 3.2z`, PINK, 0.92)}${ink(`M${x - 5.4} ${y}h10.8M${x - 2.4} ${y - 3.2}l.4 3.2M${x + 2.4} ${y - 3.2}l-.4 3.2`, 0.4, CRIMSON, 0.7)}
+  ${wash(ell(x, y + 1.6, 4.4, 0.8), '#ffd98a', 0.25, false)}`;
+
+Object.assign(RECITS, {
+  // Le 4 : l'ascenseur qui saute le 4e étage
+  quatre: `${bg(INDIGO2)}
+    ${wash('M15 6h18q3 0 3 3v31q0 3-3 3H15q-3 0-3-3V9q0-3 3-3z', '#cfc8ba', 0.95)}${ink('M15 6h18q3 0 3 3v31q0 3-3 3H15q-3 0-3-3V9q0-3 3-3z', 0.6, BROWN, 0.7)}
+    ${[[19, 14, '5'], [29, 14, '6'], [19, 24, '3'], [29, 24, '4'], [19, 34, '1'], [29, 34, '2']].map(([x, y, t]) => `${wash(circ(x, y, 3.8), PAPER, 0.95)}${ink(circ(x, y, 3.8), 0.5, GREY, 0.9)}${digit(t, x, y + 1.9, 5.4, t === '4' ? GREY : INK)}`).join('')}
+    ${ink(circ(29, 24, 4.9), 1, VERM, 0.95)}${ink('M25.6 20.6l6.8 6.8', 1.2, VERM, 0.95)}`,
+
+  // Le 8 : le chiffre de la fortune et les pièces
+  huit: `${bg(OCHRE2)}
+    ${wash(circ(24, 20, 13), VERM, 0.92)}${ink(circ(24, 20, 11), 0.6, GOLD, 0.9)}${hanzi('八', 24, 27.4, 19, '#f3d27a')}
+    ${coin(13, 39, 4.4, GOLD)}${coin(22, 41.4, 4.4, GOLD)}${coin(31, 40.4, 4.4, GOLD)}${coin(38.6, 36.4, 3.6, GOLD)}`,
+
+  // Le 6, le 9 et le 520 : un cœur
+  neuf: `${bg(PINK2)}
+    ${wash('M24 41C14 34 7 27 7 19c0-6 4-10 9-10c4 0 6.5 2.2 8 5c1.5-2.8 4-5 8-5c5 0 9 4 9 10c0 8-7 15-17 22z', CRIMSON, 0.9)}
+    ${washS('M12.4 15.6q1.6-2.6 4.4-2.6', PAPER, 1.6, 0.6)}${digit('520', 24, 27.4, 10.6, PAPER)}
+    ${ink('M24 41C14 34 7 27 7 19c0-6 4-10 9-10c4 0 6.5 2.2 8 5c1.5-2.8 4-5 8-5c5 0 9 4 9 10c0 8-7 15-17 22z', 0.6, '#8a2236', 0.7)}
+    ${blossom(39, 9.4, 3, PINK)}${blossom(9.4, 38, 2.6, PINK)}`,
+
+  // Le rouge : une enveloppe rouge et un nœud porte-bonheur
+  rouge: `${bg(PINK2)}
+    ${turn(-8, 22, 25, `${wash('M13 9h18q2 0 2 2v28q0 2-2 2H13q-2 0-2-2V11q0-2 2-2z', VERM, 0.92)}${wash('M11 11q0-2 2-2h18q2 0 2 2v5q-5 3.4-11 3.4T11 16z', '#a8301c', 0.88)}
+      ${coin(22, 19.4, 3.6, GOLD)}${hanzi('福', 22, 36, 10, '#f3d27a')}${ink('M13 9h18q2 0 2 2v28q0 2-2 2H13q-2 0-2-2V11q0-2 2-2z', 0.6, '#7a1c12', 0.7)}`)}
+    ${ink('M38 5v7', 0.6, BROWN)}${wash('M38 11.6l3.6 3.6l-3.6 3.6l-3.6-3.6z', VERM, 0.95)}${ink('M38 12.6l2.6 2.6l-2.6 2.6l-2.6-2.6z', 0.4, GOLD)}
+    ${ink('M38 18.8v3', 0.8, VERM)}${ink('M36.8 21.8l-.6 10M38 21.8v11M39.2 21.8l.6 10', 0.6, VERM, 0.9)}`,
+
+  // Le blanc du deuil : le chrysanthème blanc
+  blanc: `${bg(INDIGO2, 0.5)}
+    ${ink('M24 44q-1-9 1-17', 1.3, LEAF)}${leaf(24.2, 38, -150, 9, JADE)}${leaf(24.6, 33, -28, 8, JADE)}
+    ${Array.from({ length: 16 }, (_, k) => turn(k * 22.5, 24, 19, `${wash(ell(24, 11.6, 1.9, 6.4), PORC, 0.97)}${ink(ell(24, 11.6, 1.9, 6.4), 0.3, GREY, 0.7)}`)).join('')}
+    ${Array.from({ length: 10 }, (_, k) => turn(k * 36 + 18, 24, 19, `${wash(ell(24, 15, 1.5, 4), '#f1efe8', 0.97)}${ink(ell(24, 15, 1.5, 4), 0.3, GREY, 0.6)}`)).join('')}
+    ${wash(circ(24, 19, 2.4), '#e9dca8', 0.95)}`,
+
+  // L'horloge : un réveil avec un nœud de cadeau
+  horloge: `${bg(OCHRE2)}${ground()}
+    ${ink('M15 39l-3.4 4.6M33 39l3.4 4.6', 1.6, BROWN)}
+    ${wash(circ(15, 12.4, 4.2), GOLD, 0.92)}${wash(circ(33, 12.4, 4.2), GOLD, 0.92)}
+    ${wash(circ(24, 27, 13.4), INDIGO, 0.92)}${wash(circ(24, 27, 10.6), PAPER, 0.97)}${ink(circ(24, 27, 10.6), 0.6, BROWN, 0.8)}
+    ${Array.from({ length: 12 }, (_, k) => turn(k * 30, 24, 27, ink(k % 3 ? 'M24 17.6v.9' : 'M24 17.4v1.8', k % 3 ? 0.5 : 0.8))).join('')}
+    ${ink('M24 27v-6.6M24 27l4.6 2.8', 1.1)}<circle cx="24" cy="27" r=".9" fill="${INK}"/>
+    ${wash('M24 13c-3-5-9-5-8-1.6c.8 2.4 5 2.4 8 1.6zM24 13c3-5 9-5 8-1.6c-.8 2.4-5 2.4-8 1.6z', VERM, 0.95)}${ink('M24 13l-3 5M24 13l3 5', 1, VERM)}${wash(circ(24, 13, 1.4), '#a8301c', 0.95, false)}`,
+
+  // La poire coupée en deux et le parapluie
+  poire: `${bg(JADE2)}${ground(JADE)}
+    ${wash('M18 15c-3 0-4 3-4 6c0 3-6 6-6 12c0 6 5 9.6 10 9.6z', '#e2c95a', 0.94)}${wash('M18 23c-2 4-5 6-5 11c0 4 3 7 5 7.6z', '#f6edc4', 0.9, false)}
+    ${ink('M18 15c-3 0-4 3-4 6c0 3-6 6-6 12c0 6 5 9.6 10 9.6', 0.6, BROWN, 0.8)}${ink('M18 15c0-3 1-5 3-6', 1.1, BROWN)}${wash('M19.6 10c3-3 7-3 8.4-1c-3 2.4-6 2.4-8.4 1z', JADE, 0.9)}
+    ${turn(10, 23, 30, `${wash('M23 15c3 0 4 3 4 6c0 3 6 6 6 12c0 6-5 9.6-10 9.6z', '#e2c95a', 0.94)}${wash('M23 23c2 4 5 6 5 11c0 4-3 7-5 7.6z', '#f6edc4', 0.9, false)}${ink('M23 15c3 0 4 3 4 6c0 3 6 6 6 12c0 6-5 9.6-10 9.6', 0.6, BROWN, 0.8)}
+      ${blot(ell(25, 33, 0.7, 1.3), BROWN)}${blot(ell(25.4, 36.4, 0.7, 1.3), BROWN)}`)}
+    ${blot(ell(16.4, 33, 0.7, 1.3), BROWN)}${blot(ell(16, 36.4, 0.7, 1.3), BROWN)}
+    ${wash('M30 15.4q7-11 14 0q-1.6-1.4-3.4 0q-1.8-1.4-3.6 0q-1.8-1.4-3.6 0q-1.8-1.4-3.4 0z', VERM2, 0.9)}${ink('M30 15.4q7-11 14 0M37 7v8.4M33.4 9.6l1 5.8M40.6 9.6l-1 5.8', 0.45, '#7a1c12', 0.75)}
+    ${ink('M37 15v10q0 2-1.6 2', 0.9, BROWN)}`,
+
+  // Le chapeau vert
+  chapeauvert: `${bg(OCHRE2)}${ground(JADE)}
+    ${wash(ell(24, 33, 17, 4.6), '#3f6a4c', 0.94)}${wash('M13 33c0-12 4-19 11-19s11 7 11 19c-4 1.6-18 1.6-22 0z', JADE, 0.94)}
+    ${wash('M13.4 29.4c5 1.4 16 1.4 21.2 0l.2 3.4c-5 1.4-16.6 1.4-21.6 0z', LEAF, 0.92)}
+    ${washS('M18 18q3-3 6-3', '#a9c4a4', 1.4, 0.7)}${ink('M24 14.4c-.8 1.6-.8 3.6 0 5', 0.6, LEAF, 0.7)}
+    ${ink('M13 33c0-12 4-19 11-19s11 7 11 19', 0.6, LEAF, 0.8)}${ink(ell(24, 33, 17, 4.6), 0.5, '#2a4434', 0.7)}`,
+
+  // Les baguettes plantées dans le riz, comme des bâtonnets d'encens
+  baguettesriz: `${bg(INDIGO2, 0.4)}
+    ${ink('M21 9q-2-2 0-4q2-2 0-4M27 10q2-2 0-4q-2-2 0-4', 0.6, GREY, 0.7)}
+    ${ink('M21 26V11', 1.6, BROWN)}${ink('M27 26V12', 1.6, BROWN)}
+    ${wash(ell(24, 43.4, 13, 1.8), INK, 0.12, false)}
+    ${wash('M7 27h34c0 9-7 16-17 16S7 36 7 27z', PAPER, 1)}${ink('M7 27c0 9 7 16 17 16s17-7 17-16', 0.8)}${ink('M10 32q7 3.4 14 0t14 0', 0.7, INDIGO, 0.85)}${ink('M14 37.4q5 2 10 0t10 0', 0.5, INDIGO, 0.7)}
+    ${wash('M8 27c3-6 9-8 16-8s13 2 16 8z', PORC, 1)}${[[13, 24], [18, 22], [24, 21], [30, 22], [35, 24.4], [21, 25], [28, 25]].map(([x, y]) => ink(`M${x} ${y}q1.1-.8 2 0`, 0.5, '#c8bfb2')).join('')}
+    ${ink(ell(24, 27, 17, 2), 0.5, '#b8a998')}`,
+
+  // Le poisson entier du réveillon
+  poisson: `${bg(PINK2)}
+    ${wash(ell(24, 31, 20, 8.4), PORC, 1)}${ink(ell(24, 31, 20, 8.4), 0.6, GREY, 0.8)}${ink(ell(24, 31, 17, 6.4), 0.5, INDIGO, 0.6)}
+    ${wash('M9 29c6-7 18-8 25-2l6-5c-1 4-1 8 0 11l-6-4c-7 6-19 5-25 0z', VERM2, 0.92)}${wash('M15 25.6c4-2 9-2 13-.4c-3 2-8 2.6-13 .4z', VERM, 0.6, false)}
+    ${ink('M9 29c6-7 18-8 25-2l6-5c-1 4-1 8 0 11l-6-4c-7 6-19 5-25 0z', 0.6, '#8a2a1e', 0.8)}<circle cx="13.4" cy="28" r=".9" fill="${INK}"/>
+    ${ink('M18 28q1.4 1.4 0 2.8M22 27.6q1.4 1.6 0 3.2M26 27.6q1.4 1.6 0 3.2', 0.4, '#8a2a1e', 0.7)}
+    ${ink('M17 24.4q4-2.4 8 0M21 23q3-1.6 6 .4', 0.9, JADE)}${ink('M24 33.4q-1 3.4 2 4.6', 0.5, '#8a2a1e', 0.6)}`,
+
+  // Les nouilles de longue vie
+  nouilleslongues: `${bg(OCHRE2)}
+    ${ink('M42 5L27.4 19.6', 1.4, BROWN)}${ink('M45 8.4L29.6 21', 1.4, BROWN)}
+    ${ink('M28 19.6q-4 4-.6 7q3 3-1 6M29.4 20.4q-1.6 5 1.6 7.4q2.6 2-.4 5.6M27 19.4q-5 2.6-3.4 7q1.6 3.6-2.4 5.4', 1, '#d9b04e')}
+    ${wash(ell(24, 43.4, 14, 1.8), INK, 0.12, false)}
+    ${wash('M6 29h36c0 8-8 14-18 14S6 37 6 29z', VERM, 0.92)}${ink('M6 29c0 8 8 14 18 14s18-6 18-14', 0.7, '#7a1c12', 0.8)}${ink('M10 34q7 3 14 0t14 0', 0.7, GOLD, 0.9)}
+    ${wash(ell(24, 29, 18, 3.4), '#e8c37a', 0.95, false)}${ink('M10 28.4q4 2.4 8 0t8 0t8 0t6 0M12 30.4q4 1.6 8 0t8 0t8 0', 0.6, '#b8892e')}
+    ${wash(circ(14, 28, 2.2), JADE2, 0.9, false)}${wash(ell(33, 28.4, 2.6, 1.4), '#f0a08c', 0.9, false)}`,
+
+  // Le 福 collé à l'envers
+  fuenvers: `${bg(PINK2, 0.3)}
+    ${wash('M24 3.6l20 21.4l-20 21.4l-20-21.4z', VERM, 0.94)}${ink('M24 7.6l16.2 17.4l-16.2 17.4l-16.2-17.4z', 0.6, GOLD, 0.9)}
+    ${turn(180, 24, 25, hanzi('福', 24, 30.8, 16, INK))}`,
+
+  // Les tabous du Nouvel An : un bol brisé (碎碎平安)
+  nouvelan: `${bg(PINK2)}${ground(VERM, 0.18)}
+    ${wash('M8 23h15.4l-2 4l3 4l-2.4 10C14 40 8 33 8 23z', PORC, 1)}${ink('M8 23c0 10 6 17 14 18', 0.8)}${ink('M10 29q6 3 11 1M13 35q4 2 8 1', 0.7, INDIGO, 0.8)}${ink('M8 23h15.4l-2 4l3 4l-2.4 10', 0.5, GREY, 0.9)}
+    ${turn(12, 30, 32, `${wash('M24.4 23H40c0 10-6 17-14.6 18l2.4-10l-3-4z', PORC, 1)}${ink('M40 23c0 10-6 17-14.6 18', 0.8)}${ink('M28 30q6 1 10-2M28 36q4 0 7-2', 0.7, INDIGO, 0.8)}${ink('M24.4 23H40M25.4 41l2.4-10l-3-4l2-4', 0.5, GREY, 0.9)}`)}
+    ${wash('M22 43l2-2l1.6 2.2z', PORC, 1)}${wash('M30 44l1.4-1.6l1.4 1.8z', PORC, 1)}
+    ${[[12, 12], [24, 8], [36, 12]].map(([x, y]) => ink(`M${x} ${y - 3}v6M${x - 3} ${y}h6M${x - 1.8} ${y - 1.8}l3.6 3.6M${x + 1.8} ${y - 1.8}l-3.6 3.6`, 0.6, GOLD)).join('')}`,
+
+  // L'année de son signe : les chaussettes rouges
+  benming: `${bg(OCHRE2)}
+    ${turn(-6, 30, 24, `${wash('M24 7h9v18q0 3 3 4.4l4.6 2.2q3 1.6 2 4.6q-1 2.6-4 2.6h-7q-7.6 0-7.6-8z', VERM, 0.92)}${wash('M24 7h9v4.4h-9z', '#a8301c', 0.95)}${ink('M24 9.2h9', 0.6, GOLD)}${ink('M24 7h9v18q0 3 3 4.4l4.6 2.2q3 1.6 2 4.6q-1 2.6-4 2.6h-7q-7.6 0-7.6-8z', 0.5, '#7a1c12', 0.7)}`)}
+    ${turn(6, 16, 26, `${wash('M9 10h9v18q0 3 3 4.4l4.6 2.2q3 1.6 2 4.6q-1 2.6-4 2.6h-7q-7.6 0-7.6-8z', VERM2, 0.94)}${wash('M9 10h9v4.4H9z', VERM, 0.95)}${ink('M9 12.2h9', 0.6, GOLD)}${hanzi('福', 13.6, 26, 6, GOLD)}${ink('M9 10h9v18q0 3 3 4.4l4.6 2.2q3 1.6 2 4.6q-1 2.6-4 2.6h-7q-7.6 0-7.6-8z', 0.5, '#7a1c12', 0.7)}`)}`,
+
+  // Le fengshui : le miroir bagua au-dessus de la porte
+  miroir: `${bg(JADE2)}
+    ${ink('M24 2.6v4', 0.7, BROWN)}
+    ${wash('M17 7.6h14l9.8 9.8v14l-9.8 9.8H17l-9.8-9.8v-14z', VERM, 0.94)}${ink('M17 7.6h14l9.8 9.8v14l-9.8 9.8H17l-9.8-9.8v-14z', 0.6, '#7a1c12', 0.8)}
+    ${[[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [1, 1, 0], [0, 1, 0], [1, 0, 0], [0, 0, 0]].map((b, k) => trigram(b, k * 45)).join('')}
+    ${wash(circ(24, 24, 6.6), '#dfe9ee', 0.98)}${ink(circ(24, 24, 6.6), 0.8, GOLD)}${washS('M20.6 21.4q1.4-2.4 4-2.8', PAPER, 1.4, 0.95)}`,
+
+  // Le mois des fantômes : lanternes-lotus sur l'eau et un petit esprit
+  fantomes: `${wash(circ(24, 25, 21.5), NIGHT, 0.75, false)}${stars([[9, 15], [15, 9], [38, 9], [42, 19]])}
+    ${wash(circ(13, 14, 4.4), '#f3ecd2', 0.9)}
+    ${wash('M25 20c0-6 3-10 6.4-10s6.4 4 6.4 10v6l-1.6-1.6l-1.6 1.6l-1.6-1.6l-1.6 1.6l-1.6-1.6l-1.6 1.6l-1.2-1.4z', '#eef2f6', 0.62)}
+    <circle cx="29.6" cy="17.4" r=".8" fill="${NIGHT}"/><circle cx="33.4" cy="17.4" r=".8" fill="${NIGHT}"/>
+    <clipPath id="sup-eau"><circle cx="24" cy="25" r="21.5"/></clipPath><g clip-path="url(#sup-eau)">${waves(33)}${waves(38.6, INDIGO2)}</g>${lotusLamp(15, 34)}${lotusLamp(33, 38.4)}`,
+
+  // La pie (oiseau de la joie) sur une branche de prunier
+  pie: `${bg(PINK2)}
+    ${ink('M4 35q12-4 22-2.4t18-6M26 32.6q4-6 10-8', 1.6, BROWN)}${blossom(10, 33, 2.8)}${blossom(38, 22, 2.6)}${blossom(42, 27.6, 2.2, PINK2)}${blossom(20, 35.4, 2.2, PINK2)}
+    <g transform="translate(26 28) scale(1.35) translate(-26 -28)">
+    ${blot('M19 27l-9.6 4l.9 1.5l9.6-3.1z', '#2c3a5e', 0.95)}
+    ${blot('M18 26c2-5 8-7 12-5c2 1 3 3 2 6c-2 4-8 5-13 3z', INK, 0.94)}${wash('M21 28c3 1 7 .4 9.6-2c.2 3-3 5.4-7 5.2z', PAPER, 0.97)}
+    ${wash('M21 23.4q4-2 7-.6l-1 1.6q-3-.8-5.6.4z', PAPER, 0.85)}
+    ${blot(circ(31.4, 20, 3.4), INK)}${blot('M34.4 19.4l3.4.8l-3.4 1z', INK)}<circle cx="32.4" cy="19.2" r=".6" fill="${PAPER}"/>
+    ${ink('M25 31l-1 2.6M28 30.6l.4 2.6', 0.6, INK)}</g>`,
+
+  // L'œil qui saute : à gauche la richesse, à droite les ennuis
+  paupiere: `${bg(OCHRE2)}
+    ${ink('M14 15l-2-3.4M24 12.6V8.6M34 15l2-3.4', 0.9, INK, 0.8)}
+    ${wash('M9 26q15-13 30 0q-15 13-30 0z', PAPER, 0.98)}${wash(circ(24, 26, 5.6), '#8a5a3a', 0.95)}${blot(circ(24, 26, 2.6), INK)}<circle cx="25.6" cy="24.4" r="1.1" fill="${PAPER}"/>
+    ${ink('M9 26q15-13 30 0q-15 13-30 0z', 0.8)}${ink('M13 21.6l-1.4-2M18 18.8l-.8-2.2M24 17.8v-2.2M30 18.8l.8-2.2M35 21.6l1.4-2', 0.6)}
+    ${coin(11, 39.4, 4.4, GOLD)}
+    ${wash('M31 40q-3.4 0-3.4-2.6q0-2.6 3-2.6q1-3 4.4-3q3.4 0 4.4 3q3 0 3 2.6q0 2.6-3.4 2.6z', GREY, 0.85)}${ink('M32 42.6l-.8 2M35.4 42.6l-.8 2M38.6 42.6l-.8 2', 0.6, INDIGO, 0.8)}`,
+});

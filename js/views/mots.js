@@ -3,7 +3,7 @@ import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, 
 import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice } from '../speech.js';
-import { speakResultHTML } from './record.js';
+import { speakResultHTML, micLevel } from './record.js';
 import { reward } from '../game.js';
 import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
@@ -187,6 +187,7 @@ function writingBlock(chars) {
       <div class="row-center">
         <button class="btn small" data-act="writer-animate">${icon('play')} Voir l’ordre des traits</button>
         <button class="btn small ghost" data-act="writer-practice">${icon('brush')} À moi !</button>
+        <button class="btn small ghost writer-hint-btn" data-act="writer-hint">${art('ampoule')} Indice</button>
       </div>
     </div>`;
 }
@@ -257,8 +258,9 @@ export const motsActions = {
     const tons = speechMethod() === 'tons';
     out.className = 'speak-result small';
     out.textContent = tons ? 'J’écoute… dites le mot (je m’arrête tout seul).' : 'J’écoute… prononcez le mot.';
+    el.classList.add('listening');
     try {
-      const res = await checkWord(w);
+      const res = await checkWord(w, undefined, { onLevel: tons ? micLevel(el) : null });
       if (res.ok) reward('speak-ok');
       out.className = 'speak-result';
       out.innerHTML = speakResultHTML(res, w);
@@ -269,6 +271,8 @@ export const motsActions = {
         out.textContent = 'La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau « Prononcer » : l’app vérifiera vos tons.';
       } else toast(speakErrorMessage(err));
     }
+    el.classList.remove('listening', 'lvl');
+    el.style.removeProperty('--lvl');
     speaking = false;
   },
   'writer-animate'() { animate(); },

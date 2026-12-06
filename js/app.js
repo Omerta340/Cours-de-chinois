@@ -22,6 +22,8 @@ import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
+import { writerActions } from './writer.js';
+import { recordActions } from './views/record.js';
 import { jardinActions } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
@@ -154,6 +156,7 @@ const ACTIONS = {
   ...roleActions,
   ...zodiacActions,
   ...pinceauActions,
+  ...writerActions, ...recordActions,
   ...jardinActions,
   ...explorerActions,
   ...semaineActions,

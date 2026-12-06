@@ -30,6 +30,7 @@ const CATS = [
   { zh: '史', title: 'Histoire et légendes', sub: 'Cinq mille ans de récits', items: [
     ['histoire', 'qin', 'Histoire de la Chine', 'Des origines à aujourd’hui'],
     ['mythes', 'change', 'Mythologie', 'Dieux, héros et légendes'],
+    ['superstitions', 'fuenvers', 'Superstitions chinoises', 'Porte-bonheur et tabous'],
   ] },
 ];
 
@@ -116,6 +117,7 @@ const ROUTES = {
   fetes() { page('ev', { id: null }); },
   histoire() { page('hist', { sec: 'histoire', id: null }); },
   mythes() { page('hist', { sec: 'mythes', id: null }); },
+  superstitions() { page('hist', { sec: 'superstitions', id: null }); },
 };
 const SHEETS = {
   zodiaque: openZodiac,

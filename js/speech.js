@@ -67,11 +67,51 @@ export function listen(target, targetPy) {
 
 /* ---------- Écoute et note d'un mot ---------- */
 
-// Renvoie { method, ok, heard?, reason?, sylls? }. À appeler pendant un appui (iOS n'ouvre le micro qu'à ce moment-là).
-export async function checkWord(w, method = speechMethod()) {
+// Renvoie { method, ok, heard?, reason?, sylls?, plot? }. À appeler pendant un appui (iOS n'ouvre le micro qu'à ce moment-là).
+// onLevel(0..1) : le volume de la voix pendant l'écoute des tons
+export async function checkWord(w, method = speechMethod(), { onLevel } = {}) {
   if (method === 'auto') return { method, ...(await listen(w.hanzi, w.py)) };
-  const { samples, rate } = await recordVoice();
+  const { samples, rate } = await recordVoice(4000, onLevel);
+  lastVoice = { samples, rate, word: w.hanzi };
   return { method: 'tons', ...analyseTones(samples, rate, tonesOf(w.py)) };
+}
+
+/* ---------- Réécouter sa voix ---------- */
+
+// Le dernier enregistrement (gardé en mémoire seulement, jamais envoyé ni enregistré)
+let lastVoice = null;
+export const hasVoiceOf = hanzi => lastVoice?.word === hanzi;
+let voiceCtx = null;
+// Le son s'ouvre pendant un appui (iOS)
+export function primeMyVoice() {
+  const A = window.AudioContext || window.webkitAudioContext;
+  voiceCtx ||= new A();
+  voiceCtx.resume?.();
+  return voiceCtx;
+}
+export function playMyVoice(onEnd) {
+  if (!lastVoice) { onEnd?.(); return; }
+  primeMyVoice();
+  const { samples, rate } = lastVoice;
+  // On coupe les silences du début et de la fin
+  let a = 0, b = samples.length - 1;
+  const thr = 0.02;
+  while (a < b && Math.abs(samples[a]) < thr) a++;
+  while (b > a && Math.abs(samples[b]) < thr) b--;
+  a = Math.max(0, a - Math.round(rate * 0.08)); b = Math.min(samples.length - 1, b + Math.round(rate * 0.15));
+  const part = samples.subarray(a, b + 1);
+  // Volume ramené à un niveau confortable
+  let peak = 0;
+  for (let i = 0; i < part.length; i++) peak = Math.max(peak, Math.abs(part[i]));
+  const buf = voiceCtx.createBuffer(1, part.length, rate);
+  const g = peak ? Math.min(6, 0.8 / peak) : 1;
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < part.length; i++) ch[i] = part[i] * g;
+  const src = voiceCtx.createBufferSource();
+  src.buffer = buf;
+  src.connect(voiceCtx.destination);
+  src.onended = () => onEnd?.();
+  src.start();
 }
 
 export function speakErrorMessage(err) {

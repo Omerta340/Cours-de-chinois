@@ -76,7 +76,7 @@ const CATS = [
     },
     rows: () => row('Voix humaine', 'Plus de 500 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
         `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
-      + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, gong et pétards pour les réussites', toggle('sfx', 'Sons du jeu'))
+      + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, musiques de victoire chinoises (guzheng, flûte, gong) pour les réussites', toggle('sfx', 'Sons du jeu'))
       + row('Lecture automatique', 'Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse', toggle('autoplay', 'Lecture automatique'))
       + row('Vibrations', 'Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer', toggle('haptics', 'Vibrations')),
   },

@@ -2,9 +2,11 @@
 // Les dessins sont décrits dans js/art-encre.js, puis préparés une fois pour toutes en images (art/<nom>.webp) :
 // l'app n'a ainsi aucun filtre à recalculer, même avec beaucoup de dessins à l'écran.
 const IDS = new Set(['amis', 'ampoule', 'avion', 'baguettes', 'bambou', 'bateau', 'boeuf', 'bol', 'bonhomme', 'boulier', 'boussole', 'bubbletea', 'cadeau', 'calendrier', 'caractere', 'carpe', 'carte', 'casque', 'cerfvolant', 'chauffeur', 'cheval', 'chevre', 'chien', 'chrono', 'chrysantheme', 'cible', 'cochon', 'coeur', 'coffre', 'coller', 'coq', 'course', 'diplome', 'doigt', 'dragon', 'dragonor', 'ecrire', 'encens', 'envoyer', 'epees', 'epingle', 'etincelles', 'etoile', 'eventail', 'fete', 'feuxartifice', 'fiches', 'flamme', 'flocon', 'force', 'fudai', 'gateau', 'gens', 'guichetiere', 'histoires', 'hongbao', 'hotel', 'jardin', 'labazhou', 'lanterne', 'lanternes', 'lapin', 'lettre', 'lion', 'livre', 'livres', 'lotus', 'lune', 'mahjong', 'maison', 'mamie', 'marchand', 'medaille1', 'medaille2', 'medaille3', 'montagne', 'musique', 'nouilles', 'ombrelle', 'opera', 'palais', 'palette', 'panda', 'panier', 'paon', 'peche', 'petards', 'photo', 'piece', 'pinceau', 'pleinelune', 'pluie', 'pousse', 'prunier', 'puzzle', 'question', 'rat', 'raviolis', 'receptionniste', 'reflexion', 'revision', 'rouleau', 'salut', 'saule', 'serpent', 'serveur', 'singe', 'soleil', 'son', 'sourire', 'tangyuan', 'taxi', 'tetedragon', 'the', 'theiere', 'tigre', 'tons', 'tortue', 'train', 'trophee', 'valise', 'voielactee']);
-// Vignettes de l'histoire et de la mythologie (art/recits/, voir js/recits-encre.js)
+// Vignettes de l'histoire, de la mythologie et des superstitions (art/recits/, voir js/recits-encre.js)
 const RECITS = new Set(['origines', 'xia', 'shang', 'zhou', 'qin', 'han', 'troisroyaumes', 'sui', 'tang', 'song', 'yuan', 'ming', 'qing', 'republique', 'rpc',
-  'muraille', 'pangu', 'nuwa', 'houyi', 'change', 'yu', 'jingwei', 'kuafu', 'qixi', 'wukong', 'serpentblanc', 'nian', 'baxian']);
+  'muraille', 'pangu', 'nuwa', 'houyi', 'change', 'yu', 'jingwei', 'kuafu', 'qixi', 'wukong', 'serpentblanc', 'nian', 'baxian',
+  'quatre', 'huit', 'neuf', 'rouge', 'blanc', 'horloge', 'poire', 'chapeauvert', 'baguettesriz', 'poisson', 'nouilleslongues',
+  'fuenvers', 'nouvelan', 'benming', 'miroir', 'fantomes', 'pie', 'paupiere']);
 // Bao le panda en entier, selon son énergie (art/bao/, voir js/bao-encre.js)
 const BAO = new Set(['bao-forme', 'bao-las', 'bao-fatigue', 'bao-epuise', 'bao-dort']);
 const src = id => (IDS.has(id) ? `art/${id}.webp` : RECITS.has(id) ? `art/recits/${id}.webp` : BAO.has(id) ? `art/bao/${id}.webp` : 'art/lanterne.webp');

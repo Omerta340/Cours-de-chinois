@@ -1,6 +1,8 @@
-// « Histoire et légendes » (Explorer) : la frise de l'histoire de la Chine et les grands mythes, avec leurs vignettes peintes.
+// « Histoire et légendes » (Explorer) : la frise de l'histoire de la Chine, les grands mythes et les superstitions,
+// avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
-import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet } from '../core.js';
+import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
+import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, sayBtn } from '../core.js';
 
 const img = (id, cls) => `<img class="${cls}" src="art/recits/${id}.webp" alt="" loading="lazy" decoding="async">`;
 // Texte français où les caractères chinois suivent le réglage simplifié / traditionnel
@@ -99,11 +101,69 @@ function mytheHTML(id) {
     ${navHTML(MYTHES, i, 'myth-open')}`;
 }
 
+/* ---------- Superstitions ---------- */
+
+// 吉 : porte-bonheur ; 忌 : à éviter
+const KIND = { j: ['吉', 'Porte-bonheur'], t: ['忌', 'À éviter'], jt: ['吉忌', 'Porte-bonheur ou malheur'] };
+const badge = k => `<span class="sup-badge ${k}" aria-label="${KIND[k][1]}">${[...KIND[k][0]].map(c => `<i>${hz(c)}</i>`).join('')}</span>`;
+
+function superstitionsHTML() {
+  const groups = SUP_GROUPS.map(g => `
+    <h3 class="sup-group"><span class="hz">${hz(g.hz)}</span> ${esc(g.fr)}</h3>
+    <div class="mythe-grid">${SUPERSTITIONS.filter(e => e.group === g.id).map(e => `
+      <button class="mythe-tile sup-tile" data-act="sup-open" data-id="${e.id}">
+        ${badge(e.kind)}
+        ${img(e.id, 'mythe-img')}
+        <b>${esc(e.fr)}</b>
+        <small><span class="hz">${hz(e.hz)}</span></small>
+      </button>`).join('')}
+    </div>`).join('');
+  return `
+    ${head('hist-quit', 'Histoire et légendes', 'Superstitions chinoises', '吉凶')}
+    <p class="recit-intro">En Chine, beaucoup de croyances naissent de la langue : deux mots qui se prononcent presque pareil partagent la chance… ou le malheur. Les connaître, c’est apprendre du vocabulaire et éviter quelques maladresses en voyage.</p>
+    <p class="sup-legend small">${badge('j')} porte-bonheur ${badge('t')} à éviter</p>
+    ${groups}`;
+}
+
+// Le jeu de sons : deux mots presque identiques à l'oreille
+function sonsHTML(e) {
+  if (!e.sons) return '';
+  const word = ([h, py, fr]) => `
+    <span class="sup-word">
+      <span class="hz">${hz(h, py)}</span>
+      ${pinyinHTML(py)}
+      <small>${esc(fr)}</small>
+      ${sayBtn(h, `Écouter ${h}`)}
+    </span>`;
+  return `
+    <div class="card sup-sons">
+      <h3><span class="set-seal" aria-hidden="true">${hz('音')}</span> Le jeu de sons</h3>
+      <div class="sup-pair">${word(e.sons[0])}<span class="sup-eq" aria-label="se prononce presque comme">≈</span>${word(e.sons[1])}</div>
+    </div>`;
+}
+
+function superstitionHTML(id) {
+  const i = SUPERSTITIONS.findIndex(e => e.id === id);
+  const e = SUPERSTITIONS[i];
+  const g = SUP_GROUPS.find(x => x.id === e.group);
+  return `
+    ${head('sup-list', 'Superstitions chinoises', esc(e.fr), e.hz)}
+    ${heroHTML(e, `${g.fr} · ${KIND[e.kind][1]}`)}
+    ${sonsHTML(e)}
+    <div class="card recit-text">${e.text.map(p => `<p>${txt(p)}</p>`).join('')}</div>
+    <div class="card recit-retenir">
+      <h3><span class="set-seal" aria-hidden="true">${hz('行')}</span> En pratique</h3>
+      <p>${txt(e.conseil)}</p>
+    </div>
+    ${navHTML(SUPERSTITIONS, i, 'sup-open')}`;
+}
+
 /* ---------- Page et actions ---------- */
 
 export function viewRecits() {
   const { sec, id } = state.hist;
   if (sec === 'mythes') return id && MYTHES.some(m => m.id === id) ? mytheHTML(id) : mythesHTML();
+  if (sec === 'superstitions') return id && SUPERSTITIONS.some(e => e.id === id) ? superstitionHTML(id) : superstitionsHTML();
   return id && HISTOIRE.some(e => e.id === id) ? ficheHTML(id) : friseHTML();
 }
 
@@ -114,6 +174,8 @@ export const recitsActions = {
   'hist-list'() { show('histoire'); },
   'myth-open'(el) { show('mythes', el.dataset.id); },
   'myth-list'() { show('mythes'); },
+  'sup-open'(el) { show('superstitions', el.dataset.id); },
+  'sup-list'() { show('superstitions'); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
   // Depuis la carte de la série : ouvrir une période de la frise ou un mythe dans Explorer
   'hist-goto'(el) {
