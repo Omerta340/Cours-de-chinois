@@ -82,8 +82,11 @@ function newQuestions(friend) {
   });
 }
 // Questions enregistrées → questions jouables (les mêmes réponses, dans le même ordre)
+// (le duel vient du serveur : n'importe qui peut en envoyer un mal formé)
 function expand(list) {
+  if (!Array.isArray(list)) return [];
   return list.map(q => {
+    if (!Array.isArray(q?.o)) return null;
     const word = WMAP.get(q.w);
     const options = q.o.map(id => WMAP.get(id)).filter(Boolean);
     return word && options.includes(word) ? { word, options, picked: null, mode: q.m, fresh: false } : null;

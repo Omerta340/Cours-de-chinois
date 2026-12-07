@@ -31,7 +31,8 @@ async function rpc(name, body, keepalive = false) {
     });
     const text = await res.text();
     // secret : mauvais secret ; absent : le script du serveur n'est pas encore installé ; indisponible : duel expiré ou déjà joué
-    if (!res.ok) throw new Error(/secret/i.test(text) ? 'secret' : /indisponible/.test(text) ? 'indisponible' : res.status === 404 || /PGRST202|Could not find the function/.test(text) ? 'absent' : `serveur ${res.status}`);
+    // conflit : un autre appareil a sauvegardé entre-temps ; essais : trop de mots de passe faux pour ce compte
+    if (!res.ok) throw new Error(/secret/i.test(text) ? 'secret' : /indisponible/.test(text) ? 'indisponible' : /conflit/.test(text) ? 'conflit' : /essais/.test(text) ? 'essais' : res.status === 404 || /PGRST202|Could not find the function/.test(text) ? 'absent' : `serveur ${res.status}`);
     return text ? JSON.parse(text) : null;
   } finally {
     clearTimeout(timer);
@@ -46,7 +47,8 @@ export const fetchCards = ids => (ids.length ? rpc('lire_cartes', { p_ids: ids.s
 /* ---------- Sauvegarde en ligne (docs/serveur-sauvegarde-duels.sql) ---------- */
 
 // La progression arrive déjà chiffrée ; lecture : jeton tiré du mot de passe
-export const saveBackup = (id, lecture, donnees) => rpc('sauver', { p_id: id, p_secret: secret(), p_lecture: lecture, p_donnees: donnees });
+// maj : date de la dernière sauvegarde connue (le serveur refuse s'il a plus récent) ; null pour remplacer. Rend la nouvelle date.
+export const saveBackup = (id, lecture, donnees, maj) => rpc('sauver', { p_id: id, p_secret: secret(), p_lecture: lecture, p_donnees: donnees, p_maj: maj ?? null });
 export const loadBackup = (id, lecture) => rpc('recuperer', { p_id: id, p_lecture: lecture }).then(rows => rows?.[0] || null);
 
 /* ---------- Duels ---------- */

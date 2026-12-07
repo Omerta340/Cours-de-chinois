@@ -52,13 +52,20 @@ export function reviewQueue() {
 
 /* ---------- Activité quotidienne et série ---------- */
 
-const activity = load('activity', {}); // { jour: { n: réponses, ok: bonnes réponses } }
+const activity = load('activity', {}); // { jour: { n: réponses, ok: bonnes réponses, g: objectif du jour } }
+// Chaque jour passé garde l'objectif de l'époque : changer l'objectif ne casse pas la série
+{
+  const t = today(); let stamped = false;
+  for (const [d, a] of Object.entries(activity)) if (+d < t && a.g == null) { a.g = settings.goal; stamped = true; }
+  if (stamped) save('activity', activity);
+}
 
 export function logActivity(ok) {
   const t = today();
   const a = activity[t] || { n: 0, ok: 0 };
   a.n++;
   if (ok) a.ok++;
+  a.g = settings.goal;
   activity[t] = a;
   save('activity', activity);
 }
@@ -66,7 +73,8 @@ export function logActivity(ok) {
 export const todayCount = () => activity[today()]?.n || 0;
 // Réponses d'un jour donné : { n, ok }
 export const activityOn = d => activity[d] || { n: 0, ok: 0 };
-export const goalReached = day => (activity[day]?.n || 0) >= settings.goal;
+export const goalOf = day => (day === today() ? settings.goal : activity[day]?.g ?? settings.goal);
+export const goalReached = day => (activity[day]?.n || 0) >= goalOf(day);
 
 // Jours protégés par une lanterne de série (boutique) : la série continue sans eux
 const protectedDays = new Set(load('frozen', []));
@@ -89,7 +97,7 @@ export function lastDays(count = 7) {
   const t = today();
   return Array.from({ length: count }, (_, i) => {
     const day = t - (count - 1 - i);
-    return { day, n: activity[day]?.n || 0 };
+    return { day, n: activity[day]?.n || 0, reached: goalReached(day) };
   });
 }
 

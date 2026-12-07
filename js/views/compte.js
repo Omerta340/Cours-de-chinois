@@ -11,7 +11,7 @@ import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
 import { locale, tx } from '../i18n.js';
 
 const ITER = 150000;
-const MIN = 6;
+const MIN = 8;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = bytes => btoa(String.fromCharCode(...bytes));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -67,7 +67,7 @@ async function makeKey(password) {
   return `ZWK1.${b64url(out)}`;
 }
 
-async function openKey(text, password) {
+export async function openKey(text, password) {
   const m = String(text || '').match(/ZW[KC]1\.([A-Za-z0-9_-]+)/);
   if (!m) throw new Error('format');
   const raw = unb64url(m[1]);
@@ -80,6 +80,7 @@ async function openKey(text, password) {
 }
 
 /* ---------- Sauvegarde en ligne (automatique, chiffrée) ---------- */
+// (openKey, enableCloud et sealCloud sont exportées pour tests/logique.mjs)
 
 // zhongwen_cloud : { key : clé de chiffrement (tirée du mot de passe), salt, lecture : jeton pour relire, at, ok, err }
 let cloud = load('cloud', null);
@@ -91,15 +92,16 @@ async function lectureToken(id, password) {
   return b64(new Uint8Array(bits));
 }
 // Active la sauvegarde en ligne (ou la renouvelle après un changement de mot de passe)
-async function enableCloud(password) {
+export async function enableCloud(password) {
   const salt = rand(16);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, await baseKey(password), 256);
-  cloud = { key: b64(new Uint8Array(bits)), salt: b64(salt), lecture: await lectureToken(account().id, password), at: 0, ok: null };
+  // maj gardée : un nouveau mot de passe ne donne pas le droit d'écraser la sauvegarde d'un autre appareil
+  cloud = { key: b64(new Uint8Array(bits)), salt: b64(salt), lecture: await lectureToken(account().id, password), at: 0, ok: null, maj: cloud?.maj ?? null };
   save('cloud', cloud);
 }
 
 // Toute la progression, chiffrée avec la clé du compte (même format qu'une clé de liaison)
-async function sealCloud() {
+export async function sealCloud() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -121,20 +123,22 @@ async function sealCloud() {
 const QUIET = new Set(['cloud', 'amisSync', 'amiPublished', 'duels', 'duelsNoms']); // copies du serveur, qui changent toutes seules
 let timer = null, running = false, dirty = false;
 const schedule = ms => { clearTimeout(timer); timer = setTimeout(() => backupNow(), ms); };
-export async function backupNow({ force = false } = {}) {
+// replace : remplacer la sauvegarde du serveur même si un autre appareil l'a changée
+export async function backupNow({ force = false, replace = false } = {}) {
   if (!cloudActive() || running) return;
   if (!force && !dirty && cloud.ok) return;
+  if (!replace && cloud.err === 'conflit') return; // en attente du choix : Récupérer ou Remplacer
   const wait = 60000 - (Date.now() - (cloud.at || 0));
   if (!force && wait > 0) { schedule(wait); return; }
   running = true;
   dirty = false;
   try {
-    await saveBackup(account().id, cloud.lecture, await sealCloud());
-    cloud = { ...cloud, at: Date.now(), ok: true, err: null };
+    const maj = await saveBackup(account().id, cloud.lecture, await sealCloud(), replace ? null : cloud.maj);
+    cloud = { ...cloud, at: Date.now(), ok: true, err: null, maj };
   } catch (e) {
     dirty = true;
     cloud = { ...cloud, at: Date.now(), ok: false, err: e?.message || 'reseau' };
-    schedule(90000);
+    if (cloud.err !== 'conflit') schedule(90000);
   }
   save('cloud', cloud);
   running = false;
@@ -160,14 +164,18 @@ function cloudLine() {
     : cloud.ok === null ? tx('première sauvegarde en cours…')
     : cloud.err === 'absent' ? tx('en attente : le serveur doit encore être préparé')
     : cloud.err === 'secret' ? tx('refusée : ce compte est sauvegardé depuis un autre appareil')
+    : cloud.err === 'conflit' ? tx('en pause : un autre appareil a sauvegardé une progression plus récente')
     : tx('pas de connexion pour l’instant, nouvel essai bientôt');
+  if (cloud.err === 'conflit') return `<p class="small acct-cloud ko-text"><span>${tx('<b>Sauvegarde en ligne</b> : {etat}', { etat: msg })}</span>
+    <button class="link" data-act="acct-mode" data-mode="link">${tx('Récupérer celle de l’autre appareil')}</button>
+    <button class="link" data-act="acct-cloud-replace">${tx('La remplacer par celle-ci')}</button></p>`;
   return `<p class="small acct-cloud ${cloud.ok === false ? 'ko-text' : ''}"><span>${tx('<b>Sauvegarde en ligne</b> : {etat}', { etat: msg })}</span>
     <button class="link" data-act="acct-cloud-now">${tx('Sauvegarder maintenant')}</button></p>`;
 }
 
 /* ---------- Affichage ---------- */
 
-const pw = (id, label, auto = 'current-password') => `<input class="text-input" id="${id}" type="password" minlength="${MIN}" autocomplete="${auto}" placeholder="${label}" aria-label="${label}">`;
+const pw = (id, label, auto = 'current-password') => `<input class="text-input" id="${id}" type="password" ${auto === 'new-password' ? `minlength="${MIN}"` : ''} autocomplete="${auto}" placeholder="${label}" aria-label="${label}">`;
 const dayText = d => new Date(d * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function linkForm() {
@@ -278,6 +286,7 @@ export async function readKeyFile(input) {
 // Remplace la progression de cet appareil par celle du compte
 function restore(obj, who) {
   if (!confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: who }))) return;
+  running = true; clearTimeout(timer); // plus aucun envoi : il partirait avec la clé de l'ancien compte
   Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
   Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
   location.reload();
@@ -304,6 +313,10 @@ export const compteActions = {
     backupNow({ force: true });
   },
   'acct-cloud-now'() { backupNow({ force: true }); toast(tx('Sauvegarde en cours…')); },
+  'acct-cloud-replace'() {
+    if (!confirm(tx('Remplacer la sauvegarde en ligne par la progression de cet appareil ? Celle de l’autre appareil sera perdue.'))) return;
+    backupNow({ force: true, replace: true });
+  },
   async 'acct-fetch'() {
     const id = val('acct-id').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const p = val('acct-pass');
@@ -312,12 +325,14 @@ export const compteActions = {
     toast(tx('Recherche de votre sauvegarde…'));
     let row;
     try { row = await loadBackup(id, await lectureToken(id, p)); } catch (e) {
-      toast(e?.message === 'absent' ? tx('Le serveur n’est pas encore prêt pour la sauvegarde en ligne.') : tx('Pas de connexion : réessayez dans un moment.'));
+      toast(e?.message === 'absent' ? tx('Le serveur n’est pas encore prêt pour la sauvegarde en ligne.') : e?.message === 'essais' ? tx('Trop d’essais pour ce compte : réessayez dans une heure.') : tx('Pas de connexion : réessayez dans un moment.'));
       return;
     }
     if (!row) { toast(tx('Aucune sauvegarde pour ce numéro et ce mot de passe.')); return; }
     let obj;
     try { obj = await openKey(row.donnees, p); } catch { toast(tx('Sauvegarde illisible avec ce mot de passe.')); return; }
+    // L'appareil reprend la date de cette sauvegarde : ses prochains envois la remplacent sans conflit
+    try { obj.data.zhongwen_cloud = JSON.stringify({ ...JSON.parse(obj.data.zhongwen_cloud), maj: row.maj, err: null }); } catch {}
     restore(obj, tx('{nom} (niveau {n}, sauvegardée le {date})', { nom: obj.name || tx('ce compte'), n: obj.lv || '?', date: new Date(row.maj).toLocaleDateString(locale) }));
   },
   async 'acct-key'() {

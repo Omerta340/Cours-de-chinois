@@ -25,7 +25,7 @@ export function weekChart(days, goal) {
   const todayDay = today();
   const bars = days.map((d, i) => {
     const x = pl + i * slot + (slot - bw) / 2;
-    const reached = d.n >= goal;
+    const reached = d.reached ?? d.n >= goal;
     const h = d.n ? Math.max(3, ph * (d.n / max)) : 0;
     const label = `${tx('{date} : {n} réponse|{date} : {n} réponses', { date: dateLabel(d.day), n: d.n })}${reached ? tx(', objectif atteint') : ''}`;
     const isToday = d.day === todayDay;

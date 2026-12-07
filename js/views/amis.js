@@ -66,8 +66,8 @@ function clean(o) {
 function decode(token) {
   try { return clean(JSON.parse(b64d(token))); } catch { return null; }
 }
-// Accepte le lien, le message entier ou le code seul
-function findCard(text) {
+// Accepte le lien, le message entier ou le code seul (exportée pour tests/logique.mjs)
+export function findCard(text) {
   const s = String(text || '');
   const m = s.match(/[?&]ami=([A-Za-z0-9_-]+)/);
   if (m) return decode(m[1]);

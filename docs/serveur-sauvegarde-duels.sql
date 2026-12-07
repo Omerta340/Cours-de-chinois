@@ -20,43 +20,71 @@ create table if not exists public.sauvegardes (
 alter table public.sauvegardes enable row level security;
 revoke all on public.sauvegardes from anon, authenticated;
 
--- Enregistrer (ou mettre à jour) sa sauvegarde
-create or replace function public.sauver(p_id text, p_secret text, p_lecture text, p_donnees text)
-returns void
+-- Essais de mot de passe ratés (récupération) : au plus 10 par heure et par compte
+alter table public.sauvegardes add column if not exists echecs int not null default 0;
+alter table public.sauvegardes add column if not exists echec_debut timestamptz;
+
+-- Enregistrer (ou mettre à jour) sa sauvegarde. p_maj : date de la dernière sauvegarde connue de l'appareil ;
+-- si le serveur a plus récent (un autre appareil a sauvegardé), refus « conflit ». p_maj vide : on remplace.
+-- Rend la date de la sauvegarde enregistrée.
+drop function if exists public.sauver(text, text, text, text);
+create or replace function public.sauver(p_id text, p_secret text, p_lecture text, p_donnees text, p_maj timestamptz default null)
+returns timestamptz
 language plpgsql
 security definer
 set search_path = public, extensions
 as $$
 declare
   h text;
+  m timestamptz;
 begin
   if p_id !~ '^[A-Z2-9]{8}$' or length(p_secret) < 16 or length(p_lecture) < 16 or length(p_donnees) > 2000000 then
     raise exception 'sauvegarde invalide';
   end if;
-  select ecriture_hash into h from public.sauvegardes where id = p_id;
+  select s.ecriture_hash, s.maj into h, m from public.sauvegardes s where s.id = p_id for update;
   if h is null then
     insert into public.sauvegardes (id, donnees, ecriture_hash, lecture_hash)
-    values (p_id, p_donnees, crypt(p_secret, gen_salt('bf')), crypt(p_lecture, gen_salt('bf')));
+    values (p_id, p_donnees, crypt(p_secret, gen_salt('bf')), crypt(p_lecture, gen_salt('bf')))
+    returning maj into m;
   elsif h = crypt(p_secret, h) then
-    update public.sauvegardes
+    if p_maj is not null and m <> p_maj then raise exception 'conflit'; end if;
+    update public.sauvegardes s
     set donnees = p_donnees, lecture_hash = crypt(p_lecture, gen_salt('bf')), maj = now()
-    where id = p_id;
+    where s.id = p_id
+    returning s.maj into m;
   else
     raise exception 'secret incorrect';
   end if;
+  return m;
 end;
 $$;
 
--- Récupérer sa sauvegarde : numéro de compte + jeton tiré du mot de passe
+-- Récupérer sa sauvegarde : numéro de compte + jeton tiré du mot de passe.
+-- Après 10 jetons faux en une heure, le compte refuse les essais jusqu'à la fin de l'heure.
 create or replace function public.recuperer(p_id text, p_lecture text)
 returns table (donnees text, maj timestamptz)
-language sql
-stable
+language plpgsql
 security definer
 set search_path = public, extensions
 as $$
-  select s.donnees, s.maj from public.sauvegardes s
-  where s.id = p_id and s.lecture_hash = crypt(p_lecture, s.lecture_hash);
+declare
+  s public.sauvegardes;
+  recent boolean;
+begin
+  select * into s from public.sauvegardes x where x.id = p_id for update;
+  if not found then return; end if;
+  recent := coalesce(s.echec_debut > now() - interval '1 hour', false);
+  if recent and s.echecs >= 10 then raise exception 'trop d''essais'; end if;
+  if s.lecture_hash = crypt(p_lecture, s.lecture_hash) then
+    if s.echecs > 0 then update public.sauvegardes x set echecs = 0 where x.id = p_id; end if;
+    return query select s.donnees, s.maj;
+  else
+    update public.sauvegardes x
+    set echecs = case when recent then x.echecs + 1 else 1 end,
+        echec_debut = case when recent then x.echec_debut else now() end
+    where x.id = p_id;
+  end if;
+end;
 $$;
 
 /* ---------- Duels ---------- */

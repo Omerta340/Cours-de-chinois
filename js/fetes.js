@@ -2,6 +2,7 @@ import { locale, tx, isFr } from './i18n.js';
 // Fêtes chinoises : chaque fête ouvre un événement (missions + récompense exclusive) pendant quelques jours.
 // Dates du calendrier lunaire converties en dates grégoriennes (heure de Chine), vérifiées par un calcul astronomique.
 // Clé = année lunaire (pour Laba, la fête tombe en janvier de l'année suivante).
+// shortcut: dates écrites jusqu'à 2032 (après, plus aucune fête, sans erreur), à prolonger avant fin 2032.
 const DATES = {
   nouvelan: { 2026: '2026-02-17', 2027: '2027-02-06', 2028: '2028-01-26', 2029: '2029-02-13', 2030: '2030-02-03', 2031: '2031-01-23', 2032: '2032-02-11' },
   lanternes: { 2026: '2026-03-03', 2027: '2027-02-20', 2028: '2028-02-09', 2029: '2029-02-27', 2030: '2030-02-17', 2031: '2031-02-06', 2032: '2032-02-25' },

@@ -270,7 +270,7 @@ function ensureDefs() {
 const label = id => GARDEN.find(e => e.id === id)?.fr || '';
 
 const f2 = n => +n.toFixed(1);
-export function gardenSVG() {
+function gardenSVG(band = false) {
   ensureDefs();
   const { time, season } = moment();
   const lit = time === 'nuit' || time === 'soir';
@@ -292,15 +292,21 @@ export function gardenSVG() {
     <g clip-path="url(#gv-bassin)">${has('pont') ? pontReflet() : ''}${item('carpes')}</g>
     ${wish}${land}${visitor}${bao(time)}${deco ? deco.body : ''}
     ${overlay(time)}${lights}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
-    <g pointer-events="none">${particles(season, time)}</g>
+    ${band ? '' : `<g pointer-events="none">${particles(season, time)}</g>`}
   </svg>`;
 }
 
 // Le rouleau qu'on fait glisser ; dans la fiche, un bouton par zone
 const ZONE_NAMES = [['竹林', tx('Bosquet')], ['池塘', tx('Étang')], ['亭子', tx('Pavillon')], ['小溪', tx('Ruisseau')]];
+// La bande de l'Accueil garde son dessin (2 500 nœuds) tant que rien n'a changé : l'Accueil se réaffiche sans le refaire
+let bandSvg = null, bandSig = '', nextSig = '';
+const bandSignature = () => { const m = moment(), v = visitorNow(m); return JSON.stringify([planted, m, currentFete()?.id, v?.id, v && met[v.id], goalDays(), [...fresh], today()]); };
 function gardenScrollHTML(count, where = 'fiche') {
-  return `<div class="garden ${where === 'fiche' ? 'big' : 'band'}">
-    <div class="garden-scroll" data-garden-scroll="${where}">${gardenSVG()}</div>
+  const band = where !== 'fiche';
+  if (band) nextSig = bandSignature();
+  const keep = band && bandSvg && nextSig === bandSig;
+  return `<div class="garden ${band ? 'band' : 'big'}">
+    <div class="garden-scroll" data-garden-scroll="${where}" ${keep ? 'data-keep="1"' : ''}>${keep ? '' : gardenSVG(band)}</div>
     ${where === 'fiche' ? `<div class="garden-zones">${ZONE_NAMES.map(([zh, fr], i) => `<button class="chip" data-act="garden-zone" data-z="${i}"><span class="hz">${zh}</span> ${fr}</button>`).join('')}</div>
       ${count >= 5 ? `<button class="btn small ghost garden-quest-btn" data-act="garden-quest"><span class="hz">找一找</span> ${tx('Cherche dans le jardin')}</button>` : ''}` : ''}
     <div class="garden-caption" aria-live="polite">${newVisitor() ? `${art('doigt')} ${tx('Un visiteur est dans le jardin : touchez-le !')}` : count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>`;
@@ -319,6 +325,7 @@ export function initGardenScroll(root = document) {
     if (box.dataset.ready) return;
     box.dataset.ready = '1';
     const key = box.dataset.gardenScroll;
+    if (key === 'accueil') { if (box.dataset.keep) box.appendChild(bandSvg); else { bandSvg = box.firstElementChild; bandSig = nextSig; } }
     if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else scrollToZone(box, 1);
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
   });

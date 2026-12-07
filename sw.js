@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v53';
+const CACHE = 'zhongwen-v54';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
@@ -60,7 +60,7 @@ self.addEventListener('fetch', e => {
       if (copy) return ranged(e.request, copy);
     }
     const net = (sameOrigin ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request))
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; });
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; }); // jamais une erreur 404/503 en cache
     const cached = caches.match(e.request, { ignoreSearch: true });
     const slow = new Promise(r => setTimeout(r, 5000)).then(() => cached).then(c => (c ? ranged(e.request, c) : net));
     try {

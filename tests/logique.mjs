@@ -1,0 +1,60 @@
+// Tests de la logique qui ne doit jamais casser : sauvegarde chiffrée, codes d'ami, série de jours.
+// Lancer depuis le dépôt : node tests/logique.mjs (Node 20+, sans dépendance)
+import assert from 'node:assert/strict';
+
+// Un faux navigateur, juste assez pour charger les modules de l'app
+const mem = new Map();
+globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i], get length() { return mem.size; } };
+const noop = () => {};
+const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any), apply: () => any, set: () => true });
+Object.assign(globalThis, { document: any, window: globalThis, location: { search: '', hostname: 'localhost', origin: 'http://localhost', pathname: '/', href: 'http://localhost/' }, matchMedia: () => ({ matches: false, addEventListener: noop }), addEventListener: noop, Audio: function () { return any; }, speechSynthesis: any, requestAnimationFrame: noop });
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'fr-FR', languages: ['fr-FR'] } });
+
+// Progression de départ : 30 jours passés à 20 réponses (objectif 20), enregistrés avant que l'objectif ne soit gardé par jour
+const day0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const past = {}; for (let i = 1; i <= 30; i++) past[day0 - i] = { n: 20, ok: 18 };
+const put = (k, v) => localStorage.setItem('zhongwen_' + k, JSON.stringify(v));
+put('settings', { goal: 20 }); put('activity', past); put('compte', { id: 'ABCD2345', created: day0 });
+
+const { settings } = await import('../js/core.js');
+const store = await import('../js/store.js');
+const { findCard } = await import('../js/views/amis.js');
+const compte = await import('../js/views/compte.js');
+let failed = 0;
+const test = async (name, fn) => { try { await fn(); console.log('ok  ', name); } catch (e) { failed++; console.log('ÉCHEC', name, '\n     ', e.message); } };
+
+await test('série : changer l’objectif ne la casse pas', () => {
+  assert.equal(store.today(), day0);
+  assert.equal(store.streak(), 30);
+  settings.goal = 50;
+  assert.equal(store.streak(), 30, 'les jours passés gardent leur objectif de 20');
+  for (let i = 0; i < 50; i++) store.logActivity(true);
+  assert.equal(store.streak(), 31, 'aujourd’hui compte avec le nouvel objectif');
+  assert.equal(JSON.parse(localStorage.getItem('zhongwen_activity'))[day0].g, 50);
+  settings.goal = 20;
+});
+
+await test('codes d’ami : un code trafiqué est refusé ou borné', () => {
+  const code = o => '?ami=' + Buffer.from(JSON.stringify(o)).toString('base64url');
+  assert.equal(findCard(code({ v: 1, i: 'bad', n: 'x' })), null, 'numéro invalide');
+  assert.equal(findCard(code({ v: 2, i: 'ABCD2345' })), null, 'version inconnue');
+  assert.equal(findCard('pas un code'), null);
+  const c = findCard(code({ v: 1, i: 'ABCD2345', n: 'A\u0000'.repeat(40), x: 1e12, s: -5, a: 'pirate', d: 9e9 }));
+  assert.equal(c.x, 1e8); assert.equal(c.s, 0); assert.equal(c.a, 'panda');
+  assert.ok(c.n.length <= 24 && !/\u0000/.test(c.n)); assert.ok(c.d <= day0);
+});
+
+await test('sauvegarde : chiffrée puis relue, les données reviennent à l’identique', async () => {
+  await compte.enableCloud('mot-de-passe-1');
+  const before = {}; for (const [k, v] of mem) if (k.startsWith('zhongwen_')) before[k] = v;
+  const blob = await compte.sealCloud();
+  assert.match(blob, /^ZWC1\./);
+  assert.ok(!blob.includes('activity'), 'rien de lisible en clair');
+  const obj = await compte.openKey(blob, 'mot-de-passe-1');
+  assert.equal(obj.id, 'ABCD2345');
+  assert.deepEqual(obj.data, before);
+  await assert.rejects(compte.openKey(blob, 'mauvais-mot'), 'un mauvais mot de passe ne l’ouvre pas');
+});
+
+console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
+process.exit(failed ? 1 : 0);
