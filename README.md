@@ -6,7 +6,7 @@ Zhōngwén est une application gratuite pour les débutants complets, en frança
 
 **Ouvrir l’app : [omerta340.github.io/Cours-de-chinois](https://omerta340.github.io/Cours-de-chinois/)**
 
-**Langues** : on choisit sa langue tout en haut des Réglages. L’interface, les 604 mots, les dialogues, les unités, les exercices, les histoires, le jeu de rôle et le volet voyage sont traduits en anglais, en espagnol et en allemand. Les explications de prononciation sont réécrites pour chaque langue (par exemple, le « x » du pinyin ressemble au *ch* de l’allemand *ich*). Les pages de culture (fêtes, histoire, mythes, superstitions) et les noms des objets de la boutique et des trésors sont encore en français : leur traduction suit.
+**Langues** : on choisit sa langue tout en haut des Réglages. L’interface, les 604 mots, les dialogues, les unités, les exercices, les histoires, le jeu de rôle, le volet voyage et les pages de culture (fêtes, histoire, mythes, superstitions, histoire des villes de la carte) sont traduits en anglais, en espagnol et en allemand. Les explications de prononciation sont réécrites pour chaque langue (par exemple, le « x » du pinyin ressemble au *ch* de l’allemand *ich*). Les noms des objets de la boutique, des trésors et des accessoires de Bao sont encore en français : leur traduction suit.
 
 ## L’installer sur iPhone
 
@@ -161,7 +161,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 ## Côté technique
 
 - Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne.
-- Traductions : chaque texte est écrit en français dans le code, puis remplacé à l’affichage par sa traduction, tirée de dictionnaires (`js/i18n/`) : un pour l’interface, un pour les contenus des leçons, dans chaque langue.
+- Traductions : chaque texte est écrit en français dans le code, puis remplacé à l’affichage par sa traduction, tirée de dictionnaires (`js/i18n/`) : un pour l’interface, un pour les contenus des leçons, un pour la culture, dans chaque langue.
 - Illustrations peintes pour l’app, à l’encre et à l’aquarelle, en haute définition pour rester nettes sur les écrans d’iPhone.
 - Ressources libres utilisées :
   - Enregistrements audio : projet [audio-cmn](https://github.com/hugolpz/audio-cmn), licence CC BY-SA (voir `audio/CREDITS.txt`).

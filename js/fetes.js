@@ -1,4 +1,4 @@
-import { locale } from './i18n.js';
+import { locale, tx, isFr } from './i18n.js';
 // Fêtes chinoises : chaque fête ouvre un événement (missions + récompense exclusive) pendant quelques jours.
 // Dates du calendrier lunaire converties en dates grégoriennes (heure de Chine), vérifiées par un calcul astronomique.
 // Clé = année lunaire (pour Laba, la fête tombe en janvier de l'année suivante).
@@ -116,6 +116,13 @@ export const FETES = [
       { q: 'Que devient l’ail conservé dans le vinaigre à Laba ?', o: ['Il devient vert', 'Il devient rouge', 'Il disparaît', 'Il devient sucré'], why: 'Le 腊八蒜 prend une jolie couleur de jade.' },
     ] },
 ];
+
+// Dans une autre langue que le français, les textes sont remplacés par leur traduction (js/i18n/*-culture.js)
+if (!isFr) for (const f of FETES) {
+  for (const k of ['fr', 'wishFr', 'text', 'legend']) f[k] = tx(f[k]);
+  for (const w of f.words) w[2] = tx(w[2]);
+  for (const q of f.quiz) { q.q = tx(q.q); q.o = q.o.map(o => tx(o)); q.why = tx(q.why); }
+}
 
 export const feteById = id => FETES.find(f => f.id === id) || null;
 

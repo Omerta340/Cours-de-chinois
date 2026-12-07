@@ -28,9 +28,12 @@ export const CITIES = [
 
 const cityOf = id => CITIES.find(c => c[0] === id);
 // « Les Tang » → « des Tang », « La République » → « de la République »
-const deFr = fr => !isFr ? fr : fr.replace(/^Les /, 'des ').replace(/^La /, 'de la ').replace(/^Le /, 'du ');
+// (dans une autre langue, la forme vient du dictionnaire : voir la fin de recits.js)
+const deFr = e => (isFr ? e.fr.replace(/^Les /, 'des ').replace(/^La /, 'de la ').replace(/^Le /, 'du ') : e.nomDe);
 // « Les Tang » en milieu de phrase → « les Tang »
-const lowFr = fr => (isFr ? fr.replace(/^L/, 'l') : fr);
+const lowFr = e => (isFr ? e.fr.replace(/^L/, 'l') : e.nomSous);
+// « La Grande Muraille » → « Grande Muraille » (sans l'article, dans la légende de la carte)
+const sansArticle = s => s.replace(/^(La|Le|The|El|Die|Der|Das) /, '');
 const LIEN_FR = (sec, id) => (sec === 'mythes' ? MYTHES : HISTOIRE).find(e => e.id === id);
 
 // Époque choisie dans le « Voyage dans le temps » (les Tang au départ)
@@ -42,7 +45,7 @@ function epochInfo(i) {
   const e = HISTOIRE.find(h => h.id === t.id);
   return `<b><span class="hz">${hz(e.hz)}</span> ${esc(e.fr)}</b> <small>${esc(e.dates)}</small>
     <span class="temps-caps">${tx('Capitale : {villes}|Capitales : {villes}', { n: t.caps.length, villes: t.caps.map(([, l]) => esc(l)).join(' · ') })}</span>
-    <button class="link" data-act="hist-goto" data-sec="histoire" data-id="${t.id}">${tx('Lire la fiche {de}', { de: esc(deFr(e.fr)) })} ›</button>`;
+    <button class="link" data-act="hist-goto" data-sec="histoire" data-id="${t.id}">${tx('Lire la fiche {de}', { de: esc(deFr(e)) })} ›</button>`;
 }
 
 // Allume les capitales de l'époque choisie, sans redessiner la carte
@@ -88,7 +91,7 @@ export function mapHTML() {
       <span class="map-compass" aria-hidden="true">北<br>↑</span>
     </div>
     <p class="map-legend small">${tx('Touchez une ville pour son histoire, ou un sceau :')}
-      ${LIEUX.map(l => `<button class="link" data-act="lieu-open" data-id="${l.id}"><span class="map-seal-mini hz">${hz(l.seal)}</span> ${esc(l.fr.replace(/^La |^Le /, ''))}</button>`).join(' · ')}.
+      ${LIEUX.map(l => `<button class="link" data-act="lieu-open" data-id="${l.id}"><span class="map-seal-mini hz">${hz(l.seal)}</span> ${esc(sansArticle(l.fr))}</button>`).join(' · ')}.
       ${tx('Chaque unité terminée vous fait avancer sur la route.')}</p>
     <div class="temps">
       <div class="temps-head"><span class="set-seal" aria-hidden="true">${hz('朝')}</span><b>${tx('Voyage dans le temps')}</b><small>${tx('Faites glisser : la capitale de l’époque s’allume')}</small></div>
@@ -131,7 +134,7 @@ function citySheet(id) {
         <p class="eyebrow">${esc(v.region)}</p>
         <h3><span class="set-seal" aria-hidden="true">${hz('史')}</span> ${tx('Son histoire')}</h3>
         ${v.text.map(p => `<p>${txt(p)}</p>`).join('')}
-        ${capOf.length ? `<p class="city-caps">${tx('<b>Capitale</b> sous {epoques}', { epoques: capOf.map(e => esc(lowFr(e.fr))).join(', ') })}</p>` : ''}
+        ${capOf.length ? `<p class="city-caps">${tx('<b>Capitale</b> sous {epoques}', { epoques: capOf.map(e => esc(lowFr(e))).join(', ') })}</p>` : ''}
         <h4>${tx('Grandes dates')}</h4>
         <ol class="city-dates">${v.dates.map(([d, t]) => `<li><b>${esc(d)}</b><span>${txt(t)}</span></li>`).join('')}</ol>
         <h4>${tx('À voir')}</h4>

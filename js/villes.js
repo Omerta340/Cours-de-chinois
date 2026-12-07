@@ -1,6 +1,8 @@
 // L'histoire sur la carte de la série : chaque ville et sa région, les grands lieux d'histoire,
 // et les capitales de chaque époque (pour le « Voyage dans le temps »).
 // Les liens renvoient à la frise (histoire) ou aux mythes : [rubrique, identifiant].
+// Dans une autre langue, les textes sont remplacés par leur traduction (js/i18n/*-culture.js, voir la fin du fichier).
+import { tx, isFr } from './i18n.js';
 
 export const VILLES = {
   tons: {
@@ -214,3 +216,14 @@ export const TEMPS = [
   { id: 'republique', court: '民国', caps: [['tons', 'Pékin, jusqu’en 1928'], ['presenter', 'Nankin'], ['couleurs', 'Chongqing, pendant la guerre']] },
   { id: 'rpc', court: '今', caps: [['tons', 'Pékin']] },
 ];
+
+if (!isFr) {
+  for (const v of Object.values(VILLES)) {
+    v.region = tx(v.region);
+    v.text = v.text.map(p => tx(p));
+    for (const d of v.dates) { d[0] = tx(d[0]); d[1] = tx(d[1]); }
+    v.voir = v.voir.map(t => tx(t));
+  }
+  for (const l of LIEUX) { l.fr = tx(l.fr); l.text = l.text.map(p => tx(p)); }
+  for (const t of TEMPS) for (const c of t.caps) c[1] = tx(c[1]);
+}

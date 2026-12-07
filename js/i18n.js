@@ -17,12 +17,13 @@ export const lang = LANGS.some(l => l.id === saved) ? saved : 'fr';
 export const locale = LANGS.find(l => l.id === lang).locale;
 export const isFr = lang === 'fr';
 
-// Deux dictionnaires : l'interface (js/i18n/en.js…) et les contenus des leçons (js/i18n/en-contenu.js…)
+// Trois dictionnaires : l'interface (js/i18n/en.js…), les contenus des leçons (js/i18n/en-contenu.js…)
+// et la culture : fêtes, histoire, mythes, superstitions, villes (js/i18n/en-culture.js…)
 let dict = {};
 if (!isFr) {
   const part = async f => { try { return (await import(`./i18n/${f}.js`)).default; } catch { return {}; } };
-  const [ui, contenu] = await Promise.all([part(lang), part(`${lang}-contenu`)]);
-  dict = { ...contenu, ...ui };
+  const [ui, contenu, culture] = await Promise.all([part(lang), part(`${lang}-contenu`), part(`${lang}-culture`)]);
+  dict = { ...culture, ...contenu, ...ui };
 }
 document.documentElement.lang = lang;
 

@@ -1,5 +1,7 @@
 // Histoire de la Chine (frise des grandes périodes) et mythologie chinoise, racontées en français.
 // Les caractères chinois glissés dans les textes s'affichent en simplifié ou en traditionnel selon le réglage.
+// Dans une autre langue, les textes sont remplacés par leur traduction (js/i18n/*-culture.js, voir la fin du fichier).
+import { tx, isFr } from './i18n.js';
 
 export const ERAS = { origines: 'Les premiers temps', empire: 'L’Empire', moderne: 'La Chine moderne' };
 
@@ -264,3 +266,17 @@ export const MYTHES = [
     today: 'Le proverbe 八仙过海，各显神通, « les Huit Immortels traversent la mer, chacun montre ses pouvoirs », signifie que chacun peut réussir avec ses propres talents.',
   },
 ];
+
+if (!isFr) {
+  for (const k of Object.keys(ERAS)) ERAS[k] = tx(ERAS[k]);
+  for (const e of HISTOIRE) {
+    // Le nom de l'époque au milieu d'une phrase de la carte : « Lire la fiche des Tang », « Capitale sous les Tang »
+    e.nomDe = tx(`${e.fr}#de`); e.nomSous = tx(`${e.fr}#sous`);
+    for (const k of ['fr', 'line', 'dates']) e[k] = tx(e[k]);
+    e.text = e.text.map(p => tx(p)); e.retenir = e.retenir.map(r => tx(r));
+  }
+  for (const m of MYTHES) {
+    for (const k of ['fr', 'line', 'today']) m[k] = tx(m[k]);
+    m.text = m.text.map(p => tx(p));
+  }
+}

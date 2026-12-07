@@ -2,6 +2,8 @@
 // kind : 'j' = porte-bonheur (吉), 't' = à éviter (忌), 'jt' = les deux.
 // sons : deux mots qui se prononcent presque pareil [caractère, pinyin, sens] ; conseil : ce qu'il faut savoir sur place.
 // Les caractères chinois glissés dans les textes s'affichent en simplifié ou en traditionnel selon le réglage.
+// Dans une autre langue, les textes sont remplacés par leur traduction (js/i18n/*-culture.js, voir la fin du fichier).
+import { tx, isFr } from './i18n.js';
 
 export const SUP_GROUPS = [
   { id: 'nombres', hz: '数字', fr: 'Les nombres' },
@@ -195,3 +197,12 @@ export const SUPERSTITIONS = [
     conseil: 'Une petite phrase amusante à placer avec des amis : 左眼跳财 !',
   },
 ];
+
+if (!isFr) {
+  for (const g of SUP_GROUPS) g.fr = tx(g.fr);
+  for (const s of SUPERSTITIONS) {
+    for (const k of ['fr', 'line', 'conseil']) s[k] = tx(s[k]);
+    s.text = s.text.map(p => tx(p));
+    if (s.sons) for (const w of s.sons) w[2] = tx(w[2]);
+  }
+}
