@@ -180,7 +180,7 @@ function linkForm() {
   return `
     <div class="acct-form">
       ${syncOn() ? `
-        <p class="small"><b>${tx('Retrouver ma progression')}</b><br><span class="muted">${tx('Tapez votre numéro de compte (Profil › Compte sur l’autre appareil) et votre mot de passe.')}</span></p>
+        <p class="small"><b>${tx('Retrouver ma progression')}</b><br><span class="muted">${tx('Tapez votre numéro de compte (Réglages › Compte sur l’autre appareil) et votre mot de passe.')}</span></p>
         <input class="text-input" id="acct-id" autocomplete="username" autocapitalize="characters" placeholder="${tx('Numéro de compte (ABCD-2345)')}" aria-label="${tx('Numéro de compte')}">
         ${pw('acct-pass', tx('Mot de passe du compte'))}
         <div class="row-center"><button class="btn" data-act="acct-fetch">${tx('Récupérer ma progression')}</button></div>
@@ -216,7 +216,7 @@ function boxInner() {
     <div class="acct-form">
       ${lastKey ? `
         <p class="small ok-text"><b>${tx('Clé de liaison prête !')}</b></p>
-        <p class="small">${tx('Sur l’autre appareil : ouvrez l’app › Profil › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.')}</p>
+        <p class="small">${tx('Sur l’autre appareil : ouvrez l’app › Réglages › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.')}</p>
         <div class="row-center"><button class="btn" data-act="acct-share">${art('envoyer')} ${tx('Envoyer la clé')}</button><button class="btn ghost" data-act="acct-copy">${tx('Copier')}</button></div>
         <p class="small muted">${tx('La clé contient votre progression d’aujourd’hui, chiffrée : sans le mot de passe, elle est illisible. Pour transférer de nouveaux progrès plus tard, créez une nouvelle clé.')}</p>
         <button class="link" data-act="acct-mode" data-mode="">${tx('Terminé')}</button>` : `

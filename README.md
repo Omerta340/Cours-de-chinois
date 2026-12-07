@@ -60,15 +60,15 @@ L’app apparaît alors avec son icône, le visage de Bao sur une lune dorée, s
 
 ## Comment l’app est rangée
 
-Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran, vos pièces : un appui ouvre la boutique.
+Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque écran : votre série de jours, avec un petit anneau qui se remplit au fil de l’objectif du jour (un appui ouvre le détail de la semaine), et vos pièces (un appui ouvre la boutique).
 
 - **Accueil** : l’essentiel du jour. Juste sous Bao et son énergie : les révisions quand des mots attendent, puis la suite de la série. Ensuite le proverbe du jour, les défis, et le lundi le bilan de la semaine.
-- **Apprendre** : la série d’unités.
+- **Apprendre** : la série d’unités ; celles qui restent à débloquer tiennent dans une liste compacte, une ligne chacune.
 - **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
 - **Explorer** : la Bibliothèque pour relire les cours, le voyage, la culture chinoise, l’histoire et la mythologie.
-- **Profil** : sa carte de lettré, ses trophées, sa collection, ses amis et son compte.
+- **Profil** : sa carte de lettré, ses trophées, sa collection et ses amis.
 
-La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six catégories : Son, Voix et vitesse, Affichage, Apprentissage, Mes données et À propos. Chaque catégorie affiche un résumé des choix actuels et s’ouvre sur sa propre page ; l’affichage a un aperçu en direct de la taille du texte, des couleurs des tons et de l’écriture.
+La roue dentée, en haut à droite, ouvre les **réglages**, rangés en sept catégories : Son, Voix et vitesse, Affichage, Apprentissage, Compte (sauvegarde en ligne, autre appareil, fichier de sauvegarde), Mes données et À propos. Chaque catégorie affiche un résumé des choix actuels et s’ouvre sur sa propre page ; l’affichage a un aperçu en direct de la taille du texte, des couleurs des tons et de l’écriture.
 
 ## À quoi sert l’app ?
 
@@ -153,10 +153,10 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en six cat�
 Votre progression reste **sur votre appareil**. Seules trois choses peuvent passer par un petit serveur ([Supabase](https://supabase.com)) :
 
 - **La carte d’ami** contient seulement le pseudo, l’image de profil, le trésor exposé et les chiffres de progression (niveau, série, mots, unités, brevets, badges, jardin, fêtes). Elle est publiée seulement si vous avez choisi un pseudo. Seul votre appareil peut la modifier, grâce à une clé secrète qui ne le quitte jamais. Personne ne peut lister les cartes : on ne lit que celles dont on connaît le numéro d’ami, c’est-à-dire celles de ses amis.
-- **La sauvegarde en ligne**, seulement si vous créez un compte (Profil › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien. Votre carte santé reste sur votre appareil, et n’en part que dans cette sauvegarde chiffrée.
+- **La sauvegarde en ligne**, seulement si vous créez un compte (Réglages › Compte). Votre progression est **chiffrée sur votre appareil** avec votre mot de passe avant d’être envoyée : le serveur ne garde qu’un bloc illisible. Pour la récupérer sur un autre appareil, il faut votre numéro de compte et votre mot de passe. Personne ne peut retrouver ce mot de passe pour vous : notez-le bien. Votre carte santé reste sur votre appareil, et n’en part que dans cette sauvegarde chiffrée.
 - **Les duels** : les numéros d’ami des deux joueurs, les questions et les scores.
 
-Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre avec une **clé de liaison chiffrée** (Profil › Compte), ou l’enregistrer dans un **fichier de sauvegarde**.
+Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre avec une **clé de liaison chiffrée** (Réglages › Compte), ou l’enregistrer dans un **fichier de sauvegarde**.
 
 ## Côté technique
 

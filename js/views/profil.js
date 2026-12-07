@@ -1,4 +1,4 @@
-// Onglet Profil : Moi (carte de lettré, statistiques), Trophées, Collection, Amis, Compte.
+// Onglet Profil : Moi (carte de lettré, statistiques), Trophées, Collection, Amis. Le compte est dans les Réglages.
 import { WORDS } from '../data.js';
 import { $, esc, icon, hz, toast, save, load, state, settings, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
 import { isMastered, streak, today, dayStats, totals, toneCount, todayCount, lastDays } from '../store.js';
@@ -46,7 +46,7 @@ export function registerCardHTML() {
 
 /* ---------- Onglet Profil ---------- */
 
-const SECS = [['moi', tx('Moi')], ['trophees', tx('Trophées')], ['collection', tx('Collection')], ['amis', tx('Amis')], ['compte', tx('Compte')]];
+const SECS = [['moi', tx('Moi')], ['trophees', tx('Trophées')], ['collection', tx('Collection')], ['amis', tx('Amis')]];
 
 export function viewProfil() {
   if (!state.profSec) state.profSec = load('profSec', 'moi');
@@ -58,7 +58,6 @@ export function viewProfil() {
   if (state.profSec === 'trophees') body = trophiesHTML();
   else if (state.profSec === 'collection') body = p ? collectionHTML(p) : needRegister(tx('Inscrivez-vous au registre pour porter vos images, vos couleurs et vos titres.'));
   else if (state.profSec === 'amis') body = viewAmis({ inline: true });
-  else if (state.profSec === 'compte') body = compteHTML();
   else body = moiHTML();
   return seg + body;
 }
@@ -364,9 +363,9 @@ function collectionHTML(p) {
     </div>`;
 }
 
-/* ---------- Compte et sauvegarde ---------- */
+/* ---------- Compte et sauvegarde (page Compte des Réglages) ---------- */
 
-function compteHTML() {
+export function compteHTML() {
   return `
     <h3 class="section-title">${tx('Mon compte')}</h3>
     ${accountSectionHTML()}
@@ -441,6 +440,8 @@ export const profilActions = {
   },
   'open-carte'(el) { openCarte(el?.dataset?.sec || 'moi'); },
   'open-stats'() { openSheet(`<div class="sheet-list stats-sheet">${statsHTML()}</div>`); },
+  // La série et l'objectif du jour, depuis le compteur en haut de l'écran
+  'streak-open'() { openSheet(`<div class="sheet-list streak-sheet">${streakCard()}</div>`); },
   'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
   'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
   'coll-tab'(el) { collTab = el.dataset.id; rerender(); },

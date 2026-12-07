@@ -354,6 +354,20 @@ function unitHTML(u, next) {
     </div>`;
 }
 
+// Les unités encore verrouillées : une liste compacte, une ligne par unité (un appui dit comment l'ouvrir)
+function lockedListHTML(units) {
+  if (!units.length) return '';
+  return `
+    <div class="card units-locked">
+      <p class="eyebrow">${tx('{n} unité à venir|{n} unités à venir', { n: units.length })}</p>
+      <ol class="locked-list">${units.map(u => `
+        <li><button class="locked-row" data-act="unit-toggle" data-id="${u.id}" aria-label="${tx('Unité {n}', { n: unitIndex(u) + 1 })} : ${esc(u.title)}, ${tx('verrouillée')}">
+          <span class="lr-n">${unitIndex(u) + 1}</span><span class="lr-t">${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></span>${icon('lock')}
+        </button></li>`).join('')}
+      </ol>
+    </div>`;
+}
+
 export function viewApprendre() {
   const run = currentRun() || (state.run?.ended ? state.run : null);
   if (run && state.runOpen) return runHTML(run);
@@ -368,7 +382,7 @@ export function viewApprendre() {
     ${nextCardHTML()}
     ${placementCardHTML()}
     ${erreursCardHTML()}
-    <div class="units">${UNITS.map(u => unitHTML(u, next)).join('')}</div>`;
+    <div class="units">${UNITS.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(UNITS.filter(u => !unitOpen(u)))}</div>`;
 }
 
 /* ---------- Actions ---------- */

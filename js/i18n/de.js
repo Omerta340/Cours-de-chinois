@@ -1943,4 +1943,11 @@ export default {
   "Un nuage porte-bonheur sur lequel Bao flotte doucement, comme les immortels des légendes.": "Eine Glückswolke, auf der Bao sanft schwebt, wie die Unsterblichen der Legenden.",
   "L’aura dorée": "Die goldene Aura",
   "La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.": "Das Licht der Weisheit, für alle, die sämtliche Feste des Jahres erlebt haben.",
+  "Série : {n} jour. Objectif du jour : {k} sur {g}|Série : {n} jours. Objectif du jour : {k} sur {g}": "Serie: {n} Tag. Tagesziel: {k} von {g}|Serie: {n} Tage. Tagesziel: {k} von {g}",
+  "Sauvegarde en ligne active · autre appareil · fichier de sauvegarde": "Online-Sicherung aktiv · anderes Gerät · Sicherungsdatei",
+  "Sauvegarde en ligne, autre appareil, fichier de sauvegarde": "Online-Sicherung, anderes Gerät, Sicherungsdatei",
+  "Tapez votre numéro de compte (Réglages › Compte sur l’autre appareil) et votre mot de passe.": "Gib deine Kontonummer (Einstellungen › Konto auf dem anderen Gerät) und dein Passwort ein.",
+  "Sur l’autre appareil : ouvrez l’app › Réglages › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.": "Auf dem anderen Gerät: App öffnen › Einstellungen › Konto › „Ich habe schon ein Konto“, Schlüssel einfügen und Passwort eingeben.",
+  "{n} unité à venir|{n} unités à venir": "{n} weitere Einheit|{n} weitere Einheiten",
+  "verrouillée": "gesperrt",
 };

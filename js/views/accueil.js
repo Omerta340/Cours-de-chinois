@@ -58,7 +58,7 @@ function backupReminder() {
   if (cloudActive()) return '';
   const last = load('lastBackup', 0);
   if (xp() < 300 || today() - last < 14) return '';
-  return `<button class="slim-row" data-act="open-carte" data-sec="compte">${art('coffre')}
+  return `<button class="slim-row" data-act="settings" data-cat="compte">${art('coffre')}
     <span><b>${tx('Pensez à sauvegarder')}</b> · ${syncOn() ? tx('activez la sauvegarde en ligne avec un compte') : last ? tx('dernière sauvegarde il y a plus de 2 semaines') : tx('votre progression n’est que sur cet iPhone')}</span>${icon('play')}</button>`;
 }
 

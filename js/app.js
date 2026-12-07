@@ -1,5 +1,6 @@
 // Point d'entrée : onglets, rendu et actions.
-import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings } from './core.js';
+import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings, settings, art } from './core.js';
+import { streak, todayCount } from './store.js';
 import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
@@ -86,6 +87,11 @@ function render(keepScroll = true) {
       : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="${tx('Retour')}">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
   }
+  // La série de jours et l'objectif du jour (l'anneau se remplit), en haut de chaque écran
+  const s = streak(), done = todayCount(), goal = settings.goal;
+  const dayBtn = $('#day-btn');
+  dayBtn.innerHTML = `<span class="day-ring${done >= goal ? ' full' : ''}" style="--p:${Math.min(100, Math.round((done / goal) * 100))}"><span>${art('lanterne')}</span></span><b>${s}</b>`;
+  dayBtn.setAttribute('aria-label', tx('Série : {n} jour. Objectif du jour : {k} sur {g}|Série : {n} jours. Objectif du jour : {k} sur {g}', { n: s, k: Math.min(done, goal), g: goal }));
   // Les pièces, en haut de chaque écran (un appui ouvre la boutique)
   const boost = boostLeft();
   $('#coins-btn').innerHTML = `${coinIcon()}<b id="coins-n">${coins()}</b>${boost ? '<i class="boost-badge">×2</i>' : ''}`;

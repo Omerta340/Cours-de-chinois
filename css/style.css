@@ -2250,6 +2250,15 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .unit.open:not(.is-done) .lesson-seal { background: var(--accent); color: #fff; transform: rotate(-3deg); }
 .unit.open:not(.is-done) .lesson-seal .hz * { color: inherit; }
 .unit.locked { opacity: .55; }
+/* Unités verrouillées : une liste compacte, une ligne par unité */
+.units-locked { padding: 12px 14px 4px; }
+.locked-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.locked-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 2px; font-size: 14px; border-top: 1px solid var(--line); }
+.locked-list li:first-child .locked-row { border-top: 0; }
+.lr-n { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.lr-t { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.lr-t .hz-inline { font-size: 13px; }
+.locked-row > .ic { flex: none; width: 14px; height: 14px; color: var(--muted); }
 .unit.locked .unit-head > .ic { color: var(--muted); }
 .unit.open { box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
 .unit-body { padding: 0 14px 14px; display: grid; gap: 8px; }
@@ -2337,6 +2346,23 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .coins-btn.on { box-shadow: 0 0 0 2px var(--accent); }
 .coins-btn:active { transform: scale(.95); }
 .coins-btn + .gear { margin-left: -4px; }
+/* La série de jours et l'anneau de l'objectif du jour, à côté des pièces */
+.day-btn {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 3px 9px 3px 3px; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow);
+  font-size: 14px; color: var(--ink);
+}
+.day-btn b { font-variant-numeric: tabular-nums; }
+.day-btn:active { transform: scale(.95); }
+.day-btn + .coins-btn { margin-left: -4px; }
+.day-ring {
+  --p: 0; width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface-2) 0);
+}
+.day-ring > span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--surface); }
+.day-ring .art { width: 14px; height: 14px; filter: grayscale(1) opacity(.55); }
+.day-ring.full .art { filter: none; }
+.streak-sheet .streak-card { margin: 0; box-shadow: none; }
 .boost-badge {
   position: absolute; top: -7px; right: -6px; font-style: normal; font-size: 10px; font-weight: 800;
   padding: 1px 5px; border-radius: 99px; background: var(--accent); color: #fff;

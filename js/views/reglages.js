@@ -3,6 +3,8 @@ import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast,
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 import { tx, LANGS, lang, lower } from '../i18n.js';
+import { compteHTML } from './profil.js';
+import { cloudActive } from './compte.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -75,7 +77,7 @@ function previewHTML() {
 const THEMES = { auto: tx('Auto'), light: tx('Clair'), dark: tx('Sombre') };
 const SIZES = { 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
 
-/* ---------- Les six catégories : chacune a sa page ---------- */
+/* ---------- Les sept catégories : chacune a sa page ---------- */
 
 const CATS = [
   {
@@ -139,10 +141,15 @@ const CATS = [
     },
   },
   {
+    // Le compte (sauvegarde en ligne, autre appareil) et la sauvegarde en fichier
+    id: 'compte', seal: '账', ico: 'envoyer', title: tx('Compte'),
+    sum: () => (cloudActive() ? tx('Sauvegarde en ligne active · autre appareil · fichier de sauvegarde') : tx('Sauvegarde en ligne, autre appareil, fichier de sauvegarde')),
+    page: () => `<div class="set-compte">${compteHTML()}</div>`,
+  },
+  {
     id: 'donnees', seal: '存', ico: 'coffre', title: tx('Mes données'),
-    sum: () => `${tx('Sauvegarde et compte')} · ${tx('erreurs signalées')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
-    rows: () => row(tx('Sauvegarde et compte'), tx('Sauvegarder, restaurer ou retrouver sa progression : Profil › Compte'), `<button class="btn small" data-act="open-carte" data-sec="compte">${tx('Ouvrir')}</button>`)
-      + row(`${tx('Erreurs signalées')} <span class="set-val">${reportCount()}</span>`, tx('La liste des erreurs que vous avez notées, à partager'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
+    sum: () => `${tx('erreurs signalées')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
+    rows: () => row(`${tx('Erreurs signalées')} <span class="set-val">${reportCount()}</span>`, tx('La liste des erreurs que vous avez notées, à partager'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
       + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
   },
   {
@@ -185,7 +192,7 @@ function pageHTML(c) {
       <span class="set-seal" aria-hidden="true">${hz(c.seal)}</span>
       <div><small class="muted">${tx('Réglages')}</small><h2>${c.title}</h2></div>
     </header>
-    <div class="set-card">${c.rows()}</div>`;
+    ${c.page ? c.page() : `<div class="set-card">${c.rows()}</div>`}`;
 }
 
 function settingsHTML() {

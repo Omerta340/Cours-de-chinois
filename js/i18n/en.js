@@ -1943,4 +1943,11 @@ export default {
   "Un nuage porte-bonheur sur lequel Bao flotte doucement, comme les immortels des légendes.": "A lucky cloud on which Bao gently floats, like the immortals of legend.",
   "L’aura dorée": "The golden aura",
   "La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.": "The light of wisdom, for those who have celebrated every festival of the year.",
+  "Série : {n} jour. Objectif du jour : {k} sur {g}|Série : {n} jours. Objectif du jour : {k} sur {g}": "Streak: {n} day. Daily goal: {k} out of {g}|Streak: {n} days. Daily goal: {k} out of {g}",
+  "Sauvegarde en ligne active · autre appareil · fichier de sauvegarde": "Online backup on · other device · backup file",
+  "Sauvegarde en ligne, autre appareil, fichier de sauvegarde": "Online backup, other device, backup file",
+  "Tapez votre numéro de compte (Réglages › Compte sur l’autre appareil) et votre mot de passe.": "Type your account number (Settings › Account on the other device) and your password.",
+  "Sur l’autre appareil : ouvrez l’app › Réglages › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.": "On the other device: open the app › Settings › Account › “I already have an account”, paste the key and type your password.",
+  "{n} unité à venir|{n} unités à venir": "{n} unit to come|{n} units to come",
+  "verrouillée": "locked",
 };

@@ -1943,4 +1943,11 @@ export default {
   "Un nuage porte-bonheur sur lequel Bao flotte doucement, comme les immortels des légendes.": "Una nube de la suerte sobre la que Bao flota suavemente, como los inmortales de las leyendas.",
   "L’aura dorée": "El aura dorada",
   "La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.": "La luz de la sabiduría, para quienes han vivido todas las fiestas del año.",
+  "Série : {n} jour. Objectif du jour : {k} sur {g}|Série : {n} jours. Objectif du jour : {k} sur {g}": "Racha: {n} día. Objetivo del día: {k} de {g}|Racha: {n} días. Objetivo del día: {k} de {g}",
+  "Sauvegarde en ligne active · autre appareil · fichier de sauvegarde": "Copia en línea activa · otro dispositivo · archivo de copia",
+  "Sauvegarde en ligne, autre appareil, fichier de sauvegarde": "Copia en línea, otro dispositivo, archivo de copia",
+  "Tapez votre numéro de compte (Réglages › Compte sur l’autre appareil) et votre mot de passe.": "Escribe tu número de cuenta (Ajustes › Cuenta en el otro dispositivo) y tu contraseña.",
+  "Sur l’autre appareil : ouvrez l’app › Réglages › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.": "En el otro dispositivo: abre la app › Ajustes › Cuenta › «Ya tengo una cuenta», pega la clave y escribe tu contraseña.",
+  "{n} unité à venir|{n} unités à venir": "{n} unidad por venir|{n} unidades por venir",
+  "verrouillée": "bloqueada",
 };
