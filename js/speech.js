@@ -70,11 +70,14 @@ export function listen(target, targetPy) {
 
 // Renvoie { method, ok, heard?, reason?, sylls?, plot? }. À appeler pendant un appui (iOS n'ouvre le micro qu'à ce moment-là).
 // onLevel(0..1) : le volume de la voix pendant l'écoute des tons
-export async function checkWord(w, method = speechMethod(), { onLevel } = {}) {
+// phrase : une phrase entière (chaque mot y est jugé à sa place ; les mots sont séparés par « | » dans le pinyin)
+export async function checkWord(w, method = speechMethod(), { onLevel, phrase = false } = {}) {
   if (method === 'auto') return { method, ...(await listen(w.hanzi, w.py)) };
-  const { samples, rate } = await recordVoice(4000, onLevel);
+  // Une phrase demande plus de temps qu'un mot (environ 0,45 s par syllabe)
+  const { samples, rate } = await recordVoice(Math.max(4000, Math.min(9000, 1500 + 450 * tonesOf(w.py).length)), onLevel);
   lastVoice = { samples, rate, word: w.hanzi };
-  return { method: 'tons', ...analyseTones(samples, rate, tonesOf(w.py)) };
+  const words = phrase ? w.py.split('|').map(x => tonesOf(x).length).filter(Boolean) : null;
+  return { method: 'tons', ...analyseTones(samples, rate, tonesOf(w.py), { words }) };
 }
 
 /* ---------- Réécouter sa voix ---------- */

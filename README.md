@@ -65,7 +65,7 @@ Cinq onglets, et l’app s’ouvre toujours sur l’accueil. En haut de chaque �
 - **Accueil** : l’essentiel du jour. Juste sous Bao et son énergie : les révisions quand des mots attendent, puis la suite de la série. Ensuite le proverbe du jour, les défis, et le lundi le bilan de la semaine.
 - **Apprendre** : la série d’unités ; celles qui restent à débloquer tiennent dans une liste compacte, une ligne chacune.
 - **Jouer** : l’entraînement rapide, les mini-jeux et les examens impériaux.
-- **Explorer** : la Bibliothèque pour relire les cours, le voyage, la culture chinoise, l’histoire et la mythologie.
+- **Explorer** : la Bibliothèque pour relire les cours, le voyage, la culture chinoise, l’histoire et la mythologie. Une vignette seule sur sa ligne prend toute la largeur.
 - **Profil** : sa carte de lettré, ses trophées, sa collection et ses amis.
 
 La roue dentée, en haut à droite, ouvre les **réglages**, rangés en sept catégories : Son, Voix et vitesse, Affichage, Apprentissage, Compte (sauvegarde en ligne, autre appareil, fichier de sauvegarde), Mes données et À propos. Chaque catégorie affiche un résumé des choix actuels et s’ouvre sur sa propre page ; l’affichage a un aperçu en direct de la taille du texte, des couleurs des tons et de l’écriture.
@@ -74,10 +74,10 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en sept cat
 
 ### Apprendre pas à pas, avec la série
 - **16 unités** : les tons, saluer, se présenter, compter, la famille, le temps, manger, se repérer…
-- Chaque unité compte **4 parties courtes**. Les trois premières mélangent les exercices : découvrir un mot, retrouver son sens, l’écouter, reconnaître le caractère ou le ton, comprendre une phrase, remettre une phrase dans l’ordre, prononcer, tracer au doigt. La quatrième est le **brevet de l’unité**.
+- Chaque unité compte **4 parties courtes**. Les trois premières mélangent les exercices : découvrir un mot, retrouver son sens, l’écouter, reconnaître le caractère ou le ton, distinguer deux mots aux tons proches (买 mǎi « acheter » / 卖 mài « vendre »), comprendre une phrase, remettre une phrase dans l’ordre, prononcer, écouter et répéter une phrase du dialogue, tracer au doigt. La quatrième est le **brevet de l’unité**.
 - **Un bouton Indice** dans tous les exercices, sauf en Expert et aux examens. Chaque indice baisse l’XP de la question : −40 %, puis −65 %, puis −80 %.
-- **Prononcer, avec la courbe de sa voix** : l’app trace la mélodie de votre voix par-dessus celle attendue pour chaque syllabe, donne de 1 à 3 étoiles et indique le ton à reprendre. On peut réécouter sa voix, ou le modèle puis sa voix. En indice, la mélodie de chaque ton s’affiche avant de parler.
-- **Tracer au doigt**, en trois étapes : regarder l’ordre des traits, tracer en suivant la flèche (chaque trait est nommé : 撇 piě, « descend vers la gauche »…), puis de mémoire pour plus d’XP. Chaque tracé reçoit des étoiles.
+- **Prononcer, avec la courbe de sa voix** : l’app trace la mélodie de votre voix par-dessus celle attendue pour chaque syllabe, donne de 1 à 3 étoiles et indique le ton à reprendre. On peut réécouter sa voix, ou le modèle puis sa voix. En indice, la mélodie de chaque ton s’affiche avant de parler. Les phrases des dialogues se répètent en entier : la phrase est réussie dès que 2 syllabes sur 3 sont justes, et celles à reprendre s’affichent en rouge.
+- **Tracer au doigt**, en trois étapes : regarder l’ordre des traits, tracer en suivant la flèche (chaque trait est nommé : 撇 piě, « descend vers la gauche »…), puis de mémoire pour plus d’XP (20 XP avec le modèle, 30 de mémoire, moins en cas d’erreur). Chaque tracé reçoit des étoiles.
 - **Une petite musique chinoise** salue chaque réussite : guzheng, flûte de bambou, tambour et gong, plus ample pour une unité, un brevet ou un nouveau niveau.
 - **Tout est enregistré après chaque réponse** : on reprend exactement là où on s’était arrêté.
 - **Un test de placement** de 2 minutes valide directement les unités déjà connues.
@@ -141,7 +141,7 @@ La roue dentée, en haut à droite, ouvre les **réglages**, rangés en sept cat
 
 ### Rester motivé
 - **Bao le panda**, petit moine de Shaolin en robe safran, chapelet au cou, vous accompagne. Sa pose suit son énergie : il salue poing contre paume, boit son thé, bâille appuyé sur son bâton, puis s’endort en méditant sur son coussin. Les mini-jeux, les scènes du jeu de rôle et les duels le fatiguent ; apprendre ne le fatigue jamais (la série, les révisions, l’entraînement, les brevets et les examens sont gratuits). Il se repose tout seul, et quand il dort, seuls ces jeux rapportent moitié moins. On peut lui offrir un thé ou du bambou, et, en le touchant sur l’accueil, lui faire porter les accessoires trouvés.
-- Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or. Une bonne réponse sur les tons rapporte autant qu’une question de quiz ; une mauvaise réponse ne rapporte pas d’XP, mais le mot revient dans les révisions.
+- Expérience, **grades des examens impériaux**, badges, défis du jour et **trophées** en bronze, argent et or. Une bonne réponse sur les tons rapporte autant qu’une question de quiz ; une mauvaise réponse ne rapporte pas d’XP, mais le mot revient dans les révisions. Chaque niveau demande 30 XP de plus que le précédent (100 XP pour le premier, environ 40 000 XP au total pour le niveau 50). Le même mini-jeu rejoué le même jour rapporte moins : 100 %, puis 50 %, puis 25 %.
 - **L’objectif du jour** et la série de jours : la série, les révisions, les jeux, le jeu de rôle et les histoires comptent tous.
 - **Le bilan de la semaine**, chaque lundi : jours d’entraînement, mots appris et maîtrisés, parties, XP, comparés à la semaine d’avant, avec les mots à revoir.
 - **Ma collection** : les trésors, toutes les images de profil, couleurs, titres, badges, éléments du jardin et récompenses de fêtes, à porter en un geste. Ce qui reste à débloquer n’apparaît qu’en ombre, derrière une brume et des nuages à l’aquarelle qui dérivent doucement.
@@ -160,7 +160,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 
 ## Côté technique
 
-- Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne.
+- Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne. Elle s’ouvre aussitôt depuis sa copie sur l’appareil ; quand une nouvelle version est prête, un bandeau « Nouvelle version de l’app prête · Relancer » propose de la charger.
 - Traductions : chaque texte est écrit en français dans le code, puis remplacé à l’affichage par sa traduction, tirée de dictionnaires (`js/i18n/`) : un pour l’interface, un pour les contenus des leçons, un pour la culture, dans chaque langue.
 - Illustrations peintes pour l’app, à l’encre et à l’aquarelle, en haute définition pour rester nettes sur les écrans d’iPhone.
 - Ressources libres utilisées :

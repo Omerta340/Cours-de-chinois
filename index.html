@@ -15,6 +15,80 @@
   <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <!-- Premier lancement : tous les modules de l’app demandés dès le début, en parallèle (sinon ils arrivent en cascade).
+       Liste à tenir à jour avec les imports (un module oublié est simplement chargé plus tard). -->
+  <link rel="modulepreload" href="js/app.js">
+  <link rel="modulepreload" href="js/core.js">
+  <link rel="modulepreload" href="js/pinyin.js">
+  <link rel="modulepreload" href="js/trad.js">
+  <link rel="modulepreload" href="js/audio-index.js">
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/data.js">
+  <link rel="modulepreload" href="js/views/accueil.js">
+  <link rel="modulepreload" href="js/views/extras.js">
+  <link rel="modulepreload" href="js/game.js">
+  <link rel="modulepreload" href="js/fx.js">
+  <link rel="modulepreload" href="js/victoire.js">
+  <link rel="modulepreload" href="js/cordes.js">
+  <link rel="modulepreload" href="js/voyage.js">
+  <link rel="modulepreload" href="js/scenes.js">
+  <link rel="modulepreload" href="js/energie.js">
+  <link rel="modulepreload" href="js/fetes.js">
+  <link rel="modulepreload" href="js/art.js">
+  <link rel="modulepreload" href="js/tresors.js">
+  <link rel="modulepreload" href="js/views/tresors.js">
+  <link rel="modulepreload" href="js/views/evenements.js">
+  <link rel="modulepreload" href="js/views/mots.js">
+  <link rel="modulepreload" href="js/writer.js">
+  <link rel="modulepreload" href="js/traits.js">
+  <link rel="modulepreload" href="js/speech.js">
+  <link rel="modulepreload" href="js/tons-voix.js">
+  <link rel="modulepreload" href="js/views/record.js">
+  <link rel="modulepreload" href="js/views/report.js">
+  <link rel="modulepreload" href="js/serie.js">
+  <link rel="modulepreload" href="js/views/tons.js">
+  <link rel="modulepreload" href="js/views/serie.js">
+  <link rel="modulepreload" href="js/views/quiz.js">
+  <link rel="modulepreload" href="js/views/brevets.js">
+  <link rel="modulepreload" href="js/views/jeux.js">
+  <link rel="modulepreload" href="js/views/explorer.js">
+  <link rel="modulepreload" href="js/views/zodiaque.js">
+  <link rel="modulepreload" href="js/views/jardin.js">
+  <link rel="modulepreload" href="js/jardin-sprites.js">
+  <link rel="modulepreload" href="js/musique.js">
+  <link rel="modulepreload" href="js/views/boutique.js">
+  <link rel="modulepreload" href="js/views/partage.js">
+  <link rel="modulepreload" href="js/views/duels.js">
+  <link rel="modulepreload" href="js/amis-sync.js">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/views/amis.js">
+  <link rel="modulepreload" href="js/views/carte.js">
+  <link rel="modulepreload" href="js/villes.js">
+  <link rel="modulepreload" href="js/recits.js">
+  <link rel="modulepreload" href="js/views/compte.js">
+  <link rel="modulepreload" href="js/views/semaine.js">
+  <link rel="modulepreload" href="js/views/logique.js">
+  <link rel="modulepreload" href="js/views/pinceau.js">
+  <link rel="modulepreload" href="js/views/reglages.js">
+  <link rel="modulepreload" href="js/views/profil.js">
+  <link rel="modulepreload" href="js/charts.js">
+  <link rel="modulepreload" href="js/views/fiches.js">
+  <link rel="modulepreload" href="js/views/lecture.js">
+  <link rel="modulepreload" href="js/views/role.js">
+  <link rel="modulepreload" href="js/views/recits.js">
+  <link rel="modulepreload" href="js/superstitions.js">
+  <link rel="modulepreload" href="js/views/voyage.js">
+  <link rel="modulepreload" href="js/horsligne.js">
+  <link rel="modulepreload" href="js/sante.js">
+  <link rel="modulepreload" href="js/views/onboarding.js">
+  <script>
+    // Les dictionnaires de la langue choisie (hors français), demandés eux aussi dès le début
+    try {
+      const l = JSON.parse(localStorage.getItem('zhongwen_settings') || '{}').lang;
+      if (['en', 'es', 'de'].includes(l)) for (const f of [l, l + '-contenu', l + '-culture']) document.head.insertAdjacentHTML('beforeend', '<link rel="modulepreload" href="js/i18n/' + f + '.js">');
+    } catch {}
+  </script>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>

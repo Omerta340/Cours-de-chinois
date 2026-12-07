@@ -452,7 +452,7 @@ export function speakCurrent(s) {
   if (!q || s.pos >= s.questions.length) return;
   const m = q.mode || s.mode;
   // Une syllabe de l'unité des tons : on ne peut trouver son pinyin qu'en l'entendant
-  if (m === 'audio-hanzi' || m === 'drill' || (m === 'hanzi-py' && q.word?.id.startsWith('drill|'))) speak(q.word.hanzi);
+  if (m === 'audio-hanzi' || m === 'paire' || m === 'drill' || (m === 'hanzi-py' && q.word?.id.startsWith('drill|'))) speak(q.word.hanzi);
   else if (m === 'decouvrir') autoSpeak(q.word.hanzi);
   else if (m === 'tonintro') autoSpeak(TONES[q.tone - 1].say);
 }
@@ -499,7 +499,8 @@ function parlerHTML(s, onQuit) {
   const hidePy = noPinyin(s) && q.ok === null && !q.hint;
   const prompt = `${topBar(s, onQuit)}
     <div class="card prompt">
-      <span class="hz huge">${hidePy ? hz(w.hanzi) : hz(w.hanzi, w.py)}</span>
+      ${q.phrase ? `<p class="eyebrow">${tx('Écouter et répéter')}</p>` : ''}
+      <span class="hz ${q.phrase ? 'big' : 'huge'}">${hidePy ? hz(w.hanzi) : hz(w.hanzi, w.py)}</span>
       ${hidePy ? '' : `<span class="py-big">${pinyinHTML(w.py)}</span>`}
       <span class="muted">${esc(w.fr)}</span>
     </div>
@@ -509,9 +510,9 @@ function parlerHTML(s, onQuit) {
     ? `<button class="btn wide ${q.ok ? '' : 'ghost'}" data-act="quiz-next">${q.ok ? tx('Suivant') : tx('Passer')}</button>` : '';
   const tons = q.method === 'tons';
   const status = q.listening
-    ? `<p class="center muted">${tons ? tx('J’écoute… dites le mot (je m’arrête tout seul).') : tx('J’écoute… parlez maintenant.')}</p>`
+    ? `<p class="center muted">${tons ? (q.phrase ? tx('J’écoute… dites la phrase (je m’arrête tout seul).') : tx('J’écoute… dites le mot (je m’arrête tout seul).')) : tx('J’écoute… parlez maintenant.')}</p>`
     : q.res ? speakResultHTML(q.res, w)
-    : `<p class="center muted">${tx('Écoutez le modèle, puis touchez le micro et prononcez le mot.')}${tons ? `<br><span class="small">${tx('L’app écoute la mélodie de votre voix et vérifie vos tons.')}</span>` : ''}</p>`;
+    : `<p class="center muted">${q.phrase ? tx('Écoutez le modèle, puis touchez le micro et répétez la phrase.') : tx('Écoutez le modèle, puis touchez le micro et prononcez le mot.')}${tons ? `<br><span class="small">${tx('L’app écoute la mélodie de votre voix et vérifie vos tons.')}</span>` : ''}</p>`;
   // Changer de méthode d'écoute
   const other = q.listening ? '' : !tons && canAnalyse
     ? `<p class="center"><button class="link" data-act="parler-method" data-m="tons">${tx('La reconnaissance ne marche pas ? Faire vérifier mes tons à la place')}</button></p>`
@@ -564,6 +565,8 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   else if (mode === 'hanzi-py') prompt = `<span class="hz huge">${hz(w.hanzi)}</span><span class="muted">${esc(w.fr)}</span>${sayBtn(w.hanzi, tx('Écouter'), 'mid')}`;
   else if (mode === 'fr-hanzi') prompt = `<span class="fr-big">${esc(w.fr)}</span>`;
   else if (mode === 'py-hanzi') prompt = `<span class="py-huge">${pinyinHTML(w.py)}</span>`;
+  // Paire de tons : même son, ton différent ; on écoute et on choisit le mot entendu
+  else if (mode === 'paire') prompt = `<p class="eyebrow">${tx('Même son, autre ton')}</p><button class="play-big" data-act="say" data-say="${esc(w.hanzi)}" aria-label="${tx('Écouter')}">${icon('sound')}</button><span class="muted small">${tx('Lequel entendez-vous ?')}</span>`;
   else prompt = `<button class="play-big" data-act="say" data-say="${esc(w.hanzi)}" aria-label="${tx('Écouter')}">${icon('sound')}</button>`;
 
   const removed = item.removed || [];
@@ -575,10 +578,11 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
     let label;
     if (mode === 'hanzi-fr') label = `<span>${esc(o.fr)}</span>`;
     else if (mode === 'hanzi-py') label = `<span class="py-opt">${pinyinHTML(o.py)}</span>`;
+    else if (mode === 'paire') label = `<span class="hz">${hz(o.hanzi)}</span><span class="py-opt">${pinyinHTML(o.py)}</span><small class="opt-fr">${esc(o.fr)}</small>`;
     else label = `<span class="hz">${hz(o.hanzi)}</span>${showPy(s, item) && mode !== 'py-hanzi' ? `<small class="opt-py">${pinyinHTML(o.py)}</small>` : ''}`;
     return `<button class="opt ${cls}" data-act="quiz-answer" data-i="${i}" ${answered || removed.includes(i) ? 'disabled' : ''}>${label}</button>`;
   }).join('');
-  const pyHidden = !showPy(s, item) && mode !== 'py-hanzi' && mode !== 'hanzi-py';
+  const pyHidden = !showPy(s, item) && mode !== 'py-hanzi' && mode !== 'hanzi-py' && mode !== 'paire';
   const canHint = !answered && (pyHidden || item.options.length - removed.length > 2);
   const hintBar = answered ? '' : hintBarHTML(s, item, canHint, { fresh: item.fresh });
 
@@ -589,6 +593,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
       <span>${pinyinHTML(w.py)} — ${esc(w.fr)}</span>
       ${sayBtn(w.hanzi)}
     </div>
+    ${mode === 'paire' ? `<div class="paire-autres">${item.options.filter(o => o !== w).map(o => `<span>${tx('Et l’autre :')} <span class="hz">${hz(o.hanzi)}</span> ${pinyinHTML(o.py)} — ${esc(o.fr)}</span>${sayBtn(o.hanzi)}`).join('')}</div>` : ''}
     ${item.requeued ? `<p class="center small muted">${tx('Pas de souci : ce mot reviendra à la fin de la série pour vous entraîner.')}</p>` : ''}
     ${hintNote(item)}
     ${nextBtn(s)}` : '';
@@ -596,7 +601,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   return `${topBar(s, onQuit, s.diff === 'expert' && !answered)}
     <div class="card prompt">${prompt}</div>
     ${hintBar}
-    <div class="opts ${mode === 'hanzi-fr' || mode === 'hanzi-py' ? 'text' : ''}">${opts}</div>
+    <div class="opts ${mode === 'hanzi-fr' || mode === 'hanzi-py' ? 'text' : mode === 'paire' ? 'paire' : ''}">${opts}</div>
     ${fb}`;
 }
 
@@ -684,12 +689,13 @@ export const quizActions = {
       const mode = item.mode || s.mode;
       // Dans la série, les mauvaises réponses restent des mots déjà appris
       const distinct = s.serie ? 'pool' : distinctFor(s.diff);
-      s.questions.push({ ...makeChoice(item.word, s.pool?.length >= 4 ? s.pool : WORDS, mode, item.options.length, { distinct }), mode: item.mode, retry: true, showPy: true });
+      if (mode === 'paire') s.questions.push({ ...item, options: shuffle(item.options), picked: null, removed: [], hint: 0, requeued: false, retry: true });
+      else s.questions.push({ ...makeChoice(item.word, s.pool?.length >= 4 ? s.pool : WORDS, mode, item.options.length, { distinct }), mode: item.mode, retry: true, showPy: true });
       item.requeued = true;
     }
     keep(s);
     rerender();
-    if ((item.mode || s.mode) !== 'audio-hanzi') autoSpeak(item.word.hanzi);
+    if (!['audio-hanzi', 'paire'].includes(item.mode || s.mode)) autoSpeak(item.word.hanzi);
   },
   'quiz-hint'() {
     const s = activeSession();
@@ -796,7 +802,8 @@ export const quizActions = {
     const s = activeSession();
     if (!s) return;
     const q = s.questions[s.pos];
-    if ((q.mode || s.mode) === 'parler' && q.ok !== true) { s.errors.push(q.word); if (q.ok === null) logActivity(false); }
+    // Une phrase à répéter n'est pas notée : la passer ne compte pas comme une erreur
+    if ((q.mode || s.mode) === 'parler' && q.ok !== true && !q.phrase) { s.errors.push(q.word); if (q.ok === null) logActivity(false); }
     s.pos = s.over ? s.questions.length : s.pos + 1;
     keep(s);
     rerender(false);
@@ -867,11 +874,19 @@ export const quizActions = {
     try {
       // Pendant l'écoute des tons, le bouton du micro suit le volume de la voix
       const onLevel = q.method === 'tons' ? micLevel($('.mic-btn.on')) : null;
-      const res = await checkWord(q.word, q.method, { onLevel });
+      const res = await checkWord(q.word, q.method, { onLevel, phrase: !!q.phrase });
       q.tries++;
-      q.res = { method: res.method, ok: res.ok, heard: res.heard || '', reason: res.reason || '', sylls: res.sylls || null, plot: res.plot || null };
-      if (res.ok && q.ok !== true) { review(q.word, true); answer(s, true, 'speak', q); }
-      q.ok = res.ok || q.ok === true;
+      // Une phrase est réussie avec au moins 2 syllabes justes sur 3 : sur une phrase entière,
+      // l'analyse des tons est moins sûre que sur un mot (les syllabes à reprendre restent en rouge)
+      let ok = res.ok, partial = false;
+      const scored = (res.sylls || []).filter(x => x.expected !== 5);
+      if (q.phrase && !ok && res.method === 'tons' && scored.length) ok = partial = scored.filter(x => x.ok).length * 3 >= scored.length * 2;
+      q.res = { method: res.method, ok, partial, heard: res.heard || '', reason: res.reason || '', sylls: res.sylls || null, plot: res.plot || null };
+      if (ok && q.ok !== true) {
+        if (q.phrase) { logActivity(true); reward('speak-ok', { mult: difficultyOf(s.diff).mult * hintFactor(q.hint), combo: s.combo }); }
+        else { review(q.word, true); answer(s, true, 'speak', q); }
+      }
+      q.ok = ok || q.ok === true;
     } catch (err) {
       // Reconnaissance indisponible (app installée sur l'iPhone…) : on passe à l'analyse des tons
       if (q.method === 'auto' && recognitionUnavailable(err) && canAnalyse) {

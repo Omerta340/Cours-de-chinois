@@ -38,7 +38,7 @@ import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
-import { tx } from './i18n.js';
+import { tx, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
@@ -103,7 +103,7 @@ function render(keepScroll = true) {
   $('#view').innerHTML = page ? page() : view();
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(NAV[i][2]); });
-  measureTopbar();
+  if (!topbarWatched) measureTopbar();
   window.scrollTo(0, keepScroll ? y : 0);
 }
 hooks.render = (k) => render(k);
@@ -128,6 +128,7 @@ function goTo(target) {
 }
 
 const ACTIONS = {
+  'app-reload'() { location.reload(); },
   tab(el) {
     const target = el.dataset.tab;
     // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
@@ -235,6 +236,9 @@ function measureTopbar() {
   const zoom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--zoom')) || 1;
   document.documentElement.style.setProperty('--topbar-h', `${$('.topbar').getBoundingClientRect().height / zoom}px`);
 }
+// Mesurée seulement quand sa taille change (pas à chaque écran : la mesure forcerait un calcul de mise en page en plus)
+const topbarWatched = 'ResizeObserver' in window;
+if (topbarWatched) new ResizeObserver(measureTopbar).observe($('.topbar'));
 measureTopbar();
 window.addEventListener('resize', measureTopbar);
 $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map(([id, label, zh, ic]) =>
@@ -259,6 +263,8 @@ readChallenge();
 readFriendLink();
 // Serveur des amis : ma carte et celles de mes amis se mettent à jour à l'ouverture et au retour dans l'app
 setTimeout(() => { syncFriends(); syncDuels(); }, 2500);
+// Au repos après le lancement : les formats de date sont préparés, le Profil et les statistiques s'ouvrent ensuite plus vite
+(window.requestIdleCallback || (f => setTimeout(f, 3000)))(() => [DAY_LONG, DAY_SHORT, DAY_WEEKDAY].forEach(o => dayText(0, o)));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); }
   else publishMine({ keepalive: true }).catch(() => {});
@@ -269,13 +275,12 @@ setTimeout(flushReveals, 1800); // trésors découverts (exploits déjà accompl
 initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  // Mise à jour automatique : on vérifie à chaque retour dans l'app, et on recharge quand une nouvelle version est prête
+  // Mise à jour : on vérifie à chaque retour dans l'app ; quand une nouvelle version est prête (téléchargée en entier),
+  // un bandeau propose de relancer, sans interrompre ce qu'on fait. Sinon, elle s'ouvre au prochain lancement.
   const hadController = !!navigator.serviceWorker.controller;
-  let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading) return;
-    reloading = true;
-    location.reload();
+    if (!hadController || $('.update-bar')) return;
+    document.body.insertAdjacentHTML('beforeend', `<button class="update-bar" data-act="app-reload">${tx('Nouvelle version de l’app prête')} · <b>${tx('Relancer')}</b></button>`);
   });
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
     reg.update();

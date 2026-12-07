@@ -138,7 +138,7 @@ export function speakResultHTML(res, w) {
   const stars = !scored.length ? 0 : good === scored.length ? 3 : good * 2 >= scored.length ? 2 : 1;
   return `
     <div class="quiz-fb ${res.ok ? 'ok' : 'ko'} column">
-      <span class="voice-head">${stars ? starsHTML(stars) : ''}<span>${res.ok ? tx('Bravo, les tons sont justes !') : tx('Pas tout à fait : écoutez le modèle, puis réessayez.')}</span></span>
+      <span class="voice-head">${stars ? starsHTML(stars) : ''}<span>${res.partial ? tx('Phrase réussie ! Les syllabes en rouge sont à reprendre.') : res.ok ? tx('Bravo, les tons sont justes !') : tx('Pas tout à fait : écoutez le modèle, puis réessayez.')}</span></span>
       ${pitchPlotSVG(res.plot, all, sylls.map(pinyinText))}
       <div class="syls">${chips.join('')}</div>
       ${tips.length ? `<span class="small">${tips.join('<br>')}</span>` : ''}

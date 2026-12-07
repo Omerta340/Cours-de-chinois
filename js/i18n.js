@@ -49,3 +49,14 @@ export const num = (n, opts) => Number(n).toLocaleString(locale, opts);
 export const lower = s => (lang === 'de' ? s : s.toLowerCase());
 // Une date à la façon de la langue
 export const dateText = (d, opts) => new Date(d).toLocaleDateString(locale, opts);
+// Un jour (numéro de jour depuis 1970) écrit à la façon de la langue. Les formats sont gardés en mémoire :
+// en créer un coûte cher la première fois (ils sont préparés au repos, juste après le lancement).
+const fmts = new Map();
+export function dayText(day, opts) {
+  const k = JSON.stringify(opts);
+  if (!fmts.has(k)) fmts.set(k, new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opts }));
+  return fmts.get(k).format(new Date(day * 86400000));
+}
+export const DAY_LONG = { day: 'numeric', month: 'long', year: 'numeric' };
+export const DAY_SHORT = { day: 'numeric', month: 'short' };
+export const DAY_WEEKDAY = { weekday: 'long', day: 'numeric', month: 'long' };

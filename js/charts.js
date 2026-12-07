@@ -3,12 +3,12 @@
 import { WORDS, THEMES } from './data.js';
 import { esc } from './core.js';
 import { isMastered, isSeen, today } from './store.js';
-import { locale, tx } from './i18n.js';
+import { tx, dayText, DAY_WEEKDAY, DAY_SHORT } from './i18n.js';
 
 const WEEK = tx('L M M J V S D').split(' '); // lundi → dimanche
 const DAY_LETTER = [WEEK[6], ...WEEK.slice(0, 6)];
-const dateLabel = day => new Date(day * 86400000).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const shortDate = day => new Date(day * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const dateLabel = day => dayText(day, DAY_WEEKDAY);
+const shortDate = day => dayText(day, DAY_SHORT);
 // Une seule teinte, du clair au foncé (s = pourcentage d'accent)
 const ramp = s => `color-mix(in srgb, var(--accent) ${s}%, var(--surface-2))`;
 const tipAttr = text => `data-tip="${esc(text)}" aria-label="${esc(text)}" role="img"`;

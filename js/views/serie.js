@@ -1,5 +1,5 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
-import { WORDS, TONES, DRILL, SANDHI } from '../data.js';
+import { WORDS, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, THEME_SEALS } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
@@ -57,6 +57,37 @@ function tonePyItems(n) {
   const pseudo = DRILL.map(([h, py]) => ({ id: `drill|${h}`, hanzi: h, py, fr: tx('Quel est le ton ?') }));
   return shuffle(pseudo).slice(0, n).map(w => ({ ...makeChoice(w, pseudo, 'hanzi-py', 3), mode: 'hanzi-py', fresh: false }));
 }
+// Même son, autre ton : les mots qui ne diffèrent que par le ton (买 mǎi « acheter » / 卖 mài « vendre »…)
+const soundOf = w => w.py.replace(/\|/g, ' ').replace(/[1-5]/g, '').trim();
+const tonesSeq = w => w.py.replace(/[^1-5]/g, '');
+const SOUNDS = new Map();
+WORDS.forEach(w => { if (/[1-4]/.test(w.py)) SOUNDS.set(soundOf(w), [...(SOUNDS.get(soundOf(w)) || []), w]); });
+const twinsOf = w => (SOUNDS.get(soundOf(w)) || []).filter(o => o.hanzi !== w.hanzi && tonesSeq(o) !== tonesSeq(w));
+// On entend l'un des deux mots et on choisit lequel (de préférence avec un « jumeau » déjà appris)
+function pairItem(w, known = []) {
+  const twins = twinsOf(w);
+  if (!twins.length) return null;
+  const mates = twins.filter(o => known.includes(o));
+  return { mode: 'paire', word: w, options: shuffle([w, pick(mates.length ? mates : twins)]), picked: null, fresh: false };
+}
+// Écouter et répéter une phrase du dialogue de l'unité, avec la courbe de la voix (pas notée, comme le tracé)
+function repeatItem(u) {
+  const lines = (DIALOGUES[u.dialogue]?.lines || []).filter(([, , py]) => { const n = tonesOf(py).length; return n >= 3 && n <= 7; });
+  if (!lines.length) return null;
+  const [, h, py, fr] = pick(lines);
+  const bare = py.replace(/[!?.,;:！？。，、…«»"]/g, '').replace(/\s+/g, ' ').trim();
+  return { mode: 'parler', phrase: true, info: true, word: { id: `phrase|${h}`, hanzi: h, py: bare, fr }, ok: null, heard: '', tries: 0 };
+}
+// Unité des tons : des paires courantes, hors vocabulaire (elles n'entrent pas dans les révisions)
+const PAIRES_TONS = [['买', '卖'], ['书', '树'], ['小', '笑'], ['西', '洗'], ['花', '画'], ['请', '晴'], ['东', '懂']];
+function tonePairItems(n) {
+  const byHanzi = h => WORDS.find(w => w.hanzi === h);
+  return shuffle(PAIRES_TONS).slice(0, n).map(pair => {
+    const [a, b] = pair.map(byHanzi).map(w => ({ id: `drill|paire|${w.hanzi}`, hanzi: w.hanzi, py: w.py, fr: w.fr }));
+    const w = pick([a, b]);
+    return { mode: 'paire', word: w, options: shuffle([a, b]), picked: null, fresh: false };
+  });
+}
 const sandhiTip = sd => ({ mode: 'savoir', title: sd.title, text: sd.rule, ex: [sd.ex[0][0], sd.ex[0][2], sd.ex[0][3]], info: true });
 
 function tonesPart(u, p) {
@@ -74,6 +105,8 @@ function tonesPart(u, p) {
       { mode: 'tonintro', tone: 5, info: true },
       { mode: 'savoir', text: tx('Les tons s’écrivent aussi sur le pinyin : ā (1er), á (2e), ǎ (3e), à (4e). Le ton neutre ne porte pas d’accent.'), info: true },
       ...drillItems(4).flatMap((d, i) => [d, ...tonePyItems(1)]),
+      { mode: 'savoir', text: tx('En chinois, le ton change le sens du mot : mǎi (买) veut dire « acheter », mài (卖) « vendre ». Écoutez bien !'), info: true },
+      ...tonePairItems(2),
     ];
   }
   return [
@@ -101,6 +134,9 @@ function wordsPart(u, p) {
   // Puis le ton d'un mot, une phrase à comprendre, une phrase à remettre en ordre
   const toned = shuffle(N).find(w => /[1-4]/.test(w.py));
   if (toned) q.push(choice(toned, known, 'hanzi-py'));
+  // Même son, autre ton : un mot de la partie (sinon déjà appris) et son « jumeau »
+  const twin = shuffle(N).find(w => twinsOf(w).length) || shuffle(known).find(w => twinsOf(w).length);
+  if (twin) q.push(pairItem(twin, known));
   const { phrase, ordre } = partSentences(u)[p];
   if (phrase) q.push(phraseItem(phrase, unitSentences(u)));
   if (ordre) q.push(orderQuestion(ordre));
@@ -109,6 +145,8 @@ function wordsPart(u, p) {
     const prev = [...partWords(u, 0), ...partWords(u, 1)];
     if (prev.length) q.push(choice(pick(prev), known, 'audio-hanzi'));
   }
+  // Dernière partie : répéter une phrase du dialogue (si le micro est là)
+  if (p === 2 && canPractiseSpeaking) { const r = repeatItem(u); if (r) q.push(r); }
   // Prononcer (partie 2, si le micro est là) ou tracer un caractère
   const single = N.find(w => [...w.hanzi].length === 1) || N[0];
   if (p === 1 && canPractiseSpeaking) {

@@ -249,12 +249,13 @@ const persist = () => {
 
 /* ---------- Niveaux ---------- */
 
-const stepXp = lv => 100 + 40 * (lv - 1); // XP pour passer du niveau lv au suivant
+// XP pour passer du niveau lv au suivant (niveau 50 : environ 40 000 XP) ; k = 40 : l'ancienne courbe, plus raide
+const stepXp = (lv, k = 30) => 100 + k * (lv - 1);
 
-export function levelInfo(xp = g.xp) {
+export function levelInfo(xp = g.xp, k = 30) {
   let lv = 1, base = 0;
-  while (xp >= base + stepXp(lv)) { base += stepXp(lv); lv++; }
-  return { lv, into: xp - base, need: stepXp(lv) };
+  while (xp >= base + stepXp(lv, k)) { base += stepXp(lv, k); lv++; }
+  return { lv, into: xp - base, need: stepXp(lv, k) };
 }
 export const gradeOf = lv => [...GRADES].reverse().find(gr => lv >= gr.lv);
 export const nextGrade = lv => GRADES.find(gr => gr.lv > lv);
@@ -304,6 +305,17 @@ function progressChallenge(id, amount = 1, mode = 'add') {
 const queue = [];
 let showing = false;
 
+// Courbe adoucie : les niveaux gagnés d'un coup, sans jouer, sont récompensés une seule fois au lancement
+{
+  const was = g.lvSeen ?? levelInfo(g.xp, 40).lv, now = levelInfo().lv;
+  if (now > was) {
+    g.coins += 25 * (now - was);
+    queue.push({ type: 'level', lv: now, newGrade: gradeOf(now) !== gradeOf(was) ? gradeOf(now) : null });
+    setTimeout(flush, 1500);
+  }
+  if (g.lvSeen !== now) { g.lvSeen = now; persist(); }
+}
+
 // Vrai pendant les gains d'un jeu (mini-jeu, scène, duel) : eux seuls sont divisés par deux quand Bao dort
 let playing = false;
 
@@ -320,6 +332,7 @@ function gain(x, c = Math.floor(x / 8), why = '') {
   const after = levelInfo().lv;
   if (after > before) {
     g.coins += 25 * (after - before);
+    g.lvSeen = after;
     persist();
     queue.push({ type: 'level', lv: after, newGrade: gradeOf(after) !== gradeOf(before) ? gradeOf(after) : null });
     flush();
@@ -443,19 +456,26 @@ export function reward(event, ctx = {}) {
     case 'tone-ok': g.counts.tones++; gain(10 * mult); progressChallenge('tones'); break;
     case 'ordre-ok': g.counts.correct++; gain(15 * mult * comboBonus); progressChallenge('ordre'); progressChallenge('correct'); break;
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
-    // Tracé : 15 XP sans faute, 8 sinon ; de mémoire (sans modèle) : 20 ou 10. Les indices réduisent l'XP.
-    case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 20 : 10) : (ctx.perfect ? 15 : 8)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
+    // Tracé (20 à 40 s par caractère) : 20 XP sans faute, 12 sinon ; de mémoire (sans modèle) : 30 ou 18. Les indices réduisent l'XP.
+    case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 30 : 18) : (ctx.perfect ? 20 : 12)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
     case 'fete-mission': gain(30, 10, tx('Mission de fête réussie !')); break;
     case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); break;
     case 'lesson': gain(100, 30, tx('Unité terminée !')); break;
     case 'brevet': gain(150, 60, tx('Brevet obtenu !')); break;
     case 'story': gain(40, 15, tx('Histoire comprise !')); break;
-    case 'game':
+    case 'game': {
       g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
       g.counts.played = (g.counts.played || 0) + 1;
-      gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), tx('Partie terminée !'));
+      // Le même mini-jeu rejoué le même jour rapporte moins : 100 %, puis 50 %, puis 25 %
+      if (!g.replays || g.replays.day !== today()) g.replays = { day: today(), n: {} };
+      const n = g.replays.n[ctx.id] || 0;
+      g.replays.n[ctx.id] = n + 1;
+      const f = [1, 0.5, 0.25][Math.min(n, 2)];
+      const x = Math.min(ctx.xp || 10, 150);
+      gain(x * f, Math.round(((ctx.xp || 10) * f) / 6), f < 1 ? tx('Partie terminée ! (déjà jouée aujourd’hui : gains à {p} %)', { p: f * 100 }) : tx('Partie terminée !'));
       tire('jeu');
       break;
+    }
     case 'exam': gain(300, 150, tx('Examen impérial réussi !')); break;
     case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), tx('Scène réussie !')); tire('scene'); break;
     case 'quiz-end':

@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v50';
+const CACHE = 'zhongwen-v51';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
@@ -11,10 +11,13 @@ const FILES = [
   './vendor/hanzi-writer.min.js', './manifest.webmanifest', './icons/logo.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
+// Toujours la version du serveur (jamais une copie intermédiaire du navigateur) quand on prépare une nouvelle version
+const fresh = urls => urls.map(u => new Request(u, { cache: 'reload' }));
+
 self.addEventListener('install', e => {
   // Les fichiers de l'app, puis les illustrations (liste dans art/index.json)
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll(FILES).then(() => fetch('./art/index.json').then(r => r.json()).then(list => c.addAll(list.map(n => `./art/${n}`)))))
+    .then(c => c.addAll(fresh(FILES)).then(() => fetch('./art/index.json', { cache: 'reload' }).then(r => r.json()).then(list => c.addAll(fresh(list.map(n => `./art/${n}`))))))
     .then(() => self.skipWaiting()));
 });
 
@@ -38,9 +41,11 @@ async function ranged(req, res) {
     'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1) } });
 }
 
-// Toujours demander la dernière version au serveur (sans cache intermédiaire), sinon utiliser la copie hors ligne :
-// tout de suite sans connexion, ou au bout de 5 secondes si le réseau traîne (connexion lente ou filtrée).
-// Les sons et les tracés téléchargés pour le voyage sont servis directement.
+// Les fichiers de l'app sont servis tout de suite depuis la copie du téléphone : l'app s'ouvre aussi vite
+// avec un mauvais réseau que sans réseau. Chaque nouvelle version est préparée en entier à l'installation
+// (cache numéroté), puis l'app propose de relancer. Les sons et les tracés téléchargés pour le voyage sont servis directement.
+// Ce qui n'a pas encore de copie, et ce qui vient d'ailleurs (serveur des amis…), est demandé au réseau,
+// avec la copie hors ligne en secours : tout de suite sans connexion, ou au bout de 5 secondes si le réseau traîne.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -49,6 +54,10 @@ self.addEventListener('fetch', e => {
     if (sameOrigin && PACKED.test(url.pathname)) {
       const packed = await (await caches.open(PACK)).match(url.href, { ignoreSearch: true });
       if (packed) return ranged(e.request, packed);
+    }
+    if (sameOrigin) {
+      const copy = await caches.match(e.request, { ignoreSearch: true });
+      if (copy) return ranged(e.request, copy);
     }
     const net = (sameOrigin ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request))
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; });

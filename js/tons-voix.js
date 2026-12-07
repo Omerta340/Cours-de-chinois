@@ -249,7 +249,9 @@ function contour(v, ref, [a, b]) {
 // Les tons attendus, avec la règle 3e + 3e ton → 2e + 3e
 // De quoi dessiner la voix : la hauteur (demi-tons autour de la voix moyenne) trame par trame,
 // les syllabes trouvées, et la forme attendue de chaque ton à cet endroit
-function plotData(v, ref, segs, want, sylls = []) {
+function plotData(v, ref, segs, want, sylls = [], posOf = null, refOf = null) {
+  posOf ||= k => (want.length === 1 ? 's' : k === want.length - 1 ? 'f' : 'm');
+  refOf ||= () => ref;
   const voiced = v.map((x, i) => (x ? i : -1)).filter(i => i >= 0);
   if (!voiced.length) return null;
   const a = Math.max(0, voiced[0] - 3), b = Math.min(v.length - 1, voiced[voiced.length - 1] + 3);
@@ -262,13 +264,13 @@ function plotData(v, ref, segs, want, sylls = []) {
     for (let i = 0; i < 5; i++) { num += c[i] * shape[i]; den += shape[i] * shape[i]; }
     return den ? num / den : 1;
   };
-  const cts = want.map((tone, k) => (segs[k] && tone !== 5 ? contour(v, ref, segs[k]) : null));
+  const cts = want.map((tone, k) => (segs[k] && tone !== 5 ? contour(v, refOf(k), segs[k]) : null));
   const scales = cts.map((ct, k) => (ct && sylls[k]?.ok ? fit(ct.c, SHAPES.s.find(([t]) => t === want[k])[1]) : null)).filter(x => x > 0);
   const voiceScale = scales.length ? Math.max(1, Math.min(2.2, scales.reduce((p, x) => p + x, 0) / scales.length)) : 1.2;
   const model = want.map((tone, k) => {
     const seg = segs[k];
     if (!seg || tone === 5) return null;
-    const pos = want.length === 1 ? 's' : k === want.length - 1 ? 'f' : 'm';
+    const pos = posOf(k);
     const forms = SHAPES[pos].filter(([t]) => t === tone);
     const ct = cts[k];
     const good = ct && sylls[k]?.ok !== false;
@@ -277,7 +279,7 @@ function plotData(v, ref, segs, want, sylls = []) {
     else if (tone === 3 && pos !== 'm') form = [3, T3_FULL, forms[0][2]];
     const [, shape, level] = form;
     const k2 = good ? Math.max(0.8, Math.min(2.2, fit(ct.c, shape))) : voiceScale;
-    const base = ct ? ct.level : level;
+    const base = (ct ? ct.level : level) + st(refOf(k), ref);
     return { tone, from: seg[0] - a, to: seg[1] - a, ys: shape.map(y => Math.round((k2 * y + base) * 10) / 10) };
   });
   return { pts, segs: segs.map(([x, y]) => [x - a, y - a]), model };
@@ -293,8 +295,10 @@ export function expectedTones(tones) {
  * Analyse une voix enregistrée.
  * tones : tons attendus (1 à 5, déjà corrigés pour 不 et 一) ; renvoie
  * { ok, reason?, sylls: [{ expected, heard, ok }] } — reason : 'silence' quand rien n'a été entendu
+ * words : pour une phrase, le nombre de syllabes de chaque mot (chaque syllabe est alors jugée
+ * à sa place dans son mot, et sa hauteur comparée à celle de son mot)
  */
-export function analyseTones(samples, rate, tones) {
+export function analyseTones(samples, rate, tones, { words = null } = {}) {
   const want = expectedTones(tones);
   const { y, sr } = downsample(samples, rate);
   const frames = track(y, sr);
@@ -302,17 +306,37 @@ export function analyseTones(samples, rate, tones) {
   const voicedCount = v.filter(Boolean).length;
   if (!ref || voicedCount < 12) return { ok: false, reason: 'silence', sylls: [] };
   const segs = syllables(v, frames, want);
+  // La place de chaque syllabe dans son mot (un mot seul : tout le mot). Dans une phrase, un mot
+  // d'une syllabe se dit lié aux autres : forme du milieu d'un mot, sauf en fin de phrase
+  const place = [];
+  (words || [want.length]).forEach(n => { const start = place.length; for (let k = 0; k < n; k++) place.push({ k, n, start }); });
+  const posOf = i => {
+    const p = place[i];
+    if (!p) return 'f';
+    if (p.n === 1) return want.length === 1 ? 's' : i === want.length - 1 ? 'f' : 'm';
+    return p.k === p.n - 1 ? 'f' : 'm';
+  };
+  // Dans une phrase, la hauteur de référence est celle du mot (la voix descend au fil de la phrase)
+  const refs = place.map(p => {
+    if (!words || !p) return ref;
+    const a = segs[p.start]?.[0], b = segs[Math.min(p.start + p.n - 1, segs.length - 1)]?.[1];
+    if (a === undefined || b === undefined || b < a) return ref;
+    return median(v.slice(a, b + 1).filter(Boolean)) || ref;
+  });
+  const refOf = i => refs[i] || ref;
   const sylls = want.map((exp, i) => {
     if (exp === 5) return { expected: 5, heard: 5, ok: true };
     const seg = segs[i];
-    const ct = seg && contour(v, ref, seg);
+    const ct = seg && contour(v, refOf(i), seg);
     if (!ct) return { expected: exp, heard: 0, ok: false };
-    const pos = want.length === 1 ? 's' : i === want.length - 1 ? 'f' : 'm';
+    const pos = posOf(i);
     const scores = scoreTones(ct, pos);
-    const dExp = scores.find(x => x.tone === exp).d;
     // Juste, ou presque aussi proche de la bonne forme que de la plus proche
-    const ok = dExp <= scores[0].d + TUNE.margin;
+    const near = t => scores.find(x => x.tone === t).d <= scores[0].d + TUNE.margin;
+    // Entre deux mots d'une phrase, 3e + 3e ton : le premier peut rester un 3e ton ou devenir un 2e
+    const free = words && exp === 2 && tones[i] === 3 && place[i] && place[i].k === place[i].n - 1;
+    const ok = near(exp) || (free && near(3));
     return { expected: exp, heard: ok ? exp : scores[0].tone, ok, pos };
   });
-  return { ok: sylls.every(s => s.ok), sylls, plot: plotData(v, ref, segs, want, sylls) };
+  return { ok: sylls.every(s => s.ok), sylls, plot: plotData(v, ref, segs, want, sylls, posOf, refOf) };
 }

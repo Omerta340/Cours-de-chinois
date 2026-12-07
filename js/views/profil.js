@@ -18,9 +18,9 @@ import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
 import { evenementsActions } from './evenements.js';
 import { viewAmis } from './amis.js';
-import { locale, tx } from '../i18n.js';
+import { tx, dayText, DAY_LONG, DAY_SHORT } from '../i18n.js';
 
-const dayToDate = day => new Date(day * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayToDate = day => dayText(day, DAY_LONG);
 
 /* ---------- Inscription ---------- */
 
@@ -193,7 +193,7 @@ function statsHTML() {
   const toneMsg = worst
     ? tx('Votre confusion la plus fréquente : entendre le {a} et répondre le {b}.', { a: `<b class="t${worst.a}">${tx('{n}<sup>er</sup> ton|{n}<sup>e</sup> ton', { n: worst.a })}</b>`, b: `<b class="t${worst.b}">${tx('{n}<sup>er</sup>|{n}<sup>e</sup>', { n: worst.b })}</b>` })
     : tx('Reconnaissez des tons à l’oreille (unité 1 de la série, ou Explorer › Les tons) pour voir lesquels vous confondez.');
-  const day = d => new Date(d * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const day = d => dayText(d, DAY_SHORT);
   const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
   return `
     <section>
