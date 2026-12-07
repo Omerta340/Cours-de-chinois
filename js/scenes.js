@@ -1,4 +1,4 @@
-// Jeu de rôle « Une journée en Chine » : six scènes, de l'hôtel le matin à la gare le soir.
+// Jeu de rôle « Une journée en Chine » : sept scènes, de l'hôtel le matin au dîner entre amis le soir.
 // Chaque scène est un petit arbre de répliques :
 //   say    : réplique du personnage [caractères, pinyin, français]
 //   note   : remarque culturelle (facultative)
@@ -258,7 +258,7 @@ export const SCENES = [
   {
     id: 'gare', time: '18 h', title: 'À la gare', zh: '火车站', py: 'huo3 che1 zhan4', decor: 'train', sky: 'soir',
     npc: { e: 'guichetiere', zh: '售票员', py: 'shou4 piao4 yuan2', fr: 'la guichetière' },
-    intro: 'Dernière étape : acheter un billet de train pour continuer le voyage.',
+    intro: 'Fin d’après-midi : acheter un billet de train pour continuer le voyage.',
     nodes: {
       start: {
         say: ['你好，去哪里？', 'ni3 hao3,|qu4|na3 li3?', 'Bonjour, quelle destination ?'],
@@ -290,6 +290,74 @@ export const SCENES = [
         ],
       },
       fin: { say: ['这是您的票。一路平安！', 'zhe4|shi4|nin2 de5|piao4.|yi2|lu4|ping2 an1!', 'Voici votre billet. Bon voyage !'], note: '一路平安 (« la paix tout au long de la route ») : on le dit pour souhaiter bon voyage.', end: true },
+    },
+  },
+  {
+    id: 'diner', time: '20 h', title: 'Le dîner entre amis', zh: '聚餐', py: 'ju4 can1', decor: 'baguettes', sky: 'nuit',
+    npc: { e: 'ami', zh: '小王', py: 'Xiao3 Wang2', fr: 'votre ami Xiao Wang' },
+    intro: 'Le soir, votre ami Xiao Wang vous attend dans un restaurant animé pour dîner ensemble.',
+    nodes: {
+      start: {
+        say: ['你来了！饿不饿？', 'ni3|lai2|le5!|e4 bu5 e4?', 'Te voilà ! Tu as faim ?'],
+        note: '饿不饿 : en répétant le mot avec 不 au milieu, on pose une question (« faim ou pas faim ? »).',
+        choices: [
+          { h: '饿死了！', py: 'e4|si3|le5!', fr: 'Je meurs de faim !', go: 'menu' },
+          { h: '有点儿饿。', py: 'you3 dianr3|e4.', fr: 'Un peu.', go: 'menu' },
+          { h: '我吃饱了。', py: 'wo3|chi1|bao3|le5.', fr: 'J’ai bien mangé, je n’ai plus faim.', reply: ['吃饱了？我们还没吃呢！', 'chi1|bao3|le5?|wo3 men5|hai2|mei2|chi1|ne5!', 'Plus faim ? Mais on n’a encore rien mangé !'], oops: '我吃饱了 se dit à la fin du repas. Pour dire que vous avez faim : 饿死了 !' },
+        ],
+      },
+      menu: {
+        say: ['这是菜单。你想吃什么菜？川菜还是粤菜？', 'zhe4|shi4|cai4 dan1.|ni3|xiang3|chi1|shen2 me5|cai4?|chuan1 cai4|hai2 shi5|yue4 cai4?', 'Voici la carte. Quelle cuisine te tente ? Sichuan ou Canton ?'],
+        note: '川菜, la cuisine du Sichuan, pique ; 粤菜, la cuisine de Canton, est douce et délicate.',
+        choices: [
+          { h: '川菜！我想吃麻婆豆腐。', py: 'chuan1 cai4!|wo3|xiang3|chi1|ma2 po2 dou4 fu5.', fr: 'Sichuan ! Je voudrais un mapo tofu.', go: 'sichuan' },
+          { h: '粤菜吧，我不太能吃辣。', py: 'yue4 cai4|ba5,|wo3|bu2|tai4|neng2|chi1|la4.', fr: 'Plutôt Canton, je ne supporte pas trop le piment.', go: 'canton' },
+          { h: '我想吃筷子。', py: 'wo3|xiang3|chi1|kuai4 zi5.', fr: 'Je voudrais manger des baguettes.', reply: ['吃筷子？筷子是用来吃饭的！', 'chi1|kuai4 zi5?|kuai4 zi5|shi4|yong4 lai2|chi1 fan4|de5!', 'Manger des baguettes ? Elles servent à manger !'], oops: '筷子 (kuàizi), ce sont les baguettes. Choisissez plutôt une cuisine : 川菜 ou 粤菜.' },
+        ],
+      },
+      sichuan: {
+        say: ['好！再来一个宫保鸡丁。你能吃辣吗？', 'hao3!|zai4|lai2|yi2|ge4|gong1 bao3 ji1 ding1.|ni3|neng2|chi1|la4|ma5?', 'Parfait ! On prend aussi un poulet Gongbao. Tu supportes le piment ?'],
+        note: 'Au restaurant, on peut demander 微辣 (un peu épicé), 中辣 (moyen) ou 特辣 (très épicé).',
+        choices: [
+          { h: '能！越辣越好！', py: 'neng2!|yue4|la4|yue4|hao3!', fr: 'Oui ! Le plus épicé possible !', go: 'ganbei' },
+          { h: '微辣就好。', py: 'wei1 la4|jiu4|hao3.', fr: 'Un peu épicé, ça ira.', go: 'ganbei' },
+        ],
+      },
+      canton: {
+        say: ['好，那就点白切鸡和虾饺。', 'hao3,|na4|jiu4|dian3|bai2 qie1 ji1|he2|xia1 jiao3.', 'D’accord, alors on commande du poulet blanc et des raviolis aux crevettes.'],
+        note: '点菜 (diǎn cài) : commander des plats. On commande pour toute la table, et tout le monde partage.',
+        choices: [
+          { h: '好主意！', py: 'hao3|zhu3 yi5!', fr: 'Bonne idée !', go: 'ganbei' },
+          { h: '太好了，我最喜欢虾饺！', py: 'tai4|hao3|le5,|wo3|zui4|xi3 huan5|xia1 jiao3!', fr: 'Super, j’adore les raviolis aux crevettes !', go: 'ganbei' },
+        ],
+      },
+      ganbei: {
+        say: ['菜来了！来，干杯！', 'cai4|lai2|le5!|lai2,|gan1 bei1!', 'Les plats arrivent ! Allez, santé !'],
+        note: '干杯 veut dire « verre sec ». Par respect, on lève son verre un peu plus bas que celui d’une personne plus âgée.',
+        choices: [
+          { h: '干杯！', py: 'gan1 bei1!', fr: 'Santé !', go: 'manger' },
+          { h: '我不喝酒，我喝茶。', py: 'wo3|bu4|he1|jiu3,|wo3|he1|cha2.', fr: 'Je ne bois pas d’alcool, je prends du thé.', go: 'manger' },
+          { h: '慢走！', py: 'man4|zou3!', fr: 'Bonne route !', reply: ['慢走？你要走吗？我们刚开始吃！', 'man4|zou3?|ni3|yao4|zou3|ma5?|wo3 men5|gang1|kai1 shi3|chi1!', 'Bonne route ? Tu pars déjà ? On commence à peine !'], oops: '慢走 se dit à quelqu’un qui s’en va. Ici, on trinque : 干杯 !' },
+        ],
+      },
+      manger: {
+        say: ['多吃点儿！好吃吗？', 'duo1|chi1|dianr3!|hao3 chi1|ma5?', 'Mange encore un peu ! C’est bon ?'],
+        note: 'Servir les autres avant soi et insister pour qu’ils reprennent : c’est la politesse à table.',
+        choices: [
+          { h: '太好吃了！', py: 'tai4|hao3 chi1|le5!', fr: 'C’est trop bon !', go: 'payer' },
+          { h: '好吃！你也多吃点儿。', py: 'hao3 chi1!|ni3|ye3|duo1|chi1|dianr3.', fr: 'Délicieux ! Toi aussi, mange encore.', go: 'payer' },
+        ],
+      },
+      payer: {
+        say: ['服务员，买单！今天我请客。', 'fu2 wu4 yuan2,|mai3 dan1!|jin1 tian1|wo3|qing3 ke4.', 'Serveur, l’addition ! Ce soir, c’est moi qui invite.'],
+        note: 'Entre amis, on se dispute souvent l’addition : chacun veut inviter. La prochaine fois, c’est l’autre qui paie.',
+        choices: [
+          { h: '不行，我请客！', py: 'bu4|xing2,|wo3|qing3 ke4!', fr: 'Pas question, c’est moi qui invite !', go: 'fin' },
+          { h: '谢谢！下次我请你。', py: 'xie4 xie5!|xia4 ci4|wo3|qing3|ni3.', fr: 'Merci ! La prochaine fois, c’est moi qui t’invite.', go: 'fin' },
+          { h: '我要买这些。', py: 'wo3|yao4|mai3|zhe4 xie1.', fr: 'Je voudrais acheter tout ça.', reply: ['买这些？这里是饭馆，不是超市！', 'mai3|zhe4 xie1?|zhe4 li5|shi4|fan4 guan3,|bu2|shi4|chao1 shi4!', 'Acheter tout ça ? C’est un restaurant ici, pas un supermarché !'], oops: 'Pour remercier, dites 谢谢 ; pour inviter à votre tour : 我请客.' },
+        ],
+      },
+      fin: { say: ['好吧！今天吃得真开心。明天见！', 'hao3|ba5!|jin1 tian1|chi1|de5|zhen1|kai1 xin1.|ming2 tian1|jian4!', 'Bon, d’accord ! On a passé un super repas. À demain !'], note: '明天见 (« à demain ») : votre journée en Chine se termine. Bravo !', end: true },
     },
   },
 ];

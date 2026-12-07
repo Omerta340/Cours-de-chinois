@@ -65,7 +65,7 @@ export const BADGES = [
   ['chasseur', '宝', tx('Chasseur de trésors'), tx('Ouvrir 7 coffres du jour')],
   ['festival', '节', tx('Festivalier'), tx('Participer à une fête chinoise')],
   ['acteur', '演', tx('Premier rôle'), tx('Réussir une scène du jeu de rôle')],
-  ['journee', '游', tx('Une journée en Chine'), tx('Réussir les 6 scènes du jeu de rôle')],
+  ['journee', '游', tx('Une journée en Chine'), tx('Réussir les 7 scènes du jeu de rôle')],
   ['rouleau', '卷', tx('Premier rouleau'), tx('Encadrer une calligraphie en rouleau')],
   ['shenpin', '神', tx('Œuvre divine'), tx('Obtenir 神品 au pinceau')],
   ['jardin10', '园', tx('Main verte'), tx('Planter 10 éléments dans le jardin')],
@@ -382,7 +382,7 @@ function checkBadges() {
   if (Object.keys(g.festivals || {}).length >= 1) unlock('festival');
   const f = unlockFacts();
   if (f.scenes >= 1) unlock('acteur');
-  if (f.scenes >= 6) unlock('journee');
+  if (f.scenes >= SCENES.length) unlock('journee');
   if (f.scrolls >= 1) unlock('rouleau');
   if (f.garden >= 10) unlock('jardin10');
   if (f.friends >= 1) unlock('ami');

@@ -534,6 +534,7 @@ Object.assign(ENCRE, {
   serveur: personInk({ style: 'chef', outfit: PAPER, collar: VERM, extra: ink('M7 48c0-10 7-15 17-15s17 5 17 15', 0.5, '#b8a998') }),
   chauffeur: personInk({ style: 'cap', hair: '#2f4a6a', outfit: '#3f5f80', collar: PAPER }),
   mamie: personInk({ style: 'grey', hair: '#cfc8be', outfit: '#9b4a6b', collar: '#f3d9e3', extra: `${ink(circ(20.4, 22, 2.6) + circ(27.6, 22, 2.6), 0.55, INK)}${ink('M23 22h2', 0.5)}${blot(circ(24, 8.6, 3.6), '#cfc8be')}` }),
+  ami: personInk({ style: 'short', outfit: '#b8453a', collar: '#f3e6d0' }),
   guichetiere: personInk({ style: 'long', outfit: '#2f4560', collar: PAPER, extra: `${wash('M15 14.6c3-6 15-6 18 0z', '#2f4560', 0.9)}${wash('M14.6 13.4h18.8v2.2H14.6z', VERM, 0.9, false)}` }),
 });
 

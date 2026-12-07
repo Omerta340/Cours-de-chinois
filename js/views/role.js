@@ -25,7 +25,7 @@ function dayHTML() {
       <button class="ghost-x" data-act="rp-quit" aria-label="${tx('Retour')}">${icon('back')}</button>
       <div><small class="muted">${tx('Jeu de rôle')}</small><h2>${tx('Une journée en Chine')} <span class="hz-inline">${hz('中国一日游')}</span></h2></div>
     </div>
-    <p class="muted">${tx('Six moments d’une journée à Pékin. Choisissez vos répliques : les personnages vous répondent à voix haute, et la suite dépend de vos choix.')}</p>
+    <p class="muted">${tx('Sept moments d’une journée à Pékin. Choisissez vos répliques : les personnages vous répondent à voix haute, et la suite dépend de vos choix.')}</p>
     <div class="rp-day">${SCENES.map((s, i) => {
       const open = isOpen(i);
       const best = results[s.id];

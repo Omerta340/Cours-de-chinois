@@ -1,4 +1,4 @@
-// Mon village (小镇) : une rue de 12 boutiques tenues par des animaux. Chacune se débloque en progressant,
+// Mon village (小镇) : une rue de 13 boutiques tenues par des animaux. Chacune se débloque en progressant,
 // puis se construit avec des pièces. Dedans : 6 articles dont le marchand dit le nom et le prix en chinois,
 // une phrase utile, et la scène du jeu de rôle qui va avec. Le village rapporte quelques pièces par jour.
 // Chaque jour, des missions (servir un client, marchander, faire les courses) ; les boutiques s'embellissent ;
@@ -9,11 +9,12 @@ import { earnCoins, spendCoins, coins, coinIcon } from '../game.js';
 import { gardenReady, gardenProgress, gardenHint, moment, ensureDefs, initGardenScroll } from './jardin.js';
 import { roleActions } from './role.js';
 import { SCENES } from '../scenes.js';
+import { PLATS } from '../cuisine.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
 import { currentFete } from '../fetes.js';
 import { W, H, at, sky, far, hills, overlay, glow, feteDecor } from '../jardin-dessins.js';
-import { SLOT, BASE, KEEPER_Y, street, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
+import { SLOT, VW, BASE, KEEPER_Y, street, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -53,12 +54,16 @@ export const SHOPS = [
   { id: 'huochezhan', hz: '火车站', py: 'huo3 che1 zhan4', fr: tx('Gare'), k: ['tigre', '#24354f', 'casquette'], need: ['lessons', 10], price: 300, scene: 'gare', ask: '我要去',
     say: ['我要一张去上海的票。', 'wo3|yao4|yi4|zhang1|qu4|Shang4 hai3|de5|piao4.', tx('Je voudrais un billet pour Shanghai.')],
     items: [['北京', 'Bei3 jing1', tx('Billet pour Pékin'), 550], ['上海', 'Shang4 hai3', tx('Billet pour Shanghai'), 135], ['西安', 'Xi1 an1', tx('Billet pour Xi’an'), 515], ['杭州', 'Hang2 zhou1', tx('Billet pour Hangzhou'), 75], ['苏州', 'Su1 zhou1', tx('Billet pour Suzhou'), 40], ['桂林', 'Gui4 lin2', tx('Billet pour Guilin'), 790]] },
+  // Le restaurant des cuisines régionales : ses plats viennent de la rubrique Cuisine chinoise (js/cuisine.js)
+  { id: 'jiulou', hz: '酒楼', py: 'jiu3 lou2', fr: tx('Restaurant des cuisines régionales'), k: ['panda', '#c7302a', 'toque'], need: ['scenes', 7], price: 350, scene: 'diner',
+    say: ['服务员，点菜！', 'fu2 wu4 yuan2,|dian3 cai4!', tx('Serveur, on voudrait commander !')],
+    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr, v]; }) },
   { id: 'simiao', hz: '寺庙', py: 'si4 miao4', fr: tx('Temple'), k: ['tortue', '#f29a3a'], need: ['level', 15], price: 400,
     say: ['祝你好运！', 'zhu4|ni3|hao3 yun4!', tx('Bonne chance !')],
     items: [['门票', 'men2 piao4', tx('Billet d’entrée'), 30], ['香', 'xiang1', tx('Bâtons d’encens'), 10], ['红绳', 'hong2 sheng2', tx('Fil rouge porte-bonheur'), 5], ['福袋', 'fu2 dai4', tx('Sachet porte-bonheur'), 20], ['平安符', 'ping2 an1 fu2', tx('Amulette de protection'), 15], ['素面', 'su4 mian4', tx('Nouilles végétariennes'), 18]] },
 ];
 
-// Marché de nuit (夜市) : 6 étals ouverts quand les 12 boutiques sont construites (marchands dessinés avec l'étal)
+// Marché de nuit (夜市) : 6 étals ouverts quand 12 boutiques sont construites (marchands dessinés avec l'étal)
 export const NIGHT = [
   { id: 'kaochuan', hz: '烤串', py: 'kao3 chuan4', fr: tx('Brochettes grillées'),
     say: ['不要辣', 'bu2 yao4|la4', tx('Pas épicé, s’il vous plaît.')],
@@ -92,7 +97,7 @@ const decos = load('villageDeco', {}); // { boutique: [décorations posées] }
 const has = id => !!built[id];
 const hasDeco = (id, d) => (decos[id] || []).includes(d);
 const count = () => SHOPS.filter(s => has(s.id)).length;
-const nightOpen = () => count() === SHOPS.length;
+const nightOpen = () => count() >= 12; // 12 comme avant l'arrivée du restaurant : personne ne perd son marché de nuit
 const isOpen = s => has(s.id) || NIGHT.includes(s);
 const shopOf = id => SHOPS.find(s => s.id === id) || NIGHT.find(s => s.id === id);
 let inside = null;   // boutique ouverte (sinon : la rue)
@@ -145,9 +150,10 @@ function streetSVG() {
     return `<g class="gd-el" data-act="village-lot" data-id="${s.id}" role="button" aria-label="${esc(`${s.hz} ${s.fr}`)}">${at(x, BASE + 4, lot(s.hz, gardenReady(s)))}</g>`;
   }).join('');
   // Lueurs des lanternes, posées au-dessus de la teinte du soir et de la nuit
-  const glows = ctx.lit ? `<g pointer-events="none">${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x, y, r))].join('')}</g>` : '';
-  return `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    ${sky(time)}${far(season)}${hills(season)}${fx.sky}${street(season)}${parts}${fx.front}${overlay(time)}${glows}</svg>`;
+  const glows = ctx.lit ? `<g pointer-events="none">${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].join('')}</g>` : '';
+  const wide = s => `<g transform="scale(${VW / W} 1)">${s}</g>`; // décor du jardin (largeur W) étiré à la rue
+  return `<svg class="garden-svg" viewBox="0 0 ${VW} ${H}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
+    <rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + hills(season) + fx.sky)}${street(season)}${parts}${fx.front}${wide(overlay(time))}${glows}</svg>`;
 }
 
 // Le marché de nuit : toujours la nuit, des lampions au-dessus des étals
@@ -206,7 +212,7 @@ function streetHTML(rent) {
       </div>
       ${night ? `<h3 class="section-title">${tx('Les étals')} <span class="muted small">${NIGHT.length}</span></h3>
         <div class="garden-list">${NIGHT.map(shopCardHTML).join('')}</div>` : `${mine.length ? missionsHTML() : ''}
-      ${nightOpen() ? '' : `<p class="small muted vg-teaser">夜市 · ${tx('Le marché de nuit ouvre quand les 12 boutiques sont construites ({n} / 12).', { n: mine.length })}</p>`}
+      ${nightOpen() ? '' : `<p class="small muted vg-teaser">夜市 · ${tx('Le marché de nuit ouvre quand 12 boutiques sont construites ({n} / 12).', { n: mine.length })}</p>`}
       ${ready.length ? `<h3 class="section-title">${tx('À construire')} <span class="muted small">${ready.length}</span></h3>
         <div class="garden-list">${ready.map(shopCardHTML).join('')}</div>` : ''}
       ${mine.length ? `<h3 class="section-title">${tx('Mes boutiques')} <span class="muted small">${mine.length}</span></h3>

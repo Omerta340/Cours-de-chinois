@@ -1823,6 +1823,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .sky-midi { --sky: linear-gradient(160deg, #bfe3f4, #f4f0d8); }
 .sky-apresmidi { --sky: linear-gradient(160deg, #f6e1b8, #f0c9a2); }
 .sky-soir { --sky: linear-gradient(160deg, #f2a26f, #6a5a8e); }
+.sky-nuit { --sky: linear-gradient(160deg, #3d4a7a, #1f2440); }
 .rp-stars { display: inline-flex; gap: 1px; font-size: 16px; color: var(--line); flex: none; }
 .rp-stars i { font-style: normal; }
 .rp-stars i.on { color: #e0a526; }

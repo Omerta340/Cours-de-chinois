@@ -1,4 +1,4 @@
-// Le village (小镇), dessiné dans le style vif du jardin : une rue de 12 boutiques au pied des montagnes.
+// Le village (小镇), dessiné dans le style vif du jardin : une rue de 13 boutiques au pied des montagnes.
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
 import { W, at, toit } from './jardin-dessins.js';
 
@@ -6,6 +6,7 @@ const f = n => +n.toFixed(2);
 const HZ = 'style="font-family:var(--hz-font)"';
 const txt = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="${fill}" ${HZ} ${extra}>${s}</text>`;
 export const SLOT = i => 74 + i * 132; // milieu de la façade de la boutique n° i
+export const VW = W + 132; // la rue a une place de plus que le jardin (13 boutiques)
 export const BASE = 198; // pied des façades
 export const KEEPER_Y = 228; // pied des marchands, sur la chaussée
 
@@ -17,13 +18,13 @@ export function street(season) {
     ? '<ellipse cx="0" cy="-26" rx="12" ry="9" fill="#eef3f8"/><ellipse cx="-3" cy="-30" rx="7" ry="5" fill="#fff"/>'
     : `<circle cx="0" cy="-26" r="12" fill="${season === 'automne' ? '#e0902e' : '#3f9a4c'}"/><circle cx="-4" cy="-30" r="7" fill="${season === 'automne' ? '#f4c04a' : '#6cc455'}"/>`}`, k);
   let s = '';
-  for (let i = 0; i < 13; i++) s += tree(SLOT(i) - 66, 0.9 + (i % 3) * 0.1);
-  s += `<rect y="150" width="${W}" height="${BASE - 150}" fill="#f7f1e6"/><rect y="150" width="${W}" height="6" fill="#56627a"/><path d="M0 150H${W}" stroke="#3c475a" stroke-width="2"/>
-    <path d="M0 157H${W}" stroke="#000" stroke-width="2" opacity=".06"/>`;
-  s += `<rect y="${BASE - 2}" width="${W}" height="${240 - BASE + 2}" fill="${snow ? '#e9eff5' : '#d6c6a8'}"/>
-    <rect y="${BASE - 2}" width="${W}" height="12" fill="${snow ? '#fff' : '#ecdfc4'}"/><path d="M0 ${BASE + 10}H${W}" stroke="#b49e78" stroke-width="1.6"/>`;
-  for (let x = 13; x < W; x += 26) s += `<path d="M${x} ${BASE + 11}l-5 29" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
-  s += `<path d="M0 ${BASE + 26}H${W}" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
+  for (let i = 0; i < 14; i++) s += tree(SLOT(i) - 66, 0.9 + (i % 3) * 0.1);
+  s += `<rect y="150" width="${VW}" height="${BASE - 150}" fill="#f7f1e6"/><rect y="150" width="${VW}" height="6" fill="#56627a"/><path d="M0 150H${VW}" stroke="#3c475a" stroke-width="2"/>
+    <path d="M0 157H${VW}" stroke="#000" stroke-width="2" opacity=".06"/>`;
+  s += `<rect y="${BASE - 2}" width="${VW}" height="${240 - BASE + 2}" fill="${snow ? '#e9eff5' : '#d6c6a8'}"/>
+    <rect y="${BASE - 2}" width="${VW}" height="12" fill="${snow ? '#fff' : '#ecdfc4'}"/><path d="M0 ${BASE + 10}H${VW}" stroke="#b49e78" stroke-width="1.6"/>`;
+  for (let x = 13; x < VW; x += 26) s += `<path d="M${x} ${BASE + 11}l-5 29" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
+  s += `<path d="M0 ${BASE + 26}H${VW}" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
   return s;
 }
 
@@ -55,7 +56,7 @@ function facade(o, { season, lit }) {
     ${lanterne(-hw - 4, -h + 2, lit)}${lanterne(hw + 4, -h + 2, lit)}`;
 }
 
-/* ---------- Les 12 boutiques ---------- */
+/* ---------- Les 13 boutiques ---------- */
 // Chacune : w (largeur), h (hauteur de la façade), draw(ctx) ; ctx = { season, time, lit }
 
 const vapeur = (x, y) => `<path class="vg-steam" d="M${x} ${y}c-3-4 3-6 0-10c-3-4 3-6 0-10M${x + 6} ${y + 1}c-3-4 3-6 0-10" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>`;
@@ -132,6 +133,8 @@ const SHOPS_ART = {
     ${[-38, 0, 38].map(x => `<path d="M${x - 13} -6v-30a13 13 0 0 1 26 0v30z" fill="${lit ? '#ffcf7a' : '#5a7088'}"/><path d="M${x - 13} -6v-30a13 13 0 0 1 26 0v30" fill="none" stroke="#d8c7a8" stroke-width="2.4"/><path d="M${x} -49v43" stroke="#d8c7a8" stroke-width="1"/>`).join('')}
     <rect x="-65" y="-6" width="130" height="7" rx="1" fill="#bba98a"/>
     ${season === 'hiver' ? '<path d="M-60 -80h120M-20 -118h40" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>' : ''}` },
+  jiulou: { w: 108, h: 94, draw: c => `${facade({ w: 108, h: 94, wall: '#fff3e0', roof: ['#c7302a', '#8f1f1a'], sign: '酒楼', signBg: '#c7302a', curtain: '#e8a33a', mark: '菜' }, c)}
+    ${at(-60, 0, '<path d="M-8 0l3 -24M8 0l-3 -24" stroke="#6e4020" stroke-width="1.6"/><rect x="-11" y="-40" width="22" height="20" rx="1.5" fill="#2b2b2b" stroke="#a8703f" stroke-width="1.4"/><path d="M-7 -35h14M-7 -30h10M-7 -25h12" stroke="#f3ead0" stroke-width="1.2"/>')}` },
   simiao: { w: 116, h: 100, draw: ({ season, lit }) => {
     const snow = season === 'hiver';
     return `<ellipse cx="0" cy="3" rx="70" ry="4" fill="url(#gv-ombre)"/>
@@ -242,6 +245,9 @@ const HEADS = {
     ${yeux(-2)}<ellipse cx="0" cy="2.2" rx="1.8" ry="1.3" fill="#2b2b2b"/>${sourire(5.6)}`],
   tigre: ['#f59a2e', `${sym('<circle cx="-7.6" cy="-7.6" r="3.6" fill="#f59a2e"/><circle cx="-7.6" cy="-7.6" r="1.8" fill="#fff"/><path d="M-10 -1h-4M-10 2l-3 1" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/>')}<circle r="10" fill="#f59a2e"/>
     <path d="M-3 -8.4h6M-3 -6.4h6M-3 -4.4h6M0 -8.4v4" stroke="#2b2b2b" stroke-width=".9"/><ellipse cx="0" cy="4.2" rx="5.6" ry="4" fill="#fff"/>${yeux(-1.4)}<path d="M-1.2 2.2h2.4l-1.2 1.4z" fill="#ff7a9a"/>${sourire(5.4)}`],
+  panda: ['#f7f5ef', `${sym('<circle cx="-7.6" cy="-7.6" r="3.8" fill="#2b2b2b"/>')}<circle r="10" fill="#f7f5ef" stroke="#d8d2c4" stroke-width=".6"/>
+    ${sym('<ellipse cx="-3.8" cy="-1.8" rx="2.6" ry="3.2" fill="#2b2b2b" transform="rotate(25 -3.8 -1.8)"/><circle cx="-3.6" cy="-2.2" r="1.1" fill="#fff"/><circle cx="-3.3" cy="-2.3" r=".6" fill="#2b2b2b"/>')}
+    <ellipse cx="0" cy="2.4" rx="1.8" ry="1.3" fill="#2b2b2b"/>${sourire(5.4)}${joues(3.6, 7)}`],
   tortue: ['#7fbf5a', `<ellipse cx="0" cy="1" rx="8" ry="8.6" fill="#7fbf5a"/>${yeux(-1, 1.4, 3.2)}${joues(3, 5.4)}${sourire(4.6)}<path d="M-5 -5.4q2 -1.4 3.4 0M1.6 -5.4q2 -1.4 3.4 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>
     <path d="M-2.6 7c0 4 1.4 6 2.6 7c1.2-1 2.6-3 2.6-7" fill="#fff"/>`],
 };
