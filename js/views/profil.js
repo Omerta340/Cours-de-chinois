@@ -67,6 +67,7 @@ export function openCarte(sec = 'moi') {
   closeSheet();
   state.tab = 'profil';
   state.profSec = sec; save('profSec', sec);
+  if (sec === 'moi' && !profile()) { showRegister(); return; } // pas encore inscrit : droit au formulaire
   rerender(false);
   window.scrollTo(0, 0);
 }
@@ -125,22 +126,31 @@ function carteHTML(p) {
     </div>`;
 }
 
+// La série et les chiffres d'abord ; le pseudo à changer, ou l'inscription repliée, en dessous
 function moiHTML() {
   const p = profile();
   return `
-    ${p ? carteHTML(p) : registerCardHTML()}
+    ${p ? carteHTML(p) : ''}
+    ${streakCard()}
     ${actionChips()}
+    <div class="slim-list">
+      <button class="slim-row" data-act="open-stats">${art('cible')}<span>${tx('<b>Mes statistiques</b> · activité, mots par thème, tons confondus')}</span>${icon('play')}</button>
+      <button class="slim-row" data-act="share-progress">${art('photo')}<span>${tx('<b>Partager</b> · ma carte de progrès')}</span>${icon('play')}</button>
+      ${p || state.regOpen ? '' : `<button class="slim-row" data-act="reg-open">${art('rouleau')}<span>${tx('<b>Créez votre carte de lettré</b> · un pseudo et une image')}</span>${icon('play')}</button>`}
+    </div>
     ${p ? `
       <h3 class="section-title">${tx('Mon pseudo')}</h3>
       <div class="carte-edit">
         <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="${tx('Pseudo')}">
         <button class="btn small" data-act="profile-rename">${tx('Renommer')}</button>
-      </div>` : ''}
-    ${streakCard()}
-    <div class="slim-list">
-      <button class="slim-row" data-act="open-stats">${art('cible')}<span>${tx('<b>Mes statistiques</b> · activité, mots par thème, tons confondus')}</span>${icon('play')}</button>
-      <button class="slim-row" data-act="share-progress">${art('photo')}<span>${tx('<b>Partager</b> · ma carte de progrès')}</span>${icon('play')}</button>
-    </div>`;
+      </div>` : state.regOpen ? registerCardHTML() : ''}`;
+}
+
+// Ouvre l'inscription (en bas de Profil › Moi) et y amène le regard
+function showRegister() {
+  state.regOpen = true;
+  rerender(false);
+  setTimeout(() => { const i = $('#reg-name'); i?.scrollIntoView({ block: 'center' }); i?.focus(); }, 300);
 }
 
 /* ---------- Série et objectif du jour ---------- */
@@ -439,6 +449,7 @@ export const profilActions = {
     toast(tx('Bienvenue au registre impérial, {nom} !', { nom: name }));
   },
   'open-carte'(el) { openCarte(el?.dataset?.sec || 'moi'); },
+  'reg-open'() { showRegister(); },
   'open-stats'() { openSheet(`<div class="sheet-list stats-sheet">${statsHTML()}</div>`); },
   // La série et l'objectif du jour, depuis le compteur en haut de l'écran
   'streak-open'() { openSheet(`<div class="sheet-list streak-sheet">${streakCard()}</div>`); },

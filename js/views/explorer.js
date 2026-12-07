@@ -1,4 +1,4 @@
-// « Explorer » : la Bibliothèque (pour relire), le voyage et la culture chinoise.
+// « Explorer » : la Bibliothèque (pour relire), mon monde (jardin, village, signe), le voyage, la culture et l'histoire.
 import { CHENGYU } from '../data.js';
 import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet, closeSheet, load, save } from '../core.js';
 import { startGame } from './jeux.js';
@@ -6,6 +6,7 @@ import { today } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
 import { openVillage } from './village.js';
+import { openMap } from './carte.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
 
@@ -19,22 +20,24 @@ const CATS = [
     ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
     ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
   ] },
+  { zh: '我', title: tx('Mon monde'), sub: tx('Ce qui grandit avec vous'), items: [
+    ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
+    ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
+    ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
+  ] },
   { zh: '旅', title: tx('Voyage'), sub: tx('Préparer son séjour'), items: [
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
     ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
-    ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle')],
+    ['carte', 'carte', tx('Carte de Chine'), tx('Villes, lieux et plats')],
   ] },
   { zh: '文', title: tx('Culture'), sub: tx('La Chine autrement'), items: [
     ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
-    ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
-    ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
-    ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
     ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
+    ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
   ] },
   { zh: '史', title: tx('Histoire et légendes'), sub: tx('Cinq mille ans de récits'), items: [
     ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
     ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
-    ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
   ] },
 ];
 
@@ -126,6 +129,7 @@ const SHEETS = {
   zodiaque: openZodiac,
   jardin: openGarden,
   village: openVillage,
+  carte: openMap,
 };
 
 // Sous le rouleau : le recueil, et le jeu dès 4 proverbes

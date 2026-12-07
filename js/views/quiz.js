@@ -619,11 +619,10 @@ export function viewQuiz() {
     <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">${tx('Mini-jeux')}</button>
     <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
   </div></div>`;
-  // La jauge d'énergie de Bao, au-dessus de l'entraînement, des mini-jeux et des examens
-  const top = sub + energyLineHTML(true);
-  if (state.quizSec === 'examens') return top + viewBrevets();
-  if (state.quizSec === 'jeux') return (state.game ? '' : top) + viewJeux();
-  return top + quickHTML(q);
+  // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels
+  if (state.quizSec === 'examens') return sub + viewBrevets();
+  if (state.quizSec === 'jeux') return (state.game ? '' : sub + energyLineHTML(true)) + viewJeux();
+  return sub + quickHTML(q);
 }
 
 /* ---------- Entraînement rapide : 10 questions mélangées sur les mots déjà vus ---------- */

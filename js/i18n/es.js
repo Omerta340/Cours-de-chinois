@@ -2219,4 +2219,11 @@ export default {
   "Missions du village": "Misiones del pueblo",
   "Il faut d’autres boutiques pour cette mission : construisez-en une de plus.": "Esta misión necesita otras tiendas: construye una más.",
   "L’app redémarre dans la langue choisie. Votre progression est gardée.": "La app se reinicia en el idioma elegido. Tu progreso se conserva.",
+  "Mon monde": "Mi mundo",
+  "Ce qui grandit avec vous": "Lo que crece contigo",
+  "Carte de Chine": "Mapa de China",
+  "Villes, lieux et plats": "Ciudades, lugares y platos",
+  "Le jeu de rôle : six moments d’une journée à Pékin.": "El juego de rol: seis momentos de un día en Pekín.",
+  "Défiez un ami sur 10 questions.": "Reta a un amigo con 10 preguntas.",
+  "Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.": "Juegos para repasar de otra manera. Cada partida da XP.",
 };

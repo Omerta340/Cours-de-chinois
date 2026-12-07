@@ -11,6 +11,7 @@ import { syncOn, publishCard, fetchCards } from '../amis-sync.js';
 export const MAX_FRIENDS = 30; // une classe entière, et un classement qui reste lisible
 
 import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
+import { openCarte } from './profil.js';
 import { TRESORS, tresorOf, favTresor } from '../tresors.js';
 import { tx } from '../i18n.js';
 const friends = load('amis', []);
@@ -351,7 +352,7 @@ export const amisActions = {
     if (!c.seen) { c.seen = true; persist(); rerender(); }
   },
   'amis-sync'() { syncFriends({ force: true }); rerender(); },
-  'amis-register'() { state.profSec = 'moi'; save('profSec', 'moi'); rerender(false); window.scrollTo(0, 0); setTimeout(() => $('#reg-name')?.focus(), 300); },
+  'amis-register'() { openCarte('moi'); },
   'amis-share'() { if (profile()) share(inviteText()); },
   async 'amis-copy'() {
     try { await navigator.clipboard.writeText(inviteText()); toast(tx('Code copié : collez-le dans un message à votre ami.')); }

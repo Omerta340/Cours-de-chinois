@@ -21,6 +21,11 @@ export const GAMES = [
   { id: 'dictee', title: tx('Dictée'), zh: '听写', icon: 'ecrire', desc: tx('Écoutez : écrivez le mot en pinyin ou remettez la phrase dans l’ordre.') },
   { id: 'prix', title: tx('Comprendre les prix'), zh: '多少钱', icon: 'piece', desc: tx('Écoutez le prix annoncé et trouvez le bon montant.') },
 ];
+// Deux jeux qui vivent ailleurs, lancés aussi d'ici : le jeu de rôle (ouvert par-dessus Jouer) et les duels (Profil › Amis)
+const MORE = [
+  { id: 'role', act: 'rp-open', title: tx('Une journée en Chine'), zh: '中国一日游', icon: 'opera', desc: tx('Le jeu de rôle : six moments d’une journée à Pékin.') },
+  { id: 'duels', act: 'duel-list', title: tx('Duels'), zh: '对战', icon: 'epees', desc: tx('Défiez un ami sur 10 questions.') },
+];
 // Le jeu des proverbes s'ouvre avec 4 proverbes dans le recueil
 const PROV_MIN = 4;
 const gameLocked = g => g.id === 'proverbes' && proverbsCollected().length < PROV_MIN;
@@ -48,7 +53,7 @@ function menuHTML() {
     <section class="hero">
       <p class="eyebrow">${tx('游戏 · Mini-jeux')}</p>
       <h2>${tx('Apprendre en s’amusant')}</h2>
-      <p>${tx('Sept petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
+      <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
     </section>
     <div class="game-grid">${GAMES.map(g => `
       <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
@@ -57,6 +62,12 @@ function menuHTML() {
         <span class="hz-inline">${hz(g.zh)}</span>
         <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
         ${best[g.id] !== undefined ? `<span class="game-best">${tx('Record : {v}', { v: g.id === 'paires' ? `${best[g.id]} s` : best[g.id] })}</span>` : ''}
+      </button>`).join('')}${MORE.map(g => `
+      <button class="game-tile g-${g.id}" data-act="${g.act}">
+        <span class="game-icon">${art(g.icon)}</span>
+        <b>${g.title}</b>
+        <span class="hz-inline">${hz(g.zh)}</span>
+        <small>${g.desc}</small>
       </button>`).join('')}
     </div>`;
 }
