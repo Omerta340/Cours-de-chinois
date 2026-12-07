@@ -9,8 +9,8 @@ import { roleActions } from './role.js';
 import { SCENES } from '../scenes.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
-import { W, H, at, sky, far, hills, overlay } from '../jardin-dessins.js';
-import { SLOT, BASE, KEEPER_Y, street, shopArt, shopSize, keeper, lot, encensoir } from '../village-dessins.js';
+import { W, H, at, sky, far, hills, overlay, glow } from '../jardin-dessins.js';
+import { SLOT, BASE, KEEPER_Y, street, shopArt, shopSize, shopLights, keeper, lot, encensoir } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -90,8 +90,10 @@ function streetSVG() {
     }
     return `<g class="gd-el" data-act="village-lot" data-id="${s.id}" role="button" aria-label="${esc(`${s.hz} ${s.fr}`)}">${at(x, BASE + 4, lot(s.hz, gardenReady(s)))}</g>`;
   }).join('');
+  // Lueurs des lanternes, posées au-dessus de la teinte du soir et de la nuit
+  const lights = ctx.lit ? `<g pointer-events="none">${SHOPS.flatMap((s, i) => has(s.id) ? shopLights(s.id).map(([x, y]) => glow(SLOT(i) + x, BASE + y, 11)) : []).join('')}</g>` : '';
   return `<svg class="garden-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    ${sky(time)}${far(season)}${hills(season)}${street(season)}${parts}${overlay(time)}</svg>`;
+    ${sky(time)}${far(season)}${hills(season)}${street(season)}${parts}${overlay(time)}${lights}</svg>`;
 }
 
 // Petit tableau d'une boutique (ou de son terrain) pour sa carte

@@ -29,7 +29,7 @@ export function street(season) {
 
 /* ---------- Une façade de boutique ---------- */
 
-const lanterne = (x, y) => `<path d="M${x} ${y}v4" stroke="#7a3a2a" stroke-width=".8"/>${at(x, y + 4, '<ellipse cx="0" cy="5" rx="4.4" ry="5.2" fill="#e8322c"/><path d="M-2.6 5h5.2M0 .2v9.6" stroke="#ffcf3a" stroke-width=".6"/><rect x="-1.6" y="-.4" width="3.2" height="1.2" fill="#ffcf3a"/><path d="M0 10v4" stroke="#ffcf3a" stroke-width="1"/>')}`;
+const lanterne = (x, y, lit) => `<path d="M${x} ${y}v4" stroke="#7a3a2a" stroke-width=".8"/>${at(x, y + 4, `<ellipse cx="0" cy="5" rx="4.4" ry="5.2" fill="${lit ? '#ffb03a' : '#e8322c'}"/><path d="M-2.6 5h5.2M0 .2v9.6" stroke="#ffcf3a" stroke-width=".6"/><rect x="-1.6" y="-.4" width="3.2" height="1.2" fill="#ffcf3a"/><path d="M0 10v4" stroke="#ffcf3a" stroke-width="1"/>`)}`;
 // Fenêtre à croisillons (ou vitrine) ; la nuit, une lumière chaude derrière
 const fenetre = (x, y, w, h, wood, lit) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" fill="${lit ? '#ffd98a' : '#bfe3f1'}"/>
   <path d="M${x - w / 2} ${y + h / 2}h${w}M${x} ${y}v${h}M${x - w / 2} ${y + h / 4}h${w}M${x - w / 2} ${y + h * 0.75}h${w}M${x - w / 4} ${y}v${h}M${x + w / 4} ${y}v${h}" stroke="${wood}" stroke-width="1.1"/>
@@ -52,7 +52,7 @@ function facade(o, { season, lit }) {
     ${windows ? fenetre(-hw + 22, -46, 24, 24, wood, lit) + fenetre(hw - 22, -46, 24, 24, wood, lit) : ''}
     ${sign ? enseigne(-h + 10, sign, signBg, ink) : ''}
     ${at(0, -h + 1, toit(hw + 12, roofH, roof[0], roof[1], season === 'hiver'))}
-    ${lanterne(-hw - 4, -h + 2)}${lanterne(hw + 4, -h + 2)}`;
+    ${lanterne(-hw - 4, -h + 2, lit)}${lanterne(hw + 4, -h + 2, lit)}`;
 }
 
 /* ---------- Les 12 boutiques ---------- */
@@ -63,6 +63,9 @@ const theiere = '<ellipse cx="0" cy="0" rx="9" ry="7" fill="#c0583a"/><path d="M
 const bol = (k = 1) => at(0, 0, '<path d="M-10 -6h20c0 7-4 10-10 10s-10-3-10-10z" fill="#fff"/><path d="M-10 -6h20" stroke="#2f6fb3" stroke-width="1.6"/><path d="M-7 -1h14" stroke="#2f6fb3" stroke-width=".8"/><path d="M-7 -6c2-2 4 1 6-1s4 1 6-1" stroke="#f0c050" stroke-width="1.4" fill="none"/><path d="M2 -14l10 6M4 -15l10 6" stroke="#8a5a2a" stroke-width="1"/>', k);
 const etal = (x, fruits) => at(x, 0, `<rect x="-14" y="-12" width="28" height="12" fill="#c98a4a"/><path d="M-14 -6h28M-7 -12v12M7 -12v12" stroke="#8a5a2a" stroke-width=".8"/>${fruits}`);
 const fruits = (c, r = 3.2) => [-9, -3, 3, 9, -6, 0, 6].map((x, i) => `<circle cx="${x}" cy="${i < 4 ? -14 : -19}" r="${r}" fill="${c}"/>`).join('');
+
+// Lanternes (haut du cordon) des boutiques qui ne suivent pas la façade commune : deux aux coins du toit
+const LANTERNS = { jiudian: [[-64, -70], [64, -70], [-22, -52], [22, -52]], simiao: [[-70, -74], [70, -74]], yinhang: [], huochezhan: [] };
 
 const SHOPS_ART = {
   chaguan: { w: 104, h: 92, draw: c => `${facade({ w: 104, h: 92, wall: '#fff6e6', pillar: '#8a4b2a', roof: ['#2a8f86', '#155c57'], sign: '茶馆', curtain: '#3f9a5a', mark: '茶' }, c)}
@@ -104,7 +107,7 @@ const SHOPS_ART = {
     ${fenetre(-38, -46, 22, 24, '#8a4b2a', lit)}${fenetre(38, -46, 22, 24, '#8a4b2a', lit)}
     <rect x="-61" y="-6" width="122" height="7" rx="1" fill="#bba98a"/>
     ${at(0, -135, toit(60, 26, '#c7302a', '#8f1f1a', snow))}
-    ${lanterne(-64, -70)}${lanterne(64, -70)}${lanterne(-22, -52)}${lanterne(22, -52)}`;
+    ${LANTERNS.jiudian.map(([x, y]) => lanterne(x, y, lit)).join('')}`;
   } },
   huochezhan: { w: 124, h: 100, draw: ({ season, lit }) => `<ellipse cx="0" cy="3" rx="72" ry="4" fill="url(#gv-ombre)"/>
     <rect x="-62" y="-80" width="124" height="80" fill="#f2e6d0"/><rect x="-62" y="-80" width="124" height="8" fill="#d8c7a8"/>
@@ -126,11 +129,16 @@ const SHOPS_ART = {
     <rect x="-44" y="-100" width="88" height="20" fill="#c7302a"/>${enseigne(-98, '寺庙', '#24354f', '#ffd257', 10)}
     ${at(0, -99, toit(54, 24, '#f2b632', '#c98a1e', snow))}
     <path d="M0 -122v-6" stroke="#f2b632" stroke-width="2"/><circle cx="0" cy="-130" r="2.4" fill="#ffd257"/>
-    ${lanterne(-70, -74)}${lanterne(70, -74)}`;
+    ${LANTERNS.simiao.map(([x, y]) => lanterne(x, y, lit)).join('')}`;
   } },
 };
 export const shopArt = (id, ctx) => SHOPS_ART[id].draw(ctx);
 export const shopSize = id => ({ w: SHOPS_ART[id].w, h: SHOPS_ART[id].h });
+// Milieu de chaque lanterne, pour poser sa lueur la nuit
+export const shopLights = id => {
+  const { w, h } = SHOPS_ART[id];
+  return (LANTERNS[id] || [[-w / 2 - 4, -h + 2], [w / 2 + 4, -h + 2]]).map(([x, y]) => [x, y + 9]);
+};
 
 // Brûle-parfum devant le temple, et sa fumée
 export const encensoir = () => `<path d="M-9 0l2 -10h14l2 10z" fill="#8a6a3a"/><ellipse cx="0" cy="-10" rx="10" ry="2.6" fill="#a88050"/><path d="M-10 -10c0 -5 20 -5 20 0" fill="#6e5028"/>
