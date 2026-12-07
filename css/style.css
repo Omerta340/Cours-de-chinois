@@ -2882,7 +2882,7 @@ body::before { display: none; }
 .recit-retenir li { line-height: 1.45; }
 .recit-retenir li::marker { color: var(--accent); }
 .recit-retenir p { margin: 0; line-height: 1.6; }
-.recit-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 20px; }
+.recit-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 14px 0 20px; }
 .recit-step {
   display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 14px; text-align: left; color: var(--ink);
   background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
@@ -2890,7 +2890,7 @@ body::before { display: none; }
 .recit-step.next { justify-content: flex-end; text-align: right; }
 .recit-step span { display: flex; flex-direction: column; min-width: 0; }
 .recit-step small { font-size: 11.5px; color: var(--muted); }
-.recit-step b { font-size: 13.5px; line-height: 1.25; }
+.recit-step b { font-size: 13.5px; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; } /* longs mots allemands */
 .recit-mini { flex: none; width: 38px; height: 38px; }
 
 .mythe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }

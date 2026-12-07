@@ -30,7 +30,7 @@ export const TRESORS = [
     text: 'Les dragons chinois jouent avec une perle de feu, symbole de sagesse et de prospérité. On dit qu’elle exauce les vœux.' },
   { id: 'tuanshan', fam: 'tresor', hz: '团扇', py: 'tuan2 shan4', fr: 'L’éventail de soie', rar: 'rare', how: ['trouvaille'],
     text: 'L’éventail rond en soie peinte, compagnon des lettrés et des poètes, orné de fleurs, d’oiseaux ou de paysages.' },
-  { id: 'luopan', fam: 'tresor', hz: '罗盘', py: 'luo2 pan2', fr: 'La boussole du géomancien', rar: 'epique', how: ['exploit', 'scenes', 6],
+  { id: 'luopan', fam: 'tresor', hz: '罗盘', py: 'luo2 pan2', fr: 'La boussole du géomancien', rar: 'epique', how: ['exploit', 'scenes', 7],
     text: 'La boussole du fengshui, aux anneaux gravés, sert depuis des siècles à orienter les maisons en harmonie avec la nature.' },
   { id: 'matafeiyan', fam: 'tresor', hz: '马踏飞燕', py: 'ma3 ta4 fei1 yan4', fr: 'Le cheval volant', rar: 'epique', how: ['trouvaille'],
     text: 'Ce bronze des Han, découvert en 1969 dans le Gansu, montre un cheval si rapide qu’il prend appui sur une hirondelle en plein vol.' },
