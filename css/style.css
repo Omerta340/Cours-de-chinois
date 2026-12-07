@@ -11,14 +11,14 @@
   --accent-soft: #f6dfd7;
   --gold: #b88a3e;
   --ok: #2e8b57;
-  --ko: #c23b22;
+  --ko: #b8302a;
   --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 6px 20px rgba(60, 40, 20, .07);
 
-  --t1: #d13b2f;
-  --t2: #d98213;
-  --t3: #2a9256;
-  --t4: #2d64c8;
-  --t5: #8f8780;
+  --t1: #b8302a;
+  --t2: #9a5500;
+  --t3: #1a7040;
+  --t4: #2a5bb8;
+  --t5: #6e655d;
 
   --radius: 18px;
   --hz-font: "WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
@@ -431,7 +431,7 @@ section { margin-top: 26px; }
   background: var(--accent); color: #fff;
   box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 3px rgba(255,255,255,.45), 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent);
 }
-.tabbar button.on .tab-zh { color: var(--gold); opacity: 1; }
+.tabbar button.on .tab-zh { color: color-mix(in srgb, var(--gold) 60%, var(--ink)); opacity: 1; }
 .tabbar button:active .tab-ic { transform: scale(.92); }
 
 /* ---------- Fiche (bottom sheet) ---------- */
@@ -661,11 +661,11 @@ section { margin-top: 26px; }
    ========================================================= */
 
 /* ---------- Couleurs achetées dans la boutique ---------- */
-:root[data-skin="jade"] { --accent: #1f8a6a; }
+:root[data-skin="jade"] { --accent: #177560; }
 :root[data-skin="porcelaine"] { --accent: #2b5aa8; }
 :root[data-skin="encre"] { --accent: #3a3633; }
 :root[data-skin="pourpre"] { --accent: #7a2e8c; }
-:root[data-skin="or"] { --accent: #a8750c; }
+:root[data-skin="or"] { --accent: #8a6008; }
 :root[data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--bg)); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"])[data-skin="jade"] { --accent: #3cbf95; }
@@ -673,14 +673,14 @@ section { margin-top: 26px; }
   :root:not([data-theme="light"])[data-skin="encre"] { --accent: #c9beb2; }
   :root:not([data-theme="light"])[data-skin="pourpre"] { --accent: #c67ad9; }
   :root:not([data-theme="light"])[data-skin="or"] { --accent: #e0b04a; }
-  :root:not([data-theme="light"])[data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+  :root:not([data-theme="light"])[data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); --accent-ink: #1d1a17; }
 }
 :root[data-theme="dark"][data-skin="jade"] { --accent: #3cbf95; }
 :root[data-theme="dark"][data-skin="porcelaine"] { --accent: #6c9cff; }
 :root[data-theme="dark"][data-skin="encre"] { --accent: #c9beb2; }
 :root[data-theme="dark"][data-skin="pourpre"] { --accent: #c67ad9; }
 :root[data-theme="dark"][data-skin="or"] { --accent: #e0b04a; }
-:root[data-theme="dark"][data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); }
+:root[data-theme="dark"][data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); --accent-ink: #1d1a17; }
 
 
 /* ---------- Sceau de grade ---------- */
@@ -1571,7 +1571,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
   background: #fffaf0; color: #8a6a3a; border: 2px solid #c9a86a; box-shadow: 0 2px 6px rgba(80, 50, 10, .25);
 }
 .city.done .city-dot { background: var(--accent); color: #fff; border-color: #f6d88c; }
-.city.next .city-dot { background: #e5b04a; color: #fff; border-color: #fff; animation: pulseCity 1.6s ease-in-out infinite; }
+.city.next .city-dot { background: #e5b04a; color: #4a2f08; border-color: #fff; animation: pulseCity 1.6s ease-in-out infinite; }
 .city.locked { opacity: .7; }
 @keyframes pulseCity { 50% { box-shadow: 0 0 0 8px rgba(229, 176, 74, .35); } }
 .city-name { font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: rgba(255, 250, 240, .85); color: #3b2a12; white-space: nowrap; }
@@ -1596,18 +1596,23 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .sheet-theme { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Nouvelles couleurs débloquées */
-:root[data-skin="vertbambou"] { --accent: #4f7a3a; }
+:root[data-skin="vertbambou"] { --accent: #46703a; }
 :root[data-skin="nuit"] { --accent: #2c3e6b; }
-:root[data-skin="lune"] { --accent: #6b7a94; }
-:root[data-skin="cerisier"] { --accent: #c8557a; }
+:root[data-skin="lune"] { --accent: #5e6d87; }
+:root[data-skin="cerisier"] { --accent: #b0456a; }
 :root[data-skin="soie"] { --accent: #a3172a; }
 @media (prefers-color-scheme: dark) {
-  :root[data-skin="vertbambou"] { --accent: #8cc070; }
-  :root[data-skin="nuit"] { --accent: #8fa6e0; }
-  :root[data-skin="lune"] { --accent: #aab6cc; }
-  :root[data-skin="cerisier"] { --accent: #e8849f; }
-  :root[data-skin="soie"] { --accent: #e0566a; }
+  :root:not([data-theme="light"])[data-skin="vertbambou"] { --accent: #8cc070; }
+  :root:not([data-theme="light"])[data-skin="nuit"] { --accent: #8fa6e0; }
+  :root:not([data-theme="light"])[data-skin="lune"] { --accent: #aab6cc; }
+  :root:not([data-theme="light"])[data-skin="cerisier"] { --accent: #e8849f; }
+  :root:not([data-theme="light"])[data-skin="soie"] { --accent: #e0566a; }
 }
+:root[data-theme="dark"][data-skin="vertbambou"] { --accent: #8cc070; }
+:root[data-theme="dark"][data-skin="nuit"] { --accent: #8fa6e0; }
+:root[data-theme="dark"][data-skin="lune"] { --accent: #aab6cc; }
+:root[data-theme="dark"][data-skin="cerisier"] { --accent: #e8849f; }
+:root[data-theme="dark"][data-skin="soie"] { --accent: #e0566a; }
 
 /* Titres de lettré */
 .profile-title { color: #8a4b22; font-weight: 600; margin-top: 1px; }
@@ -2638,9 +2643,9 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
   --surface: #fdf9f2;
   --surface-2: #efe5d6;
   --ink: #2a2420;
-  --muted: #86786d;
+  --muted: #6f6258;
   --line: #e4d7c4;
-  --accent: #c8372d;
+  --accent: #b8302a;
   --accent-soft: #f6dcd5;
   --gold: #b98a45;
   --blossom: #e98fa0;
@@ -2747,7 +2752,7 @@ body::before { display: none; }
   box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 45%, var(--accent)), 0 2px 6px rgba(90, 20, 10, .25);
 }
 .settings .set-hero h2 { margin: 0; font-size: 28px; }
-.set-hero p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); max-width: 70%; }
+.set-hero p { margin: 4px 0 0; font-size: 13.5px; color: color-mix(in srgb, var(--muted) 60%, var(--ink)); max-width: 70%; }
 .settings .set-profile { background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); }
 .set-seal {
   display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 4px; transform: rotate(-5deg);
@@ -2862,7 +2867,7 @@ body::before { display: none; }
 .frise-txt b { font-size: 16px; }
 .frise-txt b .hz { color: var(--accent); margin-right: 2px; }
 .frise-txt small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
-.frise-date { font-weight: 700; color: var(--gold) !important; letter-spacing: .01em; }
+.frise-date { font-weight: 700; color: color-mix(in srgb, var(--gold) 60%, var(--ink)) !important; letter-spacing: .01em; }
 .frise-item > .ic { flex: none; width: 16px; height: 16px; color: var(--muted); }
 
 .recit-hero { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
@@ -3012,7 +3017,7 @@ body::before { display: none; }
 .map-lieu .hz span { color: #fff !important; }
 .map-lieu:active { transform: translate(-50%, -50%) rotate(-6deg) scale(.92); }
 /* Sceau rond des cuisines régionales sans ville sur la carte */
-.map-cuisine { border-radius: 50%; width: 24px; height: 24px; font-size: 13px; background: #c98a2e; box-shadow: inset 0 0 0 2px #f3d69b, 0 2px 6px rgba(90, 60, 10, .35); transform: translate(-50%, -50%); }
+.map-cuisine { border-radius: 50%; width: 24px; height: 24px; font-size: 13px; background: #9a6518; box-shadow: inset 0 0 0 2px #f3d69b, 0 2px 6px rgba(90, 60, 10, .35); transform: translate(-50%, -50%); }
 .map-cuisine:active { transform: translate(-50%, -50%) scale(.92); }
 .map-cap { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .map-cap i { width: 12px; height: 12px; border-radius: 50%; background: #d9a440; box-shadow: 0 0 0 3px #fff6d8, 0 0 14px 5px rgba(217, 164, 64, .75); }
@@ -3042,7 +3047,7 @@ body::before { display: none; }
 .temps-ticks span:first-child { text-align: left; } .temps-ticks span:last-child { text-align: right; }
 .temps-info { margin: 10px 0 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.45; min-height: 84px; }
 .temps-info b .hz { color: var(--accent); }
-.temps-info small { color: var(--gold); font-weight: 700; }
+.temps-info small { color: color-mix(in srgb, var(--gold) 60%, var(--ink)); font-weight: 700; }
 .temps-caps { color: var(--ink); }
 .temps-info .link { align-self: flex-start; font-size: 13.5px; }
 
@@ -3059,7 +3064,7 @@ body::before { display: none; }
 .city-dates { list-style: none; margin: 0; padding: 0 0 0 12px; display: grid; gap: 8px; border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .city-dates li { display: grid; gap: 1px; position: relative; }
 .city-dates li::before { content: ""; position: absolute; left: -18.5px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2.5px var(--accent); }
-.city-dates b { font-size: 13px; color: var(--gold); }
+.city-dates b { font-size: 13px; color: color-mix(in srgb, var(--gold) 60%, var(--ink)); }
 .city-dates span { font-size: 14.5px; line-height: 1.4; }
 .city-voir { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
 .city-voir li::marker { color: var(--accent); }
