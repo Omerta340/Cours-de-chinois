@@ -63,6 +63,7 @@ export const PLATS = [
     text: [
       'Né à Chengdu vers 1860, dans la petite gargote d’une cuisinière au visage marqué par la variole : on l’appelait 麻婆, « la vieille grêlée ». Son tofu au bœuf est devenu le plat le plus célèbre du Sichuan.',
       'C’est le goût 麻辣 : le piment pique (辣) et le poivre du Sichuan engourdit les lèvres (麻). Le tofu reste doux et tremblant sous une sauce brillante et parfumée.',
+      'Aujourd’hui, on le mange dans toute la Chine et jusqu’au Japon, où il est devenu un plat de famille. À Chengdu, un restaurant qui porte encore le nom de la cuisinière, 陈麻婆豆腐, en sert depuis plus de 150 ans. On le mange avec beaucoup de riz blanc, pour calmer le feu.',
     ],
     ingr: [['400 g', 'tofu soyeux ferme'], ['100 g', 'bœuf haché'], ['2 c. à soupe', 'pâte de fèves pimentée'], ['1 c. à café', 'poivre du Sichuan'], ['2 gousses', 'ail'], ['2 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à café', 'fécule de maïs'], ['150 ml', 'bouillon de poulet'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -80,6 +81,7 @@ export const PLATS = [
     text: [
       'Il porte le titre de Ding Baozhen, gouverneur du Sichuan au XIXᵉ siècle, qu’on appelait 宫保, « gardien du palais ». Il adorait ce poulet sauté aux cacahuètes, que son cuisinier préparait pour ses invités.',
       'On parle d’un goût « litchi » (荔枝味) : à la fois sucré, acide et salé, réveillé par le piment grillé et le poivre du Sichuan. Les cacahuètes apportent le croquant.',
+      'Pendant la Révolution culturelle, son nom, lié à un titre impérial, fut mal vu : on le rebaptisa un temps « poulet aux piments grillés » (糊辣鸡丁). Il a retrouvé son nom depuis, et c’est l’un des plats chinois les plus connus au monde.',
     ],
     ingr: [['300 g', 'blanc de poulet'], ['50 g', 'cacahuètes grillées'], ['8', 'piments séchés'], ['1 c. à café', 'poivre du Sichuan'], ['2 gousses', 'ail'], ['2 cm', 'gingembre'], ['3 tiges', 'ciboule'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vinaigre noir'], ['1 c. à soupe', 'sucre'], ['2 c. à café', 'fécule de maïs'], ['1 c. à soupe', 'vin de Shaoxing'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -97,6 +99,7 @@ export const PLATS = [
     text: [
       'Son nom veut dire « la viande qui retourne dans la marmite ». Autrefois, au Sichuan, on offrait aux ancêtres un morceau de porc bouilli ; le lendemain, la famille le coupait en tranches et le sautait au wok.',
       'En grillant, les tranches se recourbent en petites coupelles. Le gras devient fondant et croustillant, et la pâte de fèves donne un goût salé, pimenté et profond.',
+      'On l’appelle souvent « le premier des plats du Sichuan » (川菜之首). On le prépare pour les fêtes comme pour le dîner de tous les jours, et chaque petit restaurant de quartier a sa version. Un bol de riz adoucit le piquant.',
     ],
     ingr: [['300 g', 'poitrine de porc'], ['1', 'jeune poireau'], ['1 c. à soupe', 'pâte de fèves pimentée'], ['1 c. à café', 'pâte de soja sucrée'], ['1 c. à café', 'sauce soja claire'], ['1 c. à café', 'sucre'], ['2 cm', 'gingembre'], ['1 c. à soupe', 'huile']],
     steps: [
@@ -116,6 +119,7 @@ export const PLATS = [
     text: [
       '叉烧 veut dire « rôti à la fourche » : autrefois, on faisait griller la viande piquée sur une longue fourche au-dessus du feu. Dans les restaurants de Canton et de Hong Kong, les pièces luisantes pendent en vitrine.',
       'Sucré et salé à la fois, parfumé au cinq-épices, avec des bords caramélisés. On le mange avec du riz, dans des brioches à la vapeur (叉烧包) ou dans une soupe de nouilles.',
+      'Dans les rôtisseries de Hong Kong, on choisit sa viande en vitrine et le cuisinier la coupe devant vous, pour la poser sur du riz avec un peu de sauce. Les morceaux un peu brûlés au bord sont les plus recherchés. Au 饮茶 du matin, on le retrouve dans les brioches 叉烧包.',
     ],
     ingr: [['400 g', 'échine de porc'], ['2 c. à soupe', 'sauce hoisin'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce d’huître'], ['1 c. à soupe', 'sucre'], ['1/2 c. à café', 'cinq-épices'], ['1 c. à soupe', 'vin de Shaoxing'], ['2 gousses', 'ail'], ['2 c. à soupe', 'miel']],
     steps: [
@@ -133,6 +137,7 @@ export const PLATS = [
     text: [
       'À Canton, on dit 无鸡不成宴 : « pas de banquet sans poulet ». Le 白切鸡, « poulet blanc coupé », est le plus simple et le plus apprécié de tous.',
       'Tout le goût vient de la qualité de la volaille : chair tendre et juteuse, peau fine et lisse. La sauce au gingembre et à la ciboule, arrosée d’huile chaude, lui donne son parfum.',
+      'Pour les fêtes, les familles cantonaises offrent souvent un poulet entier aux ancêtres avant de le partager : servi avec la tête et les pattes, il représente une famille unie, du début à la fin. On le mange découpé en morceaux, avec la peau, à peine tiède.',
     ],
     ingr: [['1,2 kg', 'poulet fermier entier'], ['5 cm', 'gingembre'], ['4 tiges', 'ciboule'], ['1 c. à café', 'sel'], ['3 c. à soupe', 'huile'], ['1 c. à soupe', 'sauce soja claire']],
     steps: [
@@ -150,6 +155,7 @@ export const PLATS = [
     text: [
       'C’est la star du 饮茶, le « thé du matin » cantonais où l’on partage des petits paniers de bouchées à la vapeur. Il serait né dans les années 1920, dans un village au bord de la rivière, près de Canton.',
       'Sa pâte à l’amidon de blé devient translucide à la cuisson : on voit les crevettes roses à travers. Un bon 虾饺 a au moins sept plis, et sa farce est croquante et juteuse.',
+      'Avec les 烧卖, les 叉烧包 et les tartelettes aux œufs, il fait partie des « quatre rois » du dim sum (点心). Les cuisiniers s’entraînent longtemps avant de réussir un 虾饺 parfait : c’est un vrai savoir-faire.',
     ],
     ingr: [['200 g', 'crevettes crues décortiquées'], ['30 g', 'pousses de bambou'], ['1/2 c. à café', 'sel'], ['1 c. à café', 'sucre'], ['1 c. à café', 'huile de sésame'], ['100 g', 'amidon de blé'], ['30 g', 'fécule de pomme de terre'], ['130 ml', 'eau bouillante'], ['1 c. à soupe', 'saindoux']],
     steps: [
@@ -169,6 +175,7 @@ export const PLATS = [
     text: [
       'C’est le plat emblématique de Jinan, la capitale du Shandong. La carpe du fleuve Jaune qui « saute la porte du dragon » (鲤鱼跳龙门) est un symbole de réussite : on la sert tête et queue relevées pour souhaiter le succès.',
       'Le poisson est frit jusqu’à devenir croustillant, puis nappé d’une sauce brillante, sucrée et acidulée. La chair reste moelleuse à l’intérieur.',
+      'Au Shandong, un banquet sans poisson n’est pas un vrai banquet. La coutume veut que la tête du poisson soit tournée vers l’invité d’honneur, qui boit un verre avant que tout le monde ne commence. Et 鱼 (yú, poisson) se prononce comme 余, « l’abondance » : on en mange à chaque fête.',
     ],
     ingr: [['800 g', 'carpe ou bar entier'], ['4 c. à soupe', 'fécule de maïs'], ['3 c. à soupe', 'sucre'], ['3 c. à soupe', 'vinaigre'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vin de Shaoxing'], ['2 gousses', 'ail'], ['2 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['500 ml', 'huile']],
     steps: [
@@ -186,6 +193,7 @@ export const PLATS = [
     text: [
       'Le Shandong est le pays de la ciboule géante de Zhangqiu, qui peut dépasser 1,5 m de haut. Le 葱爆, « éclater à la ciboule », est une technique typique de la région : tout se joue en une minute, à feu très vif.',
       'La ciboule devient douce et un peu caramélisée, l’agneau reste tendre. Le vinaigre et l’huile de sésame ajoutés à la fin adoucissent le goût fort de l’agneau.',
+      'Dans le nord de la Chine, on le mange surtout l’hiver, avec des petits pains à la vapeur (馒头) ou des galettes plutôt qu’avec du riz. C’est aussi un grand classique des restaurants musulmans Hui, nombreux à Pékin et dans le Nord.',
     ],
     ingr: [['250 g', 'gigot d’agneau'], ['6 tiges', 'ciboule'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à café', 'vin de Shaoxing'], ['1 c. à café', 'fécule de maïs'], ['1 c. à café', 'vinaigre'], ['1 c. à café', 'huile de sésame'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -202,6 +210,7 @@ export const PLATS = [
     text: [
       'Le 锅塌 est une technique propre au Shandong : on fait dorer un aliment enrobé d’œuf, puis on le laisse absorber un peu de bouillon jusqu’à ce qu’il n’en reste plus.',
       'Le tofu est doré dehors, fondant dedans, et gorgé d’un bouillon parfumé à la ciboule et au gingembre. Un plat simple, familial et très doux.',
+      'On raconte que des cuisiniers du Shandong l’ont fait goûter à la cour des Ming, il y a plus de quatre cents ans. Aujourd’hui, c’est un plat de famille que les enfants adorent pour sa douceur. On cuisine aussi des crevettes ou du poisson de la même façon.',
     ],
     ingr: [['300 g', 'tofu ferme'], ['2', 'œufs'], ['2 c. à soupe', 'farine'], ['150 ml', 'bouillon de poulet'], ['1 c. à soupe', 'sauce soja claire'], ['2 tiges', 'ciboule'], ['2 cm', 'gingembre'], ['1/2 c. à café', 'sel'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -220,6 +229,7 @@ export const PLATS = [
     text: [
       'Un grand classique de Suzhou. La légende raconte que l’empereur Qianlong, en voyage incognito, l’aurait goûté dans un restaurant de la ville. Le poisson est découpé si finement qu’une fois frit, il ressemble à un écureuil à la queue relevée.',
       'Il est croustillant, doré, nappé d’une sauce aigre-douce rouge et parsemé de pignons. Quand on verse la sauce chaude, il crépite : on dit qu’on entend l’écureuil couiner.',
+      'À Suzhou, c’est le plat qu’on commande pour impressionner ses invités. Le restaurant 松鹤楼, ouvert, dit-on, au XVIIIᵉ siècle, en a fait sa spécialité. Le poisson arrive entier sur la table, tête et queue relevées, sous la sauce qui crépite encore.',
     ],
     ingr: [['700 g', 'perche ou bar entier'], ['4 c. à soupe', 'fécule de maïs'], ['3 c. à soupe', 'concentré de tomate'], ['3 c. à soupe', 'sucre'], ['2 c. à soupe', 'vinaigre'], ['1 c. à soupe', 'vin de Shaoxing'], ['1 c. à soupe', 'pignons de pin'], ['500 ml', 'huile']],
     steps: [
@@ -237,6 +247,7 @@ export const PLATS = [
     text: [
       'Ces grosses boulettes viennent de Yangzhou. Leur surface irrégulière rappelle la crinière d’un lion : c’est ainsi, dit-on, qu’un invité les aurait baptisées lors d’un banquet de la dynastie des Tang.',
       'Cuites longtemps à petit feu dans un bouillon, avec du chou chinois, elles deviennent si tendres qu’on les mange à la cuillère. Le goût est doux, délicat, à peine salé.',
+      'À Yangzhou, on les sert souvent pour les fêtes : leur forme ronde évoque la famille réunie (团圆). En automne, saison du crabe, on y mêle de la chair de crabe : c’est la version la plus recherchée. Chaque boulette est grosse comme un poing !',
     ],
     ingr: [['400 g', 'porc haché'], ['1', 'œuf'], ['50 g', 'châtaignes d’eau'], ['1 c. à soupe', 'fécule de maïs'], ['1 c. à soupe', 'vin de Shaoxing'], ['1 c. à soupe', 'sauce soja claire'], ['2 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['300 g', 'chou chinois'], ['500 ml', 'bouillon de poulet']],
     steps: [
@@ -253,6 +264,7 @@ export const PLATS = [
     text: [
       'Ce que les restaurants appellent souvent « riz cantonais » vient en réalité de Yangzhou, une ville du Jiangsu au bord du Grand Canal. On y prépare le riz sauté à l’œuf depuis plus de mille ans.',
       'Chaque grain doit être séparé, doré et enrobé d’œuf, « comme de l’or qui enveloppe l’argent » (金包银). Crevettes, jambon et petits pois apportent les couleurs.',
+      'Pendant des siècles, le riz sauté a été la façon d’utiliser le riz de la veille, et c’est encore le secret d’un bon 炒饭. Les émigrés chinois l’ont fait connaître dans le monde entier, souvent sous le nom de « riz cantonais ». Dans les banquets, on le sert à la fin, pour que personne ne reparte le ventre vide.',
     ],
     ingr: [['400 g', 'riz cuit de la veille'], ['3', 'œufs'], ['100 g', 'crevettes crues décortiquées'], ['80 g', 'jambon'], ['50 g', 'petits pois'], ['2 tiges', 'ciboule'], ['1/2 c. à café', 'sel'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -271,6 +283,7 @@ export const PLATS = [
     text: [
       'Le plat le plus célèbre de Hangzhou, servi au bord du lac de l’Ouest. La légende parle d’une femme qui l’aurait cuisiné pour son beau-frère avant son départ : son goût aigre-doux devait lui rappeler les épreuves de la vie.',
       'Le poisson, à peine poché, garde une chair blanche et tendre que l’on compare à celle du crabe. Il est nappé d’une sauce brune et brillante, un peu sucrée et acidulée.',
+      'Les restaurants au bord du lac gardent les poissons vivants quelques jours dans de l’eau claire, sans les nourrir : leur chair perd ainsi tout goût de vase. On le déguste en admirant le lac, souvent avec un verre de vin de Shaoxing.',
     ],
     ingr: [['700 g', 'carpe herbivore ou bar entier'], ['3 c. à soupe', 'vinaigre noir'], ['2 c. à soupe', 'sucre'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vin de Shaoxing'], ['3 cm', 'gingembre'], ['1 c. à soupe', 'fécule de maïs']],
     steps: [
@@ -287,6 +300,7 @@ export const PLATS = [
     text: [
       'Il porte le nom du poète Su Dongpo, gouverneur de Hangzhou vers 1090. Il fit curer le lac de l’Ouest ; pour le remercier, les habitants lui offrirent du porc, qu’il fit mijoter au vin et partagea avec les ouvriers.',
       'Le porc cuit très lentement, presque sans eau : le gras fond dans la bouche et la sauce est rouge, sucrée et brillante. Le poète a même écrit un poème sur sa recette : « peu d’eau, petit feu, et le temps fait le reste ».',
+      'Aujourd’hui, on le sert dans de petits pots, un cube par personne, ficelé pour qu’il garde sa forme. À Hangzhou, il va de pair avec les crevettes au thé et le poisson au vinaigre : les trois grands classiques de la ville.',
     ],
     ingr: [['500 g', 'poitrine de porc'], ['250 ml', 'vin de Shaoxing'], ['3 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['30 g', 'sucre candi'], ['4 cm', 'gingembre'], ['4 tiges', 'ciboule']],
     steps: [
@@ -303,6 +317,7 @@ export const PLATS = [
     text: [
       'Hangzhou est la patrie du thé vert 龙井, le « puits du dragon ». La légende raconte que l’empereur Qianlong cachait des feuilles de thé dans sa manche : elles seraient tombées par hasard dans un plat de crevettes.',
       'Un plat très délicat : les crevettes, blanches et tendres, à peine salées, sont parfumées par les feuilles de thé vert, fraîches et légèrement amères.',
+      'On le prépare surtout au printemps, juste après la cueillette du thé, autour de la fête de Qingming : les premières feuilles sont les plus tendres et les plus chères. Autour du lac de l’Ouest, on visite les villages de théiers accrochés aux collines.',
     ],
     ingr: [['300 g', 'crevettes crues décortiquées'], ['1 c. à café', 'thé vert Longjing'], ['1', 'blanc d’œuf'], ['1 c. à café', 'fécule de maïs'], ['1 c. à café', 'vin de Shaoxing'], ['1/2 c. à café', 'sel'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -320,6 +335,7 @@ export const PLATS = [
     text: [
       'Le plat le plus célèbre du Fujian, né à Fuzhou au XIXᵉ siècle. Son parfum serait si irrésistible qu’un moine bouddhiste, pourtant végétarien, aurait sauté le mur du temple pour le goûter.',
       'C’est une soupe très riche où mijotent ensemble de nombreux trésors : volaille, porc, champignons, coquillages séchés, œufs de caille… Le bouillon est profond, doux et parfumé au vin. Voici une version simple, faisable à la maison.',
+      'Aujourd’hui, on le commande pour les grandes occasions et le réveillon du Nouvel An, souvent servi dans une jarre en terre fermée. Les grands restaurants de Fuzhou y mettent une vingtaine d’ingrédients rares et le préparent pendant plusieurs jours.',
     ],
     ingr: [['2', 'cuisses de poulet'], ['200 g', 'travers de porc'], ['6', 'champignons shiitake séchés'], ['6', 'noix de Saint-Jacques séchées'], ['6', 'œufs de caille'], ['100 g', 'pousses de bambou'], ['200 ml', 'vin de Shaoxing'], ['1 c. à soupe', 'sauce soja claire'], ['10 g', 'sucre candi'], ['3 cm', 'gingembre']],
     steps: [
@@ -337,6 +353,7 @@ export const PLATS = [
     text: [
       'Ce plat de Fuzhou, vieux de plusieurs siècles, ne contient pas de litchis ! Le porc est quadrillé au couteau puis frit : les morceaux se recourbent en petites boules bosselées, comme des litchis.',
       'Croustillant dehors, tendre dedans, il est nappé d’une sauce rouge sucrée et acidulée, avec des châtaignes d’eau croquantes. La forme et la couleur comptent autant que le goût.',
+      'C’est un plat de banquet et de fête à Fuzhou, où l’on aime les plats aux jolis noms. Les apprentis cuisiniers s’y entraînent au couteau : il faut quadriller la viande sans la couper en morceaux. Les enfants l’adorent pour son goût sucré.',
     ],
     ingr: [['300 g', 'échine de porc'], ['80 g', 'châtaignes d’eau'], ['3 c. à soupe', 'fécule de maïs'], ['2 c. à soupe', 'concentré de tomate'], ['2 c. à soupe', 'sucre'], ['2 c. à soupe', 'vinaigre'], ['1 c. à soupe', 'sauce soja claire'], ['2 gousses', 'ail'], ['400 ml', 'huile']],
     steps: [
@@ -353,6 +370,7 @@ export const PLATS = [
     text: [
       'Sur les marchés de Xiamen et de Quanzhou, on la fait sauter devant vous sur de grandes plaques. Ce plat de pêcheurs est parti du Fujian vers Taïwan et l’Asie du Sud-Est.',
       'Les petites huîtres fraîches et iodées sont prises dans une pâte à la fécule de patate douce, fondante et un peu élastique, et dans des œufs bien dorés. Croustillante au bord, moelleuse au centre.',
+      'C’est aujourd’hui la star des marchés de nuit de Xiamen et de Taïwan, où on l’appelle « o-a-tsian » dans la langue du Fujian. On le mange brûlant, nappé d’une sauce rouge, sucrée et un peu pimentée.',
     ],
     ingr: [['200 g', 'petites huîtres décortiquées'], ['3 c. à soupe', 'fécule de patate douce'], ['3', 'œufs'], ['3 tiges', 'ciboule'], ['1/2 c. à café', 'sel'], ['3 c. à soupe', 'huile'], ['2 c. à soupe', 'sauce pimentée sucrée']],
     steps: [
@@ -371,6 +389,7 @@ export const PLATS = [
     text: [
       'Le plat phare du Hunan, l’une des provinces qui mangent le plus de piment en Chine. On le sert dans un grand plat, rouge vif, au centre de la table.',
       'La tête d’une grosse carpe cuit à la vapeur sous des piments rouges hachés et salés (剁椒). La chair des joues est fondante, le goût piquant, salé et un peu acide. À la fin, on mélange des nouilles au jus.',
+      'Une légende raconte qu’au XVIIIᵉ siècle, un lettré en fuite fut accueilli par une famille pauvre qui n’avait à lui offrir qu’une tête de poisson et des piments : le plat serait né ce jour-là. On l’appelle aussi 鸿运当头, « la chance au-dessus de la tête », et on le commande volontiers pour les fêtes.',
     ],
     ingr: [['800 g', 'tête de carpe ou de saumon'], ['4 c. à soupe', 'piments hachés salés'], ['4 gousses', 'ail'], ['3 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['1 c. à soupe', 'vin de Shaoxing'], ['1 c. à soupe', 'sauce soja claire'], ['2 c. à soupe', 'huile'], ['100 g', 'nouilles']],
     steps: [
@@ -388,6 +407,7 @@ export const PLATS = [
     text: [
       'C’est le plat familial le plus populaire du Hunan : chaque restaurant, chaque maison a sa version. On dit qu’on reconnaît un bon cuisinier hunanais à son 辣椒炒肉.',
       'Les piments verts sont grillés à sec jusqu’à se tacher de brun : ils deviennent parfumés, presque fumés. Le porc tendre est enrobé d’une sauce salée qui donne envie de manger trois bols de riz.',
+      'On l’appelle aussi 小炒肉, « le petit sauté de porc ». On le trouve dans toutes les cantines du Hunan, à toute heure, avec du riz à volonté. Les Hunanais qui vivent loin de chez eux disent souvent que c’est le plat qui leur manque le plus.',
     ],
     ingr: [['250 g', 'échine de porc'], ['6', 'piments verts'], ['3 gousses', 'ail'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à café', 'sauce soja foncée'], ['1 c. à café', 'haricots noirs fermentés'], ['1/2 c. à café', 'sel'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -404,6 +424,7 @@ export const PLATS = [
     text: [
       'Ce plat vient du district de Dong’an, dans le sud du Hunan. C’est l’un des grands classiques de la cuisine hunanaise, servi dans les banquets.',
       'Le poulet est d’abord poché, puis sauté en lanières avec beaucoup de gingembre, du piment et du vinaigre : un goût acidulé, piquant et très frais, typique du Hunan.',
+      'On raconte que le général Tang Shengzhi, né à Dong’an, le faisait servir à ses banquets dans les années 1920, ce qui l’aurait rendu célèbre. On le cuisine avec un jeune poulet, tendre et maigre : c’est le 子 de son nom.',
     ],
     ingr: [['2', 'cuisses de poulet'], ['5 cm', 'gingembre'], ['4', 'piments séchés'], ['1 c. à café', 'poivre du Sichuan'], ['3 c. à soupe', 'vinaigre de riz'], ['1 c. à soupe', 'vin de Shaoxing'], ['2 tiges', 'ciboule'], ['1/2 c. à café', 'sel'], ['1 c. à café', 'fécule de maïs'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -422,6 +443,7 @@ export const PLATS = [
     text: [
       'Il y a deux cents ans, des marchands portaient des poissons du Yangzi jusqu’aux montagnes de Huizhou. Pour les conserver pendant le voyage, ils les salaient en couches dans des tonneaux. À l’arrivée, les poissons sentaient fort… mais ils étaient délicieux.',
       'Comme un fromage puissant, il sent plus fort qu’il n’a de goût : sa chair devient ferme et se détache en gros morceaux, avec un goût salé et profond. On le braise avec du porc, du bambou et du piment.',
+      'C’est aujourd’hui l’une des fiertés de la région de la montagne Jaune (黄山), et les voyageurs le goûtent par curiosité. Comme le tofu puant (臭豆腐), il fait partie des plats qui « sentent mauvais mais sont délicieux » (闻着臭，吃着香).',
     ],
     ingr: [['700 g', 'perche ou bar entier'], ['1 c. à soupe', 'sel'], ['50 g', 'poitrine de porc'], ['50 g', 'pousses de bambou'], ['2', 'piments séchés'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vin de Shaoxing'], ['3 cm', 'gingembre'], ['3 gousses', 'ail'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -438,6 +460,7 @@ export const PLATS = [
     text: [
       'Le plat de fête des montagnes de Huizhou. Le philosophe Hu Shi, né dans la région, l’aimait tant qu’il le servait à ses invités : on l’appelle aussi 胡适一品锅, « la marmite de Hu Shi ».',
       'Les ingrédients sont empilés en couches dans une grande marmite et mijotent longtemps : chaque étage parfume celui du dessous. Le goût est doux, riche et réconfortant, parfait en hiver.',
+      'Dans les familles de Huizhou, on le prépare pour le réveillon et les grandes fêtes de l’hiver. La marmite est posée au centre de la table et chacun pioche dans l’étage qu’il préfère, pendant qu’elle continue de frémir.',
     ],
     ingr: [['300 g', 'chou chinois'], ['100 g', 'pousses de bambou'], ['200 g', 'tofu ferme'], ['250 g', 'poitrine de porc'], ['100 g', 'porc haché'], ['2', 'œufs'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vin de Shaoxing'], ['1 c. à café', 'sucre'], ['3 cm', 'gingembre']],
     steps: [
@@ -454,6 +477,7 @@ export const PLATS = [
     text: [
       'On les appelle aussi « galettes carapace de crabe » (蟹壳黄), car elles sont rondes et dorées comme un crabe cuit. Les marchands de Huizhou les emportaient en voyage : elles se gardent plusieurs jours.',
       'La pâte, très feuilletée, croustille sous la dent. À l’intérieur, le 梅干菜, un légume salé et séché typique de la région, mêlé de porc : un goût salé, sucré et un peu fumé.',
+      'Aujourd’hui encore, on les cuit collées contre la paroi d’un four en terre, comme autrefois. Au pied de la montagne Jaune (黄山), on les achète par boîtes pour les offrir au retour du voyage.',
     ],
     ingr: [['200 g', 'farine'], ['110 ml', 'eau tiède'], ['3 c. à soupe', 'huile'], ['40 g', 'légume salé séché'], ['100 g', 'poitrine de porc'], ['1 c. à café', 'sucre'], ['1 c. à soupe', 'sauce soja claire'], ['1', 'œuf'], ['1 c. à soupe', 'graines de sésame']],
     steps: [
@@ -472,6 +496,7 @@ export const PLATS = [
     text: [
       'Le plat impérial par excellence. Les cuisiniers de la dynastie Ming l’auraient apporté de Nankin à Pékin. Le restaurant 全聚德, ouvert en 1864, le fait encore rôtir au feu de bois d’arbres fruitiers.',
       'Le chef découpe la peau croustillante et laquée devant les convives. On l’enroule dans une crêpe très fine avec de la ciboule, du concombre et une sauce sucrée au soja. Voici une version au four, plus simple.',
+      'À Pékin, le chef découpe le canard en un peu plus d’une centaine de tranches, chacune avec un morceau de peau et de chair. Avec la carcasse, on prépare une soupe servie à la fin du repas. Chefs d’État et voyageurs du monde entier viennent le goûter : c’est le plat à ne pas manquer à Pékin.',
     ],
     ingr: [['1', 'canard entier'], ['3 c. à soupe', 'miel'], ['1 c. à soupe', 'vinaigre de riz'], ['1 c. à café', 'cinq-épices'], ['1 c. à café', 'sel'], ['12', 'crêpes fines'], ['4 tiges', 'ciboule'], ['1', 'concombre'], ['4 c. à soupe', 'pâte de soja sucrée']],
     steps: [
@@ -488,6 +513,7 @@ export const PLATS = [
     text: [
       'Le plat préféré des Pékinois, servi dans les maisons à cour carrée (四合院) comme dans les restaurants. Chaque famille a sa recette, et on le mange en toute saison.',
       'La sauce brune, salée et un peu sucrée, est faite de pâte de soja longuement frite avec du porc. On la mélange aux nouilles chaudes avec des légumes crus en julienne : concombre, pousses de soja, radis.',
+      'Dans les vieux restaurants pékinois, on apporte les légumes en petites assiettes à part : chacun les verse dans son bol et mélange longuement. L’été, on dit qu’un bol de nouilles aide à supporter les grosses chaleurs.',
     ],
     ingr: [['250 g', 'nouilles de blé'], ['150 g', 'poitrine de porc'], ['3 c. à soupe', 'pâte de soja jaune'], ['2 c. à soupe', 'pâte de soja sucrée'], ['1', 'concombre'], ['50 g', 'pousses de soja'], ['2 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -504,6 +530,7 @@ export const PLATS = [
     text: [
       'Un plat familial pékinois. On raconte qu’un grand-père, trop pauvre pour offrir du canard laqué à son petit-fils, l’aurait inventé pour en retrouver le goût.',
       'Les lanières de porc sont nappées de sauce sucrée au soja, comme le canard laqué, et posées sur de la ciboule crue. On les roule dans des feuilles de tofu, comme des crêpes.',
+      'C’est un plat de tous les jours à Pékin, que l’on trouve dans presque tous les restaurants familiaux. Les enfants aiment rouler eux-mêmes leurs feuilles de tofu, comme un petit canard laqué. On peut aussi les remplacer par de fines crêpes.',
     ],
     ingr: [['250 g', 'filet de porc'], ['3 c. à soupe', 'pâte de soja sucrée'], ['1 c. à soupe', 'sucre'], ['1 c. à café', 'vin de Shaoxing'], ['1 c. à café', 'fécule de maïs'], ['4 tiges', 'ciboule'], ['6', 'feuilles de tofu'], ['2 c. à soupe', 'huile']],
     steps: [
@@ -523,6 +550,7 @@ export const PLATS = [
     text: [
       'Ils sont nés au XIXᵉ siècle à Nanxiang, une petite ville qui fait aujourd’hui partie de Shanghai. On les cuit dans de petits paniers de bambou (小笼), d’où leur nom.',
       'La pâte est fine, plissée avec soin. Le secret : une gelée de bouillon mélangée à la farce, qui fond à la cuisson. On mord un petit trou, on aspire la soupe, puis on trempe dans le vinaigre au gingembre.',
+      'Ils sont aujourd’hui connus dans le monde entier, et certains restaurants exigent exactement 18 plis par petit pain. À Shanghai, le quartier du jardin Yuyuan (豫园) reste le lieu le plus célèbre pour les goûter… après une longue file d’attente.',
     ],
     ingr: [['200 g', 'farine'], ['100 ml', 'eau'], ['200 g', 'porc haché'], ['150 g', 'gelée de bouillon'], ['1 c. à soupe', 'sauce soja claire'], ['1 c. à café', 'sucre'], ['1 c. à café', 'huile de sésame'], ['3 cm', 'gingembre'], ['3 c. à soupe', 'vinaigre noir']],
     steps: [
@@ -540,6 +568,7 @@ export const PLATS = [
     text: [
       'Le repas rapide préféré des Shanghaïens, servi dans les petites échoppes de nouilles. Très simple, il demande pourtant de la patience : la ciboule doit frire lentement, jusqu’à devenir brune et croustillante.',
       'L’huile prend un parfum grillé et sucré. Mélangée à la sauce soja et au sucre, elle enrobe les nouilles fines : salé, sucré et parfumé, c’est le goût typique de Shanghai.',
+      'Le matin ou tard le soir, les Shanghaïens le commandent dans les petites échoppes, avec un bol de soupe ou un œuf au plat. Simple et pas cher, c’est le goût de la maison pour ceux qui ont quitté la ville.',
     ],
     ingr: [['200 g', 'nouilles de blé fines'], ['8 tiges', 'ciboule'], ['5 c. à soupe', 'huile'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['1 c. à soupe', 'sucre']],
     steps: [
@@ -556,6 +585,7 @@ export const PLATS = [
     text: [
       'C’est le plat du printemps à Shanghai, quand sortent les jeunes pousses de bambou. Son nom décrit la recette : 腌, le salé ; 鲜, le frais ; et 笃, le petit bruit du pot qui mijote doucement.',
       'Le porc salé donne la profondeur, le porc frais la douceur et le bambou un croquant un peu sucré. Le bouillon devient blanc et laiteux à force de mijoter.',
+      'On le prépare surtout de mars à mai, dans un pot en terre posé sur un petit feu. Quand les premières pousses de bambou arrivent au marché, toutes les familles de Shanghai en font : c’est le vrai goût du printemps.',
     ],
     ingr: [['150 g', 'lard salé'], ['250 g', 'travers de porc'], ['200 g', 'pousses de bambou'], ['100 g', 'nœuds de tofu'], ['3 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['1 c. à soupe', 'vin de Shaoxing']],
     steps: [
@@ -574,6 +604,7 @@ export const PLATS = [
     text: [
       'Né dans les années 1980 dans un restaurant routier du nord du Xinjiang, pour nourrir les chauffeurs de camion affamés. On le sert dans un plat si grand qu’on le partage à plusieurs.',
       'C’est un ragoût épicé de poulet et de pommes de terre, parfumé au poivre du Sichuan, à l’anis et au piment, avec du poivron. À la fin, on pose des nouilles larges dans la sauce.',
+      'En quelques années, il est devenu le symbole de la cuisine du Xinjiang dans toute la Chine. On le commande à plusieurs, en famille ou entre amis, et le grand plat trône au milieu de la table. Le meilleur moment, c’est la fin : les nouilles larges imbibées de sauce.',
     ],
     ingr: [['600 g', 'morceaux de poulet'], ['2', 'pommes de terre'], ['1', 'poivron vert'], ['6', 'piments séchés'], ['1 c. à café', 'poivre du Sichuan'], ['2', 'anis étoilé'], ['1 c. à soupe', 'pâte de fèves pimentée'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sucre'], ['3 cm', 'gingembre'], ['4 gousses', 'ail'], ['200 g', 'nouilles larges'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -590,6 +621,7 @@ export const PLATS = [
     text: [
       'Dans les rues du Xinjiang, les vendeurs ouïghours grillent ces brochettes sur de longs barbecues à charbon, en chantant pour attirer les clients. Elles sont devenues l’en-cas préféré des marchés de nuit de toute la Chine.',
       'L’agneau, avec un petit morceau de gras entre les cubes, est saupoudré de cumin, de piment et de sel. Le gras fond et parfume la viande : c’est fumé, épicé et juteux.',
+      'On les commande par dizaines, le soir en terrasse, avec une bière : c’est le repas de la fête et de l’amitié. Au Xinjiang, certains vendeurs les piquent sur des branches de tamaris, qui parfument la viande.',
     ],
     ingr: [['400 g', 'épaule d’agneau'], ['1', 'oignon'], ['2 c. à soupe', 'cumin'], ['1 c. à café', 'piment en poudre'], ['1 c. à café', 'sel'], ['1 c. à soupe', 'huile']],
     steps: [
@@ -606,6 +638,7 @@ export const PLATS = [
     text: [
       'C’est le plat de fête des Ouïghours : 手抓 veut dire « prendre avec la main », car on le mangeait autrefois avec les doigts. On le sert aux mariages et aux grandes occasions.',
       'Le riz cuit dans le jus de l’agneau et des carottes, qui le rendent brillant, doux et parfumé. Les raisins secs apportent des notes sucrées. Simple, mais très savoureux.',
+      'Pour les mariages, on le prépare pour des centaines d’invités dans des marmites géantes. Aujourd’hui, on le mange souvent à la cuillère, avec un thé et une petite salade de tomates et d’oignons.',
     ],
     ingr: [['300 g', 'épaule d’agneau'], ['200 g', 'riz long'], ['2', 'carottes'], ['1', 'oignon'], ['30 g', 'raisins secs'], ['1 c. à café', 'cumin'], ['1 c. à café', 'sel'], ['3 c. à soupe', 'huile']],
     steps: [
@@ -624,6 +657,7 @@ export const PLATS = [
     text: [
       'Une légende du sud du Yunnan : un lettré étudiait sur une île, au milieu d’un lac. Sa femme lui apportait son repas en passant un pont, mais la soupe refroidissait. Un jour, elle remarqua que la couche de graisse de poulet gardait le bouillon brûlant… et inventa ce plat.',
       'On apporte un grand bol de bouillon de poulet très chaud et, à côté, des tranches de viande crue, des légumes, un œuf et des nouilles de riz. Chacun les plonge dans le bouillon, qui les cuit en quelques secondes.',
+      'C’est aujourd’hui le repas préféré de Kunming. On le sert dans d’immenses bols, avec une dizaine de petites assiettes à plonger dans le bouillon. Attention : la couche de graisse cache la chaleur, et le bouillon est bien plus chaud qu’il n’en a l’air !',
     ],
     ingr: [['200 g', 'vermicelles de riz'], ['1 l', 'bouillon de poulet'], ['100 g', 'blanc de poulet'], ['100 g', 'filet de porc'], ['2', 'œufs de caille'], ['50 g', 'pousses de soja'], ['2 tiges', 'ciboule'], ['1 bouquet', 'coriandre'], ['1 c. à café', 'sel']],
     steps: [
@@ -640,6 +674,7 @@ export const PLATS = [
     text: [
       'Le 汽锅 est une marmite en terre cuite de Jianshui, au Yunnan, avec une cheminée au centre. La vapeur monte par la cheminée, se condense sous le couvercle et retombe goutte à goutte : le bouillon se forme sans ajouter d’eau.',
       'Le bouillon est clair, très pur et parfumé : tout le goût du poulet. Au Yunnan, on y ajoute parfois des champignons sauvages ou des plantes médicinales.',
+      'C’est devenu un plat de fête à Kunming, où certains restaurants le préparent depuis plus de cent ans. Les marmites de Jianshui, en terre sculptée, sont aussi de jolis objets que les voyageurs rapportent en souvenir.',
     ],
     ingr: [['600 g', 'morceaux de poulet'], ['4', 'champignons shiitake séchés'], ['3 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['1 c. à café', 'sel'], ['10', 'baies de goji']],
     steps: [
@@ -656,6 +691,7 @@ export const PLATS = [
     text: [
       'Au Yunnan, on mange les fleurs ! Ces petits gâteaux existent depuis plus de 300 ans. Ils sont garnis de pétales de rose comestibles, cultivés dans la région.',
       'La pâte feuilletée s’effrite en fines couches et la garniture de roses est sucrée, florale et très parfumée. On les offre souvent en souvenir de voyage.',
+      'Les roses comestibles sont cueillies à l’aube, au printemps, quand leur parfum est le plus fort. Les 鲜花饼 sont aujourd’hui l’un des souvenirs les plus achetés à Kunming et à Dali, vendus encore tièdes dans de jolies boîtes.',
     ],
     ingr: [['230 g', 'farine'], ['60 g', 'saindoux'], ['70 ml', 'eau'], ['150 g', 'confiture de pétales de rose'], ['30 g', 'sucre']],
     steps: [
@@ -668,7 +704,99 @@ export const PLATS = [
   },
 ];
 
+// Saveurs (quiz des saveurs) : seuls les plats au goût bien net y figurent
+export const SAVEURS = [
+  { hz: '麻辣', py: 'ma2 la4', fr: 'Ça pique et ça engourdit', plats: ['mapo', 'dapanji'] },
+  { hz: '辣', py: 'la4', fr: 'Piquant', plats: ['duojiao', 'lajiao', 'chuan', 'huiguo'] },
+  { hz: '酸甜', py: 'suan1 tian2', fr: 'Aigre-doux', plats: ['tangcu', 'songshu', 'lizhi', 'cuyu'] },
+  { hz: '甜', py: 'tian2', fr: 'Sucré', plats: ['chashao', 'dongpo', 'xianhua', 'jingjiang'] },
+  { hz: '鲜', py: 'xian1', fr: 'Frais et délicat', plats: ['baiqieji', 'xiajiao', 'longjing', 'xiaolong', 'yanduxian', 'qiguo', 'guoqiao', 'shizitou'] },
+  { hz: '咸', py: 'xian2', fr: 'Salé', plats: ['zhajiang', 'chougui', 'shaobing'] },
+];
+
+// Histoire de la cuisine chinoise : [sceau, dates, titre, texte]
+export const CUISINE_HIST = [
+  ['稻', 'Vers 7000 av. J.-C.', 'Le millet et le riz', 'Les premiers paysans cultivent le millet dans la vallée du fleuve Jaune, au nord, et le riz le long du Yangzi, au sud. Cette frontière existe toujours : le Nord mange des nouilles et des petits pains de blé, le Sud mange du riz.'],
+  ['鼎', 'Vers 1000 av. J.-C.', 'Les chaudrons de bronze', 'Sous les Shang et les Zhou, les nobles cuisent la viande et l’offrent aux ancêtres dans de grands chaudrons de bronze, les 鼎. Plus tard, Confucius réclame des aliments bien coupés et bien assaisonnés : la cuisine devient un art.'],
+  ['丝', 'Han, 206 av. J.-C. – 220', 'La route de la soie', 'Par la route de la soie arrivent, dit-on, le sésame, le concombre, les noix et le raisin. On apprend à moudre le blé en farine : naissent les nouilles, les raviolis et les petits pains. La tradition attribue aussi l’invention du tofu à un prince Han, Liu An.'],
+  ['茶', 'Tang, 618 – 907', 'Le siècle du thé', 'Le thé devient la boisson de tous, des moines aux empereurs. Vers 760, le lettré Lu Yu écrit le 茶经, le premier livre sur le thé. La capitale, Chang’an, ouverte au monde, découvre aussi les pains et les épices d’Asie centrale.'],
+  ['炒', 'Song, 960 – 1279', 'Restaurants et wok', 'Kaifeng et Hangzhou comptent des centaines de restaurants, de maisons de thé et d’échoppes ouvertes tard le soir. Le sauté au wok (炒) se répand, et l’on mange désormais assis sur des chaises, autour d’une table. Le poète Su Dongpo invente son porc mijoté.'],
+  ['辣', 'Ming, vers 1600', 'Les plantes d’Amérique', 'Les navires portugais et espagnols apportent les plantes du Nouveau Monde : maïs, patate douce, arachide, tomate… et le piment. D’abord cultivé pour ses jolies couleurs, il conquiert le Sichuan et le Hunan au XVIIIᵉ siècle. Sans lui, pas de tofu mapo !'],
+  ['宴', 'Qing, 1644 – 1912', 'Les banquets impériaux', 'À la cour, le grand banquet mandchou-han (满汉全席) réunit, dit-on, plus de cent plats servis sur plusieurs jours. Les cuisines régionales prennent leur forme, et l’on parle bientôt des huit grandes cuisines (八大菜系).'],
+  ['食', 'Aujourd’hui', 'Le peuple et son ciel', 'Un vieux dicton dit : 民以食为天, « pour le peuple, la nourriture est le ciel ». On se salue encore en demandant 吃了吗？, « tu as mangé ? ». Marchés de nuit, cantines, livraison à toute heure : la cuisine reste au cœur de la vie chinoise.'],
+];
+
+// Thé et bonnes manières : [sceau, titre, paragraphes] et phrases utiles [caractères, pinyin, français]
+export const TABLE = [
+  ['茶', 'Le thé', [
+    'La Chine boit du thé depuis plus de deux mille ans. Sous les Tang, vers 760, le lettré Lu Yu écrit le premier livre sur le thé, le 茶经. Depuis, on sert le thé à chaque visite, à chaque repas, à chaque discussion.',
+    'On distingue six familles, selon la façon de traiter les feuilles : le thé vert (绿茶), blanc (白茶), jaune (黄茶), le 乌龙茶 (oolong), le 红茶, le « thé rouge » que nous appelons thé noir, et le 黑茶, le « thé sombre », comme le 普洱 du Yunnan.',
+    'Le 功夫茶, « le thé fait avec soin », se prépare dans une toute petite théière : on rince les feuilles, puis on sert plusieurs infusions très courtes dans de minuscules tasses. Chaque infusion a un goût un peu différent.',
+  ]],
+  ['敬', 'Servir et remercier', [
+    'On sert les autres avant soi, en commençant par les aînés, et on ne remplit la tasse qu’aux trois quarts : une tasse pleine à ras bord voudrait dire « buvez vite et partez ».',
+    'Quand quelqu’un vous sert, tapotez deux ou trois fois la table du bout de l’index et du majeur : c’est un merci silencieux. La légende dit que l’empereur Qianlong, voyageant déguisé, servit un jour le thé à ses serviteurs. Ne pouvant se prosterner sans le trahir, ils plièrent les doigts sur la table en signe de respect.',
+  ]],
+  ['筷', 'À table', [
+    'Les baguettes (筷子) existent depuis plus de trois mille ans. Les plats sont posés au centre et tout le monde les partage ; chacun a son bol de riz. On se sert peu à peu, parfois avec des baguettes de service (公筷), et il est poli d’offrir les meilleurs morceaux à ses voisins.',
+    'Ne plantez jamais vos baguettes debout dans le riz : elles rappellent les bâtons d’encens des funérailles. On ne tape pas non plus sur son bol, comme le faisaient les mendiants, et on ne pointe personne avec ses baguettes.',
+    'On attend que l’hôte ou la personne la plus âgée commence à manger. Sur la côte, on évite de retourner un poisson dans le plat : chez les pêcheurs, cela rappelle un bateau qui chavire.',
+    'Laisser un peu de nourriture dans les plats montre que l’hôte a été généreux : si tout est fini, il croira ne pas avoir commandé assez.',
+  ]],
+  ['杯', 'Trinquer et payer', [
+    '干杯, « verre sec » : on trinque souvent pendant le repas. Par respect, on lève son verre un peu plus bas que celui d’un aîné ou d’un invité d’honneur.',
+    'À la fin, les amis se disputent souvent l’addition : chacun veut inviter (我请客). C’est une marque d’amitié ; la prochaine fois, ce sera l’autre qui paiera. Entre jeunes, on partage aussi la note à parts égales : on dit « AA ». On ne laisse généralement pas de pourboire.',
+  ]],
+];
+export const TABLE_PHRASES = [
+  ['请喝茶。', 'qing3|he1|cha2.', 'Je vous en prie, buvez du thé.'],
+  ['吃了吗？', 'chi1|le5|ma5?', 'Tu as mangé ? (une façon de dire bonjour)'],
+  ['慢慢吃。', 'man4 man4|chi1.', 'Mangez tranquillement (bon appétit).'],
+  ['多吃点儿！', 'duo1|chi1|dianr3!', 'Mangez encore un peu !'],
+  ['干杯！', 'gan1 bei1!', 'Santé ! (cul sec)'],
+  ['我吃饱了。', 'wo3|chi1|bao3|le5.', 'J’ai bien mangé, je n’ai plus faim.'],
+  ['我请客。', 'wo3|qing3 ke4.', 'C’est moi qui invite.'],
+  ['买单！', 'mai3 dan1!', 'L’addition !'],
+];
+
+// Les plats des fêtes : fête (id de js/fetes.js), [caractères, pinyin, français], pourquoi
+export const FETE_PLATS = [
+  { fete: 'nouvelan', w: ['饺子', 'jiao3 zi5', 'Les raviolis'], why: 'Leur forme rappelle les lingots d’or d’autrefois (元宝) : on en mange au réveillon pour attirer la richesse. On cache parfois une pièce dans l’un d’eux : qui la trouve aura de la chance toute l’année.' },
+  { fete: 'nouvelan', w: ['鱼', 'yu2', 'Le poisson'], why: 'On sert un poisson entier au réveillon, sans le finir : 鱼 (yú) se prononce comme 余, le surplus. 年年有余 : « qu’il en reste chaque année ».' },
+  { fete: 'nouvelan', w: ['年糕', 'nian2 gao1', 'Le gâteau de riz gluant'], why: '年糕 se prononce comme 年高, « chaque année plus haut » : un vœu de progrès pour l’année qui commence.' },
+  { fete: 'lanternes', w: ['汤圆', 'tang1 yuan2', 'Les boulettes de riz gluant'], why: 'Fourrées au sésame noir et servies dans leur eau de cuisson, elles sont rondes comme la pleine lune : elles symbolisent la famille réunie (团圆).' },
+  { fete: 'qingming', w: ['青团', 'qing1 tuan2', 'Les boulettes vertes'], why: 'Colorées au jus d’armoise et fourrées de pâte de haricots rouges, elles se mangent froides, comme le voulait la vieille fête du « repas froid », juste avant Qingming.' },
+  { fete: 'bateaux', w: ['粽子', 'zong4 zi5', 'Le riz gluant en feuilles'], why: 'On raconte que les habitants jetaient du riz dans la rivière pour que les poissons épargnent le corps du poète Qu Yuan. Au nord, on les aime sucrés ; au sud, salés, au porc et au jaune d’œuf.' },
+  { fete: 'qixi', w: ['巧果', 'qiao3 guo3', 'Les biscuits de l’adresse'], why: 'De petits biscuits frits en forme de fleurs ou de nœuds. Autrefois, les jeunes filles les préparaient en demandant à la Tisserande (织女) de leur donner de l’adresse (巧).' },
+  { fete: 'lune', w: ['月饼', 'yue4 bing3', 'Les gâteaux de lune'], why: 'Ronds comme la pleine lune, fourrés de pâte de graines de lotus, souvent avec un jaune d’œuf salé qui figure la lune. On les offre en coffrets à sa famille, à ses amis et à ses collègues.' },
+  { fete: 'chongyang', w: ['重阳糕', 'chong2 yang2 gao1', 'Le gâteau du Double Neuf'], why: 'Un gâteau à étages : 糕 (gāo) se prononce comme 高, « haut ». On le mange le jour où l’on monte en hauteur (登高), pour souhaiter une longue vie.' },
+  { fete: 'dongzhi', w: ['饺子', 'jiao3 zi5', 'Les raviolis'], why: 'Au nord, on mange des raviolis en forme d’oreille pour se protéger du froid ; au sud, on préfère les 汤圆, pour la famille réunie.' },
+  { fete: 'laba', w: ['腊八粥', 'la4 ba1 zhou1', 'La bouillie de Laba'], why: 'Une bouillie de riz aux huit trésors : haricots, dattes, noix, graines de lotus… On la partage en souvenir du Bouddha, qui aurait atteint l’Éveil ce jour-là après avoir reçu un bol de bouillie.' },
+];
+
+// Les verbes de la cuisine : [verbe, pinyin, sens], exemple [caractères, pinyin, sens] et plat lié
+export const VERBES = [
+  { v: ['切', 'qie1', 'couper'], ex: ['切菜', 'qie1 cai4', 'couper les légumes'] },
+  { v: ['剁', 'duo4', 'hacher'], ex: ['剁椒鱼头', 'duo4 jiao1 yu2 tou2', 'la tête de poisson aux piments hachés'], plat: 'duojiao' },
+  { v: ['腌', 'yan1', 'saler, faire mariner'], ex: ['腌笃鲜', 'yan1 du3 xian1', 'la soupe au porc salé'], plat: 'yanduxian' },
+  { v: ['拌', 'ban4', 'mélanger, assaisonner'], ex: ['葱油拌面', 'cong1 you2 ban4 mian4', 'les nouilles mélangées à l’huile de ciboule'], plat: 'congyou' },
+  { v: ['炒', 'chao3', 'sauter au wok'], ex: ['扬州炒饭', 'Yang2 zhou1 chao3 fan4', 'le riz sauté de Yangzhou'], plat: 'yangzhou' },
+  { v: ['爆', 'bao4', 'saisir à feu très vif'], ex: ['葱爆羊肉', 'cong1 bao4 yang2 rou4', 'l’agneau saisi à la ciboule'], plat: 'congbao' },
+  { v: ['煎', 'jian1', 'dorer à la poêle'], ex: ['海蛎煎', 'hai3 li4 jian1', 'l’omelette aux huîtres'], plat: 'haili' },
+  { v: ['炸', 'zha2', 'frire dans l’huile'], ex: ['炸酱面', 'zha2 jiang4 mian4', 'les nouilles à la sauce frite'], plat: 'zhajiang' },
+  { v: ['蒸', 'zheng1', 'cuire à la vapeur'], ex: ['蒸饺', 'zheng1 jiao3', 'les raviolis à la vapeur'] },
+  { v: ['煮', 'zhu3', 'faire bouillir'], ex: ['煮饺子', 'zhu3 jiao3 zi5', 'faire cuire des raviolis'] },
+  { v: ['炖', 'dun4', 'mijoter longtemps'], ex: ['炖鸡汤', 'dun4 ji1 tang1', 'mijoter un bouillon de poulet'] },
+  { v: ['烤', 'kao3', 'rôtir, griller'], ex: ['北京烤鸭', 'Bei3 jing1 kao3 ya1', 'le canard laqué de Pékin'], plat: 'kaoya' },
+];
+
 // Traduction (les textes sont en français) et noms chinois des ingrédients : [quantité, nom, caractères, pinyin]
+for (const s of SAVEURS) s.fr = tx(s.fr);
+for (const e of CUISINE_HIST) for (const k of [1, 2, 3]) e[k] = tx(e[k]);
+for (const t of TABLE) { t[1] = tx(t[1]); t[2] = t[2].map(s => tx(s)); }
+for (const p of TABLE_PHRASES) p[2] = tx(p[2]);
+for (const f of FETE_PLATS) { f.w[2] = tx(f.w[2]); f.why = tx(f.why); }
+for (const v of VERBES) { v.v[2] = tx(v.v[2]); v.ex[2] = tx(v.ex[2]); }
 for (const r of REGIONS) { r.fr = tx(r.fr); r.line = tx(r.line); }
 for (const p of PLATS) {
   for (const k of ['fr', 'line']) p[k] = tx(p[k]);

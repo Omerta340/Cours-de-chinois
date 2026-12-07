@@ -3499,3 +3499,51 @@ button.mascot-panda:active { transform: scale(.94); }
 .vg-parade { animation: vgParade 48s linear infinite; }
 @keyframes vgParade { from { transform: translateX(-80px); } to { transform: translateX(1800px); } }
 @media (prefers-reduced-motion: reduce) { .vg-parade { animation: none !important; transform: translateX(700px); } }
+
+/* Cuisine : pages, carnet du gourmet, mode « Je cuisine », liste de courses, jeux */
+.cui-pages { display: grid; gap: 10px; margin-bottom: 14px; }
+.cui-carnet { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; font-size: 15px; }
+.cui-carnet b { color: var(--accent); }
+.cui-tick { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ok); color: #fff; }
+.cui-tick .ic { width: 14px; height: 14px; }
+.cui-words { list-style: none; margin: 0; padding: 0; display: grid; }
+.cui-words li { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 4px 12px; padding: 10px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 14%, transparent); }
+.cui-words li:first-child { border-top: 0; }
+.cui-card .cui-big { font-size: 24px; color: var(--ink); line-height: 1.2; min-width: 1.2em; }
+.cui-w { display: grid; gap: 3px; font-size: 14px; line-height: 1.45; }
+.cui-w small { color: var(--muted); }
+.cui-w .cui-fete { color: var(--accent); font-weight: 600; }
+.cui-ex .link { padding: 0; font-size: inherit; text-align: left; }
+.cui-words .say { width: 32px; height: 32px; }
+.cui-era h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 17px; }
+.cui-era h3 > span:last-child { display: grid; }
+.cui-era h3 small { font-size: 12px; }
+.cui-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.cui-actions .btn { flex: 1 1 auto; margin: 0; min-height: 42px; padding: 0 14px; font-size: 14px; }
+.btn.ghost.on { color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+.cook-bar { height: 6px; margin: 8px 0 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.cook-bar i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.cook-card { min-height: 220px; }
+.cook-step { margin: 6px 0; font-size: 22px; line-height: 1.5; }
+.cook-step .hz { color: var(--accent); }
+.cook-ingr { margin: 4px 0 0; padding-left: 1.2em; font-size: 19px; line-height: 1.7; }
+.cook-ingr b { color: var(--accent); }
+.cook-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.cook-nav .btn { margin: 0; }
+.cui-shop { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.cui-shop li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); }
+.cui-shop .hz { font-size: 30px; line-height: 1.1; }
+.cui-shop li > span:nth-child(2) { display: grid; font-size: 14px; text-align: left; }
+.cui-shop small { color: var(--muted); }
+.cui-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 0; }
+.cui-ask .hz { font-size: 24px; }
+.cui-ask small { flex-basis: 100%; color: var(--muted); }
+.cuq-img { width: 72px; height: 72px; }
+.cuq-prompt .hz.big { font-size: 30px; }
+.cuq-py { display: flex; align-items: center; gap: 8px; }
+.cuq-py .say { width: 34px; height: 34px; }
+.cuq-opts .opt .hz { display: block; font-size: 20px; }
+.cuq-prompt b { font-size: 15px; }
+.cuq-menu { background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.cuq-menu .hz.big { font-size: 40px; letter-spacing: .06em; }
+.game-tile.g-menu .game-icon, .game-tile.g-saveurs .game-icon, .game-tile.g-regions .game-icon { display: inline-grid; }

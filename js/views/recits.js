@@ -2,8 +2,9 @@
 // avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
 import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
-import { REGIONS, PLATS } from '../cuisine.js';
-import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, sayBtn } from '../core.js';
+import { REGIONS, PLATS, CUISINE_HIST, TABLE, TABLE_PHRASES, FETE_PLATS, VERBES } from '../cuisine.js';
+import { FETES } from '../fetes.js';
+import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save } from '../core.js';
 import { tx } from '../i18n.js';
 
 const img = (id, cls) => `<img class="${cls}" src="art/recits/${id}.webp" alt="" loading="lazy" decoding="async">`;
@@ -162,6 +163,13 @@ function superstitionHTML(id) {
 
 /* ---------- Cuisine chinoise ---------- */
 
+// Carnet du gourmet : les plats goûtés
+const tasted = new Set(load('gourmet', []));
+const say = h => sayBtn(h, tx('Écouter {hz}', { hz: h }));
+// Une ligne de vocabulaire : caractères, pinyin et sens, puis une précision
+const wordLi = ([h, py, fr], more = '') => `
+  <li><span class="hz cui-big">${hz(h, py)}</span><span class="cui-w"><span>${pinyinHTML(py)} · <b>${esc(fr)}</b></span>${more}</span>${say(h)}</li>`;
+
 function cuisineHTML() {
   const groups = REGIONS.map(r => `
     <h3 class="sup-group"><span class="hz">${hz(r.hz)}</span> ${esc(r.fr)}</h3>
@@ -169,14 +177,56 @@ function cuisineHTML() {
     <div class="mythe-grid">${PLATS.filter(p => p.region === r.id).map(p => `
       <button class="mythe-tile" data-act="cui-open" data-id="${p.id}">
         ${img(p.id, 'mythe-img')}
+        ${tasted.has(p.id) ? `<span class="cui-tick" title="${tx('Goûté')}">${icon('check')}</span>` : ''}
         <b>${esc(p.fr)}</b>
         <small><span class="hz">${hz(p.hz)}</span></small>
       </button>`).join('')}
     </div>`).join('');
+  const page = (id, seal, title, line) => `
+    <button class="set-entry" data-act="cui-page" data-id="${id}">
+      <span class="set-seal" aria-hidden="true">${hz(seal)}</span>
+      <span class="set-text"><b>${title}</b><small>${line}</small></span>
+      ${icon('play')}
+    </button>`;
+  const fete = id => FETES.find(f => f.id === id);
   return `
     ${head('hist-quit', tx('Culture'), tx('Cuisine chinoise'), '中国菜')}
     <p class="recit-intro">${txt(tx('La Chine compte huit grandes cuisines régionales (八大菜系), et bien d’autres saveurs locales. Voici trois plats typiques de douze régions, avec leur histoire et leur recette pour deux personnes.'))}</p>
-    ${groups}`;
+    <nav class="cui-pages">
+      ${page('histoire', '史', tx('Histoire de la cuisine chinoise'), tx('Du millet au piment : dix mille ans dans un bol'))}
+      ${page('table', '茶', tx('Thé et bonnes manières'), tx('Servir le thé, les baguettes, trinquer, payer'))}
+    </nav>
+    <p class="cui-carnet"><span class="set-seal" aria-hidden="true">${hz('食')}</span><span>${tx('Carnet du gourmet : <b>{k}</b> / {n} plats goûtés', { k: tasted.size, n: PLATS.length })}</span></p>
+    ${groups}
+    <h3 class="sup-group"><span class="hz">${hz('节')}</span> ${tx('Les plats des fêtes')}</h3>
+    <div class="card cui-card"><ul class="cui-words">${FETE_PLATS.map(f => wordLi(f.w, `
+      <small class="cui-fete"><span class="hz">${hz(fete(f.fete).hz)}</span> ${esc(fete(f.fete).fr)}</small><small>${txt(f.why)}</small>`)).join('')}</ul></div>
+    <h3 class="sup-group"><span class="hz">${hz('做')}</span> ${tx('Les verbes de la cuisine')}</h3>
+    <div class="card cui-card"><ul class="cui-words">${VERBES.map(v => wordLi(v.v, `
+      <small class="cui-ex">${v.plat ? `<button class="link" data-act="cui-open" data-id="${v.plat}">` : '<span>'}<span class="hz">${hz(v.ex[0], v.ex[1])}</span> ${pinyinHTML(v.ex[1])} · ${esc(v.ex[2])}${v.plat ? '</button>' : '</span>'}</small>`)).join('')}</ul></div>`;
+}
+
+function cuisineHistHTML() {
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), tx('Histoire de la cuisine chinoise'), '饮食史')}
+    <p class="recit-intro">${tx('Dix mille ans d’histoire dans un bol de riz : comment la cuisine chinoise est devenue ce qu’elle est.')}</p>
+    ${CUISINE_HIST.map(([seal, dates, title, text]) => `
+      <div class="card recit-text cui-era">
+        <h3><span class="set-seal" aria-hidden="true">${hz(seal)}</span><span><small class="frise-date">${esc(dates)}</small>${esc(title)}</span></h3>
+        <p>${txt(text)}</p>
+      </div>`).join('')}`;
+}
+
+function tableHTML() {
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), tx('Thé et bonnes manières'), '茶与礼')}
+    ${TABLE.map(([seal, title, paras]) => `
+      <div class="card recit-text cui-era">
+        <h3><span class="set-seal" aria-hidden="true">${hz(seal)}</span><span>${esc(title)}</span></h3>
+        ${paras.map(p => `<p>${txt(p)}</p>`).join('')}
+      </div>`).join('')}
+    <h3 class="sup-group"><span class="hz">${hz('说')}</span> ${tx('Phrases utiles à table')}</h3>
+    <div class="card cui-card"><ul class="cui-words">${TABLE_PHRASES.map(p => wordLi(p)).join('')}</ul></div>`;
 }
 
 function platHTML(id) {
@@ -184,10 +234,16 @@ function platHTML(id) {
   const p = PLATS[i];
   const r = REGIONS.find(x => x.id === p.region);
   const ingr = p.ingr.map(([q, n, h, py]) => `
-    <li><b>${esc(q)}</b><span class="cui-n"><span>${esc(n)}</span>${h ? `<span class="cui-zh"><span class="hz">${hz(h, py)}</span> ${pinyinHTML(py)} ${sayBtn(h, tx('Écouter {hz}', { hz: h }))}</span>` : ''}</span></li>`).join('');
+    <li><b>${esc(q)}</b><span class="cui-n"><span>${esc(n)}</span>${h ? `<span class="cui-zh"><span class="hz">${hz(h, py)}</span> ${pinyinHTML(py)} ${say(h)}</span>` : ''}</span></li>`).join('');
+  const done = tasted.has(p.id);
   return `
     ${head('cui-list', tx('Cuisine chinoise'), esc(p.fr), p.hz)}
-    ${heroHTML(p, `${r.fr} · ${r.hz}`, sayBtn(p.hz, tx('Écouter {hz}', { hz: p.hz })))}
+    ${heroHTML(p, `${r.fr} · ${r.hz}`, say(p.hz))}
+    <div class="cui-actions">
+      <button class="btn" data-act="cui-cook" data-id="${p.id}">${icon('play')} ${tx('Je cuisine')}</button>
+      <button class="btn ghost" data-act="cui-courses" data-id="${p.id}">${icon('cards')} ${tx('Liste de courses')}</button>
+      <button class="btn ghost ${done ? 'on' : ''}" data-act="cui-taste" data-id="${p.id}" aria-pressed="${done}">${icon('check')} ${done ? tx('Goûté !') : tx('J’ai goûté ce plat')}</button>
+    </div>
     <div class="card recit-text">${p.text.map(t => `<p>${txt(t)}</p>`).join('')}</div>
     <div class="card cui-card">
       <h3><span class="set-seal" aria-hidden="true">${hz('料')}</span> ${tx('Ingrédients pour 2 personnes')}</h3>
@@ -200,12 +256,56 @@ function platHTML(id) {
     ${navHTML(PLATS, i, 'cui-open')}`;
 }
 
+// Mode « Je cuisine » : les ingrédients à réunir, puis une étape par écran, en grand
+function cookHTML(p) {
+  const k = state.hist.cook, n = p.steps.length;
+  const body = k === 0
+    ? `<ul class="cook-ingr">${p.ingr.map(([q, nom, h]) => `<li><b>${esc(q)}</b> ${esc(nom)}${h ? ` <span class="hz">${hz(h)}</span>` : ''}</li>`).join('')}</ul>`
+    : k <= n ? `<p class="cook-step">${txt(p.steps[k - 1])}</p>`
+    : `<p class="cook-step">${tx('C’est prêt ! On dit : <span class="hz">{hz}</span> (màn man chī), « mangez tranquillement ».', { hz: hz('慢慢吃') })}</p>
+      <div class="row-center">
+        ${tasted.has(p.id) ? `<span class="pass">${icon('check')} ${tx('Dans votre carnet du gourmet')}</span>` : `<button class="btn" data-act="cui-taste" data-id="${p.id}">${icon('check')} ${tx('J’ai goûté ce plat')}</button>`}
+      </div>`;
+  return `
+    ${head('cui-cook-quit', tx('Je cuisine'), esc(p.fr), p.hz)}
+    <div class="cook-bar" aria-hidden="true"><i style="width:${Math.round(k / (n + 1) * 100)}%"></i></div>
+    <div class="card cook-card">
+      <p class="eyebrow">${k === 0 ? tx('Rassemblez les ingrédients') : k <= n ? tx('Étape {k} sur {n}', { k, n }) : tx('Bon appétit !')}</p>
+      ${body}
+    </div>
+    <div class="cook-nav">
+      <button class="btn ghost" data-act="cui-step" data-d="-1" ${k === 0 ? 'disabled' : ''}>${tx('Précédent')}</button>
+      ${k <= n ? `<button class="btn" data-act="cui-step" data-d="1">${k === n ? tx('C’est prêt !') : tx('Suivant')}</button>`
+        : `<button class="btn" data-act="cui-cook-quit">${tx('Retour à la recette')}</button>`}
+    </div>`;
+}
+
+// Liste de courses en chinois, à montrer au marché
+function openCourses(p) {
+  const seen = new Set();
+  const items = p.ingr.filter(([, , h]) => h && !seen.has(h) && seen.add(h));
+  openSheet(`
+    <div class="sheet-body cui-courses">
+      <p class="eyebrow">${tx('Liste de courses')} · <span class="hz">${hz('购物单')}</span></p>
+      <h2>${esc(p.fr)}</h2>
+      <p class="small muted">${tx('Montrez cette liste au marché ou au supermarché.')}</p>
+      <ul class="cui-shop">${items.map(([q, n, h, py]) => `
+        <li><span class="hz">${hz(h, py)}</span><span><small>${pinyinHTML(py)}</small><b>${esc(n)}</b> <small>· ${esc(q)}</small></span>${say(h)}</li>`).join('')}</ul>
+      <p class="cui-ask"><span class="hz">${hz('我要买这些。', 'wo3|yao4|mai3|zhe4 xie1.')}</span> ${say('我要买这些。')}<small>${tx('Je voudrais acheter tout ça.')}</small></p>
+    </div>`);
+}
+
 /* ---------- Page et actions ---------- */
 
 export function viewRecits() {
   const { sec, id } = state.hist;
   if (sec === 'mythes') return id && MYTHES.some(m => m.id === id) ? mytheHTML(id) : mythesHTML();
-  if (sec === 'cuisine') return id && PLATS.some(p => p.id === id) ? platHTML(id) : cuisineHTML();
+  if (sec === 'cuisine') {
+    if (id === 'histoire') return cuisineHistHTML();
+    if (id === 'table') return tableHTML();
+    const p = PLATS.find(x => x.id === id);
+    return p ? (state.hist.cook >= 0 ? cookHTML(p) : platHTML(id)) : cuisineHTML();
+  }
   if (sec === 'superstitions') return id && SUPERSTITIONS.some(e => e.id === id) ? superstitionHTML(id) : superstitionsHTML();
   return id && HISTOIRE.some(e => e.id === id) ? ficheHTML(id) : friseHTML();
 }
@@ -221,6 +321,17 @@ export const recitsActions = {
   'sup-list'() { show('superstitions'); },
   'cui-open'(el) { show('cuisine', el.dataset.id); },
   'cui-list'() { show('cuisine'); },
+  'cui-page'(el) { show('cuisine', el.dataset.id); },
+  'cui-taste'(el) {
+    const id = el.dataset.id;
+    if (tasted.has(id)) tasted.delete(id); else tasted.add(id);
+    save('gourmet', [...tasted]);
+    rerender(false);
+  },
+  'cui-courses'(el) { openCourses(PLATS.find(p => p.id === el.dataset.id)); },
+  'cui-cook'() { state.hist.cook = 0; rerender(false); window.scrollTo(0, 0); },
+  'cui-step'(el) { state.hist.cook = Math.max(0, state.hist.cook + Number(el.dataset.d)); rerender(false); window.scrollTo(0, 0); },
+  'cui-cook-quit'() { delete state.hist.cook; rerender(false); window.scrollTo(0, 0); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
   // Depuis la carte de la série : ouvrir une période de la frise, un mythe ou un plat dans Explorer
   'hist-goto'(el) {
