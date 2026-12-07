@@ -548,7 +548,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id
    ========================================================= */
 
 // « 两 » remplace « 二 » devant le mot de mesure 块
-const zhPrice = v => {
+export const zhPrice = v => {
   const n = Math.floor(v), z = n === 2 ? { hz: '两', py: 'liang3' } : zhNumber(n);
   return v % 1 ? { hz: `${z.hz}块五`, py: `${z.py}|kuai4|wu3` } : { hz: `${z.hz}块`, py: `${z.py}|kuai4` };
 };

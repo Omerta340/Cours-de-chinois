@@ -3446,3 +3446,22 @@ button.mascot-panda:active { transform: scale(.94); }
 .set-lang-label .ic { width: 18px; height: 18px; flex: none; color: var(--accent); }
 .set-lang .seg { width: 100%; }
 .set-lang .seg button { flex: 1; min-width: 0; padding-left: 4px; padding-right: 4px; }
+
+/* ---------- Mon village (小镇) ---------- */
+.vg-steam { animation: vgSteam 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes vgSteam { 0% { opacity: 0; transform: translateY(4px) scaleY(.8); } 40% { opacity: .85; } 100% { opacity: 0; transform: translateY(-6px) scaleY(1.1); } }
+.vg-ready { animation: vgReady 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes vgReady { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+.village-sheet .garden-harvest > svg.coin { width: 30px; height: 30px; }
+.village-sheet .garden-caption .btn { margin-left: 6px; }
+.vg-head { display: flex; align-items: center; gap: 12px; margin: 8px 0 6px; }
+.vg-head-art { width: 120px; height: 120px; flex: none; }
+.vg-head h2 { margin: 0; font-size: 30px; }
+.vg-item { font: inherit; color: inherit; cursor: pointer; text-align: center; }
+.vg-item:active { transform: scale(.97); }
+.vg-price { display: block; margin-top: 4px; font-size: 13px; }
+.vg-price b { color: var(--accent); }
+.vg-say { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; }
+.vg-say .hz { font-size: 22px; }
+.village-sheet > .btn.wide { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .vg-steam, .vg-ready { animation: none !important; } }

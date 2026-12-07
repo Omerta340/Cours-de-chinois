@@ -26,6 +26,7 @@ import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
 import { jardinActions, initGardenScroll } from './views/jardin.js';
+import { villageActions } from './views/village.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { viewRecits, recitsActions } from './views/recits.js';
@@ -167,6 +168,7 @@ const ACTIONS = {
   ...pinceauActions,
   ...writerActions, ...recordActions,
   ...jardinActions,
+  ...villageActions,
   ...explorerActions,
   ...semaineActions,
   ...duelsActions,

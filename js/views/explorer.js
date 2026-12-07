@@ -5,6 +5,7 @@ import { startGame } from './jeux.js';
 import { today } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
+import { openVillage } from './village.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
 
@@ -27,6 +28,7 @@ const CATS = [
     ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
+    ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
   ] },
   { zh: '史', title: tx('Histoire et légendes'), sub: tx('Cinq mille ans de récits'), items: [
     ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
@@ -121,6 +123,7 @@ const ROUTES = {
 const SHEETS = {
   zodiaque: openZodiac,
   jardin: openGarden,
+  village: openVillage,
 };
 
 // Sous le rouleau : le recueil, et le jeu dès 4 proverbes

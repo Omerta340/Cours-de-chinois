@@ -129,7 +129,7 @@ const has = id => !!planted[id];
 
 /* ---------- Heure et saison ---------- */
 
-function moment() {
+export function moment() {
   const q = new URLSearchParams(location.search);
   const h = new Date().getHours();
   const m = new Date().getMonth();
@@ -263,7 +263,7 @@ const el = (id, body, label) => has(id)
   ? `<g class="gd-el ${fresh.has(id) ? 'gd-new' : ''}" data-act="garden-tap" data-id="${id}" role="button" aria-label="${esc(label)}">${body}</g>` : '';
 
 // Les dégradés du jardin, posés une seule fois dans la page (les vignettes s'en servent aussi)
-function ensureDefs() {
+export function ensureDefs() {
   if (document.getElementById('gv-defs')) return;
   document.body.insertAdjacentHTML('beforeend', `<svg id="gv-defs" width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}<defs>${POND_CLIP}</defs></svg>`);
 }
@@ -326,7 +326,7 @@ export function initGardenScroll(root = document) {
     box.dataset.ready = '1';
     const key = box.dataset.gardenScroll;
     if (key === 'accueil') { if (box.dataset.keep) box.appendChild(bandSvg); else { bandSvg = box.firstElementChild; bandSig = nextSig; } }
-    if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else scrollToZone(box, 1);
+    if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else if (key !== 'village') scrollToZone(box, 1); // le village part de sa 1re boutique
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
   });
 }
