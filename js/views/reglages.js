@@ -41,13 +41,27 @@ function profileRow() {
     ${icon('play')}</button>`;
 }
 
-// La langue de l'app : en tête des réglages, nommée dans les quatre langues pour qu'on la trouve toujours
-function langRow() {
+// La langue de l'app : sa propre page, nommée dans les quatre langues pour qu'on la trouve toujours.
+// Chaque langue est présentée dans sa propre langue, avec son nom en chinois.
+const LANG_CARDS = {
+  fr: ['法', '法语', 'fǎyǔ', 'Apprendre le chinois en français'],
+  en: ['英', '英语', 'yīngyǔ', 'Learn Chinese in English'],
+  es: ['西', '西班牙语', 'xībānyáyǔ', 'Aprende chino en español'],
+  de: ['德', '德语', 'déyǔ', 'Chinesisch auf Deutsch lernen'],
+};
+function langPage() {
   return `
-    <div class="set-lang" role="group" aria-label="Langue · Language · Idioma · Sprache">
-      <span class="set-lang-label">${icon('globe')}<span>Langue · Language · Idioma · Sprache</span></span>
-      <div class="seg compact">${LANGS.map(l => `<button class="${l.id === lang ? 'on' : ''}" data-act="set-lang" data-lang="${l.id}" lang="${l.id}">${l.name}</button>`).join('')}</div>
-    </div>`;
+    <nav class="set-menu" aria-label="Langue · Language · Idioma · Sprache">${LANGS.map(l => {
+      const [seal, zh, py, line] = LANG_CARDS[l.id], on = l.id === lang;
+      return `
+      <button class="set-entry ${on ? 'on' : ''}" data-act="set-lang" data-lang="${l.id}" lang="${l.id}" aria-pressed="${on}">
+        <span class="set-seal" aria-hidden="true">${hz(seal)}</span>
+        <span class="set-text"><b>${l.name}</b><small><span class="hz" lang="zh">${hz(zh)}</span> ${py} · ${line}</small></span>
+        ${icon(on ? 'check' : 'play')}
+      </button>`;
+    }).join('')}
+    </nav>
+    <p class="muted small set-note">${tx('L’app redémarre dans la langue choisie. Votre progression est gardée.')}</p>`;
 }
 
 function voicePicker() {
@@ -80,6 +94,11 @@ const SIZES = { 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
 /* ---------- Les sept catégories : chacune a sa page ---------- */
 
 const CATS = [
+  {
+    id: 'langue', seal: '语', ico: 'salut', title: 'Langue · Language · Idioma · Sprache',
+    sum: () => LANGS.find(l => l.id === lang).name,
+    page: langPage,
+  },
   {
     id: 'son', seal: '音', ico: 'son', title: tx('Son'),
     sum: () => {
@@ -172,7 +191,6 @@ function summaryHTML() {
       <h2>${tx('Réglages')}</h2>
       <p>${tx('Le son, l’affichage et votre rythme, à votre goût.')}</p>
     </header>
-    ${langRow()}
     ${profileRow()}
     <nav class="set-menu" aria-label="${tx('Catégories de réglages')}">${CATS.map(c => `
       <button class="set-entry" data-act="set-open" data-cat="${c.id}">

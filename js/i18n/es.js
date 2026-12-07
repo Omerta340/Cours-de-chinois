@@ -2218,4 +2218,5 @@ export default {
   "Encore une fois": "Otra vez",
   "Missions du village": "Misiones del pueblo",
   "Il faut d’autres boutiques pour cette mission : construisez-en une de plus.": "Esta misión necesita otras tiendas: construye una más.",
+  "L’app redémarre dans la langue choisie. Votre progression est gardée.": "La app se reinicia en el idioma elegido. Tu progreso se conserva.",
 };
