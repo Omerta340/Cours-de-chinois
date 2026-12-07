@@ -3,6 +3,7 @@ import { $, pick, load, save, icon, sayBtn, contourSVG, speak, hz, pinyinHTML, p
 import { tonesOf } from '../pinyin.js';
 import { logTone } from '../store.js';
 import { reward } from '../game.js';
+import { tx, isFr } from '../i18n.js';
 
 function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isStandalone() { return window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
@@ -11,8 +12,8 @@ export function installBanner() {
   if (!isIOS() || isStandalone() || load('installDismissed', false)) return '';
   return `
     <div class="banner">
-      <div><strong>Installer l’app</strong><br>Touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.</div>
-      <button class="ghost-x" data-act="install-dismiss" aria-label="Fermer">${icon('close')}</button>
+      <div>${tx('<strong>Installer l’app</strong><br>Touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.')}</div>
+      <button class="ghost-x" data-act="install-dismiss" aria-label="${tx('Fermer')}">${icon('close')}</button>
     </div>`;
 }
 
@@ -59,32 +60,32 @@ export function viewTons() {
       <td class="nowrap"><button class="chip-say" data-act="say" data-say="${h}"><span class="hz">${hz(h, ex)}</span> ${pinyinHTML(ex)}</button></td>
     </tr>`).join('');
 
-  const jump = [['t-tons', 'Les tons'], ['t-oreille', 'Oreille'], ['t-changements', 'Changements'], ['t-sons', 'Sons']];
+  const jump = [['t-tons', tx('Les tons')], ['t-oreille', tx('Oreille')], ['t-changements', tx('Changements')], ['t-sons', tx('Sons')]];
   return `
     <div class="subnav"><div class="seg">${jump.map(([id, label]) =>
       `<button data-act="jump" data-to="${id}">${label}</button>`).join('')}</div></div>
     <section class="hero" id="t-tons">
-      <p class="eyebrow">Les tons</p>
-      <h2>Une syllabe, quatre sens</h2>
-      <p>En mandarin, la mélodie de la voix change le sens : <b>mā</b>, c’est « maman », <b>mǎ</b>, c’est « cheval ». Touchez une carte pour écouter.</p>
-      <button class="btn" data-act="tone-sequence">${icon('play')} Écouter les 4 tons à la suite</button>
+      <p class="eyebrow">${tx('Les tons')}</p>
+      <h2>${tx('Une syllabe, quatre sens')}</h2>
+      <p>${tx('En mandarin, la mélodie de la voix change le sens : <b>mā</b>, c’est « maman », <b>mǎ</b>, c’est « cheval ». Touchez une carte pour écouter.')}</p>
+      <button class="btn" data-act="tone-sequence">${icon('play')} ${tx('Écouter les 4 tons à la suite')}</button>
     </section>
 
     ${toneCardsHTML()}
 
     <section id="t-oreille">
-      <h3 class="section-title">Entraîner son oreille</h3>
+      <h3 class="section-title">${tx('Entraîner son oreille')}</h3>
       <div id="drill">${drillHTML()}</div>
     </section>
 
     <section id="t-changements">
-      <h3 class="section-title">Quand les tons changent</h3>
-      <p class="muted section-sub">Trois règles automatiques, très fréquentes à l’oral.</p>
+      <h3 class="section-title">${tx('Quand les tons changent')}</h3>
+      <p class="muted section-sub">${tx('Trois règles automatiques, très fréquentes à l’oral.')}</p>
       <div class="stack">${sandhi}</div>
     </section>
 
     <section id="t-sons">
-      <h3 class="section-title">Les sons pièges pour un francophone</h3>
+      <h3 class="section-title">${tx('Les sons pièges pour un francophone')}</h3>
       <div class="card table-card"><table class="sounds">${sounds}</table></div>
     </section>`;
 }
@@ -104,20 +105,20 @@ export function drillHTML() {
     if (answered && n === d.tone) cls = 'right';
     else if (answered && n === d.picked) cls = 'wrong';
     return `<button class="drill-opt t${n} ${cls}" data-act="drill-answer" data-n="${n}" ${answered ? 'disabled' : ''}>
-      ${contourSVG(TONES[n - 1].contour, n)}<span>${n}<sup>${n === 1 ? 'er' : 'e'}</sup></span></button>`;
+      ${contourSVG(TONES[n - 1].contour, n)}<span>${isFr ? `${n}<sup>${n === 1 ? 'er' : 'e'}</sup>` : tx(n === 1 ? '1er' : `${n}e`)}</span></button>`;
   }).join('');
   const feedback = answered
     ? `<div class="drill-fb ${d.picked === d.tone ? 'ok' : 'ko'}">
         <span class="hz big">${hz(d.hz, d.py)}</span>
-        <span>${pinyinHTML(d.py)} — ${d.picked === d.tone ? 'Bravo !' : `C’était le ${d.tone}<sup>${d.tone === 1 ? 'er' : 'e'}</sup> ton.`}</span>
-        <button class="btn small" data-act="drill-next">Suivant</button>
+        <span>${pinyinHTML(d.py)} — ${d.picked === d.tone ? tx('Bravo !') : tx('C’était le {n}<sup>er</sup> ton.|C’était le {n}<sup>e</sup> ton.', { n: d.tone })}</span>
+        <button class="btn small" data-act="drill-next">${tx('Suivant')}</button>
       </div>`
-    : `<p class="muted center">Écoutez, puis choisissez le ton entendu.</p>`;
+    : `<p class="muted center">${tx('Écoutez, puis choisissez le ton entendu.')}</p>`;
   return `
     <div class="card drill">
       <div class="drill-head">
-        <button class="play-big" data-act="drill-play" aria-label="Écouter">${icon('sound')}</button>
-        <div class="score">Score<br><b>${d.score} / ${d.total}</b></div>
+        <button class="play-big" data-act="drill-play" aria-label="${tx('Écouter')}">${icon('sound')}</button>
+        <div class="score">${tx('Score')}<br><b>${d.score} / ${d.total}</b></div>
       </div>
       <div class="drill-opts">${buttons}</div>
       ${feedback}

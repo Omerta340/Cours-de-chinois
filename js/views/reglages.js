@@ -2,6 +2,7 @@
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
+import { tx, LANGS, lang, lower } from '../i18n.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -28,25 +29,34 @@ function profileRow() {
   if (!p) {
     return `<button class="set-profile" data-act="settings-register">
       <span class="avatar-medal" style="--abg:#f1e6d0"><span class="avatar-emoji">${art('rouleau')}</span></span>
-      <span class="set-text"><b>Pas encore inscrit</b><small>Inscrivez-vous au registre impérial dans l’onglet Profil</small></span>
+      <span class="set-text"><b>${tx('Pas encore inscrit')}</b><small>${tx('Inscrivez-vous au registre impérial dans l’onglet Profil')}</small></span>
       ${icon('play')}</button>`;
   }
   const gr = gradeOf(levelInfo().lv);
   return `<button class="set-profile" data-act="open-carte">
     ${avatarHTML(p.avatar, { grade: true, frame: currentFrame() })}
-    <span class="set-text"><b>${esc(p.name)}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr} · niveau ${levelInfo().lv}</small></span>
+    <span class="set-text"><b>${esc(p.name)}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr} · ${tx('niveau {n}', { n: levelInfo().lv })}</small></span>
     ${icon('play')}</button>`;
+}
+
+// La langue de l'app : en tête des réglages, nommée dans les quatre langues pour qu'on la trouve toujours
+function langRow() {
+  return `
+    <div class="set-lang" role="group" aria-label="Langue · Language · Idioma · Sprache">
+      <span class="set-lang-label">${icon('globe')}<span>Langue · Language · Idioma · Sprache</span></span>
+      <div class="seg compact">${LANGS.map(l => `<button class="${l.id === lang ? 'on' : ''}" data-act="set-lang" data-lang="${l.id}" lang="${l.id}">${l.name}</button>`).join('')}</div>
+    </div>`;
 }
 
 function voicePicker() {
   const voices = chineseVoices();
-  if (!voices.length) return '<p class="muted small">Aucune voix chinoise trouvée sur cet appareil (ou chargement en cours).</p>';
+  if (!voices.length) return `<p class="muted small">${tx('Aucune voix chinoise trouvée sur cet appareil (ou chargement en cours).')}</p>`;
   const cur = currentVoice();
   const label = v => {
-    const q = /premium/i.test(v.name) ? ' ★ Premium' : /enhanced|amélior|optimis/i.test(v.name) ? ' ★ Améliorée' : '';
+    const q = /premium/i.test(v.name) ? ' ★ Premium' : /enhanced|amélior|optimis/i.test(v.name) ? tx(' ★ Améliorée') : '';
     return `${v.name.replace(/\s*\((premium|enhanced|améliorée|optimisée)\)/i, '')}${q} · ${v.lang}`;
   };
-  return `<select class="voice-select" data-input="voice" aria-label="Voix de l’iPhone">${voices.map(v =>
+  return `<select class="voice-select" data-input="voice" aria-label="${tx('Voix de l’iPhone')}">${voices.map(v =>
     `<option value="${esc(v.voiceURI)}" ${cur && cur.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(label(v))}</option>`).join('')}</select>`;
 }
 
@@ -54,93 +64,93 @@ function voicePicker() {
 function previewHTML() {
   const py = 'wo3 xue2 zhong1 wen2';
   return `
-    <div class="set-preview" aria-label="Aperçu de l’affichage">
-      <span class="set-preview-tag">Aperçu</span>
+    <div class="set-preview" aria-label="${tx('Aperçu de l’affichage')}">
+      <span class="set-preview-tag">${tx('Aperçu')}</span>
       <div class="set-preview-zh"><span class="hz">${hz('我学中文', py)}</span></div>
       <div class="set-preview-py">${pinyinHTML(py)} ${sayBtn('我学中文')}</div>
-      <p class="set-preview-fr">« J’apprends le chinois. »</p>
+      <p class="set-preview-fr">${tx('« J’apprends le chinois. »')}</p>
     </div>`;
 }
 
-const THEMES = { auto: 'Auto', light: 'Clair', dark: 'Sombre' };
-const SIZES = { 1: 'Normale', 1.1: 'Grande', 1.2: 'Très grande' };
+const THEMES = { auto: tx('Auto'), light: tx('Clair'), dark: tx('Sombre') };
+const SIZES = { 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
 
 /* ---------- Les six catégories : chacune a sa page ---------- */
 
 const CATS = [
   {
-    id: 'son', seal: '音', ico: 'son', title: 'Son',
+    id: 'son', seal: '音', ico: 'son', title: tx('Son'),
     sum: () => {
-      const on = [['human', 'voix humaine'], ['sfx', 'sons du jeu'], ['autoplay', 'lecture auto'], ['haptics', 'vibrations']].filter(([k]) => settings[k] !== false).map(([, l]) => l);
-      return on.length ? on.join(' · ').replace(/^./, c => c.toUpperCase()) : 'Tout est coupé';
+      const on = [['human', tx('voix humaine')], ['sfx', tx('sons du jeu')], ['autoplay', tx('lecture auto')], ['haptics', tx('vibrations')]].filter(([k]) => settings[k] !== false).map(([, l]) => l);
+      return on.length ? on.join(' · ').replace(/^./, c => c.toUpperCase()) : tx('Tout est coupé');
     },
-    rows: () => row('Voix humaine', 'Plus de 500 mots prononcés par de vrais locuteurs natifs', toggle('human', 'Voix humaine'),
-        `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} Écouter « 谢谢 »</button>`)
-      + row('Sons du jeu', 'Petites mélodies sur les bonnes réponses, musiques de victoire chinoises (guzheng, flûte, gong) pour les réussites', toggle('sfx', 'Sons du jeu'))
-      + row('Lecture automatique', 'Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse', toggle('autoplay', 'Lecture automatique'))
-      + row('Vibrations', 'Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer', toggle('haptics', 'Vibrations')),
+    rows: () => row(tx('Voix humaine'), tx('Plus de 500 mots prononcés par de vrais locuteurs natifs'), toggle('human', tx('Voix humaine')),
+        `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} ${tx('Écouter « 谢谢 »')}</button>`)
+      + row(tx('Sons du jeu'), tx('Petites mélodies sur les bonnes réponses, musiques de victoire chinoises (guzheng, flûte, gong) pour les réussites'), toggle('sfx', tx('Sons du jeu')))
+      + row(tx('Lecture automatique'), tx('Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse'), toggle('autoplay', tx('Lecture automatique')))
+      + row(tx('Vibrations'), tx('Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer'), toggle('haptics', tx('Vibrations'))),
   },
   {
-    id: 'voix', seal: '声', ico: 'musique', title: 'Voix et vitesse',
+    id: 'voix', seal: '声', ico: 'musique', title: tx('Voix et vitesse'),
     sum: () => {
       const v = currentVoice();
-      return `Vitesse ${Math.round(settings.rate * 100)} % · ${v ? esc(v.name.replace(/\s*\(.*\)/, '')) : 'voix de l’appareil'}`;
+      return `${tx('Vitesse {n} %', { n: Math.round(settings.rate * 100) })} · ${v ? esc(v.name.replace(/\s*\(.*\)/, '')) : tx('voix de l’appareil')}`;
     },
-    rows: () => row(`Vitesse <span class="set-val" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, 'Pour toutes les voix (75 % = vitesse normale) ; « Lentement » ralentit encore', '',
+    rows: () => row(`${tx('Vitesse')} <span class="set-val" id="rate-label">${Math.round(settings.rate * 100)} %</span>`, tx('Pour toutes les voix (75 % = vitesse normale) ; « Lentement » ralentit encore'), '',
         `<div class="rate-row"><span class="rate-ic" aria-hidden="true">${art('tortue')}</span>
-          <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="Vitesse de la voix" style="--fill:${Math.round(((settings.rate - 0.4) / 0.7) * 100)}%">
+          <input type="range" min="0.4" max="1.1" step="0.05" value="${settings.rate}" data-input="rate" aria-label="${tx('Vitesse de la voix')}" style="--fill:${Math.round(((settings.rate - 0.4) / 0.7) * 100)}%">
           <span class="rate-ic" aria-hidden="true">${art('cheval')}</span></div>`)
-      + row('Voix de l’iPhone', 'En secours, pour les rares textes sans enregistrement', '',
+      + row(tx('Voix de l’iPhone'), tx('En secours, pour les rares textes sans enregistrement'), '',
         `${voicePicker()}
-        <button class="btn small ghost" data-act="voice-test">${icon('sound')} Tester une phrase</button>
+        <button class="btn small ghost" data-act="voice-test">${icon('sound')} ${tx('Tester une phrase')}</button>
         <details class="voice-help">
-          <summary class="small">Voix trop robotique ? Installez une voix « Premium » (gratuit)</summary>
+          <summary class="small">${tx('Voix trop robotique ? Installez une voix « Premium » (gratuit)')}</summary>
           <ol class="small">
-            <li>Ouvrez <b>Réglages</b> › <b>Accessibilité</b> › <b>Contenu énoncé</b> › <b>Voix</b>.</li>
-            <li>Touchez <b>Chinois (Chine continentale)</b>.</li>
-            <li>Choisissez une voix <b>Premium</b> ou <b>Améliorée</b> (ex. Lilian ou Yu-shu) et téléchargez-la.</li>
-            <li>Revenez ici et sélectionnez-la dans la liste.</li>
+            <li>${tx('Ouvrez <b>Réglages</b> › <b>Accessibilité</b> › <b>Contenu énoncé</b> › <b>Voix</b>.')}</li>
+            <li>${tx('Touchez <b>Chinois (Chine continentale)</b>.')}</li>
+            <li>${tx('Choisissez une voix <b>Premium</b> ou <b>Améliorée</b> (ex. Lilian ou Yu-shu) et téléchargez-la.')}</li>
+            <li>${tx('Revenez ici et sélectionnez-la dans la liste.')}</li>
           </ol>
         </details>`),
   },
   {
-    id: 'affichage', seal: '观', ico: 'palette', title: 'Affichage',
-    sum: () => `${THEMES[settings.theme] || 'Auto'} · ${{ 1.1: 'grand texte', 1.2: 'très grand texte' }[settings.zoom] || 'texte normal'} · ${settings.trad ? 'traditionnel' : 'simplifié'}`,
+    id: 'affichage', seal: '观', ico: 'palette', title: tx('Affichage'),
+    sum: () => `${THEMES[settings.theme] || tx('Auto')} · ${{ 1.1: tx('grand texte'), 1.2: tx('très grand texte') }[settings.zoom] || tx('texte normal')} · ${settings.trad ? tx('traditionnel') : tx('simplifié')}`,
     rows: () => `<div class="set-row">${previewHTML()}</div>`
-      + row('Apparence', '', '', picks('theme', ['auto', 'light', 'dark'], v => `<span class="sw sw-${v}" aria-hidden="true"><i></i></span><span>${THEMES[v]}</span>`, 'three'))
-      + row('Taille du texte', '', '', picks('zoom', [1, 1.1, 1.2], v => `<span class="sz" style="--k:${v}" aria-hidden="true">${hz('字')}</span><span>${SIZES[v]}</span>`, 'three'))
-      + row('Couleurs des tons', `Colore le pinyin et les caractères : <span class="t1">1er</span> · <span class="t2">2e</span> · <span class="t3">3e</span> · <span class="t4">4e</span> · <span class="t5">neutre</span>`, toggle('colors', 'Couleurs des tons'))
-      + row('Écriture', 'Simplifiée : Chine continentale · Traditionnelle : Taïwan, Hong Kong', '',
-        picks('trad', [false, true], v => `<span class="sz script" aria-hidden="true">${v ? '說話' : '说话'}</span><span>${v ? 'Traditionnelle' : 'Simplifiée'}</span>`, 'two'))
-      + row('Couleurs de l’app', 'Débloquez de nouvelles couleurs dans la boutique', `<button class="btn small ghost" data-act="settings-shop">Boutique</button>`),
+      + row(tx('Apparence'), '', '', picks('theme', ['auto', 'light', 'dark'], v => `<span class="sw sw-${v}" aria-hidden="true"><i></i></span><span>${THEMES[v]}</span>`, 'three'))
+      + row(tx('Taille du texte'), '', '', picks('zoom', [1, 1.1, 1.2], v => `<span class="sz" style="--k:${v}" aria-hidden="true">${hz('字')}</span><span>${SIZES[v]}</span>`, 'three'))
+      + row(tx('Couleurs des tons'), `${tx('Colore le pinyin et les caractères :')} <span class="t1">${tx('1er')}</span> · <span class="t2">${tx('2e')}</span> · <span class="t3">${tx('3e')}</span> · <span class="t4">${tx('4e')}</span> · <span class="t5">${tx('neutre')}</span>`, toggle('colors', tx('Couleurs des tons')))
+      + row(tx('Écriture'), tx('Simplifiée : Chine continentale · Traditionnelle : Taïwan, Hong Kong'), '',
+        picks('trad', [false, true], v => `<span class="sz script" aria-hidden="true">${v ? '說話' : '说话'}</span><span>${v ? tx('Traditionnelle') : tx('Simplifiée')}</span>`, 'two'))
+      + row(tx('Couleurs de l’app'), tx('Débloquez de nouvelles couleurs dans la boutique'), `<button class="btn small ghost" data-act="settings-shop">${tx('Boutique')}</button>`),
   },
   {
-    id: 'apprentissage', seal: '学', ico: 'cible', title: 'Apprentissage',
+    id: 'apprentissage', seal: '学', ico: 'cible', title: tx('Apprentissage'),
     sum: () => {
       const d = DIFFICULTIES.find(x => x.id === load('diff', 'normal'));
-      return `${settings.goal} réponses par jour · ${settings.newPerDay} mots nouveaux${d ? ` · ${d.name.toLowerCase()}` : ''}`;
+      return `${tx('{n} réponses par jour', { n: settings.goal })} · ${tx('{n} mots nouveaux', { n: settings.newPerDay })}${d ? ` · ${lower(d.name)}` : ''}`;
     },
     rows: () => {
       const diff = load('diff', 'normal');
-      return row('Objectif du jour', 'Réponses par jour pour prolonger votre série', '', choice('goal', [10, 20, 30, 50], v => `${v}`))
-        + row('Nouveaux mots par jour', 'Ajoutés aux révisions du jour', '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
-        + row('Difficulté de l’entraînement', 'Onglet Jouer › Entraînement', '', `<div class="seg compact">${DIFFICULTIES.map(d =>
+      return row(tx('Objectif du jour'), tx('Réponses par jour pour prolonger votre série'), '', choice('goal', [10, 20, 30, 50], v => `${v}`))
+        + row(tx('Nouveaux mots par jour'), tx('Ajoutés aux révisions du jour'), '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
+        + row(tx('Difficulté de l’entraînement'), tx('Onglet Jouer › Entraînement'), '', `<div class="seg compact">${DIFFICULTIES.map(d =>
           `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`);
     },
   },
   {
-    id: 'donnees', seal: '存', ico: 'coffre', title: 'Mes données',
-    sum: () => `Sauvegarde et compte · erreurs signalées${reportCount() ? ` (${reportCount()})` : ''} · réinitialisation`,
-    rows: () => row('Sauvegarde et compte', 'Sauvegarder, restaurer ou retrouver sa progression : Profil › Compte', `<button class="btn small" data-act="open-carte" data-sec="compte">Ouvrir</button>`)
-      + row(`Erreurs signalées <span class="set-val">${reportCount()}</span>`, 'La liste des erreurs que vous avez notées, à partager', `<button class="btn small ghost" data-act="open-reports">Voir</button>`)
-      + row('Tout réinitialiser', 'Efface la progression, le profil et les réglages de cet iPhone', `<button class="btn small danger" data-act="reset-all">Réinitialiser</button>`),
+    id: 'donnees', seal: '存', ico: 'coffre', title: tx('Mes données'),
+    sum: () => `${tx('Sauvegarde et compte')} · ${tx('erreurs signalées')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
+    rows: () => row(tx('Sauvegarde et compte'), tx('Sauvegarder, restaurer ou retrouver sa progression : Profil › Compte'), `<button class="btn small" data-act="open-carte" data-sec="compte">${tx('Ouvrir')}</button>`)
+      + row(`${tx('Erreurs signalées')} <span class="set-val">${reportCount()}</span>`, tx('La liste des erreurs que vous avez notées, à partager'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
+      + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
   },
   {
-    id: 'apropos', seal: '关', ico: 'rouleau', title: 'À propos',
-    sum: () => 'Version, installation sur l’iPhone, crédits',
-    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>Zhōngwén</b><small>Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 7 mini-jeux · version du 2 décembre (voyage hors ligne, carte santé, dictée)</small></div></div>`
-      + row('Installer sur l’iPhone', 'Dans Safari : Partager › « Sur l’écran d’accueil »', '')
-      + row('Crédits', 'Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).', ''),
+    id: 'apropos', seal: '关', ico: 'rouleau', title: tx('À propos'),
+    sum: () => tx('Version, installation sur l’iPhone, crédits'),
+    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 7 mini-jeux · version du 2 décembre (voyage hors ligne, carte santé, dictée)')}</small></div></div>`
+      + row(tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), '')
+      + row(tx('Crédits'), tx('Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).'), ''),
   },
 ];
 
@@ -152,11 +162,12 @@ function summaryHTML() {
     <header class="set-hero">
       <span class="set-hero-sun" aria-hidden="true"></span>
       <span class="set-hero-seal" aria-hidden="true">${hz('设置')}</span>
-      <h2>Réglages</h2>
-      <p>Le son, l’affichage et votre rythme, à votre goût.</p>
+      <h2>${tx('Réglages')}</h2>
+      <p>${tx('Le son, l’affichage et votre rythme, à votre goût.')}</p>
     </header>
+    ${langRow()}
     ${profileRow()}
-    <nav class="set-menu" aria-label="Catégories de réglages">${CATS.map(c => `
+    <nav class="set-menu" aria-label="${tx('Catégories de réglages')}">${CATS.map(c => `
       <button class="set-entry" data-act="set-open" data-cat="${c.id}">
         <span class="set-seal" aria-hidden="true">${hz(c.seal)}</span>
         <span class="set-text"><b>${c.title}</b><small>${c.sum()}</small></span>
@@ -170,9 +181,9 @@ function summaryHTML() {
 function pageHTML(c) {
   return `
     <header class="set-page-head">
-      <button class="ghost-x" data-act="set-back" aria-label="Retour aux réglages">${icon('back')}</button>
+      <button class="ghost-x" data-act="set-back" aria-label="${tx('Retour aux réglages')}">${icon('back')}</button>
       <span class="set-seal" aria-hidden="true">${hz(c.seal)}</span>
-      <div><small class="muted">Réglages</small><h2>${c.title}</h2></div>
+      <div><small class="muted">${tx('Réglages')}</small><h2>${c.title}</h2></div>
     </header>
     <div class="set-card">${c.rows()}</div>`;
 }
@@ -214,6 +225,12 @@ export const reglagesActions = {
     saveSettings();
     refresh();
   },
+  'set-lang'(el) {
+    if (el.dataset.lang === lang) return;
+    settings.lang = el.dataset.lang;
+    saveSettings();
+    location.reload(); // l'app redémarre dans la nouvelle langue
+  },
   'set-diff'(el) { save('diff', el.dataset.id); state.quiz.diff = el.dataset.id; refresh(); },
   'settings-shop'() { openShop('couleurs'); },
   'settings-register'() {
@@ -223,10 +240,10 @@ export const reglagesActions = {
     setTimeout(() => $('#reg-name')?.focus(), 300);
   },
   'reset-all'() {
-    if (!confirm('Tout effacer ? Votre progression, votre profil et vos réglages seront supprimés de cet iPhone.')) return;
-    if (!confirm('Vraiment ? Cette action est définitive (sauf si vous avez une sauvegarde).')) return;
+    if (!confirm(tx('Tout effacer ? Votre progression, votre profil et vos réglages seront supprimés de cet iPhone.'))) return;
+    if (!confirm(tx('Vraiment ? Cette action est définitive (sauf si vous avez une sauvegarde).'))) return;
     Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
-    toast('Tout a été réinitialisé.');
+    toast(tx('Tout a été réinitialisé.'));
     setTimeout(() => location.reload(), 600);
   },
 };

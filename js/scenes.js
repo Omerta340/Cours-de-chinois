@@ -5,6 +5,8 @@
 //   choices: réponses proposées. go = scène suivante ; oops = réponse maladroite (le personnage
 //            réagit avec reply, une explication s'affiche, et on peut réessayer).
 //   end    : dernière réplique de la scène.
+// Les textes sont écrits en français ; dans une autre langue, ils sont remplacés par leur traduction (voir js/i18n.js).
+import { tx, isFr } from './i18n.js';
 
 export const SCENES = [
   {
@@ -291,3 +293,17 @@ export const SCENES = [
     },
   },
 ];
+
+if (!isFr) for (const s of SCENES) {
+  for (const k of ['time', 'title', 'intro']) s[k] = tx(s[k]);
+  s.npc.fr = tx(s.npc.fr);
+  for (const n of Object.values(s.nodes)) {
+    n.say[2] = tx(n.say[2]);
+    if (n.note) n.note = tx(n.note);
+    for (const c of n.choices || []) {
+      c.fr = tx(c.fr);
+      if (c.reply) c.reply[2] = tx(c.reply[2]);
+      if (c.oops) c.oops = tx(c.oops);
+    }
+  }
+}

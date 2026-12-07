@@ -4,32 +4,33 @@ import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerend
 import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
+import { tx, isFr } from '../i18n.js';
 
 // [unité, caractères, pinyin, nom, x, y, anecdote] — x, y en % (carte stylisée, sans frontières : fond peint dans js/carte-encre.js)
 export const CITIES = [
-  ['tons', '北京', 'Bei3 jing1', 'Pékin', 68, 24, 'Le chinois standard, le 普通话 (pǔtōnghuà), se base sur la prononciation de Pékin. Votre voyage commence ici !'],
-  ['saluer', '天津', 'Tian1 jin1', 'Tianjin', 77, 28, 'Grand port voisin de Pékin, célèbre pour ses petits pains farcis à la vapeur, les 包子 (bāozi).'],
-  ['presenter', '南京', 'Nan2 jing1', 'Nankin', 71, 46, 'Son nom veut dire « capitale du Sud », comme 北京 veut dire « capitale du Nord ».'],
-  ['compter', '苏州', 'Su1 zhou1', 'Suzhou', 82, 50, 'La « Venise de l’Orient » : canaux et jardins classiques, inscrits au patrimoine mondial.'],
-  ['famille', '上海', 'Shang4 hai3', 'Shanghai', 91, 56, 'La plus grande ville de Chine. Son nom veut dire « sur la mer ».'],
-  ['temps', '杭州', 'Hang2 zhou1', 'Hangzhou', 80, 59, 'Ville du lac de l’Ouest et du thé vert 龙井 (lóngjǐng), le « puits du dragon ».'],
-  ['manger', '香港', 'Xiang1 gang3', 'Hong Kong', 71, 91, 'Son nom veut dire « port parfumé ». On y parle surtout cantonais, une autre langue chinoise.'],
-  ['lieux', '广州', 'Guang3 zhou1', 'Canton', 61, 86, 'Berceau des 点心 (diǎnxīn), les dim sum, petites bouchées servies avec le thé.'],
-  ['verbes', '桂林', 'Gui4 lin2', 'Guilin', 50, 74, 'Ses pics de calcaire au bord de la rivière Li figurent au dos du billet de 20 yuans.'],
-  ['questions', '昆明', 'Kun1 ming2', 'Kunming', 27, 76, 'Surnommée la « ville du printemps éternel » (春城) pour son climat doux toute l’année.'],
-  ['decrire', '拉萨', 'La1 sa4', 'Lhassa', 10, 54, 'Perchée à plus de 3 600 m d’altitude, au pied du palais du Potala.'],
-  ['corps', '成都', 'Cheng2 du1', 'Chengdu', 29, 55, 'La ville des pandas géants et de la cuisine pimentée du Sichuan.'],
-  ['couleurs', '重庆', 'Chong2 qing4', 'Chongqing', 40, 61, 'Ville de montagnes et de brouillard, patrie de la fondue épicée, le 火锅 (huǒguō).'],
-  ['transports', '西安', 'Xi1 an1', 'Xi’an', 44, 42, 'Ancienne capitale et départ de la route de la Soie. Près d’ici dort l’armée de terre cuite.'],
-  ['loisirs', '洛阳', 'Luo4 yang2', 'Luoyang', 56, 40, 'Une des plus anciennes capitales de Chine, célèbre pour ses pivoines, les 牡丹 (mǔdan).'],
-  ['travail', '哈尔滨', 'Ha1 er3 bin1', 'Harbin', 86, 9, 'Ville du grand nord : chaque hiver, son festival de glace et de neige sculpte de vrais palais de glace.'],
+  ['tons', '北京', 'Bei3 jing1', tx('Pékin'), 68, 24, tx('Le chinois standard, le 普通话 (pǔtōnghuà), se base sur la prononciation de Pékin. Votre voyage commence ici !')],
+  ['saluer', '天津', 'Tian1 jin1', tx('Tianjin'), 77, 28, tx('Grand port voisin de Pékin, célèbre pour ses petits pains farcis à la vapeur, les 包子 (bāozi).')],
+  ['presenter', '南京', 'Nan2 jing1', tx('Nankin'), 71, 46, tx('Son nom veut dire « capitale du Sud », comme 北京 veut dire « capitale du Nord ».')],
+  ['compter', '苏州', 'Su1 zhou1', tx('Suzhou'), 82, 50, tx('La « Venise de l’Orient » : canaux et jardins classiques, inscrits au patrimoine mondial.')],
+  ['famille', '上海', 'Shang4 hai3', tx('Shanghai'), 91, 56, tx('La plus grande ville de Chine. Son nom veut dire « sur la mer ».')],
+  ['temps', '杭州', 'Hang2 zhou1', tx('Hangzhou'), 80, 59, tx('Ville du lac de l’Ouest et du thé vert 龙井 (lóngjǐng), le « puits du dragon ».')],
+  ['manger', '香港', 'Xiang1 gang3', tx('Hong Kong'), 71, 91, tx('Son nom veut dire « port parfumé ». On y parle surtout cantonais, une autre langue chinoise.')],
+  ['lieux', '广州', 'Guang3 zhou1', tx('Canton'), 61, 86, tx('Berceau des 点心 (diǎnxīn), les dim sum, petites bouchées servies avec le thé.')],
+  ['verbes', '桂林', 'Gui4 lin2', tx('Guilin'), 50, 74, tx('Ses pics de calcaire au bord de la rivière Li figurent au dos du billet de 20 yuans.')],
+  ['questions', '昆明', 'Kun1 ming2', tx('Kunming'), 27, 76, tx('Surnommée la « ville du printemps éternel » (春城) pour son climat doux toute l’année.')],
+  ['decrire', '拉萨', 'La1 sa4', tx('Lhassa'), 10, 54, tx('Perchée à plus de 3 600 m d’altitude, au pied du palais du Potala.')],
+  ['corps', '成都', 'Cheng2 du1', tx('Chengdu'), 29, 55, tx('La ville des pandas géants et de la cuisine pimentée du Sichuan.')],
+  ['couleurs', '重庆', 'Chong2 qing4', tx('Chongqing'), 40, 61, tx('Ville de montagnes et de brouillard, patrie de la fondue épicée, le 火锅 (huǒguō).')],
+  ['transports', '西安', 'Xi1 an1', 'Xi’an', 44, 42, tx('Ancienne capitale et départ de la route de la Soie. Près d’ici dort l’armée de terre cuite.')],
+  ['loisirs', '洛阳', 'Luo4 yang2', tx('Luoyang'), 56, 40, tx('Une des plus anciennes capitales de Chine, célèbre pour ses pivoines, les 牡丹 (mǔdan).')],
+  ['travail', '哈尔滨', 'Ha1 er3 bin1', tx('Harbin'), 86, 9, tx('Ville du grand nord : chaque hiver, son festival de glace et de neige sculpte de vrais palais de glace.')],
 ];
 
 const cityOf = id => CITIES.find(c => c[0] === id);
 // « Les Tang » → « des Tang », « La République » → « de la République »
-const deFr = fr => fr.replace(/^Les /, 'des ').replace(/^La /, 'de la ').replace(/^Le /, 'du ');
+const deFr = fr => !isFr ? fr : fr.replace(/^Les /, 'des ').replace(/^La /, 'de la ').replace(/^Le /, 'du ');
 // « Les Tang » en milieu de phrase → « les Tang »
-const lowFr = fr => fr.replace(/^L/, 'l');
+const lowFr = fr => (isFr ? fr.replace(/^L/, 'l') : fr);
 const LIEN_FR = (sec, id) => (sec === 'mythes' ? MYTHES : HISTOIRE).find(e => e.id === id);
 
 // Époque choisie dans le « Voyage dans le temps » (les Tang au départ)
@@ -40,8 +41,8 @@ function epochInfo(i) {
   const t = TEMPS[i];
   const e = HISTOIRE.find(h => h.id === t.id);
   return `<b><span class="hz">${hz(e.hz)}</span> ${esc(e.fr)}</b> <small>${esc(e.dates)}</small>
-    <span class="temps-caps">Capitale${t.caps.length > 1 ? 's' : ''} : ${t.caps.map(([, l]) => esc(l)).join(' · ')}</span>
-    <button class="link" data-act="hist-goto" data-sec="histoire" data-id="${t.id}">Lire la fiche ${esc(deFr(e.fr))} ›</button>`;
+    <span class="temps-caps">${tx('Capitale : {villes}|Capitales : {villes}', { n: t.caps.length, villes: t.caps.map(([, l]) => esc(l)).join(' · ') })}</span>
+    <button class="link" data-act="hist-goto" data-sec="histoire" data-id="${t.id}">${tx('Lire la fiche {de}', { de: esc(deFr(e.fr)) })} ›</button>`;
 }
 
 // Allume les capitales de l'époque choisie, sans redessiner la carte
@@ -86,26 +87,26 @@ export function mapHTML() {
       }).join('')}
       <span class="map-compass" aria-hidden="true">北<br>↑</span>
     </div>
-    <p class="map-legend small">Touchez une ville pour son histoire, ou un sceau :
+    <p class="map-legend small">${tx('Touchez une ville pour son histoire, ou un sceau :')}
       ${LIEUX.map(l => `<button class="link" data-act="lieu-open" data-id="${l.id}"><span class="map-seal-mini hz">${hz(l.seal)}</span> ${esc(l.fr.replace(/^La |^Le /, ''))}</button>`).join(' · ')}.
-      Chaque unité terminée vous fait avancer sur la route.</p>
+      ${tx('Chaque unité terminée vous fait avancer sur la route.')}</p>
     <div class="temps">
-      <div class="temps-head"><span class="set-seal" aria-hidden="true">${hz('朝')}</span><b>Voyage dans le temps</b><small>Faites glisser : la capitale de l’époque s’allume</small></div>
-      <input type="range" min="0" max="${TEMPS.length - 1}" step="1" value="${epoch}" data-input="carte-temps" aria-label="Époque">
+      <div class="temps-head"><span class="set-seal" aria-hidden="true">${hz('朝')}</span><b>${tx('Voyage dans le temps')}</b><small>${tx('Faites glisser : la capitale de l’époque s’allume')}</small></div>
+      <input type="range" min="0" max="${TEMPS.length - 1}" step="1" value="${epoch}" data-input="carte-temps" aria-label="${tx('Époque')}">
       <div class="temps-ticks" aria-hidden="true">${TEMPS.map(t => `<span>${hz(t.court)}</span>`).join('')}</div>
       <p class="temps-info" id="temps-info" aria-live="polite">${epochInfo(epoch)}</p>
     </div>`;
 }
 
-const openMap = () => openSheet(`<div class="sheet-list map-sheet"><h2>La route de la série</h2>${mapHTML()}</div>`);
+const openMap = () => openSheet(`<div class="sheet-list map-sheet"><h2>${tx('La route de la série')}</h2>${mapHTML()}</div>`);
 
 // Liens vers la frise ou les mythes
 const liensHTML = liens => `<div class="lien-chips">${liens.map(([sec, id]) => {
   const e = LIEN_FR(sec, id);
-  return `<button class="lien-chip" data-act="hist-goto" data-sec="${sec}" data-id="${id}"><img src="art/recits/${id}.webp" alt="" loading="lazy"><span><small>${sec === 'mythes' ? 'Mythe' : esc(e.dates)}</small><b>${esc(e.fr)}</b></span></button>`;
+  return `<button class="lien-chip" data-act="hist-goto" data-sec="${sec}" data-id="${id}"><img src="art/recits/${id}.webp" alt="" loading="lazy"><span><small>${sec === 'mythes' ? tx('Mythe') : esc(e.dates)}</small><b>${esc(e.fr)}</b></span></button>`;
 }).join('')}</div>`;
 
-const backToMap = '<button class="map-back" data-act="map-back">‹ La carte</button>';
+const backToMap = `<button class="map-back" data-act="map-back">‹ ${tx('La carte')}</button>`;
 
 function citySheet(id) {
   const c = cityOf(id);
@@ -119,23 +120,23 @@ function citySheet(id) {
   openSheet(`
     <div class="sheet-body city-sheet">
       ${backToMap}
-      <span class="muted small">Unité ${i + 1} · « ${l.title} »</span>
+      <span class="muted small">${tx('Unité {n} · « {titre} »', { n: i + 1, titre: l.title })}</span>
       <div class="hz giant">${hz(c[1], c[2])}</div>
       <div class="py-big">${pinyinHTML(c[2])} ${sayBtn(c[1])}</div>
       <div class="fr-big">${esc(c[3])}</div>
       <p class="note city-fact">${txt(c[6])}</p>
-      ${open ? `<button class="btn" data-act="city-lesson" data-id="${id}">${icon('play')} ${done ? 'Revoir l’unité' : 'Ouvrir l’unité'}</button>`
-        : '<p class="muted small">Terminez les étapes précédentes pour atteindre cette ville.</p>'}
+      ${open ? `<button class="btn" data-act="city-lesson" data-id="${id}">${icon('play')} ${done ? tx('Revoir l’unité') : tx('Ouvrir l’unité')}</button>`
+        : `<p class="muted small">${tx('Terminez les étapes précédentes pour atteindre cette ville.')}</p>`}
       <div class="card city-hist">
         <p class="eyebrow">${esc(v.region)}</p>
-        <h3><span class="set-seal" aria-hidden="true">${hz('史')}</span> Son histoire</h3>
+        <h3><span class="set-seal" aria-hidden="true">${hz('史')}</span> ${tx('Son histoire')}</h3>
         ${v.text.map(p => `<p>${txt(p)}</p>`).join('')}
-        ${capOf.length ? `<p class="city-caps"><b>Capitale</b> sous ${capOf.map(e => esc(lowFr(e.fr))).join(', ')}</p>` : ''}
-        <h4>Grandes dates</h4>
+        ${capOf.length ? `<p class="city-caps">${tx('<b>Capitale</b> sous {epoques}', { epoques: capOf.map(e => esc(lowFr(e.fr))).join(', ') })}</p>` : ''}
+        <h4>${tx('Grandes dates')}</h4>
         <ol class="city-dates">${v.dates.map(([d, t]) => `<li><b>${esc(d)}</b><span>${txt(t)}</span></li>`).join('')}</ol>
-        <h4>À voir</h4>
+        <h4>${tx('À voir')}</h4>
         <ul class="city-voir">${v.voir.map(t => `<li>${txt(t)}</li>`).join('')}</ul>
-        <h4>Dans la frise</h4>
+        <h4>${tx('Dans la frise')}</h4>
         ${liensHTML(v.liens)}
       </div>
     </div>`);
@@ -152,7 +153,7 @@ function lieuSheet(id) {
       <div class="fr-big">${esc(l.fr)}</div>
       <div class="card city-hist">
         ${l.text.map(p => `<p>${txt(p)}</p>`).join('')}
-        <h4>Dans la frise</h4>
+        <h4>${tx('Dans la frise')}</h4>
         ${liensHTML(l.liens)}
       </div>
     </div>`);

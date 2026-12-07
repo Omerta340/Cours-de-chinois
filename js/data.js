@@ -1,5 +1,10 @@
 // Données pédagogiques : vocabulaire, tons, logique des caractères, grammaire.
 // Pinyin numéroté : 1-4 = tons, 5 = ton neutre. Espace entre syllabes, "|" entre mots.
+// Les textes sont écrits en français ; dans une autre langue, ils sont remplacés par leur traduction
+// (dictionnaires js/i18n/*-contenu.js, voir js/i18n.js).
+import { tx, isFr } from './i18n.js';
+
+const T = s => (s ? tx(s) : s);
 
 export const THEMES = [
   { id: 'salut', name: 'Saluer', icon: 'salut', words: [
@@ -647,6 +652,11 @@ export const THEMES = [
   ]},
 ];
 
+if (!isFr) for (const t of THEMES) {
+  t.name = T(t.name);
+  for (const w of t.words) { w[2] = T(w[2]); if (w[3]) w[3] = T(w[3]); }
+}
+
 // Liste à plat de tous les mots
 export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => ({
   id: hanzi + '|' + py, hanzi, py, fr, note, theme: t.id,
@@ -1115,3 +1125,22 @@ export const STORIES = [
     ['Qu’y a-t-il demain ?', 'Un examen', ['Des vacances', 'Un film']],
   ] },
 ];
+
+// Traduction des contenus (les thèmes et les mots sont traduits plus haut, avant WORDS)
+if (!isFr) {
+  for (const t of TONES) { t.name = T(t.name); t.label = T(t.label); t.fr = T(t.fr); t.desc = T(t.desc); }
+  for (const s of SANDHI) { s.title = T(s.title); s.rule = T(s.rule); for (const e of s.ex) e[3] = T(e[3]); }
+  for (const s of SOUNDS) { s[0] = T(s[0]); s[1] = T(s[1]); }
+  for (const c of CHAR_TYPES) { c.title = T(c.title); c.intro = T(c.intro); for (const i of c.items) { i[2] = T(i[2]); i[3] = T(i[3]); } }
+  for (const r of RADICALS) { r[1] = T(r[1]); for (const c of r[2]) c[2] = T(c[2]); }
+  for (const g of GRAMMAR) { g.title = T(g.title); g.text = T(g.text); for (const e of g.ex) e[2] = T(e[2]); }
+  for (const d of Object.values(DIALOGUES)) { d.title = T(d.title); for (const l of d.lines) l[3] = T(l[3]); }
+  for (const l of LESSONS) { l.title = T(l.title); l.intro = T(l.intro); if (l.keys) l.keys = l.keys.map(T); }
+  for (const c of CHENGYU) { c[2] = T(c[2]); c[3] = T(c[3]); c[4] = T(c[4]); }
+  for (const k of Object.keys(NAMES)) NAMES[k] = T(NAMES[k]);
+  for (const s of STORIES) {
+    s.title = T(s.title);
+    for (const l of s.lines) l[2] = T(l[2]);
+    for (const q of s.quiz) { q[0] = T(q[0]); q[1] = T(q[1]); q[2] = q[2].map(T); }
+  }
+}

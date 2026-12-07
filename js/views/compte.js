@@ -8,6 +8,7 @@ import { today } from '../store.js';
 import { profile, levelInfo } from '../game.js';
 import { myId, prettyId } from './amis.js';
 import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
+import { locale, tx } from '../i18n.js';
 
 const ITER = 150000;
 const MIN = 6;
@@ -146,46 +147,46 @@ export function initCloud() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty) backupNow({ force: true }); });
 }
 
-const agoMin = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+const agoMin = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? tx('à l’instant') : m < 60 ? tx('il y a {n} min', { n: m }) : m < 1440 ? tx('il y a {n} h', { n: Math.round(m / 60) }) : tx('il y a {n} j', { n: Math.round(m / 1440) }); };
 function cloudLine() {
   if (!syncOn()) return '';
   if (!cloud?.key) return `
     <div class="acct-form">
-      <p class="small"><b>Sauvegarde en ligne</b><br><span class="muted">Tapez votre mot de passe une fois : ensuite, toute votre progression est sauvegardée automatiquement, chiffrée.</span></p>
-      ${pw('acct-pass', 'Mot de passe du compte')}
-      <button class="btn small" data-act="acct-cloud-on">Activer la sauvegarde en ligne</button>
+      <p class="small"><b>${tx('Sauvegarde en ligne')}</b><br><span class="muted">${tx('Tapez votre mot de passe une fois : ensuite, toute votre progression est sauvegardée automatiquement, chiffrée.')}</span></p>
+      ${pw('acct-pass', tx('Mot de passe du compte'))}
+      <button class="btn small" data-act="acct-cloud-on">${tx('Activer la sauvegarde en ligne')}</button>
     </div>`;
-  const msg = cloud.ok === true ? `à jour · ${agoMin(cloud.at)}`
-    : cloud.ok === null ? 'première sauvegarde en cours…'
-    : cloud.err === 'absent' ? 'en attente : le serveur doit encore être préparé'
-    : cloud.err === 'secret' ? 'refusée : ce compte est sauvegardé depuis un autre appareil'
-    : 'pas de connexion pour l’instant, nouvel essai bientôt';
-  return `<p class="small acct-cloud ${cloud.ok === false ? 'ko-text' : ''}"><span><b>Sauvegarde en ligne</b> : ${msg}</span>
-    <button class="link" data-act="acct-cloud-now">Sauvegarder maintenant</button></p>`;
+  const msg = cloud.ok === true ? `${tx('à jour')} · ${agoMin(cloud.at)}`
+    : cloud.ok === null ? tx('première sauvegarde en cours…')
+    : cloud.err === 'absent' ? tx('en attente : le serveur doit encore être préparé')
+    : cloud.err === 'secret' ? tx('refusée : ce compte est sauvegardé depuis un autre appareil')
+    : tx('pas de connexion pour l’instant, nouvel essai bientôt');
+  return `<p class="small acct-cloud ${cloud.ok === false ? 'ko-text' : ''}"><span>${tx('<b>Sauvegarde en ligne</b> : {etat}', { etat: msg })}</span>
+    <button class="link" data-act="acct-cloud-now">${tx('Sauvegarder maintenant')}</button></p>`;
 }
 
 /* ---------- Affichage ---------- */
 
 const pw = (id, label, auto = 'current-password') => `<input class="text-input" id="${id}" type="password" minlength="${MIN}" autocomplete="${auto}" placeholder="${label}" aria-label="${label}">`;
-const dayText = d => new Date(d * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayText = d => new Date(d * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function linkForm() {
   const keyForm = `
-      <p class="small"><b>${syncOn() ? 'Sans Internet : avec une clé de liaison' : 'Lier cet appareil à mon compte'}</b><br><span class="muted">Collez la clé de liaison créée sur votre autre appareil (ou choisissez son fichier), puis tapez votre mot de passe.</span></p>
-      <textarea class="text-input" id="acct-key" rows="3" placeholder="ZWK1.…" aria-label="Clé de liaison"></textarea>
-      <label class="btn small ghost file-btn">Choisir le fichier de la clé<input type="file" accept=".txt,.zwk,text/plain" data-input="acct-file" hidden></label>
-      ${pw('acct-pass2', 'Mot de passe du compte')}
-      <div class="row-center"><button class="btn ${syncOn() ? 'ghost' : ''}" data-act="acct-link">Lier cet appareil</button></div>`;
+      <p class="small"><b>${syncOn() ? tx('Sans Internet : avec une clé de liaison') : tx('Lier cet appareil à mon compte')}</b><br><span class="muted">${tx('Collez la clé de liaison créée sur votre autre appareil (ou choisissez son fichier), puis tapez votre mot de passe.')}</span></p>
+      <textarea class="text-input" id="acct-key" rows="3" placeholder="ZWK1.…" aria-label="${tx('Clé de liaison')}"></textarea>
+      <label class="btn small ghost file-btn">${tx('Choisir le fichier de la clé')}<input type="file" accept=".txt,.zwk,text/plain" data-input="acct-file" hidden></label>
+      ${pw('acct-pass2', tx('Mot de passe du compte'))}
+      <div class="row-center"><button class="btn ${syncOn() ? 'ghost' : ''}" data-act="acct-link">${tx('Lier cet appareil')}</button></div>`;
   return `
     <div class="acct-form">
       ${syncOn() ? `
-        <p class="small"><b>Retrouver ma progression</b><br><span class="muted">Tapez votre numéro de compte (Profil › Compte sur l’autre appareil) et votre mot de passe.</span></p>
-        <input class="text-input" id="acct-id" autocomplete="username" autocapitalize="characters" placeholder="Numéro de compte (ABCD-2345)" aria-label="Numéro de compte">
-        ${pw('acct-pass', 'Mot de passe du compte')}
-        <div class="row-center"><button class="btn" data-act="acct-fetch">Récupérer ma progression</button></div>
-        <details class="acct-more"><summary class="small">Sans Internet : avec une clé de liaison</summary>${keyForm.replace(/<p class="small"><b>Sans Internet : avec une clé de liaison<\/b><br>/, '<p class="small">')}</details>` : keyForm}
-      <p class="small ko-text">Attention : la progression actuelle de cet appareil sera remplacée par celle du compte.</p>
-      <button class="link" data-act="acct-mode" data-mode="">Annuler</button>
+        <p class="small"><b>${tx('Retrouver ma progression')}</b><br><span class="muted">${tx('Tapez votre numéro de compte (Profil › Compte sur l’autre appareil) et votre mot de passe.')}</span></p>
+        <input class="text-input" id="acct-id" autocomplete="username" autocapitalize="characters" placeholder="${tx('Numéro de compte (ABCD-2345)')}" aria-label="${tx('Numéro de compte')}">
+        ${pw('acct-pass', tx('Mot de passe du compte'))}
+        <div class="row-center"><button class="btn" data-act="acct-fetch">${tx('Récupérer ma progression')}</button></div>
+        <details class="acct-more"><summary class="small">${tx('Sans Internet : avec une clé de liaison')}</summary>${keyForm.replace(/<p class="small"><b>Sans Internet : avec une clé de liaison<\/b><br>/, '<p class="small">')}</details>` : keyForm}
+      <p class="small ko-text">${tx('Attention : la progression actuelle de cet appareil sera remplacée par celle du compte.')}</p>
+      <button class="link" data-act="acct-mode" data-mode="">${tx('Annuler')}</button>
     </div>`;
 }
 
@@ -194,54 +195,54 @@ function boxInner() {
   if (!a) {
     if (mode === 'create') return `
       <div class="acct-form">
-        <p class="small muted">Choisissez un mot de passe d’au moins ${MIN} caractères. Notez-le bien : il chiffre votre progression, personne ne pourra le retrouver pour vous.</p>
-        ${pw('acct-new', 'Mot de passe', 'new-password')}${pw('acct-new2', 'Confirmer le mot de passe', 'new-password')}
-        <div class="row-center"><button class="btn" data-act="acct-create">Créer mon compte</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
+        <p class="small muted">${tx('Choisissez un mot de passe d’au moins {n} caractères. Notez-le bien : il chiffre votre progression, personne ne pourra le retrouver pour vous.', { n: MIN })}</p>
+        ${pw('acct-new', tx('Mot de passe'), 'new-password')}${pw('acct-new2', tx('Confirmer le mot de passe'), 'new-password')}
+        <div class="row-center"><button class="btn" data-act="acct-create">${tx('Créer mon compte')}</button><button class="link" data-act="acct-mode" data-mode="">${tx('Annuler')}</button></div>
       </div>`;
     if (mode === 'link') return linkForm();
     return `
-      <p class="small">${syncOn() ? 'Un compte protégé par un mot de passe sauvegarde automatiquement toute votre progression en ligne, chiffrée. Sur un autre appareil (nouveau téléphone, iPad, ou l’app installée après Safari), votre numéro de compte et votre mot de passe suffisent.' : 'Un compte protégé par un mot de passe vous permet de retrouver toute votre progression sur un autre appareil (nouveau téléphone, iPad…).'}</p>
+      <p class="small">${syncOn() ? tx('Un compte protégé par un mot de passe sauvegarde automatiquement toute votre progression en ligne, chiffrée. Sur un autre appareil (nouveau téléphone, iPad, ou l’app installée après Safari), votre numéro de compte et votre mot de passe suffisent.') : tx('Un compte protégé par un mot de passe vous permet de retrouver toute votre progression sur un autre appareil (nouveau téléphone, iPad…).')}</p>
       <div class="row-center">
-        <button class="btn" data-act="acct-mode" data-mode="create">${icon('check')} Créer mon compte</button>
-        <button class="btn ghost" data-act="acct-mode" data-mode="link">J’ai déjà un compte</button>
+        <button class="btn" data-act="acct-mode" data-mode="create">${icon('check')} ${tx('Créer mon compte')}</button>
+        <button class="btn ghost" data-act="acct-mode" data-mode="link">${tx('J’ai déjà un compte')}</button>
       </div>`;
   }
   const head = `
     <div class="acct-head">
       <span class="acct-ic" aria-hidden="true">${art('coffre')}</span>
-      <div><b>Compte n° ${prettyId(a.id)}</b><br><small class="muted">Créé le ${dayText(a.created)}${a.changed && a.changed !== a.created ? ` · mot de passe changé le ${dayText(a.changed)}` : ''}</small></div>
+      <div><b>${tx('Compte n° {id}', { id: prettyId(a.id) })}</b><br><small class="muted">${tx('Créé le {date}', { date: dayText(a.created) })}${a.changed && a.changed !== a.created ? ` · ${tx('mot de passe changé le {date}', { date: dayText(a.changed) })}` : ''}</small></div>
     </div>`;
   if (mode === 'key') return `${head}
     <div class="acct-form">
       ${lastKey ? `
-        <p class="small ok-text"><b>Clé de liaison prête !</b></p>
-        <p class="small">Sur l’autre appareil : ouvrez l’app › Profil › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.</p>
-        <div class="row-center"><button class="btn" data-act="acct-share">${art('envoyer')} Envoyer la clé</button><button class="btn ghost" data-act="acct-copy">Copier</button></div>
-        <p class="small muted">La clé contient votre progression d’aujourd’hui, chiffrée : sans le mot de passe, elle est illisible. Pour transférer de nouveaux progrès plus tard, créez une nouvelle clé.</p>
-        <button class="link" data-act="acct-mode" data-mode="">Terminé</button>` : `
-        <p class="small">Tapez votre mot de passe pour créer une clé de liaison.</p>
-        ${pw('acct-pass', 'Mot de passe')}
-        <div class="row-center"><button class="btn" data-act="acct-key">Créer la clé</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>`}
+        <p class="small ok-text"><b>${tx('Clé de liaison prête !')}</b></p>
+        <p class="small">${tx('Sur l’autre appareil : ouvrez l’app › Profil › Compte › « J’ai déjà un compte », collez la clé et tapez votre mot de passe.')}</p>
+        <div class="row-center"><button class="btn" data-act="acct-share">${art('envoyer')} ${tx('Envoyer la clé')}</button><button class="btn ghost" data-act="acct-copy">${tx('Copier')}</button></div>
+        <p class="small muted">${tx('La clé contient votre progression d’aujourd’hui, chiffrée : sans le mot de passe, elle est illisible. Pour transférer de nouveaux progrès plus tard, créez une nouvelle clé.')}</p>
+        <button class="link" data-act="acct-mode" data-mode="">${tx('Terminé')}</button>` : `
+        <p class="small">${tx('Tapez votre mot de passe pour créer une clé de liaison.')}</p>
+        ${pw('acct-pass', tx('Mot de passe'))}
+        <div class="row-center"><button class="btn" data-act="acct-key">${tx('Créer la clé')}</button><button class="link" data-act="acct-mode" data-mode="">${tx('Annuler')}</button></div>`}
     </div>`;
   if (mode === 'change') return `${head}
     <div class="acct-form">
-      ${pw('acct-old', 'Mot de passe actuel')}${pw('acct-new', 'Nouveau mot de passe', 'new-password')}${pw('acct-new2', 'Confirmer le nouveau mot de passe', 'new-password')}
-      <div class="row-center"><button class="btn" data-act="acct-change">Changer le mot de passe</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
+      ${pw('acct-old', tx('Mot de passe actuel'))}${pw('acct-new', tx('Nouveau mot de passe'), 'new-password')}${pw('acct-new2', tx('Confirmer le nouveau mot de passe'), 'new-password')}
+      <div class="row-center"><button class="btn" data-act="acct-change">${tx('Changer le mot de passe')}</button><button class="link" data-act="acct-mode" data-mode="">${tx('Annuler')}</button></div>
     </div>`;
   if (mode === 'forgot') return `${head}
     <div class="acct-form">
-      <p class="small">Personne ne peut retrouver votre mot de passe. Votre progression reste bien sur cet appareil : vous pouvez choisir un nouveau mot de passe. Les clés de liaison déjà créées ne fonctionneront plus${syncOn() ? ', et la sauvegarde en ligne sera refaite avec le nouveau' : ''}.</p>
-      ${pw('acct-new', 'Nouveau mot de passe', 'new-password')}${pw('acct-new2', 'Confirmer le mot de passe', 'new-password')}
-      <div class="row-center"><button class="btn" data-act="acct-reset">Choisir ce mot de passe</button><button class="link" data-act="acct-mode" data-mode="">Annuler</button></div>
+      <p class="small">${syncOn() ? tx('Personne ne peut retrouver votre mot de passe. Votre progression reste bien sur cet appareil : vous pouvez choisir un nouveau mot de passe. Les clés de liaison déjà créées ne fonctionneront plus, et la sauvegarde en ligne sera refaite avec le nouveau.') : tx('Personne ne peut retrouver votre mot de passe. Votre progression reste bien sur cet appareil : vous pouvez choisir un nouveau mot de passe. Les clés de liaison déjà créées ne fonctionneront plus.')}</p>
+      ${pw('acct-new', tx('Nouveau mot de passe'), 'new-password')}${pw('acct-new2', tx('Confirmer le mot de passe'), 'new-password')}
+      <div class="row-center"><button class="btn" data-act="acct-reset">${tx('Choisir ce mot de passe')}</button><button class="link" data-act="acct-mode" data-mode="">${tx('Annuler')}</button></div>
     </div>`;
   if (mode === 'link') return head + linkForm();
   return `${head}
     ${cloudLine()}
     <div class="acct-actions">
-      <button class="btn ${cloudActive() ? 'ghost' : ''}" data-act="acct-mode" data-mode="key">${art('envoyer')} ${cloudActive() ? 'Clé de liaison (sans Internet)' : 'Lier un autre appareil'}</button>
-      <button class="btn ghost" data-act="acct-mode" data-mode="change">Changer le mot de passe</button>
-      <button class="link" data-act="acct-mode" data-mode="link">Récupérer un compte sur cet appareil</button>
-      <button class="link" data-act="acct-mode" data-mode="forgot">Mot de passe oublié ?</button>
+      <button class="btn ${cloudActive() ? 'ghost' : ''}" data-act="acct-mode" data-mode="key">${art('envoyer')} ${cloudActive() ? tx('Clé de liaison (sans Internet)') : tx('Lier un autre appareil')}</button>
+      <button class="btn ghost" data-act="acct-mode" data-mode="change">${tx('Changer le mot de passe')}</button>
+      <button class="link" data-act="acct-mode" data-mode="link">${tx('Récupérer un compte sur cet appareil')}</button>
+      <button class="link" data-act="acct-mode" data-mode="forgot">${tx('Mot de passe oublié ?')}</button>
     </div>`;
 }
 
@@ -253,7 +254,7 @@ const redraw = () => { const box = $('#compte-box'); if (box) box.innerHTML = bo
 // Depuis l'inscription (nouvel appareil) : lier directement
 export function openLinkSheet() {
   mode = 'link';
-  openSheet(`<div class="sheet-list"><h2>Retrouver mon compte</h2>${accountSectionHTML()}</div>`);
+  openSheet(`<div class="sheet-list"><h2>${tx('Retrouver mon compte')}</h2>${accountSectionHTML()}</div>`);
 }
 
 /* ---------- Actions ---------- */
@@ -261,8 +262,8 @@ export function openLinkSheet() {
 const val = id => $(`#${id}`)?.value || '';
 async function newPasswordOK() {
   const a = val('acct-new'), b = val('acct-new2');
-  if (a.length < MIN) { toast(`Le mot de passe doit faire au moins ${MIN} caractères.`); return null; }
-  if (a !== b) { toast('Les deux mots de passe ne sont pas identiques.'); return null; }
+  if (a.length < MIN) { toast(tx('Le mot de passe doit faire au moins {n} caractères.', { n: MIN })); return null; }
+  if (a !== b) { toast(tx('Les deux mots de passe ne sont pas identiques.')); return null; }
   return a;
 }
 
@@ -276,7 +277,7 @@ export async function readKeyFile(input) {
 
 // Remplace la progression de cet appareil par celle du compte
 function restore(obj, who) {
-  if (!confirm(`Remplacer la progression de cet appareil par celle de ${who} ?`)) return;
+  if (!confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: who }))) return;
   Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
   Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
   location.reload();
@@ -291,38 +292,38 @@ export const compteActions = {
     if (syncOn()) await enableCloud(p);
     mode = null;
     redraw();
-    toast(syncOn() ? 'Compte créé ! Votre progression est maintenant sauvegardée en ligne.' : 'Compte créé ! Vous pouvez maintenant lier un autre appareil.');
+    toast(syncOn() ? tx('Compte créé ! Votre progression est maintenant sauvegardée en ligne.') : tx('Compte créé ! Vous pouvez maintenant lier un autre appareil.'));
     backupNow({ force: true });
   },
   async 'acct-cloud-on'() {
     const p = val('acct-pass');
-    if (!(await checkPassword(p))) { toast('Mot de passe incorrect.'); return; }
+    if (!(await checkPassword(p))) { toast(tx('Mot de passe incorrect.')); return; }
     await enableCloud(p);
     redraw();
-    toast('Sauvegarde en ligne activée.');
+    toast(tx('Sauvegarde en ligne activée.'));
     backupNow({ force: true });
   },
-  'acct-cloud-now'() { backupNow({ force: true }); toast('Sauvegarde en cours…'); },
+  'acct-cloud-now'() { backupNow({ force: true }); toast(tx('Sauvegarde en cours…')); },
   async 'acct-fetch'() {
     const id = val('acct-id').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const p = val('acct-pass');
-    if (!/^[A-Z2-9]{8}$/.test(id)) { toast('Le numéro de compte a 8 lettres et chiffres, comme ABCD-2345.'); return; }
-    if (!p) { toast('Tapez votre mot de passe.'); return; }
-    toast('Recherche de votre sauvegarde…');
+    if (!/^[A-Z2-9]{8}$/.test(id)) { toast(tx('Le numéro de compte a 8 lettres et chiffres, comme ABCD-2345.')); return; }
+    if (!p) { toast(tx('Tapez votre mot de passe.')); return; }
+    toast(tx('Recherche de votre sauvegarde…'));
     let row;
     try { row = await loadBackup(id, await lectureToken(id, p)); } catch (e) {
-      toast(e?.message === 'absent' ? 'Le serveur n’est pas encore prêt pour la sauvegarde en ligne.' : 'Pas de connexion : réessayez dans un moment.');
+      toast(e?.message === 'absent' ? tx('Le serveur n’est pas encore prêt pour la sauvegarde en ligne.') : tx('Pas de connexion : réessayez dans un moment.'));
       return;
     }
-    if (!row) { toast('Aucune sauvegarde pour ce numéro et ce mot de passe.'); return; }
+    if (!row) { toast(tx('Aucune sauvegarde pour ce numéro et ce mot de passe.')); return; }
     let obj;
-    try { obj = await openKey(row.donnees, p); } catch { toast('Sauvegarde illisible avec ce mot de passe.'); return; }
-    restore(obj, `${obj.name || 'ce compte'} (niveau ${obj.lv || '?'}, sauvegardée le ${new Date(row.maj).toLocaleDateString('fr-FR')})`);
+    try { obj = await openKey(row.donnees, p); } catch { toast(tx('Sauvegarde illisible avec ce mot de passe.')); return; }
+    restore(obj, tx('{nom} (niveau {n}, sauvegardée le {date})', { nom: obj.name || tx('ce compte'), n: obj.lv || '?', date: new Date(row.maj).toLocaleDateString(locale) }));
   },
   async 'acct-key'() {
     const p = val('acct-pass');
-    if (!(await checkPassword(p))) { toast('Mot de passe incorrect.'); return; }
-    toast('Création de la clé…');
+    if (!(await checkPassword(p))) { toast(tx('Mot de passe incorrect.')); return; }
+    toast(tx('Création de la clé…'));
     lastKey = await makeKey(p);
     redraw();
   },
@@ -331,26 +332,26 @@ export const compteActions = {
     const name = `zhongwen-cle-${new Date().toISOString().slice(0, 10)}.txt`;
     const file = new File([lastKey], name, { type: 'text/plain' });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Clé de liaison Zhōngwén' }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: tx('Clé de liaison Zhōngwén') }); return; }
       if (navigator.share && lastKey.length < 60000) { await navigator.share({ text: lastKey }); return; }
     } catch (e) { if (e?.name === 'AbortError') return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    toast('Clé enregistrée dans un fichier.');
+    toast(tx('Clé enregistrée dans un fichier.'));
   },
   async 'acct-copy'() {
-    try { await navigator.clipboard.writeText(lastKey); toast('Clé copiée.'); } catch { toast('Copie impossible : utilisez « Envoyer la clé ».'); }
+    try { await navigator.clipboard.writeText(lastKey); toast(tx('Clé copiée.')); } catch { toast(tx('Copie impossible : utilisez « Envoyer la clé ».')); }
   },
   async 'acct-change'() {
-    if (!(await checkPassword(val('acct-old')))) { toast('Mot de passe actuel incorrect.'); return; }
+    if (!(await checkPassword(val('acct-old')))) { toast(tx('Mot de passe actuel incorrect.')); return; }
     const p = await newPasswordOK();
     if (!p) return;
     await setPassword(p);
     if (syncOn() && cloud?.key) await enableCloud(p);
     mode = null;
     redraw();
-    toast('Mot de passe changé. Les anciennes clés restent protégées par l’ancien mot de passe.');
+    toast(tx('Mot de passe changé. Les anciennes clés restent protégées par l’ancien mot de passe.'));
     backupNow({ force: true });
   },
   async 'acct-reset'() {
@@ -360,13 +361,13 @@ export const compteActions = {
     if (syncOn() && cloud?.key) await enableCloud(p);
     mode = null;
     redraw();
-    toast('Nouveau mot de passe enregistré.');
+    toast(tx('Nouveau mot de passe enregistré.'));
     backupNow({ force: true });
   },
   async 'acct-link'() {
     let obj;
     try { obj = await openKey(val('acct-key'), val('acct-pass2') || val('acct-pass')); }
-    catch (e) { toast(e?.message === 'format' ? 'Clé non reconnue : collez la clé complète (elle commence par ZWK1.).' : 'Mot de passe incorrect, ou clé abîmée.'); return; }
-    restore(obj, `${obj.name || 'ce compte'} (niveau ${obj.lv || '?'}, clé du ${new Date(obj.date).toLocaleDateString('fr-FR')})`);
+    catch (e) { toast(e?.message === 'format' ? tx('Clé non reconnue : collez la clé complète (elle commence par ZWK1.).') : tx('Mot de passe incorrect, ou clé abîmée.')); return; }
+    restore(obj, tx('{nom} (niveau {n}, clé du {date})', { nom: obj.name || tx('ce compte'), n: obj.lv || '?', date: new Date(obj.date).toLocaleDateString(locale) }));
   },
 };

@@ -4,23 +4,24 @@ import { esc, toast, openSheet, closeSheet, showHz, state, rerender, art, artURL
 import { isMastered, streak } from '../store.js';
 import { profile, avatarOf, levelInfo, gradeOf, brevetCount, badgeCount } from '../game.js';
 import { GAMES } from './jeux.js';
+import { tx } from '../i18n.js';
 
 const appUrl = () => location.origin + location.pathname;
 const gameOf = id => GAMES.find(g => g.id === id);
-const fmtScore = (id, s) => (id === 'paires' ? `${s} secondes` : `${s} point${s > 1 ? 's' : ''}`);
+const fmtScore = (id, s) => (id === 'paires' ? tx('{n} secondes', { n: s }) : tx('{n} point|{n} points', { n: s }));
 
 async function shareText(title, text, url) {
   try {
     if (navigator.share) { await navigator.share({ title, text, url }); return; }
     await navigator.clipboard.writeText(`${text} ${url}`);
-    toast('Lien copié : collez-le dans un message !');
+    toast(tx('Lien copié : collez-le dans un message !'));
   } catch { /* partage annulé */ }
 }
 
 /* ---------- Défi entre amis ---------- */
 
 export function challengeButton(id, score) {
-  return `<button class="btn ghost" data-act="defi-send" data-id="${id}" data-score="${score}">${art('epees')} Défier un ami</button>`;
+  return `<button class="btn ghost" data-act="defi-send" data-id="${id}" data-score="${score}">${art('epees')} ${tx('Défier un ami')}</button>`;
 }
 
 // Résultat face au défi reçu (si on rejoue au même jeu)
@@ -29,7 +30,7 @@ export function challengeResult(id, score) {
   if (!d || d.game !== id) return '';
   const win = id === 'paires' ? score < d.score : score > d.score;
   const tie = score === d.score;
-  return `<p class="defi-result ${win ? 'ok-text' : ''}">${tie ? `Égalité avec ${esc(d.name)} !` : win ? `${art('trophee')} Vous avez battu ${esc(d.name)} (${fmtScore(id, d.score)}) !` : `${esc(d.name)} reste devant avec ${fmtScore(id, d.score)}. Retentez !`}</p>`;
+  return `<p class="defi-result ${win ? 'ok-text' : ''}">${tie ? tx('Égalité avec {nom} !', { nom: esc(d.name) }) : win ? `${art('trophee')} ${tx('Vous avez battu {nom} ({score}) !', { nom: esc(d.name), score: fmtScore(id, d.score) })}` : tx('{nom} reste devant avec {score}. Retentez !', { nom: esc(d.name), score: fmtScore(id, d.score) })}</p>`;
 }
 
 // Lecture d'un défi reçu par lien (?defi=jeu.score.nom)
@@ -39,16 +40,16 @@ export function readChallenge() {
     if (!raw) return;
     const [game, score, ...name] = raw.split('.');
     if (!gameOf(game) || Number.isNaN(Number(score))) return;
-    state.defi = { game, score: Number(score), name: decodeURIComponent(name.join('.')) || 'Un ami' };
+    state.defi = { game, score: Number(score), name: decodeURIComponent(name.join('.')) || tx('Un ami') };
     history.replaceState(null, '', appUrl());
     const g = gameOf(game);
     setTimeout(() => openSheet(`
       <div class="sheet-body">
         <div class="prize-burst">${art('epees')}</div>
-        <h2>${esc(state.defi.name)} vous défie !</h2>
-        <p>Au jeu <b>${art(g.icon)} ${g.title}</b>, son score est de <b>${fmtScore(game, state.defi.score)}</b>.</p>
-        <p class="muted small">${game === 'paires' ? 'Faites moins de temps pour gagner.' : 'Faites mieux pour gagner.'}</p>
-        <button class="btn" data-act="defi-accept">Relever le défi</button>
+        <h2>${tx('{nom} vous défie !', { nom: esc(state.defi.name) })}</h2>
+        <p>${tx('Au jeu <b>{jeu}</b>, son score est de <b>{score}</b>.', { jeu: `${art(g.icon)} ${g.title}`, score: fmtScore(game, state.defi.score) })}</p>
+        <p class="muted small">${game === 'paires' ? tx('Faites moins de temps pour gagner.') : tx('Faites mieux pour gagner.')}</p>
+        <button class="btn" data-act="defi-accept">${tx('Relever le défi')}</button>
       </div>`), 600);
   } catch { /* lien invalide */ }
 }
@@ -76,22 +77,22 @@ async function drawCard() {
   if (logo) x.drawImage(logo, W / 2 - 110, 90, 220, 220);
   x.textAlign = 'center';
   x.fillStyle = '#8a4b22'; x.font = '600 34px Inter, sans-serif';
-  x.fillText('ZHŌNGWÉN · MON CHINOIS', W / 2, 370);
+  x.fillText(tx('ZHŌNGWÉN · MON CHINOIS'), W / 2, 370);
   // avatar + nom
   const av = avatarOf(p?.avatar || 'panda');
   const avImg = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = artURL(av.id, 320); });
   if (avImg) x.drawImage(avImg, W / 2 - 90, 410, 180, 180);
   x.fillStyle = '#2b2118'; x.font = '600 72px Lora, Georgia, serif';
-  x.fillText(p?.name || 'Lettré anonyme', W / 2, 670);
+  x.fillText(p?.name || tx('Lettré anonyme'), W / 2, 670);
   // grade (sceau)
   x.fillStyle = '#b8301c';
   const sw = 200, sx = W / 2 - sw / 2, sy = 710;
   x.beginPath(); x.roundRect ? x.roundRect(sx, sy, sw, 120, 18) : x.rect(sx, sy, sw, 120); x.fill();
   x.fillStyle = '#f8e3b0'; x.font = '78px WenKai, serif'; x.fillText(showHz(gr.hz), W / 2, sy + 90);
   x.fillStyle = '#2b2118'; x.font = '600 44px Inter, sans-serif';
-  x.fillText(`${gr.fr} · niveau ${lv}`, W / 2, 900);
+  x.fillText(`${gr.fr} · ${tx('niveau {n}', { n: lv })}`, W / 2, 900);
   // chiffres
-  const stats = [[streak(), 'jours de série'], [WORDS.filter(isMastered).length, 'mots maîtrisés'], [brevetCount(), 'brevets'], [badgeCount(), 'badges']];
+  const stats = [[streak(), tx('jours de série')], [WORDS.filter(isMastered).length, tx('mots maîtrisés')], [brevetCount(), tx('brevets')], [badgeCount(), tx('badges')]];
   stats.forEach(([n, label], i) => {
     const cx = 170 + i * 247, cy = 1010;
     x.fillStyle = 'rgba(201,139,28,.15)';
@@ -104,19 +105,19 @@ async function drawCard() {
 }
 
 export async function shareProgress() {
-  toast('Préparation de votre carte…');
+  toast(tx('Préparation de votre carte…'));
   const blob = await drawCard();
   const file = new File([blob], 'mon-chinois.png', { type: 'image/png' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Mes progrès en chinois', text: `J’apprends le chinois avec Zhōngwén ! ${appUrl()}` });
+      await navigator.share({ files: [file], title: tx('Mes progrès en chinois'), text: `${tx('J’apprends le chinois avec Zhōngwén !')} ${appUrl()}` });
       return;
     }
   } catch (e) { if (e?.name === 'AbortError') return; }
   const url = URL.createObjectURL(blob);
-  openSheet(`<div class="sheet-body"><h2>Ma carte de progrès</h2>
-    <img class="share-img" src="${url}" alt="Carte de progrès">
-    <p class="small muted">Appuyez longuement sur l’image pour l’enregistrer ou la partager.</p></div>`);
+  openSheet(`<div class="sheet-body"><h2>${tx('Ma carte de progrès')}</h2>
+    <img class="share-img" src="${url}" alt="${tx('Carte de progrès')}">
+    <p class="small muted">${tx('Appuyez longuement sur l’image pour l’enregistrer ou la partager.')}</p></div>`);
 }
 
 export const partageActions = {
@@ -124,10 +125,10 @@ export const partageActions = {
   'defi-send'(el) {
     const id = el.dataset.id;
     const score = el.dataset.score;
-    const name = profile()?.name || 'Un ami';
+    const name = profile()?.name || tx('Un ami');
     const url = `${appUrl()}?defi=${id}.${score}.${encodeURIComponent(name)}`;
     const g = gameOf(id);
-    shareText('Défi chinois', `⚔️ ${name} te défie à « ${g.title} » : ${fmtScore(id, Number(score))}. Sauras-tu faire mieux ?`, url);
+    shareText(tx('Défi chinois'), `⚔️ ${tx('{nom} te défie à « {jeu} » : {score}. Sauras-tu faire mieux ?', { nom: name, jeu: g.title, score: fmtScore(id, Number(score)) })}`, url);
   },
   'defi-accept'() {
     closeSheet();

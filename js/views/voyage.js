@@ -8,6 +8,7 @@ import { sfx } from '../fx.js';
 import { packStatus, downloadPack, packRunning } from '../horsligne.js';
 import { SANTE_TITRE, SANTE_INTRO, ALLERGIES, MALADIES, TRAITEMENTS, ENCEINTE, GROUPES,
   phraseAllergie, phraseMaladie, phraseTraitement, phraseSang } from '../sante.js';
+import { tx } from '../i18n.js';
 
 const data = { date: '', hotel: '', check: {}, known: {}, ...load('voyage', {}) };
 const SANTE0 = { allergies: [], maladies: [], traitements: [], enceinte: false, sang: '', rh: '', autre: '', contact: '', assurance: '' };
@@ -29,12 +30,12 @@ function daysLeft() {
 }
 
 function advice(n) {
-  if (n === null) return 'Indiquez votre date de départ : l’app vous dira quoi réviser au bon moment.';
-  if (n < 0) return 'Bon voyage ! Gardez les phrases de survie sous la main pendant votre séjour.';
-  if (n === 0) return 'C’est le grand jour ! Les phrases et l’adresse de votre hôtel sont prêtes à être montrées.';
-  if (n <= 7) return 'Dernière ligne droite : révisez les phrases de survie et vérifiez votre liste.';
-  if (n <= 30) return 'Un mois pour vous préparer : une situation de phrases par jour, et le jeu de rôle « Une journée en Chine ».';
-  return 'Vous avez le temps : une partie de la série par jour, et vous partirez avec de vraies bases.';
+  if (n === null) return tx('Indiquez votre date de départ : l’app vous dira quoi réviser au bon moment.');
+  if (n < 0) return tx('Bon voyage ! Gardez les phrases de survie sous la main pendant votre séjour.');
+  if (n === 0) return tx('C’est le grand jour ! Les phrases et l’adresse de votre hôtel sont prêtes à être montrées.');
+  if (n <= 7) return tx('Dernière ligne droite : révisez les phrases de survie et vérifiez votre liste.');
+  if (n <= 30) return tx('Un mois pour vous préparer : une situation de phrases par jour, et le jeu de rôle « Une journée en Chine ».');
+  return tx('Vous avez le temps : une partie de la série par jour, et vous partirez avec de vraies bases.');
 }
 
 /* ---------- Préparation ---------- */
@@ -44,30 +45,30 @@ function prepHTML() {
   const done = checkedCount();
   return `
     <div class="card voy-count">
-      <div class="voy-count-big">${n === null ? art('avion') : n > 0 ? `<b>J-${n}</b>` : art('avion')}</div>
+      <div class="voy-count-big">${n === null ? art('avion') : n > 0 ? `<b>${tx('J-{n}', { n })}</b>` : art('avion')}</div>
       <div>
-        <p class="eyebrow">Mon départ</p>
+        <p class="eyebrow">${tx('Mon départ')}</p>
         <p class="small">${advice(n)}</p>
         <div class="voy-date-row">
-          <input class="text-input" id="voy-date" type="date" value="${esc(data.date)}" aria-label="Date de départ">
-          <button class="btn small" data-act="voy-date">Enregistrer</button>
+          <input class="text-input" id="voy-date" type="date" value="${esc(data.date)}" aria-label="${tx('Date de départ')}">
+          <button class="btn small" data-act="voy-date">${tx('Enregistrer')}</button>
         </div>
       </div>
     </div>
 
     <div class="card voy-hotel">
-      <p class="eyebrow">L’adresse de mon hôtel</p>
+      <p class="eyebrow">${tx('L’adresse de mon hôtel')}</p>
       ${data.hotel ? `<p class="hz voy-hotel-addr">${esc(data.hotel)}</p>
-        <button class="btn wide" data-act="voy-show-hotel">${art('taxi')} Montrer au chauffeur de taxi</button>` : ''}
-      <p class="small muted">Copiez-la en chinois depuis votre réservation : l’app l’affichera en grand, avec « emmenez-moi à cette adresse ».</p>
-      <textarea class="text-input" id="voy-hotel" rows="2" placeholder="例如：北京市东城区王府井大街 1 号" aria-label="Adresse de l’hôtel en chinois">${esc(data.hotel)}</textarea>
-      <button class="btn ghost small" data-act="voy-hotel">Enregistrer l’adresse</button>
+        <button class="btn wide" data-act="voy-show-hotel">${art('taxi')} ${tx('Montrer au chauffeur de taxi')}</button>` : ''}
+      <p class="small muted">${tx('Copiez-la en chinois depuis votre réservation : l’app l’affichera en grand, avec « emmenez-moi à cette adresse ».')}</p>
+      <textarea class="text-input" id="voy-hotel" rows="2" placeholder="例如：北京市东城区王府井大街 1 号" aria-label="${tx('Adresse de l’hôtel en chinois')}">${esc(data.hotel)}</textarea>
+      <button class="btn ghost small" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
     </div>
 
     ${santeCardHTML()}
     ${packHTML()}
 
-    <h3 class="section-title">Ma liste de préparation <span class="muted small">${done} / ${ITEMS.length}</span></h3>
+    <h3 class="section-title">${tx('Ma liste de préparation')} <span class="muted small">${done} / ${ITEMS.length}</span></h3>
     <div class="bar voy-bar"><i style="width:${Math.round(done / ITEMS.length * 100)}%"></i></div>
     ${CHECKLIST.map(c => `
       <div class="card voy-list">
@@ -76,10 +77,10 @@ function prepHTML() {
           <label class="voy-item ${data.check[id] ? "checked" : ""}">
             <input type="checkbox" data-act="voy-check" data-id="${id}" ${data.check[id] ? 'checked' : ''}>
             <span><b>${esc(text)}</b><small class="muted">${esc(detail).replace(/\p{Script=Han}+/gu, m => `<span class="hz">${m}</span>`)}</small>
-            ${sit ? `<button class="link small" data-act="voy-sit" data-id="${sit}">Voir les phrases</button>` : ''}</span>
+            ${sit ? `<button class="link small" data-act="voy-sit" data-id="${sit}">${tx('Voir les phrases')}</button>` : ''}</span>
           </label>`).join('')}
       </div>`).join('')}
-    <p class="small muted center">Ces conseils sont généraux : vérifiez toujours les règles en vigueur avant de partir.</p>`;
+    <p class="small muted center">${tx('Ces conseils sont généraux : vérifiez toujours les règles en vigueur avant de partir.')}</p>`;
 }
 
 /* ---------- Hors ligne pour le voyage ---------- */
@@ -88,11 +89,11 @@ function packHTML() {
   setTimeout(refreshPack, 0);
   return `
     <div class="card voy-pack">
-      <p class="eyebrow">Hors ligne pour le voyage</p>
-      <p class="small">En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 25 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.</p>
+      <p class="eyebrow">${tx('Hors ligne pour le voyage')}</p>
+      <p class="small">${tx('En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 25 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.')}</p>
       <div class="bar voy-pack-bar"><i id="voy-pack-fill" style="width:0%"></i></div>
-      <p class="small muted" id="voy-pack-state" aria-live="polite">Vérification…</p>
-      <button class="btn wide" id="voy-pack-btn" data-act="voy-pack">Tout télécharger</button>
+      <p class="small muted" id="voy-pack-state" aria-live="polite">${tx('Vérification…')}</p>
+      <button class="btn wide" id="voy-pack-btn" data-act="voy-pack">${tx('Tout télécharger')}</button>
     </div>`;
 }
 function showPack(have, total, running) {
@@ -100,20 +101,20 @@ function showPack(have, total, running) {
   if (!st) return;
   const pct = total ? Math.round((have / total) * 100) : 0;
   fill.style.width = pct + '%';
-  if (running) { st.textContent = `Téléchargement… ${pct} % (${have} / ${total})`; btn.disabled = true; return; }
+  if (running) { st.textContent = tx('Téléchargement… {pct} % ({have} / {total})', { pct, have, total }); btn.disabled = true; return; }
   btn.disabled = false;
   if (total && have >= total) {
-    st.innerHTML = '<b class="ok-text">Tout est prêt : l’app marche sans Internet.</b>';
-    btn.textContent = 'Mettre à jour'; btn.classList.add('ghost'); btn.dataset.refresh = '1';
+    st.innerHTML = `<b class="ok-text">${tx('Tout est prêt : l’app marche sans Internet.')}</b>`;
+    btn.textContent = tx('Mettre à jour'); btn.classList.add('ghost'); btn.dataset.refresh = '1';
   } else {
-    st.textContent = have ? `${have} fichiers sur ${total} déjà téléchargés.` : `${total} sons et tracés à télécharger.`;
-    btn.textContent = have ? 'Terminer le téléchargement' : 'Tout télécharger'; btn.classList.remove('ghost'); delete btn.dataset.refresh;
+    st.textContent = have ? tx('{have} fichiers sur {total} déjà téléchargés.', { have, total }) : tx('{n} sons et tracés à télécharger.', { n: total });
+    btn.textContent = have ? tx('Terminer le téléchargement') : tx('Tout télécharger'); btn.classList.remove('ghost'); delete btn.dataset.refresh;
   }
 }
 async function refreshPack() {
   if (!document.getElementById('voy-pack-state') || packRunning()) return;
   const r = await packStatus();
-  if (r.unsupported) { document.getElementById('voy-pack-state').textContent = 'Ce navigateur ne permet pas le téléchargement.'; return; }
+  if (r.unsupported) { document.getElementById('voy-pack-state').textContent = tx('Ce navigateur ne permet pas le téléchargement.'); return; }
   showPack(r.have, r.total, false);
 }
 
@@ -124,13 +125,13 @@ const santeFilled = () => { const d = data.sante; return !!(d.allergies.length |
 function santeCardHTML() {
   return `
     <div class="card voy-sante">
-      <p class="eyebrow">Ma carte santé et urgences</p>
-      <p class="small muted">Allergies, groupe sanguin, maladies, traitement, contact : remplissez-la une fois, elle s’affiche en chinois pour un médecin ou un secouriste.</p>
+      <p class="eyebrow">${tx('Ma carte santé et urgences')}</p>
+      <p class="small muted">${tx('Allergies, groupe sanguin, maladies, traitement, contact : remplissez-la une fois, elle s’affiche en chinois pour un médecin ou un secouriste.')}</p>
       ${santeFilled()
-        ? `<button class="btn wide" data-act="voy-sante-show">${art('coeur')} Montrer ma carte</button>
-           <button class="btn ghost small" data-act="voy-sante-edit">Modifier</button>`
-        : `<button class="btn wide" data-act="voy-sante-edit">${art('coeur')} Remplir ma carte</button>`}
-      <p class="small voy-urgences">Urgences en Chine : <b>120</b> ambulance · <b>110</b> police · <b>119</b> pompiers</p>
+        ? `<button class="btn wide" data-act="voy-sante-show">${art('coeur')} ${tx('Montrer ma carte')}</button>
+           <button class="btn ghost small" data-act="voy-sante-edit">${tx('Modifier')}</button>`
+        : `<button class="btn wide" data-act="voy-sante-edit">${art('coeur')} ${tx('Remplir ma carte')}</button>`}
+      <p class="small voy-urgences">${tx('Urgences en Chine : <b>120</b> ambulance · <b>110</b> police · <b>119</b> pompiers')}</p>
     </div>`;
 }
 
@@ -142,21 +143,21 @@ function santeEditHTML() {
     `<button class="${d[k] === v ? 'on' : ''}" data-act="voy-sante-set" data-k="${k}" data-v="${v}">${labels[i]}</button>`).join('')}</div>`;
   return `
     <div class="sheet-body sante-edit">
-      <h2>Ma carte santé</h2>
-      <p class="small muted">Tout reste sur votre téléphone. Cochez ce qui vous concerne.</p>
-      <h4>Allergies</h4>${chips('allergies', ALLERGIES)}
-      <h4>Groupe sanguin</h4>
+      <h2>${tx('Ma carte santé')}</h2>
+      <p class="small muted">${tx('Tout reste sur votre téléphone. Cochez ce qui vous concerne.')}</p>
+      <h4>${tx('Allergies')}</h4>${chips('allergies', ALLERGIES)}
+      <h4>${tx('Groupe sanguin')}</h4>
       ${seg('sang', ['', ...GROUPES], ['?', ...GROUPES])}
-      ${seg('rh', ['', '+', '-'], ['Rhésus ?', 'Positif', 'Négatif'])}
-      <h4>Maladies</h4>${chips('maladies', MALADIES)}
-      <label class="sante-check"><input type="checkbox" data-act="voy-sante-enceinte" ${d.enceinte ? 'checked' : ''}> Je suis enceinte <span class="hz">我怀孕了</span></label>
-      <h4>Traitement</h4>${chips('traitements', TRAITEMENTS)}
-      <input class="text-input" id="sante-autre" value="${esc(d.autre)}" placeholder="Autre médicament (nom en lettres latines)" aria-label="Autre médicament">
-      <h4>Contact d’urgence</h4>
-      <input class="text-input" id="sante-contact" value="${esc(d.contact)}" placeholder="Nom et téléphone (avec +33)" aria-label="Contact d’urgence">
-      <h4>Assurance voyage</h4>
-      <input class="text-input" id="sante-assurance" value="${esc(d.assurance)}" placeholder="Nom de l’assurance et numéro de contrat" aria-label="Assurance voyage">
-      <button class="btn wide" data-act="voy-sante-save">Enregistrer et voir ma carte</button>
+      ${seg('rh', ['', '+', '-'], [tx('Rhésus ?'), tx('Positif'), tx('Négatif')])}
+      <h4>${tx('Maladies')}</h4>${chips('maladies', MALADIES)}
+      <label class="sante-check"><input type="checkbox" data-act="voy-sante-enceinte" ${d.enceinte ? 'checked' : ''}> ${tx('Je suis enceinte')} <span class="hz">我怀孕了</span></label>
+      <h4>${tx('Traitement')}</h4>${chips('traitements', TRAITEMENTS)}
+      <input class="text-input" id="sante-autre" value="${esc(d.autre)}" placeholder="${tx('Autre médicament (nom en lettres latines)')}" aria-label="${tx('Autre médicament')}">
+      <h4>${tx('Contact d’urgence')}</h4>
+      <input class="text-input" id="sante-contact" value="${esc(d.contact)}" placeholder="${tx('Nom et téléphone (avec +33)')}" aria-label="${tx('Contact d’urgence')}">
+      <h4>${tx('Assurance voyage')}</h4>
+      <input class="text-input" id="sante-assurance" value="${esc(d.assurance)}" placeholder="${tx('Nom de l’assurance et numéro de contrat')}" aria-label="${tx('Assurance voyage')}">
+      <button class="btn wide" data-act="voy-sante-save">${tx('Enregistrer et voir ma carte')}</button>
     </div>`;
 }
 
@@ -169,20 +170,20 @@ function santeShowHTML() {
     ...(d.enceinte ? [ENCEINTE] : []),
     ...TRAITEMENTS.filter(t => d.traitements.includes(t[0])).map(phraseTraitement),
   ];
-  const free = [['其他药物', 'qi2 ta1|yao4 wu4', 'Autre médicament', d.autre], ['紧急联系人', 'jin3 ji2|lian2 xi4 ren2', 'Contact d’urgence', d.contact],
-    ['保险', 'bao3 xian3', 'Assurance', d.assurance]].filter(x => x[3]);
+  const free = [['其他药物', 'qi2 ta1|yao4 wu4', tx('Autre médicament'), d.autre], ['紧急联系人', 'jin3 ji2|lian2 xi4 ren2', tx('Contact d’urgence'), d.contact],
+    ['保险', 'bao3 xian3', tx('Assurance'), d.assurance]].filter(x => x[3]);
   return `
     <div class="sheet-body sante-show">
-      <p class="small muted center">Tournez l’écran vers votre interlocuteur</p>
+      <p class="small muted center">${tx('Tournez l’écran vers votre interlocuteur')}</p>
       <p class="hz sante-titre center">${SANTE_TITRE[0]}</p>
       <p class="hz sante-intro center">${SANTE_INTRO[0]}</p>
       <ul class="sante-lines">
         ${lines.map(([h, py, fr]) => `<li><span class="sante-row"><span class="hz sante-zh">${h}</span>${/[A-Za-z]/.test(h) ? '' : sayBtn(h)}</span><small>${pinyinHTML(py)} · ${esc(fr)}</small></li>`).join('')}
         ${free.map(([h, py, fr, v]) => `<li><span class="hz sante-zh">${h}：</span><b class="sante-val">${esc(v)}</b><small>${pinyinHTML(py)} · ${esc(fr)}</small></li>`).join('')}
       </ul>
-      ${lines.length || free.length ? '' : '<p class="muted center">Votre carte est vide : touchez « Modifier » pour la remplir.</p>'}
+      ${lines.length || free.length ? '' : `<p class="muted center">${tx('Votre carte est vide : touchez « Modifier » pour la remplir.')}</p>`}
       <p class="center sante-sos"><span class="hz">急救</span> <b>120</b> · <span class="hz">报警</span> <b>110</b> · <span class="hz">火警</span> <b>119</b></p>
-      <button class="btn ghost small" data-act="voy-sante-edit">Modifier</button>
+      <button class="btn ghost small" data-act="voy-sante-edit">${tx('Modifier')}</button>
     </div>`;
 }
 
@@ -192,10 +193,10 @@ function sitsHTML() {
   const k = knownCount();
   return `
     <div class="card voy-kit">
-      <p class="eyebrow">Mon kit de survie</p>
-      <b>${k} / ${ALL.length} phrases connues</b>
+      <p class="eyebrow">${tx('Mon kit de survie')}</p>
+      <b>${tx('{k} / {n} phrases connues', { k, n: ALL.length })}</b>
       <div class="bar"><i style="width:${Math.round(k / ALL.length * 100)}%"></i></div>
-      <p class="small muted">Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.</p>
+      <p class="small muted">${tx('Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.')}</p>
     </div>
     <div class="voy-sits">${SITUATIONS.map(s => {
       const n = s.phrases.filter((p, i) => data.known[`${s.id}-${i}`]).length;
@@ -209,9 +210,9 @@ function sitsHTML() {
 function sitHTML(s) {
   return `
     <div class="voy-sit-head">
-      <button class="link" data-act="voy-sec" data-sec="phrases">${icon('back')} Toutes les situations</button>
+      <button class="link" data-act="voy-sec" data-sec="phrases">${icon('back')} ${tx('Toutes les situations')}</button>
       <h3>${art(s.art)} ${esc(s.title)} <span class="hz-inline">${hz(s.zh)}</span></h3>
-      <button class="btn wide" data-act="voy-quiz" data-id="${s.id}">${icon('play')} S’entraîner sur ces phrases</button>
+      <button class="btn wide" data-act="voy-quiz" data-id="${s.id}">${icon('play')} ${tx('S’entraîner sur ces phrases')}</button>
     </div>
     <div class="voy-phrases">${s.phrases.map(([h, py, fr], i) => {
       const known = !!data.known[`${s.id}-${i}`];
@@ -224,8 +225,8 @@ function sitHTML(s) {
           </div>
           <div class="voy-ph-actions">
             ${sayBtn(h)}
-            <button class="chip" data-act="voy-show" data-sit="${s.id}" data-i="${i}">Montrer</button>
-            <button class="chip voy-known ${known ? 'on' : ''}" data-act="voy-known" data-sit="${s.id}" data-i="${i}" aria-pressed="${known}">${known ? '✓ Je la sais' : 'Je la sais'}</button>
+            <button class="chip" data-act="voy-show" data-sit="${s.id}" data-i="${i}">${tx('Montrer')}</button>
+            <button class="chip voy-known ${known ? 'on' : ''}" data-act="voy-known" data-sit="${s.id}" data-i="${i}" aria-pressed="${known}">${known ? tx('✓ Je la sais') : tx('Je la sais')}</button>
           </div>
         </div>`;
     }).join('')}</div>`;
@@ -245,10 +246,10 @@ function quizHTML(q) {
       <div class="card done">
         <div class="done-emoji">${art(q.score === q.items.length ? 'trophee' : 'lanterne')}</div>
         <h3>${q.score} / ${q.items.length}</h3>
-        <p class="small muted">${q.score === q.items.length ? 'Parfait, vous êtes prêt(e) pour cette situation !' : 'Les phrases réussies sont cochées « Je la sais ». Réessayez pour les autres !'}</p>
+        <p class="small muted">${q.score === q.items.length ? tx('Parfait, vous êtes prêt(e) pour cette situation !') : tx('Les phrases réussies sont cochées « Je la sais ». Réessayez pour les autres !')}</p>
         <div class="row-center">
-          <button class="btn" data-act="voy-quiz" data-id="${s.id}">${icon('redo')} Rejouer</button>
-          <button class="btn ghost" data-act="voy-sit" data-id="${s.id}">Revoir les phrases</button>
+          <button class="btn" data-act="voy-quiz" data-id="${s.id}">${icon('redo')} ${tx('Rejouer')}</button>
+          <button class="btn ghost" data-act="voy-sit" data-id="${s.id}">${tx('Revoir les phrases')}</button>
         </div>
       </div>`;
   }
@@ -256,17 +257,17 @@ function quizHTML(q) {
   const answered = it.picked !== null;
   return `
     <div class="quiz-top">
-      <button class="ghost-x" data-act="voy-sit" data-id="${s.id}" aria-label="Quitter">${icon('close')}</button>
+      <button class="ghost-x" data-act="voy-sit" data-id="${s.id}" aria-label="${tx('Quitter')}">${icon('close')}</button>
       <div class="bar"><i style="width:${(q.pos / q.items.length) * 100}%"></i></div>
       <span class="small">${q.pos + 1}/${q.items.length}</span>
     </div>
-    <div class="card prompt small-prompt"><span class="muted small">Comment dit-on…</span><span class="fr-big">${esc(it.p[2])}</span></div>
+    <div class="card prompt small-prompt"><span class="muted small">${tx('Comment dit-on…')}</span><span class="fr-big">${esc(it.p[2])}</span></div>
     <div class="opts text voy-opts">${it.options.map((o, k) => {
       const cls = answered ? (o.i === it.i ? 'right' : k === it.picked ? 'wrong' : '') : '';
       return `<button class="opt small-opt ${cls}" data-act="voy-ans" data-k="${k}" ${answered ? 'disabled' : ''}>
         <span class="hz">${hz(o.p[0], o.p[1])}</span><small class="opt-py">${pinyinHTML(o.p[1])}</small></button>`;
     }).join('')}</div>
-    ${answered ? `<div class="row-center">${sayBtn(it.p[0])}<button class="btn" data-act="voy-next">${q.pos + 1 < q.items.length ? 'Suivant' : 'Résultat'}</button></div>` : ''}`;
+    ${answered ? `<div class="row-center">${sayBtn(it.p[0])}<button class="btn" data-act="voy-next">${q.pos + 1 < q.items.length ? tx('Suivant') : tx('Résultat')}</button></div>` : ''}`;
 }
 
 /* ---------- Vue ---------- */
@@ -276,8 +277,8 @@ export function viewVoyage() {
   if (!state.voyage) state.voyage = { sec: 'prep', sit: null, quiz: null };
   const v = state.voyage;
   const seg = `<div class="seg voy-seg">
-    <button class="${v.sec === 'prep' ? 'on' : ''}" data-act="voy-sec" data-sec="prep">Préparation</button>
-    <button class="${v.sec === 'phrases' ? 'on' : ''}" data-act="voy-sec" data-sec="phrases">Phrases de survie</button>
+    <button class="${v.sec === 'prep' ? 'on' : ''}" data-act="voy-sec" data-sec="prep">${tx('Préparation')}</button>
+    <button class="${v.sec === 'phrases' ? 'on' : ''}" data-act="voy-sec" data-sec="phrases">${tx('Phrases de survie')}</button>
   </div>`;
   let body;
   if (v.quiz) body = quizHTML(v.quiz);
@@ -291,7 +292,7 @@ export function viewVoyage() {
 function showCard(h, py, fr, lead = '') {
   openSheet(`
     <div class="sheet-body show-card">
-      <p class="small muted">Tournez l’écran vers votre interlocuteur</p>
+      <p class="small muted">${tx('Tournez l’écran vers votre interlocuteur')}</p>
       ${lead ? `<p class="hz show-lead">${lead}</p>` : ''}
       <p class="hz show-hz">${h}</p>
       ${py ? `<p class="show-py">${pinyinHTML(py)}</p>` : ''}
@@ -312,8 +313,8 @@ export const voyageActions = {
     if (packRunning()) return;
     const r = await downloadPack((have, total) => showPack(have, total, true), !!el.dataset.refresh);
     if (!r) return;
-    if (r.failed) toast(`${r.failed} fichiers n’ont pas pu être téléchargés : réessayez avec une meilleure connexion.`);
-    else { toast('Tout est prêt pour le voyage !'); data.check.horsligne = true; persist(); }
+    if (r.failed) toast(tx('{n} fichiers n’ont pas pu être téléchargés : réessayez avec une meilleure connexion.', { n: r.failed }));
+    else { toast(tx('Tout est prêt pour le voyage !')); data.check.horsligne = true; persist(); }
     refreshPack();
   },
   'voy-sante-edit'() { openSheet(santeEditHTML()); },
@@ -339,7 +340,7 @@ export const voyageActions = {
   'voy-date'() {
     data.date = $('#voy-date')?.value || '';
     persist();
-    toast(data.date ? 'Date de départ enregistrée.' : 'Date effacée.');
+    toast(data.date ? tx('Date de départ enregistrée.') : tx('Date effacée.'));
     rerender();
   },
   'voy-hotel'() {
@@ -347,10 +348,10 @@ export const voyageActions = {
     persist();
     if (data.hotel && !data.check.adresse) data.check.adresse = true;
     persist();
-    toast(data.hotel ? 'Adresse enregistrée.' : 'Adresse effacée.');
+    toast(data.hotel ? tx('Adresse enregistrée.') : tx('Adresse effacée.'));
     rerender();
   },
-  'voy-show-hotel'() { showCard(esc(data.hotel), '', 'Emmenez-moi à cette adresse, s’il vous plaît.', hz('请带我去这个地址：')); speak('请带我去这个地址'); },
+  'voy-show-hotel'() { showCard(esc(data.hotel), '', tx('Emmenez-moi à cette adresse, s’il vous plaît.'), hz('请带我去这个地址：')); speak('请带我去这个地址'); },
   'voy-check'(el) { data.check[el.dataset.id] = el.checked; persist(); if (el.checked) sfx('ok'); rerender(); },
   'voy-show'(el) {
     const [h, py, fr] = sitOf(el.dataset.sit).phrases[Number(el.dataset.i)];

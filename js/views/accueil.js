@@ -15,6 +15,7 @@ import { weekCardHTML } from './semaine.js';
 import { duelCardsHTML } from './duels.js';
 import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
+import { tx } from '../i18n.js';
 
 export function viewAccueil() {
   // Révisions du jour en cours
@@ -42,11 +43,11 @@ function reviewCard() {
   return `
     <div class="card review-card">
       <div class="review-info">
-        <p class="eyebrow">Révisions du jour</p>
-        <h3>${total} carte${total > 1 ? 's' : ''} à travailler</h3>
-        <p class="muted small">${due} à revoir · ${fresh} nouveau${fresh > 1 ? 'x' : ''} mot${fresh > 1 ? 's' : ''}</p>
+        <p class="eyebrow">${tx('Révisions du jour')}</p>
+        <h3>${tx('{n} carte à travailler|{n} cartes à travailler', { n: total })}</h3>
+        <p class="muted small">${tx('{n} à revoir', { n: due })} · ${tx('{n} nouveau mot|{n} nouveaux mots', { n: fresh })}</p>
       </div>
-      <button class="btn" data-act="review-start">${icon('play')} Réviser</button>
+      <button class="btn" data-act="review-start">${icon('play')} ${tx('Réviser')}</button>
     </div>`;
 }
 
@@ -58,13 +59,13 @@ function backupReminder() {
   const last = load('lastBackup', 0);
   if (xp() < 300 || today() - last < 14) return '';
   return `<button class="slim-row" data-act="open-carte" data-sec="compte">${art('coffre')}
-    <span><b>Pensez à sauvegarder</b> · ${syncOn() ? 'activez la sauvegarde en ligne avec un compte' : last ? 'dernière sauvegarde il y a plus de 2 semaines' : 'votre progression n’est que sur cet iPhone'}</span>${icon('play')}</button>`;
+    <span><b>${tx('Pensez à sauvegarder')}</b> · ${syncOn() ? tx('activez la sauvegarde en ligne avec un compte') : last ? tx('dernière sauvegarde il y a plus de 2 semaines') : tx('votre progression n’est que sur cet iPhone')}</span>${icon('play')}</button>`;
 }
 
 function registerRow() {
   if (profile()) return '';
   return `<button class="slim-row" data-act="open-carte" data-sec="moi">${art('rouleau')}
-    <span><b>Créez votre carte de lettré</b> · un pseudo et une image</span>${icon('play')}</button>`;
+    <span>${tx('<b>Créez votre carte de lettré</b> · un pseudo et une image')}</span>${icon('play')}</button>`;
 }
 
 /* ---------- Défis du jour ---------- */
@@ -73,7 +74,7 @@ function challengesCard() {
   const list = dailyChallenges();
   return `
     <div class="card challenges">
-      <div class="challenges-head"><p class="eyebrow">Défis du jour</p><span class="small muted">+40 XP chacun</span></div>
+      <div class="challenges-head"><p class="eyebrow">${tx('Défis du jour')}</p><span class="small muted">${tx('+40 XP chacun')}</span></div>
       ${list.map(c => `
         <div class="challenge ${c.done ? 'done' : ''}">
           <span class="challenge-check">${c.done ? icon('check') : ''}</span>

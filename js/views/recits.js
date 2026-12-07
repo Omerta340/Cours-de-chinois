@@ -3,6 +3,7 @@
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
 import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
 import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, sayBtn } from '../core.js';
+import { tx } from '../i18n.js';
 
 const img = (id, cls) => `<img class="${cls}" src="art/recits/${id}.webp" alt="" loading="lazy" decoding="async">`;
 // Texte français où les caractères chinois suivent le réglage simplifié / traditionnel
@@ -10,7 +11,7 @@ const txt = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${
 
 const head = (back, small, title, zh) => `
   <div class="lesson-head">
-    <button class="ghost-x" data-act="${back}" aria-label="Retour">${icon('back')}</button>
+    <button class="ghost-x" data-act="${back}" aria-label="${tx('Retour')}">${icon('back')}</button>
     <div><small class="muted">${small}</small><h2>${title} <span class="hz-inline">${hz(zh)}</span></h2></div>
   </div>`;
 
@@ -19,8 +20,8 @@ function navHTML(list, i, act) {
   const prev = list[i - 1], next = list[i + 1];
   return `
     <div class="recit-nav">
-      ${prev ? `<button class="recit-step" data-act="${act}" data-id="${prev.id}">${img(prev.id, 'recit-mini')}<span><small>Précédent</small><b>${esc(prev.fr)}</b></span></button>` : '<span></span>'}
-      ${next ? `<button class="recit-step next" data-act="${act}" data-id="${next.id}"><span><small>Suivant</small><b>${esc(next.fr)}</b></span>${img(next.id, 'recit-mini')}</button>` : '<span></span>'}
+      ${prev ? `<button class="recit-step" data-act="${act}" data-id="${prev.id}">${img(prev.id, 'recit-mini')}<span><small>${tx('Précédent')}</small><b>${esc(prev.fr)}</b></span></button>` : '<span></span>'}
+      ${next ? `<button class="recit-step next" data-act="${act}" data-id="${next.id}"><span><small>${tx('Suivant')}</small><b>${esc(next.fr)}</b></span>${img(next.id, 'recit-mini')}</button>` : '<span></span>'}
     </div>`;
 }
 
@@ -53,8 +54,8 @@ function friseHTML() {
       </button></li>`;
   }).join('');
   return `
-    ${head('hist-quit', 'Histoire et légendes', 'Histoire de la Chine', '中国历史')}
-    <p class="recit-intro">Plus de quatre mille ans d’histoire en ${HISTOIRE.length} étapes, des premiers villages à la Chine d’aujourd’hui. Touchez une période pour lire sa fiche.</p>
+    ${head('hist-quit', tx('Histoire et légendes'), tx('Histoire de la Chine'), '中国历史')}
+    <p class="recit-intro">${tx('Plus de quatre mille ans d’histoire en {n} étapes, des premiers villages à la Chine d’aujourd’hui. Touchez une période pour lire sa fiche.', { n: HISTOIRE.length })}</p>
     <ol class="frise">${items}</ol>`;
 }
 
@@ -62,11 +63,11 @@ function ficheHTML(id) {
   const i = HISTOIRE.findIndex(e => e.id === id);
   const e = HISTOIRE[i];
   return `
-    ${head('hist-list', 'Histoire de la Chine', esc(e.fr), e.hz)}
+    ${head('hist-list', tx('Histoire de la Chine'), esc(e.fr), e.hz)}
     ${heroHTML(e, e.dates)}
     <div class="card recit-text">${e.text.map(p => `<p>${txt(p)}</p>`).join('')}</div>
     <div class="card recit-retenir">
-      <h3><span class="set-seal" aria-hidden="true">${hz('记')}</span> À retenir</h3>
+      <h3><span class="set-seal" aria-hidden="true">${hz('记')}</span> ${tx('À retenir')}</h3>
       <ul>${e.retenir.map(r => `<li>${txt(r)}</li>`).join('')}</ul>
     </div>
     ${navHTML(HISTOIRE, i, 'hist-open')}`;
@@ -76,8 +77,8 @@ function ficheHTML(id) {
 
 function mythesHTML() {
   return `
-    ${head('hist-quit', 'Histoire et légendes', 'Mythologie', '神话')}
-    <p class="recit-intro">Les mythes chinois racontent la naissance du monde, expliquent les fêtes et ont donné de nombreuses expressions. Touchez un récit pour le lire.</p>
+    ${head('hist-quit', tx('Histoire et légendes'), tx('Mythologie'), '神话')}
+    <p class="recit-intro">${tx('Les mythes chinois racontent la naissance du monde, expliquent les fêtes et ont donné de nombreuses expressions. Touchez un récit pour le lire.')}</p>
     <div class="mythe-grid">${MYTHES.map(m => `
       <button class="mythe-tile" data-act="myth-open" data-id="${m.id}">
         ${img(m.id, 'mythe-img')}
@@ -91,11 +92,11 @@ function mytheHTML(id) {
   const i = MYTHES.findIndex(m => m.id === id);
   const m = MYTHES[i];
   return `
-    ${head('myth-list', 'Mythologie', esc(m.fr), m.hz)}
-    ${heroHTML(m, 'Mythe chinois')}
+    ${head('myth-list', tx('Mythologie'), esc(m.fr), m.hz)}
+    ${heroHTML(m, tx('Mythe chinois'))}
     <div class="card recit-text recit-conte">${m.text.map(p => `<p>${txt(p)}</p>`).join('')}</div>
     <div class="card recit-retenir">
-      <h3><span class="set-seal" aria-hidden="true">${hz('今')}</span> Aujourd’hui encore</h3>
+      <h3><span class="set-seal" aria-hidden="true">${hz('今')}</span> ${tx('Aujourd’hui encore')}</h3>
       <p>${txt(m.today)}</p>
     </div>
     ${navHTML(MYTHES, i, 'myth-open')}`;
@@ -104,7 +105,7 @@ function mytheHTML(id) {
 /* ---------- Superstitions ---------- */
 
 // 吉 : porte-bonheur ; 忌 : à éviter
-const KIND = { j: ['吉', 'Porte-bonheur'], t: ['忌', 'À éviter'], jt: ['吉忌', 'Porte-bonheur ou malheur'] };
+const KIND = { j: ['吉', tx('Porte-bonheur')], t: ['忌', tx('À éviter')], jt: ['吉忌', tx('Porte-bonheur ou malheur')] };
 const badge = k => `<span class="sup-badge ${k}" aria-label="${KIND[k][1]}">${[...KIND[k][0]].map(c => `<i>${hz(c)}</i>`).join('')}</span>`;
 
 function superstitionsHTML() {
@@ -119,9 +120,9 @@ function superstitionsHTML() {
       </button>`).join('')}
     </div>`).join('');
   return `
-    ${head('hist-quit', 'Histoire et légendes', 'Superstitions chinoises', '吉凶')}
-    <p class="recit-intro">En Chine, beaucoup de croyances naissent de la langue : deux mots qui se prononcent presque pareil partagent la chance… ou le malheur. Les connaître, c’est apprendre du vocabulaire et éviter quelques maladresses en voyage.</p>
-    <p class="sup-legend small">${badge('j')} porte-bonheur ${badge('t')} à éviter</p>
+    ${head('hist-quit', tx('Histoire et légendes'), tx('Superstitions chinoises'), '吉凶')}
+    <p class="recit-intro">${tx('En Chine, beaucoup de croyances naissent de la langue : deux mots qui se prononcent presque pareil partagent la chance… ou le malheur. Les connaître, c’est apprendre du vocabulaire et éviter quelques maladresses en voyage.')}</p>
+    <p class="sup-legend small">${badge('j')} ${tx('porte-bonheur')} ${badge('t')} ${tx('à éviter')}</p>
     ${groups}`;
 }
 
@@ -133,12 +134,12 @@ function sonsHTML(e) {
       <span class="hz">${hz(h, py)}</span>
       ${pinyinHTML(py)}
       <small>${esc(fr)}</small>
-      ${sayBtn(h, `Écouter ${h}`)}
+      ${sayBtn(h, tx('Écouter {hz}', { hz: h }))}
     </span>`;
   return `
     <div class="card sup-sons">
-      <h3><span class="set-seal" aria-hidden="true">${hz('音')}</span> Le jeu de sons</h3>
-      <div class="sup-pair">${word(e.sons[0])}<span class="sup-eq" aria-label="se prononce presque comme">≈</span>${word(e.sons[1])}</div>
+      <h3><span class="set-seal" aria-hidden="true">${hz('音')}</span> ${tx('Le jeu de sons')}</h3>
+      <div class="sup-pair">${word(e.sons[0])}<span class="sup-eq" aria-label="${tx('se prononce presque comme')}">≈</span>${word(e.sons[1])}</div>
     </div>`;
 }
 
@@ -147,12 +148,12 @@ function superstitionHTML(id) {
   const e = SUPERSTITIONS[i];
   const g = SUP_GROUPS.find(x => x.id === e.group);
   return `
-    ${head('sup-list', 'Superstitions chinoises', esc(e.fr), e.hz)}
+    ${head('sup-list', tx('Superstitions chinoises'), esc(e.fr), e.hz)}
     ${heroHTML(e, `${g.fr} · ${KIND[e.kind][1]}`)}
     ${sonsHTML(e)}
     <div class="card recit-text">${e.text.map(p => `<p>${txt(p)}</p>`).join('')}</div>
     <div class="card recit-retenir">
-      <h3><span class="set-seal" aria-hidden="true">${hz('行')}</span> En pratique</h3>
+      <h3><span class="set-seal" aria-hidden="true">${hz('行')}</span> ${tx('En pratique')}</h3>
       <p>${txt(e.conseil)}</p>
     </div>
     ${navHTML(SUPERSTITIONS, i, 'sup-open')}`;

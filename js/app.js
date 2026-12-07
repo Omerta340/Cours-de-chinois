@@ -37,32 +37,33 @@ import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
+import { tx } from './i18n.js';
 
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
-  accueil: ['Accueil', '首页', viewAccueil],
-  apprendre: ['Apprendre', '学习', viewApprendre],
-  quiz: ['Jouer', '游戏', viewQuiz],
-  explorer: ['Explorer', '探索', viewExplorer],
-  profil: ['Profil', '我的', viewProfil],
+  accueil: [tx('Accueil'), '首页', viewAccueil],
+  apprendre: [tx('Apprendre'), '学习', viewApprendre],
+  quiz: [tx('Jouer'), '游戏', viewQuiz],
+  explorer: [tx('Explorer'), '探索', viewExplorer],
+  profil: [tx('Profil'), '我的', viewProfil],
   // Bibliothèque et voyage : pages rangées dans Explorer
-  tons: ['Les tons', '声调', viewTons],
-  mots: ['Vocabulaire', '词汇', viewMots],
-  logique: ['Caractères', '汉字', viewLogique],
-  fiches: ['Fiches', '卡片', viewFiches],
-  histoires: ['Histoires', '故事', viewLecture],
-  voyage: ['Voyage', '旅行', viewVoyage],
+  tons: [tx('Les tons'), '声调', viewTons],
+  mots: [tx('Vocabulaire'), '词汇', viewMots],
+  logique: [tx('Caractères'), '汉字', viewLogique],
+  fiches: [tx('Fiches'), '卡片', viewFiches],
+  histoires: [tx('Histoires'), '故事', viewLecture],
+  voyage: [tx('Voyage'), '旅行', viewVoyage],
   // La boutique, ouverte par le compteur de pièces en haut de l'écran
-  boutique: ['Boutique', '商店', viewBoutique],
+  boutique: [tx('Boutique'), '商店', viewBoutique],
 };
 const LIB = ['tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
 // Barre du bas : identifiant, libellé, chinois, icône
 const NAV = [
-  ['accueil', 'Accueil', '首页', 'accueil'],
-  ['apprendre', 'Apprendre', '学习', 'apprendre'],
-  ['quiz', 'Jouer', '游戏', 'jouer'],
-  ['explorer', 'Explorer', '探索', 'explorer'],
-  ['profil', 'Profil', '我的', 'profil'],
+  ['accueil', tx('Accueil'), '首页', 'accueil'],
+  ['apprendre', tx('Apprendre'), '学习', 'apprendre'],
+  ['quiz', tx('Jouer'), '游戏', 'jouer'],
+  ['explorer', tx('Explorer'), '探索', 'explorer'],
+  ['profil', tx('Profil'), '我的', 'profil'],
 ];
 const navOf = tab => (LIB.includes(tab) ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
@@ -72,7 +73,7 @@ function render(keepScroll = true) {
   if (!VIEWS[state.tab]) state.tab = 'accueil';
   let [label, zh, view] = VIEWS[state.tab];
   // La page « Caractères » porte le nom de la rubrique ouverte
-  if (state.tab === 'logique') [label, zh] = { grammaire: ['Grammaire', '语法'], pinceau: ['Calligraphie', '书法'] }[state.logicSec] || [label, zh];
+  if (state.tab === 'logique') [label, zh] = { grammaire: [tx('Grammaire'), '语法'], pinceau: [tx('Calligraphie'), '书法'] }[state.logicSec] || [label, zh];
   const nav = navOf(state.tab);
   const title = $('#title');
   title.innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
@@ -81,8 +82,8 @@ function render(keepScroll = true) {
   if (back !== brandBack) {
     brandBack = back;
     $('.brand').innerHTML = back === 'lib'
-      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="Retour à Explorer">${icon('back')}</button>`
-      : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="Retour">${icon('back')}</button>`
+      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="${tx('Retour à Explorer')}">${icon('back')}</button>`
+      : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="${tx('Retour')}">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
   }
   // Les pièces, en haut de chaque écran (un appui ouvre la boutique)
@@ -233,10 +234,15 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
 trackWeek();
 state.tab = 'accueil';
+// Les libellés fixes de la page, dans la langue choisie
+$('#coins-btn').setAttribute('aria-label', tx('Boutique'));
+$('.gear').setAttribute('aria-label', tx('Réglages'));
+$('.tabbar').setAttribute('aria-label', tx('Navigation'));
+$('.sheet-x').setAttribute('aria-label', tx('Fermer'));
 render(false);
 // Jours oubliés : les lanternes de série s'allument à votre place
 const lit = useStreakLanterns();
-if (lit) setTimeout(() => { toast(lit > 1 ? `Vos ${lit} lanternes de série se sont allumées : votre série continue !` : 'Votre lanterne de série s’est allumée : votre série continue !'); render(); }, 1800);
+if (lit) setTimeout(() => { toast(tx('Votre lanterne de série s’est allumée : votre série continue !|Vos {n} lanternes de série se sont allumées : votre série continue !', { n: lit })); render(); }, 1800);
 splash();
 startOnboarding();
 readChallenge();

@@ -7,28 +7,29 @@ import { speakResultHTML, micLevel } from './record.js';
 import { reward } from '../game.js';
 import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
+import { tx } from '../i18n.js';
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
-  const t = current === 'all' ? { id: 'all', name: 'Tous les thèmes', icon: 'etoile' } : THEMES.find(x => x.id === current);
+  const t = current === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : THEMES.find(x => x.id === current);
   const ws = themeWords(current);
   const m = ws.filter(isMastered).length;
   return `
     <button class="theme-picker" data-act="theme-sheet" data-target="${act}" data-current="${current}">
       ${themeSeal(t.id, 'tp-icon')}
-      <span class="tp-text"><small>Thème</small><b>${t.name}</b></span>
+      <span class="tp-text"><small>${tx('Thème')}</small><b>${t.name}</b></span>
       <span class="tp-count">${m}/${ws.length}</span>
       <span class="tp-chev">▾</span>
     </button>`;
 }
 
 function themeSheetHTML(current, act) {
-  const all = [{ id: 'all', name: 'Tous', icon: 'etoile' }, ...THEMES];
+  const all = [{ id: 'all', name: tx('Tous'), icon: 'etoile' }, ...THEMES];
   return `
     <div class="sheet-list">
-      <h2>Choisir un thème</h2>
+      <h2>${tx('Choisir un thème')}</h2>
       <div class="theme-grid">${all.map(t => {
         const ws = themeWords(t.id);
         const m = ws.filter(isMastered).length;
@@ -36,14 +37,14 @@ function themeSheetHTML(current, act) {
           ${themeSeal(t.id, 'tt-icon')}
           <b>${t.name}</b>
           <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
-          <small>${m}/${ws.length} maîtrisés</small>
+          <small>${tx('{m}/{n} maîtrisés', { m, n: ws.length })}</small>
         </button>`;
       }).join('')}</div>
     </div>`;
 }
 
 export function themeChips(current, act) {
-  const all = [{ id: 'all', name: 'Tous', icon: 'etoile' }, ...THEMES];
+  const all = [{ id: 'all', name: tx('Tous'), icon: 'etoile' }, ...THEMES];
   return `<div class="chips" role="tablist">${all.map(t => {
     const ws = themeWords(t.id);
     const m = ws.filter(isMastered).length;
@@ -60,13 +61,13 @@ export function viewMots() {
   const pct = Math.round((mastered / words.length) * 100);
   const seg = `
     <div class="subnav"><div class="seg">
-      <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">Liste</button>
-      <button class="${state.vocabMode === 'cartes' ? 'on' : ''}" data-act="vmode" data-mode="cartes">Cartes</button>
+      <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">${tx('Liste')}</button>
+      <button class="${state.vocabMode === 'cartes' ? 'on' : ''}" data-act="vmode" data-mode="cartes">${tx('Cartes')}</button>
     </div></div>`;
   const head = `
     <div class="progress-line">
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <span>${mastered} / ${words.length} maîtrisés</span>
+      <span>${tx('{m} / {n} maîtrisés', { m: mastered, n: words.length })}</span>
     </div>`;
   const body = state.vocabMode === 'liste' ? wordList(words) : flashcardHTML();
   return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
@@ -79,12 +80,12 @@ function bonusHTML(id) {
   const parts = [0, 1, 2].map(p => {
     const done = bonusDone(id, p), open = bonusOpen(id, p);
     return `<button class="bonus-part ${done ? 'done' : ''} ${open ? '' : 'locked'}" data-act="bonus-start" data-id="${id}" data-p="${p}">
-      <b>Partie ${p + 1}</b><small>${bonusWords(t, p).length} mots</small>${done ? icon('check') : open ? icon('play') : icon('lock')}</button>`;
+      <b>${tx('Partie {n}', { n: p + 1 })}</b><small>${tx('{n} mots', { n: bonusWords(t, p).length })}</small>${done ? icon('check') : open ? icon('play') : icon('lock')}</button>`;
   }).join('');
   return `
     <div class="card bonus-card">
-      <p class="eyebrow">Parcours du thème</p>
-      <p class="small muted">Trois parties d’exercices, comme dans la série : on découvre les mots deux par deux, puis on s’exerce aussitôt.</p>
+      <p class="eyebrow">${tx('Parcours du thème')}</p>
+      <p class="small muted">${tx('Trois parties d’exercices, comme dans la série : on découvre les mots deux par deux, puis on s’exerce aussitôt.')}</p>
       <div class="bonus-parts">${parts}</div>
     </div>`;
 }
@@ -95,7 +96,7 @@ export function wordList(words, compact = false) {
       <button class="word-row" data-act="word" data-id="${esc(w.id)}">
         <span class="hz">${hz(w.hanzi, w.py)}</span>
         <span class="word-meta">${pinyinHTML(w.py)}<span class="fr">${esc(w.fr)}</span></span>
-        ${isMastered(w) ? `<span class="badge" title="Maîtrisé">${icon('check')}</span>` : ''}
+        ${isMastered(w) ? `<span class="badge" title="${tx('Maîtrisé')}">${icon('check')}</span>` : ''}
       </button>
       ${sayBtn(w.hanzi)}
     </li>`).join('')}</ul>`;
@@ -122,32 +123,32 @@ export function flashcardHTML() {
   const isReview = c.source === 'review';
   const top = isReview ? `
     <div class="review-top">
-      <button class="ghost-x" data-act="review-quit" aria-label="Quitter">${icon('close')}</button>
+      <button class="ghost-x" data-act="review-quit" aria-label="${tx('Quitter')}">${icon('close')}</button>
       <div class="bar"><i style="width:${c.queue.length ? (c.pos / c.queue.length) * 100 : 100}%"></i></div>
       <span class="small">${Math.min(c.pos + 1, c.queue.length)}/${c.queue.length}</span>
     </div>
-    <p class="eyebrow center">Révisions du jour</p>` : '';
+    <p class="eyebrow center">${tx('Révisions du jour')}</p>` : '';
 
   if (c.pos >= c.queue.length) {
     return `${top}
       <div class="card done">
         <div class="done-emoji">${art(c.queue.length ? 'fete' : 'the')}</div>
-        <h3>${c.queue.length ? 'Série terminée !' : 'Rien à réviser pour l’instant'}</h3>
-        ${c.queue.length ? `<p><b>${c.known}</b> connus · <b>${c.again}</b> à revoir</p>` : '<p class="muted">Revenez demain, ou apprenez de nouveaux mots dans la série.</p>'}
+        <h3>${c.queue.length ? tx('Série terminée !') : tx('Rien à réviser pour l’instant')}</h3>
+        ${c.queue.length ? `<p>${tx('<b>{k}</b> connus · <b>{a}</b> à revoir', { k: c.known, a: c.again })}</p>` : `<p class="muted">${tx('Revenez demain, ou apprenez de nouveaux mots dans la série.')}</p>`}
         ${isReview
-          ? `<button class="btn" data-act="review-quit">Terminer</button>`
-          : `<button class="btn" data-act="cards-restart">${icon('redo')} Nouvelle série</button>`}
+          ? `<button class="btn" data-act="review-quit">${tx('Terminer')}</button>`
+          : `<button class="btn" data-act="cards-restart">${icon('redo')} ${tx('Nouvelle série')}</button>`}
       </div>`;
   }
   const w = c.queue[c.pos];
   const isNew = isReview && levelOf(w) === 0 && !dueWords().includes(w);
   return `${top}
-    <p class="muted center small">${isNew ? '<span class="tag">Nouveau mot</span> ' : ''}${isReview ? '' : `Carte ${c.pos + 1} / ${c.queue.length} — `}touchez la carte pour la retourner</p>
+    <p class="muted center small">${isNew ? `<span class="tag">${tx('Nouveau mot')}</span> ` : ''}${isReview ? '' : `${tx('Carte {i} / {n}', { i: c.pos + 1, n: c.queue.length })} — `}${tx('touchez la carte pour la retourner')}</p>
     <div class="flash ${c.flipped ? 'flipped' : ''}" data-act="card-flip">
       <div class="flash-inner">
         <div class="face front">
           <span class="hz huge">${hz(w.hanzi)}</span>
-          <span class="muted small">Que signifie ce mot ?</span>
+          <span class="muted small">${tx('Que signifie ce mot ?')}</span>
         </div>
         <div class="face back">
           <span class="hz huge">${hz(w.hanzi, w.py)}</span>
@@ -158,9 +159,9 @@ export function flashcardHTML() {
       </div>
     </div>
     <div class="card-actions ${c.flipped ? '' : 'hidden'}">
-      <button class="btn again" data-act="card-again">À revoir</button>
-      ${sayBtn(w.hanzi, 'Écouter', 'mid')}
-      <button class="btn know" data-act="card-know">Je sais</button>
+      <button class="btn again" data-act="card-again">${tx('À revoir')}</button>
+      ${sayBtn(w.hanzi, tx('Écouter'), 'mid')}
+      <button class="btn know" data-act="card-know">${tx('Je sais')}</button>
     </div>`;
 }
 
@@ -172,7 +173,7 @@ function charExplanation(ch) {
     if (it) return it[3];
   }
   for (const [r, fr, ex] of RADICALS) {
-    if (ex.some(e => e[0] === ch)) return `Contient la clé ${r} (${fr})`;
+    if (ex.some(e => e[0] === ch)) return tx('Contient la clé {r} ({sens})', { r, sens: fr });
   }
   return '';
 }
@@ -180,14 +181,14 @@ function charExplanation(ch) {
 function writingBlock(chars) {
   return `
     <div class="card writing">
-      <h4>${icon('brush')} Écrire</h4>
+      <h4>${icon('brush')} ${tx('Écrire')}</h4>
       ${chars.length > 1 ? `<div class="char-tabs">${chars.map((ch, i) =>
         `<button class="${i === 0 ? 'on' : ''}" data-act="writer-char" data-ch="${ch}"><span class="hz">${ch}</span></button>`).join('')}</div>` : ''}
       ${writerHTML('writer')}
       <div class="row-center">
-        <button class="btn small" data-act="writer-animate">${icon('play')} Voir l’ordre des traits</button>
-        <button class="btn small ghost" data-act="writer-practice">${icon('brush')} À moi !</button>
-        <button class="btn small ghost writer-hint-btn" data-act="writer-hint">${art('ampoule')} Indice</button>
+        <button class="btn small" data-act="writer-animate">${icon('play')} ${tx('Voir l’ordre des traits')}</button>
+        <button class="btn small ghost" data-act="writer-practice">${icon('brush')} ${tx('À moi !')}</button>
+        <button class="btn small ghost writer-hint-btn" data-act="writer-hint">${art('ampoule')} ${tx('Indice')}</button>
       </div>
     </div>`;
 }
@@ -209,13 +210,13 @@ export function openWord(w) {
       <div class="fr-big">${esc(w.fr)}</div>
       ${w.note ? `<p class="note">${esc(w.note)}</p>` : ''}
       <div class="row-center">
-        <button class="btn" data-act="say" data-say="${esc(w.hanzi)}">${icon('sound')} Écouter</button>
-        <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">Lentement</button>
-        ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} Prononcer</button>` : ''}
+        <button class="btn" data-act="say" data-say="${esc(w.hanzi)}">${icon('sound')} ${tx('Écouter')}</button>
+        <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">${tx('Lentement')}</button>
+        ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} ${tx('Prononcer')}</button>` : ''}
       </div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}
-      ${explained ? `<div class="card"><h4>Comment c’est construit</h4><ul class="explain">${explained}</ul></div>` : ''}
+      ${explained ? `<div class="card"><h4>${tx('Comment c’est construit')}</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(shown)}
     </div>`);
   autoSpeak(w.hanzi);
@@ -230,7 +231,7 @@ export function openChar(ch, py, fr, how) {
       ${py ? `<div class="py-big">${pinyinHTML(py)}</div>` : ''}
       ${fr ? `<div class="fr-big">${esc(fr)}</div>` : ''}
       ${how ? `<p class="note">${esc(how)}</p>` : ''}
-      <div class="row-center"><button class="btn" data-act="say" data-say="${esc(ch)}">${icon('sound')} Écouter</button></div>
+      <div class="row-center"><button class="btn" data-act="say" data-say="${esc(ch)}">${icon('sound')} ${tx('Écouter')}</button></div>
       ${writingBlock([ch])}
     </div>`);
   autoSpeak(ch);
@@ -257,7 +258,7 @@ export const motsActions = {
     speaking = true;
     const tons = speechMethod() === 'tons';
     out.className = 'speak-result small';
-    out.textContent = tons ? 'J’écoute… dites le mot (je m’arrête tout seul).' : 'J’écoute… prononcez le mot.';
+    out.textContent = tons ? tx('J’écoute… dites le mot (je m’arrête tout seul).') : tx('J’écoute… prononcez le mot.');
     el.classList.add('listening');
     try {
       const res = await checkWord(w, undefined, { onLevel: tons ? micLevel(el) : null });
@@ -268,7 +269,7 @@ export const motsActions = {
       out.textContent = '';
       if (!tons && recognitionUnavailable(err) && canAnalyse) {
         setSpeechMethod('tons');
-        out.textContent = 'La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau « Prononcer » : l’app vérifiera vos tons.';
+        out.textContent = tx('La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau « Prononcer » : l’app vérifiera vos tons.');
       } else toast(speakErrorMessage(err));
     }
     el.classList.remove('listening', 'lvl');

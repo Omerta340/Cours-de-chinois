@@ -2,32 +2,33 @@
 // Apprendre ne le fatigue jamais (série, révisions, entraînement, brevets, examens).
 // Quand il dort, les jeux rapportent moitié moins d'XP et de pièces ; apprendre n'est pas touché.
 import { load, save } from './core.js';
+import { tx } from './i18n.js';
 
 export const MAX_ENERGY = 100;
 const FULL_MS = 4 * 3600 * 1000; // de 0 à 100 en 4 heures (25 par heure)
 
 // Ce que coûte un jeu terminé (tout ce qui sert à apprendre est gratuit)
 export const COSTS = {
-  jeu: { n: 10, fr: 'Une partie de mini-jeu' },
-  scene: { n: 10, fr: 'Une scène du jeu de rôle' },
-  duel: { n: 10, fr: 'Un duel entre amis' },
+  jeu: { n: 10, fr: tx('Une partie de mini-jeu') },
+  scene: { n: 10, fr: tx('Une scène du jeu de rôle') },
+  duel: { n: 10, fr: tx('Un duel entre amis') },
 };
 
 // De quoi le requinquer, contre des pièces
 export const SNACKS = [
-  { id: 'the', art: 'theiere', hz: '茶', py: 'cha2', fr: 'Une tasse de thé', gain: 25, price: 15 },
-  { id: 'jiaozi', art: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: 'Des raviolis', gain: 40, price: 22 },
-  { id: 'yuebing', art: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: 'Un gâteau de lune', gain: 60, price: 30 },
-  { id: 'bambou', art: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: 'Une botte de bambou', gain: 100, price: 40 },
+  { id: 'the', art: 'theiere', hz: '茶', py: 'cha2', fr: tx('Une tasse de thé'), gain: 25, price: 15 },
+  { id: 'jiaozi', art: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: tx('Des raviolis'), gain: 40, price: 22 },
+  { id: 'yuebing', art: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: tx('Un gâteau de lune'), gain: 60, price: 30 },
+  { id: 'bambou', art: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: tx('Une botte de bambou'), gain: 100, price: 40 },
 ];
 
 // Les étapes de la fatigue, de la pleine forme au sommeil
 export const STAGES = [
-  { id: 'forme', min: 75, fr: 'En pleine forme', hz: '精神很好' },
-  { id: 'las', min: 50, fr: 'Un peu fatigué', hz: '有点儿累' },
-  { id: 'fatigue', min: 25, fr: 'Fatigué', hz: '累了' },
-  { id: 'epuise', min: 10, fr: 'Épuisé', hz: '很累' },
-  { id: 'dort', min: 0, fr: 'Endormi', hz: '睡着了' },
+  { id: 'forme', min: 75, fr: tx('En pleine forme'), hz: '精神很好' },
+  { id: 'las', min: 50, fr: tx('Un peu fatigué'), hz: '有点儿累' },
+  { id: 'fatigue', min: 25, fr: tx('Fatigué'), hz: '累了' },
+  { id: 'epuise', min: 10, fr: tx('Épuisé'), hz: '很累' },
+  { id: 'dort', min: 0, fr: tx('Endormi'), hz: '睡着了' },
 ];
 
 let st = load('energie', null) || { e: MAX_ENERGY, t: Date.now() };
@@ -58,7 +59,7 @@ export const minutesTo = (n = MAX_ENERGY) => Math.max(0, Math.ceil(((n - energy(
 // Minutes avant que Bao se réveille
 export const minutesToWake = () => minutesTo(STAGES.find(s => s.id === 'epuise').min);
 export function durationText(min) {
-  if (min <= 0) return 'maintenant';
+  if (min <= 0) return tx('maintenant');
   const h = Math.floor(min / 60), m = min % 60;
   return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
 }

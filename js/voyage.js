@@ -1,5 +1,7 @@
 // Préparer son voyage en Chine : phrases de survie par situation, et liste de préparation.
 // Pinyin : « | » sépare les mots ; les tons de 一 et 不 s'adaptent tout seuls.
+// Les textes sont écrits en français ; dans une autre langue, ils sont remplacés par leur traduction (voir js/i18n.js).
+import { tx, isFr } from './i18n.js';
 
 export const SITUATIONS = [
   { id: 'politesse', art: 'salut', title: 'Les essentiels', zh: '基本用语', phrases: [
@@ -116,3 +118,8 @@ export const CHECKLIST = [
     ['horsligne', 'Télécharger les sons pour le hors-ligne', 'Bouton « Tout télécharger » plus haut sur cette page.'],
   ] },
 ];
+
+if (!isFr) {
+  for (const s of SITUATIONS) { s.title = tx(s.title); for (const p of s.phrases) p[2] = tx(p[2]); }
+  for (const c of CHECKLIST) { c.title = tx(c.title); for (const i of c.items) { i[1] = tx(i[1]); i[2] = tx(i[2]); } }
+}

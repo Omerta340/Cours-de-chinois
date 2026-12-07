@@ -6,6 +6,7 @@ import { showHz, toast, hz } from './core.js';
 import { reward } from './game.js';
 import { strokeNames } from './traits.js';
 import { sfx, buzz } from './fx.js';
+import { tx } from './i18n.js';
 
 let loading = null;
 function loadLib() {
@@ -51,7 +52,7 @@ export async function mountWriter(id, ch) {
   const el = document.getElementById(id);
   if (!el) return null;
   let HW;
-  try { HW = await loadLib(); } catch { setMsg('Impossible de charger le tracé.', el); return null; }
+  try { HW = await loadLib(); } catch { setMsg(tx('Impossible de charger le tracé.'), el); return null; }
   el.querySelector('.writer-target').innerHTML = '';
   const size = el.querySelector('.writer-box').clientWidth || 240;
   const target = showHz(ch);
@@ -68,7 +69,7 @@ export async function mountWriter(id, ch) {
     strokeAnimationSpeed: 1.1,
     delayBetweenStrokes: 220,
     charDataLoader,
-    onLoadCharDataError: () => setMsg('Tracé indisponible pour ce caractère.', el),
+    onLoadCharDataError: () => setMsg(tx('Tracé indisponible pour ce caractère.'), el),
   });
   const me = { el, writer, ch: target, medians: [], names: [], idx: 0, mistakes: 0, hints: 0, mode: 'idle', run: 0 };
   current = me;
@@ -97,7 +98,7 @@ function renderDots(me, at = me.mode === 'idle' ? -1 : me.idx) {
 function strokeLine(me, i, lead = '') {
   const n = me.names[i];
   if (!n) return lead;
-  return `${lead}<span class="wr-count">Trait ${i + 1} sur ${me.names.length}</span> · <b class="hz wr-name">${hz(n.zh)}</b> <span class="wr-py">${n.py}</span> <span class="wr-fr">— ${n.fr}</span>`;
+  return `${lead}<span class="wr-count">${tx('Trait {i} sur {n}', { i: i + 1, n: me.names.length })}</span> · <b class="hz wr-name">${hz(n.zh)}</b> <span class="wr-py">${n.py}</span> <span class="wr-fr">— ${n.fr}</span>`;
 }
 
 // Le calque dessiné par-dessus le caractère (dans le repère des données : 1024 de côté)
@@ -153,7 +154,7 @@ export async function animate() {
   if (me.run !== run || current !== me) return;
   me.mode = 'idle';
   renderDots(me, me.names.length);
-  setMsg(`${me.names.length} trait${me.names.length > 1 ? 's' : ''}. À vous !`);
+  setMsg(tx('{n} trait. À vous !|{n} traits. À vous !', { n: me.names.length }));
   return true;
 }
 
@@ -169,7 +170,7 @@ export function traceQuiz({ outline = true, onDone, onProgress } = {}) {
   clearOverlay(me);
   if (outline) me.writer.showOutline(); else me.writer.hideOutline();
   renderDots(me, 0);
-  setMsg(strokeLine(me, 0, outline ? '' : 'De mémoire · '));
+  setMsg(strokeLine(me, 0, outline ? '' : tx('De mémoire · ')));
   me.writer.quiz({
     showHintAfterMisses: 3,
     highlightOnComplete: true,
@@ -181,7 +182,7 @@ export function traceQuiz({ outline = true, onDone, onProgress } = {}) {
       renderDots(me);
       sfx('trait');
       flash(me, 'ok');
-      if (me.idx < me.names.length) setMsg(strokeLine(me, me.idx, outline ? '' : 'De mémoire · '));
+      if (me.idx < me.names.length) setMsg(strokeLine(me, me.idx, outline ? '' : tx('De mémoire · ')));
       onProgress?.(me);
     },
     onMistake: ({ strokeNum, mistakesOnStroke }) => {
@@ -192,7 +193,7 @@ export function traceQuiz({ outline = true, onDone, onProgress } = {}) {
       // Une erreur : on rappelle le trait attendu et on montre où il commence
       const n = me.names[strokeNum];
       showStart(me, strokeNum);
-      setMsg(`<span class="wr-oops">Pas tout à fait.</span> ${n ? `Ce trait est un <b class="hz wr-name">${hz(n.zh)}</b> <span class="wr-py">${n.py}</span> : ${n.fr}.` : ''} ${mistakesOnStroke >= 2 ? 'Partez du point rouge.' : ''}`);
+      setMsg(`<span class="wr-oops">${tx('Pas tout à fait.')}</span> ${n ? tx('Ce trait est un {nom} : {sens}.', { nom: `<b class="hz wr-name">${hz(n.zh)}</b> <span class="wr-py">${n.py}</span>`, sens: n.fr }) : ''} ${mistakesOnStroke >= 2 ? tx('Partez du point rouge.') : ''}`);
       onProgress?.(me);
     },
     onComplete: ({ totalMistakes }) => {
@@ -204,8 +205,8 @@ export function traceQuiz({ outline = true, onDone, onProgress } = {}) {
       if (!outline) me.writer.showOutline();
       const n = me.names.length;
       setMsg(totalMistakes
-        ? `Terminé : ${n} trait${n > 1 ? 's' : ''}, ${totalMistakes} erreur${totalMistakes > 1 ? 's' : ''}.`
-        : `<b>Parfait :</b> ${n > 1 ? `les ${n} traits` : 'le trait'} sans erreur ! ${hz('太棒了')}！`);
+        ? `${tx('Terminé : {n} trait|Terminé : {n} traits', { n })}, ${tx('{n} erreur.|{n} erreurs.', { n: totalMistakes })}`
+        : `${tx('<b>Parfait :</b> le trait sans erreur !|<b>Parfait :</b> les {n} traits sans erreur !', { n })} ${hz('太棒了')}！`);
       onDone?.({ mistakes: totalMistakes, hints: me.hints });
     },
   });
@@ -219,7 +220,7 @@ export function hintStroke() {
   showPath(me, me.idx);
   me.writer.highlightStroke(me.idx).catch?.(() => {});
   const n = me.names[me.idx];
-  setMsg(`${strokeLine(me, me.idx, '')}${n ? '<br><span class="small">Suivez la flèche, du point rouge vers la pointe.</span>' : ''}`);
+  setMsg(`${strokeLine(me, me.idx, '')}${n ? `<br><span class="small">${tx('Suivez la flèche, du point rouge vers la pointe.')}</span>` : ''}`);
   return me.hints;
 }
 
@@ -251,8 +252,8 @@ export function practice() {
       const factor = [1, 0.6, 0.35, 0.2][Math.min(hints, 3)];
       reward('trace', { perfect: mistakes === 0 && !hints, factor });
       const stars = traceStars(mistakes, hints, me.names.length);
-      setMsg(`${starsHTML(stars)} ${mistakes === 0 ? 'Parfait, sans aucune erreur ! 太棒了！' : `Terminé ! ${mistakes} erreur${mistakes > 1 ? 's' : ''}.`}${hints ? ` · ${hints} indice${hints > 1 ? 's' : ''}` : ''}`);
-      if (mistakes === 0 && !hints) toast('Bravo !');
+      setMsg(`${starsHTML(stars)} ${mistakes === 0 ? tx('Parfait, sans aucune erreur ! 太棒了！') : `${tx('Terminé !')} ${tx('{n} erreur.|{n} erreurs.', { n: mistakes })}`}${hints ? ` · ${tx('{n} indice|{n} indices', { n: hints })}` : ''}`);
+      if (mistakes === 0 && !hints) toast(tx('Bravo !'));
     },
   });
 }
@@ -261,7 +262,7 @@ export function practice() {
 export const writerActions = {
   'writer-hint'() {
     const n = hintStroke();
-    if (n) toast(`Indice : l’XP de ce tracé baisse de ${Math.round((1 - [1, 0.6, 0.35, 0.2][Math.min(n, 3)]) * 100)} %.`);
+    if (n) toast(tx('Indice : l’XP de ce tracé baisse de {n} %.', { n: Math.round((1 - [1, 0.6, 0.35, 0.2][Math.min(n, 3)]) * 100) }));
   },
 };
 

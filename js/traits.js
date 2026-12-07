@@ -2,18 +2,20 @@
 // et les traits composés (横折, 竖钩, 横折钩…). On lit la ligne centrale du trait (données Hanzi Writer :
 // carré de 1024, l'axe vertical vers le haut), on la découpe là où elle tourne, et on nomme chaque morceau.
 
+import { tx } from './i18n.js';
+
 const BASE = {
-  横: { py: 'héng', fr: 'horizontal, de gauche à droite' },
-  竖: { py: 'shù', fr: 'vertical, de haut en bas' },
-  撇: { py: 'piě', fr: 'descend vers la gauche' },
-  捺: { py: 'nà', fr: 'descend vers la droite en s’élargissant' },
-  点: { py: 'diǎn', fr: 'un point, petit coup de pinceau' },
-  提: { py: 'tí', fr: 'remonte vers la droite' },
-  折: { py: 'zhé', fr: 'tourne d’un coup' },
-  弯: { py: 'wān', fr: 's’arrondit' },
-  钩: { py: 'gōu', fr: 'finit par un petit crochet' },
-  斜: { py: 'xié', fr: 'penché' },
-  卧: { py: 'wò', fr: 'couché' },
+  横: { py: 'héng', fr: tx('horizontal, de gauche à droite') },
+  竖: { py: 'shù', fr: tx('vertical, de haut en bas') },
+  撇: { py: 'piě', fr: tx('descend vers la gauche') },
+  捺: { py: 'nà', fr: tx('descend vers la droite en s’élargissant') },
+  点: { py: 'diǎn', fr: tx('un point, petit coup de pinceau') },
+  提: { py: 'tí', fr: tx('remonte vers la droite') },
+  折: { py: 'zhé', fr: tx('tourne d’un coup') },
+  弯: { py: 'wān', fr: tx('s’arrondit') },
+  钩: { py: 'gōu', fr: tx('finit par un petit crochet') },
+  斜: { py: 'xié', fr: tx('penché') },
+  卧: { py: 'wò', fr: tx('couché') },
 };
 
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -150,12 +152,12 @@ function describe(chars) {
   let fr = first?.fr || '';
   if (chars.length > 1) {
     const rest = chars.slice(1).map(c => BASE[c]?.fr).filter(Boolean);
-    fr = `${first?.fr || ''}, puis ${rest.join(', puis ')}`.replace(/^, puis /, '');
+    fr = [first?.fr, ...rest].filter(Boolean).join(tx(', puis '));
   }
-  if (zh === '横撇') fr = 'horizontal, puis descend vers la gauche';
-  if (zh === '撇点') fr = 'descend vers la gauche, puis repart vers la droite';
-  if (zh === '斜钩') fr = 'longue courbe vers le bas à droite, avec un crochet';
-  if (zh === '卧钩') fr = 'courbe couchée, avec un crochet';
+  if (zh === '横撇') fr = tx('horizontal, puis descend vers la gauche');
+  if (zh === '撇点') fr = tx('descend vers la gauche, puis repart vers la droite');
+  if (zh === '斜钩') fr = tx('longue courbe vers le bas à droite, avec un crochet');
+  if (zh === '卧钩') fr = tx('courbe couchée, avec un crochet');
   return { zh, py, fr };
 }
 

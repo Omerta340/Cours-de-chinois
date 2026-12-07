@@ -1,3 +1,4 @@
+import { tx } from './i18n.js';
 // Analyse de la mélodie de la voix : vérifie les tons d'un mot prononcé, sans connexion.
 // 1. On enregistre la voix (le micro s'arrête seul après un silence).
 // 2. On suit la hauteur de la voix (méthode YIN), 100 fois par seconde.
@@ -207,7 +208,7 @@ const SHAPES = {
   m: [[1, [0.1, 0.1, 0.2, 0.1, -0.5], 1], [2, [-2, -1.7, -0.5, 1.5, 2.8], 0.5], [3, [1.8, 0.8, -0.4, -1.1, -1.1], -1.1], [3, T3_FULL, -1], [3, T3_HIGH, -1], [4, [2.4, 1.9, 0.3, -1.7, -2.9], 1.4]],
   f: [[1, [0.2, 0, -0.1, -0.1, -0.1], 0.5], [2, [-1.1, -1.3, -0.7, 0.4, 2.6], -1], [3, [0.9, 0.2, -0.2, -0.5, -0.3], -0.8], [3, T3_FULL, -0.8], [3, T3_HIGH, -0.5], [4, [1.8, 1.1, 0.1, -1, -2.1], 0.7]],
 };
-export const TONE_SHAPE_FR = { 1: 'haut et plat', 2: 'qui monte', 3: 'bas, qui descend puis remonte', 4: 'qui descend' };
+export const TONE_SHAPE_FR = { 1: tx('haut et plat'), 2: tx('qui monte'), 3: tx('bas, qui descend puis remonte'), 4: tx('qui descend') };
 export const TUNE = { margin: 0.3, level: 0.25, scale: [0.6, 1.6] };
 
 // Distance à une forme, à l'échelle près (voix plus ou moins expressive)

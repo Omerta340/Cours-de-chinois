@@ -9,6 +9,7 @@ import { syncOn, launchDuel, fetchDuels, playDuel, fetchCards } from '../amis-sy
 import { myId, prettyId, friendsList } from './amis.js';
 import { makeChoice, speakCurrent } from './quiz.js';
 import { victory } from '../fx.js';
+import { tx } from '../i18n.js';
 
 const DAYS = 3;
 const PRIZE = 30;
@@ -23,10 +24,10 @@ let syncAt = 0, syncing = false;
 
 // Le pseudo d'un joueur : dans ma liste d'amis, sinon lu sur sa carte en ligne
 const names = load('duelsNoms', {});
-const nameOf = id => friendsList().find(f => f.i === id)?.n || names[id] || `Un ami (n° ${prettyId(id)})`;
+const nameOf = id => friendsList().find(f => f.i === id)?.n || names[id] || tx('Un ami (n° {id})', { id: prettyId(id) });
 const expired = d => Date.now() - Date.parse(d.cree) > DAYS * 86400000;
 const hoursLeft = d => Math.max(0, Math.ceil((Date.parse(d.cree) + DAYS * 86400000 - Date.now()) / 3600000));
-const leftText = d => { const h = hoursLeft(d); return h > 24 ? `encore ${Math.ceil(h / 24)} j` : `encore ${h} h`; };
+const leftText = d => { const h = hoursLeft(d); return h > 24 ? tx('encore {n} j', { n: Math.ceil(h / 24) }) : tx('encore {n} h', { n: h }); };
 export const duelsOn = () => syncOn() && !!profile();
 
 /* ---------- Synchronisation ---------- */
@@ -56,9 +57,9 @@ function settleLaunched() {
     if (d.de !== me || d.score_a === null || done.rewarded.includes(d.id)) continue;
     done.rewarded.push(d.id);
     const who = nameOf(d.a);
-    if (d.score_de > d.score_a) { earnCoins(PRIZE, 'duel gagné'); victory('moyenne'); toast(`Duel gagné contre ${who} (${d.score_de} à ${d.score_a}) : +${PRIZE} pièces !`); }
-    else if (d.score_de === d.score_a) { earnCoins(PRIZE / 2, 'duel'); toast(`Égalité avec ${who} (${d.score_de} partout) : +${PRIZE / 2} pièces chacun.`); }
-    else toast(`${who} a gagné votre duel (${d.score_a} à ${d.score_de}). Revanche ?`);
+    if (d.score_de > d.score_a) { earnCoins(PRIZE, tx('duel gagné')); victory('moyenne'); toast(tx('Duel gagné contre {nom} ({a} à {b}) : +{n} pièces !', { nom: who, a: d.score_de, b: d.score_a, n: PRIZE })); }
+    else if (d.score_de === d.score_a) { earnCoins(PRIZE / 2, tx('duel')); toast(tx('Égalité avec {nom} ({a} partout) : +{n} pièces chacun.', { nom: who, a: d.score_de, n: PRIZE / 2 })); }
+    else toast(tx('{nom} a gagné votre duel ({a} à {b}). Revanche ?', { nom: who, a: d.score_a, b: d.score_de }));
   }
   persistDone();
 }
@@ -91,7 +92,7 @@ function expand(list) {
 
 function start(questions, duel) {
   const qs = expand(questions);
-  if (!qs.length) { toast('Ce duel utilise des mots inconnus de cette version de l’app : mettez-la à jour.'); return; }
+  if (!qs.length) { toast(tx('Ce duel utilise des mots inconnus de cette version de l’app : mettez-la à jour.')); return; }
   closeSheet();
   state.tab = 'quiz';
   state.quizSec = 'entrainement';
@@ -120,7 +121,7 @@ export async function onDuelEnd(s) {
       d.status = 'sent';
       done.rewarded.push(d.id);
       persistDone();
-      if (s.score > d.score_de) { earnCoins(PRIZE, 'duel gagné'); victory('moyenne'); }
+      if (s.score > d.score_de) { earnCoins(PRIZE, tx('duel gagné')); victory('moyenne'); }
       else if (s.score === d.score_de) earnCoins(PRIZE / 2, 'duel');
     }
     syncDuels({ force: true });
@@ -133,17 +134,17 @@ export async function onDuelEnd(s) {
 export function duelResultHTML(s) {
   const d = s.duel;
   const who = esc(d.name);
-  if (d.status === 'sending' || !d.status) return '<p class="muted">Envoi du résultat…</p>';
-  if (d.status === 'absent') return '<p class="ko-text">Le serveur n’est pas encore prêt pour les duels : le résultat n’a pas pu partir.</p>';
-  if (d.status === 'late') return '<p class="ko-text">Trop tard : ce duel a expiré, ou il a déjà été joué.</p>';
-  if (d.status === 'error') return `<p class="ko-text">Pas de connexion : le résultat n’est pas parti.</p><button class="btn small" data-act="duel-resend">Réessayer</button>`;
-  if (d.role === 'de') return `<p class="pass">${art('envoyer')} Défi envoyé à ${who} ! Il a ${DAYS} jours pour faire mieux que ${s.score} / ${s.questions.length}.</p>`;
+  if (d.status === 'sending' || !d.status) return `<p class="muted">${tx('Envoi du résultat…')}</p>`;
+  if (d.status === 'absent') return `<p class="ko-text">${tx('Le serveur n’est pas encore prêt pour les duels : le résultat n’a pas pu partir.')}</p>`;
+  if (d.status === 'late') return `<p class="ko-text">${tx('Trop tard : ce duel a expiré, ou il a déjà été joué.')}</p>`;
+  if (d.status === 'error') return `<p class="ko-text">${tx('Pas de connexion : le résultat n’est pas parti.')}</p><button class="btn small" data-act="duel-resend">${tx('Réessayer')}</button>`;
+  if (d.role === 'de') return `<p class="pass">${art('envoyer')} ${tx('Défi envoyé à {nom} ! Il a {n} jours pour faire mieux que {score} / {total}.', { nom: who, n: DAYS, score: s.score, total: s.questions.length })}</p>`;
   const mine = s.score, theirs = d.score_de;
-  return mine > theirs ? `<p class="pass">${art('medaille1')} Vous gagnez ${mine} à ${theirs} contre ${who} : +${PRIZE} pièces !</p>`
-    : mine === theirs ? `<p class="pass">Égalité avec ${who}, ${mine} partout : +${PRIZE / 2} pièces chacun.</p>`
-    : `<p class="muted">${who} gagne ${theirs} à ${mine}. Lancez-lui une revanche !</p>`;
+  return mine > theirs ? `<p class="pass">${art('medaille1')} ${tx('Vous gagnez {a} à {b} contre {nom} : +{n} pièces !', { a: mine, b: theirs, nom: who, n: PRIZE })}</p>`
+    : mine === theirs ? `<p class="pass">${tx('Égalité avec {nom}, {a} partout : +{n} pièces chacun.', { nom: who, a: mine, n: PRIZE / 2 })}</p>`
+    : `<p class="muted">${tx('{nom} gagne {a} à {b}. Lancez-lui une revanche !', { nom: who, a: theirs, b: mine })}</p>`;
 }
-export const duelSessionOpts = s => ({ onQuit: 'duel-quit', onRestart: 'duel-list', restartLabel: 'Mes duels', restartIcon: 'play', extraResult: duelResultHTML(s) });
+export const duelSessionOpts = s => ({ onQuit: 'duel-quit', onRestart: 'duel-list', restartLabel: tx('Mes duels'), restartIcon: 'play', extraResult: duelResultHTML(s) });
 
 /* ---------- Affichage ---------- */
 
@@ -155,7 +156,7 @@ export function duelCardsHTML() {
   return incoming().slice(0, 2).map(d => `
     <button class="card next-lesson duel-card" data-act="duel-play" data-id="${d.id}">
       <span class="lesson-seal"><span class="hz">${hz('斗')}</span></span>
-      <span class="lesson-meta"><small>Duel · ${leftText(d)}</small><b>${esc(nameOf(d.de))} vous défie !</b></span>
+      <span class="lesson-meta"><small>${tx('Duel')} · ${leftText(d)}</small><b>${tx('{nom} vous défie !', { nom: esc(nameOf(d.de)) })}</b></span>
       <span class="go">${icon('play')}</span>
     </button>`).join('');
 }
@@ -167,22 +168,22 @@ function duelRow(d) {
   const my = mineFirst ? d.score_de : d.score_a, their = mineFirst ? d.score_a : d.score_de;
   let state_;
   if (d.score_a === null) {
-    state_ = expired(d) ? 'expiré, sans réponse'
-      : mineFirst ? `en attente de sa réponse · ${leftText(d)}` : `à jouer · ${leftText(d)}`;
-  } else state_ = my > their ? `gagné ${my} à ${their}` : my === their ? `égalité ${my} partout` : `perdu ${my} à ${their}`;
+    state_ = expired(d) ? tx('expiré, sans réponse')
+      : mineFirst ? `${tx('en attente de sa réponse')} · ${leftText(d)}` : `${tx('à jouer')} · ${leftText(d)}`;
+  } else state_ = my > their ? tx('gagné {a} à {b}', { a: my, b: their }) : my === their ? tx('égalité {a} partout', { a: my }) : tx('perdu {a} à {b}', { a: my, b: their });
   const playable = !mineFirst && d.score_a === null && !expired(d) && !done.started.includes(d.id);
   return `<button class="slim-row duel-row" ${playable ? `data-act="duel-play" data-id="${d.id}"` : 'disabled'}>
     ${art(d.score_a !== null && my > their ? 'medaille1' : 'chrono')}
-    <span><b>${mineFirst ? `Vous → ${other}` : `${other} → vous`}</b><br><small>${state_}</small></span>${playable ? icon('play') : ''}</button>`;
+    <span><b>${mineFirst ? tx('Vous → {nom}', { nom: other }) : tx('{nom} → vous', { nom: other })}</b><br><small>${state_}</small></span>${playable ? icon('play') : ''}</button>`;
 }
 
 // Profil › Amis : la liste des duels
 export function duelsSectionHTML() {
   if (!duelsOn()) return '';
   return `
-    <h3 class="section-title">Duels <span class="muted small">10 questions · ${DAYS} jours pour répondre · ${PRIZE} pièces au gagnant</span></h3>
+    <h3 class="section-title">${tx('Duels')} <span class="muted small">${tx('10 questions · {n} jours pour répondre · {p} pièces au gagnant', { n: DAYS, p: PRIZE })}</span></h3>
     ${duels.length ? `<div class="slim-list">${duels.slice(0, 10).map(duelRow).join('')}</div>`
-      : '<p class="small muted">Ouvrez la fiche d’un ami et touchez « Lancer un duel ».</p>'}`;
+      : `<p class="small muted">${tx('Ouvrez la fiche d’un ami et touchez « Lancer un duel ».')}</p>`}`;
 }
 
 // Fiche d'un ami : le bouton du duel
@@ -190,8 +191,8 @@ export function duelButtonHTML(friend) {
   if (!duelsOn() || !friend.auto) return '';
   const waiting = duels.some(d => d.de === myId() && d.a === friend.i && d.score_a === null && !expired(d));
   return waiting
-    ? `<p class="small muted center">Duel en cours : ${esc(friend.n)} n’a pas encore répondu.</p>`
-    : `<button class="btn wide" data-act="duel-new" data-id="${friend.i}">${art('chrono')} Lancer un duel</button>`;
+    ? `<p class="small muted center">${tx('Duel en cours : {nom} n’a pas encore répondu.', { nom: esc(friend.n) })}</p>`
+    : `<button class="btn wide" data-act="duel-new" data-id="${friend.i}">${art('chrono')} ${tx('Lancer un duel')}</button>`;
 }
 
 export const duelsActions = {
@@ -202,7 +203,7 @@ export const duelsActions = {
   },
   'duel-play'(el) {
     const d = duels.find(x => x.id === el.dataset.id);
-    if (!d || expired(d)) { toast('Ce duel a expiré.'); return; }
+    if (!d || expired(d)) { toast(tx('Ce duel a expiré.')); return; }
     // Une seule tentative : le duel est marqué commencé dès l'ouverture
     done.started.push(d.id);
     persistDone();
@@ -218,7 +219,7 @@ export const duelsActions = {
   // Quitter en cours de partie : un défi reçu est rendu avec le score atteint
   'duel-quit'() {
     const s = state.quiz.session;
-    if (s?.duel && !s.ended && s.duel.role === 'a' && s.pos > 0) { s.ended = true; onDuelEnd(s); toast('Duel rendu avec votre score actuel.'); }
+    if (s?.duel && !s.ended && s.duel.role === 'a' && s.pos > 0) { s.ended = true; onDuelEnd(s); toast(tx('Duel rendu avec votre score actuel.')); }
     state.quiz.session = null;
     rerender(false);
   },

@@ -6,6 +6,7 @@ import { isLessonDone } from '../store.js';
 import { reward, sealHTML, countAnswer } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
+import { tx } from '../i18n.js';
 
 const done = load('stories', {});
 const opts = { py: load('storyPy', false), fr: load('storyFr', false) };
@@ -19,11 +20,11 @@ function listHTML() {
   const open = STORIES.filter(unlocked).length;
   return `
     <section class="hero">
-      <p class="eyebrow">故事 · Lecture</p>
-      <h2>Lire de vraies histoires</h2>
-      <p>Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.</p>
+      <p class="eyebrow">${tx('故事 · Lecture')}</p>
+      <h2>${tx('Lire de vraies histoires')}</h2>
+      <p>${tx('Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.')}</p>
     </section>
-    <p class="muted section-sub">${open} / ${STORIES.length} histoires débloquées · une nouvelle avec certaines unités de la série.</p>
+    <p class="muted section-sub">${tx('{k} / {n} histoires débloquées · une nouvelle avec certaines unités de la série.', { k: open, n: STORIES.length })}</p>
     <div class="story-list">${STORIES.map((st, i) => {
       const ok = unlocked(st);
       const lesson = LESSONS.find(l => l.id === st.lesson);
@@ -31,9 +32,9 @@ function listHTML() {
         <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
           ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
           <span class="lesson-meta">
-            <small>Histoire ${i + 1}${done[st.id] ? ' · <b class="ok-text">lue ✓</b>' : ''}</small>
+            <small>${tx('Histoire {n}', { n: i + 1 })}${done[st.id] ? ` · <b class="ok-text">${tx('lue ✓')}</b>` : ''}</small>
             <b>${st.title}</b>
-            ${ok ? '' : `<small class="muted">Après l’unité « ${lesson.title} »</small>`}
+            ${ok ? '' : `<small class="muted">${tx('Après l’unité « {titre} »', { titre: lesson.title })}</small>`}
           </span>
           ${ok ? icon('play') : icon('lock')}
         </button>`;
@@ -95,20 +96,20 @@ function readerHTML(st) {
 
   return `
     <div class="lesson-head">
-      <button class="ghost-x" data-act="story-close" aria-label="Retour">${icon('back')}</button>
-      <div><small class="muted">Lecture</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
+      <button class="ghost-x" data-act="story-close" aria-label="${tx('Retour')}">${icon('back')}</button>
+      <div><small class="muted">${tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
     </div>
     <div class="story-bar">
-      <button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">Pinyin</button>
-      <button class="chip ${opts.fr ? 'on' : ''}" data-act="story-opt" data-k="fr">Traduction</button>
-      <button class="chip" data-act="story-play">${icon('play')} Tout écouter</button>
+      <button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">${tx('Pinyin')}</button>
+      <button class="chip ${opts.fr ? 'on' : ''}" data-act="story-opt" data-k="fr">${tx('Traduction')}</button>
+      <button class="chip" data-act="story-play">${icon('play')} ${tx('Tout écouter')}</button>
     </div>
     <div class="story-paper">${lines}</div>
-    <h3 class="section-title">Avez-vous compris ?</h3>
+    <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>
     ${st.quiz.every((_, i) => quiz.answers[i] !== undefined) ? (st.quiz.every(([, g], i) => quiz.answers[i] === g)
-      ? `<p class="pass center">${art('lanterne')} Bravo, histoire comprise !</p>`
-      : '<div class="row-center"><button class="btn small" data-act="story-retry">Réessayer</button></div>') : ''}`;
+      ? `<p class="pass center">${art('lanterne')} ${tx('Bravo, histoire comprise !')}</p>`
+      : `<div class="row-center"><button class="btn small" data-act="story-retry">${tx('Réessayer')}</button></div>`) : ''}`;
 }
 
 export function viewLecture() {
@@ -127,16 +128,16 @@ function openPiece(h, py) {
       <div class="hz giant">${hz(h, py)}</div>
       <div class="py-big">${pinyinHTML(py.replace(/\s+/g, ' '))}</div>
       ${NAMES[h] ? `<div class="fr-big">${esc(NAMES[h])}</div>` : ''}
-      ${parts.length ? `<div class="card"><h4>Mot à mot</h4><ul class="explain">${parts.map(p => `
+      ${parts.length ? `<div class="card"><h4>${tx('Mot à mot')}</h4><ul class="explain">${parts.map(p => `
         <li><button class="link-row" data-act="word" data-id="${esc(p.id)}"><span class="hz">${showHz(p.hanzi)}</span> <span>${esc(p.fr)}</span></button></li>`).join('')}</ul></div>` : ''}
-      <div class="row-center"><button class="btn" data-act="say" data-say="${esc(h)}">${icon('sound')} Écouter</button></div>
+      <div class="row-center"><button class="btn" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Écouter')}</button></div>
     </div>`);
 }
 
 export const lectureActions = {
   'story-open'(el) {
     const st = STORIES.find(s => s.id === el.dataset.id);
-    if (!unlocked(st)) { toast(`Terminez l’unité « ${LESSONS.find(l => l.id === st.lesson).title} » de la série pour lire cette histoire.`); return; }
+    if (!unlocked(st)) { toast(tx('Terminez l’unité « {titre} » de la série pour lire cette histoire.', { titre: LESSONS.find(l => l.id === st.lesson).title })); return; }
     state.story = st.id;
     state.storyQuiz = null;
     rerender(false);

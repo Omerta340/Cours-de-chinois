@@ -8,8 +8,9 @@ import { xp, brevetCount } from '../game.js';
 import { UNITS, partsDone, unitsDone, errorCount } from '../serie.js';
 import { serieActions } from './serie.js';
 import { startReview } from './mots.js';
+import { locale, tx } from '../i18n.js';
 
-const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const DAYS = tx('L M M J V S D').split(' ');
 // Le lundi de la semaine d'un jour (jours comptés depuis 1970, lundi = début de semaine)
 const mondayOf = d => d - ((new Date(d * 86400000).getUTCDay() + 6) % 7);
 const totalsNow = () => ({
@@ -50,22 +51,21 @@ const latest = () => {
   const b = load('bilans', []);
   return b[0] && b[0].to >= mondayOf(today()) - 1 ? b[0] : null;
 };
-const dateFr = (d, opts) => new Date(d * 86400000).toLocaleDateString('fr-FR', { timeZone: 'UTC', ...opts });
+const dateFr = (d, opts) => new Date(d * 86400000).toLocaleDateString(locale, { timeZone: 'UTC', ...opts });
 const rangeText = b => (b.to - b.from > 6
-  ? `depuis le ${dateFr(b.from, { day: 'numeric', month: 'long' })}`
-  : `du ${dateFr(b.from, { day: 'numeric' })} au ${dateFr(b.to, { day: 'numeric', month: 'long' })}`);
-const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
+  ? tx('depuis le {date}', { date: dateFr(b.from, { day: 'numeric', month: 'long' }) })
+  : tx('du {debut} au {fin}', { debut: dateFr(b.from, { day: 'numeric' }), fin: dateFr(b.to, { day: 'numeric', month: 'long' }) }));
 
 // Carte de l'Accueil : la semaine passée, jusqu'à ce qu'on l'ait lue
 export function weekCardHTML() {
   const b = latest();
   if (!b || b.read) return '';
   const active = b.days.filter(Boolean).length;
-  const words = b.diff ? ` · ${plural(b.diff.seen, 'mot')} appris` : ` · ${plural(b.n, 'réponse')}`;
+  const words = ` · ${b.diff ? tx('{n} mot appris|{n} mots appris', { n: b.diff.seen }) : tx('{n} réponse|{n} réponses', { n: b.n })}`;
   return `
     <button class="card next-lesson week-card" data-act="semaine-open">
       <span class="lesson-seal"><span class="hz">${hz('周')}</span></span>
-      <span class="lesson-meta"><small>Votre semaine · ${rangeText(b)}</small><b>${active} jour${active > 1 ? 's' : ''} sur ${b.days.length}${words}</b></span>
+      <span class="lesson-meta"><small>${tx('Votre semaine')} · ${rangeText(b)}</small><b>${tx('{n} jour sur {total}|{n} jours sur {total}', { n: active, total: b.days.length })}${words}</b></span>
       <span class="go">${icon('play')}</span>
     </button>`;
 }
@@ -73,8 +73,8 @@ export function weekCardHTML() {
 // Une ligne du bilan, comparée à la semaine d'avant
 function row(label, value, before, suffix = '') {
   const cmp = before === undefined || before === null ? ''
-    : value > before ? `<em class="wk-up">↑ ${value - before} de plus que la semaine d’avant</em>`
-    : value < before ? `<em class="wk-down">↓ ${before - value} de moins</em>` : '<em>comme la semaine d’avant</em>';
+    : value > before ? `<em class="wk-up">↑ ${tx('{n} de plus que la semaine d’avant', { n: value - before })}</em>`
+    : value < before ? `<em class="wk-down">↓ ${tx('{n} de moins', { n: before - value })}</em>` : `<em>${tx('comme la semaine d’avant')}</em>`;
   return `<div class="wk-row"><span>${label}</span><b>${value}${suffix}</b>${cmp}</div>`;
 }
 
@@ -86,31 +86,31 @@ function sheetHTML(b, prev) {
   const d = b.diff, p = prev?.diff;
   const due = dueWords().length;
   const errs = errorCount();
-  const praise = active >= 6 ? 'Une semaine exemplaire, bravo !' : active >= 4 ? 'Belle régularité, continuez !' : active >= 1 ? 'Chaque jour compte : visez un jour de plus cette semaine.' : 'Une nouvelle semaine commence : on s’y remet ensemble ?';
+  const praise = active >= 6 ? tx('Une semaine exemplaire, bravo !') : active >= 4 ? tx('Belle régularité, continuez !') : active >= 1 ? tx('Chaque jour compte : visez un jour de plus cette semaine.') : tx('Une nouvelle semaine commence : on s’y remet ensemble ?');
   return `
     <div class="sheet-list week-sheet">
-      <h2>Votre semaine <span class="hz-inline">${hz('一周')}</span></h2>
+      <h2>${tx('Votre semaine')} <span class="hz-inline">${hz('一周')}</span></h2>
       <p class="small muted">${rangeText(b).replace(/^./, c => c.toUpperCase())}</p>
       ${b.days.length === 7 ? `<div class="wk-days">${b.days.map((on, i) => `<span class="${on ? 'on' : ''}">${DAYS[i]}</span>`).join('')}</div>` : ''}
       <p class="wk-praise">${art('lanterne')} ${praise}</p>
       <div class="wk-grid">
-        ${row('Jours d’entraînement', active, prevActive, ` / ${b.days.length}`)}
-        ${row('Objectif du jour atteint', b.goal, prev?.goal, ' j')}
-        ${d ? row('Mots appris', d.seen, p?.seen) : ''}
-        ${d ? row('Mots maîtrisés', d.mastered, p?.mastered) : ''}
-        ${d ? row('Parties de la série', d.parts, p?.parts) : ''}
-        ${d && d.units ? row('Unités terminées', d.units, p?.units) : ''}
-        ${d && d.brevets ? row('Brevets', d.brevets, p?.brevets) : ''}
-        ${d ? row('XP gagnés', d.xp, p?.xp) : ''}
-        ${row('Réponses', b.n, prev?.n)}
-        ${b.n ? row('Réponses justes', pct, prevPct, ' %') : ''}
+        ${row(tx('Jours d’entraînement'), active, prevActive, ` / ${b.days.length}`)}
+        ${row(tx('Objectif du jour atteint'), b.goal, prev?.goal, ` ${tx('j')}`)}
+        ${d ? row(tx('Mots appris'), d.seen, p?.seen) : ''}
+        ${d ? row(tx('Mots maîtrisés'), d.mastered, p?.mastered) : ''}
+        ${d ? row(tx('Parties de la série'), d.parts, p?.parts) : ''}
+        ${d && d.units ? row(tx('Unités terminées'), d.units, p?.units) : ''}
+        ${d && d.brevets ? row(tx('Brevets'), d.brevets, p?.brevets) : ''}
+        ${d ? row(tx('XP gagnés'), d.xp, p?.xp) : ''}
+        ${row(tx('Réponses'), b.n, prev?.n)}
+        ${b.n ? row(tx('Réponses justes'), pct, prevPct, ' %') : ''}
       </div>
-      ${d ? '' : '<p class="small muted">Dès la semaine prochaine, le bilan comptera aussi les mots appris, les parties et l’XP.</p>'}
+      ${d ? '' : `<p class="small muted">${tx('Dès la semaine prochaine, le bilan comptera aussi les mots appris, les parties et l’XP.')}</p>`}
       ${due || errs ? `
-        <h3 class="section-title">À revoir cette semaine</h3>
+        <h3 class="section-title">${tx('À revoir cette semaine')}</h3>
         <div class="slim-list">
-          ${due ? `<button class="slim-row" data-act="semaine-review">${art('revision')}<span><b>${plural(due, 'mot')} à réviser</b> · les révisions du jour</span>${icon('play')}</button>` : ''}
-          ${errs ? `<button class="slim-row" data-act="semaine-erreurs">${hz('错')}<span><b>${errs} erreur${errs > 1 ? 's' : ''} à retravailler</b> · Mes erreurs</span>${icon('play')}</button>` : ''}
+          ${due ? `<button class="slim-row" data-act="semaine-review">${art('revision')}<span><b>${tx('{n} mot à réviser|{n} mots à réviser', { n: due })}</b> · ${tx('les révisions du jour')}</span>${icon('play')}</button>` : ''}
+          ${errs ? `<button class="slim-row" data-act="semaine-erreurs">${hz('错')}<span><b>${tx('{n} erreur à retravailler|{n} erreurs à retravailler', { n: errs })}</b> · ${tx('Mes erreurs')}</span>${icon('play')}</button>` : ''}
         </div>` : ''}
     </div>`;
 }

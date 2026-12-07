@@ -4,23 +4,24 @@ import { today } from '../store.js';
 import { reward, profile, levelInfo, gradeOf, registerFact } from '../game.js';
 import { writerHTML, mountWriter, animate } from '../writer.js';
 import { sfx } from '../fx.js';
+import { tx } from '../i18n.js';
 
 // [caractère, pinyin, sens]
 export const CALLI_CHARS = [
-  ['永', 'yong3', 'éternité'], ['福', 'fu2', 'bonheur'], ['爱', 'ai4', 'amour'], ['和', 'he2', 'harmonie'],
-  ['龙', 'long2', 'dragon'], ['心', 'xin1', 'cœur'], ['山', 'shan1', 'montagne'], ['水', 'shui3', 'eau'],
-  ['火', 'huo3', 'feu'], ['木', 'mu4', 'arbre'], ['日', 'ri4', 'soleil'], ['月', 'yue4', 'lune'],
-  ['天', 'tian1', 'ciel'], ['人', 'ren2', 'personne'], ['大', 'da4', 'grand'], ['中', 'zhong1', 'milieu'],
-  ['美', 'mei3', 'beauté'], ['道', 'dao4', 'la voie'], ['梦', 'meng4', 'rêve'], ['春', 'chun1', 'printemps'],
-  ['家', 'jia1', 'maison, famille'], ['学', 'xue2', 'étudier'], ['静', 'jing4', 'calme'], ['一', 'yi1', 'un'],
+  ['永', 'yong3', tx('éternité')], ['福', 'fu2', tx('bonheur')], ['爱', 'ai4', tx('amour')], ['和', 'he2', tx('harmonie')],
+  ['龙', 'long2', tx('dragon')], ['心', 'xin1', tx('cœur')], ['山', 'shan1', tx('montagne')], ['水', 'shui3', tx('eau')],
+  ['火', 'huo3', tx('feu')], ['木', 'mu4', tx('arbre')], ['日', 'ri4', tx('soleil')], ['月', 'yue4', tx('lune')],
+  ['天', 'tian1', tx('ciel')], ['人', 'ren2', tx('personne')], ['大', 'da4', tx('grand')], ['中', 'zhong1', tx('milieu')],
+  ['美', 'mei3', tx('beauté')], ['道', 'dao4', tx('la voie')], ['梦', 'meng4', tx('rêve')], ['春', 'chun1', tx('printemps')],
+  ['家', 'jia1', tx('maison, famille')], ['学', 'xue2', tx('étudier')], ['静', 'jing4', tx('calme')], ['一', 'yi1', tx('un')],
 ];
 
 // Les quatre appréciations de la critique chinoise classique
 const GRADES = [
-  { min: 88, zh: '神品', py: 'shen2 pin3', fr: 'Œuvre divine' },
-  { min: 72, zh: '妙品', py: 'miao4 pin3', fr: 'Œuvre remarquable' },
-  { min: 55, zh: '能品', py: 'neng2 pin3', fr: 'Œuvre habile' },
-  { min: 0, zh: '习作', py: 'xi2 zuo4', fr: 'Exercice' },
+  { min: 88, zh: '神品', py: 'shen2 pin3', fr: tx('Œuvre divine') },
+  { min: 72, zh: '妙品', py: 'miao4 pin3', fr: tx('Œuvre remarquable') },
+  { min: 55, zh: '能品', py: 'neng2 pin3', fr: tx('Œuvre habile') },
+  { min: 0, zh: '习作', py: 'xi2 zuo4', fr: tx('Exercice') },
 ];
 const gradeFor = score => GRADES.find(g => score >= g.min);
 
@@ -187,14 +188,14 @@ export function judge(inkCanvas, glyph, drawn, tol = 2) {
 
 function comments(res) {
   const out = [];
-  if (!res.drawn) return ['Le papier est encore blanc : tracez le caractère avec le doigt.'];
-  if (res.drawn !== res.expected) out.push(`Ce caractère compte ${res.expected} trait${res.expected > 1 ? 's' : ''} ; vous en avez tracé ${res.drawn}.`);
-  if (res.precision < 0.75) out.push('Votre pinceau sort de la forme : restez plus près du modèle.');
-  if (res.coverage < 0.75) out.push('Il manque des parties du caractère.');
-  if (res.score >= 88) out.push('Un trait vivant et équilibré. 太棒了 !');
-  else if (res.score >= 72) out.push('Belle maîtrise ! Encore un peu de précision pour atteindre l’excellence.');
-  else if (res.score >= 55) out.push('La structure est là. Travaillez la régularité de vos traits.');
-  else out.push('Courage : un calligraphe recommence cent fois le même caractère.');
+  if (!res.drawn) return [tx('Le papier est encore blanc : tracez le caractère avec le doigt.')];
+  if (res.drawn !== res.expected) out.push(tx('Ce caractère compte {n} trait ; vous en avez tracé {d}.|Ce caractère compte {n} traits ; vous en avez tracé {d}.', { n: res.expected, d: res.drawn }));
+  if (res.precision < 0.75) out.push(tx('Votre pinceau sort de la forme : restez plus près du modèle.'));
+  if (res.coverage < 0.75) out.push(tx('Il manque des parties du caractère.'));
+  if (res.score >= 88) out.push(tx('Un trait vivant et équilibré. 太棒了 !'));
+  else if (res.score >= 72) out.push(tx('Belle maîtrise ! Encore un peu de précision pour atteindre l’excellence.'));
+  else if (res.score >= 55) out.push(tx('La structure est là. Travaillez la régularité de vos traits.'));
+  else out.push(tx('Courage : un calligraphe recommence cent fois le même caractère.'));
   return out;
 }
 
@@ -210,17 +211,17 @@ function resultHTML() {
     <div class="card calli-result">
       <div class="calli-verdict">
         <span class="calli-grade-seal">${showHz(g.zh)}</span>
-        <div><p class="eyebrow">La note du maître · 老师</p><b class="calli-score">${res.score} / 100</b><span class="small">${g.fr} · <span class="hz">${hz(g.zh, g.py)}</span></span></div>
+        <div><p class="eyebrow">${tx('La note du maître · 老师')}</p><b class="calli-score">${res.score} / 100</b><span class="small">${g.fr} · <span class="hz">${hz(g.zh, g.py)}</span></span></div>
       </div>
       <ul class="calli-comments small">${comments(res).map(c => `<li>${frText(c)}</li>`).join('')}</ul>
-      ${res.score ? `<button class="btn wide" data-act="calli-keep">${art('rouleau')} Encadrer en rouleau</button>` : ''}
+      ${res.score ? `<button class="btn wide" data-act="calli-keep">${art('rouleau')} ${tx('Encadrer en rouleau')}</button>` : ''}
     </div>`;
 }
 
 function galleryHTML() {
-  if (!scrolls.length) return '<p class="muted small">Vos plus beaux caractères, encadrés en rouleau, apparaîtront ici.</p>';
+  if (!scrolls.length) return `<p class="muted small">${tx('Vos plus beaux caractères, encadrés en rouleau, apparaîtront ici.')}</p>`;
   return `<div class="scroll-gallery">${[...scrolls].reverse().map(s => `
-    <button class="mini-scroll" data-act="calli-scroll" data-id="${s.id}" aria-label="Rouleau ${esc(s.ch)}">
+    <button class="mini-scroll" data-act="calli-scroll" data-id="${s.id}" aria-label="${tx('Rouleau')} ${esc(s.ch)}">
       <i class="ms-rod"></i><span class="ms-paper"><img src="${s.img}" alt=""><b class="ms-seal">${showHz(gradeFor(s.score).zh)}</b></span><i class="ms-rod"></i>
     </button>`).join('')}</div>`;
 }
@@ -230,9 +231,9 @@ export function viewPinceau() {
   setTimeout(mountPaper, 0);
   return `
     <section class="hero">
-      <p class="eyebrow">书法 · Calligraphie</p>
-      <h2>L’art du pinceau</h2>
-      <p>Tracez le caractère avec le doigt, comme avec un pinceau : lentement pour un trait épais, vite pour un trait fin. Puis demandez l’avis du maître.</p>
+      <p class="eyebrow">${tx('书法 · Calligraphie')}</p>
+      <h2>${tx('L’art du pinceau')}</h2>
+      <p>${tx('Tracez le caractère avec le doigt, comme avec un pinceau : lentement pour un trait épais, vite pour un trait fin. Puis demandez l’avis du maître.')}</p>
     </section>
     <div class="calli-picker">${CALLI_CHARS.map(([c, , f]) => `
       <button class="calli-pick ${c === C.ch ? 'on' : ''}" data-act="calli-char" data-ch="${c}" aria-label="${esc(f)}"><span class="hz">${hz(c)}</span></button>`).join('')}
@@ -241,22 +242,22 @@ export function viewPinceau() {
       <span class="hz calli-model-zh">${hz(ch, py)}</span>
       <span>${pinyinHTML(py)} ${sayBtn(ch)}<br><b>${esc(fr)}</b></span>
     </div>
-    ${ch === '永' ? `<p class="note small">${frText('永 (« éternité ») contient les huit traits fondamentaux du pinceau : c’est par lui que commencent tous les calligraphes (永字八法).')}</p>` : ''}
+    ${ch === '永' ? `<p class="note small">${frText(tx('永 (« éternité ») contient les huit traits fondamentaux du pinceau : c’est par lui que commencent tous les calligraphes (永字八法).'))}</p>` : ''}
     <div class="calli-paper ${C.ghost ? 'ghost-on' : ''}" id="calli-paper">
       <svg class="calli-grid" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 50H100M50 0V100M0 0L100 100M100 0L0 100"/></svg>
       <svg class="calli-ghost" viewBox="0 0 1024 1024" aria-hidden="true"><g transform="translate(0, 900) scale(1, -1)"></g></svg>
-      <canvas id="calli-canvas" aria-label="Papier de calligraphie : tracez le caractère ${esc(ch)}"></canvas>
+      <canvas id="calli-canvas" aria-label="${tx('Papier de calligraphie : tracez le caractère {ch}', { ch: esc(ch) })}"></canvas>
       <span class="calli-stamp" aria-hidden="true"></span>
     </div>
     <div class="calli-tools">
-      <button class="chip" data-act="calli-undo">${icon('back')} Annuler</button>
-      <button class="chip" data-act="calli-clear">${icon('close')} Effacer</button>
-      <button class="chip ${C.ghost ? 'on' : ''}" data-act="calli-ghost" id="calli-ghost-btn">Modèle</button>
-      <button class="chip" data-act="calli-order">${icon('brush')} Ordre des traits</button>
+      <button class="chip" data-act="calli-undo">${icon('back')} ${tx('Annuler')}</button>
+      <button class="chip" data-act="calli-clear">${icon('close')} ${tx('Effacer')}</button>
+      <button class="chip ${C.ghost ? 'on' : ''}" data-act="calli-ghost" id="calli-ghost-btn">${tx('Modèle')}</button>
+      <button class="chip" data-act="calli-order">${icon('brush')} ${tx('Ordre des traits')}</button>
     </div>
-    <button class="btn wide" data-act="calli-judge">${icon('check')} Faire noter par le maître</button>
+    <button class="btn wide" data-act="calli-judge">${icon('check')} ${tx('Faire noter par le maître')}</button>
     <div id="calli-result">${resultHTML()}</div>
-    <h3 class="section-title">Mes rouleaux <span class="muted small">${scrolls.length} / ${MAX_SCROLLS}</span></h3>
+    <h3 class="section-title">${tx('Mes rouleaux')} <span class="muted small">${scrolls.length} / ${MAX_SCROLLS}</span></h3>
     <div id="calli-gallery">${galleryHTML()}</div>`;
 }
 
@@ -310,7 +311,7 @@ function mountPaper() {
     C.glyph = gl;
     const g = document.querySelector('.calli-ghost g');
     if (g) g.innerHTML = gl.strokes.map(d => `<path d="${d}"/>`).join('');
-  }).catch(() => toast('Modèle indisponible pour ce caractère.'));
+  }).catch(() => toast(tx('Modèle indisponible pour ce caractère.')));
 }
 
 function clearVerdict() {
@@ -392,7 +393,7 @@ async function drawScroll(s) {
   x.font = '500 22px Inter, sans-serif';
   x.fillText(`${s.score} / 100 · ${g.fr}`, 380, 780);
   const name = profile()?.name;
-  if (name) { x.font = 'italic 500 22px Lora, Georgia, serif'; x.fillText(`par ${name}`, 380, 1010); }
+  if (name) { x.font = 'italic 500 22px Lora, Georgia, serif'; x.fillText(tx('par {nom}', { nom: name }), 380, 1010); }
   // baguettes de bois
   const rod = (y) => {
     const gr = x.createLinearGradient(0, y - 12, 0, y + 12);
@@ -411,17 +412,17 @@ async function drawScroll(s) {
 async function openScroll(id) {
   const s = scrolls.find(x => x.id === id);
   if (!s) return;
-  openSheet('<div class="sheet-body"><p class="muted">Préparation du rouleau…</p></div>');
+  openSheet(`<div class="sheet-body"><p class="muted">${tx('Préparation du rouleau…')}</p></div>`);
   const blob = await drawScroll(s);
   const url = URL.createObjectURL(blob);
   openSheet(`
     <div class="sheet-body">
-      <h2>Rouleau <span class="hz">${hz(s.ch)}</span></h2>
-      <img class="share-img scroll-img" src="${url}" alt="Rouleau de calligraphie du caractère ${esc(s.ch)}">
-      <p class="small muted">Appuyez longuement sur l’image pour l’enregistrer dans vos photos.</p>
+      <h2>${tx('Rouleau')} <span class="hz">${hz(s.ch)}</span></h2>
+      <img class="share-img scroll-img" src="${url}" alt="${tx('Rouleau de calligraphie du caractère {ch}', { ch: esc(s.ch) })}">
+      <p class="small muted">${tx('Appuyez longuement sur l’image pour l’enregistrer dans vos photos.')}</p>
       <div class="row-center">
-        ${navigator.share ? `<button class="btn" data-act="calli-share" data-id="${s.id}">Partager</button>` : ''}
-        <button class="btn ghost" data-act="calli-delete" data-id="${s.id}">Retirer</button>
+        ${navigator.share ? `<button class="btn" data-act="calli-share" data-id="${s.id}">${tx('Partager')}</button>` : ''}
+        <button class="btn ghost" data-act="calli-delete" data-id="${s.id}">${tx('Retirer')}</button>
       </div>
     </div>`);
 }
@@ -453,15 +454,15 @@ export const pinceauActions = {
     $('#calli-ghost-btn')?.classList.toggle('on', C.ghost);
   },
   'calli-order'() {
-    openSheet(`<div class="sheet-body"><h2>Ordre des traits <span class="hz">${hz(C.ch)}</span></h2>${writerHTML('calli-order')}
-      <button class="btn" data-act="calli-order-replay">${icon('redo')} Revoir</button></div>`);
+    openSheet(`<div class="sheet-body"><h2>${tx('Ordre des traits')} <span class="hz">${hz(C.ch)}</span></h2>${writerHTML('calli-order')}
+      <button class="btn" data-act="calli-order-replay">${icon('redo')} ${tx('Revoir')}</button></div>`);
     mountWriter('calli-order', C.ch).then(w => { if (w) animate(); });
   },
   'calli-order-replay'() { animate(); },
   async 'calli-judge'() {
     if (!paper) return;
-    if (!C.strokes.length) { toast('Tracez d’abord le caractère sur le papier.'); return; }
-    try { C.glyph = C.glyph || await loadGlyph(C.ch); } catch { toast('Modèle indisponible pour ce caractère.'); return; }
+    if (!C.strokes.length) { toast(tx('Tracez d’abord le caractère sur le papier.')); return; }
+    try { C.glyph = C.glyph || await loadGlyph(C.ch); } catch { toast(tx('Modèle indisponible pour ce caractère.')); return; }
     C.result = judge(paper.cv, C.glyph, C.strokes.length);
     const box = document.getElementById('calli-result');
     if (box) box.innerHTML = resultHTML();
@@ -482,7 +483,7 @@ export const pinceauActions = {
     scrolls.push(s);
     while (scrolls.length > MAX_SCROLLS) scrolls.shift();
     save('scrolls', scrolls);
-    if (load('scrolls', []).length !== scrolls.length) toast('Mémoire pleine : retirez un ancien rouleau.');
+    if (load('scrolls', []).length !== scrolls.length) toast(tx('Mémoire pleine : retirez un ancien rouleau.'));
     const gal = document.getElementById('calli-gallery');
     if (gal) gal.innerHTML = galleryHTML();
     openScroll(s.id);
@@ -494,8 +495,8 @@ export const pinceauActions = {
     const blob = await drawScroll(s);
     const file = new File([blob], `calligraphie-${s.ch}.png`, { type: 'image/png' });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Ma calligraphie' });
-      else toast('Appuyez longuement sur l’image pour l’enregistrer.');
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: tx('Ma calligraphie') });
+      else toast(tx('Appuyez longuement sur l’image pour l’enregistrer.'));
     } catch { /* partage annulé */ }
   },
   'calli-delete'(el) {
@@ -506,6 +507,6 @@ export const pinceauActions = {
     closeSheet();
     const gal = document.getElementById('calli-gallery');
     if (gal) gal.innerHTML = galleryHTML();
-    toast('Rouleau retiré.');
+    toast(tx('Rouleau retiré.'));
   },
 };

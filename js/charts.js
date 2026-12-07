@@ -3,11 +3,12 @@
 import { WORDS, THEMES } from './data.js';
 import { esc } from './core.js';
 import { isMastered, isSeen, today } from './store.js';
+import { locale, tx } from './i18n.js';
 
-const DAY_LETTER = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
-const dateLabel = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
-const shortDate = day => new Date(day * 86400000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const WEEK = tx('L M M J V S D').split(' '); // lundi → dimanche
+const DAY_LETTER = [WEEK[6], ...WEEK.slice(0, 6)];
+const dateLabel = day => new Date(day * 86400000).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const shortDate = day => new Date(day * 86400000).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
 // Une seule teinte, du clair au foncé (s = pourcentage d'accent)
 const ramp = s => `color-mix(in srgb, var(--accent) ${s}%, var(--surface-2))`;
 const tipAttr = text => `data-tip="${esc(text)}" aria-label="${esc(text)}" role="img"`;
@@ -26,7 +27,7 @@ export function weekChart(days, goal) {
     const x = pl + i * slot + (slot - bw) / 2;
     const reached = d.n >= goal;
     const h = d.n ? Math.max(3, ph * (d.n / max)) : 0;
-    const label = `${dateLabel(d.day)} : ${plural(d.n, 'réponse')}${reached ? ', objectif atteint' : ''}`;
+    const label = `${tx('{date} : {n} réponse|{date} : {n} réponses', { date: dateLabel(d.day), n: d.n })}${reached ? tx(', objectif atteint') : ''}`;
     const isToday = d.day === todayDay;
     return `
       <rect x="${x}" y="${pt + ph - 2}" width="${bw}" height="2" rx="1" style="fill:var(--line)"/>
@@ -37,12 +38,12 @@ export function weekChart(days, goal) {
   }).join('');
   const gy = y(goal);
   return `
-    <svg class="chart chart-week" viewBox="0 0 ${W} ${H}" role="img" aria-label="Réponses des 7 derniers jours : ${days.map(d => d.n).join(', ')} ; objectif ${goal}">
+    <svg class="chart chart-week" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Réponses des 7 derniers jours : {liste} ; objectif {n}', { liste: days.map(d => d.n).join(', '), n: goal })}">
       <line class="cg-grid" x1="${pl}" x2="${W - pr}" y1="${y(max / 2)}" y2="${y(max / 2)}"/>
       <line class="cg-goal" x1="${pl}" x2="${W - pr}" y1="${gy}" y2="${gy}"/>
       ${bars}
     </svg>
-    ${dataTable(['Jour', 'Réponses'], days.map(d => [dateLabel(d.day), d.n]), 'Voir les valeurs')}`;
+    ${dataTable([tx('Jour'), tx('Réponses')], days.map(d => [dateLabel(d.day), d.n]), tx('Voir les valeurs'))}`;
   // (la ligne d'objectif est expliquée sous le graphique, pas dans le graphique)
 }
 
@@ -64,24 +65,24 @@ export function activityMap(stats, goal) {
       if (day > t || day < start) { cells += '<i class="hm empty"></i>'; continue; }
       const n = byDay[day]?.n || 0;
       const l = level(n);
-      const label = `${dateLabel(day)} : ${plural(n, 'réponse')}`;
+      const label = tx('{date} : {n} réponse|{date} : {n} réponses', { date: dateLabel(day), n });
       cells += `<i class="hm ${day === t ? 'today' : ''}" style="background:${l ? ramp(ALPHA[l]) : 'var(--surface-2)'}" data-tip="${esc(label)}" aria-label="${esc(label)}"></i>`;
     }
   }
   const legend = ALPHA.map(a => `<i style="background:${a ? ramp(a) : 'var(--surface-2)'}"></i>`).join('');
   return `
-    <div class="hm-wrap" role="img" aria-label="Activité sur ${stats.length} jours : ${stats.filter(s => s.n).length} jours actifs">
-      <div class="hm-days"><span>L</span><span></span><span>M</span><span></span><span>V</span><span></span><span>D</span></div>
+    <div class="hm-wrap" role="img" aria-label="${tx('Activité sur {n} jours : {k} jours actifs', { n: stats.length, k: stats.filter(s => s.n).length })}">
+      <div class="hm-days"><span>${WEEK[0]}</span><span></span><span>${WEEK[2]}</span><span></span><span>${WEEK[4]}</span><span></span><span>${WEEK[6]}</span></div>
       <div class="hm-grid" style="grid-template-columns: repeat(${cols}, 1fr)">${cells}</div>
     </div>
-    <div class="chart-legend small"><span>Moins</span><span class="swatches">${legend}</span><span>Plus</span></div>`;
+    <div class="chart-legend small"><span>${tx('Moins')}</span><span class="swatches">${legend}</span><span>${tx('Plus')}</span></div>`;
 }
 
 /* ---------- 3. Précision sur 14 jours : courbe ---------- */
 
 export function accuracyChart(stats) {
   const withData = stats.filter(s => s.n > 0);
-  if (!withData.length) return '<p class="muted small chart-empty">Pas encore de réponses sur ces 14 derniers jours.</p>';
+  if (!withData.length) return `<p class="muted small chart-empty">${tx('Pas encore de réponses sur ces 14 derniers jours.')}</p>`;
   const W = 300, H = 140, pl = 30, pr = 10, pt = 10, pb = 22;
   const pw = W - pl - pr, ph = H - pt - pb;
   const x = i => pl + (stats.length === 1 ? pw / 2 : (i * pw) / (stats.length - 1));
@@ -93,20 +94,20 @@ export function accuracyChart(stats) {
     const p = s.ok / s.n;
     d += `${open ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p).toFixed(1)} `;
     open = true;
-    const label = `${shortDate(s.day)} : ${Math.round(p * 100)} % de bonnes réponses (${plural(s.n, 'réponse')})`;
+    const label = tx('{date} : {pct} % de bonnes réponses ({n} réponse)|{date} : {pct} % de bonnes réponses ({n} réponses)', { date: shortDate(s.day), pct: Math.round(p * 100), n: s.n });
     dots.push(`<circle class="ac-dot" cx="${x(i).toFixed(1)}" cy="${y(p).toFixed(1)}" r="4" data-tip="${esc(label)}" aria-label="${esc(label)}" role="img"/>`);
   });
   const last = [...stats].reverse().find(s => s.n);
   const lastP = last ? Math.round((last.ok / last.n) * 100) : null;
   return `
-    <svg class="chart chart-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pourcentage de bonnes réponses sur 14 jours, dernier : ${lastP} %">
+    <svg class="chart chart-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Pourcentage de bonnes réponses sur 14 jours, dernier : {n} %', { n: lastP })}">
       ${[1, 0.5, 0].map(p => `<line class="cg-grid" x1="${pl}" x2="${W - pr}" y1="${y(p)}" y2="${y(p)}"/>
         <text class="cg-lbl" x="${pl - 6}" y="${y(p) + 4}" text-anchor="end">${p * 100} %</text>`).join('')}
       <path class="ac-line" d="${d.trim()}"/>
       ${dots.join('')}
       ${lastP !== null ? `<text class="cw-val" x="${x(stats.indexOf(last)) - 4}" y="${y(last.ok / last.n) - 9}" text-anchor="end">${lastP} %</text>` : ''}
       <text class="cg-lbl" x="${pl}" y="${H - 6}">${shortDate(stats[0].day)}</text>
-      <text class="cg-lbl" x="${W - pr}" y="${H - 6}" text-anchor="end">aujourd’hui</text>
+      <text class="cg-lbl" x="${W - pr}" y="${H - 6}" text-anchor="end">${tx('aujourd’hui')}</text>
     </svg>`;
 }
 
@@ -119,7 +120,7 @@ export function themeBars() {
     const m = ws.filter(isMastered).length;
     const s = ws.filter(w => isSeen(w) && !isMastered(w)).length;
     const pm = (m / total) * 100, ps = (s / total) * 100;
-    const label = `${t.name} : ${m} maîtrisé${m > 1 ? 's' : ''}, ${s} en cours, sur ${total}`;
+    const label = tx('{theme} : {m} maîtrisé, {s} en cours, sur {total}|{theme} : {m} maîtrisés, {s} en cours, sur {total}', { theme: t.name, n: m, m, s, total });
     return `
       <div class="theme-stat" data-tip="${esc(label)}" aria-label="${esc(label)}" role="img">
         <span class="ts-name">${t.name}</span>
@@ -140,7 +141,7 @@ export function toneMatrix(count) {
       const share = rowTotal ? c / rowTotal : 0;
       const diag = a === b;
       if (!diag && c && (!worst || c > worst.c)) worst = { a, b, c };
-      const label = `Ton ${a} entendu, ton ${b} choisi : ${c} fois${rowTotal ? ` (${Math.round(share * 100)} % des réponses au ton ${a})` : ''}`;
+      const label = tx('Ton {a} entendu, ton {b} choisi : {c} fois', { a, b, c }) + (rowTotal ? ` (${tx('{pct} % des réponses au ton {a}', { pct: Math.round(share * 100), a })})` : '');
       const bg = diag ? 'transparent' : ramp(Math.round(Math.min(share, 0.75) * 100));
       return `<td class="${diag ? 'diag' : ''} ${worst && worst.a === a && worst.b === b ? 'worst' : ''}" style="background:${bg}" data-tip="${esc(label)}" aria-label="${esc(label)}" role="img">
         ${rowTotal ? `<b>${Math.round(share * 100)}</b><small>%</small>` : '<span class="muted">·</span>'}</td>`;
@@ -148,17 +149,17 @@ export function toneMatrix(count) {
     return `<tr><th class="t${a}" scope="row">${a}</th>${cells}<td class="rowN">${rowTotal}</td></tr>`;
   }).join('');
   return `
-    <table class="tone-matrix chart-matrix" aria-label="Tons entendus et tons choisis">
-      <thead><tr><th></th><th colspan="4" class="axis">ton choisi →</th><th></th></tr>
-      <tr><th class="axis">entendu ↓</th>${[1, 2, 3, 4].map(b => `<th class="t${b}" scope="col">${b}</th>`).join('')}<th class="rowN-h">n</th></tr></thead>
+    <table class="tone-matrix chart-matrix" aria-label="${tx('Tons entendus et tons choisis')}">
+      <thead><tr><th></th><th colspan="4" class="axis">${tx('ton choisi →')}</th><th></th></tr>
+      <tr><th class="axis">${tx('entendu ↓')}</th>${[1, 2, 3, 4].map(b => `<th class="t${b}" scope="col">${b}</th>`).join('')}<th class="rowN-h">n</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="chart-legend small"><span class="diag-key"></span> bonne réponse <span class="swatches">${[0, 25, 50, 75].map(p => `<i style="background:${ramp(p)}"></i>`).join('')}</span> erreur plus fréquente</div>`;
+    <div class="chart-legend small"><span class="diag-key"></span> ${tx('bonne réponse')} <span class="swatches">${[0, 25, 50, 75].map(p => `<i style="background:${ramp(p)}"></i>`).join('')}</span> ${tx('erreur plus fréquente')}</div>`;
 }
 
 /* ---------- Tableau de secours (lecteurs d'écran, lecture détaillée) ---------- */
 
-export function dataTable(head, rows, summary = 'Voir les valeurs') {
+export function dataTable(head, rows, summary = tx('Voir les valeurs')) {
   return `<details class="chart-table"><summary class="small">${summary}</summary>
     <table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;

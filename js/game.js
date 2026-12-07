@@ -6,230 +6,231 @@ import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.j
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
 import { asleep, spendEnergy, addEnergy, COSTS, SNACKS } from './energie.js';
+import { tx } from './i18n.js';
 
 /* ---------- Données du jeu ---------- */
 
 // Grades des examens impériaux (niveau minimum)
 export const GRADES = [
-  { lv: 1, hz: '童生', py: 'tong2 sheng1', fr: 'Candidat', desc: 'Vous préparez les examens, pinceau à la main.' },
-  { lv: 5, hz: '秀才', py: 'xiu4 cai5', fr: 'Bachelier', desc: 'Reçu à l’examen du district.' },
-  { lv: 10, hz: '举人', py: 'ju3 ren2', fr: 'Licencié', desc: 'Reçu à l’examen de la province.' },
-  { lv: 15, hz: '贡士', py: 'gong4 shi4', fr: 'Lauréat', desc: 'Reçu à l’examen de la capitale.' },
-  { lv: 20, hz: '进士', py: 'jin4 shi4', fr: 'Docteur', desc: 'Reçu à l’examen du palais impérial.' },
-  { lv: 25, hz: '探花', py: 'tan4 hua1', fr: 'Troisième du palais', desc: 'Troisième du concours, devant l’empereur.' },
-  { lv: 30, hz: '榜眼', py: 'bang3 yan3', fr: 'Deuxième du palais', desc: 'Deuxième de tout l’empire.' },
-  { lv: 35, hz: '状元', py: 'zhuang4 yuan5', fr: 'Premier du palais', desc: 'Le premier de tout l’empire !' },
-  { lv: 40, hz: '翰林', py: 'han4 lin2', fr: 'Académicien', desc: 'Membre de la prestigieuse Académie Hanlin.' },
-  { lv: 50, hz: '大学士', py: 'da4 xue2 shi4', fr: 'Grand Secrétaire', desc: 'Conseiller suprême de l’empereur.' },
+  { lv: 1, hz: '童生', py: 'tong2 sheng1', fr: tx('Candidat'), desc: tx('Vous préparez les examens, pinceau à la main.') },
+  { lv: 5, hz: '秀才', py: 'xiu4 cai5', fr: tx('Bachelier'), desc: tx('Reçu à l’examen du district.') },
+  { lv: 10, hz: '举人', py: 'ju3 ren2', fr: tx('Licencié'), desc: tx('Reçu à l’examen de la province.') },
+  { lv: 15, hz: '贡士', py: 'gong4 shi4', fr: tx('Lauréat'), desc: tx('Reçu à l’examen de la capitale.') },
+  { lv: 20, hz: '进士', py: 'jin4 shi4', fr: tx('Docteur'), desc: tx('Reçu à l’examen du palais impérial.') },
+  { lv: 25, hz: '探花', py: 'tan4 hua1', fr: tx('Troisième du palais'), desc: tx('Troisième du concours, devant l’empereur.') },
+  { lv: 30, hz: '榜眼', py: 'bang3 yan3', fr: tx('Deuxième du palais'), desc: tx('Deuxième de tout l’empire.') },
+  { lv: 35, hz: '状元', py: 'zhuang4 yuan5', fr: tx('Premier du palais'), desc: tx('Le premier de tout l’empire !') },
+  { lv: 40, hz: '翰林', py: 'han4 lin2', fr: tx('Académicien'), desc: tx('Membre de la prestigieuse Académie Hanlin.') },
+  { lv: 50, hz: '大学士', py: 'da4 xue2 shi4', fr: tx('Grand Secrétaire'), desc: tx('Conseiller suprême de l’empereur.') },
 ];
 
 // Difficultés des quiz
 export const DIFFICULTIES = [
-  { id: 'facile', name: 'Facile', zh: '易', mult: 1, desc: 'Pinyin, 3 choix bien différents, indices' },
-  { id: 'normal', name: 'Normal', zh: '中', mult: 1.5, desc: 'Pinyin, 4 choix, indices' },
-  { id: 'difficile', name: 'Difficile', zh: '难', mult: 2, desc: 'Sans pinyin (indice possible)' },
-  { id: 'expert', name: 'Expert', zh: '龙', mult: 3, desc: 'Sans pinyin, 10 s, 3 vies' },
+  { id: 'facile', name: tx('Facile'), zh: '易', mult: 1, desc: tx('Pinyin, 3 choix bien différents, indices') },
+  { id: 'normal', name: tx('Normal'), zh: '中', mult: 1.5, desc: tx('Pinyin, 4 choix, indices') },
+  { id: 'difficile', name: tx('Difficile'), zh: '难', mult: 2, desc: tx('Sans pinyin (indice possible)') },
+  { id: 'expert', name: tx('Expert'), zh: '龙', mult: 3, desc: tx('Sans pinyin, 10 s, 3 vies') },
 ];
 export const difficultyOf = id => DIFFICULTIES.find(d => d.id === id) || DIFFICULTIES[1];
 
 // Badges : [id, caractère, nom, condition]
 export const BADGES = [
-  ['first', '始', 'Premier pas', 'Donner une première bonne réponse'],
-  ['lesson', '课', 'Premier cours', 'Terminer une unité de la série'],
-  ['allLessons', '全', 'Lettré accompli', 'Terminer toutes les unités'],
-  ['streak3', '三', 'Trois jours', 'Série de 3 jours'],
-  ['streak7', '周', 'Une semaine', 'Série de 7 jours'],
-  ['streak30', '月', 'Un mois', 'Série de 30 jours'],
-  ['words50', '词', 'Vocabulaire', 'Maîtriser 50 mots'],
-  ['words150', '博', 'Érudit', 'Maîtriser 150 mots'],
-  ['words300', '圣', 'Sage', 'Maîtriser 300 mots'],
-  ['perfect', '完', 'Sans faute', 'Finir une partie ou un entraînement sans erreur'],
-  ['expert', '龙', 'Cœur de dragon', 'Finir un entraînement Expert sans erreur'],
-  ['ear', '耳', 'Oreille d’or', 'Reconnaître 50 tons à l’oreille'],
-  ['brush', '笔', 'Calligraphe', 'Tracer 10 caractères'],
-  ['combo', '连', 'Enchaînement', 'Faire un combo de 10'],
-  ['voice', '声', 'Belle voix', 'Réussir 20 prononciations'],
-  ['shop', '钱', 'Marchand', 'Faire un premier achat'],
-  ['grade', '秀', 'Bachelier', 'Atteindre le grade 秀才 (niveau 5)'],
-  ['jeux', '戏', 'Joueur', 'Essayer les 4 mini-jeux'],
-  ['brevet', '证', 'Diplômé', 'Obtenir un premier brevet'],
-  ['brevets5', '典', 'Collectionneur', 'Obtenir 5 brevets'],
-  ['palais', '殿', 'Lauréat du palais', 'Réussir l’examen du palais'],
-  ['centurion', '百', 'Centurion', 'Donner 100 bonnes réponses'],
-  ['oreille200', '调', 'Oreille parfaite', 'Reconnaître 200 tons'],
-  ['streak14', '半', 'Deux semaines', 'Série de 14 jours'],
-  ['conteur', '故', 'Conteur', 'Lire 8 histoires'],
-  ['sansfaute5', '满', 'Cinq sans faute', 'Finir 5 séries d’exercices sans aucune erreur'],
-  ['voyage', '旅', 'Grand voyageur', 'Terminer 8 étapes du voyage'],
-  ['chasseur', '宝', 'Chasseur de trésors', 'Ouvrir 7 coffres du jour'],
-  ['festival', '节', 'Festivalier', 'Participer à une fête chinoise'],
-  ['acteur', '演', 'Premier rôle', 'Réussir une scène du jeu de rôle'],
-  ['journee', '游', 'Une journée en Chine', 'Réussir les 6 scènes du jeu de rôle'],
-  ['rouleau', '卷', 'Premier rouleau', 'Encadrer une calligraphie en rouleau'],
-  ['shenpin', '神', 'Œuvre divine', 'Obtenir 神品 au pinceau'],
-  ['jardin10', '园', 'Main verte', 'Planter 10 éléments dans le jardin'],
-  ['jardin', '景', 'Jardin complet', 'Compléter le jardin du lettré'],
-  ['ami', '友', 'Premier ami', 'Ajouter un ami'],
-  ['amis10', '朋', 'Cercle d’amis', 'Avoir 10 amis'],
-  ['fetes3', '庆', 'Amoureux des fêtes', 'Terminer 3 événements de fête'],
-  ['fetes9', '岁', 'Une année de fêtes', 'Terminer les 9 fêtes chinoises'],
-  ['signe', '肖', 'Mon signe', 'Découvrir son signe chinois'],
-  ['niveau10', '举', 'Licencié', 'Atteindre le grade 举人 (niveau 10)'],
-  ['niveau20', '进', 'Docteur', 'Atteindre le grade 进士 (niveau 20)'],
+  ['first', '始', tx('Premier pas'), tx('Donner une première bonne réponse')],
+  ['lesson', '课', tx('Premier cours'), tx('Terminer une unité de la série')],
+  ['allLessons', '全', tx('Lettré accompli'), tx('Terminer toutes les unités')],
+  ['streak3', '三', tx('Trois jours'), tx('Série de 3 jours')],
+  ['streak7', '周', tx('Une semaine'), tx('Série de 7 jours')],
+  ['streak30', '月', tx('Un mois'), tx('Série de 30 jours')],
+  ['words50', '词', tx('Vocabulaire'), tx('Maîtriser 50 mots')],
+  ['words150', '博', tx('Érudit'), tx('Maîtriser 150 mots')],
+  ['words300', '圣', tx('Sage'), tx('Maîtriser 300 mots')],
+  ['perfect', '完', tx('Sans faute'), tx('Finir une partie ou un entraînement sans erreur')],
+  ['expert', '龙', tx('Cœur de dragon'), tx('Finir un entraînement Expert sans erreur')],
+  ['ear', '耳', tx('Oreille d’or'), tx('Reconnaître 50 tons à l’oreille')],
+  ['brush', '笔', tx('Calligraphe'), tx('Tracer 10 caractères')],
+  ['combo', '连', tx('Enchaînement'), tx('Faire un combo de 10')],
+  ['voice', '声', tx('Belle voix'), tx('Réussir 20 prononciations')],
+  ['shop', '钱', tx('Marchand'), tx('Faire un premier achat')],
+  ['grade', '秀', tx('Bachelier'), tx('Atteindre le grade 秀才 (niveau 5)')],
+  ['jeux', '戏', tx('Joueur'), tx('Essayer les 4 mini-jeux')],
+  ['brevet', '证', tx('Diplômé'), tx('Obtenir un premier brevet')],
+  ['brevets5', '典', tx('Collectionneur'), tx('Obtenir 5 brevets')],
+  ['palais', '殿', tx('Lauréat du palais'), tx('Réussir l’examen du palais')],
+  ['centurion', '百', tx('Centurion'), tx('Donner 100 bonnes réponses')],
+  ['oreille200', '调', tx('Oreille parfaite'), tx('Reconnaître 200 tons')],
+  ['streak14', '半', tx('Deux semaines'), tx('Série de 14 jours')],
+  ['conteur', '故', tx('Conteur'), tx('Lire 8 histoires')],
+  ['sansfaute5', '满', tx('Cinq sans faute'), tx('Finir 5 séries d’exercices sans aucune erreur')],
+  ['voyage', '旅', tx('Grand voyageur'), tx('Terminer 8 étapes du voyage')],
+  ['chasseur', '宝', tx('Chasseur de trésors'), tx('Ouvrir 7 coffres du jour')],
+  ['festival', '节', tx('Festivalier'), tx('Participer à une fête chinoise')],
+  ['acteur', '演', tx('Premier rôle'), tx('Réussir une scène du jeu de rôle')],
+  ['journee', '游', tx('Une journée en Chine'), tx('Réussir les 6 scènes du jeu de rôle')],
+  ['rouleau', '卷', tx('Premier rouleau'), tx('Encadrer une calligraphie en rouleau')],
+  ['shenpin', '神', tx('Œuvre divine'), tx('Obtenir 神品 au pinceau')],
+  ['jardin10', '园', tx('Main verte'), tx('Planter 10 éléments dans le jardin')],
+  ['jardin', '景', tx('Jardin complet'), tx('Compléter le jardin du lettré')],
+  ['ami', '友', tx('Premier ami'), tx('Ajouter un ami')],
+  ['amis10', '朋', tx('Cercle d’amis'), tx('Avoir 10 amis')],
+  ['fetes3', '庆', tx('Amoureux des fêtes'), tx('Terminer 3 événements de fête')],
+  ['fetes9', '岁', tx('Une année de fêtes'), tx('Terminer les 9 fêtes chinoises')],
+  ['signe', '肖', tx('Mon signe'), tx('Découvrir son signe chinois')],
+  ['niveau10', '举', tx('Licencié'), tx('Atteindre le grade 举人 (niveau 10)')],
+  ['niveau20', '进', tx('Docteur'), tx('Atteindre le grade 进士 (niveau 20)')],
 ];
 
 // Boutique : couleurs de l'app
 // Images de profil (achetées dans la boutique ; les 3 premières sont offertes)
 export const AVATARS = [
-  { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', price: 0, bg: '#e6efe1' },
-  { id: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne', price: 0, bg: '#fbe1d6' },
-  { id: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: 'Bambou', price: 0, bg: '#e1efd6' },
-  { id: 'the', hz: '茶', py: 'cha2', fr: 'Thé', price: 80, bg: '#e9f0d8' },
-  { id: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: 'Raviolis', price: 100, bg: '#f6ecd6' },
-  { id: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: 'Gâteau de lune', price: 120, bg: '#f4e2c4' },
-  { id: 'hongbao', hz: '红包', py: 'hong2 bao1', fr: 'Enveloppe rouge', price: 150, bg: '#fbd9d2' },
-  { id: 'rat', hz: '鼠', py: 'shu3', fr: 'Rat', price: 120, bg: '#e7e4ef', zodiac: true },
-  { id: 'boeuf', hz: '牛', py: 'niu2', fr: 'Bœuf', price: 120, bg: '#efe4d8', zodiac: true },
-  { id: 'tigre', hz: '虎', py: 'hu3', fr: 'Tigre', price: 120, bg: '#fbe8cf', zodiac: true },
-  { id: 'lapin', hz: '兔', py: 'tu4', fr: 'Lapin', price: 120, bg: '#f1e9f2', zodiac: true },
-  { id: 'dragon', hz: '龙', py: 'long2', fr: 'Dragon', price: 400, bg: '#f9e7b8', zodiac: true },
-  { id: 'serpent', hz: '蛇', py: 'she2', fr: 'Serpent', price: 120, bg: '#e1efe3', zodiac: true },
-  { id: 'cheval', hz: '马', py: 'ma3', fr: 'Cheval', price: 120, bg: '#f0e3d6', zodiac: true },
-  { id: 'chevre', hz: '羊', py: 'yang2', fr: 'Chèvre', price: 120, bg: '#eef0e6', zodiac: true },
-  { id: 'singe', hz: '猴', py: 'hou2', fr: 'Singe', price: 120, bg: '#f3e6d4', zodiac: true },
-  { id: 'coq', hz: '鸡', py: 'ji1', fr: 'Coq', price: 120, bg: '#fbe0d6', zodiac: true },
-  { id: 'chien', hz: '狗', py: 'gou3', fr: 'Chien', price: 120, bg: '#ece6dc', zodiac: true },
-  { id: 'cochon', hz: '猪', py: 'zhu1', fr: 'Cochon', price: 120, bg: '#f9e0e6', zodiac: true },
-  { id: 'palais', hz: '宫殿', py: 'gong1 dian4', fr: 'Palais impérial', price: 300, bg: '#f6dcc8' },
-  { id: 'chrysantheme', hz: '菊花', py: 'ju2 hua1', fr: 'Chrysanthème', price: 90, bg: '#fbefd0' },
-  { id: 'flocon', hz: '雪花', py: 'xue3 hua1', fr: 'Flocon de neige', price: 90, bg: '#e3eef8' },
-  { id: 'saule', hz: '柳树', py: 'liu3 shu4', fr: 'Saule', price: 90, bg: '#e3f0dc' },
-  { id: 'soleil', hz: '太阳', py: 'tai4 yang2', fr: 'Soleil', price: 110, bg: '#fdf0c8' },
-  { id: 'lune', hz: '月亮', py: 'yue4 liang5', fr: 'Lune', price: 110, bg: '#e4e3f3' },
-  { id: 'avion', hz: '飞机', py: 'fei1 ji1', fr: 'Avion', price: 140, bg: '#e1ecf6' },
-  { id: 'taxi', hz: '出租车', py: 'chu1 zu1 che1', fr: 'Taxi', price: 140, bg: '#fdf3cf' },
-  { id: 'valise', hz: '行李箱', py: 'xing2 li5 xiang1', fr: 'Valise', price: 140, bg: '#fbe1d6' },
-  { id: 'mamie', hz: '奶奶', py: 'nai3 nai5', fr: 'Mamie', price: 160, bg: '#f6e2ea' },
-  { id: 'marchand', hz: '老板', py: 'lao3 ban3', fr: 'Le marchand', price: 200, bg: '#e4efd8' },
+  { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: tx('Panda'), price: 0, bg: '#e6efe1' },
+  { id: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: tx('Lanterne'), price: 0, bg: '#fbe1d6' },
+  { id: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: tx('Bambou'), price: 0, bg: '#e1efd6' },
+  { id: 'the', hz: '茶', py: 'cha2', fr: tx('Thé'), price: 80, bg: '#e9f0d8' },
+  { id: 'raviolis', hz: '饺子', py: 'jiao3 zi5', fr: tx('Raviolis'), price: 100, bg: '#f6ecd6' },
+  { id: 'gateau', hz: '月饼', py: 'yue4 bing3', fr: tx('Gâteau de lune'), price: 120, bg: '#f4e2c4' },
+  { id: 'hongbao', hz: '红包', py: 'hong2 bao1', fr: tx('Enveloppe rouge'), price: 150, bg: '#fbd9d2' },
+  { id: 'rat', hz: '鼠', py: 'shu3', fr: tx('Rat'), price: 120, bg: '#e7e4ef', zodiac: true },
+  { id: 'boeuf', hz: '牛', py: 'niu2', fr: tx('Bœuf'), price: 120, bg: '#efe4d8', zodiac: true },
+  { id: 'tigre', hz: '虎', py: 'hu3', fr: tx('Tigre'), price: 120, bg: '#fbe8cf', zodiac: true },
+  { id: 'lapin', hz: '兔', py: 'tu4', fr: tx('Lapin'), price: 120, bg: '#f1e9f2', zodiac: true },
+  { id: 'dragon', hz: '龙', py: 'long2', fr: tx('Dragon'), price: 400, bg: '#f9e7b8', zodiac: true },
+  { id: 'serpent', hz: '蛇', py: 'she2', fr: tx('Serpent'), price: 120, bg: '#e1efe3', zodiac: true },
+  { id: 'cheval', hz: '马', py: 'ma3', fr: tx('Cheval'), price: 120, bg: '#f0e3d6', zodiac: true },
+  { id: 'chevre', hz: '羊', py: 'yang2', fr: tx('Chèvre'), price: 120, bg: '#eef0e6', zodiac: true },
+  { id: 'singe', hz: '猴', py: 'hou2', fr: tx('Singe'), price: 120, bg: '#f3e6d4', zodiac: true },
+  { id: 'coq', hz: '鸡', py: 'ji1', fr: tx('Coq'), price: 120, bg: '#fbe0d6', zodiac: true },
+  { id: 'chien', hz: '狗', py: 'gou3', fr: tx('Chien'), price: 120, bg: '#ece6dc', zodiac: true },
+  { id: 'cochon', hz: '猪', py: 'zhu1', fr: tx('Cochon'), price: 120, bg: '#f9e0e6', zodiac: true },
+  { id: 'palais', hz: '宫殿', py: 'gong1 dian4', fr: tx('Palais impérial'), price: 300, bg: '#f6dcc8' },
+  { id: 'chrysantheme', hz: '菊花', py: 'ju2 hua1', fr: tx('Chrysanthème'), price: 90, bg: '#fbefd0' },
+  { id: 'flocon', hz: '雪花', py: 'xue3 hua1', fr: tx('Flocon de neige'), price: 90, bg: '#e3eef8' },
+  { id: 'saule', hz: '柳树', py: 'liu3 shu4', fr: tx('Saule'), price: 90, bg: '#e3f0dc' },
+  { id: 'soleil', hz: '太阳', py: 'tai4 yang2', fr: tx('Soleil'), price: 110, bg: '#fdf0c8' },
+  { id: 'lune', hz: '月亮', py: 'yue4 liang5', fr: tx('Lune'), price: 110, bg: '#e4e3f3' },
+  { id: 'avion', hz: '飞机', py: 'fei1 ji1', fr: tx('Avion'), price: 140, bg: '#e1ecf6' },
+  { id: 'taxi', hz: '出租车', py: 'chu1 zu1 che1', fr: tx('Taxi'), price: 140, bg: '#fdf3cf' },
+  { id: 'valise', hz: '行李箱', py: 'xing2 li5 xiang1', fr: tx('Valise'), price: 140, bg: '#fbe1d6' },
+  { id: 'mamie', hz: '奶奶', py: 'nai3 nai5', fr: tx('Mamie'), price: 160, bg: '#f6e2ea' },
+  { id: 'marchand', hz: '老板', py: 'lao3 ban3', fr: tx('Le marchand'), price: 200, bg: '#e4efd8' },
   // Rares : seulement dans le coffre du jour
-  { id: 'tetedragon', hz: '龙头', py: 'long2 tou2', fr: 'Tête de dragon', rare: 'coffre', bg: '#f3e3a8' },
-  { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: 'Fleur de prunier', rare: 'coffre', bg: '#fbe3ea' },
-  { id: 'eventail', hz: '扇子', py: 'shan4 zi5', fr: 'Éventail', rare: 'coffre', bg: '#f2e4f6' },
+  { id: 'tetedragon', hz: '龙头', py: 'long2 tou2', fr: tx('Tête de dragon'), rare: 'coffre', bg: '#f3e3a8' },
+  { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: tx('Fleur de prunier'), rare: 'coffre', bg: '#fbe3ea' },
+  { id: 'eventail', hz: '扇子', py: 'shan4 zi5', fr: tx('Éventail'), rare: 'coffre', bg: '#f2e4f6' },
   // Fêtes : à récupérer pendant les fêtes chinoises
-  { id: 'petards', hz: '鞭炮', py: 'bian1 pao4', fr: 'Pétards du Nouvel An', rare: 'fete', bg: '#fbd6cf' },
-  { id: 'lanternes', hz: '赏月', py: 'shang3 yue4', fr: 'Contempler la lune', rare: 'fete', bg: '#e6e4f3' },
-  { id: 'bateau', hz: '龙舟', py: 'long2 zhou1', fr: 'Bateau-dragon', rare: 'fete', bg: '#dceee8' },
-  { id: 'tangyuan', hz: '汤圆', py: 'tang1 yuan2', fr: 'Boulettes de riz', rare: 'fete', bg: '#fbe6ee' },
-  { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: 'Cerf-volant', rare: 'fete', bg: '#e3effa' },
-  { id: 'voielactee', hz: '银河', py: 'yin2 he2', fr: 'Voie lactée', rare: 'fete', bg: '#e2e0f2' },
-  { id: 'montagne', hz: '登高', py: 'deng1 gao1', fr: 'Grimper en hauteur', rare: 'fete', bg: '#e8ecdf' },
-  { id: 'bonhomme', hz: '雪人', py: 'xue3 ren2', fr: 'Bonhomme de neige', rare: 'fete', bg: '#e6f0f6' },
-  { id: 'labazhou', hz: '腊八粥', py: 'la4 ba1 zhou1', fr: 'Bouillie de Laba', rare: 'fete', bg: '#f3e6d6' },
+  { id: 'petards', hz: '鞭炮', py: 'bian1 pao4', fr: tx('Pétards du Nouvel An'), rare: 'fete', bg: '#fbd6cf' },
+  { id: 'lanternes', hz: '赏月', py: 'shang3 yue4', fr: tx('Contempler la lune'), rare: 'fete', bg: '#e6e4f3' },
+  { id: 'bateau', hz: '龙舟', py: 'long2 zhou1', fr: tx('Bateau-dragon'), rare: 'fete', bg: '#dceee8' },
+  { id: 'tangyuan', hz: '汤圆', py: 'tang1 yuan2', fr: tx('Boulettes de riz'), rare: 'fete', bg: '#fbe6ee' },
+  { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: tx('Cerf-volant'), rare: 'fete', bg: '#e3effa' },
+  { id: 'voielactee', hz: '银河', py: 'yin2 he2', fr: tx('Voie lactée'), rare: 'fete', bg: '#e2e0f2' },
+  { id: 'montagne', hz: '登高', py: 'deng1 gao1', fr: tx('Grimper en hauteur'), rare: 'fete', bg: '#e8ecdf' },
+  { id: 'bonhomme', hz: '雪人', py: 'xue3 ren2', fr: tx('Bonhomme de neige'), rare: 'fete', bg: '#e6f0f6' },
+  { id: 'labazhou', hz: '腊八粥', py: 'la4 ba1 zhou1', fr: tx('Bouillie de Laba'), rare: 'fete', bg: '#f3e6d6' },
   // Débloquées par la progression
-  { id: 'dragonor', hz: '金龙', py: 'jin1 long2', fr: 'Dragon d’or', price: 0, bg: '#f9e7b8', unlock: { type: 'level', need: 20 } },
-  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', price: 0, bg: '#dff0ec', unlock: { type: 'brevets', need: 3 } },
-  { id: 'tortue', hz: '龟', py: 'gui1', fr: 'Tortue sacrée', price: 0, bg: '#e4efe0', unlock: { type: 'streak', need: 14 } },
-  { id: 'carpe', hz: '鱼', py: 'yu2', fr: 'Poisson porte-bonheur', price: 0, bg: '#dfeaf3', unlock: { type: 'words', need: 100 } },
-  { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', price: 0, bg: '#f8e4ee', unlock: { type: 'lessons', need: 8 } },
-  { id: 'baguettes', hz: '筷子', py: 'kuai4 zi5', fr: 'Baguettes', price: 0, bg: '#f3e8d8', unlock: { type: 'lessons', need: 3 } },
-  { id: 'theiere', hz: '茶壶', py: 'cha2 hu2', fr: 'Théière', price: 0, bg: '#e6eedd', unlock: { type: 'streak', need: 3 } },
-  { id: 'nouilles', hz: '面条', py: 'mian4 tiao2', fr: 'Nouilles', price: 0, bg: '#f7ead2', unlock: { type: 'words', need: 30 } },
-  { id: 'mahjong', hz: '麻将', py: 'ma2 jiang4', fr: 'Mahjong', price: 0, bg: '#e4efe6', unlock: { type: 'games', need: 4 } },
-  { id: 'opera', hz: '京剧', py: 'jing1 ju4', fr: 'Opéra de Pékin', price: 0, bg: '#f6dede', unlock: { type: 'scenes', need: 3 } },
-  { id: 'lion', hz: '舞狮', py: 'wu3 shi1', fr: 'Danse du lion', price: 0, bg: '#fbe9cc', unlock: { type: 'friends', need: 3 } },
-  { id: 'feuxartifice', hz: '烟花', py: 'yan1 hua1', fr: 'Feux d’artifice', price: 0, bg: '#e3e2f0', unlock: { type: 'fetes', need: 3 } },
-  { id: 'pinceau', hz: '毛笔', py: 'mao2 bi3', fr: 'Pinceau', price: 0, bg: '#ece6dc', unlock: { type: 'scrolls', need: 3 } },
-  { id: 'bubbletea', hz: '奶茶', py: 'nai3 cha2', fr: 'Thé au lait', price: 0, bg: '#f2e6da', unlock: { type: 'stories', need: 5 } },
-  { id: 'boussole', hz: '指南针', py: 'zhi3 nan2 zhen1', fr: 'Boussole', price: 0, bg: '#e2ecf2', unlock: { type: 'lessons', need: 12 } },
-  { id: 'peche', hz: '寿桃', py: 'shou4 tao2', fr: 'Pêche de longévité', price: 0, bg: '#fbe3d8', unlock: { type: 'streak', need: 30 } },
-  { id: 'pleinelune', hz: '满月', py: 'man3 yue4', fr: 'Pleine lune', price: 0, bg: '#e9e7f3', unlock: { type: 'level', need: 30 } },
+  { id: 'dragonor', hz: '金龙', py: 'jin1 long2', fr: tx('Dragon d’or'), price: 0, bg: '#f9e7b8', unlock: { type: 'level', need: 20 } },
+  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: tx('Paon'), price: 0, bg: '#dff0ec', unlock: { type: 'brevets', need: 3 } },
+  { id: 'tortue', hz: '龟', py: 'gui1', fr: tx('Tortue sacrée'), price: 0, bg: '#e4efe0', unlock: { type: 'streak', need: 14 } },
+  { id: 'carpe', hz: '鱼', py: 'yu2', fr: tx('Poisson porte-bonheur'), price: 0, bg: '#dfeaf3', unlock: { type: 'words', need: 100 } },
+  { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: tx('Lotus'), price: 0, bg: '#f8e4ee', unlock: { type: 'lessons', need: 8 } },
+  { id: 'baguettes', hz: '筷子', py: 'kuai4 zi5', fr: tx('Baguettes'), price: 0, bg: '#f3e8d8', unlock: { type: 'lessons', need: 3 } },
+  { id: 'theiere', hz: '茶壶', py: 'cha2 hu2', fr: tx('Théière'), price: 0, bg: '#e6eedd', unlock: { type: 'streak', need: 3 } },
+  { id: 'nouilles', hz: '面条', py: 'mian4 tiao2', fr: tx('Nouilles'), price: 0, bg: '#f7ead2', unlock: { type: 'words', need: 30 } },
+  { id: 'mahjong', hz: '麻将', py: 'ma2 jiang4', fr: tx('Mahjong'), price: 0, bg: '#e4efe6', unlock: { type: 'games', need: 4 } },
+  { id: 'opera', hz: '京剧', py: 'jing1 ju4', fr: tx('Opéra de Pékin'), price: 0, bg: '#f6dede', unlock: { type: 'scenes', need: 3 } },
+  { id: 'lion', hz: '舞狮', py: 'wu3 shi1', fr: tx('Danse du lion'), price: 0, bg: '#fbe9cc', unlock: { type: 'friends', need: 3 } },
+  { id: 'feuxartifice', hz: '烟花', py: 'yan1 hua1', fr: tx('Feux d’artifice'), price: 0, bg: '#e3e2f0', unlock: { type: 'fetes', need: 3 } },
+  { id: 'pinceau', hz: '毛笔', py: 'mao2 bi3', fr: tx('Pinceau'), price: 0, bg: '#ece6dc', unlock: { type: 'scrolls', need: 3 } },
+  { id: 'bubbletea', hz: '奶茶', py: 'nai3 cha2', fr: tx('Thé au lait'), price: 0, bg: '#f2e6da', unlock: { type: 'stories', need: 5 } },
+  { id: 'boussole', hz: '指南针', py: 'zhi3 nan2 zhen1', fr: tx('Boussole'), price: 0, bg: '#e2ecf2', unlock: { type: 'lessons', need: 12 } },
+  { id: 'peche', hz: '寿桃', py: 'shou4 tao2', fr: tx('Pêche de longévité'), price: 0, bg: '#fbe3d8', unlock: { type: 'streak', need: 30 } },
+  { id: 'pleinelune', hz: '满月', py: 'man3 yue4', fr: tx('Pleine lune'), price: 0, bg: '#e9e7f3', unlock: { type: 'level', need: 30 } },
 ];
 export const avatarOf = id => AVATARS.find(a => a.id === id) || AVATARS[0];
 
 export const SKINS = [
-  { id: 'vermillon', hz: '朱砂', fr: 'Vermillon', price: 0, color: '#c23b22' },
-  { id: 'jade', hz: '翡翠', fr: 'Jade', price: 150, color: '#1f8a6a' },
-  { id: 'porcelaine', hz: '青花', fr: 'Porcelaine bleue', price: 200, color: '#2b5aa8' },
-  { id: 'encre', hz: '水墨', fr: 'Encre de Chine', price: 250, color: '#3a3633' },
-  { id: 'pourpre', hz: '紫禁', fr: 'Pourpre impérial', price: 300, color: '#7a2e8c' },
-  { id: 'or', hz: '黄金', fr: 'Or impérial', price: 400, color: '#b07d12' },
-  { id: 'vertbambou', hz: '竹青', fr: 'Vert bambou', price: 0, color: '#4f7a3a', unlock: { type: 'lessons', need: 4 } },
-  { id: 'nuit', hz: '星夜', fr: 'Nuit étoilée', price: 0, color: '#2c3e6b', unlock: { type: 'streak', need: 7 } },
-  { id: 'lune', hz: '月白', fr: 'Blanc lunaire', price: 0, color: '#7d8aa3', unlock: { type: 'words', need: 50 } },
-  { id: 'cerisier', hz: '樱粉', fr: 'Rose cerisier', price: 0, color: '#c8557a', unlock: { type: 'brevets', need: 1 } },
-  { id: 'soie', hz: '丝绸', fr: 'Rouge soie', price: 120, color: '#a3172a' },
-  { id: 'ocre', hz: '赭石', fr: 'Ocre', price: 0, color: '#a0592a', unlock: { type: 'scenes', need: 3 } },
-  { id: 'turquoise', hz: '松石', fr: 'Turquoise', price: 0, color: '#11717e', unlock: { type: 'friends', need: 3 } },
-  { id: 'prune', hz: '绛紫', fr: 'Prune', price: 0, color: '#7b3f61', unlock: { type: 'fetes', need: 2 } },
-  { id: 'celadon', hz: '青瓷', fr: 'Céladon', price: 0, color: '#3a7366', unlock: { type: 'traced', need: 25 } },
-  { id: 'brunthe', hz: '茶褐', fr: 'Brun thé', price: 0, color: '#7a5636', unlock: { type: 'level', need: 15 } },
-  { id: 'olive', hz: '橄榄', fr: 'Olive', price: 140, color: '#66721e' },
-  { id: 'ardoise', hz: '石青', fr: 'Bleu ardoise', price: 160, color: '#4b6070' },
-  { id: 'paon', hz: '孔雀', fr: 'Bleu paon', price: 180, color: '#0e6d8f' },
-  { id: 'indigo', hz: '靛青', fr: 'Indigo', price: 220, color: '#3b4a9c' },
-  { id: 'pecher', hz: '桃红', fr: 'Fleur de pêcher', price: 220, color: '#c2306b' },
+  { id: 'vermillon', hz: '朱砂', fr: tx('Vermillon'), price: 0, color: '#c23b22' },
+  { id: 'jade', hz: '翡翠', fr: tx('Jade'), price: 150, color: '#1f8a6a' },
+  { id: 'porcelaine', hz: '青花', fr: tx('Porcelaine bleue'), price: 200, color: '#2b5aa8' },
+  { id: 'encre', hz: '水墨', fr: tx('Encre de Chine'), price: 250, color: '#3a3633' },
+  { id: 'pourpre', hz: '紫禁', fr: tx('Pourpre impérial'), price: 300, color: '#7a2e8c' },
+  { id: 'or', hz: '黄金', fr: tx('Or impérial'), price: 400, color: '#b07d12' },
+  { id: 'vertbambou', hz: '竹青', fr: tx('Vert bambou'), price: 0, color: '#4f7a3a', unlock: { type: 'lessons', need: 4 } },
+  { id: 'nuit', hz: '星夜', fr: tx('Nuit étoilée'), price: 0, color: '#2c3e6b', unlock: { type: 'streak', need: 7 } },
+  { id: 'lune', hz: '月白', fr: tx('Blanc lunaire'), price: 0, color: '#7d8aa3', unlock: { type: 'words', need: 50 } },
+  { id: 'cerisier', hz: '樱粉', fr: tx('Rose cerisier'), price: 0, color: '#c8557a', unlock: { type: 'brevets', need: 1 } },
+  { id: 'soie', hz: '丝绸', fr: tx('Rouge soie'), price: 120, color: '#a3172a' },
+  { id: 'ocre', hz: '赭石', fr: tx('Ocre'), price: 0, color: '#a0592a', unlock: { type: 'scenes', need: 3 } },
+  { id: 'turquoise', hz: '松石', fr: tx('Turquoise'), price: 0, color: '#11717e', unlock: { type: 'friends', need: 3 } },
+  { id: 'prune', hz: '绛紫', fr: tx('Prune'), price: 0, color: '#7b3f61', unlock: { type: 'fetes', need: 2 } },
+  { id: 'celadon', hz: '青瓷', fr: tx('Céladon'), price: 0, color: '#3a7366', unlock: { type: 'traced', need: 25 } },
+  { id: 'brunthe', hz: '茶褐', fr: tx('Brun thé'), price: 0, color: '#7a5636', unlock: { type: 'level', need: 15 } },
+  { id: 'olive', hz: '橄榄', fr: tx('Olive'), price: 140, color: '#66721e' },
+  { id: 'ardoise', hz: '石青', fr: tx('Bleu ardoise'), price: 160, color: '#4b6070' },
+  { id: 'paon', hz: '孔雀', fr: tx('Bleu paon'), price: 180, color: '#0e6d8f' },
+  { id: 'indigo', hz: '靛青', fr: tx('Indigo'), price: 220, color: '#3b4a9c' },
+  { id: 'pecher', hz: '桃红', fr: tx('Fleur de pêcher'), price: 220, color: '#c2306b' },
 ];
 
 // Cadres autour de l'image de profil (boutique)
 export const FRAMES = [
-  { id: 'fil', hz: '红绳', py: 'hong2 sheng2', fr: 'Fil rouge', price: 100 },
-  { id: 'or', hz: '金边', py: 'jin1 bian1', fr: 'Bordure d’or', price: 120 },
-  { id: 'jade', hz: '玉环', py: 'yu4 huan2', fr: 'Anneau de jade', price: 150 },
-  { id: 'nuages', hz: '祥云', py: 'xiang2 yun2', fr: 'Nuages porte-bonheur', price: 200 },
-  { id: 'dragon', hz: '龙鳞', py: 'long2 lin2', fr: 'Écailles de dragon', price: 300 },
-  { id: 'prunier', hz: '梅枝', py: 'mei2 zhi1', fr: 'Branche de prunier', price: 160 },
-  { id: 'bambou', hz: '竹影', py: 'zhu2 ying3', fr: 'Ombre de bambou', price: 180 },
-  { id: 'lotus', hz: '荷塘', py: 'he2 tang2', fr: 'Étang de lotus', price: 220 },
-  { id: 'fenetre', hz: '花窗', py: 'hua1 chuang1', fr: 'Fenêtre ajourée', price: 260 },
+  { id: 'fil', hz: '红绳', py: 'hong2 sheng2', fr: tx('Fil rouge'), price: 100 },
+  { id: 'or', hz: '金边', py: 'jin1 bian1', fr: tx('Bordure d’or'), price: 120 },
+  { id: 'jade', hz: '玉环', py: 'yu4 huan2', fr: tx('Anneau de jade'), price: 150 },
+  { id: 'nuages', hz: '祥云', py: 'xiang2 yun2', fr: tx('Nuages porte-bonheur'), price: 200 },
+  { id: 'dragon', hz: '龙鳞', py: 'long2 lin2', fr: tx('Écailles de dragon'), price: 300 },
+  { id: 'prunier', hz: '梅枝', py: 'mei2 zhi1', fr: tx('Branche de prunier'), price: 160 },
+  { id: 'bambou', hz: '竹影', py: 'zhu2 ying3', fr: tx('Ombre de bambou'), price: 180 },
+  { id: 'lotus', hz: '荷塘', py: 'he2 tang2', fr: tx('Étang de lotus'), price: 220 },
+  { id: 'fenetre', hz: '花窗', py: 'hua1 chuang1', fr: tx('Fenêtre ajourée'), price: 260 },
   // Cadres prestigieux : gagnés par un exploit, avec une lueur animée
-  { id: 'panlong', hz: '盘龙', py: 'pan2 long2', fr: 'Dragon enroulé', price: 0, rare: true, unlock: { type: 'lessons', need: 16 } },
-  { id: 'fenghuang', hz: '丹凤', py: 'dan1 feng4', fr: 'Phénix vermillon', price: 0, rare: true, unlock: { type: 'streak', need: 60 } },
-  { id: 'haishui', hz: '海水江崖', py: 'hai3 shui3|jiang1 ya2', fr: 'Vagues et montagnes', price: 0, rare: true, unlock: { type: 'words', need: 250 } },
+  { id: 'panlong', hz: '盘龙', py: 'pan2 long2', fr: tx('Dragon enroulé'), price: 0, rare: true, unlock: { type: 'lessons', need: 16 } },
+  { id: 'fenghuang', hz: '丹凤', py: 'dan1 feng4', fr: tx('Phénix vermillon'), price: 0, rare: true, unlock: { type: 'streak', need: 60 } },
+  { id: 'haishui', hz: '海水江崖', py: 'hai3 shui3|jiang1 ya2', fr: tx('Vagues et montagnes'), price: 0, rare: true, unlock: { type: 'words', need: 250 } },
 ];
 export const frameOf = id => FRAMES.find(f => f.id === id);
 
 // Objets utiles (boutique)
 export const OBJETS = [
-  { id: 'lanterne', art: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: 'Lanterne de série', price: 50, max: 2,
-    desc: 'Si vous oubliez un jour, elle s’allume à votre place : votre série de jours continue. On peut en garder 2.' },
-  { id: 'encens', art: 'encens', hz: '香', py: 'xiang1', fr: 'Bâton d’encens', price: 60,
-    desc: 'Il s’allume dès l’achat : toute l’XP gagnée compte double pendant 30 minutes.' },
-  { id: 'fudai', art: 'fudai', hz: '福袋', py: 'fu2 dai4', fr: 'Sac surprise', price: 100,
-    desc: 'Le sac porte-bonheur : une image, une couleur ou un cadre au hasard, parfois une image rare du coffre.' },
+  { id: 'lanterne', art: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: tx('Lanterne de série'), price: 50, max: 2,
+    desc: tx('Si vous oubliez un jour, elle s’allume à votre place : votre série de jours continue. On peut en garder 2.') },
+  { id: 'encens', art: 'encens', hz: '香', py: 'xiang1', fr: tx('Bâton d’encens'), price: 60,
+    desc: tx('Il s’allume dès l’achat : toute l’XP gagnée compte double pendant 30 minutes.') },
+  { id: 'fudai', art: 'fudai', hz: '福袋', py: 'fu2 dai4', fr: tx('Sac surprise'), price: 100,
+    desc: tx('Le sac porte-bonheur : une image, une couleur ou un cadre au hasard, parfois une image rare du coffre.') },
 ];
 
 // Défis du jour possibles
 const CHALLENGES = [
-  { id: 'correct', target: 10, label: 'Donner 10 bonnes réponses' },
-  { id: 'tones', target: 8, label: 'Reconnaître 8 tons à l’oreille' },
-  { id: 'cards', target: 15, label: 'Réviser 15 cartes' },
-  { id: 'trace', target: 2, label: 'Tracer 2 caractères' },
-  { id: 'part', target: 2, label: 'Terminer 2 parties de la série' },
-  { id: 'combo', target: 6, label: 'Faire un combo de 6' },
-  { id: 'speak', target: 3, label: 'Prononcer 3 mots' },
-  { id: 'ordre', target: 3, label: 'Remettre 3 phrases dans l’ordre' },
+  { id: 'correct', target: 10, label: tx('Donner 10 bonnes réponses') },
+  { id: 'tones', target: 8, label: tx('Reconnaître 8 tons à l’oreille') },
+  { id: 'cards', target: 15, label: tx('Réviser 15 cartes') },
+  { id: 'trace', target: 2, label: tx('Tracer 2 caractères') },
+  { id: 'part', target: 2, label: tx('Terminer 2 parties de la série') },
+  { id: 'combo', target: 6, label: tx('Faire un combo de 6') },
+  { id: 'speak', target: 3, label: tx('Prononcer 3 mots') },
+  { id: 'ordre', target: 3, label: tx('Remettre 3 phrases dans l’ordre') },
 ];
 
 /* ---------- État ---------- */
 
 // Titres de lettré : affichés sous le pseudo, débloqués par la progression
 export const TITLES = [
-  { id: 'tons', zh: '声调大师', fr: 'Maître des tons', unlock: { type: 'tones', need: 50 } },
-  { id: 'calligraphe', zh: '书法家', fr: 'Calligraphe', unlock: { type: 'traced', need: 10 } },
-  { id: 'assidu', zh: '勤学士', fr: 'Lettré assidu', unlock: { type: 'streak', need: 7 } },
-  { id: 'erudit', zh: '博学君子', fr: 'Érudit', unlock: { type: 'words', need: 150 } },
-  { id: 'joueur', zh: '游侠', fr: 'Joueur', unlock: { type: 'games', need: 4 } },
-  { id: 'conteur', zh: '说书人', fr: 'Conteur', unlock: { type: 'stories', need: 8 } },
-  { id: 'voyageur', zh: '远行客', fr: 'Voyageur', unlock: { type: 'lessons', need: 16 } },
-  { id: 'laureat', zh: '文魁', fr: 'Lauréat des brevets', unlock: { type: 'brevets', need: 5 } },
-  { id: 'vedette', zh: '名角', fr: 'Vedette de la scène', unlock: { type: 'scenes', need: 6 } },
-  { id: 'moke', zh: '墨客', fr: 'Lettré de l’encre', unlock: { type: 'scrolls', need: 3 } },
-  { id: 'zhiyin', zh: '知音', fr: 'Ami fidèle', unlock: { type: 'friends', need: 5 } },
-  { id: 'festif', zh: '节庆达人', fr: 'Expert des fêtes', unlock: { type: 'fetes', need: 3 } },
-  { id: 'jardinier', zh: '园丁', fr: 'Jardinier', unlock: { type: 'garden', need: 15 } },
-  { id: 'sage', zh: '圣贤', fr: 'Sage', unlock: { type: 'words', need: 300 } },
-  { id: 'perseverant', zh: '持之以恒', fr: 'Persévérant', unlock: { type: 'streak', need: 30 } },
-  { id: 'daru', zh: '大儒', fr: 'Grand lettré', unlock: { type: 'level', need: 30 } },
+  { id: 'tons', zh: '声调大师', fr: tx('Maître des tons'), unlock: { type: 'tones', need: 50 } },
+  { id: 'calligraphe', zh: '书法家', fr: tx('Calligraphe'), unlock: { type: 'traced', need: 10 } },
+  { id: 'assidu', zh: '勤学士', fr: tx('Lettré assidu'), unlock: { type: 'streak', need: 7 } },
+  { id: 'erudit', zh: '博学君子', fr: tx('Érudit'), unlock: { type: 'words', need: 150 } },
+  { id: 'joueur', zh: '游侠', fr: tx('Joueur'), unlock: { type: 'games', need: 4 } },
+  { id: 'conteur', zh: '说书人', fr: tx('Conteur'), unlock: { type: 'stories', need: 8 } },
+  { id: 'voyageur', zh: '远行客', fr: tx('Voyageur'), unlock: { type: 'lessons', need: 16 } },
+  { id: 'laureat', zh: '文魁', fr: tx('Lauréat des brevets'), unlock: { type: 'brevets', need: 5 } },
+  { id: 'vedette', zh: '名角', fr: tx('Vedette de la scène'), unlock: { type: 'scenes', need: 6 } },
+  { id: 'moke', zh: '墨客', fr: tx('Lettré de l’encre'), unlock: { type: 'scrolls', need: 3 } },
+  { id: 'zhiyin', zh: '知音', fr: tx('Ami fidèle'), unlock: { type: 'friends', need: 5 } },
+  { id: 'festif', zh: '节庆达人', fr: tx('Expert des fêtes'), unlock: { type: 'fetes', need: 3 } },
+  { id: 'jardinier', zh: '园丁', fr: tx('Jardinier'), unlock: { type: 'garden', need: 15 } },
+  { id: 'sage', zh: '圣贤', fr: tx('Sage'), unlock: { type: 'words', need: 300 } },
+  { id: 'perseverant', zh: '持之以恒', fr: tx('Persévérant'), unlock: { type: 'streak', need: 30 } },
+  { id: 'daru', zh: '大儒', fr: tx('Grand lettré'), unlock: { type: 'level', need: 30 } },
 ];
 
 const g = {
@@ -290,10 +291,10 @@ function progressChallenge(id, amount = 1, mode = 'add') {
   g.daily.prog[id] = mode === 'max' ? Math.max(cur, amount) : cur + amount;
   if (g.daily.prog[id] >= c.target) {
     g.daily.done[id] = true;
-    gain(40, 15, `Défi réussi : ${c.label}`);
+    gain(40, 15, tx('Défi réussi : {defi}', { defi: c.label }));
     if (!g.daily.bonus && g.daily.ids.every(x => g.daily.done[x])) {
       g.daily.bonus = true;
-      gain(50, 20, 'Les 3 défis du jour sont réussis !');
+      gain(50, 20, tx('Les 3 défis du jour sont réussis !'));
     }
   }
 }
@@ -308,9 +309,9 @@ let playing = false;
 
 function gain(x, c = Math.floor(x / 8), why = '') {
   // Bao dort : les jeux rapportent moitié moins d'XP et de pièces (apprendre n'est jamais freiné)
-  if (playing && asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (Bao dort : gains ÷ 2)` : 'Bao dort : gains ÷ 2'; }
+  if (playing && asleep()) { x /= 2; c = Math.floor(c / 2); why = why ? `${why} (${tx('Bao dort : gains ÷ 2')})` : tx('Bao dort : gains ÷ 2'); }
   // Encens allumé : XP double
-  if (boostLeft()) { x *= 2; why = why ? `${why} · encens : XP × 2` : 'Encens : XP × 2'; }
+  if (boostLeft()) { x *= 2; why = why ? `${why} · ${tx('encens : XP × 2')}` : tx('Encens : XP × 2'); }
   const before = levelInfo().lv;
   g.xp += Math.round(x);
   g.coins += c;
@@ -387,7 +388,7 @@ function checkGoal() {
   if (g.goalDay !== today() && todayCount() >= settings.goal) {
     g.goalDay = today();
     persist();
-    gain(50, 10, 'Objectif du jour atteint !');
+    gain(50, 10, tx('Objectif du jour atteint !'));
   }
 }
 
@@ -395,7 +396,7 @@ function checkGoal() {
 export function earnCoins(n, why = '') {
   g.coins += n;
   persist();
-  pop(`+${n} pièces`, why);
+  pop(tx('+{n} pièces', { n }), why);
 }
 // Dépense de pièces (jardin) ; renvoie false s'il n'y en a pas assez
 export function spendCoins(n) {
@@ -444,21 +445,21 @@ export function reward(event, ctx = {}) {
     case 'speak-ok': g.counts.spoken++; gain(12 * mult); progressChallenge('speak'); break;
     // Tracé : 15 XP sans faute, 8 sinon ; de mémoire (sans modèle) : 20 ou 10. Les indices réduisent l'XP.
     case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 20 : 10) : (ctx.perfect ? 15 : 8)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
-    case 'fete-mission': gain(30, 10, 'Mission de fête réussie !'); break;
-    case 'part': gain(30, 8, 'Partie terminée !'); progressChallenge('part'); break;
-    case 'lesson': gain(100, 30, 'Unité terminée !'); break;
-    case 'brevet': gain(150, 60, 'Brevet obtenu !'); break;
-    case 'story': gain(40, 15, 'Histoire comprise !'); break;
+    case 'fete-mission': gain(30, 10, tx('Mission de fête réussie !')); break;
+    case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); break;
+    case 'lesson': gain(100, 30, tx('Unité terminée !')); break;
+    case 'brevet': gain(150, 60, tx('Brevet obtenu !')); break;
+    case 'story': gain(40, 15, tx('Histoire comprise !')); break;
     case 'game':
       g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
       g.counts.played = (g.counts.played || 0) + 1;
-      gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), 'Partie terminée !');
+      gain(Math.min(ctx.xp || 10, 150), Math.round((ctx.xp || 10) / 6), tx('Partie terminée !'));
       tire('jeu');
       break;
-    case 'exam': gain(300, 150, 'Examen impérial réussi !'); break;
-    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), 'Scène réussie !'); tire('scene'); break;
+    case 'exam': gain(300, 150, tx('Examen impérial réussi !')); break;
+    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), tx('Scène réussie !')); tire('scene'); break;
     case 'quiz-end':
-      if (ctx.perfect) gain(50 * mult, 20, 'Sans faute !');
+      if (ctx.perfect) gain(50 * mult, 20, tx('Sans faute !'));
       if (ctx.perfect) { g.counts.perfect = (g.counts.perfect || 0) + 1; unlock('perfect'); }
       if (ctx.perfect && ctx.expert) unlock('expert');
       break;
@@ -521,15 +522,15 @@ function flush() {
     html = `
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
-        <p class="eyebrow">Niveau supérieur</p>
+        <p class="eyebrow">${tx('Niveau supérieur')}</p>
         <div class="reward-level">${item.lv}</div>
         ${gr ? `
-          <p class="small muted">Nouveau grade impérial</p>
+          <p class="small muted">${tx('Nouveau grade impérial')}</p>
           ${sealHTML(gr.hz, 'big')}
           <h3>${gr.fr}</h3>
-          <p class="small">${pinyinHTML(gr.py)} — ${gr.desc}</p>` : `<h3>Bravo, continuez !</h3>`}
-        <p class="reward-coins">${coinIcon()} +25 pièces</p>
-        <button class="btn wide" data-act="reward-close">Continuer</button>
+          <p class="small">${pinyinHTML(gr.py)} — ${gr.desc}</p>` : `<h3>${tx('Bravo, continuez !')}</h3>`}
+        <p class="reward-coins">${coinIcon()} ${tx('+25 pièces')}</p>
+        <button class="btn wide" data-act="reward-close">${tx('Continuer')}</button>
       </div>`;
   } else if (item.type === 'trophy') {
     const tr = TROPHIES.find(x => x.id === item.id);
@@ -538,24 +539,24 @@ function flush() {
     html = `
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
-        <p class="eyebrow">Trophée ${TIERS[item.tier].fr.toLowerCase()}</p>
+        <p class="eyebrow">${[null, tx('Trophée bronze'), tx('Trophée argent'), tx('Trophée or')][item.tier]}</p>
         <div class="reward-cup"><span class="troph-cup">${trophyCup(item.tier)}<span class="troph-ic">${art(tr.art)}</span></span></div>
         <h3>${esc(tr.fr)} <span class="hz-inline">${hz(tr.zh)}</span></h3>
         <p class="small muted">${esc(cap(tr.desc(tr.need[item.tier - 1])))}</p>
-        <p class="reward-coins">${coinIcon()} +${won} pièces</p>
-        <button class="btn wide" data-act="reward-close">Magnifique !</button>
+        <p class="reward-coins">${coinIcon()} ${tx('+{n} pièces', { n: won })}</p>
+        <button class="btn wide" data-act="reward-close">${tx('Magnifique !')}</button>
       </div>`;
   } else {
     const b = BADGES.find(x => x[0] === item.id);
     html = `
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
-        <p class="eyebrow">Badge débloqué</p>
+        <p class="eyebrow">${tx('Badge débloqué')}</p>
         ${sealHTML(b[1], 'big round')}
         <h3>${b[2]}</h3>
         <p class="small muted">${b[3]}</p>
-        <p class="reward-coins">${coinIcon()} +50 pièces</p>
-        <button class="btn wide" data-act="reward-close">Super !</button>
+        <p class="reward-coins">${coinIcon()} ${tx('+50 pièces')}</p>
+        <button class="btn wide" data-act="reward-close">${tx('Super !')}</button>
       </div>`;
   }
   box.innerHTML = html;
@@ -580,12 +581,12 @@ export function openGrades() {
   const { lv } = levelInfo();
   openSheet(`
     <div class="sheet-list">
-      <h2>Les examens impériaux</h2>
-      <p class="muted small">Pendant plus de 1 300 ans, la Chine a recruté ses fonctionnaires par des examens. Gagnez de l’expérience pour gravir les grades !</p>
+      <h2>${tx('Les examens impériaux')}</h2>
+      <p class="muted small">${tx('Pendant plus de 1 300 ans, la Chine a recruté ses fonctionnaires par des examens. Gagnez de l’expérience pour gravir les grades !')}</p>
       <ol class="grade-ladder">${GRADES.map(gr => `
         <li class="${lv >= gr.lv ? 'got' : ''} ${gradeOf(lv) === gr ? 'current' : ''}">
           ${sealHTML(gr.hz)}
-          <div><b>${gr.fr}</b> <span class="muted small">· niveau ${gr.lv}</span><br><span class="small">${pinyinHTML(gr.py)}</span><br><span class="small muted">${gr.desc}</span></div>
+          <div><b>${gr.fr}</b> <span class="muted small">· ${tx('niveau {n}', { n: gr.lv })}</span><br><span class="small">${pinyinHTML(gr.py)}</span><br><span class="small muted">${gr.desc}</span></div>
         </li>`).join('')}</ol>
     </div>`);
 }
@@ -593,7 +594,7 @@ export function openGrades() {
 export function openBadges() {
   openSheet(`
     <div class="sheet-list">
-      <h2>Badges <span class="muted small">${badgeCount()} / ${BADGES.length}</span></h2>
+      <h2>${tx('Badges')} <span class="muted small">${badgeCount()} / ${BADGES.length}</span></h2>
       <div class="badge-grid">${BADGES.map(([id, ch, name, cond]) => `
         <div class="badge ${hasBadge(id) ? 'got' : ''}">
           ${sealHTML(ch, 'round')}
@@ -771,7 +772,7 @@ export function claimFestival(fete) {
   if (!already) g.avatars.push(fete.avatar);
   g.coins += 100;
   persist();
-  gain(60, 0, 'Événement de fête terminé !');
+  gain(60, 0, tx('Événement de fête terminé !'));
   checkBadges();
   return { avatar: avatarOf(fete.avatar), coins: 100, already };
 }
@@ -780,20 +781,20 @@ export const festivalClaimed = fete => !!(g.festivals || {})[`${fete.id}-${fete.
 /* ---------- Déblocages progressifs (images, couleurs, titres) ---------- */
 
 const UNLOCK_TEXT = {
-  level: n => `niveau ${n}`,
-  lessons: n => `${n} unités`,
-  streak: n => `série de ${n} jours`,
-  words: n => `${n} mots maîtrisés`,
-  brevets: n => `${n} brevet${n > 1 ? 's' : ''}`,
-  stories: n => `${n} histoires lues`,
-  games: n => `${n} mini-jeux essayés`,
-  tones: n => `${n} tons reconnus`,
-  traced: n => `${n} caractères tracés`,
-  scenes: n => `${n} scènes du jeu de rôle`,
-  scrolls: n => `${n} rouleau${n > 1 ? 'x' : ''} de calligraphie`,
-  friends: n => `${n} ami${n > 1 ? 's' : ''}`,
-  fetes: n => `${n} fête${n > 1 ? 's' : ''} chinoise${n > 1 ? 's' : ''}`,
-  garden: n => `${n} éléments du jardin`,
+  level: n => tx('niveau {n}', { n }),
+  lessons: n => tx('{n} unités', { n }),
+  streak: n => tx('série de {n} jours', { n }),
+  words: n => tx('{n} mots maîtrisés', { n }),
+  brevets: n => tx('{n} brevet|{n} brevets', { n }),
+  stories: n => tx('{n} histoires lues', { n }),
+  games: n => tx('{n} mini-jeux essayés', { n }),
+  tones: n => tx('{n} tons reconnus', { n }),
+  traced: n => tx('{n} caractères tracés', { n }),
+  scenes: n => tx('{n} scènes du jeu de rôle', { n }),
+  scrolls: n => tx('{n} rouleau de calligraphie|{n} rouleaux de calligraphie', { n }),
+  friends: n => tx('{n} ami|{n} amis', { n }),
+  fetes: n => tx('{n} fête chinoise|{n} fêtes chinoises', { n }),
+  garden: n => tx('{n} éléments du jardin', { n }),
 };
 export const unlockHint = u => (u ? `<svg class="art lock-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ${UNLOCK_TEXT[u.type](u.need)}` : '');
 
@@ -830,16 +831,16 @@ function progressUnlocks() {
   const f = unlockFacts();
   g.titles = g.titles || {};
   AVATARS.forEach(a => {
-    if (metUnlock(a.unlock, f) && !g.avatars.includes(a.id)) { g.avatars.push(a.id); toast(`Image débloquée : ${a.fr}`); }
+    if (metUnlock(a.unlock, f) && !g.avatars.includes(a.id)) { g.avatars.push(a.id); toast(tx('Image débloquée : {nom}', { nom: a.fr })); }
   });
   SKINS.forEach(sk => {
-    if (metUnlock(sk.unlock, f) && !g.skins.includes(sk.id)) { g.skins.push(sk.id); toast(`Couleur débloquée : ${sk.fr}`); }
+    if (metUnlock(sk.unlock, f) && !g.skins.includes(sk.id)) { g.skins.push(sk.id); toast(tx('Couleur débloquée : {nom}', { nom: sk.fr })); }
   });
   TITLES.forEach(t => {
-    if (metUnlock(t.unlock, f) && !g.titles[t.id]) { g.titles[t.id] = today(); toast(`Titre obtenu : ${t.fr}`); }
+    if (metUnlock(t.unlock, f) && !g.titles[t.id]) { g.titles[t.id] = today(); toast(tx('Titre obtenu : {nom}', { nom: t.fr })); }
   });
   FRAMES.forEach(fr => {
-    if (metUnlock(fr.unlock, f) && !ownsFrame(fr.id)) { g.frames = [...(g.frames || []), fr.id]; toast(`Cadre prestigieux débloqué : ${fr.fr}`); }
+    if (metUnlock(fr.unlock, f) && !ownsFrame(fr.id)) { g.frames = [...(g.frames || []), fr.id]; toast(tx('Cadre prestigieux débloqué : {nom}', { nom: fr.fr })); }
   });
   persist();
 }
@@ -861,10 +862,10 @@ export const onProgress = fn => checks.push(fn);
 /* ---------- Énergie de Bao ---------- */
 
 const TIRED_MSG = {
-  las: 'Bao commence à fatiguer.',
-  fatigue: 'Bao est fatigué : une petite pause, ou une tasse de thé ?',
-  epuise: 'Bao est épuisé… Encore un peu et il va s’endormir.',
-  dort: 'Bao s’est endormi : les mini-jeux, les scènes et les duels rapportent moitié moins tant qu’il se repose. Apprendre n’est pas touché.',
+  las: tx('Bao commence à fatiguer.'),
+  fatigue: tx('Bao est fatigué : une petite pause, ou une tasse de thé ?'),
+  epuise: tx('Bao est épuisé… Encore un peu et il va s’endormir.'),
+  dort: tx('Bao s’est endormi : les mini-jeux, les scènes et les duels rapportent moitié moins tant qu’il se repose. Apprendre n’est pas touché.'),
 };
 // Un jeu terminé fatigue Bao (voir COSTS dans energie.js)
 export function tire(kind) {
@@ -885,29 +886,28 @@ export function feedBao(id, price) {
 
 /* ---------- Trophées : bronze, argent, or ---------- */
 
-export const TIERS = [null, { id: 'bronze', fr: 'Bronze', coins: 20 }, { id: 'argent', fr: 'Argent', coins: 50 }, { id: 'or', fr: 'Or', coins: 100 }];
+export const TIERS = [null, { id: 'bronze', fr: tx('Bronze'), coins: 20 }, { id: 'argent', fr: tx('Argent'), coins: 50 }, { id: 'or', fr: tx('Or'), coins: 100 }];
 const PHRASES = SITUATIONS.reduce((n, s) => n + s.phrases.length, 0);
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 const GARDEN_SIZE = 37; // éléments du jardin (js/views/jardin.js)
 
 export const TROPHIES = [
-  { id: 'mots', fr: 'Vocabulaire', zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: 'mots maîtrisés', desc: n => `${n} mots maîtrisés` },
-  { id: 'serie', fr: 'Assiduité', zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: 'jours de suite', desc: n => `une série de ${n} jours` },
-  { id: 'lecons', fr: 'Série', zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: 'unités', desc: n => (n === LESSONS.length ? 'toutes les unités' : `${n} unités terminées`) },
-  { id: 'reponses', fr: 'Bonnes réponses', zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: 'bonnes réponses', desc: n => `${n} bonnes réponses` },
-  { id: 'tons', fr: 'Oreille musicale', zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: 'tons reconnus', desc: n => `${n} tons reconnus` },
-  { id: 'pinceau', fr: 'Calligraphe', zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: 'caractères tracés', desc: n => `${n} caractères tracés` },
-  { id: 'brevets', fr: 'Diplômé', zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: 'brevets', desc: n => (n === 17 ? 'tous les brevets' : `${n} brevets obtenus`) },
-  { id: 'examens', fr: 'Examens impériaux', zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: 'examens', one: 'examen', desc: n => (n === 4 ? 'les 4 examens impériaux' : plural(n, 'examen impérial réussi', 'examens impériaux réussis')) },
-  { id: 'jeux', fr: 'Joueur', zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: 'parties', desc: n => `${n} parties de mini-jeux` },
-  { id: 'scenes', fr: 'Comédien', zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: 'scènes', desc: n => (n === SCENES.length ? 'toute « Une journée en Chine »' : `${n} scènes du jeu de rôle`) },
-  { id: 'histoires', fr: 'Lecteur', zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: 'histoires', desc: n => (n === STORIES.length ? 'toutes les histoires' : `${n} histoires lues`) },
-  { id: 'voyage', fr: 'Prêt à partir', zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: 'phrases de survie', desc: n => (n === PHRASES ? 'toutes les phrases de survie' : `${n} phrases de survie sues`) },
-  { id: 'fetes', fr: 'Fêtes chinoises', zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: 'fêtes', one: 'fête', desc: n => plural(n, 'fête célébrée', 'fêtes célébrées') },
-  { id: 'jardin', fr: 'Jardinier', zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 20, GARDEN_SIZE], unit: 'éléments du jardin', desc: n => (n === GARDEN_SIZE ? 'le jardin complet' : `${n} éléments du jardin`) },
-  { id: 'amis', fr: 'Amitié', zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: 'amis', one: 'ami', desc: n => plural(n, 'ami', 'amis') },
-  { id: 'niveau', fr: 'Grand lettré', zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: 'niveaux', desc: n => `niveau ${n}` },
+  { id: 'mots', fr: tx('Vocabulaire'), zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: tx('mots maîtrisés'), desc: n => tx('{n} mots maîtrisés', { n }) },
+  { id: 'serie', fr: tx('Assiduité'), zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: tx('jours de suite'), desc: n => tx('une série de {n} jours', { n }) },
+  { id: 'lecons', fr: tx('Série#cours'), zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: tx('unités'), desc: n => (n === LESSONS.length ? tx('toutes les unités') : tx('{n} unités terminées', { n })) },
+  { id: 'reponses', fr: tx('Bonnes réponses'), zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: tx('bonnes réponses'), desc: n => tx('{n} bonnes réponses', { n }) },
+  { id: 'tons', fr: tx('Oreille musicale'), zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: tx('tons reconnus'), desc: n => tx('{n} tons reconnus', { n }) },
+  { id: 'pinceau', fr: tx('Calligraphe'), zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: tx('caractères tracés'), desc: n => tx('{n} caractères tracés', { n }) },
+  { id: 'brevets', fr: tx('Diplômé'), zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: tx('brevets'), desc: n => (n === 17 ? tx('tous les brevets') : tx('{n} brevets obtenus', { n })) },
+  { id: 'examens', fr: tx('Examens impériaux'), zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: tx('examens'), one: tx('examen'), desc: n => (n === 4 ? tx('les 4 examens impériaux') : tx('{n} examen impérial réussi|{n} examens impériaux réussis', { n })) },
+  { id: 'jeux', fr: tx('Joueur'), zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: tx('parties'), desc: n => tx('{n} parties de mini-jeux', { n }) },
+  { id: 'scenes', fr: tx('Comédien'), zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: tx('scènes'), desc: n => (n === SCENES.length ? tx('toute « Une journée en Chine »') : tx('{n} scènes du jeu de rôle', { n })) },
+  { id: 'histoires', fr: tx('Lecteur'), zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: tx('histoires'), desc: n => (n === STORIES.length ? tx('toutes les histoires') : tx('{n} histoires lues', { n })) },
+  { id: 'voyage', fr: tx('Prêt à partir'), zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: tx('phrases de survie'), desc: n => (n === PHRASES ? tx('toutes les phrases de survie') : tx('{n} phrases de survie sues', { n })) },
+  { id: 'fetes', fr: tx('Fêtes chinoises'), zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: tx('fêtes'), one: tx('fête'), desc: n => tx('{n} fête célébrée|{n} fêtes célébrées', { n }) },
+  { id: 'jardin', fr: tx('Jardinier'), zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 20, GARDEN_SIZE], unit: tx('éléments du jardin'), desc: n => (n === GARDEN_SIZE ? tx('le jardin complet') : tx('{n} éléments du jardin', { n })) },
+  { id: 'amis', fr: tx('Amitié'), zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: tx('amis'), one: tx('ami'), desc: n => tx('{n} ami|{n} amis', { n }) },
+  { id: 'niveau', fr: tx('Grand lettré'), zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: tx('niveaux'), desc: n => tx('niveau {n}', { n }) },
 ];
 
 export function trophyFacts() {
@@ -938,7 +938,7 @@ function checkTrophies() {
     else queue.push({ type: 'trophy', id: tr.id, tier, from });
   });
   persist();
-  if (silent) setTimeout(() => toast(`${silent} trophée${silent > 1 ? 's' : ''} déjà mérité${silent > 1 ? 's' : ''} : à voir dans Profil › Trophées`), 1500);
+  if (silent) setTimeout(() => toast(tx('{n} trophée déjà mérité : à voir dans Profil › Trophées|{n} trophées déjà mérités : à voir dans Profil › Trophées', { n: silent })), 1500);
   flush();
 }
 

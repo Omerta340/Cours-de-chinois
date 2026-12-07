@@ -5,6 +5,7 @@ import { WORDS } from './data.js';
 import { segment, pinyinText, tonesOf } from './pinyin.js';
 import { load, save } from './core.js';
 import { canAnalyse, recordVoice, stopVoice, analyseTones } from './tons-voix.js';
+import { tx } from './i18n.js';
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!Recognition;
@@ -117,9 +118,9 @@ export function playMyVoice(onEnd) {
 export function speakErrorMessage(err) {
   const code = err?.message;
   if (err?.name === 'NotAllowedError' || code === 'not-allowed' || code === 'service-not-allowed') {
-    return 'Micro refusé. Autorisez le micro pour cette app (Réglages de l’iPhone › Confidentialité › Micro), puis réessayez.';
+    return tx('Micro refusé. Autorisez le micro pour cette app (Réglages de l’iPhone › Confidentialité › Micro), puis réessayez.');
   }
-  if (code === 'no-speech') return 'Je n’ai rien entendu. Réessayez en parlant près du micro.';
-  if (err?.name === 'NotFoundError') return 'Aucun micro trouvé sur cet appareil.';
-  return 'L’écoute a échoué. Réessayez.';
+  if (code === 'no-speech') return tx('Je n’ai rien entendu. Réessayez en parlant près du micro.');
+  if (err?.name === 'NotFoundError') return tx('Aucun micro trouvé sur cet appareil.');
+  return tx('L’écoute a échoué. Réessayez.');
 }

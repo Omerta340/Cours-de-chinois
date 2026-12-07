@@ -5,6 +5,7 @@ import { esc, icon, hz, showHz, sayBtn, pinyinHTML, pinyinText, speak, load, sav
 import { reward, claimFestival, festivalClaimed, avatarOf, ownsAvatar, avatarHTML, profile } from '../game.js';
 import { sfx, firecrackers } from '../fx.js';
 import { prizeSheet } from './extras.js';
+import { tx } from '../i18n.js';
 
 // Progression des missions, par fête et par année : { 'lune-2026': { heard: [], quiz: [], wish, m: {} } }
 const prog = load('fetesProg', {});
@@ -15,14 +16,14 @@ let wrong = {}; // réponses fausses déjà essayées (pendant la visite)
 
 // Texte français avec les caractères chinois mis en forme
 const frText = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
-const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-const endsText = n => (n <= 0 ? 'dernier jour !' : `encore ${plural(n + 1, 'jour')}`);
+const endsText = n => (n <= 0 ? tx('dernier jour !') : tx('encore {n} jour|encore {n} jours', { n: n + 1 }));
+const inDaysText = d => (d === 1 ? tx('demain') : tx('dans {n} jours', { n: d }));
 
 function missions(f, p) {
   return [
-    { id: 'mots', e: 'livre', title: 'Les mots de la fête', sub: `Écoutez les ${f.words.length} mots`, n: p.heard.length, of: f.words.length },
-    { id: 'quiz', e: 'question', title: 'Le quiz de la fête', sub: 'Les traditions et la légende', n: p.quiz.length, of: f.quiz.length },
-    { id: 'voeux', e: 'hongbao', title: 'Vos vœux', sub: 'Souhaitez la fête à un proche', n: p.wish ? 1 : 0, of: 1 },
+    { id: 'mots', e: 'livre', title: tx('Les mots de la fête'), sub: tx('Écoutez les {n} mots', { n: f.words.length }), n: p.heard.length, of: f.words.length },
+    { id: 'quiz', e: 'question', title: tx('Le quiz de la fête'), sub: tx('Les traditions et la légende'), n: p.quiz.length, of: f.quiz.length },
+    { id: 'voeux', e: 'hongbao', title: tx('Vos vœux'), sub: tx('Souhaitez la fête à un proche'), n: p.wish ? 1 : 0, of: 1 },
   ].map(m => ({ ...m, done: m.n >= m.of }));
 }
 const doneCount = f => missions(f, progOf(f)).filter(m => m.done).length;
@@ -47,7 +48,7 @@ export function feteCardHTML() {
   if (!f) {
     const n = nextFete();
     if (n && n.inDays <= 30) {
-      return `<button class="fete-soon" data-act="ev-open" data-id="${n.id}">${art(n.e)} <span class="hz">${hz(n.hz)}</span> ${esc(n.fr)} : l’événement ouvre ${n.inDays === 1 ? 'demain' : `dans ${n.inDays} jours`}, avec une récompense exclusive ›</button>`;
+      return `<button class="fete-soon" data-act="ev-open" data-id="${n.id}">${art(n.e)} <span class="hz">${hz(n.hz)}</span> ${tx('{fete} : l’événement ouvre {quand}, avec une récompense exclusive ›', { fete: esc(n.fr), quand: inDaysText(n.inDays) })}</button>`;
     }
     return '';
   }
@@ -56,12 +57,12 @@ export function feteCardHTML() {
   return `
     <div class="card fete-card fete-${f.id}">
       <div class="fete-lanterns" aria-hidden="true">${art(f.e)}</div>
-      <p class="eyebrow">Événement en cours · ${endsText(f.endsIn)}</p>
+      <p class="eyebrow">${tx('Événement en cours')} · ${endsText(f.endsIn)}</p>
       <h3><span class="hz">${hz(f.hz, f.py)}</span> ${esc(f.fr)}</h3>
       <p class="fete-wish"><span class="hz">${hz(f.wish, f.wishPy)}</span> ${sayBtn(f.wish)}<br><span class="small">${pinyinHTML(f.wishPy)} — ${esc(f.wishFr)}</span></p>
       <div class="ev-mini"><span class="bar"><i style="width:${Math.round((claimed ? 3 : done) / 3 * 100)}%"></i></span>
-        <span class="small">${claimed ? '✓ Récompense récupérée' : `Missions ${done} / 3`}</span></div>
-      <button class="btn" data-act="ev-open" data-id="${f.id}">${claimed ? 'Revoir l’événement' : done ? 'Continuer l’événement' : `${art('hongbao')} Participer à l’événement`}</button>
+        <span class="small">${claimed ? tx('✓ Récompense récupérée') : `${tx('Missions')} ${done} / 3`}</span></div>
+      <button class="btn" data-act="ev-open" data-id="${f.id}">${claimed ? tx('Revoir l’événement') : done ? tx('Continuer l’événement') : `${art('hongbao')} ${tx('Participer à l’événement')}`}</button>
     </div>`;
 }
 
@@ -72,19 +73,19 @@ function calendarHTML() {
   const owned = FETES.filter(f => ownsAvatar(f.avatar)).length;
   return `
     <div class="lesson-head">
-      <button class="ghost-x" data-act="ev-quit" aria-label="Retour">${icon('back')}</button>
-      <div><small class="muted">Culture</small><h2>Fêtes chinoises <span class="hz-inline">${hz('节日')}</span></h2></div>
+      <button class="ghost-x" data-act="ev-quit" aria-label="${tx('Retour')}">${icon('back')}</button>
+      <div><small class="muted">${tx('Culture')}</small><h2>${tx('Fêtes chinoises')} <span class="hz-inline">${hz('节日')}</span></h2></div>
     </div>
-    <p class="muted">Neuf grandes fêtes rythment l’année chinoise. Pendant chacune, un événement s’ouvre ici pour quelques jours : trois missions et une image de profil exclusive à gagner.</p>
-    <p class="small ev-count"><b>${owned} / ${FETES.length}</b> images de fête obtenues</p>
+    <p class="muted">${tx('Neuf grandes fêtes rythment l’année chinoise. Pendant chacune, un événement s’ouvre ici pour quelques jours : trois missions et une image de profil exclusive à gagner.')}</p>
+    <p class="small ev-count">${tx('<b>{k} / {n}</b> images de fête obtenues', { k: owned, n: FETES.length })}</p>
     <div class="ev-list">${rows.map(({ f, n }) => `
       <button class="ev-row ${n.current ? 'live' : ''}" data-act="ev-open" data-id="${f.id}">
         <span class="ev-badge fete-${f.id}" aria-hidden="true">${art(f.e)}</span>
         <span class="lesson-meta"><b>${esc(f.fr)}</b>
-          <small><span class="hz">${hz(f.hz)}</span> · ${n.current ? '<b class="ev-live">Événement en cours</b>' : `${frDate(n.date)} · ${n.dayIn === 1 ? 'demain' : `dans ${n.dayIn} jours`}`}</small></span>
+          <small><span class="hz">${hz(f.hz)}</span> · ${n.current ? `<b class="ev-live">${tx('Événement en cours')}</b>` : `${frDate(n.date)} · ${inDaysText(n.dayIn)}`}</small></span>
         <span class="ev-prize ${ownsAvatar(f.avatar) ? 'got' : ''}" title="${esc(avatarOf(f.avatar).fr)}">${art(f.avatar)}${ownsAvatar(f.avatar) ? '<i>✓</i>' : ''}</span>
       </button>`).join('')}</div>
-    <p class="small muted center">Les dates suivent le calendrier lunaire : elles changent chaque année.</p>`;
+    <p class="small muted center">${tx('Les dates suivent le calendrier lunaire : elles changent chaque année.')}</p>`;
 }
 
 /* ---------- Page d'une fête ---------- */
@@ -111,7 +112,7 @@ function quizHTML(f, p) {
           const cls = ok && oi === 0 ? 'right' : tried.includes(oi) ? 'wrong' : '';
           return `<button class="opt small-opt ${cls}" data-act="ev-ans" data-q="${qi}" data-o="${oi}" ${ok || tried.includes(oi) ? 'disabled' : ''}>${frText(q.o[oi])}</button>`;
         }).join('')}</div>
-        ${ok ? `<p class="small ok-text">✓ ${frText(q.why)}</p>` : tried.length ? '<p class="small muted">Pas tout à fait… essayez une autre réponse.</p>' : ''}
+        ${ok ? `<p class="small ok-text">✓ ${frText(q.why)}</p>` : tried.length ? `<p class="small muted">${tx('Pas tout à fait… essayez une autre réponse.')}</p>` : ''}
       </div>`;
   }).join('')}</div>`;
 }
@@ -139,40 +140,40 @@ function eventHTML(id) {
   const ms = missions(f, p);
   const done = ms.filter(m => m.done).length;
   const claimed = live && festivalClaimed(live);
-  const when = live ? `Événement en cours · ${endsText(live.endsIn)}`
-    : n ? `Le ${frDate(n.date)} · événement du ${frDay(n.start)} au ${frDay(n.end)}` : '';
+  const when = live ? `${tx('Événement en cours')} · ${endsText(live.endsIn)}`
+    : n ? tx('Le {date} · événement du {debut} au {fin}', { date: frDate(n.date), debut: frDay(n.start), fin: frDay(n.end) }) : '';
 
   const reward = live ? `
     <div class="card ev-reward ${done === 3 && !claimed ? 'ready' : ''}">
       ${avatarHTML(av.id, { size: 'big' })}
-      <div class="ev-reward-txt"><p class="eyebrow">Récompense exclusive</p><b>${esc(av.fr)}</b> <span class="hz">${hz(av.hz, av.py)}</span>
-        <p class="small muted">Image de profil de fête, 100 pièces et 60 XP${ownsAvatar(av.id) && !claimed ? ' (vous avez déjà l’image : les pièces et l’XP restent à gagner)' : ''}.</p></div>
-      ${claimed ? '<p class="ok-text ev-claimed">✓ Récompense récupérée. Rendez-vous à la prochaine fête !</p>'
-        : done === 3 ? `<button class="btn wide" data-act="ev-claim">${art('hongbao')} Ouvrir l’enveloppe rouge</button>`
-        : `<p class="small muted">Terminez les 3 missions pour ouvrir l’enveloppe rouge (${done} / 3).</p>`}
+      <div class="ev-reward-txt"><p class="eyebrow">${tx('Récompense exclusive')}</p><b>${esc(av.fr)}</b> <span class="hz">${hz(av.hz, av.py)}</span>
+        <p class="small muted">${tx('Image de profil de fête, 100 pièces et 60 XP')}${ownsAvatar(av.id) && !claimed ? ` ${tx('(vous avez déjà l’image : les pièces et l’XP restent à gagner)')}` : ''}.</p></div>
+      ${claimed ? `<p class="ok-text ev-claimed">${tx('✓ Récompense récupérée. Rendez-vous à la prochaine fête !')}</p>`
+        : done === 3 ? `<button class="btn wide" data-act="ev-claim">${art('hongbao')} ${tx('Ouvrir l’enveloppe rouge')}</button>`
+        : `<p class="small muted">${tx('Terminez les 3 missions pour ouvrir l’enveloppe rouge ({k} / 3).', { k: done })}</p>`}
     </div>` : '';
 
   const body = live ? `
-    <h3 class="section-title">Missions <span class="muted small">${done} / 3</span></h3>
+    <h3 class="section-title">${tx('Missions')} <span class="muted small">${done} / 3</span></h3>
     ${missionCard(ms[0], wordsHTML(f, p, true))}
     ${missionCard(ms[1], quizHTML(f, p))}
     ${missionCard(ms[2], `
       <p class="ev-wish-big"><span class="hz">${hz(f.wish, f.wishPy)}</span> ${sayBtn(f.wish)}</p>
       <p class="small center">${pinyinHTML(f.wishPy)} — ${esc(f.wishFr)}</p>
-      <button class="btn wide" data-act="ev-wish">${ms[2].done ? 'Envoyer à quelqu’un d’autre' : `${art('lettre')} Envoyer mes vœux`}</button>`)}
+      <button class="btn wide" data-act="ev-wish">${ms[2].done ? tx('Envoyer à quelqu’un d’autre') : `${art('lettre')} ${tx('Envoyer mes vœux')}`}</button>`)}
     ${reward}` : `
     <div class="card ev-soon">
-      <p><b>${n ? `L’événement ouvrira le ${frDay(n.start)}, ${n.inDays === 1 ? 'demain' : `dans ${n.inDays} jours`}.` : 'Événement terminé.'}</b></p>
-      <p class="small muted">Revenez à ce moment-là pour les missions et la récompense : ${art(av.id)} <b>${esc(av.fr)}</b>, une image de profil exclusive${ownsAvatar(av.id) ? ' (déjà obtenue)' : ''}.</p>
+      <p><b>${n ? tx('L’événement ouvrira le {date}, {quand}.', { date: frDay(n.start), quand: inDaysText(n.inDays) }) : tx('Événement terminé.')}</b></p>
+      <p class="small muted">${tx('Revenez à ce moment-là pour les missions et la récompense :')} ${art(av.id)} ${tx('<b>{nom}</b>, une image de profil exclusive', { nom: esc(av.fr) })}${ownsAvatar(av.id) ? ` ${tx('(déjà obtenue)')}` : ''}.</p>
     </div>
-    <h3 class="section-title">Les mots de la fête</h3>
-    <p class="small muted">Un avant-goût : touchez un mot pour l’écouter.</p>
+    <h3 class="section-title">${tx('Les mots de la fête')}</h3>
+    <p class="small muted">${tx('Un avant-goût : touchez un mot pour l’écouter.')}</p>
     ${wordsHTML(f, p, false)}`;
 
   return `
     <div class="lesson-head">
-      <button class="ghost-x" data-act="ev-cal" aria-label="Toutes les fêtes">${icon('back')}</button>
-      <div><small class="muted">Fêtes chinoises</small><h2>${esc(f.fr)} <span class="hz-inline">${hz(f.hz)}</span></h2></div>
+      <button class="ghost-x" data-act="ev-cal" aria-label="${tx('Toutes les fêtes')}">${icon('back')}</button>
+      <div><small class="muted">${tx('Fêtes chinoises')}</small><h2>${esc(f.fr)} <span class="hz-inline">${hz(f.hz)}</span></h2></div>
     </div>
     <div class="card fete-card fete-${f.id} ev-banner">
       <div class="fete-lanterns" aria-hidden="true">${art(f.e)}</div>
@@ -181,9 +182,9 @@ function eventHTML(id) {
       <p class="fete-wish"><span class="hz">${hz(f.wish, f.wishPy)}</span> ${sayBtn(f.wish)}<br><span class="small">${pinyinHTML(f.wishPy)} — ${esc(f.wishFr)}</span></p>
     </div>
     <div class="card ev-story">
-      <h3>La fête</h3>
+      <h3>${tx('La fête')}</h3>
       <p>${frText(f.text)}</p>
-      <h3>La légende</h3>
+      <h3>${tx('La légende')}</h3>
       <p class="small">${frText(f.legend)}</p>
     </div>
     ${body}`;
@@ -224,13 +225,13 @@ export const evenementsActions = {
     if (!f) return;
     const name = profile()?.name;
     const url = location.origin + location.pathname;
-    const text = `${showHz(f.wish)} (${pinyinText(f.wishPy)}) — ${f.wishFr}${name ? `\n${name}` : ''}\n🏮 J’apprends le chinois avec Zhōngwén : ${url}`;
+    const text = `${showHz(f.wish)} (${pinyinText(f.wishPy)}) — ${f.wishFr}${name ? `\n${name}` : ''}\n🏮 ${tx('J’apprends le chinois avec Zhōngwén : {url}', { url })}`;
     try {
       if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); toast('Vœux copiés : collez-les dans un message !'); }
+      else { await navigator.clipboard.writeText(text); toast(tx('Vœux copiés : collez-les dans un message !')); }
     } catch (e) {
       if (e?.name === 'AbortError') return; // partage annulé : la mission n'est pas validée
-      toast('Partage impossible sur cet appareil.');
+      toast(tx('Partage impossible sur cet appareil.'));
       return;
     }
     const p = progOf(f);

@@ -11,6 +11,7 @@ import { $, esc, icon, hz, art, pinyinHTML, sayBtn, speak, autoSpeak, shuffle, s
 import { energyLineHTML } from './extras.js';
 import { sfx, confetti } from '../fx.js';
 import { today } from '../store.js';
+import { tx, isFr, lower } from '../i18n.js';
 
 /* ---------- Catalogue ---------- */
 
@@ -23,12 +24,12 @@ const KINDS = {
   frame: { rayon: 'cadres', list: () => FRAMES.filter(f => !f.unlock) },
   garden: { rayon: 'jardin', list: () => GARDEN },
 };
-const RAYONS = [['bao', 'Bao'], ['objets', 'Objets'], ['images', 'Images'], ['couleurs', 'Couleurs'], ['cadres', 'Cadres'], ['jardin', 'Jardin']];
+const RAYONS = [['bao', tx('Bao')], ['objets', tx('Objets')], ['images', tx('Images')], ['couleurs', tx('Couleurs')], ['cadres', tx('Cadres')], ['jardin', tx('Jardin')]];
 const itemOf = (kind, id) => KINDS[kind]?.list().find(x => x.id === id);
 const keyOf = (kind, id) => `${kind}:${id}`;
 const durable = kind => kind === 'avatar' || kind === 'skin' || kind === 'frame' || kind === 'garden';
 const isOwned = (kind, id) => (kind === 'garden' ? gardenOwned(id) : owns(kind, id));
-const KIND_FR = { avatar: 'Image de profil', skin: 'Couleur de l’app', frame: 'Cadre de profil', objet: 'Objet', snack: 'Pour Bao', garden: 'Pour le jardin' };
+const KIND_FR = { avatar: tx('Image de profil'), skin: tx('Couleur de l’app'), frame: tx('Cadre de profil'), objet: tx('Objet'), snack: tx('Pour Bao'), garden: tx('Pour le jardin') };
 
 /* ---------- Prix : promo du jour (−30 %) et marchandage (−20 %) ---------- */
 
@@ -63,22 +64,22 @@ export function zhNumber(n) {
   return { hz: words.flat().map(x => x[0]).join(''), py: words.map(x => x.map(s => s[1]).join(' ')).join('|') };
 }
 // « 这个一百二十块。» : ce que dit le marchand
-const priceLine = n => { const z = zhNumber(n); return { h: `这个${z.hz}块。`, py: `zhe4 ge5|${z.py}|kuai4.`, fr: `Celui-ci, c’est ${n} pièces.` }; };
+const priceLine = n => { const z = zhNumber(n); return { h: `这个${z.hz}块。`, py: `zhe4 ge5|${z.py}|kuai4.`, fr: tx('Celui-ci, c’est {n} pièces.', { n }) }; };
 
 /* ---------- Le marchand ---------- */
 
 const HELLO = [
-  ['欢迎光临！', 'huan1 ying2|guang1 lin2!', 'Bienvenue dans ma boutique !'],
-  ['随便看看！', 'sui2 bian4|kan4 kan5!', 'Regardez, je vous en prie !'],
-  ['你想买什么？', 'ni3|xiang3|mai3|shen2 me5?', 'Que voulez-vous acheter ?'],
-  ['今天有特价！', 'jin1 tian1|you3|te4 jia4!', 'Aujourd’hui, il y a une promotion !'],
+  ['欢迎光临！', 'huan1 ying2|guang1 lin2!', tx('Bienvenue dans ma boutique !')],
+  ['随便看看！', 'sui2 bian4|kan4 kan5!', tx('Regardez, je vous en prie !')],
+  ['你想买什么？', 'ni3|xiang3|mai3|shen2 me5?', tx('Que voulez-vous acheter ?')],
+  ['今天有特价！', 'jin1 tian1|you3|te4 jia4!', tx('Aujourd’hui, il y a une promotion !')],
 ];
 const LINES = {
-  haggle: ['太贵了？好吧，我给你便宜一点儿。', 'tai4 gui4|le5?|hao3 ba5,|wo3|gei3|ni3|pian2 yi5|yi4 dianr3.', 'Trop cher ? Bon, je vous fais un petit prix.'],
-  deal: ['成交！', 'cheng2 jiao1!', 'Marché conclu !'],
-  no: ['不行，不行！', 'bu4 xing2,|bu4 xing2!', 'Ah non, pas question !'],
-  thanks: ['谢谢惠顾！', 'xie4 xie5|hui4 gu4!', 'Merci pour votre achat !'],
-  promo: ['今天特价！', 'jin1 tian1|te4 jia4!', 'Prix spécial aujourd’hui !'],
+  haggle: ['太贵了？好吧，我给你便宜一点儿。', 'tai4 gui4|le5?|hao3 ba5,|wo3|gei3|ni3|pian2 yi5|yi4 dianr3.', tx('Trop cher ? Bon, je vous fais un petit prix.')],
+  deal: ['成交！', 'cheng2 jiao1!', tx('Marché conclu !')],
+  no: ['不行，不行！', 'bu4 xing2,|bu4 xing2!', tx('Ah non, pas question !')],
+  thanks: ['谢谢惠顾！', 'xie4 xie5|hui4 gu4!', tx('Merci pour votre achat !')],
+  promo: ['今天特价！', 'jin1 tian1|te4 jia4!', tx('Prix spécial aujourd’hui !')],
 };
 const bubble = ([h, py, fr], extra = '') => `
   <div class="merchant">
@@ -106,7 +107,7 @@ function miniCarte(kind, it) {
   const fr = kind === 'frame' ? it.id : currentFrame();
   const gr = gradeOf(levelInfo().lv);
   return `<div class="mini-carte">${avatarHTML(av, { size: 'big', frame: fr })}
-    <div><small class="muted">Sur votre carte</small><b>${esc(p?.name || 'Vous')}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr}</small></div></div>`;
+    <div><small class="muted">${tx('Sur votre carte')}</small><b>${esc(p?.name || tx('Vous'))}</b><small><span class="hz">${hz(gr.hz)}</span> ${gr.fr}</small></div></div>`;
 }
 
 const priceTag = (kind, it) => {
@@ -122,12 +123,12 @@ function tileHTML(kind, it) {
   const owned = durable(kind) && isOwned(kind, it.id);
   const on = owned && ((kind === 'avatar' && profile()?.avatar === it.id) || (kind === 'skin' && currentSkin() === it.id) || (kind === 'frame' && currentFrame() === it.id));
   let status;
-  if (on) status = '<span class="tag">Utilisé</span>';
-  else if (owned) status = `<span class="tag own">${kind === 'garden' ? 'Planté' : 'À vous'}</span>`;
+  if (on) status = `<span class="tag">${tx('Utilisé')}</span>`;
+  else if (owned) status = `<span class="tag own">${kind === 'garden' ? tx('Planté') : tx('À vous')}</span>`;
   else if (kind === 'objet' && it.max && itemCount(it.id) >= it.max) status = `<span class="tag own">${itemCount(it.id)} / ${it.max}</span>`;
   else status = priceTag(kind, it);
   const promo = isPromo(kind, it.id);
-  const sub = kind === 'snack' ? `+${it.gain} d’énergie` : kind === 'objet' && it.max ? `Vous en avez ${itemCount(it.id)} / ${it.max}` : '';
+  const sub = kind === 'snack' ? tx('+{n} d’énergie', { n: it.gain }) : kind === 'objet' && it.max ? tx('Vous en avez {k} / {n}', { k: itemCount(it.id), n: it.max }) : '';
   return `
     <button class="shop-tile ${owned ? 'owned' : ''} ${on ? 'on' : ''} ${coins() < priceOf(kind, it) && !owned ? 'short' : ''}" data-act="shop-item" data-kind="${kind}" data-id="${it.id}">
       ${promo ? '<span class="promo-tag hz">特价</span>' : ''}
@@ -148,18 +149,18 @@ function rayonHTML() {
   const lockedGarden = kind === 'garden' ? list.filter(it => !isOwned(kind, it.id) && !gardenReady(it)).length : 0;
   const mine = list.filter(it => durable(kind) && isOwned(kind, it.id));
   const intro = {
-    bao: `<p class="muted small">Bao se fatigue avec les mini-jeux, les scènes et les duels. Offrez-lui de quoi reprendre des forces.</p>${energyLineHTML(true)}`,
-    objets: '<p class="muted small">Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.</p>',
-    images: '<p class="muted small">Votre image sur la carte de lettré. Touchez-en une pour l’essayer.</p>',
-    couleurs: '<p class="muted small">La couleur de toute l’app. On peut l’essayer avant de l’acheter.</p>',
-    cadres: `<p class="muted small">Un cadre autour de votre image de profil.</p>${currentFrame() ? '<button class="link" data-act="shop-equip" data-kind="frame" data-id="">Retirer mon cadre</button>' : ''}`,
-    jardin: '<p class="muted small">Les éléments du jardin du lettré que vous avez débloqués en progressant. Une fois achetés, ils y poussent pour toujours.</p>',
+    bao: `<p class="muted small">${tx('Bao se fatigue avec les mini-jeux, les scènes et les duels. Offrez-lui de quoi reprendre des forces.')}</p>${energyLineHTML(true)}`,
+    objets: `<p class="muted small">${tx('Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.')}</p>`,
+    images: `<p class="muted small">${tx('Votre image sur la carte de lettré. Touchez-en une pour l’essayer.')}</p>`,
+    couleurs: `<p class="muted small">${tx('La couleur de toute l’app. On peut l’essayer avant de l’acheter.')}</p>`,
+    cadres: `<p class="muted small">${tx('Un cadre autour de votre image de profil.')}</p>${currentFrame() ? `<button class="link" data-act="shop-equip" data-kind="frame" data-id="">${tx('Retirer mon cadre')}</button>` : ''}`,
+    jardin: `<p class="muted small">${tx('Les éléments du jardin du lettré que vous avez débloqués en progressant. Une fois achetés, ils y poussent pour toujours.')}</p>`,
   }[rayon];
   return `
     ${intro}
-    ${forSale.length ? `<div class="shop-grid2 k-${kind}">${forSale.map(it => tileHTML(kind, it)).join('')}</div>` : lockedGarden ? '<p class="muted center">Rien à planter pour l’instant : continuez à progresser !</p>' : '<p class="muted center">Vous avez tout ce rayon. Bravo !</p>'}
-    ${lockedGarden ? `<button class="slim-row" data-act="garden-open">${art('jardin')}<span><b>${lockedGarden} élément${lockedGarden > 1 ? 's' : ''} à débloquer</b> · voir les conditions dans le jardin</span>${icon('play')}</button>` : ''}
-    ${mine.length ? `<h3 class="section-title shop-mine">Déjà à vous <small class="muted">${mine.length}</small></h3>
+    ${forSale.length ? `<div class="shop-grid2 k-${kind}">${forSale.map(it => tileHTML(kind, it)).join('')}</div>` : lockedGarden ? `<p class="muted center">${tx('Rien à planter pour l’instant : continuez à progresser !')}</p>` : `<p class="muted center">${tx('Vous avez tout ce rayon. Bravo !')}</p>`}
+    ${lockedGarden ? `<button class="slim-row" data-act="garden-open">${art('jardin')}<span><b>${tx('{n} élément à débloquer|{n} éléments à débloquer', { n: lockedGarden })}</b> · ${tx('voir les conditions dans le jardin')}</span>${icon('play')}</button>` : ''}
+    ${mine.length ? `<h3 class="section-title shop-mine">${tx('Déjà à vous')} <small class="muted">${mine.length}</small></h3>
       <div class="shop-grid2 k-${kind}">${mine.map(it => tileHTML(kind, it)).join('')}</div>` : ''}`;
 }
 
@@ -171,7 +172,7 @@ function featuredHTML() {
     <button class="card promo-card" data-act="shop-item" data-kind="${p.kind}" data-id="${p.id}">
       <span class="promo-tag hz">特价</span>
       ${previewHTML(p.kind, it)}
-      <span class="lesson-meta"><small>Promo du jour · −30 %</small><b>${esc(it.fr)}</b><small>${KIND_FR[p.kind]}</small></span>
+      <span class="lesson-meta"><small>${tx('Promo du jour · −30 %')}</small><b>${esc(it.fr)}</b><small>${KIND_FR[p.kind]}</small></span>
       ${priceTag(p.kind, it)}
     </button>`;
 }
@@ -186,8 +187,8 @@ function wishCardHTML(row = false) {
   return `
     <button class="${row ? 'slim-row' : 'card'} wish-card ${miss <= 0 ? 'ready' : ''}" data-act="wish-open">
       ${previewHTML(w.kind, it)}
-      <span class="wish-txt"><b>Mon envie : ${esc(it.fr)}</b>
-        <small>${miss > 0 ? `Encore ${miss} pièce${miss > 1 ? 's' : ''} (${coins()} / ${p})` : 'Vous pouvez l’acheter !'}</small>
+      <span class="wish-txt"><b>${tx('Mon envie : {nom}', { nom: esc(it.fr) })}</b>
+        <small>${miss > 0 ? tx('Encore {n} pièce ({k} / {p})|Encore {n} pièces ({k} / {p})', { n: miss, k: coins(), p }) : tx('Vous pouvez l’acheter !')}</small>
         <span class="bar"><i style="width:${pct}%"></i></span></span>
       ${icon('play')}
     </button>`;
@@ -198,14 +199,14 @@ export function boostRowHTML() {
   const left = boostLeft();
   if (!left) return '';
   return `<button class="slim-row boost-row" data-act="shop-open" data-rayon="objets">${art('encens')}
-    <span><b>Encens allumé</b> · XP × 2 encore ${Math.ceil(left / 60000)} min</span>${icon('play')}</button>`;
+    <span><b>${tx('Encens allumé')}</b> · ${tx('XP × 2 encore {n} min', { n: Math.ceil(left / 60000) })}</span>${icon('play')}</button>`;
 }
 
 const EARN = [
-  ['Une bonne réponse', '+1'], ['Une partie de la série', '+8'], ['Une unité terminée', '+30'], ['Un brevet', '+60'],
-  ['Un examen impérial', '+150'], ['Un défi du jour', '+15'], ['Les 3 défis du jour', '+20'], ['L’objectif du jour', '+10'],
-  ['Un niveau de plus', '+25'], ['Un badge', '+50'], ['Un trophée (bronze, argent, or)', '+20 · +50 · +100'],
-  ['Le coffre du jour', '10 à 40'], ['Un événement de fête', '+100'], ['Mini-jeux, jeu de rôle, histoires', 'selon le score'],
+  [tx('Une bonne réponse'), '+1'], [tx('Une partie de la série'), '+8'], [tx('Une unité terminée'), '+30'], [tx('Un brevet'), '+60'],
+  [tx('Un examen impérial'), '+150'], [tx('Un défi du jour'), '+15'], [tx('Les 3 défis du jour'), '+20'], [tx('L’objectif du jour'), '+10'],
+  [tx('Un niveau de plus'), '+25'], [tx('Un badge'), '+50'], [tx('Un trophée (bronze, argent, or)'), '+20 · +50 · +100'],
+  [tx('Le coffre du jour'), '10 à 40'], [tx('Un événement de fête'), '+100'], [tx('Mini-jeux, jeu de rôle, histoires'), tx('selon le score')],
 ];
 
 export function viewBoutique() {
@@ -215,9 +216,9 @@ export function viewBoutique() {
   return `
     ${bubble(hello)}
     <div class="shop-purse">
-      <span class="purse-n">${coinIcon()} <b>${coins()}</b> pièces</span>
-      ${left ? `<span class="small">${art('encens')} XP × 2 encore ${Math.ceil(left / 60000)} min</span>` : ''}
-      ${lanterns ? `<span class="small">${art('lanterne')} ${lanterns} lanterne${lanterns > 1 ? 's' : ''} de série</span>` : ''}
+      <span class="purse-n">${coinIcon()} ${tx('<b>{n}</b> pièces', { n: coins() })}</span>
+      ${left ? `<span class="small">${art('encens')} ${tx('XP × 2 encore {n} min', { n: Math.ceil(left / 60000) })}</span>` : ''}
+      ${lanterns ? `<span class="small">${art('lanterne')} ${tx('{n} lanterne de série|{n} lanternes de série', { n: lanterns })}</span>` : ''}
     </div>
     ${wishCardHTML()}
     ${featuredHTML()}
@@ -225,7 +226,7 @@ export function viewBoutique() {
       `<button class="${rayon === id ? 'on' : ''}" data-act="shop-rayon" data-id="${id}">${label}</button>`).join('')}</div></div>
     ${rayonHTML()}
     <details class="card earn">
-      <summary>${coinIcon()} Comment gagner des pièces ?</summary>
+      <summary>${coinIcon()} ${tx('Comment gagner des pièces ?')}</summary>
       <ul>${EARN.map(([what, n]) => `<li><span>${what}</span><b>${n}</b></li>`).join('')}</ul>
     </details>`;
 }
@@ -241,31 +242,31 @@ function itemSheetHTML(kind, id) {
   const owned = durable(kind) && isOwned(kind, id);
   const full = kind === 'snack' && energy() >= MAX_ENERGY - 0.5;
   const maxed = kind === 'objet' && it.max && itemCount(id) >= it.max;
-  const line = promo ? [`${LINES.promo[0]}${priceLine(p).h.replace('这个', '')}`, `${LINES.promo[1]}|${zhNumber(p).py}|kuai4.`, `Prix spécial aujourd’hui : ${p} pièces.`] : (() => { const l = priceLine(p); return [l.h, l.py, l.fr]; })();
+  const line = promo ? [`${LINES.promo[0]}${priceLine(p).h.replace('这个', '')}`, `${LINES.promo[1]}|${zhNumber(p).py}|kuai4.`, tx('Prix spécial aujourd’hui : {n} pièces.', { n: p })] : (() => { const l = priceLine(p); return [l.h, l.py, l.fr]; })();
   const on = (kind === 'avatar' && profile()?.avatar === id) || (kind === 'skin' && currentSkin() === id) || (kind === 'frame' && currentFrame() === id);
   const isWish = wish()?.kind === kind && wish()?.id === id;
   let actions;
   if (owned && kind === 'garden') {
-    actions = `<p class="small ok-text">Il pousse déjà dans votre jardin.</p><button class="btn" data-act="garden-open">${art('jardin')} Voir mon jardin</button>`;
+    actions = `<p class="small ok-text">${tx('Il pousse déjà dans votre jardin.')}</p><button class="btn" data-act="garden-open">${art('jardin')} ${tx('Voir mon jardin')}</button>`;
   } else if (owned) {
-    actions = on ? '<span class="tag">Utilisé</span>' : `<button class="btn" data-act="shop-equip" data-kind="${kind}" data-id="${id}">${icon('check')} Utiliser</button>`;
+    actions = on ? `<span class="tag">${tx('Utilisé')}</span>` : `<button class="btn" data-act="shop-equip" data-kind="${kind}" data-id="${id}">${icon('check')} ${tx('Utiliser')}</button>`;
   } else if (kind === 'garden' && !gardenReady(it)) {
-    actions = `<p class="small muted">Pour le débloquer : ${gardenHint(it)}.</p>`;
+    actions = `<p class="small muted">${tx('Pour le débloquer : {cond}.', { cond: gardenHint(it) })}</p>`;
   } else {
     const short = coins() < p;
     actions = `
       <button class="btn wide" data-act="shop-buy" data-kind="${kind}" data-id="${id}" ${short || full || maxed ? 'disabled' : ''}>
-        ${kind === 'snack' ? 'Offrir à Bao' : kind === 'garden' ? 'Planter' : 'Acheter'} · ${coinIcon()} ${p}</button>
-      ${short ? `<p class="small muted center">Il vous manque ${p - coins()} pièces.</p>` : ''}
-      ${full ? '<p class="small muted center">Bao est en pleine forme : il n’a besoin de rien pour l’instant.</p>' : ''}
-      ${maxed ? `<p class="small muted center">Vous en avez déjà ${it.max} : c’est le maximum.</p>` : ''}
+        ${kind === 'snack' ? tx('Offrir à Bao') : kind === 'garden' ? tx('Planter') : tx('Acheter')} · ${coinIcon()} ${p}</button>
+      ${short ? `<p class="small muted center">${tx('Il vous manque {n} pièces.', { n: p - coins() })}</p>` : ''}
+      ${full ? `<p class="small muted center">${tx('Bao est en pleine forme : il n’a besoin de rien pour l’instant.')}</p>` : ''}
+      ${maxed ? `<p class="small muted center">${tx('Vous en avez déjà {n} : c’est le maximum.', { n: it.max })}</p>` : ''}
       <div class="row-center">
-        ${!promo && h === undefined ? `<button class="btn ghost" data-act="shop-haggle" data-kind="${kind}" data-id="${id}">${art('piece')} Marchander</button>` : ''}
-        ${kind === 'skin' ? `<button class="btn ghost" data-act="shop-try" data-id="${id}">Essayer</button>` : ''}
-        ${durable(kind) ? `<button class="btn ghost ${isWish ? 'on' : ''}" data-act="shop-wish" data-kind="${kind}" data-id="${id}">${isWish ? '♥ Mon envie' : '♡ Mon envie'}</button>` : ''}
+        ${!promo && h === undefined ? `<button class="btn ghost" data-act="shop-haggle" data-kind="${kind}" data-id="${id}">${art('piece')} ${tx('Marchander')}</button>` : ''}
+        ${kind === 'skin' ? `<button class="btn ghost" data-act="shop-try" data-id="${id}">${tx('Essayer')}</button>` : ''}
+        ${durable(kind) ? `<button class="btn ghost ${isWish ? 'on' : ''}" data-act="shop-wish" data-kind="${kind}" data-id="${id}">${isWish ? tx('♥ Mon envie') : tx('♡ Mon envie')}</button>` : ''}
       </div>
-      ${h === 0 ? '<p class="small muted center">Le marchand ne baissera plus son prix aujourd’hui.</p>' : ''}
-      ${h > 0 ? `<p class="small ok-text center">Prix marchandé : ${h} au lieu de ${base}.</p>` : ''}`;
+      ${h === 0 ? `<p class="small muted center">${tx('Le marchand ne baissera plus son prix aujourd’hui.')}</p>` : ''}
+      ${h > 0 ? `<p class="small ok-text center">${tx('Prix marchandé : {n} au lieu de {base}.', { n: h, base })}</p>` : ''}`;
   }
   return `
     <div class="sheet-body item-sheet">
@@ -274,9 +275,9 @@ function itemSheetHTML(kind, id) {
       <h2>${esc(it.fr)}</h2>
       <p class="item-zh"><span class="hz">${hz(it.hz, it.py)}</span> ${it.py ? pinyinHTML(it.py) : ''} ${sayBtn(it.hz)}</p>
       ${it.desc ? `<p class="small">${esc(it.desc)}</p>` : ''}
-      ${kind === 'snack' ? `<p class="small">Rend <b>${it.gain >= MAX_ENERGY ? 'toute son énergie' : `${it.gain} d’énergie`}</b> à Bao.</p>` : ''}
-      ${kind === 'garden' && gardenReady(it) && !owned ? `<p class="small">Débloqué : vous avez réussi à ${gardenHint(it).replace(/^(\S+)/, w => ({ terminez: 'terminer', maîtrisez: 'maîtriser', reconnaissez: 'reconnaître', faites: 'faire', tracez: 'tracer', atteignez: 'atteindre', réussissez: 'réussir', encadrez: 'encadrer', obtenez: 'obtenir', essayez: 'essayer', lisez: 'lire', ajoutez: 'ajouter', plantez: 'planter' }[w] || w))}.</p>` : ''}
-      ${owned ? '' : `${bubble(line)}<p class="item-price">${priceTag(kind, it)}${promo ? ' <span class="small ok-text">promo du jour</span>' : ''}</p>`}
+      ${kind === 'snack' ? `<p class="small">${tx('Rend <b>{effet}</b> à Bao.', { effet: it.gain >= MAX_ENERGY ? tx('toute son énergie') : tx('{n} d’énergie', { n: it.gain }) })}</p>` : ''}
+      ${kind === 'garden' && gardenReady(it) && !owned ? `<p class="small">${tx('Débloqué : vous avez réussi à {cond}.', { cond: isFr ? gardenHint(it).replace(/^(\S+)/, w => ({ terminez: 'terminer', maîtrisez: 'maîtriser', reconnaissez: 'reconnaître', faites: 'faire', tracez: 'tracer', atteignez: 'atteindre', réussissez: 'réussir', encadrez: 'encadrer', obtenez: 'obtenir', essayez: 'essayer', lisez: 'lire', ajoutez: 'ajouter', plantez: 'planter' }[w] || w)) : gardenHint(it) })}</p>` : ''}
+      ${owned ? '' : `${bubble(line)}<p class="item-price">${priceTag(kind, it)}${promo ? ` <span class="small ok-text">${tx('promo du jour')}</span>` : ''}</p>`}
       ${actions}
     </div>`;
 }
@@ -314,15 +315,15 @@ function haggleHTML() {
     <span>${coinIcon()} ${n}</span></button>`).join('');
   return `
     <div class="sheet-body haggle">
-      <p class="eyebrow">Marchander · ${esc(it.fr)}</p>
+      <p class="eyebrow">${tx('Marchander')} · ${esc(it.fr)}</p>
       ${bubble(answered ? (ok ? LINES.deal : LINES.no) : LINES.haggle)}
       <div class="card prompt">
-        <button class="play-big" data-act="say" data-say="${esc(say)}" aria-label="Écouter le marchand">${icon('sound')}</button>
-        <span class="muted">${answered ? `<span class="hz big">${hz(say, `${z.py}|kuai4,|zen3 me5 yang4?`)}</span><br>${pinyinHTML(`${z.py}|kuai4,|zen3 me5 yang4?`)}<br><span class="small">« ${offer} pièces, ça vous va ? »</span>` : 'Quel prix vous propose-t-il ?'}</span>
+        <button class="play-big" data-act="say" data-say="${esc(say)}" aria-label="${tx('Écouter le marchand')}">${icon('sound')}</button>
+        <span class="muted">${answered ? `<span class="hz big">${hz(say, `${z.py}|kuai4,|zen3 me5 yang4?`)}</span><br>${pinyinHTML(`${z.py}|kuai4,|zen3 me5 yang4?`)}<br><span class="small">${tx('« {n} pièces, ça vous va ? »', { n: offer })}</span>` : tx('Quel prix vous propose-t-il ?')}</span>
       </div>
       <div class="opts text">${opts}</div>
-      ${answered ? `<p class="center ${ok ? 'ok-text' : ''}"><b>${ok ? `Vous payez ${offer} au lieu de ${it.price} !` : `Il avait dit ${offer}. Le prix reste ${it.price}.`}</b></p>
-        <button class="btn wide" data-act="shop-item" data-kind="${kind}" data-id="${id}" data-quiet="1">Retour à l’article</button>` : ''}
+      ${answered ? `<p class="center ${ok ? 'ok-text' : ''}"><b>${ok ? tx('Vous payez {n} au lieu de {prix} !', { n: offer, prix: it.price }) : tx('Il avait dit {n}. Le prix reste {prix}.', { n: offer, prix: it.price })}</b></p>
+        <button class="btn wide" data-act="shop-item" data-kind="${kind}" data-id="${id}" data-quiet="1">${tx('Retour à l’article')}</button>` : ''}
     </div>`;
 }
 
@@ -333,9 +334,9 @@ function showTryBar(id) {
   let bar = $('#try-bar');
   if (!bar) { bar = document.createElement('div'); bar.id = 'try-bar'; bar.className = 'try-bar'; document.body.appendChild(bar); }
   const p = priceOf('skin', sk);
-  bar.innerHTML = `<span>Aperçu : <b>${esc(sk.fr)}</b></span>
+  bar.innerHTML = `<span>${tx('Aperçu : <b>{nom}</b>', { nom: esc(sk.fr) })}</span>
     <button class="btn small" data-act="shop-buy" data-kind="skin" data-id="${id}" ${coins() < p ? 'disabled' : ''}>${coinIcon()} ${p}</button>
-    <button class="btn small ghost" data-act="shop-try-stop">Annuler</button>`;
+    <button class="btn small ghost" data-act="shop-try-stop">${tx('Annuler')}</button>`;
 }
 function stopTry() { state.trySkin = null; $('#try-bar')?.remove(); applySkin(); }
 
@@ -359,24 +360,24 @@ function celebrate(kind, it) {
     <div class="sheet-body item-sheet bought">
       ${bubble(LINES.thanks)}
       ${kind === 'avatar' || kind === 'frame' ? miniCarte(kind, it) : previewHTML(kind, it, 'big')}
-      <h2>${esc(it.fr)} est à vous !</h2>
-      <p class="small muted">${kind === 'garden' ? 'Désormais dans votre jardin du lettré, pour toujours.' : kind === 'skin' ? 'L’app porte maintenant cette couleur.' : kind === 'avatar' ? 'C’est maintenant votre image de profil.' : kind === 'frame' ? 'Votre image porte maintenant ce cadre.' : kind === 'objet' && it.id === 'lanterne' ? `Vous avez ${itemCount('lanterne')} lanterne${itemCount('lanterne') > 1 ? 's' : ''} : votre série est protégée.` : 'Encens allumé : XP × 2 pendant 30 minutes.'}</p>
-      ${kind === 'garden' ? `<button class="btn" data-act="garden-open">${art('jardin')} Voir mon jardin</button>` : '<button class="btn" data-act="sheet-close">Merci !</button>'}
+      <h2>${tx('{nom} est à vous !', { nom: esc(it.fr) })}</h2>
+      <p class="small muted">${kind === 'garden' ? tx('Désormais dans votre jardin du lettré, pour toujours.') : kind === 'skin' ? tx('L’app porte maintenant cette couleur.') : kind === 'avatar' ? tx('C’est maintenant votre image de profil.') : kind === 'frame' ? tx('Votre image porte maintenant ce cadre.') : kind === 'objet' && it.id === 'lanterne' ? tx('Vous avez {n} lanterne : votre série est protégée.|Vous avez {n} lanternes : votre série est protégée.', { n: itemCount('lanterne') }) : tx('Encens allumé : XP × 2 pendant 30 minutes.')}</p>
+      ${kind === 'garden' ? `<button class="btn" data-act="garden-open">${art('jardin')} ${tx('Voir mon jardin')}</button>` : `<button class="btn" data-act="sheet-close">${tx('Merci !')}</button>`}
     </div>`);
   autoSpeak(LINES.thanks[0]);
 }
 
 function fudaiSheet(prize) {
   const it = prize.item;
-  const what = prize.kind === 'coins' ? `${coinIcon()} ${prize.coins} pièces` : `${KIND_FR[prize.kind]} : <b>${esc(it.fr)}</b>`;
+  const what = prize.kind === 'coins' ? `${coinIcon()} ${tx('{n} pièces', { n: prize.coins })}` : `${KIND_FR[prize.kind]} : <b>${esc(it.fr)}</b>`;
   openSheet(`
     <div class="sheet-body item-sheet fudai-prize">
       <div class="fudai-open" aria-hidden="true">${art('fudai')}</div>
-      <h2><span class="hz">${hz('恭喜！')}</span> Félicitations !</h2>
-      ${prize.kind === 'coins' ? '<p>Vous avez déjà tout ce que contient le sac : il était rempli de pièces !</p>' : previewHTML(prize.kind, it, 'big')}
-      <p>${what}${prize.rare ? ' <span class="tag rare-tag">rare</span>' : ''}</p>
-      ${prize.kind !== 'coins' ? `<button class="btn" data-act="shop-equip" data-kind="${prize.kind}" data-id="${it.id}">${icon('check')} Utiliser maintenant</button>` : ''}
-      <button class="btn ghost" data-act="sheet-close">Merci !</button>
+      <h2><span class="hz">${hz('恭喜！')}</span> ${tx('Félicitations !')}</h2>
+      ${prize.kind === 'coins' ? `<p>${tx('Vous avez déjà tout ce que contient le sac : il était rempli de pièces !')}</p>` : previewHTML(prize.kind, it, 'big')}
+      <p>${what}${prize.rare ? ` <span class="tag rare-tag">${tx('rare')}</span>` : ''}</p>
+      ${prize.kind !== 'coins' ? `<button class="btn" data-act="shop-equip" data-kind="${prize.kind}" data-id="${it.id}">${icon('check')} ${tx('Utiliser maintenant')}</button>` : ''}
+      <button class="btn ghost" data-act="sheet-close">${tx('Merci !')}</button>
     </div>`);
 }
 
@@ -393,14 +394,14 @@ export const boutiqueActions = {
     const it = itemOf(kind, id);
     if (!it) return;
     const p = priceOf(kind, it);
-    if (coins() < p) { toast(`Il vous manque ${p - coins()} pièces.`); return; }
+    if (coins() < p) { toast(tx('Il vous manque {n} pièces.', { n: p - coins() })); return; }
     const key = keyOf(kind, id);
     if (kind === 'snack') {
-      if (energy() >= MAX_ENERGY - 0.5) { toast('Bao est en pleine forme : il n’a besoin de rien.'); return; }
+      if (energy() >= MAX_ENERGY - 0.5) { toast(tx('Bao est en pleine forme : il n’a besoin de rien.')); return; }
       if (!feedBao(id, p)) return;
       if (haggleOf(key) > 0) setHaggle(key, -1);
       sfx('chime');
-      toast(`Bao savoure ${it.fr.toLowerCase()} : ${it.gain >= MAX_ENERGY ? 'le voilà en pleine forme' : `+${it.gain} d’énergie`} !`);
+      toast(tx('Bao savoure {snack} : {effet} !', { snack: lower(it.fr), effet: it.gain >= MAX_ENERGY ? tx('le voilà en pleine forme') : tx('+{n} d’énergie', { n: it.gain }) }));
       closeSheet(); rerender(); return;
     }
     if (kind === 'garden') {
@@ -420,7 +421,7 @@ export const boutiqueActions = {
       fudaiSheet(prize);
       return;
     }
-    if (!purchase(kind, id, p)) { toast('Achat impossible.'); return; }
+    if (!purchase(kind, id, p)) { toast(tx('Achat impossible.')); return; }
     if (!durable(kind) && haggleOf(key) > 0) setHaggle(key, -1);
     if (kind === 'skin' && state.trySkin) { state.trySkin = null; $('#try-bar')?.remove(); }
     rerender();
@@ -439,7 +440,7 @@ export const boutiqueActions = {
     const { kind, id } = el.dataset;
     const w = wish();
     setWish(w?.kind === kind && w?.id === id ? null : { kind, id });
-    toast(wish() ? 'Ajouté comme « Mon envie » : l’accueil vous dira quand vous pourrez l’acheter.' : 'Retiré de « Mon envie ».');
+    toast(wish() ? tx('Ajouté comme « Mon envie » : l’accueil vous dira quand vous pourrez l’acheter.') : tx('Retiré de « Mon envie ».'));
     refreshSheet();
     rerender();
   },

@@ -2,9 +2,11 @@
 
 **Apprendre le chinois pour préparer son voyage en Chine.**
 
-Zhōngwén est une application gratuite, en français, pour les débutants complets. Elle s’installe sur l’iPhone comme une vraie app, fonctionne sans connexion, et n’a pas de publicité. Un compte est facultatif : il sert seulement à sauvegarder sa progression en ligne. Son objectif : arriver en Chine en sachant saluer, commander au restaurant, prendre un taxi, marchander au marché et se débrouiller en cas de souci.
+Zhōngwén est une application gratuite pour les débutants complets, en français, en anglais, en espagnol ou en allemand. Elle s’installe sur l’iPhone comme une vraie app, fonctionne sans connexion, et n’a pas de publicité. Un compte est facultatif : il sert seulement à sauvegarder sa progression en ligne. Son objectif : arriver en Chine en sachant saluer, commander au restaurant, prendre un taxi, marchander au marché et se débrouiller en cas de souci.
 
 **Ouvrir l’app : [omerta340.github.io/Cours-de-chinois](https://omerta340.github.io/Cours-de-chinois/)**
+
+**Langues** : on choisit sa langue tout en haut des Réglages. L’interface, les 604 mots, les dialogues, les unités, les exercices, les histoires, le jeu de rôle et le volet voyage sont traduits en anglais, en espagnol et en allemand. Les explications de prononciation sont réécrites pour chaque langue (par exemple, le « x » du pinyin ressemble au *ch* de l’allemand *ich*). Les pages de culture (fêtes, histoire, mythes, superstitions) et les noms des objets de la boutique et des trésors sont encore en français : leur traduction suit.
 
 ## L’installer sur iPhone
 
@@ -159,6 +161,7 @@ Sans Internet, on peut aussi passer sa progression d’un appareil à l’autre 
 ## Côté technique
 
 - Application web progressive (PWA) en HTML, CSS et JavaScript, sans framework, hébergée sur GitHub Pages et utilisable hors ligne.
+- Traductions : chaque texte est écrit en français dans le code, puis remplacé à l’affichage par sa traduction, tirée de dictionnaires (`js/i18n/`) : un pour l’interface, un pour les contenus des leçons, dans chaque langue.
 - Illustrations peintes pour l’app, à l’encre et à l’aquarelle, en haute définition pour rester nettes sur les écrans d’iPhone.
 - Ressources libres utilisées :
   - Enregistrements audio : projet [audio-cmn](https://github.com/hugolpz/audio-cmn), licence CC BY-SA (voir `audio/CREDITS.txt`).

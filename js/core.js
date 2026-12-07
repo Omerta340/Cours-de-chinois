@@ -2,6 +2,7 @@
 import { pinyinHTML, pinyinText, hanziHTML } from './pinyin.js';
 import { toTrad } from './trad.js';
 import { HAS_AUDIO, HAS_VOIX } from './audio-index.js';
+import { tx } from './i18n.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22,7 +23,7 @@ export function save(key, value) {
 
 /* ---------- Réglages ---------- */
 
-export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true, sfx: true, haptics: true };
+export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true, sfx: true, haptics: true, lang: 'fr' };
 export const settings = { ...DEFAULT_SETTINGS, ...load('settings', {}) };
 export function saveSettings() { save('settings', settings); applySettings(); }
 export function applySettings() {
@@ -111,11 +112,11 @@ function utter(text, rate) {
 
 let warnedVoice = false;
 function speakTTS(text, rate) {
-  if (!('speechSynthesis' in window)) { toast('La synthèse vocale n’est pas disponible sur cet appareil.'); return; }
+  if (!('speechSynthesis' in window)) { toast(tx('La synthèse vocale n’est pas disponible sur cet appareil.')); return; }
   if (!zhVoice) pickVoice();
   if (!zhVoice && !warnedVoice && speechSynthesis.getVoices().length) {
     warnedVoice = true;
-    toast('Aucune voix chinoise trouvée. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Chinois.');
+    toast(tx('Aucune voix chinoise trouvée. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Chinois.'));
   }
   player.pause();
   speechSynthesis.cancel();
@@ -242,11 +243,12 @@ const ICONS = {
   brush: '<path d="M19 3l-9 9"/><path d="M10 12c-3 0-5 2-5 5 0 1.5-1 3-3 3 4 1.5 9 .5 10-3 .5-1.8-.3-3.8-2-5z"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
 export const icon = (name, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 
-export const sayBtn = (text, label = 'Écouter', extra = '') =>
+export const sayBtn = (text, label = tx('Écouter'), extra = '') =>
   `<button class="say ${extra}" data-act="say" data-say="${esc(text)}" aria-label="${label}">${icon('sound')}</button>`;
 
 // Courbe de hauteur d'un ton (échelle de Chao 1-5)

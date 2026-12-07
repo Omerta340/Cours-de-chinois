@@ -1,3 +1,4 @@
+import { locale } from './i18n.js';
 // Fêtes chinoises : chaque fête ouvre un événement (missions + récompense exclusive) pendant quelques jours.
 // Dates du calendrier lunaire converties en dates grégoriennes (heure de Chine), vérifiées par un calcul astronomique.
 // Clé = année lunaire (pour Laba, la fête tombe en janvier de l'année suivante).
@@ -168,5 +169,5 @@ export function nextFete(now = new Date()) {
 }
 
 // « 22 décembre 2026 »
-export const frDate = (iso, withYear = true) => new Date(iso + 'T00:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+export const frDate = (iso, withYear = true) => new Date(iso + 'T00:00:00Z').toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 export const frDay = day => frDate(new Date(day * DAY).toISOString().slice(0, 10), false);

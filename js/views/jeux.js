@@ -10,15 +10,16 @@ import { isSeen } from '../store.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
+import { tx } from '../i18n.js';
 
 export const GAMES = [
-  { id: 'paires', title: 'Paires', zh: '配对', icon: 'mahjong', desc: 'Associez chaque caractère à sa traduction.' },
-  { id: 'pluie', title: 'Pluie de caractères', zh: '字雨', icon: 'pluie', desc: 'Touchez le bon caractère avant qu’il ne tombe.' },
-  { id: 'course', title: 'Course de tons', zh: '声调赛跑', icon: 'chrono', desc: 'Un maximum de tons justes en 60 secondes.' },
-  { id: 'assembleur', title: 'Assembleur', zh: '拼字', icon: 'puzzle', desc: 'Réunissez deux morceaux pour former un caractère.' },
-  { id: 'proverbes', title: 'Quel est le sens ?', zh: '成语', icon: 'rouleau', desc: 'Retrouvez le sens des proverbes de votre recueil.' },
-  { id: 'dictee', title: 'Dictée', zh: '听写', icon: 'ecrire', desc: 'Écoutez : écrivez le mot en pinyin ou remettez la phrase dans l’ordre.' },
-  { id: 'prix', title: 'Comprendre les prix', zh: '多少钱', icon: 'piece', desc: 'Écoutez le prix annoncé et trouvez le bon montant.' },
+  { id: 'paires', title: tx('Paires'), zh: '配对', icon: 'mahjong', desc: tx('Associez chaque caractère à sa traduction.') },
+  { id: 'pluie', title: tx('Pluie de caractères'), zh: '字雨', icon: 'pluie', desc: tx('Touchez le bon caractère avant qu’il ne tombe.') },
+  { id: 'course', title: tx('Course de tons'), zh: '声调赛跑', icon: 'chrono', desc: tx('Un maximum de tons justes en 60 secondes.') },
+  { id: 'assembleur', title: tx('Assembleur'), zh: '拼字', icon: 'puzzle', desc: tx('Réunissez deux morceaux pour former un caractère.') },
+  { id: 'proverbes', title: tx('Quel est le sens ?'), zh: '成语', icon: 'rouleau', desc: tx('Retrouvez le sens des proverbes de votre recueil.') },
+  { id: 'dictee', title: tx('Dictée'), zh: '听写', icon: 'ecrire', desc: tx('Écoutez : écrivez le mot en pinyin ou remettez la phrase dans l’ordre.') },
+  { id: 'prix', title: tx('Comprendre les prix'), zh: '多少钱', icon: 'piece', desc: tx('Écoutez le prix annoncé et trouvez le bon montant.') },
 ];
 // Le jeu des proverbes s'ouvre avec 4 proverbes dans le recueil
 const PROV_MIN = 4;
@@ -45,17 +46,17 @@ const shortFr = w => w.fr.length <= 22 && !w.fr.includes('(');
 function menuHTML() {
   return `
     <section class="hero">
-      <p class="eyebrow">游戏 · Mini-jeux</p>
-      <h2>Apprendre en s’amusant</h2>
-      <p>Sept petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.</p>
+      <p class="eyebrow">${tx('游戏 · Mini-jeux')}</p>
+      <h2>${tx('Apprendre en s’amusant')}</h2>
+      <p>${tx('Sept petits jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
     </section>
     <div class="game-grid">${GAMES.map(g => `
       <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
         <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
-        <small>${gameLocked(g) ? `Dès ${PROV_MIN} proverbes dans votre recueil (${proverbsCollected().length} / ${PROV_MIN})` : g.desc}</small>
-        ${best[g.id] !== undefined ? `<span class="game-best">Record : ${g.id === 'paires' ? `${best[g.id]} s` : best[g.id]}</span>` : ''}
+        <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
+        ${best[g.id] !== undefined ? `<span class="game-best">${tx('Record : {v}', { v: g.id === 'paires' ? `${best[g.id]} s` : best[g.id] })}</span>` : ''}
       </button>`).join('')}
     </div>`;
 }
@@ -63,7 +64,7 @@ function menuHTML() {
 function topHTML(title, extra = '') {
   return `
     <div class="game-top">
-      <button class="ghost-x" data-act="game-quit" aria-label="Quitter">${icon('close')}</button>
+      <button class="ghost-x" data-act="game-quit" aria-label="${tx('Quitter')}">${icon('close')}</button>
       <b>${title}</b>
       <span class="game-stats">${extra}</span>
     </div>`;
@@ -76,10 +77,10 @@ function endHTML(g, lines, score) {
       ${lines}
       ${challengeResult(g.id, score)}
       <div class="row-center">
-        <button class="btn" data-act="game-start" data-id="${g.id}">${icon('redo')} Rejouer</button>
+        <button class="btn" data-act="game-start" data-id="${g.id}">${icon('redo')} ${tx('Rejouer')}</button>
         ${score ? challengeButton(g.id, score) : ''}
       </div>
-      <button class="link" data-act="game-quit">Autres jeux</button>
+      <button class="link" data-act="game-quit">${tx('Autres jeux')}</button>
     </div>`;
 }
 
@@ -95,12 +96,12 @@ function startPaires() {
 
 function pairesHTML(g) {
   if (g.end) {
-    const record = g.newBest ? '<p class="pass">Nouveau record !</p>' : '';
-    return topHTML('Paires') + endHTML(g, `<h3>Toutes les paires trouvées !</h3>
-      <p><b>${g.end} s</b> · ${g.moves} essai${g.moves > 1 ? 's' : ''}</p>${record}`, g.end);
+    const record = g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : '';
+    return topHTML(tx('Paires')) + endHTML(g, `<h3>${tx('Toutes les paires trouvées !')}</h3>
+      <p><b>${g.end} s</b> · ${tx('{n} essai|{n} essais', { n: g.moves })}</p>${record}`, g.end);
   }
-  return `${topHTML('Paires', `<span id="pair-time">0 s</span> · ${g.moves} essai${g.moves > 1 ? 's' : ''}`)}
-    <p class="muted small center">Retournez deux cartes : un caractère et sa traduction.</p>
+  return `${topHTML(tx('Paires'), `<span id="pair-time">0 s</span> · ${tx('{n} essai|{n} essais', { n: g.moves })}`)}
+    <p class="muted small center">${tx('Retournez deux cartes : un caractère et sa traduction.')}</p>
     <div class="memory">${g.cards.map((c, i) => {
       const shown = g.open.includes(i) || g.found.has(c.pair);
       return `<button class="mem-card ${shown ? 'shown' : ''} ${g.found.has(c.pair) ? 'found' : ''}" data-act="mem-flip" data-i="${i}">
@@ -174,11 +175,11 @@ function newRainRound() {
 
 function pluieHTML(g) {
   if (g.end) {
-    return topHTML('Pluie de caractères') + endHTML(g, `<h3>Fin de l’averse !</h3>
-      <p><b>${g.score}</b> caractère${g.score > 1 ? 's' : ''} attrapé${g.score > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Pluie de caractères')) + endHTML(g, `<h3>${tx('Fin de l’averse !')}</h3>
+      <p>${tx('<b>{n}</b> caractère attrapé|<b>{n}</b> caractères attrapés', { n: g.score })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
-  return `${topHTML('Pluie de caractères', `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${art('lanterne').repeat(g.lives)}</span>`)}
-    <div class="rain-target"><small>Touchez</small><b id="rain-word"></b></div>
+  return `${topHTML(tx('Pluie de caractères'), `<span id="rain-score">${g.score}</span> · <span id="rain-lives">${art('lanterne').repeat(g.lives)}</span>`)}
+    <div class="rain-target"><small>${tx('Touchez')}</small><b id="rain-word"></b></div>
     <div class="rain-field" id="rain-field"></div>`;
 }
 
@@ -202,7 +203,7 @@ function drawRain() {
     if (el) el.style.transform = `translateY(${d.y}px)`;
     if (d.w === r.target && d.y > h - 56) missed = true;
   });
-  if (missed) { loseLife(`C’était ${r.target.hanzi}`); return; }
+  if (missed) { loseLife(tx('C’était {hz}', { hz: r.target.hanzi })); return; }
   rainFrame = requestAnimationFrame(drawRain);
 }
 
@@ -247,7 +248,7 @@ function hitRain(k) {
     el.classList.add('pop');
     setTimeout(nextRain, 180);
   } else {
-    loseLife(`Non : ${d.w.hanzi} veut dire « ${d.w.fr} »`);
+    loseLife(tx('Non : {hz} veut dire « {sens} »', { hz: d.w.hanzi, sens: d.w.fr }));
   }
 }
 
@@ -272,24 +273,24 @@ function nextTone() {
 
 function courseHTML(g) {
   if (g.end) {
-    return topHTML('Course de tons') + endHTML(g, `<h3>Temps écoulé !</h3>
-      <p><b>${g.score}</b> tons justes · ${g.errors} erreur${g.errors > 1 ? 's' : ''}</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Course de tons')) + endHTML(g, `<h3>${tx('Temps écoulé !')}</h3>
+      <p>${tx('<b>{n}</b> tons justes', { n: g.score })} · ${tx('{n} erreur|{n} erreurs', { n: g.errors })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   if (!g.start) {
-    return `${topHTML('Course de tons')}
+    return `${topHTML(tx('Course de tons'))}
       <div class="card done">
         <div class="done-emoji">${art('chrono')}</div>
-        <h3>60 secondes</h3>
-        <p class="muted">Écoutez la syllabe et touchez son ton, le plus vite possible.</p>
-        <button class="btn" data-act="race-go">${icon('play')} Partez !</button>
+        <h3>${tx('60 secondes')}</h3>
+        <p class="muted">${tx('Écoutez la syllabe et touchez son ton, le plus vite possible.')}</p>
+        <button class="btn" data-act="race-go">${icon('play')} ${tx('Partez !')}</button>
       </div>`;
   }
   const fb = g.feedback;
-  return `${topHTML('Course de tons', `<b id="race-score">${g.score}</b> pts`)}
+  return `${topHTML(tx('Course de tons'), `<b id="race-score">${g.score}</b> ${tx('pts')}`)}
     <div class="timer race-timer"><i style="animation-duration:${RACE_TIME}s; animation-delay:-${(Date.now() - g.start) / 1000}s"></i></div>
     <div class="race-center">
-      <button class="play-big" data-act="race-replay" aria-label="Réécouter">${icon('sound')}</button>
-      <p class="race-fb ${fb ? (fb.ok ? 'ok-text' : 'ko-text') : 'muted'}">${fb ? (fb.ok ? 'Juste !' : `${fb.hz} : ton ${fb.tone}`) : 'Quel ton entendez-vous ?'}</p>
+      <button class="play-big" data-act="race-replay" aria-label="${tx('Réécouter')}">${icon('sound')}</button>
+      <p class="race-fb ${fb ? (fb.ok ? 'ok-text' : 'ko-text') : 'muted'}">${fb ? (fb.ok ? tx('Juste !') : tx('{hz} : ton {n}', { hz: fb.hz, n: fb.tone })) : tx('Quel ton entendez-vous ?')}</p>
     </div>
     <div class="drill-opts race-opts">${[1, 2, 3, 4].map(n => `
       <button class="drill-opt t${n}" data-act="race-answer" data-n="${n}">${contourSVG(TONES[n - 1].contour, n)}<span>${n}</span></button>`).join('')}
@@ -314,26 +315,26 @@ function raceClock() {
    ========================================================= */
 
 const PUZZLES = [
-  ['休', 'xiu1', 'se reposer', ['亻', '木'], 'une personne adossée à un arbre'],
-  ['好', 'hao3', 'bien, bon', ['女', '子'], 'une mère et son enfant'],
-  ['明', 'ming2', 'lumineux', ['日', '月'], 'le soleil et la lune'],
-  ['林', 'lin2', 'bosquet', ['木', '木'], 'deux arbres'],
-  ['男', 'nan2', 'homme', ['田', '力'], 'la force aux champs'],
-  ['安', 'an1', 'paix, calme', ['宀', '女'], 'une femme sous un toit'],
-  ['字', 'zi4', 'caractère', ['宀', '子'], 'un enfant sous un toit, qui apprend'],
+  ['休', 'xiu1', tx('se reposer'), ['亻', '木'], tx('une personne adossée à un arbre')],
+  ['好', 'hao3', tx('bien, bon'), ['女', '子'], tx('une mère et son enfant')],
+  ['明', 'ming2', 'lumineux', ['日', '月'], tx('le soleil et la lune')],
+  ['林', 'lin2', 'bosquet', ['木', '木'], tx('deux arbres')],
+  ['男', 'nan2', 'homme', ['田', '力'], tx('la force aux champs')],
+  ['安', 'an1', tx('paix, calme'), ['宀', '女'], tx('une femme sous un toit')],
+  ['字', 'zi4', tx('caractère'), ['宀', '子'], tx('un enfant sous un toit, qui apprend')],
   ['妈', 'ma1', 'maman', ['女', '马'], 'femme (sens) + mǎ (son)'],
-  ['吗', 'ma5', 'particule de question', ['口', '马'], 'bouche (sens) + mǎ (son)'],
-  ['们', 'men5', 'marque du pluriel', ['亻', '门'], 'personne (sens) + mén (son)'],
+  ['吗', 'ma5', tx('particule de question'), ['口', '马'], 'bouche (sens) + mǎ (son)'],
+  ['们', 'men5', tx('marque du pluriel'), ['亻', '门'], tx('personne (sens) + mén (son)')],
   ['饭', 'fan4', 'repas', ['饣', '反'], 'nourriture (sens) + fǎn (son)'],
   ['请', 'qing3', 'inviter', ['讠', '青'], 'parole (sens) + qīng (son)'],
-  ['清', 'qing1', 'clair, limpide', ['氵', '青'], 'eau (sens) + qīng (son)'],
-  ['晴', 'qing2', 'ensoleillé', ['日', '青'], 'soleil (sens) + qīng (son)'],
-  ['情', 'qing2', 'sentiment', ['忄', '青'], 'cœur (sens) + qīng (son)'],
-  ['河', 'he2', 'rivière', ['氵', '可'], 'eau (sens) + kě (son)'],
+  ['清', 'qing1', tx('clair, limpide'), ['氵', '青'], 'eau (sens) + qīng (son)'],
+  ['晴', 'qing2', tx('ensoleillé'), ['日', '青'], 'soleil (sens) + qīng (son)'],
+  ['情', 'qing2', 'sentiment', ['忄', '青'], tx('cœur (sens) + qīng (son)')],
+  ['河', 'he2', tx('rivière'), ['氵', '可'], 'eau (sens) + kě (son)'],
   ['她', 'ta1', 'elle', ['女', '也'], 'femme + 也'],
   ['他', 'ta1', 'il', ['亻', '也'], 'personne + 也'],
-  ['从', 'cong2', 'suivre', ['人', '人'], 'une personne qui en suit une autre'],
-  ['看', 'kan4', 'regarder', ['手', '目'], 'la main en visière sur l’œil'],
+  ['从', 'cong2', 'suivre', ['人', '人'], tx('une personne qui en suit une autre')],
+  ['看', 'kan4', 'regarder', ['手', '目'], tx('la main en visière sur l’œil')],
 ];
 const PARTS = [...new Set(PUZZLES.flatMap(p => p[3]))];
 
@@ -354,31 +355,31 @@ function newTray() {
 
 function assembleurHTML(g) {
   if (g.end) {
-    return topHTML('Assembleur') + endHTML(g, `<h3>Bravo, maître calligraphe !</h3>
-      <p><b>${g.score}</b> / ${g.list.length} caractères du premier coup</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Assembleur')) + endHTML(g, `<h3>${tx('Bravo, maître calligraphe !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} caractères du premier coup', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   const [ch, py, fr, parts, how] = g.list[g.pos];
   const slots = parts.map((_, i) => {
     const t = g.picked[i];
     return `<span class="asm-slot ${t ? 'filled' : ''}">${t ? `<span class="hz">${hz(t.p)}</span>` : ''}</span>`;
   }).join('<span class="asm-plus">+</span>');
-  return `${topHTML('Assembleur', `${g.pos + 1} / ${g.list.length}`)}
+  return `${topHTML(tx('Assembleur'), `${g.pos + 1} / ${g.list.length}`)}
     <div class="card asm-target">
-      <small class="muted">Formez le caractère qui veut dire</small>
+      <small class="muted">${tx('Formez le caractère qui veut dire')}</small>
       <b>« ${esc(fr)} »</b>
       <span>${pinyinHTML(py)}</span>
-      ${g.missed && !g.solved ? `<span class="small asm-hint">${art('ampoule')} Indice : ${esc(how)}</span>` : ''}
+      ${g.missed && !g.solved ? `<span class="small asm-hint">${art('ampoule')} ${tx('Indice : {txt}', { txt: esc(how) })}</span>` : ''}
     </div>
     <div class="asm-board ${g.wrong ? 'shake' : ''} ${g.solved ? 'solved' : ''}">
       ${g.solved ? `<span class="hz asm-result">${hz(ch, py)}</span>` : slots}
     </div>
     ${g.solved ? `
       <p class="center"><b>${parts.join(' + ')} = ${ch}</b><br><span class="muted small">${esc(how)}</span></p>
-      <button class="btn wide" data-act="asm-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : `
+      <button class="btn wide" data-act="asm-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : `
       <div class="asm-tray">${g.tray.map(t => `
         <button class="asm-piece ${g.picked.includes(t) ? 'used' : ''}" data-act="asm-pick" data-k="${t.k}" ${g.picked.includes(t) ? 'disabled' : ''}><span class="hz">${hz(t.p)}</span></button>`).join('')}
       </div>
-      <p class="center"><button class="link" data-act="asm-clear">Effacer</button></p>`}`;
+      <p class="center"><button class="link" data-act="asm-clear">${tx('Effacer')}</button></p>`}`;
 }
 
 function pickPiece(k) {
@@ -421,8 +422,8 @@ function startProverbes() {
 
 function proverbesHTML(g) {
   if (g.end) {
-    return topHTML('Quel est le sens ?') + endHTML(g, `<h3>${g.score === g.list.length ? 'Un vrai lettré !' : 'Bien joué !'}</h3>
-      <p><b>${g.score}</b> / ${g.list.length} proverbes compris</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Quel est le sens ?')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Un vrai lettré !') : tx('Bien joué !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} proverbes compris', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   const q = g.list[g.pos];
   const [h, py, , litt] = CHENGYU[q.i];
@@ -431,8 +432,8 @@ function proverbesHTML(g) {
     const cls = answered && k === q.i ? 'right' : answered && k === q.picked ? 'wrong' : '';
     return `<button class="opt ${cls}" data-act="prov-pick" data-k="${k}" ${answered ? 'disabled' : ''}><span>${esc(CHENGYU[k][2])}</span></button>`;
   }).join('');
-  return `${topHTML('Quel est le sens ?', `${g.pos + 1} / ${g.list.length}`)}
-    <p class="eyebrow center">Que veut dire ce proverbe ?</p>
+  return `${topHTML(tx('Quel est le sens ?'), `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${tx('Que veut dire ce proverbe ?')}</p>
     <div class="card prompt small-prompt">
       <span class="hz big">${hz(h, py)}</span>
       <span>${pinyinHTML(py)}</span>
@@ -440,8 +441,8 @@ function proverbesHTML(g) {
     </div>
     <div class="opts text">${opts}</div>
     ${answered ? `
-      <div class="quiz-fb ${q.picked === q.i ? 'ok' : 'ko'} column"><b>${q.picked === q.i ? 'Bravo !' : 'Presque…'}</b><span class="small">Mot à mot : « ${esc(litt)} »</span></div>
-      <button class="btn wide" data-act="prov-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : ''}`;
+      <div class="quiz-fb ${q.picked === q.i ? 'ok' : 'ko'} column"><b>${q.picked === q.i ? tx('Bravo !') : tx('Presque…')}</b><span class="small">${tx('Mot à mot : « {txt} »', { txt: esc(litt) })}</span></div>
+      <button class="btn wide" data-act="prov-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
 }
 
 /* =========================================================
@@ -485,40 +486,40 @@ function sayDictee() {
 
 function dicteeHTML(g) {
   if (g.end) {
-    return topHTML('Dictée') + endHTML(g, `<h3>${g.score === g.list.length ? 'Une oreille parfaite !' : 'Bien écouté !'}</h3>
-      <p><b>${g.score}</b> / ${g.list.length} justes</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Dictée')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Une oreille parfaite !') : tx('Bien écouté !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} justes', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   const q = g.list[g.pos];
   const done = q.ok !== null;
-  const replay = `<button class="play-big" data-act="dict-say" aria-label="Réécouter">${icon('sound')}</button>`;
-  const next = done ? `<button class="btn wide" data-act="dict-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : '';
+  const replay = `<button class="play-big" data-act="dict-say" aria-label="${tx('Réécouter')}">${icon('sound')}</button>`;
+  const next = done ? `<button class="btn wide" data-act="dict-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : '';
   let body;
   if (q.kind === 'mot') {
-    const tones = done && q.tonesOk !== null ? `<span class="small">${q.tonesOk ? 'Et les tons sont justes !' : 'Attention aux tons.'}</span>` : '';
+    const tones = done && q.tonesOk !== null ? `<span class="small">${q.tonesOk ? tx('Et les tons sont justes !') : tx('Attention aux tons.')}</span>` : '';
     body = `
-      <p class="eyebrow center">Écrivez ce mot en pinyin</p>
-      <div class="card prompt small-prompt">${replay}<span class="muted small">Les tons sont facultatifs : « ni hao », « ni3 hao3 » ou « nǐ hǎo ».</span></div>
+      <p class="eyebrow center">${tx('Écrivez ce mot en pinyin')}</p>
+      <div class="card prompt small-prompt">${replay}<span class="muted small">${tx('Les tons sont facultatifs : « ni hao », « ni3 hao3 » ou « nǐ hǎo ».')}</span></div>
       <div class="dict-row">
-        <input id="dict-input" class="text-input" value="${esc(q.typed)}" ${done ? 'disabled' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pinyin" aria-label="Pinyin entendu">
-        ${done ? '' : '<button class="btn" data-act="dict-check">Vérifier</button>'}
+        <input id="dict-input" class="text-input" value="${esc(q.typed)}" ${done ? 'disabled' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pinyin" aria-label="${tx('Pinyin entendu')}">
+        ${done ? '' : `<button class="btn" data-act="dict-check">${tx('Vérifier')}</button>`}
       </div>
-      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? 'Bravo !' : 'C’était :'}</b>
+      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? tx('Bravo !') : tx('C’était :')}</b>
         <span class="hz big">${hz(q.w.hanzi, q.w.py)}</span><span>${pinyinHTML(q.w.py)} · ${esc(q.w.fr)}</span>${tones}</div>${next}` : ''}`;
   } else {
     const chip = i => `<span class="hz">${hz(q.words[i].hz)}</span><small>${esc(q.words[i].py)}</small>`;
     const answer = q.picked.length
       ? q.picked.map((i, k) => `<button class="word-chip" data-act="dict-unpick" data-k="${k}" ${done ? 'disabled' : ''}>${chip(i)}</button>`).join('')
-      : '<span class="muted small">Touchez les mots dans l’ordre entendu</span>';
+      : `<span class="muted small">${tx('Touchez les mots dans l’ordre entendu')}</span>`;
     const rest = q.order.filter(i => !q.picked.includes(i)).map(i => `<button class="word-chip" data-act="dict-pick" data-i="${i}">${chip(i)}</button>`).join('');
     body = `
-      <p class="eyebrow center">Remettez la phrase entendue dans l’ordre</p>
+      <p class="eyebrow center">${tx('Remettez la phrase entendue dans l’ordre')}</p>
       <div class="card prompt small-prompt">${replay}</div>
       <div class="answer-zone ${done ? (q.ok ? 'ok' : 'ko') : ''}">${answer}</div>
-      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? 'Bravo !' : 'La phrase :'}</b>
+      ${done ? `<div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column"><b>${q.ok ? tx('Bravo !') : tx('La phrase :')}</b>
         <span class="hz big">${hz(q.h, q.py)}</span><span>${pinyinHTML(q.py)}</span><span class="small">${esc(q.fr)}</span></div>${next}`
-        : `<div class="chip-pool">${rest}</div>${q.picked.length === q.words.length ? '<button class="btn wide" data-act="dict-check">Vérifier</button>' : ''}`}`;
+        : `<div class="chip-pool">${rest}</div>${q.picked.length === q.words.length ? `<button class="btn wide" data-act="dict-check">${tx('Vérifier')}</button>` : ''}`}`;
   }
-  return `${topHTML('Dictée', `${g.pos + 1} / ${g.list.length}`)}${body}`;
+  return `${topHTML(tx('Dictée'), `${g.pos + 1} / ${g.list.length}`)}${body}`;
 }
 
 function checkDictee() {
@@ -527,7 +528,7 @@ function checkDictee() {
   if (!q || q.ok !== null) return;
   if (q.kind === 'mot') {
     q.typed = $('#dict-input')?.value || '';
-    if (!letters(q.typed)) { toast('Écrivez ce que vous avez entendu.'); return; }
+    if (!letters(q.typed)) { toast(tx('Écrivez ce que vous avez entendu.')); return; }
     q.ok = letters(q.typed) === letters(q.w.py);
     const t = typedTones(q.typed);
     q.tonesOk = q.ok && t ? t.join() === tonesOf(q.w.py).join() : null;
@@ -586,28 +587,28 @@ function sayPrix() { const g = state.game; if (g?.id === 'prix' && !g.end) speak
 
 function prixHTML(g) {
   if (g.end) {
-    return topHTML('Comprendre les prix') + endHTML(g, `<h3>${g.score === g.list.length ? 'Prêt pour le marché !' : 'Bien joué !'}</h3>
-      <p><b>${g.score}</b> / ${g.list.length} prix compris</p>${g.newBest ? '<p class="pass">Nouveau record !</p>' : ''}`, g.score);
+    return topHTML(tx('Comprendre les prix')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Prêt pour le marché !') : tx('Bien joué !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} prix compris', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   const q = g.list[g.pos];
   const answered = q.picked !== null;
   const z = zhPrice(q.v);
   const n = Math.floor(q.v);
-  const tip = n === 2 || (n >= 200 && n < 300) ? '两 (liǎng) remplace 二 devant 块 et devant 百.'
-    : n > 100 && n % 100 && n % 100 < 10 ? '零 (líng) marque le zéro du milieu : 一百零五 = 105.'
-    : q.v % 1 ? '块五 : « et cinquante » (五毛). 三块五 = 3,50 ¥.'
-    : n > 10 && n < 20 ? 'De 11 à 19, on dit 十 puis l’unité : 十四 = 14 (et 四十 = 40).' : '';
+  const tip = n === 2 || (n >= 200 && n < 300) ? tx('两 (liǎng) remplace 二 devant 块 et devant 百.')
+    : n > 100 && n % 100 && n % 100 < 10 ? tx('零 (líng) marque le zéro du milieu : 一百零五 = 105.')
+    : q.v % 1 ? tx('块五 : « et cinquante » (五毛). 三块五 = 3,50 ¥.')
+    : n > 10 && n < 20 ? tx('De 11 à 19, on dit 十 puis l’unité : 十四 = 14 (et 四十 = 40).') : '';
   const opts = q.options.map(v => {
     const cls = answered && v === q.v ? 'right' : answered && v === q.picked ? 'wrong' : '';
     return `<button class="opt ${cls}" data-act="prix-pick" data-v="${v}" ${answered ? 'disabled' : ''}><span>${fmtPrice(v)}</span></button>`;
   }).join('');
-  return `${topHTML('Comprendre les prix', `${g.pos + 1} / ${g.list.length}`)}
-    <p class="eyebrow center">Combien coûte-t-il ?</p>
-    <div class="card prompt small-prompt"><button class="play-big" data-act="prix-say" aria-label="Réécouter le prix">${icon('sound')}</button>
-      ${answered ? `<span class="hz big">${hz(z.hz, z.py)}</span><span>${pinyinHTML(z.py)}</span>` : '<span class="muted small">Le marchand annonce son prix</span>'}</div>
+  return `${topHTML(tx('Comprendre les prix'), `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${tx('Combien coûte-t-il ?')}</p>
+    <div class="card prompt small-prompt"><button class="play-big" data-act="prix-say" aria-label="${tx('Réécouter le prix')}">${icon('sound')}</button>
+      ${answered ? `<span class="hz big">${hz(z.hz, z.py)}</span><span>${pinyinHTML(z.py)}</span>` : `<span class="muted small">${tx('Le marchand annonce son prix')}</span>`}</div>
     <div class="opts text">${opts}</div>
     ${answered ? `${tip ? `<p class="small center muted">${tip}</p>` : ''}
-      <button class="btn wide" data-act="prix-next">${g.pos + 1 < g.list.length ? 'Suivant' : 'Voir le résultat'}</button>` : ''}`;
+      <button class="btn wide" data-act="prix-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
 }
 
 /* ---------- Vue et actions ---------- */
@@ -635,7 +636,7 @@ export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id]();
 
 export const jeuxActions = {
   'game-start'(el) {
-    if (gameLocked({ id: el.dataset.id })) { toast('Ouvrez le proverbe du jour sur l’Accueil chaque jour : dès 4 proverbes dans votre recueil, ce jeu s’ouvre.'); return; }
+    if (gameLocked({ id: el.dataset.id })) { toast(tx('Ouvrez le proverbe du jour sur l’Accueil chaque jour : dès 4 proverbes dans votre recueil, ce jeu s’ouvre.')); return; }
     cancelAnimationFrame(rainFrame);
     STARTERS[el.dataset.id]();
     rerender(false);

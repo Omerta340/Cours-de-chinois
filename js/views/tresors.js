@@ -4,6 +4,7 @@ import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save
 import { sfx, confetti } from '../fx.js';
 import { TRESORS, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
+import { tx } from '../i18n.js';
 
 const img = (id, cls = '') => `<img class="${cls}" src="art/tresors/${id}.webp" alt="" loading="lazy" decoding="async">`;
 const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)} ${RARETES[it.rar].fr}</span>`;
@@ -34,26 +35,26 @@ function wardrobeHTML() {
     const worn = t[it.couche] === it.id;
     return `
       <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
-        aria-label="${esc(it.fr)}${own ? (worn ? ' (porté : toucher pour le retirer)' : ' (toucher pour le mettre)') : ' (à découvrir)'}" ${own ? `aria-pressed="${worn}"` : ''}>
+        aria-label="${esc(it.fr)} ${own ? (worn ? tx('(porté : toucher pour le retirer)') : tx('(toucher pour le mettre)')) : tx('(à découvrir)')}" ${own ? `aria-pressed="${worn}"` : ''}>
         <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
         <b>${esc(it.fr)}</b>
-        <small>${own ? (worn ? 'Porté' : 'Le mettre') : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
-        ${worn ? '<em class="tr-flag">Porté</em>' : ''}
+        <small>${own ? (worn ? tx('Porté') : tx('Le mettre')) : (it.how[0] === 'exploit' ? tx('Exploit') : tx('Trouvaille rare'))}</small>
+        ${worn ? `<em class="tr-flag">${tx('Porté')}</em>` : ''}
       </button>`;
   };
   return `
     <div class="sheet-body wardrobe">
-      <p class="eyebrow">衣柜 · La garde-robe de Bao</p>
+      <p class="eyebrow">${tx('衣柜 · La garde-robe de Bao')}</p>
       <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...wardrobeBao)}</div>
-      <p class="small muted">${n ? `${n} accessoire${n > 1 ? 's' : ''} sur ${items.length}. Touchez-en un pour le lui mettre ou le lui retirer.` : 'Bao n’a pas encore d’accessoire.'}
-        Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.</p>
-      <h3 class="section-title">Sur la tête</h3>
+      <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
+        ${tx('Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.')}</p>
+      <h3 class="section-title">${tx('Sur la tête')}</h3>
       <div class="tr-grid">${items.filter(it => it.couche === 'dessus').map(card).join('')}</div>
-      <h3 class="section-title">Autour de lui</h3>
+      <h3 class="section-title">${tx('Autour de lui')}</h3>
       <div class="tr-grid">${items.filter(it => it.couche === 'dessous').map(card).join('')}</div>
       <div class="wardrobe-actions">
-        ${t.dessus || t.dessous ? '<button class="btn ghost small" data-act="bao-retirer">Tout lui retirer</button>' : ''}
-        <button class="link" data-act="bao-vitrine">Voir ma vitrine de trésors</button>
+        ${t.dessus || t.dessous ? `<button class="btn ghost small" data-act="bao-retirer">${tx('Tout lui retirer')}</button>` : ''}
+        <button class="link" data-act="bao-vitrine">${tx('Voir ma vitrine de trésors')}</button>
       </div>
     </div>`;
 }
@@ -68,11 +69,11 @@ function cardHTML(it) {
   const fav = favTresor() === it.id;
   const worn = it.fam === 'bao' && Object.values(baoTenue()).includes(it.id);
   return `
-    <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ' (à découvrir)'}">
+    <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ` ${tx('(à découvrir)')}`}">
       <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
       <b>${own ? esc(it.fr) : esc(it.fr)}</b>
-      <small>${own ? `<span class="hz">${hz(it.hz)}</span>` : (it.how[0] === 'exploit' ? 'Exploit' : 'Trouvaille rare')}</small>
-      ${fav ? '<em class="tr-flag">Exposé</em>' : worn ? '<em class="tr-flag">Porté</em>' : ''}
+      <small>${own ? `<span class="hz">${hz(it.hz)}</span>` : (it.how[0] === 'exploit' ? tx('Exploit') : tx('Trouvaille rare'))}</small>
+      ${fav ? `<em class="tr-flag">${tx('Exposé')}</em>` : worn ? `<em class="tr-flag">${tx('Porté')}</em>` : ''}
     </button>`;
 }
 
@@ -80,7 +81,7 @@ export function vitrineHTML() {
   const n = tresorCount();
   return `
     <div class="vitrine">
-      <p class="small muted">${n} trésor${n > 1 ? 's' : ''} sur ${TRESORS.length}. Certains récompensent un exploit, d’autres se trouvent par chance après une partie sans faute ou dans le coffre du jour. Touchez-en un pour le voir de près.</p>
+      <p class="small muted">${tx('{n} trésor sur {total}. Certains récompensent un exploit, d’autres se trouvent par chance après une partie sans faute ou dans le coffre du jour. Touchez-en un pour le voir de près.|{n} trésors sur {total}. Certains récompensent un exploit, d’autres se trouvent par chance après une partie sans faute ou dans le coffre du jour. Touchez-en un pour le voir de près.', { n, total: TRESORS.length })}</p>
       ${Object.entries(FAMILLES).map(([fam, f]) => {
         const list = TRESORS.filter(t => t.fam === fam);
         return `<h3 class="section-title tr-fam">${f.fr} <span class="muted small">${list.filter(t => ownsTresor(t.id)).length} / ${list.length}</span></h3>
@@ -98,10 +99,10 @@ function sheetHTML(id) {
   let actions = '';
   if (own) {
     const fav = favTresor() === id;
-    actions += `<button class="btn ${fav ? 'ghost' : ''} wide" data-act="tresor-fav" data-id="${id}">${fav ? 'Ne plus l’exposer sur ma carte' : `${art('carte')} Exposer sur ma carte de lettré`}</button>`;
+    actions += `<button class="btn ${fav ? 'ghost' : ''} wide" data-act="tresor-fav" data-id="${id}">${fav ? tx('Ne plus l’exposer sur ma carte') : `${art('carte')} ${tx('Exposer sur ma carte de lettré')}`}</button>`;
     if (it.fam === 'bao') {
       const worn = Object.values(baoTenue()).includes(id);
-      actions += `<button class="btn ${worn ? 'ghost' : ''} wide" data-act="tresor-porter" data-id="${id}">${worn ? 'Le retirer à Bao' : `${art('panda')} Le faire porter à Bao`}</button>`;
+      actions += `<button class="btn ${worn ? 'ghost' : ''} wide" data-act="tresor-porter" data-id="${id}">${worn ? tx('Le retirer à Bao') : `${art('panda')} ${tx('Le faire porter à Bao')}`}</button>`;
     }
   }
   const prog = !own && it.how[0] === 'exploit' ? exploitProgress(it) : null;
@@ -142,18 +143,18 @@ export function flushReveals() {
     const el = document.createElement('div');
     el.className = `tr-reveal r-${it.rar}`;
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', `Nouveau trésor : ${it.fr}`);
+    el.setAttribute('aria-label', tx('Nouveau trésor : {nom}', { nom: it.fr }));
     el.innerHTML = `
       <div class="tr-reveal-box">
-        <p class="tr-reveal-kicker">${why === 'exploit' ? 'Exploit accompli !' : 'Trouvaille rare !'}</p>
+        <p class="tr-reveal-kicker">${why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
         <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${img(it.id, 'tr-big')}</div>
         ${rarTag(it)}
         <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
         <div class="py-big">${pinyinHTML(it.py)}</div>
         <h2>${esc(it.fr)}</h2>
         <p class="tr-text">${esc(it.text)}</p>
-        <button class="btn wide" data-tr-close>${queue.length ? 'Suivant' : 'Magnifique !'}</button>
-        <button class="link" data-tr-see="${it.id}">Voir ma vitrine</button>
+        <button class="btn wide" data-tr-close>${queue.length ? tx('Suivant') : tx('Magnifique !')}</button>
+        <button class="link" data-tr-see="${it.id}">${tx('Voir ma vitrine')}</button>
       </div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('open'));

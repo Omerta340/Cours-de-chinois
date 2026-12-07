@@ -5,8 +5,9 @@ import { TONE_SHAPE_FR, expectedTones } from '../tons-voix.js';
 import { tonesOf } from '../pinyin.js';
 import { hasVoiceOf, playMyVoice, primeMyVoice } from '../speech.js';
 import { starsHTML } from '../writer.js';
+import { tx } from '../i18n.js';
 
-const nth = n => `${n}<sup>${n === 1 ? 'er' : 'e'}</sup> ton`;
+const nth = n => tx('{n}<sup>er</sup> ton|{n}<sup>e</sup> ton', { n });
 const syllsOf = w => w.py.split(/[\s|]+/).filter(Boolean);
 
 /* ---------- La mélodie attendue (indice) ---------- */
@@ -23,15 +24,15 @@ export function toneGuideHTML(w, { tips = false } = {}) {
     const last = i === want.length - 1;
     const half = t === 3 && !last;
     const sandhi = tonesOf(w.py)[i] === 3 && t === 2;
-    const label = t === 5 ? 'ton neutre' : sandhi ? '2<sup>e</sup> ton (3 + 3)' : half ? '3<sup>e</sup> ton, bas' : nth(t);
+    const label = t === 5 ? tx('ton neutre') : sandhi ? tx('2<sup>e</sup> ton (3 + 3)') : half ? tx('3<sup>e</sup> ton, bas') : nth(t);
     return `<span class="tg-syl t${t}">${pinyinHTML(sylls[i] || '')}${contourSVG(half ? HALF_THIRD : CHAO[t], t)}<small>${label}</small></span>`;
   });
   const lines = tips ? want.map((t, i) => {
-    if (t === 5) return `${pinyinHTML(sylls[i] || '')} : léger et court, sans forcer.`;
+    if (t === 5) return tx('{syl} : léger et court, sans forcer.', { syl: pinyinHTML(sylls[i] || '') });
     const half = t === 3 && i < want.length - 1;
     const sandhi = tonesOf(w.py)[i] === 3 && t === 2;
-    const how = half ? 'restez bas, sans remonter (le mot continue)' : esc(TONE_SHAPE_FR[t]);
-    return `${pinyinHTML(sylls[i] || '')} : ${sandhi ? 'se dit comme un 2e ton, car un 3e ton suit' : `${nth(t)}, ${how}`}.`;
+    const how = half ? tx('restez bas, sans remonter (le mot continue)') : esc(TONE_SHAPE_FR[t]);
+    return tx('{syl} : {txt}.', { syl: pinyinHTML(sylls[i] || ''), txt: sandhi ? tx('se dit comme un 2e ton, car un 3e ton suit') : `${nth(t)}, ${how}` });
   }) : [];
   return `
     <div class="tone-guide">
@@ -90,20 +91,20 @@ function pitchPlotSVG(plot, sylls, labels) {
   });
   return `
     <figure class="pitch-plot">
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="La courbe de votre voix comparée à la mélodie attendue de chaque ton">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('La courbe de votre voix comparée à la mélodie attendue de chaque ton')}">
         <line class="pg" x1="${L}" x2="${W - R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>
         ${bands}${model}
         <path class="pv" d="${d}"/>
       </svg>
-      <figcaption class="small muted"><i class="lg-v"></i> votre voix <i class="lg-m"></i> la mélodie attendue</figcaption>
+      <figcaption class="small muted"><i class="lg-v"></i> ${tx('votre voix')} <i class="lg-m"></i> ${tx('la mélodie attendue')}</figcaption>
     </figure>`;
 }
 
 // Réécouter sa voix, ou l'entendre juste après le modèle
 const voiceToolsHTML = w => (hasVoiceOf(w.hanzi) ? `
   <div class="voice-tools">
-    <button class="btn small ghost" data-act="voice-mine">${icon('play')} Ma voix</button>
-    <button class="btn small ghost" data-act="voice-compare" data-hz="${esc(w.hanzi)}">${icon('sound')} Modèle puis ma voix</button>
+    <button class="btn small ghost" data-act="voice-mine">${icon('play')} ${tx('Ma voix')}</button>
+    <button class="btn small ghost" data-act="voice-compare" data-hz="${esc(w.hanzi)}">${icon('sound')} ${tx('Modèle puis ma voix')}</button>
   </div>` : '');
 
 /* ---------- Le résultat ---------- */
@@ -113,11 +114,11 @@ export function speakResultHTML(res, w) {
   if (!res) return '';
   if (res.method === 'auto') {
     return res.ok
-      ? '<div class="quiz-fb ok">Parfait, c’est bien prononcé !</div>'
-      : `<div class="quiz-fb ko column"><span>Pas tout à fait${res.heard ? ` : j’ai entendu <b class="hz">${hz(res.heard)}</b>` : ''}.</span><span class="small muted">Écoutez le modèle, puis réessayez.</span></div>`;
+      ? `<div class="quiz-fb ok">${tx('Parfait, c’est bien prononcé !')}</div>`
+      : `<div class="quiz-fb ko column"><span>${res.heard ? tx('Pas tout à fait : j’ai entendu {hz}.', { hz: `<b class="hz">${hz(res.heard)}</b>` }) : tx('Pas tout à fait.')}</span><span class="small muted">${tx('Écoutez le modèle, puis réessayez.')}</span></div>`;
   }
   if (res.reason === 'silence') {
-    return `<div class="quiz-fb ko column"><span>Je n’ai rien entendu.</span><span class="small muted">Parlez près du micro, juste après l’avoir touché.</span>${voiceToolsHTML(w)}</div>`;
+    return `<div class="quiz-fb ko column"><span>${tx('Je n’ai rien entendu.')}</span><span class="small muted">${tx('Parlez près du micro, juste après l’avoir touché.')}</span>${voiceToolsHTML(w)}</div>`;
   }
   // Analyse des tons : une pastille par syllabe
   const sylls = syllsOf(w);
@@ -125,11 +126,11 @@ export function speakResultHTML(res, w) {
   const all = res.sylls || [];
   all.forEach((x, i) => {
     const syl = sylls[i] || '';
-    if (x.expected === 5) { chips.push(`<span class="syl">${pinyinHTML(syl)}<small>ton neutre</small></span>`); return; }
-    const say = x.ok ? `${nth(x.expected)} ✓` : x.heard ? `entendu : ${nth(x.heard)}` : 'pas assez net';
+    if (x.expected === 5) { chips.push(`<span class="syl">${pinyinHTML(syl)}<small>${tx('ton neutre')}</small></span>`); return; }
+    const say = x.ok ? `${nth(x.expected)} ✓` : x.heard ? tx('entendu : {ton}', { ton: nth(x.heard) }) : tx('pas assez net');
     chips.push(`<span class="syl ${x.ok ? 'ok' : 'ko'}">${pinyinHTML(syl)}<small>${say}</small></span>`);
-    const sandhi = syl.endsWith('3') && x.expected === 2 ? ' (devant un 3e ton)' : '';
-    if (!x.ok) tips.push(`${pinyinHTML(syl)} : il faut un ${nth(x.expected)}${sandhi}, ${esc(TONE_SHAPE_FR[x.expected])}.`);
+    const sandhi = syl.endsWith('3') && x.expected === 2 ? ' ' + tx('(devant un 3e ton)') : '';
+    if (!x.ok) tips.push(tx('{syl} : il faut un {ton}{sandhi}, {forme}.', { syl: pinyinHTML(syl), ton: nth(x.expected), sandhi, forme: esc(TONE_SHAPE_FR[x.expected]) }));
   });
   // Les étoiles de l'essai : toutes les syllabes justes, la moitié, ou moins
   const scored = all.filter(x => x.expected !== 5);
@@ -137,7 +138,7 @@ export function speakResultHTML(res, w) {
   const stars = !scored.length ? 0 : good === scored.length ? 3 : good * 2 >= scored.length ? 2 : 1;
   return `
     <div class="quiz-fb ${res.ok ? 'ok' : 'ko'} column">
-      <span class="voice-head">${stars ? starsHTML(stars) : ''}<span>${res.ok ? 'Bravo, les tons sont justes !' : 'Pas tout à fait : écoutez le modèle, puis réessayez.'}</span></span>
+      <span class="voice-head">${stars ? starsHTML(stars) : ''}<span>${res.ok ? tx('Bravo, les tons sont justes !') : tx('Pas tout à fait : écoutez le modèle, puis réessayez.')}</span></span>
       ${pitchPlotSVG(res.plot, all, sylls.map(pinyinText))}
       <div class="syls">${chips.join('')}</div>
       ${tips.length ? `<span class="small">${tips.join('<br>')}</span>` : ''}

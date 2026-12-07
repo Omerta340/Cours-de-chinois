@@ -6,31 +6,32 @@ import { today } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
 import { reportLink } from './report.js';
+import { tx } from '../i18n.js';
 
 const CATS = [
-  { zh: '书', title: 'Bibliothèque', sub: 'Pour relire et approfondir', items: [
-    ['tons', 'tons', 'Les tons', 'Règles et sons'],
-    ['mots', 'livre', 'Vocabulaire', 'Tous les mots'],
-    ['caracteres', 'caractere', 'Caractères', 'Construction et clés'],
-    ['grammaire', 'ecrire', 'Grammaire', 'L’ordre des mots'],
-    ['pinceau', 'pinceau', 'Calligraphie', 'Le pinceau et le maître'],
-    ['histoires', 'histoires', 'Histoires', 'Lire en chinois'],
-    ['fiches', 'fiches', 'Fiches', 'Résumés des unités'],
+  { zh: '书', title: tx('Bibliothèque'), sub: tx('Pour relire et approfondir'), items: [
+    ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
+    ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
+    ['caracteres', 'caractere', tx('Caractères'), tx('Construction et clés')],
+    ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')],
+    ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
+    ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
+    ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
   ] },
-  { zh: '旅', title: 'Voyage', sub: 'Préparer son séjour', items: [
-    ['voyage', 'valise', 'Préparer mon voyage', 'Liste, adresse, départ'],
-    ['phrases', 'avion', 'Phrases de survie', 'À dire ou à montrer'],
-    ['role', 'opera', 'Une journée en Chine', 'Le jeu de rôle'],
+  { zh: '旅', title: tx('Voyage'), sub: tx('Préparer son séjour'), items: [
+    ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
+    ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
+    ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle')],
   ] },
-  { zh: '文', title: 'Culture', sub: 'La Chine autrement', items: [
-    ['fetes', 'lanterne', 'Fêtes chinoises', 'Les événements'],
-    ['zodiaque', 'dragon', 'Mon signe chinois', 'Le zodiaque'],
-    ['jardin', 'jardin', 'Mon jardin', 'Il grandit avec vous'],
+  { zh: '文', title: tx('Culture'), sub: tx('La Chine autrement'), items: [
+    ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
+    ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
+    ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
   ] },
-  { zh: '史', title: 'Histoire et légendes', sub: 'Cinq mille ans de récits', items: [
-    ['histoire', 'qin', 'Histoire de la Chine', 'Des origines à aujourd’hui'],
-    ['mythes', 'change', 'Mythologie', 'Dieux, héros et légendes'],
-    ['superstitions', 'fuenvers', 'Superstitions chinoises', 'Porte-bonheur et tabous'],
+  { zh: '史', title: tx('Histoire et légendes'), sub: tx('Cinq mille ans de récits'), items: [
+    ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
+    ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
+    ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
   ] },
 ];
 
@@ -49,7 +50,7 @@ function collect(i) {
 export function proverbRowHTML() {
   const [h, py, sens] = proverbOfDay();
   return `
-    <button class="proverb-row line" data-act="proverbe-open" aria-label="Proverbe du jour : ${esc(sens)}">
+    <button class="proverb-row line" data-act="proverbe-open" aria-label="${tx('Proverbe du jour : {sens}', { sens: esc(sens) })}">
       <small class="eyebrow">成语</small>
       <span class="hz">${hz(h, py)}</span>
       <span class="proverb-sens">${esc(sens)}</span>
@@ -59,7 +60,7 @@ export function proverbRowHTML() {
 
 function proverbCard(i = todayIndex()) {
   const [h, py, sens, litt, histoire] = CHENGYU[i];
-  const label = i === todayIndex() ? 'Proverbe du jour' : 'Mon recueil';
+  const label = i === todayIndex() ? tx('Proverbe du jour') : tx('Mon recueil');
   return `
     <div class="scroll" aria-label="${label}">
       <div class="scroll-rod"></div>
@@ -69,7 +70,7 @@ function proverbCard(i = todayIndex()) {
         <div class="small">${pinyinHTML(py)} ${sayBtn(h)}</div>
         <p class="scroll-sens"><b>${esc(sens)}</b> ${reportLink(`proverbe:${h}`, h, true)}</p>
         <details>
-          <summary class="small">Mot à mot et histoire</summary>
+          <summary class="small">${tx('Mot à mot et histoire')}</summary>
           <p class="small muted">« ${esc(litt)} »</p>
           <p class="small">${esc(histoire)}</p>
         </details>
@@ -126,22 +127,22 @@ const SHEETS = {
 function recueilButtons() {
   const n = proverbsCollected().length;
   return `
-    <button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} Mon recueil · ${n} proverbe${n > 1 ? 's' : ''} sur ${CHENGYU.length}</button>
-    ${n >= 4 ? '<button class="link" data-act="proverbe-jeu">Jouer à « Quel est le sens ? »</button>' : `<p class="small muted center">Encore ${4 - n} proverbe${4 - n > 1 ? 's' : ''} à découvrir pour ouvrir le jeu « Quel est le sens ? ».</p>`}`;
+    <button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} ${tx('Mon recueil · {n} proverbe sur {total}|Mon recueil · {n} proverbes sur {total}', { n, total: CHENGYU.length })}</button>
+    ${n >= 4 ? `<button class="link" data-act="proverbe-jeu">${tx('Jouer à « Quel est le sens ? »')}</button>` : `<p class="small muted center">${tx('Encore {n} proverbe à découvrir pour ouvrir le jeu « Quel est le sens ? ».|Encore {n} proverbes à découvrir pour ouvrir le jeu « Quel est le sens ? ».', { n: 4 - n })}</p>`}`;
 }
 
 function recueilHTML() {
   const list = [...proverbsCollected()].reverse();
   return `
     <div class="sheet-list recueil">
-      <h2>Mon recueil <span class="hz-inline">${hz('成语')}</span></h2>
-      <p class="small muted">${list.length} proverbe${list.length > 1 ? 's' : ''} sur ${CHENGYU.length}. Un nouveau chaque jour : ouvrez le proverbe du jour sur l’Accueil.</p>
+      <h2>${tx('Mon recueil')} <span class="hz-inline">${hz('成语')}</span></h2>
+      <p class="small muted">${tx('{n} proverbe sur {total}. Un nouveau chaque jour : ouvrez le proverbe du jour sur l’Accueil.|{n} proverbes sur {total}. Un nouveau chaque jour : ouvrez le proverbe du jour sur l’Accueil.', { n: list.length, total: CHENGYU.length })}</p>
       ${list.map(i => {
         const [h, py, sens] = CHENGYU[i];
         return `<button class="slim-row prov-row" data-act="proverbe-voir" data-i="${i}"><span class="hz">${hz(h, py)}</span>
           <span>${pinyinHTML(py)}<br><small>${esc(sens)}</small></span>${icon('play')}</button>`;
       }).join('')}
-      ${list.length >= 4 ? '<button class="btn wide" data-act="proverbe-jeu">Jouer à « Quel est le sens ? »</button>' : ''}
+      ${list.length >= 4 ? `<button class="btn wide" data-act="proverbe-jeu">${tx('Jouer à « Quel est le sens ? »')}</button>` : ''}
     </div>`;
 }
 
@@ -153,7 +154,7 @@ export const explorerActions = {
   'proverbe-recueil'() { openSheet(recueilHTML()); },
   'proverbe-voir'(el) {
     const i = Number(el.dataset.i);
-    openSheet(`<div class="sheet-body">${proverbCard(i)}<button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} Retour au recueil</button></div>`);
+    openSheet(`<div class="sheet-body">${proverbCard(i)}<button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} ${tx('Retour au recueil')}</button></div>`);
   },
   'proverbe-jeu'() {
     closeSheet();

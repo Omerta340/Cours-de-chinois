@@ -6,65 +6,66 @@ import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress }
 import { sfx } from '../fx.js';
 import { SPRITES } from '../jardin-sprites.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
+import { tx } from '../i18n.js';
 
 // Éléments du jardin : chacun se débloque par une condition, puis s'achète avec des pièces (bouton « Planter »,
 // ou rayon « Jardin » de la boutique). Le prix suit la difficulté de la condition.
 export const GARDEN = [
-  { id: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: 'Bambou', need: ['lessons', 1], price: 30 },
-  { id: 'carpes', hz: '锦鲤', py: 'jin3 li3', fr: 'Carpes koï', need: ['words', 5], price: 30 },
-  { id: 'pont', hz: '小桥', py: 'xiao3 qiao2', fr: 'Petit pont', need: ['lessons', 3], price: 50 },
-  { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: 'Lotus', need: ['tones', 20], price: 50 },
-  { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: 'Prunier en fleurs', need: ['streak', 3], price: 50 },
-  { id: 'lanterne', hz: '石灯', py: 'shi2 deng1', fr: 'Lanterne de pierre', need: ['traced', 3], price: 60 },
-  { id: 'papillons', hz: '蝴蝶', py: 'hu2 die2', fr: 'Papillons', need: ['stories', 2], price: 60 },
-  { id: 'pavillon', hz: '亭子', py: 'ting2 zi5', fr: 'Pavillon', need: ['level', 5], price: 80 },
-  { id: 'lampions', hz: '灯笼', py: 'deng1 long5', fr: 'Lanternes rouges', need: ['streak', 7], price: 80 },
-  { id: 'pin', hz: '松树', py: 'song1 shu4', fr: 'Pin', need: ['words', 30], price: 80 },
-  { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: 'Cerf-volant', need: ['scenes', 3], price: 90 },
-  { id: 'table', hz: '石桌', py: 'shi2 zhuo1', fr: 'Table du lettré', need: ['scrolls', 1], price: 90 },
-  { id: 'canards', hz: '鸳鸯', py: 'yuan1 yang1', fr: 'Canards mandarins', need: ['friends', 1], price: 90 },
-  { id: 'pagode', hz: '宝塔', py: 'bao3 ta3', fr: 'Pagode', need: ['lessons', 8], price: 120 },
-  { id: 'grue', hz: '仙鹤', py: 'xian1 he4', fr: 'Grue', need: ['brevets', 1], price: 120 },
-  { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: 'Panda', need: ['games', 4], price: 120 },
-  { id: 'kongming', hz: '孔明灯', py: 'kong3 ming2 deng1', fr: 'Lanternes célestes', need: ['fetes', 1], price: 120 },
-  { id: 'pivoines', hz: '牡丹', py: 'mu3 dan1', fr: 'Pivoines', need: ['words', 80], price: 150 },
-  { id: 'chrysanthemes', hz: '菊花', py: 'ju2 hua1', fr: 'Chrysanthèmes', need: ['tones', 100], price: 150 },
-  { id: 'barque', hz: '渔舟', py: 'yu2 zhou1', fr: 'Barque de pêcheur', need: ['lessons', 12], price: 180 },
-  { id: 'portelune', hz: '月洞门', py: 'yue4 dong4 men2', fr: 'Porte de lune', need: ['level', 10], price: 180 },
-  { id: 'pierre', hz: '太湖石', py: 'Tai4 hu2 shi2', fr: 'Pierre de lettré', need: ['traced', 20], price: 180 },
-  { id: 'pies', hz: '喜鹊', py: 'xi3 que4', fr: 'Pies porte-bonheur', need: ['streak', 14], price: 200 },
-  { id: 'lions', hz: '石狮', py: 'shi2 shi1', fr: 'Lions gardiens', need: ['brevets', 3], price: 200 },
-  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: 'Paon', need: ['scenes', 6], price: 220 },
-  { id: 'dragon', hz: '龙', py: 'long2', fr: 'Dragon', need: ['lessons', 16], price: 300 },
-  { id: 'phenix', hz: '凤凰', py: 'feng4 huang2', fr: 'Phénix', need: ['level', 25], price: 300 },
+  { id: 'bambou', hz: '竹子', py: 'zhu2 zi5', fr: tx('Bambou'), need: ['lessons', 1], price: 30 },
+  { id: 'carpes', hz: '锦鲤', py: 'jin3 li3', fr: tx('Carpes koï'), need: ['words', 5], price: 30 },
+  { id: 'pont', hz: '小桥', py: 'xiao3 qiao2', fr: tx('Petit pont'), need: ['lessons', 3], price: 50 },
+  { id: 'lotus', hz: '莲花', py: 'lian2 hua1', fr: tx('Lotus'), need: ['tones', 20], price: 50 },
+  { id: 'prunier', hz: '梅花', py: 'mei2 hua1', fr: tx('Prunier en fleurs'), need: ['streak', 3], price: 50 },
+  { id: 'lanterne', hz: '石灯', py: 'shi2 deng1', fr: tx('Lanterne de pierre'), need: ['traced', 3], price: 60 },
+  { id: 'papillons', hz: '蝴蝶', py: 'hu2 die2', fr: tx('Papillons'), need: ['stories', 2], price: 60 },
+  { id: 'pavillon', hz: '亭子', py: 'ting2 zi5', fr: tx('Pavillon'), need: ['level', 5], price: 80 },
+  { id: 'lampions', hz: '灯笼', py: 'deng1 long5', fr: tx('Lanternes rouges'), need: ['streak', 7], price: 80 },
+  { id: 'pin', hz: '松树', py: 'song1 shu4', fr: tx('Pin'), need: ['words', 30], price: 80 },
+  { id: 'cerfvolant', hz: '风筝', py: 'feng1 zheng1', fr: tx('Cerf-volant'), need: ['scenes', 3], price: 90 },
+  { id: 'table', hz: '石桌', py: 'shi2 zhuo1', fr: tx('Table du lettré'), need: ['scrolls', 1], price: 90 },
+  { id: 'canards', hz: '鸳鸯', py: 'yuan1 yang1', fr: tx('Canards mandarins'), need: ['friends', 1], price: 90 },
+  { id: 'pagode', hz: '宝塔', py: 'bao3 ta3', fr: tx('Pagode'), need: ['lessons', 8], price: 120 },
+  { id: 'grue', hz: '仙鹤', py: 'xian1 he4', fr: tx('Grue'), need: ['brevets', 1], price: 120 },
+  { id: 'panda', hz: '熊猫', py: 'xiong2 mao1', fr: tx('Panda'), need: ['games', 4], price: 120 },
+  { id: 'kongming', hz: '孔明灯', py: 'kong3 ming2 deng1', fr: tx('Lanternes célestes'), need: ['fetes', 1], price: 120 },
+  { id: 'pivoines', hz: '牡丹', py: 'mu3 dan1', fr: tx('Pivoines'), need: ['words', 80], price: 150 },
+  { id: 'chrysanthemes', hz: '菊花', py: 'ju2 hua1', fr: tx('Chrysanthèmes'), need: ['tones', 100], price: 150 },
+  { id: 'barque', hz: '渔舟', py: 'yu2 zhou1', fr: tx('Barque de pêcheur'), need: ['lessons', 12], price: 180 },
+  { id: 'portelune', hz: '月洞门', py: 'yue4 dong4 men2', fr: tx('Porte de lune'), need: ['level', 10], price: 180 },
+  { id: 'pierre', hz: '太湖石', py: 'Tai4 hu2 shi2', fr: tx('Pierre de lettré'), need: ['traced', 20], price: 180 },
+  { id: 'pies', hz: '喜鹊', py: 'xi3 que4', fr: tx('Pies porte-bonheur'), need: ['streak', 14], price: 200 },
+  { id: 'lions', hz: '石狮', py: 'shi2 shi1', fr: tx('Lions gardiens'), need: ['brevets', 3], price: 200 },
+  { id: 'paon', hz: '孔雀', py: 'kong3 que4', fr: tx('Paon'), need: ['scenes', 6], price: 220 },
+  { id: 'dragon', hz: '龙', py: 'long2', fr: tx('Dragon'), need: ['lessons', 16], price: 300 },
+  { id: 'phenix', hz: '凤凰', py: 'feng4 huang2', fr: tx('Phénix'), need: ['level', 25], price: 300 },
   // Nouveaux éléments
-  { id: 'palissade', hz: '竹篱', py: 'zhu2 li2', fr: 'Palissade de bambou', need: ['lessons', 2], price: 40 },
-  { id: 'grenouille', hz: '青蛙', py: 'qing1 wa1', fr: 'Grenouille', need: ['words', 15], price: 40 },
-  { id: 'libellules', hz: '蜻蜓', py: 'qing1 ting2', fr: 'Libellules', need: ['tones', 50], price: 70 },
-  { id: 'lapin', hz: '兔子', py: 'tu4 zi5', fr: 'Lapin', need: ['stories', 3], price: 70 },
-  { id: 'saule', hz: '柳树', py: 'liu3 shu4', fr: 'Saule pleureur', need: ['lessons', 6], price: 100 },
-  { id: 'the', hz: '茶具', py: 'cha2 ju4', fr: 'Service à thé', need: ['scrolls', 2], price: 110 },
-  { id: 'lucioles', hz: '萤火虫', py: 'ying2 huo3 chong2', fr: 'Lucioles', need: ['streak', 10], price: 140 },
-  { id: 'cerf', hz: '鹿', py: 'lu4', fr: 'Cerf', need: ['level', 15], price: 200 },
-  { id: 'tortue', hz: '乌龟', py: 'wu1 gui1', fr: 'Tortue', need: ['streak', 21], price: 220 },
-  { id: 'arcenciel', hz: '彩虹', py: 'cai3 hong2', fr: 'Arc-en-ciel', need: ['garden', 25], price: 260 },
+  { id: 'palissade', hz: '竹篱', py: 'zhu2 li2', fr: tx('Palissade de bambou'), need: ['lessons', 2], price: 40 },
+  { id: 'grenouille', hz: '青蛙', py: 'qing1 wa1', fr: tx('Grenouille'), need: ['words', 15], price: 40 },
+  { id: 'libellules', hz: '蜻蜓', py: 'qing1 ting2', fr: tx('Libellules'), need: ['tones', 50], price: 70 },
+  { id: 'lapin', hz: '兔子', py: 'tu4 zi5', fr: tx('Lapin'), need: ['stories', 3], price: 70 },
+  { id: 'saule', hz: '柳树', py: 'liu3 shu4', fr: tx('Saule pleureur'), need: ['lessons', 6], price: 100 },
+  { id: 'the', hz: '茶具', py: 'cha2 ju4', fr: tx('Service à thé'), need: ['scrolls', 2], price: 110 },
+  { id: 'lucioles', hz: '萤火虫', py: 'ying2 huo3 chong2', fr: tx('Lucioles'), need: ['streak', 10], price: 140 },
+  { id: 'cerf', hz: '鹿', py: 'lu4', fr: tx('Cerf'), need: ['level', 15], price: 200 },
+  { id: 'tortue', hz: '乌龟', py: 'wu1 gui1', fr: tx('Tortue'), need: ['streak', 21], price: 220 },
+  { id: 'arcenciel', hz: '彩虹', py: 'cai3 hong2', fr: tx('Arc-en-ciel'), need: ['garden', 25], price: 260 },
 ];
 
 const HINTS = {
-  lessons: n => `terminez ${n} unité${n > 1 ? 's' : ''}`,
-  words: n => `maîtrisez ${n} mots`,
-  tones: n => `reconnaissez ${n} tons à l’oreille`,
-  streak: n => `faites une série de ${n} jours`,
-  traced: n => `tracez ${n} caractères`,
-  level: n => `atteignez le niveau ${n}`,
-  scenes: n => `réussissez ${n} scènes du jeu de rôle`,
-  scrolls: () => 'encadrez une calligraphie en rouleau',
-  brevets: n => `obtenez ${n} brevet${n > 1 ? 's' : ''}`,
-  games: n => `essayez les ${n} mini-jeux`,
-  stories: n => `lisez ${n} histoires`,
-  friends: n => `ajoutez ${n} ami${n > 1 ? 's' : ''} (Profil › Amis)`,
-  fetes: n => `terminez ${n} événement${n > 1 ? 's' : ''} de fête chinoise`,
-  garden: n => `plantez ${n} éléments dans votre jardin`,
+  lessons: n => tx('terminez {n} unité|terminez {n} unités', { n }),
+  words: n => tx('maîtrisez {n} mots', { n }),
+  tones: n => tx('reconnaissez {n} tons à l’oreille', { n }),
+  streak: n => tx('faites une série de {n} jours', { n }),
+  traced: n => tx('tracez {n} caractères', { n }),
+  level: n => tx('atteignez le niveau {n}', { n }),
+  scenes: n => tx('réussissez {n} scènes du jeu de rôle', { n }),
+  scrolls: () => tx('encadrez une calligraphie en rouleau'),
+  brevets: n => tx('obtenez {n} brevet|obtenez {n} brevets', { n }),
+  games: n => tx('essayez les {n} mini-jeux', { n }),
+  stories: n => tx('lisez {n} histoires', { n }),
+  friends: n => tx('ajoutez {n} ami (Profil › Amis)|ajoutez {n} amis (Profil › Amis)', { n }),
+  fetes: n => tx('terminez {n} événement de fête chinoise|terminez {n} événements de fête chinoise', { n }),
+  garden: n => tx('plantez {n} éléments dans votre jardin', { n }),
 };
 export const gardenHint = e => HINTS[e.need[0]](e.need[1]);
 
@@ -88,7 +89,7 @@ function refresh() {
   if (ready.length) {
     ready.forEach(e => announced.add(e.id));
     save('gardenAnnounced', [...announced]);
-    setTimeout(() => toast(`À planter dans votre jardin : ${ready.map(e => `${e.hz} ${e.fr}`).join(', ')} !`), 900);
+    setTimeout(() => toast(tx('À planter dans votre jardin : {liste} !', { liste: ready.map(e => `${e.hz} ${e.fr}`).join(', ') })), 900);
   }
   return f;
 }
@@ -119,8 +120,8 @@ function moment() {
   const season = q.get('saison') || (m >= 2 && m <= 4 ? 'printemps' : m >= 5 && m <= 7 ? 'ete' : m >= 8 && m <= 10 ? 'automne' : 'hiver');
   return { time, season };
 }
-const TIME_FR = { aube: 'l’aube', jour: 'le jour', soir: 'le soir', nuit: 'la nuit' };
-const SEASON_FR = { printemps: 'printemps', ete: 'été', automne: 'automne', hiver: 'hiver' };
+const TIME_FR = { aube: tx('l’aube'), jour: tx('le jour'), soir: tx('le soir'), nuit: tx('la nuit') };
+const SEASON_FR = { printemps: tx('printemps'), ete: tx('été'), automne: tx('automne'), hiver: tx('hiver') };
 
 /* ---------- Dessin : le jardin est peint à l'aquarelle (images de art/jardin/, voir js/jardin-encre.js) ---------- */
 
@@ -215,52 +216,52 @@ export function gardenSVG(big = false) {
   const bg = id => img(id, 'pointer-events="none"');
 
   return `
-  <svg class="garden-svg ${big ? 'big' : ''}" viewBox="0 0 400 240" role="img" aria-label="Le jardin du lettré, ${TIME_FR[time]}, en ${SEASON_FR[season]}">
+  <svg class="garden-svg ${big ? 'big' : ''}" viewBox="0 0 400 240" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
     <defs>
       <radialGradient id="gd-glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
     </defs>
     <rect width="400" height="240" fill="#f4ede2"/>
     ${bg(`ciel-${time}`)}
-    ${el('arcenciel', img('arcenciel', `opacity="${time === 'nuit' ? 0.2 : 0.6}"`), 'Arc-en-ciel')}
+    ${el('arcenciel', img('arcenciel', `opacity="${time === 'nuit' ? 0.2 : 0.6}"`), tx('Arc-en-ciel'))}
     ${cloud(60, 24, 0)}${cloud(185, 16, 1)}${cloud(300, 64, 2)}
-    ${el('dragon', `<g class="gd-float">${img('dragon')}</g>`, 'Dragon')}
-    ${el('phenix', phoenix(), 'Phénix')}
-    ${el('cerfvolant', kite(), 'Cerf-volant')}
-    ${el('grue', crane(), 'Grue')}
-    ${el('cerf', img('cerf'), 'Cerf')}
-    ${el('pagode', img('pagode'), 'Pagode')}
+    ${el('dragon', `<g class="gd-float">${img('dragon')}</g>`, tx('Dragon'))}
+    ${el('phenix', phoenix(), tx('Phénix'))}
+    ${el('cerfvolant', kite(), tx('Cerf-volant'))}
+    ${el('grue', crane(), tx('Grue'))}
+    ${el('cerf', img('cerf'), tx('Cerf'))}
+    ${el('pagode', img('pagode'), tx('Pagode'))}
     ${bg(`sol-${season}`)}
-    ${el('portelune', img('portelune'), 'Porte de lune')}
-    ${el('lions', img('lions'), 'Lions gardiens')}
-    ${el('saule', img(spriteOf('saule', season)), 'Saule pleureur')}
-    ${el('prunier', img(spriteOf('prunier', season)), 'Prunier en fleurs')}
-    ${el('pies', img('pies'), 'Pies porte-bonheur')}
-    ${el('pavillon', img('pavillon'), 'Pavillon')}
-    ${el('chrysanthemes', img('chrysanthemes'), 'Chrysanthèmes')}
-    ${el('lampions', img('lampions'), 'Lanternes rouges')}
-    ${el('the', img('the'), 'Service à thé')}
-    ${el('pierre', img('pierre'), 'Pierre de lettré')}
-    ${el('carpes', koi(), 'Carpes koï')}
-    ${el('lotus', img(spriteOf('lotus', season)), 'Lotus')}
-    ${el('canards', ducks(), 'Canards mandarins')}
-    ${el('tortue', img('tortue'), 'Tortue')}
-    ${el('grenouille', img('grenouille'), 'Grenouille')}
-    ${el('barque', boat(), 'Barque de pêcheur')}
-    ${el('pont', img('pont'), 'Petit pont')}
-    ${el('lanterne', img('lanterne'), 'Lanterne de pierre')}
-    ${el('table', img('table'), 'Table du lettré')}
-    ${el('palissade', img('palissade'), 'Palissade de bambou')}
-    ${el('lapin', img('lapin'), 'Lapin')}
-    ${el('bambou', img('bambou'), 'Bambou')}
-    ${el('panda', img('panda'), 'Panda')}
-    ${el('pin', img(spriteOf('pin', season)), 'Pin')}
-    ${el('pivoines', img(spriteOf('pivoines', season)), 'Pivoines')}
-    ${el('paon', img('paon'), 'Paon')}
-    ${el('papillons', butterflies(), 'Papillons')}
-    ${el('libellules', dragonflies(), 'Libellules')}
+    ${el('portelune', img('portelune'), tx('Porte de lune'))}
+    ${el('lions', img('lions'), tx('Lions gardiens'))}
+    ${el('saule', img(spriteOf('saule', season)), tx('Saule pleureur'))}
+    ${el('prunier', img(spriteOf('prunier', season)), tx('Prunier en fleurs'))}
+    ${el('pies', img('pies'), tx('Pies porte-bonheur'))}
+    ${el('pavillon', img('pavillon'), tx('Pavillon'))}
+    ${el('chrysanthemes', img('chrysanthemes'), tx('Chrysanthèmes'))}
+    ${el('lampions', img('lampions'), tx('Lanternes rouges'))}
+    ${el('the', img('the'), tx('Service à thé'))}
+    ${el('pierre', img('pierre'), tx('Pierre de lettré'))}
+    ${el('carpes', koi(), tx('Carpes koï'))}
+    ${el('lotus', img(spriteOf('lotus', season)), tx('Lotus'))}
+    ${el('canards', ducks(), tx('Canards mandarins'))}
+    ${el('tortue', img('tortue'), tx('Tortue'))}
+    ${el('grenouille', img('grenouille'), tx('Grenouille'))}
+    ${el('barque', boat(), tx('Barque de pêcheur'))}
+    ${el('pont', img('pont'), tx('Petit pont'))}
+    ${el('lanterne', img('lanterne'), tx('Lanterne de pierre'))}
+    ${el('table', img('table'), tx('Table du lettré'))}
+    ${el('palissade', img('palissade'), tx('Palissade de bambou'))}
+    ${el('lapin', img('lapin'), tx('Lapin'))}
+    ${el('bambou', img('bambou'), tx('Bambou'))}
+    ${el('panda', img('panda'), tx('Panda'))}
+    ${el('pin', img(spriteOf('pin', season)), tx('Pin'))}
+    ${el('pivoines', img(spriteOf('pivoines', season)), tx('Pivoines'))}
+    ${el('paon', img('paon'), tx('Paon'))}
+    ${el('papillons', butterflies(), tx('Papillons'))}
+    ${el('libellules', dragonflies(), tx('Libellules'))}
     ${overlay}${glows}
-    ${el('kongming', skyLanterns(lit), 'Lanternes célestes')}
-    ${el('lucioles', fireflies(lit), 'Lucioles')}
+    ${el('kongming', skyLanterns(lit), tx('Lanternes célestes'))}
+    ${el('lucioles', fireflies(lit), tx('Lucioles'))}
     <g pointer-events="none">${particles(season, time)}</g>
   </svg>`;
 }
@@ -281,14 +282,14 @@ export function gardenCardHTML() {
   const html = `
     <div class="card garden-card">
       <div class="garden-head">
-        <div><p class="eyebrow">园 · Mon jardin</p><b>Le jardin du lettré</b></div>
+        <div><p class="eyebrow">${tx('园 · Mon jardin')}</p><b>${tx('Le jardin du lettré')}</b></div>
         <button class="chip" data-act="garden-open">${count} / ${GARDEN.length} ›</button>
       </div>
-      <div class="garden">${gardenSVG()}<div class="garden-caption" aria-live="polite">${count ? `${art('doigt')} Touchez un élément pour entendre son nom` : `${art('pousse')} Votre jardin attend sa première plante`}</div></div>
+      <div class="garden">${gardenSVG()}<div class="garden-caption" aria-live="polite">${count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>
       ${next ? `<div class="garden-next small">
-        <span>Prochain : <b><span class="hz">${hz(next.el.hz)}</span> ${next.el.fr}</b> — ${next.hint}</span>
+        <span>${tx('Prochain :')} <b><span class="hz">${hz(next.el.hz)}</span> ${next.el.fr}</b> — ${next.hint}</span>
         <span class="bar"><i style="width:${Math.round((next.cur / next.n) * 100)}%"></i></span></div>`
-        : '<p class="small ok-text">Votre jardin est complet. Magnifique !</p>'}
+        : `<p class="small ok-text">${tx('Votre jardin est complet. Magnifique !')}</p>`}
     </div>`;
   fresh = new Set();
   return html;
@@ -300,7 +301,7 @@ export function harvestOfDay() {
   if (!n || load('gardenHarvest', 0) === today()) return 0;
   save('gardenHarvest', today());
   const coins = Math.min(40, 2 + n);
-  earnCoins(coins, 'Récolte du jardin');
+  earnCoins(coins, tx('Récolte du jardin'));
   return coins;
 }
 
@@ -331,15 +332,15 @@ function itemHTML(e, f, season) {
     <div class="gi-zh"><span class="hz">${hz(e.hz, e.py)}</span></div>
     <div class="gi-py">${pinyinHTML(e.py)}</div>
     <b class="gi-fr">${e.fr}</b>`;
-  if (has(e.id)) return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(e.hz)}<span class="tag own">Planté</span></div></div>`;
+  if (has(e.id)) return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(e.hz)}<span class="tag own">${tx('Planté')}</span></div></div>`;
   if (gardenReady(e, f)) {
     return `<div class="garden-item ready">${names}
-      <button class="btn small gi-buy" data-act="shop-item" data-kind="garden" data-id="${e.id}">Planter · ${coinIcon()} ${e.price}</button></div>`;
+      <button class="btn small gi-buy" data-act="shop-item" data-kind="garden" data-id="${e.id}">${tx('Planter')} · ${coinIcon()} ${e.price}</button></div>`;
   }
   const [type, n] = e.need;
   const cur = Math.min(f[type] || 0, n);
   return `<div class="garden-item locked">${names}
-    <small class="gi-hint">Pour le débloquer : ${HINTS[type](n)}</small>
+    <small class="gi-hint">${tx('Pour le débloquer : {cond}', { cond: HINTS[type](n) })}</small>
     <div class="gi-prog"><span class="bar"><i style="width:${Math.round((cur / n) * 100)}%"></i></span><small>${cur} / ${n}</small></div>
     <small class="gi-price">${coinIcon()} ${e.price}</small></div>`;
 }
@@ -353,19 +354,19 @@ export function openGarden() {
   const locked = GARDEN.filter(e => !has(e.id) && !gardenReady(e, f));
   openSheet(`
     <div class="sheet-list garden-sheet">
-      <p class="eyebrow">文人园林 · Le jardin du lettré</p>
-      <div class="garden-title"><h2>Mon jardin <span class="muted small">${mine.length} / ${GARDEN.length}</span></h2>
-        <button class="music-btn ${musicOn() ? 'on' : ''}" data-act="garden-music" aria-pressed="${musicOn()}" aria-label="Musique du jardin">${musicIcon()}<span>${musicOn() ? 'Musique' : 'Sans musique'}</span></button></div>
-      ${harvest ? `<div class="garden-harvest">${art('panier')}<span><b>Récolte du jour : +${harvest} pièces</b><br><small>Votre jardin vous rapporte 2 pièces, plus 1 par élément planté, chaque jour où vous le visitez.</small></span></div>` : ''}
-      <p class="small muted">Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : ${TIME_FR[time]}, ${SEASON_FR[season]}.</p>
-      <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${mine.length ? `${art('doigt')} Touchez un élément pour entendre son nom` : `${art('pousse')} Votre jardin attend sa première plante`}</div></div>
-      ${ready.length ? `<h3 class="section-title">À planter <span class="muted small">${ready.length}</span></h3>
+      <p class="eyebrow">${tx('文人园林 · Le jardin du lettré')}</p>
+      <div class="garden-title"><h2>${tx('Mon jardin')} <span class="muted small">${mine.length} / ${GARDEN.length}</span></h2>
+        <button class="music-btn ${musicOn() ? 'on' : ''}" data-act="garden-music" aria-pressed="${musicOn()}" aria-label="${tx('Musique du jardin')}">${musicIcon()}<span>${musicOn() ? tx('Musique') : tx('Sans musique')}</span></button></div>
+      ${harvest ? `<div class="garden-harvest">${art('panier')}<span><b>${tx('Récolte du jour : +{n} pièces', { n: harvest })}</b><br><small>${tx('Votre jardin vous rapporte 2 pièces, plus 1 par élément planté, chaque jour où vous le visitez.')}</small></span></div>` : ''}
+      <p class="small muted">${tx('Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : {moment}, {saison}.', { moment: TIME_FR[time], saison: SEASON_FR[season] })}</p>
+      <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${mine.length ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>
+      ${ready.length ? `<h3 class="section-title">${tx('À planter')} <span class="muted small">${ready.length}</span></h3>
         <div class="garden-list">${ready.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
-      ${mine.length ? `<h3 class="section-title">Dans mon jardin <span class="muted small">${mine.length}</span></h3>
+      ${mine.length ? `<h3 class="section-title">${tx('Dans mon jardin')} <span class="muted small">${mine.length}</span></h3>
         <div class="garden-list">${mine.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
-      ${locked.length ? `<details class="coll-more"><summary>À débloquer <small>${locked.length}</small></summary>
+      ${locked.length ? `<details class="coll-more"><summary>${tx('À débloquer')} <small>${locked.length}</small></summary>
         <div class="garden-list">${locked.map(e => itemHTML(e, f, season)).join('')}</div></details>` : ''}
-      <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} Rayon jardin de la boutique</button>
+      <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} ${tx('Rayon jardin de la boutique')}</button>
     </div>`);
   fresh = new Set();
 }
@@ -379,7 +380,7 @@ export const jardinActions = {
     const on = gardenMusicToggle();
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', on);
-    el.innerHTML = `${musicIcon()}<span>${on ? 'Musique' : 'Sans musique'}</span>`;
+    el.innerHTML = `${musicIcon()}<span>${on ? tx('Musique') : tx('Sans musique')}</span>`;
   },
   'garden-tap'(node) {
     const e = GARDEN.find(x => x.id === node.dataset.id);

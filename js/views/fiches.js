@@ -5,6 +5,7 @@ import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';
 import { newSession } from './quiz.js';
 import { flashcardHTML } from './mots.js';
 import { sealHTML } from '../game.js';
+import { tx } from '../i18n.js';
 
 // Remplace chaque suite de caractères chinois par sa version affichée (simplifiée ou traditionnelle)
 const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
@@ -35,10 +36,10 @@ export function fichesSectionHTML() {
   const done = LESSONS.filter(l => isLessonDone(l.id)).length;
   return `
     <section>
-      <p class="muted section-sub">${done ? `${done} fiche${done > 1 ? 's' : ''} débloquée${done > 1 ? 's' : ''} · chaque unité terminée débloque sa fiche.` : 'Chaque unité terminée de la série débloque sa fiche de révision.'}</p>
+      <p class="muted section-sub">${done ? tx('{n} fiche débloquée · chaque unité terminée débloque sa fiche.|{n} fiches débloquées · chaque unité terminée débloque sa fiche.', { n: done }) : tx('Chaque unité terminée de la série débloque sa fiche de révision.')}</p>
       <button class="card fiche-all" data-act="fiche-open" data-id="mots" ${seen ? '' : 'disabled'}>
         ${sealHTML('词汇')}
-        <span><b>Tous mes mots</b><br><span class="small muted">${seen} mot${seen > 1 ? 's' : ''} déjà rencontré${seen > 1 ? 's' : ''}, classés par thème</span></span>
+        <span><b>${tx('Tous mes mots')}</b><br><span class="small muted">${tx('{n} mot déjà rencontré, classés par thème|{n} mots déjà rencontrés, classés par thème', { n: seen })}</span></span>
         ${icon('play')}
       </button>
       <div class="fiche-grid">${cards}</div>
@@ -53,7 +54,7 @@ function vocabTable(words) {
       <td class="hz">${hz(w.hanzi, w.py)}</td>
       <td>${pinyinHTML(w.py)}</td>
       <td>${esc(w.fr)}</td>
-      <td class="lvl" title="${isMastered(w) ? 'Maîtrisé' : isSeen(w) ? 'En cours' : 'Pas encore vu'}"><i class="${isMastered(w) ? 'm' : isSeen(w) ? 's' : ''}"></i></td>
+      <td class="lvl" title="${isMastered(w) ? tx('Maîtrisé') : isSeen(w) ? tx('En cours') : tx('Pas encore vu')}"><i class="${isMastered(w) ? 'm' : isSeen(w) ? 's' : ''}"></i></td>
     </tr>`).join('')}</table>`;
 }
 
@@ -67,8 +68,8 @@ function grammarBlock(idx) {
 function ficheHead(seal, title, sub) {
   return `
     <div class="lesson-head no-print">
-      <button class="ghost-x" data-act="fiche-close" aria-label="Retour">${icon('back')}</button>
-      <small class="muted">Fiche de révision</small>
+      <button class="ghost-x" data-act="fiche-close" aria-label="${tx('Retour')}">${icon('back')}</button>
+      <small class="muted">${tx('Fiche de révision')}</small>
     </div>
     <div class="fiche-paper">
       <div class="fiche-header">
@@ -79,49 +80,49 @@ function ficheHead(seal, title, sub) {
 
 const ficheActions = `
   <div class="row-center no-print">
-    <button class="btn" data-act="fiche-review">${icon('redo')} Réviser ces mots</button>
-    <button class="btn ghost" data-act="fiche-quiz">${icon('play')} Quiz</button>
-    <button class="btn ghost" data-act="fiche-print">Imprimer</button>
+    <button class="btn" data-act="fiche-review">${icon('redo')} ${tx('Réviser ces mots')}</button>
+    <button class="btn ghost" data-act="fiche-quiz">${icon('play')} ${tx('Quiz')}</button>
+    <button class="btn ghost" data-act="fiche-print">${tx('Imprimer')}</button>
   </div>`;
 
 function lessonFiche(l) {
   const words = lessonWords(l);
   const d = DIALOGUES[l.dialogue];
   const lines = d ? d.lines.slice(0, 4) : [];
-  return `${ficheHead(l.zh, `${l.title}`, `Unité ${LESSONS.indexOf(l) + 1} · ${words.length} mots`)}
-      <h3 class="fiche-h"><span class="hz">要点</span> À retenir</h3>
+  return `${ficheHead(l.zh, `${l.title}`, `${tx('Unité {n}', { n: LESSONS.indexOf(l) + 1 })} · ${tx('{n} mots', { n: words.length })}`)}
+      <h3 class="fiche-h"><span class="hz">要点</span> ${tx('À retenir')}</h3>
       <ul class="fiche-keys">${(l.keys || []).map(k => `<li>${hzText(k)}</li>`).join('')}</ul>
 
-      <h3 class="fiche-h"><span class="hz">词汇</span> Vocabulaire</h3>
+      <h3 class="fiche-h"><span class="hz">词汇</span> ${tx('Vocabulaire')}</h3>
       ${vocabTable(words)}
-      <p class="legend small muted no-print"><i class="m"></i> maîtrisé <i class="s"></i> en cours <i></i> pas encore vu · touchez un mot pour le détail</p>
+      <p class="legend small muted no-print"><i class="m"></i> ${tx('maîtrisé')} <i class="s"></i> ${tx('en cours')} <i></i> ${tx('pas encore vu · touchez un mot pour le détail')}</p>
 
-      ${lines.length ? `<h3 class="fiche-h"><span class="hz">对话</span> Phrases clés</h3>
+      ${lines.length ? `<h3 class="fiche-h"><span class="hz">对话</span> ${tx('Phrases clés')}</h3>
       <div class="fiche-lines">${lines.map(([, h, py, fr]) => `
         <div class="fiche-line"><div><span class="hz">${hz(h, py)}</span><br>${pinyinHTML(py)}<br><span class="muted small">${esc(fr)}</span></div>${sayBtn(h)}</div>`).join('')}</div>` : ''}
 
-      ${(l.grammar || []).length ? `<h3 class="fiche-h"><span class="hz">语法</span> Grammaire</h3>${l.grammar.map(grammarBlock).join('')}` : ''}
+      ${(l.grammar || []).length ? `<h3 class="fiche-h"><span class="hz">语法</span> ${tx('Grammaire')}</h3>${l.grammar.map(grammarBlock).join('')}` : ''}
     </div>
     ${ficheActions}`;
 }
 
 function tonesFiche() {
-  return `${ficheHead('声调', 'Les tons', 'Unité 1 · l’essentiel à savoir')}
-      <h3 class="fiche-h"><span class="hz">四声</span> Les 4 tons + le ton neutre</h3>
+  return `${ficheHead('声调', tx('Les tons'), tx('Unité 1 · l’essentiel à savoir'))}
+      <h3 class="fiche-h"><span class="hz">四声</span> ${tx('Les 4 tons + le ton neutre')}</h3>
       <div class="fiche-tones">${TONES.map(t => `
         <button class="fiche-tone" data-act="say" data-say="${t.say}">
           ${contourSVG(t.contour, t.n)}
           <span><b class="t${t.n}">${t.name}</b> — ${t.label}<br>${pinyinHTML(t.py)} <span class="hz">${hz(t.hanzi)}</span> <span class="muted small">${t.fr}</span></span>
         </button>`).join('')}</div>
-      <h3 class="fiche-h"><span class="hz">变调</span> Quand les tons changent</h3>
+      <h3 class="fiche-h"><span class="hz">变调</span> ${tx('Quand les tons changent')}</h3>
       <ul class="fiche-keys">${SANDHI.map(s => `<li><b>${hzText(s.title)}</b> : ${s.rule} <span class="hz">${hz(s.ex[0][0], s.ex[0][2])}</span> ${pinyinHTML(s.ex[0][2])}</li>`).join('')}</ul>
-      <h3 class="fiche-h"><span class="hz">发音</span> Sons pièges</h3>
+      <h3 class="fiche-h"><span class="hz">发音</span> ${tx('Sons pièges')}</h3>
       <table class="fiche-vocab sounds-mini">${SOUNDS.map(([py, how, h, ex]) => `
         <tr><td class="snd">${py}</td><td>${how}</td><td class="hz">${hz(h, ex)}</td></tr>`).join('')}</table>
     </div>
     <div class="row-center no-print">
-      <button class="btn" data-act="fiche-drill">${icon('sound')} S’entraîner à l’oreille</button>
-      <button class="btn ghost" data-act="fiche-print">Imprimer</button>
+      <button class="btn" data-act="fiche-drill">${icon('sound')} ${tx('S’entraîner à l’oreille')}</button>
+      <button class="btn ghost" data-act="fiche-print">${tx('Imprimer')}</button>
     </div>`;
 }
 
@@ -129,7 +130,7 @@ function allWordsFiche() {
   const groups = THEMES.map(t => ({ t, words: WORDS.filter(w => w.theme === t.id && isSeen(w)) })).filter(g => g.words.length);
   const total = groups.reduce((n, g) => n + g.words.length, 0);
   const mastered = WORDS.filter(isMastered).length;
-  return `${ficheHead('词汇', 'Tous mes mots', `${total} mots rencontrés · ${mastered} maîtrisés`)}
+  return `${ficheHead('词汇', tx('Tous mes mots'), tx('{n} mots rencontrés · {m} maîtrisés', { n: total, m: mastered }))}
       ${groups.map(g => `
         <h3 class="fiche-h">${themeSeal(g.t.id, 'mini')} ${g.t.name} <span class="muted small">${g.words.length}</span></h3>
         ${vocabTable(g.words.sort((a, b) => levelOf(a) - levelOf(b)))}`).join('')}
@@ -155,7 +156,7 @@ export const fichesActions = {
   'fiche-open'(el) {
     const id = el.dataset.id;
     if (id !== 'mots' && !isLessonDone(id)) {
-      toast('Terminez d’abord cette unité de la série pour débloquer sa fiche.');
+      toast(tx('Terminez d’abord cette unité de la série pour débloquer sa fiche.'));
       return;
     }
     state.fiche = id;

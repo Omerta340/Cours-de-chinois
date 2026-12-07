@@ -16,6 +16,7 @@ import { viewJeux } from './jeux.js';
 import { onDuelEnd, duelSessionOpts } from './duels.js';
 import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';
+import { tx, isFr } from '../i18n.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -153,15 +154,15 @@ function hintBarHTML(s, q, canMore, { act = 'quiz-hint', fresh = false } = {}) {
   if (!more && !used && !fresh) return '';
   return `
     <div class="hint-bar">
-      ${fresh ? '<span class="tag new-word">Nouveau mot</span>' : '<span></span>'}
+      ${fresh ? `<span class="tag new-word">${tx('Nouveau mot')}</span>` : '<span></span>'}
       <span class="hint-side">
-        ${used ? `<small class="hint-cost" title="XP réduite par les indices">${art('ampoule')} XP −${hintCost(used)} %</small>` : ''}
-        ${more ? `<button class="link hint-btn" data-act="${act}" aria-label="${used ? 'Encore un indice' : 'Indice'}, l’XP de la question baissera de ${hintCost(used + 1)} %">${used ? 'Encore un' : `${art('ampoule')} Indice`} <small>· XP −${hintCost(used + 1)} %</small></button>` : ''}
+        ${used ? `<small class="hint-cost" title="${tx('XP réduite par les indices')}">${art('ampoule')} ${tx('XP −{n} %', { n: hintCost(used) })}</small>` : ''}
+        ${more ? `<button class="link hint-btn" data-act="${act}" aria-label="${used ? tx('Encore un indice') : tx('Indice')}, ${tx('l’XP de la question baissera de {n} %', { n: hintCost(used + 1) })}">${used ? tx('Encore un') : `${art('ampoule')} ${tx('Indice')}`} <small>· ${tx('XP −{n} %', { n: hintCost(used + 1) })}</small></button>` : ''}
       </span>
     </div>`;
 }
 // Sous la correction : rappel de l'XP réduite par les indices
-const hintNote = q => (q.hint ? `<p class="center small muted hint-note">${q.hint > 1 ? `${q.hint} indices` : '1 indice'} : XP −${hintCost(q.hint)} % sur cette question.</p>` : '');
+const hintNote = q => (q.hint ? `<p class="center small muted hint-note">${tx('{n} indice : XP −{c} % sur cette question.|{n} indices : XP −{c} % sur cette question.', { n: q.hint, c: hintCost(q.hint) })}</p>` : '');
 // Une erreur : le mot revient une fois en fin de série (sauf Difficile, Expert et examens)
 const retryOn = s => !s.exam && !s.noRetry && (s.diff === 'facile' || s.diff === 'normal');
 // Les cartes « découverte », « à savoir » et le tracé ne sont pas notés
@@ -230,7 +231,7 @@ function topBar(s, onQuit, timed = false) {
     ? `<span class="lives" aria-label="${s.lives} vies">${[0, 1, 2].map(i => `<i class="${i < s.lives ? '' : 'lost'}">${art('lanterne')}</i>`).join('')}</span>` : '';
   return `
     <div class="quiz-top">
-      <button class="ghost-x" data-act="${onQuit}" aria-label="Quitter">${icon('close')}</button>
+      <button class="ghost-x" data-act="${onQuit}" aria-label="${tx('Quitter')}">${icon('close')}</button>
       <div class="bar"><i style="width:${(s.pos / s.questions.length) * 100}%"></i></div>
       <span class="small">${s.pos + 1}/${s.questions.length}</span>
     </div>
@@ -242,7 +243,7 @@ function topBar(s, onQuit, timed = false) {
     ${timed ? '<div class="timer"><i></i></div>' : ''}`;
 }
 
-const nextBtn = (s, label = 'Question suivante') => `<button class="btn wide" data-act="quiz-next">${s.pos + 1 < s.questions.length && !s.over ? label : 'Voir le résultat'}</button>`;
+const nextBtn = (s, label = tx('Question suivante')) => `<button class="btn wide" data-act="quiz-next">${s.pos + 1 < s.questions.length && !s.over ? label : tx('Voir le résultat')}</button>`;
 
 /* ---------- Exercices de la série ---------- */
 
@@ -250,35 +251,35 @@ const nextBtn = (s, label = 'Question suivante') => `<button class="btn wide" da
 function decouvrirHTML(s, q, onQuit) {
   const w = q.word;
   return `${topBar(s, onQuit)}
-    <p class="eyebrow center">Nouveau mot</p>
+    <p class="eyebrow center">${tx('Nouveau mot')}</p>
     <div class="card prompt discover">
       <span class="hz huge">${hz(w.hanzi, w.py)}</span>
       <span class="py-big">${pinyinHTML(w.py)}</span>
       <span class="fr-big">${esc(w.fr)}</span>
       ${w.note ? `<span class="note">${esc(w.note)}</span>` : ''}
-      <div class="row-center">${sayBtn(w.hanzi, 'Écouter', 'mid')}<button class="btn small ghost" data-act="word" data-id="${esc(w.id)}">${icon('brush')} Comment il s’écrit</button></div>
+      <div class="row-center">${sayBtn(w.hanzi, tx('Écouter'), 'mid')}<button class="btn small ghost" data-act="word" data-id="${esc(w.id)}">${icon('brush')} ${tx('Comment il s’écrit')}</button></div>
     </div>
-    ${nextBtn(s, 'Continuer')}`;
+    ${nextBtn(s, tx('Continuer'))}`;
 }
 
 // Un point à retenir
 function savoirHTML(s, q, onQuit) {
   return `${topBar(s, onQuit)}
     <div class="card savoir">
-      <p class="eyebrow">${art('ampoule')} À savoir</p>
+      <p class="eyebrow">${art('ampoule')} ${tx('À savoir')}</p>
       ${q.title ? `<h3>${hzText(q.title)}</h3>` : ''}
       <p>${hzText(q.text)}</p>
       ${q.ex ? `<div class="sentence"><div><span class="hz">${hz(q.ex[0], q.ex[1])}</span><br>${pinyinHTML(q.ex[1])}${q.ex[2] ? `<br><span class="muted small">${esc(q.ex[2])}</span>` : ''}</div>${sayBtn(q.ex[0])}</div>` : ''}
     </div>
-    ${nextBtn(s, 'Continuer')}`;
+    ${nextBtn(s, tx('Continuer'))}`;
 }
 
 // Découvrir un ton
 function tonIntroHTML(s, q, onQuit) {
   return `${topBar(s, onQuit)}
-    <p class="eyebrow center">Écoutez ce ton</p>
+    <p class="eyebrow center">${tx('Écoutez ce ton')}</p>
     <div class="tone-solo">${toneCardHTML(TONES[q.tone - 1])}</div>
-    ${nextBtn(s, 'Continuer')}`;
+    ${nextBtn(s, tx('Continuer'))}`;
 }
 
 // Reconnaître un ton à l'oreille
@@ -289,19 +290,19 @@ function drillItemHTML(s, q, onQuit) {
   const buttons = [1, 2, 3, 4].map(n => {
     const cls = answered && n === q.tone ? 'right' : answered && n === q.picked ? 'wrong' : removed.includes(n) ? 'gone' : '';
     return `<button class="drill-opt t${n} ${cls}" data-act="drill-pick" data-n="${n}" ${answered || removed.includes(n) ? 'disabled' : ''}>
-      ${contourSVG(TONES[n - 1].contour, n)}<span>${n}<sup>${n === 1 ? 'er' : 'e'}</sup></span></button>`;
+      ${contourSVG(TONES[n - 1].contour, n)}<span>${isFr ? `${n}<sup>${n === 1 ? 'er' : 'e'}</sup>` : tx(n === 1 ? '1er' : `${n}e`)}</span></button>`;
   }).join('');
   return `${topBar(s, onQuit)}
     <div class="card prompt">
-      <button class="play-big" data-act="say" data-say="${esc(q.word.hanzi)}" aria-label="Écouter">${icon('sound')}</button>
-      <span class="muted">Quel ton entendez-vous ?</span>
+      <button class="play-big" data-act="say" data-say="${esc(q.word.hanzi)}" aria-label="${tx('Écouter')}">${icon('sound')}</button>
+      <span class="muted">${tx('Quel ton entendez-vous ?')}</span>
     </div>
     ${answered ? '' : hintBarHTML(s, q, 4 - removed.length > 2, { act: 'drill-hint' })}
     <div class="drill-opts">${buttons}</div>
     ${answered ? `
       <div class="quiz-fb ${ok ? 'ok' : 'ko'}">
         <span class="hz big">${hz(q.word.hanzi, q.word.py)}</span>
-        <span>${pinyinHTML(q.word.py)} — ${ok ? 'Bravo !' : `c’était le ${q.tone}<sup>${q.tone === 1 ? 'er' : 'e'}</sup> ton`}</span>
+        <span>${pinyinHTML(q.word.py)} — ${ok ? tx('Bravo !') : tx('c’était le {n}<sup>er</sup> ton|c’était le {n}<sup>e</sup> ton', { n: q.tone })}</span>
         ${sayBtn(q.word.hanzi)}
       </div>
       ${hintNote(q)}
@@ -310,7 +311,7 @@ function drillItemHTML(s, q, onQuit) {
 
 // Les mots d'une phrase pas encore appris, traduits dessous
 const glossHTML = q => (q.gloss?.length
-  ? `<p class="gloss small"><b>Mot${q.gloss.length > 1 ? 's' : ''} pas encore vu${q.gloss.length > 1 ? 's' : ''}</b><br>${q.gloss.map(g => `<span class="hz">${hz(g.h)}</span> ${pinyinHTML(g.py)} = ${esc(g.fr)}`).join('<br>')}</p>` : '');
+  ? `<p class="gloss small"><b>${tx('Mot pas encore vu|Mots pas encore vus', { n: q.gloss.length })}</b><br>${q.gloss.map(g => `<span class="hz">${hz(g.h)}</span> ${pinyinHTML(g.py)} = ${esc(g.fr)}`).join('<br>')}</p>` : '');
 
 // Indice d'une phrase : le sens de chaque mot, dans l'ordre
 const WORD_OF = new Map();
@@ -320,7 +321,7 @@ function wordByWordHTML(q) {
     const w = WORD_OF.get(x.hz) || q.gloss?.find(g => g.h === x.hz);
     return `<span class="wbw"><span class="hz">${hz(x.hz)}</span><small>${w ? esc(w.fr) : '…'}</small></span>`;
   });
-  return `<div class="wbw-row" aria-label="Mot à mot">${parts.join('')}</div>`;
+  return `<div class="wbw-row" aria-label="${tx('Mot à mot')}">${parts.join('')}</div>`;
 }
 
 // Comprendre une phrase du dialogue
@@ -333,7 +334,7 @@ function phraseHTML(s, q, onQuit) {
   }).join('');
   const canHint = !answered && (!showPy(s, q) || !q.glossAll || q.options.length - removed.length > 2);
   return `${topBar(s, onQuit)}
-    <p class="eyebrow center">Que veut dire cette phrase ?</p>
+    <p class="eyebrow center">${tx('Que veut dire cette phrase ?')}</p>
     <div class="card prompt small-prompt">
       <span class="hz big">${hz(q.h, q.py)}</span>
       ${showPy(s, q) || answered ? `<span>${pinyinHTML(q.py)}</span>` : ''}
@@ -351,15 +352,15 @@ function phraseHTML(s, q, onQuit) {
 function tracerHTML(s, q, onQuit) {
   setTimeout(() => mountTracer(s, q), 0);
   const step = !q.watched ? 0 : !q.done ? 1 : 2;
-  const steps = ['Regarder', 'Tracer', 'De mémoire'].map((t, i) =>
+  const steps = [tx('Regarder'), tx('Tracer'), tx('De mémoire')].map((t, i) =>
     `<li class="${i < step || (i === 2 && q.memDone) ? 'done' : i === step ? 'on' : ''}"><i>${i + 1}</i>${t}</li>`).join('');
   return `${topBar(s, onQuit)}
-    <p class="eyebrow center">Tracez ce caractère</p>
+    <p class="eyebrow center">${tx('Tracez ce caractère')}</p>
     <div class="card prompt small-prompt trace-prompt">
       <span class="fr-big">${esc(q.word.fr)}</span>
       <span>${pinyinHTML(q.word.py)} ${sayBtn(q.word.hanzi)}</span>
     </div>
-    <ol class="trace-steps" aria-label="Étapes">${steps}</ol>
+    <ol class="trace-steps" aria-label="${tx('Étapes')}">${steps}</ol>
     <div class="trace-ex">${writerHTML('trace-ex')}</div>
     <div id="tracer-tools" class="tracer-tools">${tracerTools(s, q)}</div>
     <div id="tracer-fb">${tracerFb(s, q)}</div>`;
@@ -371,28 +372,28 @@ function tracerTools(s, q) {
   if (!tracing) return '';
   const used = q.memory ? q.memHint || 0 : q.hint || 0;
   return `
-    <button class="link" data-act="tracer-replay">${icon('play')} Revoir l’ordre</button>
+    <button class="link" data-act="tracer-replay">${icon('play')} ${tx('Revoir l’ordre')}</button>
     ${hintsOn(s) ? `<span class="hint-side">
-      ${used ? `<small class="hint-cost">${art('ampoule')} XP −${hintCost(used)} %</small>` : ''}
-      <button class="link hint-btn" data-act="tracer-hint">${used ? 'Encore un' : `${art('ampoule')} Indice`} <small>· XP −${hintCost(used + 1)} %</small></button>
+      ${used ? `<small class="hint-cost">${art('ampoule')} ${tx('XP −{n} %', { n: hintCost(used) })}</small>` : ''}
+      <button class="link hint-btn" data-act="tracer-hint">${used ? tx('Encore un') : `${art('ampoule')} ${tx('Indice')}`} <small>· ${tx('XP −{n} %', { n: hintCost(used + 1) })}</small></button>
     </span>` : ''}`;
 }
 
 function tracerFb(s, q) {
-  if (!q.watched) return '<p class="center small muted">Regardez bien : chaque trait a un nom et un sens.</p><button class="link center-link" data-act="tracer-skip">Passer l’animation</button>';
-  if (q.memory && !q.memDone) return '<p class="center small muted">Sans le modèle gris : retrouvez les traits de mémoire.</p>';
-  if (!q.done) return '<p class="center small muted">Tracez chaque trait dans l’ordre, avec le doigt.</p><button class="btn ghost wide" data-act="quiz-next">Passer</button>';
+  if (!q.watched) return `<p class="center small muted">${tx('Regardez bien : chaque trait a un nom et un sens.')}</p><button class="link center-link" data-act="tracer-skip">${tx('Passer l’animation')}</button>`;
+  if (q.memory && !q.memDone) return `<p class="center small muted">${tx('Sans le modèle gris : retrouvez les traits de mémoire.')}</p>`;
+  if (!q.done) return `<p class="center small muted">${tx('Tracez chaque trait dans l’ordre, avec le doigt.')}</p><button class="btn ghost wide" data-act="quiz-next">${tx('Passer')}</button>`;
   const n = q.strokes || 1;
   const res = (label, m, h) => `
     <div class="trace-result">
       ${starsHTML(traceStars(m, h, n))}
-      <span><b>${label}</b> · ${m ? `${m} erreur${m > 1 ? 's' : ''}` : 'sans erreur'}${h ? ` · ${h} indice${h > 1 ? 's' : ''} (XP −${hintCost(h)} %)` : ''}</span>
+      <span><b>${label}</b> · ${m ? tx('{n} erreur|{n} erreurs', { n: m }) : tx('sans erreur')}${h ? ` · ${tx('{n} indice|{n} indices', { n: h })} (${tx('XP −{n} %', { n: hintCost(h) })})` : ''}</span>
     </div>`;
   return `
-    ${res('Avec le modèle', q.mistakes, q.hint || 0)}
-    ${q.memDone ? res('De mémoire', q.memMistakes, q.memHint || 0) : ''}
-    ${!q.memory ? `<button class="btn ghost wide" data-act="tracer-memory">${icon('brush')} Le tracer de mémoire <small>(+XP)</small></button>` : ''}
-    ${nextBtn(s, 'Continuer')}`;
+    ${res(tx('Avec le modèle'), q.mistakes, q.hint || 0)}
+    ${q.memDone ? res(tx('De mémoire'), q.memMistakes, q.memHint || 0) : ''}
+    ${!q.memory ? `<button class="btn ghost wide" data-act="tracer-memory">${icon('brush')} ${tx('Le tracer de mémoire')} <small>${tx('(+XP)')}</small></button>` : ''}
+    ${nextBtn(s, tx('Continuer'))}`;
 }
 
 // Met à jour les outils et le résultat sans redessiner l'écran (le tracé en cours resterait sinon coupé)
@@ -469,18 +470,18 @@ function orderHTML(s, onQuit) {
   const chip = i => `<span class="hz">${hz(q.words[i].hz)}</span>${noPinyin(s) ? '' : `<small>${esc(q.words[i].py)}</small>`}`;
   const answer = q.picked.length
     ? q.picked.map((i, k) => `<button class="word-chip" data-act="ordre-unpick" data-k="${k}" ${checked ? 'disabled' : ''}>${chip(i)}</button>`).join('')
-    : '<span class="muted small">Touchez les mots dans le bon ordre</span>';
+    : `<span class="muted small">${tx('Touchez les mots dans le bon ordre')}</span>`;
   const rest = q.order.filter(i => !q.picked.includes(i))
     .map(i => `<button class="word-chip" data-act="ordre-pick" data-i="${i}">${chip(i)}</button>`).join('');
   const fb = checked ? `
     <div class="quiz-fb ${q.ok ? 'ok' : 'ko'} column">
-      <b>${q.ok ? 'Bravo !' : 'La bonne phrase :'}</b>
+      <b>${q.ok ? tx('Bravo !') : tx('La bonne phrase :')}</b>
       <span class="hz big">${hz(q.h, q.py)}</span>
       <span>${pinyinHTML(q.py)}</span>
       ${sayBtn(q.h)}
     </div>
     ${hintNote(q)}
-    ${nextBtn(s)}` : (q.picked.length === q.words.length ? '<button class="btn wide" data-act="ordre-check">Vérifier</button>' : '');
+    ${nextBtn(s)}` : (q.picked.length === q.words.length ? `<button class="btn wide" data-act="ordre-check">${tx('Vérifier')}</button>` : '');
   return `${topBar(s, onQuit)}
     <div class="card prompt small-prompt"><span class="fr-big">${esc(q.fr)}</span>${glossHTML(q)}</div>
     ${checked ? '' : hintBarHTML(s, q, goodPrefix(q) < q.words.length - 1, { act: 'ordre-hint' })}
@@ -505,20 +506,20 @@ function parlerHTML(s, onQuit) {
     ${q.ok === true || q.listening ? '' : hintBarHTML(s, q, (q.hint || 0) < 2, { act: 'parler-hint' })}
     ${q.hint && q.ok !== true ? toneGuideHTML(w, { tips: q.hint > 1 }) : ''}`;
   const next = q.ok !== null || q.tries >= 1
-    ? `<button class="btn wide ${q.ok ? '' : 'ghost'}" data-act="quiz-next">${q.ok ? 'Suivant' : 'Passer'}</button>` : '';
+    ? `<button class="btn wide ${q.ok ? '' : 'ghost'}" data-act="quiz-next">${q.ok ? tx('Suivant') : tx('Passer')}</button>` : '';
   const tons = q.method === 'tons';
   const status = q.listening
-    ? `<p class="center muted">${tons ? 'J’écoute… dites le mot (je m’arrête tout seul).' : 'J’écoute… parlez maintenant.'}</p>`
+    ? `<p class="center muted">${tons ? tx('J’écoute… dites le mot (je m’arrête tout seul).') : tx('J’écoute… parlez maintenant.')}</p>`
     : q.res ? speakResultHTML(q.res, w)
-    : `<p class="center muted">Écoutez le modèle, puis touchez le micro et prononcez le mot.${tons ? '<br><span class="small">L’app écoute la mélodie de votre voix et vérifie vos tons.</span>' : ''}</p>`;
+    : `<p class="center muted">${tx('Écoutez le modèle, puis touchez le micro et prononcez le mot.')}${tons ? `<br><span class="small">${tx('L’app écoute la mélodie de votre voix et vérifie vos tons.')}</span>` : ''}</p>`;
   // Changer de méthode d'écoute
   const other = q.listening ? '' : !tons && canAnalyse
-    ? '<p class="center"><button class="link" data-act="parler-method" data-m="tons">La reconnaissance ne marche pas ? Faire vérifier mes tons à la place</button></p>'
-    : tons && canListen ? '<p class="center"><button class="link" data-act="parler-method" data-m="auto">Essayer la reconnaissance vocale</button></p>' : '';
+    ? `<p class="center"><button class="link" data-act="parler-method" data-m="tons">${tx('La reconnaissance ne marche pas ? Faire vérifier mes tons à la place')}</button></p>`
+    : tons && canListen ? `<p class="center"><button class="link" data-act="parler-method" data-m="auto">${tx('Essayer la reconnaissance vocale')}</button></p>` : '';
   return `${prompt}
     <div class="mic-row">
-      ${sayBtn(w.hanzi, 'Écouter le modèle', 'mid')}
-      <button class="mic-btn ${q.listening ? 'on' : ''}" data-act="parler-listen" aria-label="${q.listening && tons ? 'Arrêter' : 'Parler'}">${icon(q.listening && tons ? 'stop' : 'mic')}</button>
+      ${sayBtn(w.hanzi, tx('Écouter le modèle'), 'mid')}
+      <button class="mic-btn ${q.listening ? 'on' : ''}" data-act="parler-listen" aria-label="${q.listening && tons ? tx('Arrêter') : tx('Parler')}">${icon(q.listening && tons ? 'stop' : 'mic')}</button>
     </div>
     ${status}
     ${q.ok === true ? hintNote(q) : ''}
@@ -526,22 +527,22 @@ function parlerHTML(s, onQuit) {
     ${next}`;
 }
 
-export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start', restartLabel = 'Rejouer', restartIcon = 'redo', extraResult = '' } = {}) {
+export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start', restartLabel = tx('Rejouer'), restartIcon = 'redo', extraResult = '' } = {}) {
   if (s.pos >= s.questions.length) {
     finish(s);
     const total = scoredCount(s) || 1;
     const pct = Math.round((Math.min(s.score, total) / total) * 100);
-    const msg = s.over ? 'Plus de lanternes… Réessayez !' : pct === 100 ? `Parfait ! ${hz('太好了')}！` : pct >= 70 ? 'Très bien, continuez !' : pct >= 40 ? 'Pas mal, encore un effort.' : 'Courage, la répétition paie !';
+    const msg = s.over ? tx('Plus de lanternes… Réessayez !') : pct === 100 ? `${tx('Parfait !')} ${hz('太好了')}！` : pct >= 70 ? tx('Très bien, continuez !') : pct >= 40 ? tx('Pas mal, encore un effort.') : tx('Courage, la répétition paie !');
     return `
       <div class="card done">
         <div class="ring" style="--p:${pct}"><span>${Math.min(s.score, total)}/${total}</span></div>
         <h3>${msg}</h3>
         ${s.exam ? `<p class="eyebrow">${esc(s.exam.title)}</p>` : `<p class="gains"><b>+${xp() - s.xp0} XP</b> <span>${coinIcon()} +${coins() - s.coins0}</span> <span class="muted small">· ${difficultyOf(s.diff).name} ×${difficultyOf(s.diff).mult}</span></p>`}
         ${s.exam ? examResultHTML(s) : extraResult}
-        ${s.errors.length ? `<h4 class="left">À revoir</h4>${wordList([...new Set(s.errors)], true)}` : ''}
+        ${s.errors.length ? `<h4 class="left">${tx('À revoir')}</h4>${wordList([...new Set(s.errors)], true)}` : ''}
         <div class="row-center">
           <button class="btn" data-act="${onRestart}">${icon(restartIcon)} ${restartLabel}</button>
-          <button class="btn ghost" data-act="${onQuit}">Terminer</button>
+          <button class="btn ghost" data-act="${onQuit}">${tx('Terminer')}</button>
         </div>
       </div>`;
   }
@@ -560,10 +561,10 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   const answered = item.picked !== null;
   let prompt;
   if (mode === 'hanzi-fr') prompt = `<span class="hz huge">${hz(w.hanzi)}</span>${showPy(s, item) ? `<span class="py-big">${pinyinHTML(w.py)}</span>` : ''}`;
-  else if (mode === 'hanzi-py') prompt = `<span class="hz huge">${hz(w.hanzi)}</span><span class="muted">${esc(w.fr)}</span>${sayBtn(w.hanzi, 'Écouter', 'mid')}`;
+  else if (mode === 'hanzi-py') prompt = `<span class="hz huge">${hz(w.hanzi)}</span><span class="muted">${esc(w.fr)}</span>${sayBtn(w.hanzi, tx('Écouter'), 'mid')}`;
   else if (mode === 'fr-hanzi') prompt = `<span class="fr-big">${esc(w.fr)}</span>`;
   else if (mode === 'py-hanzi') prompt = `<span class="py-huge">${pinyinHTML(w.py)}</span>`;
-  else prompt = `<button class="play-big" data-act="say" data-say="${esc(w.hanzi)}" aria-label="Écouter">${icon('sound')}</button>`;
+  else prompt = `<button class="play-big" data-act="say" data-say="${esc(w.hanzi)}" aria-label="${tx('Écouter')}">${icon('sound')}</button>`;
 
   const removed = item.removed || [];
   const opts = item.options.map((o, i) => {
@@ -582,13 +583,13 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   const hintBar = answered ? '' : hintBarHTML(s, item, canHint, { fresh: item.fresh });
 
   const fb = answered ? `
-    ${item.timeout ? '<p class="center ko-text"><b>Temps écoulé !</b></p>' : ''}
+    ${item.timeout ? `<p class="center ko-text"><b>${tx('Temps écoulé !')}</b></p>` : ''}
     <div class="quiz-fb ${item.options[item.picked] === w ? 'ok' : 'ko'}">
       <span class="hz big">${hz(w.hanzi, w.py)}</span>
       <span>${pinyinHTML(w.py)} — ${esc(w.fr)}</span>
       ${sayBtn(w.hanzi)}
     </div>
-    ${item.requeued ? '<p class="center small muted">Pas de souci : ce mot reviendra à la fin de la série pour vous entraîner.</p>' : ''}
+    ${item.requeued ? `<p class="center small muted">${tx('Pas de souci : ce mot reviendra à la fin de la série pour vous entraîner.')}</p>` : ''}
     ${hintNote(item)}
     ${nextBtn(s)}` : '';
 
@@ -607,11 +608,11 @@ export function viewQuiz() {
   q.diff = load('diff', 'facile');
   if (!state.quizSec || state.quizSec === 'brevets') state.quizSec = load('quizSec', 'entrainement');
   if (!['entrainement', 'jeux', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
-  if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: 'Repasser' } : {});
+  if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : {});
   const sub = `<div class="subnav"><div class="seg">
-    <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">Entraînement</button>
-    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">Mini-jeux</button>
-    <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">Examens</button>
+    <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">${tx('Entraînement')}</button>
+    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">${tx('Mini-jeux')}</button>
+    <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
   </div></div>`;
   // La jauge d'énergie de Bao, au-dessus de l'entraînement, des mini-jeux et des examens
   const top = sub + energyLineHTML(true);
@@ -646,11 +647,11 @@ function quickHTML(q) {
   const seen = WORDS.filter(isSeen).length;
   return `
     <section class="hero quick">
-      <p class="eyebrow">练习 · Entraînement</p>
-      <h2>10 questions, tout mélangé</h2>
-      <p>Sens, écoute, caractères, tons et phrases, sur ${seen >= 8 ? `les ${seen} mots que vous avez déjà vus` : 'les premiers mots de la série'}. Chaque bonne réponse fait progresser le mot dans vos révisions.</p>
-      <button class="btn wide" data-act="quiz-start">${icon('play')} Entraînement rapide</button>
-      <p class="small muted quick-diff">Difficulté : <span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span> · <button class="link" data-act="settings" data-cat="apprentissage">changer dans les Réglages</button></p>
+      <p class="eyebrow">${tx('练习 · Entraînement')}</p>
+      <h2>${tx('10 questions, tout mélangé')}</h2>
+      <p>${tx('Sens, écoute, caractères, tons et phrases, sur {mots}. Chaque bonne réponse fait progresser le mot dans vos révisions.', { mots: seen >= 8 ? tx('les {n} mots que vous avez déjà vus', { n: seen }) : tx('les premiers mots de la série') })}</p>
+      <button class="btn wide" data-act="quiz-start">${icon('play')} ${tx('Entraînement rapide')}</button>
+      <p class="small muted quick-diff">${tx('Difficulté :')} <span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span> · <button class="link" data-act="settings" data-cat="apprentissage">${tx('changer dans les Réglages')}</button></p>
     </section>`;
 }
 
@@ -876,7 +877,7 @@ export const quizActions = {
       if (q.method === 'auto' && recognitionUnavailable(err) && canAnalyse) {
         q.method = 'tons';
         setSpeechMethod('tons');
-        toast('La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau le micro : l’app vérifiera vos tons.');
+        toast(tx('La reconnaissance vocale n’est pas disponible ici. Touchez à nouveau le micro : l’app vérifiera vos tons.'));
       } else toast(speakErrorMessage(err));
     }
     q.listening = false;

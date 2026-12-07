@@ -15,9 +15,10 @@ import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakC
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
 import { openMap } from './carte.js';
+import { tx } from '../i18n.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
-const PART_NAMES_TONES = ['Les 4 tons', 'Le ton neutre', 'Quand les tons changent'];
+const PART_NAMES_TONES = [tx('Les 4 tons'), tx('Le ton neutre'), tx('Quand les tons changent')];
 
 /* ---------- Construction des parties ---------- */
 
@@ -48,12 +49,12 @@ function phraseItem(sent, others) {
 // Une syllabe à reconnaître à l'oreille
 function drillItems(n, filter = () => true) {
   return shuffle(DRILL.filter(d => filter(tonesOf(d[1])[0]))).slice(0, n).map(([h, py]) => ({
-    mode: 'drill', word: { id: `drill|${h}`, hanzi: h, py, fr: 'Quel est le ton ?' }, tone: tonesOf(py)[0], picked: null,
+    mode: 'drill', word: { id: `drill|${h}`, hanzi: h, py, fr: tx('Quel est le ton ?') }, tone: tonesOf(py)[0], picked: null,
   }));
 }
 // Retrouver le bon ton écrit d'une syllabe
 function tonePyItems(n) {
-  const pseudo = DRILL.map(([h, py]) => ({ id: `drill|${h}`, hanzi: h, py, fr: 'Quel est le ton ?' }));
+  const pseudo = DRILL.map(([h, py]) => ({ id: `drill|${h}`, hanzi: h, py, fr: tx('Quel est le ton ?') }));
   return shuffle(pseudo).slice(0, n).map(w => ({ ...makeChoice(w, pseudo, 'hanzi-py', 3), mode: 'hanzi-py', fresh: false }));
 }
 const sandhiTip = sd => ({ mode: 'savoir', title: sd.title, text: sd.rule, ex: [sd.ex[0][0], sd.ex[0][2], sd.ex[0][3]], info: true });
@@ -71,7 +72,7 @@ function tonesPart(u, p) {
   if (p === 1) {
     return [
       { mode: 'tonintro', tone: 5, info: true },
-      { mode: 'savoir', text: 'Les tons s’écrivent aussi sur le pinyin : ā (1er), á (2e), ǎ (3e), à (4e). Le ton neutre ne porte pas d’accent.', info: true },
+      { mode: 'savoir', text: tx('Les tons s’écrivent aussi sur le pinyin : ā (1er), á (2e), ǎ (3e), à (4e). Le ton neutre ne porte pas d’accent.'), info: true },
       ...drillItems(4).flatMap((d, i) => [d, ...tonePyItems(1)]),
     ];
   }
@@ -119,7 +120,7 @@ function wordsPart(u, p) {
   return q;
 }
 
-const labelOf = (u, p) => `Unité ${unitIndex(u) + 1} · ${p === 3 ? 'Brevet' : `Partie ${p + 1}`}`;
+const labelOf = (u, p) => `${tx('Unité {n}', { n: unitIndex(u) + 1 })} · ${p === 3 ? tx('Brevet') : tx('Partie {n}', { n: p + 1 })}`;
 
 function buildPart(u, p) {
   if (p === 3) {
@@ -156,7 +157,7 @@ function bonusPart(t, p) {
 }
 function buildBonus(t, p) {
   const { q, known } = bonusPart(t, p);
-  return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · Partie ${p + 1}`, seal: THEME_SEALS[t.id] }, { pool: known });
+  return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · ${tx('Partie {n}', { n: p + 1 })}`, seal: THEME_SEALS[t.id] }, { pool: known });
 }
 
 // Mes erreurs : les mots et phrases ratés récemment
@@ -176,7 +177,7 @@ function buildErreurs() {
     const w = WMAP.get(k);
     return w ? choice(w, seenOf(w), modes[i % 3]) : null;
   }).filter(Boolean);
-  return runOf(qs, { kind: 'erreurs', label: 'Mes erreurs' }, { pool: seen.length >= 4 ? seen : WORDS });
+  return runOf(qs, { kind: 'erreurs', label: tx('Mes erreurs') }, { pool: seen.length >= 4 ? seen : WORDS });
 }
 
 // Test de placement : 2 questions par unité, dans l'ordre ; la première erreur arrête le test
@@ -187,7 +188,7 @@ function buildPlacement() {
     const ws = unitWords(u);
     shuffle(ws).slice(0, 2).forEach(w => qs.push({ ...makeChoice(w, ws, 'hanzi-fr', 4, { distinct: true }), mode: 'hanzi-fr', unit: i }));
   });
-  return runOf(qs, { kind: 'placement', label: 'Test de placement' }, { diff: 'normal', noRetry: true, noHints: true });
+  return runOf(qs, { kind: 'placement', label: tx('Test de placement') }, { diff: 'normal', noRetry: true, noHints: true });
 }
 
 /* ---------- Fin d'une partie ---------- */
@@ -218,7 +219,7 @@ export function currentRun() {
 }
 
 function startRun(s) {
-  if (!s.questions.length) { toast('Rien à travailler pour l’instant.'); return; }
+  if (!s.questions.length) { toast(tx('Rien à travailler pour l’instant.')); return; }
   state.run = s;
   state.runOpen = true;
   state.tab = 'apprendre';
@@ -234,29 +235,29 @@ function runHTML(s) {
   const k = s.serie.kind;
   const over = s.pos >= s.questions.length;
   if (over) finish(s);
-  let opts = { onQuit: 'serie-quit', onRestart: 'serie-continue', restartLabel: 'Continuer', restartIcon: 'play' };
+  let opts = { onQuit: 'serie-quit', onRestart: 'serie-continue', restartLabel: tx('Continuer'), restartIcon: 'play' };
   if (over && k === 'part') {
     const u = unitOf(s.serie.unit);
     opts.extraResult = s.unitDone
-      ? `<p class="pass">${art('lanterne')} Unité « ${esc(u.title)} » terminée ! Dernière étape : son brevet.</p>`
-      : `<p class="pass">${art('lanterne')} Partie terminée, elle est enregistrée.</p>`;
+      ? `<p class="pass">${art('lanterne')} ${tx('Unité « {titre} » terminée ! Dernière étape : son brevet.', { titre: esc(u.title) })}</p>`
+      : `<p class="pass">${art('lanterne')} ${tx('Partie terminée, elle est enregistrée.')}</p>`;
   } else if (over && k === 'bonus') {
     const t = bonusOf(s.serie.theme);
-    opts.extraResult = s.bonusAll ? `<p class="pass">${art('lanterne')} Thème « ${esc(t.name)} » terminé ! Ses mots reviendront dans vos révisions.</p>`
-      : `<p class="pass">${art('lanterne')} Partie terminée, elle est enregistrée.</p>`;
-    opts = { ...opts, onRestart: 'bonus-continue', restartLabel: s.serie.part < 2 ? 'Partie suivante' : 'Retour au thème' };
+    opts.extraResult = s.bonusAll ? `<p class="pass">${art('lanterne')} ${tx('Thème « {titre} » terminé ! Ses mots reviendront dans vos révisions.', { titre: esc(t.name) })}</p>`
+      : `<p class="pass">${art('lanterne')} ${tx('Partie terminée, elle est enregistrée.')}</p>`;
+    opts = { ...opts, onRestart: 'bonus-continue', restartLabel: s.serie.part < 2 ? tx('Partie suivante') : tx('Retour au thème') };
   } else if (over && k === 'brevet' && !s.exam.pass) {
-    opts = { ...opts, onRestart: 'serie-retry', restartLabel: 'Repasser', restartIcon: 'redo' };
+    opts = { ...opts, onRestart: 'serie-retry', restartLabel: tx('Repasser'), restartIcon: 'redo' };
   } else if (over && k === 'erreurs') {
-    opts = errorCount() ? { ...opts, onRestart: 'serie-erreurs', restartLabel: 'Encore', restartIcon: 'redo' } : { ...opts };
-    opts.extraResult = `<p class="muted">${errorCount() ? `Encore ${errorCount()} erreur${errorCount() > 1 ? 's' : ''} à retravailler.` : 'Toutes vos erreurs sont corrigées, bravo !'}</p>`;
+    opts = errorCount() ? { ...opts, onRestart: 'serie-erreurs', restartLabel: tx('Encore'), restartIcon: 'redo' } : { ...opts };
+    opts.extraResult = `<p class="muted">${errorCount() ? tx('Encore {n} erreur à retravailler.|Encore {n} erreurs à retravailler.', { n: errorCount() }) : tx('Toutes vos erreurs sont corrigées, bravo !')}</p>`;
   } else if (over && k === 'placement') {
     const n = s.placed;
     opts.extraResult = n >= UNITS.length
-      ? '<p class="pass">Impressionnant : toutes les unités sont validées ! Il vous reste leurs brevets.</p>'
-      : n ? `<p class="pass">Les unités 1 à ${n} sont validées. Vous commencez à l’unité ${n + 1} : « ${esc(UNITS[n].title)} ».</p>`
-        : '<p class="muted">Pas de souci : vous commencez au début, avec les tons.</p>';
-    opts.restartLabel = 'Commencer';
+      ? `<p class="pass">${tx('Impressionnant : toutes les unités sont validées ! Il vous reste leurs brevets.')}</p>`
+      : n ? `<p class="pass">${tx('Les unités 1 à {n} sont validées. Vous commencez à l’unité {suiv} : « {titre} ».', { n, suiv: n + 1, titre: esc(UNITS[n].title) })}</p>`
+        : `<p class="muted">${tx('Pas de souci : vous commencez au début, avec les tons.')}</p>`;
+    opts.restartLabel = tx('Commencer');
   }
   return sessionHTML(s, opts);
 }
@@ -273,7 +274,7 @@ export function nextCardHTML() {
     return `
       <button class="card next-lesson resume" data-act="serie-resume">
         <span class="lesson-seal next-seal"><span class="hz">${hz(u ? u.zh[0] : run.serie.seal || '错')}</span></span>
-        <span class="lesson-meta"><small>Reprendre · ${esc(run.serie.label)}</small><b>${u ? esc(u.title) : esc(run.serie.label)}</b>
+        <span class="lesson-meta"><small>${tx('Reprendre')} · ${esc(run.serie.label)}</small><b>${u ? esc(u.title) : esc(run.serie.label)}</b>
           <span class="bar"><i style="width:${Math.round((run.pos / total) * 100)}%"></i></span></span>
         <span class="go">${icon('play')}</span>
       </button>`;
@@ -281,15 +282,15 @@ export function nextCardHTML() {
   const n = nextStep();
   if (!n) {
     return `<div class="card next-lesson done-all"><span class="lesson-seal">${icon('check')}</span>
-      <span class="lesson-meta"><small>Série terminée</small><b>Toutes les unités et leurs brevets !</b></span></div>`;
+      <span class="lesson-meta"><small>${tx('Série terminée')}</small><b>${tx('Toutes les unités et leurs brevets !')}</b></span></div>`;
   }
   const i = unitIndex(n.u);
   const started = unitsDone() || partsDone(UNITS[0]);
   return `
     <button class="card next-lesson" data-act="part-start" data-id="${n.u.id}" data-p="${n.p}">
       <span class="lesson-seal next-seal"><span class="hz">${hz(n.u.zh[0])}</span></span>
-      <span class="lesson-meta"><small>${started ? 'Continuer' : 'Commencez ici'} · Unité ${i + 1} / ${UNITS.length}</small>
-        <b>${esc(n.u.title)} — ${n.p === 3 ? 'Brevet' : `Partie ${n.p + 1}`}</b>${dots(n.u)}</span>
+      <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: UNITS.length })}</small>
+        <b>${esc(n.u.title)} — ${n.p === 3 ? tx('Brevet') : tx('Partie {n}', { n: n.p + 1 })}</b>${dots(n.u)}</span>
       <span class="go">${icon('play')}</span>
     </button>`;
 }
@@ -298,10 +299,10 @@ export function placementCardHTML() {
   if (!placementOffered() || currentRun()) return '';
   return `
     <div class="card placement">
-      <p><b>Vous connaissez déjà un peu le chinois ?</b><br><span class="small muted">Un test de 2 minutes valide directement les unités que vous maîtrisez.</span></p>
+      <p>${tx('<b>Vous connaissez déjà un peu le chinois ?</b><br>')}<span class="small muted">${tx('Un test de 2 minutes valide directement les unités que vous maîtrisez.')}</span></p>
       <div class="row-center">
-        <button class="btn small" data-act="serie-placement">Faire le test</button>
-        <button class="btn small ghost" data-act="placement-skip">Non merci</button>
+        <button class="btn small" data-act="serie-placement">${tx('Faire le test')}</button>
+        <button class="btn small ghost" data-act="placement-skip">${tx('Non merci')}</button>
       </div>
     </div>`;
 }
@@ -312,7 +313,7 @@ export function erreursCardHTML() {
   return `
     <button class="card next-lesson erreurs-card" data-act="serie-erreurs">
       <span class="lesson-seal"><span class="hz">${hz('错')}</span></span>
-      <span class="lesson-meta"><small>Mes erreurs</small><b>${n} mot${n > 1 ? 's' : ''} ou phrase${n > 1 ? 's' : ''} à retravailler</b></span>
+      <span class="lesson-meta"><small>${tx('Mes erreurs')}</small><b>${tx('{n} mot ou phrase à retravailler|{n} mots ou phrases à retravailler', { n })}</b></span>
       <span class="go">${icon('redo')}</span>
     </button>`;
 }
@@ -323,13 +324,13 @@ function partRowHTML(u, p, isNext) {
   const done = partDone(u, p);
   const open = partOpen(u, p);
   let sub;
-  if (p === 3) sub = done ? 'Obtenu · voir le diplôme' : `${u.kind === 'tones' ? '12' : '15'} questions · 70 % pour l’obtenir`;
+  if (p === 3) sub = done ? tx('Obtenu · voir le diplôme') : tx('{n} questions · 70 % pour l’obtenir', { n: u.kind === 'tones' ? 12 : 15 });
   else if (u.kind === 'tones') sub = PART_NAMES_TONES[p];
   else sub = `<span class="hz">${partWords(u, p).map(w => hz(w.hanzi)).join(' · ')}</span>`;
   return `
     <button class="part-row ${done ? 'is-done' : ''} ${open ? '' : 'locked'} ${isNext ? 'next' : ''}" data-act="part-start" data-id="${u.id}" data-p="${p}">
       <span class="part-ic">${done ? icon('check') : open ? icon('play') : icon('lock')}</span>
-      <span class="part-txt"><b>${p === 3 ? 'Brevet de l’unité' : `Partie ${p + 1}`}</b><small>${sub}</small></span>
+      <span class="part-txt"><b>${p === 3 ? tx('Brevet de l’unité') : tx('Partie {n}', { n: p + 1 })}</b><small>${sub}</small></span>
     </button>`;
 }
 
@@ -342,7 +343,7 @@ function unitHTML(u, next) {
     <div class="unit ${open ? '' : 'locked'} ${done ? 'is-done' : ''} ${expanded ? 'open' : ''}" id="unit-${u.id}">
       <button class="unit-head" data-act="unit-toggle" data-id="${u.id}" aria-expanded="${expanded}">
         <span class="lesson-seal">${done ? icon('check') : `<span class="hz">${hz(u.zh[0])}</span>`}</span>
-        <span class="lesson-meta"><small>Unité ${i + 1}</small><b>${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></b></span>
+        <span class="lesson-meta"><small>${tx('Unité {n}', { n: i + 1 })}</small><b>${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></b></span>
         ${open ? dots(u) : icon('lock')}
       </button>
       ${expanded ? `
@@ -360,9 +361,9 @@ export function viewApprendre() {
   const next = nextStep();
   return `
     <div class="serie-head">
-      <div class="serie-count"><b>${done} / ${UNITS.length}</b><small>unités</small></div>
+      <div class="serie-count"><b>${done} / ${UNITS.length}</b><small>${tx('unités')}</small></div>
       <div class="bar"><i style="width:${(done / UNITS.length) * 100}%"></i></div>
-      <button class="btn small ghost" data-act="serie-map">${art('carte')} Carte</button>
+      <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
     ${nextCardHTML()}
     ${placementCardHTML()}
@@ -378,13 +379,13 @@ export const serieActions = {
     const p = Number(el.dataset.p);
     if (!u) return;
     if (!partOpen(u, p)) {
-      toast(unitOpen(u) ? 'Terminez d’abord la partie précédente.' : 'Terminez d’abord l’unité précédente.');
+      toast(unitOpen(u) ? tx('Terminez d’abord la partie précédente.') : tx('Terminez d’abord l’unité précédente.'));
       return;
     }
     if (p === 3 && partDone(u, 3)) { brevetsActions.diploma({ dataset: { id: brevetIdOf(u) } }); return; }
     const run = currentRun();
     if (run && run.pos > 0 && !(run.serie.unit === u.id && run.serie.part === p)) {
-      if (!confirm(`Abandonner la partie en cours (${run.serie.label}) ?`)) return;
+      if (!confirm(tx('Abandonner la partie en cours ({nom}) ?', { nom: run.serie.label }))) return;
     }
     if (run && run.serie.unit === u.id && run.serie.part === p) { state.runOpen = true; state.tab = 'apprendre'; rerender(false); window.scrollTo(0, 0); setTimeout(() => speakCurrent(run), 250); return; }
     startRun(buildPart(u, p));
@@ -402,7 +403,7 @@ export const serieActions = {
     const bonus = state.run?.serie?.kind === 'bonus' ? state.run.serie.theme : null;
     if (bonus) { state.tab = 'mots'; state.vocabTheme = bonus; }
     if (state.run?.ended) state.run = null;
-    else if (state.run) toast('Partie gardée : vous la reprendrez où vous vous êtes arrêté.');
+    else if (state.run) toast(tx('Partie gardée : vous la reprendrez où vous vous êtes arrêté.'));
     state.runOpen = false;
     rerender(false);
     window.scrollTo(0, 0);
@@ -423,11 +424,11 @@ export const serieActions = {
     const t = bonusOf(el.dataset.id);
     const p = Number(el.dataset.p);
     if (!t) return;
-    if (!bonusOpen(t.id, p)) { toast('Terminez d’abord la partie précédente.'); return; }
+    if (!bonusOpen(t.id, p)) { toast(tx('Terminez d’abord la partie précédente.')); return; }
     const run = currentRun();
     const same = run && run.serie.kind === 'bonus' && run.serie.theme === t.id && run.serie.part === p;
     if (same) { state.runOpen = true; state.tab = 'apprendre'; rerender(false); window.scrollTo(0, 0); setTimeout(() => speakCurrent(run), 250); return; }
-    if (run && run.pos > 0 && !confirm(`Abandonner la partie en cours (${run.serie.label}) ?`)) return;
+    if (run && run.pos > 0 && !confirm(tx('Abandonner la partie en cours ({nom}) ?', { nom: run.serie.label }))) return;
     startRun(buildBonus(t, p));
   },
   'bonus-continue'() {
@@ -445,7 +446,7 @@ export const serieActions = {
   'unit-toggle'(el) {
     const u = unitOf(el.dataset.id);
     if (!unitOpen(u)) {
-      toast(placementOffered() ? 'Terminez l’unité précédente, ou faites le test de placement.' : 'Terminez d’abord l’unité précédente.');
+      toast(placementOffered() ? tx('Terminez l’unité précédente, ou faites le test de placement.') : tx('Terminez d’abord l’unité précédente.'));
       return;
     }
     const cur = state.serieOpen ?? nextStep()?.u.id;
