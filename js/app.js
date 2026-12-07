@@ -262,7 +262,7 @@ startOnboarding();
 readChallenge();
 readFriendLink();
 // Serveur des amis : ma carte et celles de mes amis se mettent à jour à l'ouverture et au retour dans l'app
-setTimeout(() => { syncFriends(); syncDuels(); }, 2500);
+setTimeout(async () => { await syncFriends(); syncDuels(); }, 2500);
 // Au repos après le lancement : les formats de date sont préparés, le Profil et les statistiques s'ouvrent ensuite plus vite
 (window.requestIdleCallback || (f => setTimeout(f, 3000)))(() => [DAY_LONG, DAY_SHORT, DAY_WEEKDAY].forEach(o => dayText(0, o)));
 document.addEventListener('visibilitychange', () => {
