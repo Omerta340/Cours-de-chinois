@@ -57,7 +57,7 @@ export const SHOPS = [
   // Le restaurant des cuisines régionales : ses plats viennent de la rubrique Cuisine chinoise (js/cuisine.js)
   { id: 'jiulou', hz: '酒楼', py: 'jiu3 lou2', fr: tx('Restaurant des cuisines régionales'), k: ['panda', '#c7302a', 'toque'], need: ['scenes', 7], price: 350, scene: 'diner',
     say: ['服务员，点菜！', 'fu2 wu4 yuan2,|dian3 cai4!', tx('Serveur, on voudrait commander !')],
-    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr, v]; }) },
+    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr.replace(/^(Le|La|Les|El|Los|Las) (.)/,(_, a, c) => c.toUpperCase()), v]; }) }, // sans l'article, comme les autres boutiques
   { id: 'simiao', hz: '寺庙', py: 'si4 miao4', fr: tx('Temple'), k: ['tortue', '#f29a3a'], need: ['level', 15], price: 400,
     say: ['祝你好运！', 'zhu4|ni3|hao3 yun4!', tx('Bonne chance !')],
     items: [['门票', 'men2 piao4', tx('Billet d’entrée'), 30], ['香', 'xiang1', tx('Bâtons d’encens'), 10], ['红绳', 'hong2 sheng2', tx('Fil rouge porte-bonheur'), 5], ['福袋', 'fu2 dai4', tx('Sachet porte-bonheur'), 20], ['平安符', 'ping2 an1 fu2', tx('Amulette de protection'), 15], ['素面', 'su4 mian4', tx('Nouilles végétariennes'), 18]] },
