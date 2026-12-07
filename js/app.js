@@ -196,11 +196,15 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+// Pas de zoom sur la page : Safari sur iPhone ignore user-scalable=no, on bloque donc le geste à deux doigts
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+
 // Fiche ouverte : sur iPhone, un glissement ne doit jamais faire défiler la page derrière.
 // Hors de la fiche on bloque ; dans la fiche, on bloque seulement quand elle est déjà en haut ou en bas.
 let touchX = 0, touchY = 0;
 document.addEventListener('touchstart', e => { touchX = e.touches[0]?.clientX ?? 0; touchY = e.touches[0]?.clientY ?? 0; }, { passive: true });
 document.addEventListener('touchmove', e => {
+  if (e.touches.length > 1) { e.preventDefault(); return; } // deux doigts : pas de zoom
   if (!document.documentElement.classList.contains('sheet-open')) return;
   const t = e.touches[0];
   if (!t) return;

@@ -73,7 +73,7 @@
 
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* pas de zoom au double tap */
 body {
   margin: 0;
   background: var(--bg);

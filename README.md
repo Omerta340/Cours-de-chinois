@@ -14,7 +14,7 @@ Zhōngwén est une application gratuite pour les débutants complets, en frança
 2. Touchez le bouton **Partager** (le carré avec une flèche).
 3. Choisissez **« Sur l’écran d’accueil »**.
 
-L’app apparaît alors avec son icône, le visage de Bao sur une lune dorée, s’ouvre en plein écran et marche même en mode avion. Elle se met à jour toute seule.
+L’app apparaît alors avec son icône, le visage de Bao sur une lune dorée, s’ouvre en plein écran et marche même en mode avion. Elle se met à jour toute seule. Comme une vraie app, elle ne zoome pas quand on pince l’écran, qu’on le touche deux fois ou qu’on écrit dans une case ; pour agrandir le texte, il y a le réglage « Taille du texte » (Réglages › Affichage).
 
 ## Aperçu
 
