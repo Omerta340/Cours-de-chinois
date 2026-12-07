@@ -76,5 +76,10 @@ await test('village : les prix proposés se prononcent et la monnaie est juste',
   }
 });
 
+await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js
+});
+
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
 process.exit(failed ? 1 : 0);

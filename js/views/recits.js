@@ -2,6 +2,7 @@
 // avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
 import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
+import { REGIONS, PLATS } from '../cuisine.js';
 import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, sayBtn } from '../core.js';
 import { tx } from '../i18n.js';
 
@@ -25,14 +26,14 @@ function navHTML(list, i, act) {
     </div>`;
 }
 
-function heroHTML(e, eyebrow) {
+function heroHTML(e, eyebrow, say = '') {
   return `
     <div class="card recit-hero">
       ${img(e.id, 'recit-img')}
       <div class="recit-hero-txt">
         <p class="eyebrow">${esc(eyebrow)}</p>
         <div class="recit-zh"><span class="hz">${hz(e.hz, e.py)}</span></div>
-        <div class="recit-py">${pinyinHTML(e.py)}</div>
+        <div class="recit-py">${pinyinHTML(e.py)}${say}</div>
         <p class="recit-line">${esc(e.line)}</p>
       </div>
     </div>`;
@@ -159,11 +160,52 @@ function superstitionHTML(id) {
     ${navHTML(SUPERSTITIONS, i, 'sup-open')}`;
 }
 
+/* ---------- Cuisine chinoise ---------- */
+
+function cuisineHTML() {
+  const groups = REGIONS.map(r => `
+    <h3 class="sup-group"><span class="hz">${hz(r.hz)}</span> ${esc(r.fr)}</h3>
+    <p class="cui-line small muted">${esc(r.line)}</p>
+    <div class="mythe-grid">${PLATS.filter(p => p.region === r.id).map(p => `
+      <button class="mythe-tile" data-act="cui-open" data-id="${p.id}">
+        ${img(p.id, 'mythe-img')}
+        <b>${esc(p.fr)}</b>
+        <small><span class="hz">${hz(p.hz)}</span></small>
+      </button>`).join('')}
+    </div>`).join('');
+  return `
+    ${head('hist-quit', tx('Culture'), tx('Cuisine chinoise'), '中国菜')}
+    <p class="recit-intro">${txt(tx('La Chine compte huit grandes cuisines régionales (八大菜系), et bien d’autres saveurs locales. Voici trois plats typiques de douze régions, avec leur histoire et leur recette pour deux personnes.'))}</p>
+    ${groups}`;
+}
+
+function platHTML(id) {
+  const i = PLATS.findIndex(p => p.id === id);
+  const p = PLATS[i];
+  const r = REGIONS.find(x => x.id === p.region);
+  const ingr = p.ingr.map(([q, n, h, py]) => `
+    <li><b>${esc(q)}</b><span class="cui-n"><span>${esc(n)}</span>${h ? `<span class="cui-zh"><span class="hz">${hz(h, py)}</span> ${pinyinHTML(py)} ${sayBtn(h, tx('Écouter {hz}', { hz: h }))}</span>` : ''}</span></li>`).join('');
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), esc(p.fr), p.hz)}
+    ${heroHTML(p, `${r.fr} · ${r.hz}`, sayBtn(p.hz, tx('Écouter {hz}', { hz: p.hz })))}
+    <div class="card recit-text">${p.text.map(t => `<p>${txt(t)}</p>`).join('')}</div>
+    <div class="card cui-card">
+      <h3><span class="set-seal" aria-hidden="true">${hz('料')}</span> ${tx('Ingrédients pour 2 personnes')}</h3>
+      <ul class="cui-ingr">${ingr}</ul>
+    </div>
+    <div class="card cui-card">
+      <h3><span class="set-seal" aria-hidden="true">${hz('做')}</span> ${tx('Préparation')}</h3>
+      <ol class="cui-steps">${p.steps.map(t => `<li>${txt(t)}</li>`).join('')}</ol>
+    </div>
+    ${navHTML(PLATS, i, 'cui-open')}`;
+}
+
 /* ---------- Page et actions ---------- */
 
 export function viewRecits() {
   const { sec, id } = state.hist;
   if (sec === 'mythes') return id && MYTHES.some(m => m.id === id) ? mytheHTML(id) : mythesHTML();
+  if (sec === 'cuisine') return id && PLATS.some(p => p.id === id) ? platHTML(id) : cuisineHTML();
   if (sec === 'superstitions') return id && SUPERSTITIONS.some(e => e.id === id) ? superstitionHTML(id) : superstitionsHTML();
   return id && HISTOIRE.some(e => e.id === id) ? ficheHTML(id) : friseHTML();
 }
@@ -177,11 +219,13 @@ export const recitsActions = {
   'myth-list'() { show('mythes'); },
   'sup-open'(el) { show('superstitions', el.dataset.id); },
   'sup-list'() { show('superstitions'); },
+  'cui-open'(el) { show('cuisine', el.dataset.id); },
+  'cui-list'() { show('cuisine'); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
-  // Depuis la carte de la série : ouvrir une période de la frise ou un mythe dans Explorer
+  // Depuis la carte de la série : ouvrir une période de la frise, un mythe ou un plat dans Explorer
   'hist-goto'(el) {
     closeSheet();
     state.tab = 'explorer'; state.rp = null; state.ev = null;
-    show(el.dataset.sec === 'mythes' ? 'mythes' : 'histoire', el.dataset.id);
+    show(el.dataset.sec, el.dataset.id);
   },
 };

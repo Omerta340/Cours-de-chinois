@@ -4,6 +4,7 @@ import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerend
 import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
+import { REGIONS, PLATS } from '../cuisine.js';
 import { tx, isFr } from '../i18n.js';
 
 // [unité, caractères, pinyin, nom, x, y, anecdote] — x, y en % (carte stylisée, sans frontières : fond peint dans js/carte-encre.js)
@@ -78,6 +79,8 @@ export function mapHTML() {
         <span class="map-cap ${caps.includes(id) ? 'capital' : ''}" data-cap="${id}" style="left:${x}%;top:${y}%" aria-label="${fr}"><i></i><span class="hz">${hz(h)}</span></span>`).join('')}
       ${LIEUX.map(l => `
         <button class="map-lieu" style="left:${l.x}%;top:${l.y}%" data-act="lieu-open" data-id="${l.id}" aria-label="${esc(l.fr)}"><span class="hz">${hz(l.seal)}</span></button>`).join('')}
+      ${REGIONS.filter(r => r.carte).map(r => `
+        <button class="map-lieu map-cuisine" style="left:${r.carte[0]}%;top:${r.carte[1]}%" data-act="cuisine-open" data-id="${r.id}" aria-label="${tx('Cuisine chinoise')} · ${esc(r.fr)}"><span class="hz">${hz(r.hz[0])}</span></button>`).join('')}
       ${pts.map((c, i) => {
         const l = LESSONS[i];
         const done = isLessonDone(l.id);
@@ -108,6 +111,16 @@ const liensHTML = liens => `<div class="lien-chips">${liens.map(([sec, id]) => {
   const e = LIEN_FR(sec, id);
   return `<button class="lien-chip" data-act="hist-goto" data-sec="${sec}" data-id="${id}"><img src="art/recits/${id}.webp" alt="" loading="lazy"><span><small>${sec === 'mythes' ? tx('Mythe') : esc(e.dates)}</small><b>${esc(e.fr)}</b></span></button>`;
 }).join('')}</div>`;
+
+// Les plats des régions liées à une ville ou à un lieu (ou d'une région), vers leur recette
+const cuisineHTML = regions => {
+  const plats = PLATS.filter(p => regions.some(r => r.id === p.region));
+  return plats.length ? `<h4>${tx('À table')}</h4><div class="lien-chips">${plats.map(p => {
+    const r = REGIONS.find(x => x.id === p.region);
+    return `<button class="lien-chip" data-act="hist-goto" data-sec="cuisine" data-id="${p.id}"><img src="art/recits/${p.id}.webp" alt="" loading="lazy"><span><small>${esc(r.fr)}</small><b>${esc(p.fr)}</b></span></button>`;
+  }).join('')}</div>` : '';
+};
+const cuisineOf = id => cuisineHTML(REGIONS.filter(r => r.villes.includes(id)));
 
 const backToMap = `<button class="map-back" data-act="map-back">‹ ${tx('La carte')}</button>`;
 
@@ -141,6 +154,7 @@ function citySheet(id) {
         <ul class="city-voir">${v.voir.map(t => `<li>${txt(t)}</li>`).join('')}</ul>
         <h4>${tx('Dans la frise')}</h4>
         ${liensHTML(v.liens)}
+        ${cuisineOf(id)}
       </div>
     </div>`);
 }
@@ -158,6 +172,23 @@ function lieuSheet(id) {
         ${l.text.map(p => `<p>${txt(p)}</p>`).join('')}
         <h4>${tx('Dans la frise')}</h4>
         ${liensHTML(l.liens)}
+        ${cuisineOf(id)}
+      </div>
+    </div>`);
+}
+
+function cuisineSheet(id) {
+  const r = REGIONS.find(x => x.id === id);
+  openSheet(`
+    <div class="sheet-body city-sheet">
+      ${backToMap}
+      <span class="muted small">${tx('Cuisine chinoise')}</span>
+      <div class="hz giant small-giant">${hz(r.hz, r.py)}</div>
+      <div class="py-big">${pinyinHTML(r.py)} ${sayBtn(r.hz)}</div>
+      <div class="fr-big">${esc(r.fr)}</div>
+      <div class="card city-hist">
+        <p>${esc(r.line)}</p>
+        ${cuisineHTML([r])}
       </div>
     </div>`);
 }
@@ -168,6 +199,7 @@ const txt = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${
 export const carteActions = {
   'city-open'(el) { citySheet(el.dataset.id); },
   'lieu-open'(el) { lieuSheet(el.dataset.id); },
+  'cuisine-open'(el) { cuisineSheet(el.dataset.id); },
   'map-back'() { openMap(); },
   'city-lesson'(el) {
     closeSheet();

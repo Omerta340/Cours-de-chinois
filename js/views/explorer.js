@@ -29,6 +29,7 @@ const CATS = [
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
     ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
+    ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
   ] },
   { zh: '史', title: tx('Histoire et légendes'), sub: tx('Cinq mille ans de récits'), items: [
     ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
@@ -119,6 +120,7 @@ const ROUTES = {
   histoire() { page('hist', { sec: 'histoire', id: null }); },
   mythes() { page('hist', { sec: 'mythes', id: null }); },
   superstitions() { page('hist', { sec: 'superstitions', id: null }); },
+  cuisine() { page('hist', { sec: 'cuisine', id: null }); },
 };
 const SHEETS = {
   zodiaque: openZodiac,

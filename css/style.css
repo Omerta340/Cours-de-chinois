@@ -3010,6 +3010,9 @@ body::before { display: none; }
 }
 .map-lieu .hz span { color: #fff !important; }
 .map-lieu:active { transform: translate(-50%, -50%) rotate(-6deg) scale(.92); }
+/* Sceau rond des cuisines régionales sans ville sur la carte */
+.map-cuisine { border-radius: 50%; width: 24px; height: 24px; font-size: 13px; background: #c98a2e; box-shadow: inset 0 0 0 2px #f3d69b, 0 2px 6px rgba(90, 60, 10, .35); transform: translate(-50%, -50%); }
+.map-cuisine:active { transform: translate(-50%, -50%) scale(.92); }
 .map-cap { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 1px; opacity: 0; transition: opacity .3s; pointer-events: none; }
 .map-cap i { width: 12px; height: 12px; border-radius: 50%; background: #d9a440; box-shadow: 0 0 0 3px #fff6d8, 0 0 14px 5px rgba(217, 164, 64, .75); }
 .map-cap .hz { font-size: 11px; padding: 1px 4px; border-radius: 5px; background: #fff6d8; color: #6a4a12; }
@@ -3062,7 +3065,7 @@ body::before { display: none; }
 .lien-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .lien-chip { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; text-align: left; color: var(--ink); background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
 .lien-chip img { flex: none; width: 36px; height: 36px; }
-.lien-chip span { display: flex; flex-direction: column; min-width: 0; }
+.lien-chip > span { display: flex; flex-direction: column; min-width: 0; }
 .lien-chip small { font-size: 11px; color: var(--muted); }
 .lien-chip b { font-size: 13px; line-height: 1.25; }
 .lieu-img { width: 112px; height: 112px; margin: 2px auto 0; }
@@ -3413,6 +3416,24 @@ button.mascot-panda:active { transform: scale(.94); }
 .sup-legend .sup-badge.t { margin-left: 8px; }
 .sup-group { display: flex; align-items: baseline; gap: 8px; margin: 18px 2px 8px; font-size: 17px; }
 .sup-group .hz { color: var(--accent); font-size: 19px; }
+/* Cuisine chinoise : régions, ingrédients pour 2 et étapes de la recette */
+.cui-line { margin: -4px 2px 10px; }
+.cui-card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 17px; }
+.cui-ingr { list-style: none; margin: 0; padding: 0; display: grid; }
+.cui-ingr li { display: grid; grid-template-columns: 6.6em 1fr; column-gap: 10px; align-items: center; padding: 6px 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 14%, transparent); }
+.cui-n { display: flex; align-items: center; flex-wrap: wrap; column-gap: 8px; row-gap: 2px; }
+.cui-ingr li:first-child { border-top: 0; }
+.cui-ingr b { font-size: 14px; color: var(--accent); }
+.cui-zh { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+.cui-zh .hz { font-size: 16px; color: var(--ink); }
+.cui-zh .say { width: 28px; height: 28px; }
+.cui-zh .say .ic { width: 16px; height: 16px; }
+.cui-steps { margin: 0; padding: 0; list-style: none; counter-reset: etape; display: grid; gap: 12px; }
+.cui-steps li { counter-increment: etape; display: grid; grid-template-columns: 26px 1fr; gap: 10px; line-height: 1.55; }
+.cui-steps li::before { content: counter(etape); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 13px var(--title-font, inherit); }
+.cui-steps .hz, .cui-card .hz { color: var(--accent); }
+.cui-zh .hz { color: var(--ink); }
+.recit-py .say { display: inline-grid; width: 32px; height: 32px; margin-left: 8px; vertical-align: middle; }
 .sup-tile { position: relative; }
 .sup-badge { position: absolute; top: 6px; right: 6px; display: inline-flex; gap: 2px; }
 .sup-badge i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-style: normal; font-family: var(--hz-font); font-size: 14px; line-height: 1; color: #fff; background: var(--accent); box-shadow: 0 1px 2px rgba(0, 0, 0, .18); transform: rotate(-4deg); }

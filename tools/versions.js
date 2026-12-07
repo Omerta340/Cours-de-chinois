@@ -1,0 +1,31 @@
+// Empreintes des fichiers gardés hors ligne (versions.json) et nom du cache dans sw.js.
+// À lancer avant chaque publication, depuis le dépôt : node tools/versions.js  (--check : vérifie sans écrire)
+// À chaque mise à jour, le téléphone ne retélécharge que les fichiers dont l'empreinte a changé
+// (GitHub Pages change la date de tous les fichiers à chaque publication : elle ne peut pas servir).
+const fs = require('fs'), crypto = require('crypto');
+const hash = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10);
+
+// Les fichiers de l'app gardés hors ligne : un nouveau module s'ajoute ici. Les illustrations viennent de art/index.json.
+const FILES = [
+  './', './index.html', './css/style.css', './fonts/fonts.css',
+  './js/app.js', './js/core.js', './js/store.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/audio-index.js', './js/writer.js', './js/speech.js', './js/tons-voix.js', './art/index.json', './js/views/duels.js', './js/views/semaine.js', './js/game.js',
+  './js/views/accueil.js', './js/views/tons.js', './js/views/mots.js', './js/views/logique.js', './js/views/quiz.js', './js/views/reglages.js', './js/views/record.js', './js/views/fiches.js', './js/views/profil.js', './js/views/brevets.js', './js/views/lecture.js', './js/views/report.js', './js/views/onboarding.js', './js/views/jeux.js', './js/views/extras.js', './js/views/carte.js', './js/views/partage.js', './js/fx.js', './js/fetes.js', './js/charts.js',
+  './js/scenes.js', './js/views/role.js', './js/views/zodiaque.js', './js/views/pinceau.js', './js/views/jardin.js', './js/views/explorer.js', './js/views/evenements.js', './js/views/amis.js', './js/views/voyage.js', './js/voyage.js', './js/art.js', './js/views/compte.js', './js/energie.js', './js/serie.js', './js/views/serie.js', './js/views/boutique.js', './js/config.js', './js/amis-sync.js', './js/jardin-dessins.js', './js/views/village.js', './js/village-dessins.js', './js/recits.js', './js/views/recits.js', './js/villes.js', './js/musique.js', './js/tresors.js', './js/views/tresors.js', './js/horsligne.js', './js/sante.js', './js/cordes.js', './js/victoire.js', './js/traits.js', './js/superstitions.js', './js/cuisine.js', './js/i18n.js', './js/i18n/en.js', './js/i18n/es.js', './js/i18n/de.js', './js/i18n/en-contenu.js', './js/i18n/es-contenu.js', './js/i18n/de-contenu.js', './js/i18n/en-culture.js', './js/i18n/es-culture.js', './js/i18n/de-culture.js',
+  './vendor/hanzi-writer.min.js', './manifest.webmanifest', './icons/logo.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+];
+const files = [...FILES, ...JSON.parse(fs.readFileSync('art/index.json', 'utf8')).map(n => `./art/${n}`)];
+const sw = fs.readFileSync('sw.js', 'utf8');
+const versions = {};
+for (const f of files) versions[f] = hash(fs.readFileSync(f === './' ? 'index.html' : f));
+const json = JSON.stringify(versions, null, 1) + '\n';
+// Le nom du cache change dès qu'un fichier ou le service worker lui-même change : c'est ce qui déclenche la mise à jour
+const CACHE = /const CACHE = '[^']*';/;
+const next = sw.replace(CACHE, `const CACHE = 'zhongwen-${hash(json + sw.replace(CACHE, ''))}';`);
+
+const old = fs.existsSync('versions.json') ? fs.readFileSync('versions.json', 'utf8') : '';
+if (process.argv.includes('--check')) {
+  if (old !== json || next !== sw) { console.error('versions.json ou sw.js pas à jour : lancer node tools/versions.js'); process.exit(1); }
+} else {
+  fs.writeFileSync('versions.json', json); fs.writeFileSync('sw.js', next);
+  console.log(files.length, 'fichiers,', next.match(CACHE)[0]);
+}
