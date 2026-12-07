@@ -326,7 +326,7 @@ export function initGardenScroll(root = document) {
     box.dataset.ready = '1';
     const key = box.dataset.gardenScroll;
     if (key === 'accueil') { if (box.dataset.keep) box.appendChild(bandSvg); else { bandSvg = box.firstElementChild; bandSig = nextSig; } }
-    if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else if (key !== 'village') scrollToZone(box, 1); // le village part de sa 1re boutique
+    if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else if (!key.startsWith('village')) scrollToZone(box, 1); // le village et son marché de nuit partent du début
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
   });
 }

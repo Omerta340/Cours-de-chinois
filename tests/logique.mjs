@@ -15,6 +15,7 @@ const day0 = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 
 const past = {}; for (let i = 1; i <= 30; i++) past[day0 - i] = { n: 20, ok: 18 };
 const put = (k, v) => localStorage.setItem('zhongwen_' + k, JSON.stringify(v));
 put('settings', { goal: 20 }); put('activity', past); put('compte', { id: 'ABCD2345', created: day0 });
+put('village', { chaguan: 1, mianguan: 1, shuiguo: 1 }); // trois boutiques, pour les missions du village
 
 const { settings } = await import('../js/core.js');
 const store = await import('../js/store.js');
@@ -54,6 +55,25 @@ await test('sauvegarde : chiffrée puis relue, les données reviennent à l’id
   assert.equal(obj.id, 'ABCD2345');
   assert.deepEqual(obj.data, before);
   await assert.rejects(compte.openKey(blob, 'mauvais-mot'), 'un mauvais mot de passe ne l’ouvre pas');
+});
+
+await test('village : les prix proposés se prononcent et la monnaie est juste', async () => {
+  const v = await import('../js/views/village.js');
+  const { zhPrice } = await import('../js/views/jeux.js');
+  const { HAS_VOIX } = await import('../js/audio-index.js');
+  for (const p of [1, 2, 9, 10, 15, 48, 99, 100, 105, 360, 990, 995]) {
+    const c = v.priceChoices(p);
+    assert.equal(new Set(c).size, 3, `3 prix différents pour ${p}`);
+    assert.ok(c.includes(p), `le bon prix ${p} est proposé`);
+    for (const x of c) assert.ok(HAS_VOIX.has(zhPrice(x).hz), `${x} ¥ a sa voix`);
+  }
+  for (let i = 0; i < 20; i++) {
+    const t = v.MAKE.courses(), last = t.steps.at(-1);
+    const total = t.list.reduce((n, it) => n + it[3], 0);
+    assert.equal(last.choices[last.ok].price, 100 - total);
+    const h = v.MAKE.haggle(), [, low] = h.steps;
+    assert.ok(HAS_VOIX.has(zhPrice(low.choices[low.ok].price).hz), 'le prix baissé a sa voix');
+  }
 });
 
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');

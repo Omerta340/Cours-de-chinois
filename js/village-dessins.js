@@ -64,6 +64,21 @@ const bol = (k = 1) => at(0, 0, '<path d="M-10 -6h20c0 7-4 10-10 10s-10-3-10-10z
 const etal = (x, fruits) => at(x, 0, `<rect x="-14" y="-12" width="28" height="12" fill="#c98a4a"/><path d="M-14 -6h28M-7 -12v12M7 -12v12" stroke="#8a5a2a" stroke-width=".8"/>${fruits}`);
 const fruits = (c, r = 3.2) => [-9, -3, 3, 9, -6, 0, 6].map((x, i) => `<circle cx="${x}" cy="${i < 4 ? -14 : -19}" r="${r}" fill="${c}"/>`).join('');
 
+// Étal du marché de nuit : bâche rayée, ampoules, enseigne, le marchand derrière le comptoir et ses marchandises dessus
+function stall({ cloth, sign, signBg = '#24354f', ink = '#ffd257', who, goods }) {
+  const w = 96, h = 76, hw = w / 2;
+  return { w, h, night: true, draw: ({ season, lit }) => `<ellipse cx="0" cy="3" rx="${hw + 10}" ry="4" fill="url(#gv-ombre)"/>
+    <path d="M${-hw + 4} 0v-64M${hw - 4} 0v-64" stroke="#6e4020" stroke-width="3"/>
+    ${at(0, -24, keeper(...who))}
+    <rect x="${-hw}" y="-24" width="${w}" height="24" fill="#a8703f"/><path d="M${-hw} -12h${w}" stroke="#8a5a2a" stroke-width="1"/><rect x="${-hw - 2}" y="-27" width="${w + 4}" height="4" rx="1" fill="#c98a4a"/>
+    ${goods}
+    <path d="M${-hw - 6} -64h${w + 12}l-8 -12h${-(w - 4)}z" fill="${cloth[0]}"/>${[...Array(7)].map((_, i) => `<path d="M${-hw - 6 + (i * 2 + 1) * (w + 12) / 14} -64l${(i - 3) * -1.2} -12h${(w - 4) / 14}l${(i - 3) * 1.2} 12z" fill="${cloth[1]}"/>`).join('')}
+    <path d="M${-hw - 6} -64${[...Array(8)].map(() => `q${(w + 12) / 16} 6 ${(w + 12) / 8} 0`).join('')}" fill="${cloth[0]}"/>
+    ${[...Array(9)].map((_, i) => `<circle cx="${-hw + i * w / 8}" cy="-58" r="1.6" fill="${lit ? '#fff2a8' : '#f3ead0'}"/>`).join('')}
+    ${enseigne(-94, sign, signBg, ink, 11)}${season === 'hiver' ? `<path d="M${-hw + 2} -76h${w - 4}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>` : ''}
+    ${lanterne(-hw - 4, -h + 2, lit)}${lanterne(hw + 4, -h + 2, lit)}` };
+}
+
 // Lanternes (haut du cordon) des boutiques qui ne suivent pas la façade commune : deux aux coins du toit
 const LANTERNS = { jiudian: [[-64, -70], [64, -70], [-22, -52], [22, -52]], simiao: [[-70, -74], [70, -74]], yinhang: [], huochezhan: [] };
 
@@ -131,9 +146,16 @@ const SHOPS_ART = {
     <path d="M0 -122v-6" stroke="#f2b632" stroke-width="2"/><circle cx="0" cy="-130" r="2.4" fill="#ffd257"/>
     ${LANTERNS.simiao.map(([x, y]) => lanterne(x, y, lit)).join('')}`;
   } },
+  // Marché de nuit (夜市) : des étals, le marchand derrière son comptoir
+  kaochuan: stall({ cloth: ['#c7302a', '#ffd257'], sign: '烤串', who: ['ours', '#2b2b2b'], goods: `<rect x="-30" y="-30" width="44" height="5" fill="#3a3a3a"/>${[-26, -19, -12, -5, 2, 9].map(x => `<path d="M${x} -31l3 -10" stroke="#c9a46a" stroke-width=".8"/><circle cx="${x + 1}" cy="-34" r="2" fill="#a8452a"/><circle cx="${x + 2}" cy="-38" r="2" fill="#c0583a"/>`).join('')}<path class="vg-steam" d="M-10 -44c-3-4 3-6 0-10" stroke="#ddd" stroke-width="1.4" fill="none"/>${at(28, -26, '<ellipse cx="0" cy="-4" rx="4" ry="6" fill="#ffd83a"/><path d="M-3 -6h6M-3 -3h6" stroke="#e0b020" stroke-width=".6"/>')}` }),
+  choudoufu: stall({ cloth: ['#2f7fc1', '#fff'], sign: '臭豆腐', signBg: '#fff', ink: '#2f6fb3', who: ['cochon', '#e8913a'], goods: `<rect x="-32" y="-34" width="30" height="8" rx="2" fill="#9a9a9a"/>${[-29, -22, -15, -8].map(x => `<rect x="${x}" y="-39" width="5" height="5" rx="1" fill="#c98a3a"/>`).join('')}<path class="vg-steam" d="M-18 -42c-3-4 3-6 0-10" stroke="#cfe" stroke-width="1.4" fill="none"/>${[8, 18, 28].map(x => `<ellipse cx="${x}" cy="-29" rx="3.6" ry="3" fill="#a8703f"/><path d="M${x - 2} -30q2 -1 4 0" stroke="#6e4020" stroke-width=".6" fill="none"/>`).join('')}` }),
+  tanghulu: stall({ cloth: ['#e0407a', '#fff'], sign: '糖葫芦', signBg: '#fff', ink: '#c7302a', who: ['lapin', '#e8322c'], goods: `${at(-26, 0, `<rect x="-5" y="-58" width="10" height="32" rx="4" fill="#f3d2a8"/>${[-12, -7, 7, 12].map((x, i) => `<path d="M0 -52l${x} ${-12 - (i % 2) * 6}" stroke="#c9a46a" stroke-width=".9"/>${[0.55, 0.8, 1.05].map(t => `<circle cx="${f(x * t)}" cy="${f(-52 - (12 + (i % 2) * 6) * t)}" r="2.4" fill="#e8322c"/>`).join('')}`).join('')}`)}${at(26, -26, '<path d="M0 0v-14" stroke="#c9a46a" stroke-width=".8"/><circle cx="0" cy="-18" r="6" fill="#ffd6ec"/><circle cx="2" cy="-20" r="4" fill="#fff0f8"/>')}` }),
+  jianbing: stall({ cloth: ['#3f9a5a', '#ffd257'], sign: '煎饼', who: ['chien', '#ffd257'], goods: `<ellipse cx="-12" cy="-28" rx="18" ry="3.6" fill="#3a3a3a"/><ellipse cx="-12" cy="-29" rx="14" ry="2.6" fill="#f0c060"/><circle cx="-16" cy="-29.4" r="2.4" fill="#fff"/><circle cx="-16" cy="-29.4" r="1" fill="#ffb020"/><path d="M-6 -30l2 -.6M-10 -28.6l2 .4" stroke="#3f9a4c" stroke-width="1"/>${at(22, -26, '<rect x="-7" y="-6" width="14" height="6" rx="1" fill="#fff"/><rect x="-6" y="-12" width="12" height="6" rx="1" fill="#f0c060"/>')}` }),
+  xiaolongxia: stall({ cloth: ['#e8913a', '#fff'], sign: '小龙虾', signBg: '#c7302a', ink: '#fff', who: ['tigre', '#c7302a', 'toque'], goods: `<path d="M-30 -30h30c0 6-6 9-15 9s-15-3-15-9z" fill="#c0583a"/>${[-24, -18, -12, -6].map((x, i) => `<path d="M${x} -31c-2 -4 2 -6 4 -3" stroke="#e8322c" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="${x + 3}" cy="${-35 - (i % 2)}" r="1.6" fill="#e8322c"/>`).join('')}${at(20, -26, '<path d="M-6 0v-10h12v10z" fill="#5ab88a"/><path d="M-6 -6h12" stroke="#3f8a5a" stroke-width=".6"/>' + [-3, 0, 3].map(x => `<ellipse cx="${x}" cy="-12" rx="1.6" ry="3" fill="#6cc455"/>`).join(''))}` }),
+  wanju: stall({ cloth: ['#6a4aa0', '#ffd257'], sign: '玩具', who: ['singe', '#6a4aa0'], goods: `${at(-22, -26, '<path d="M0 0v-24" stroke="#8a5a2a" stroke-width=".8"/><path d="M0 -34l7 7l-7 7l-7 -7z" fill="#ff7ab0"/><path d="M0 -34v14M-7 -27h14" stroke="#fff" stroke-width=".6"/>')}${at(-6, -26, '<path d="M0 0v-18" stroke="#ccc" stroke-width=".6"/><ellipse cx="0" cy="-23" rx="5" ry="6" fill="#2f9ae0"/><ellipse cx="-1.6" cy="-25" rx="1.4" ry="2.4" fill="#fff" opacity=".4"/>')}${at(10, -26, '<path d="M-7 0c0 -10 14 -10 14 0z" fill="#ffd257"/><path d="M-7 0l7 -9l7 9" stroke="#e8913a" stroke-width=".6" fill="none"/><circle cx="0" cy="0" r="1.4" fill="#c7302a"/>')}${at(26, -26, '<ellipse cx="0" cy="-7" rx="6" ry="7" fill="#fff"/><path d="M-5 -9q2 -2 4 0M1 -9q2 -2 4 0" stroke="#c7302a" stroke-width="1.2" fill="none"/><path d="M-2 -3q2 1.6 4 0" stroke="#c7302a" stroke-width="1" fill="none"/><path d="M-6 -12q6 -6 12 0" stroke="#2f7fc1" stroke-width="2" fill="none"/>')}` }),
 };
 export const shopArt = (id, ctx) => SHOPS_ART[id].draw(ctx);
-export const shopSize = id => ({ w: SHOPS_ART[id].w, h: SHOPS_ART[id].h });
+export const shopSize = id => ({ w: SHOPS_ART[id].w, h: SHOPS_ART[id].h, night: !!SHOPS_ART[id].night });
 // Milieu de chaque lanterne, pour poser sa lueur la nuit
 export const shopLights = id => {
   const { w, h } = SHOPS_ART[id];
@@ -143,6 +165,40 @@ export const shopLights = id => {
 // Brûle-parfum devant le temple, et sa fumée
 export const encensoir = () => `<path d="M-9 0l2 -10h14l2 10z" fill="#8a6a3a"/><ellipse cx="0" cy="-10" rx="10" ry="2.6" fill="#a88050"/><path d="M-10 -10c0 -5 20 -5 20 0" fill="#6e5028"/>
   <path d="M-2 -14v-6M0 -14v-7M2 -14v-6" stroke="#c7302a" stroke-width=".8"/><path class="vg-steam" d="M0 -22c-3-4 3-6 0-10c-3-4 3-6 0-10" stroke="#e8e8e8" stroke-width="1.4" fill="none" opacity=".8"/>`;
+
+/* ---------- Décorations devant une boutique : pot de fleurs, lanterne sur pied, lion de pierre ---------- */
+
+export const DECO_ART = {
+  pen: () => `<ellipse cx="0" cy="1" rx="9" ry="2.2" fill="url(#gv-ombre)"/><path d="M-6 0l-1.6 -10h15.2l-1.6 10z" fill="#c0583a"/><rect x="-8.4" y="-12" width="16.8" height="3" rx="1" fill="#a8452a"/>
+    <circle cx="-5" cy="-16" r="5" fill="#3f9a4c"/><circle cx="4" cy="-17" r="5.6" fill="#4fae55"/><circle cx="0" cy="-21" r="4.6" fill="#6cc455"/>
+    ${[[-6, -18, '#ff7ab0'], [3, -21, '#ffd257'], [6, -14, '#e8322c'], [-1, -15, '#fff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="2" fill="${c}"/><circle cx="${x}" cy="${y}" r=".7" fill="#e9a92c"/>`).join('')}`,
+  deng: lit => `<ellipse cx="0" cy="1" rx="6" ry="1.8" fill="url(#gv-ombre)"/><rect x="-4" y="-3" width="8" height="3" fill="#6e4020"/><path d="M0 -3v-20" stroke="#8a4b2a" stroke-width="2"/><path d="M-3 -23h6" stroke="#6e4020" stroke-width="1.6"/>
+    <ellipse cx="0" cy="-29" rx="5" ry="6" fill="${lit ? '#ffb03a' : '#e8322c'}"/><path d="M-3 -29h6M0 -35v12" stroke="#ffcf3a" stroke-width=".6"/><rect x="-2" y="-36" width="4" height="1.6" fill="#ffcf3a"/>`,
+  shi: () => `<ellipse cx="0" cy="1" rx="10" ry="2.2" fill="url(#gv-ombre)"/><rect x="-9" y="-5" width="18" height="5" fill="#9a9a94"/><rect x="-10" y="-7" width="20" height="2.4" fill="#b8b8b0"/>
+    <path d="M-7 -7c-1 -8 1 -13 5 -14h6c3 2 4 7 3 14z" fill="#c8c6bc"/><rect x="3" y="-14" width="3" height="7" rx="1.2" fill="#d4d2c8"/><circle cx="7.4" cy="-9.4" r="2.6" fill="#b0aea4"/>
+    ${[[-4, -22], [-1, -26], [3, -27], [7, -25], [8, -20], [-5, -18]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#a8a69c"/>`).join('')}
+    <circle cx="2" cy="-21" r="4.4" fill="#d4d2c8"/><circle cx=".6" cy="-22" r=".8" fill="#4a4a46"/><circle cx="3.8" cy="-22" r=".8" fill="#4a4a46"/><path d="M1 -18.6q1.2 1 2.4 0" stroke="#4a4a46" stroke-width=".6" fill="none"/>
+    <path d="M-7 -12c-3 -2 -4 -5 -2 -7" stroke="#a8a69c" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+};
+export const DECO_X = { pen: 6, shi: 22, deng: 38 }; // depuis le bord gauche de la façade, devant le marchand
+export const DECO_LIGHT = [0, -29]; // la lanterne sur pied, pour sa lueur
+
+/* ---------- La danse du dragon (舞龙), pour le Nouvel An et la fête des Lanternes ---------- */
+
+export function dragon() {
+  const pts = [...Array(10)].map((_, i) => [-14 - i * 16, f(-30 - Math.sin(i * 0.9) * 7)]);
+  const line = `M0 -32${pts.map(([x, y]) => `L${x} ${y}`).join('')}`;
+  return `${pts.filter((_, i) => i % 2 === 0).map(([x, y]) => `<path d="M${x} ${y}V-8" stroke="#8a5a2a" stroke-width="1.4"/><path d="M${x - 3} 0l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="${x - 3}" y="-14" width="6" height="7" rx="2" fill="#ffd257"/>`).join('')}
+    <path d="${line}" stroke="#e8322c" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${line}" stroke="#ffd257" stroke-width="3" stroke-dasharray="2 5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/>
+    <path d="${line}" stroke="#ff9a2e" stroke-width="2.4" fill="none" transform="translate(0 4)"/>
+    ${at(pts[9][0], pts[9][1], '<path d="M-2 0l-12 -8l4 8l-4 8z" fill="#ffd257"/>')}
+    <path d="M0 -32V-8" stroke="#8a5a2a" stroke-width="1.4"/><path d="M-3 0l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${at(4, -34, `<path d="M-8 -6c4 -6 14 -7 20 -2l6 4l-4 3l-8 1c-6 3-13 2-15 -2z" fill="#e8322c"/><path d="M4 2l12 -1l-2 4l-10 1z" fill="#c7302a"/><path d="M5 1l10 -.6" stroke="#fff" stroke-width="1" stroke-dasharray="1.4 1.4"/>
+      <path d="M-4 -8l-4 -8M0 -9l1 -9" stroke="#ffd257" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="-4" r="2.8" fill="#fff"/><circle cx="5" cy="-4" r="1.4" fill="#2b2b2b"/>
+      <path d="M14 -2c4 2 8 0 10 -4M12 3c4 3 9 3 12 0" stroke="#ffd257" stroke-width=".9" fill="none"/><path d="M-8 -2c-3 2-5 6-4 9" stroke="#ffd257" stroke-width="2" fill="none" stroke-linecap="round"/>`)}
+    ${at(46, -8, '<path d="M0 8v-22" stroke="#8a5a2a" stroke-width="1.4"/><circle cx="0" cy="-18" r="5" fill="#ffd257"/><circle cx="-1.4" cy="-19.4" r="1.6" fill="#fff" opacity=".6"/><path d="M-3 16l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/>')}`;
+}
 
 /* ---------- Un terrain à bâtir : palissade, tas de briques et panneau avec le nom de la future boutique ---------- */
 
