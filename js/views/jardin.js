@@ -1,10 +1,11 @@
 // Le jardin du lettré (文人园林) : un jardin chinois qui grandit avec les progrès,
 // change avec l'heure (aube, jour, soir, nuit) et les saisons. Chaque élément se touche pour entendre son nom.
-import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art } from '../core.js';
-import { today } from '../store.js';
+import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art, rerender } from '../core.js';
+import { today, goalReached } from '../store.js';
+import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
-import { sfx } from '../fx.js';
-import { SPRITES } from '../jardin-sprites.js';
+import { sfx, victory } from '../fx.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, bao, pontReflet } from '../jardin-dessins.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
 import { tx } from '../i18n.js';
 
@@ -49,6 +50,21 @@ export const GARDEN = [
   { id: 'cerf', hz: '鹿', py: 'lu4', fr: tx('Cerf'), need: ['level', 15], price: 200 },
   { id: 'tortue', hz: '乌龟', py: 'wu1 gui1', fr: tx('Tortue'), need: ['streak', 21], price: 220 },
   { id: 'arcenciel', hz: '彩虹', py: 'cai3 hong2', fr: tx('Arc-en-ciel'), need: ['garden', 25], price: 260 },
+  // Le ruisseau (4e zone) et ses alentours
+  { id: 'orchidee', hz: '兰花', py: 'lan2 hua1', fr: tx('Orchidée'), need: ['words', 10], price: 50 },
+  { id: 'pecher', hz: '桃花', py: 'tao2 hua1', fr: tx('Pêcher en fleurs'), need: ['streak', 5], price: 80 },
+  { id: 'bonsai', hz: '盆景', py: 'pen2 jing3', fr: tx('Bonsaï'), need: ['traced', 10], price: 90 },
+  { id: 'ginkgo', hz: '银杏', py: 'yin2 xing4', fr: tx('Ginkgo'), need: ['lessons', 5], price: 100 },
+  { id: 'osmanthe', hz: '桂花', py: 'gui4 hua1', fr: tx('Osmanthe'), need: ['tones', 70], price: 110 },
+  { id: 'glycine', hz: '紫藤', py: 'zi3 teng2', fr: tx('Glycine'), need: ['stories', 4], price: 120 },
+  { id: 'erable', hz: '枫树', py: 'feng1 shu4', fr: tx('Érable'), need: ['words', 50], price: 140 },
+  { id: 'encens', hz: '香炉', py: 'xiang1 lu2', fr: tx('Brûle-parfum'), need: ['fetes', 2], price: 150 },
+  { id: 'balancoire', hz: '秋千', py: 'qiu1 qian1', fr: tx('Balançoire'), need: ['games', 6], price: 150 },
+  { id: 'cage', hz: '鸟笼', py: 'niao3 long2', fr: tx('Cage à oiseaux'), need: ['friends', 2], price: 160 },
+  { id: 'zigzag', hz: '九曲桥', py: 'jiu3 qu1 qiao2', fr: tx('Pont en zigzag'), need: ['lessons', 10], price: 180 },
+  { id: 'louchuang', hz: '漏窗', py: 'lou4 chuang1', fr: tx('Mur à fenêtres ajourées'), need: ['brevets', 5], price: 200 },
+  { id: 'cascade', hz: '瀑布', py: 'pu4 bu4', fr: tx('Cascade'), need: ['level', 18], price: 260 },
+  { id: 'shuixie', hz: '水榭', py: 'shui3 xie4', fr: tx('Pavillon sur l’eau'), need: ['level', 22], price: 280 },
 ];
 
 const HINTS = {
@@ -105,6 +121,7 @@ export function plantGarden(id) {
   save('garden', planted);
   save('gardenAnnounced', [...announced]);
   fresh.add(id);
+  checkAccords();
   if (gardenCount() === GARDEN.length) setTimeout(() => earnBadge('jardin'), 1400);
   return true;
 }
@@ -120,210 +137,244 @@ function moment() {
   const season = q.get('saison') || (m >= 2 && m <= 4 ? 'printemps' : m >= 5 && m <= 7 ? 'ete' : m >= 8 && m <= 10 ? 'automne' : 'hiver');
   return { time, season };
 }
+/* ---------- Visiteurs : un animal de passage, attiré par un élément planté ---------- */
+
+// Le toucher l'inscrit au carnet et fait entendre une petite phrase
+const VISITORS = [
+  { id: 'aigrette', hz: '白鹭', py: 'bai2 lu4', fr: tx('Aigrette'), need: 'lotus', zh: '白鹭站在水里。', zpy: 'bai2 lu4|zhan4|zai4|shui3 li5', sfr: tx('L’aigrette se tient dans l’eau.') },
+  { id: 'martin', hz: '翠鸟', py: 'cui4 niao3', fr: tx('Martin-pêcheur'), need: 'carpes', zh: '翠鸟在看鱼。', zpy: 'cui4 niao3|zai4|kan4|yu2', sfr: tx('Le martin-pêcheur regarde les poissons.') },
+  { id: 'ecureuil', hz: '松鼠', py: 'song1 shu3', fr: tx('Écureuil'), need: 'pin', zh: '松鼠喜欢吃松子。', zpy: 'song1 shu3|xi3 huan5|chi1|song1 zi3', sfr: tx('L’écureuil aime manger des pignons.') },
+  { id: 'abeilles', hz: '蜜蜂', py: 'mi4 feng1', fr: tx('Abeilles'), need: 'pivoines', when: ['aube', 'jour'], seasons: ['printemps', 'ete'], zh: '蜜蜂在花上。', zpy: 'mi4 feng1|zai4|hua1|shang4', sfr: tx('Les abeilles sont sur les fleurs.') },
+  { id: 'herisson', hz: '刺猬', py: 'ci4 wei5', fr: tx('Hérisson'), need: 'chrysanthemes', zh: '刺猬晚上出来。', zpy: 'ci4 wei5|wan3 shang5|chu1 lai2', sfr: tx('Le hérisson sort le soir.') },
+  { id: 'chaton', hz: '小猫', py: 'xiao3 mao1', fr: tx('Chaton'), need: 'pavillon', zh: '小猫很可爱。', zpy: 'xiao3 mao1|hen3|ke3 ai4', sfr: tx('Le chaton est très mignon.') },
+  { id: 'hibou', hz: '猫头鹰', py: 'mao1 tou2 ying1', fr: tx('Hibou'), need: 'pin', when: ['soir', 'nuit'], zh: '猫头鹰晚上不睡觉。', zpy: 'mao1 tou2 ying1|wan3 shang5|bu4|shui4 jiao4', sfr: tx('Le hibou ne dort pas la nuit.') },
+  { id: 'renard', hz: '狐狸', py: 'hu2 li5', fr: tx('Renard'), need: 'portelune', zh: '狐狸很聪明。', zpy: 'hu2 li5|hen3|cong1 ming5', sfr: tx('Le renard est très malin.') },
+];
+const met = load('gardenVisitors', {}); // { visiteur: jour de la rencontre }
+const visitorOk = ({ time, season }) => v => has(v.need) && (!v.when || v.when.includes(time)) && (!v.seasons || v.seasons.includes(season));
+// Le visiteur de ce moment (jour + heure) : gardé tel quel jusqu'au moment suivant ; ceux pas encore rencontrés passent d'abord
+function visitorNow(m) {
+  const key = `${today()}|${m.time}`;
+  const ok = VISITORS.filter(visitorOk(m));
+  const kept = load('gardenVisit', {});
+  if (kept.key === key) return ok.find(v => v.id === kept.id) || null;
+  const unmet = ok.filter(v => !met[v.id]);
+  const pool = unmet.length ? unmet : ok;
+  const v = pool.length ? pool[today() % pool.length] : null;
+  save('gardenVisit', { key, id: v?.id });
+  return v;
+}
+
+/* ---------- Toucher un élément : son nom, puis « un + classificateur + nom » ---------- */
+
+// Le classificateur de chaque élément (一棵竹子, 一对鸳鸯…), et ce qu'il compte
+const MW = {
+  棵: ['ke1', tx('arbres et plantes')], 条: ['tiao2', tx('choses longues et souples : poissons, bateaux, dragons, cascades')], 座: ['zuo4', tx('grandes constructions : ponts, pavillons, pagodes')],
+  朵: ['duo3', tx('fleurs et nuages')], 枝: ['zhi1', tx('branches en fleurs')], 盏: ['zhan3', tx('lampes et lanternes')], 只: ['zhi1', tx('la plupart des animaux')],
+  张: ['zhang1', tx('choses plates : tables, feuilles, lits')], 对: ['dui4', tx('une paire')], 盆: ['pen2', tx('ce qui pousse en pot')], 道: ['dao4', tx('ce qui forme une ligne ou un arc : portes, clôtures, arcs-en-ciel')],
+  块: ['kuai4', tx('blocs et morceaux')], 套: ['tao4', tx('un ensemble, un service')], 架: ['jia4', tx('ce qui tient sur une armature')], 个: ['ge4', tx('le classificateur passe-partout')], 扇: ['shan4', tx('portes et fenêtres')],
+};
+const MW_OF = {
+  bambou: '棵', carpes: '条', pont: '座', lotus: '朵', prunier: '枝', lanterne: '盏', papillons: '只', pavillon: '座', lampions: '盏', pin: '棵',
+  cerfvolant: '只', table: '张', canards: '对', pagode: '座', grue: '只', panda: '只', kongming: '盏', pivoines: '朵', chrysanthemes: '盆', barque: '条',
+  portelune: '道', pierre: '块', pies: '对', lions: '对', paon: '只', dragon: '条', phenix: '只', palissade: '道', grenouille: '只', libellules: '只',
+  lapin: '只', saule: '棵', the: '套', lucioles: '只', cerf: '只', tortue: '只', arcenciel: '道', orchidee: '盆', pecher: '枝', bonsai: '盆',
+  ginkgo: '棵', osmanthe: '棵', glycine: '架', erable: '棵', encens: '只', balancoire: '架', cage: '个', zigzag: '座', louchuang: '扇', cascade: '条', shuixie: '座',
+};
+// 一 se dit yí devant un 4e ton, yì devant les autres
+function mwPhrase(e) {
+  const m = MW_OF[e.id];
+  const [py, what] = MW[m];
+  return { zh: `一${m}${e.hz}`, py: `${py.endsWith('4') ? 'yi2' : 'yi4'} ${py}|${e.py}`, m, what };
+}
+const ANIMALS = new Set(['carpes', 'papillons', 'canards', 'grue', 'panda', 'pies', 'paon', 'dragon', 'phenix', 'grenouille', 'libellules', 'lapin', 'lucioles', 'cerf', 'tortue', 'cage']);
+
+/* ---------- Arbre à vœux : un ruban par jour où l'objectif est atteint ---------- */
+
+function goalDays() {
+  let n = 0;
+  for (let d = today(), end = today() - 400; d > end; d--) if (goalReached(d)) n++;
+  return n;
+}
+
+/* ---------- Cherche dans le jardin (找一找) : retrouver 5 éléments d'après leur nom chinois ---------- */
+
+let quest = null; // { ids, i, miss }
+function questAsk(box) {
+  const e = GARDEN.find(x => x.id === quest.ids[quest.i]);
+  speak(`${e.hz}在哪里？`);
+  box.innerHTML = `<b>找一找 ${quest.i + 1} / ${quest.ids.length}</b> · <span class="hz">${hz(`${e.hz}在哪里？`, `${e.py}|zai4|na3 li3`)}</span> ${sayBtn(`${e.hz}在哪里？`)}${quest.miss > 1 ? ` · ${e.fr}` : ''}`;
+}
+function questTap(e, node, box) {
+  const want = quest.ids[quest.i];
+  if (e.id !== want) {
+    quest.miss++;
+    sfx('ko');
+    questAsk(box);
+    box.insertAdjacentHTML('afterbegin', `<span class="ko-text">${tx('Non, ça c’est {nom}.', { nom: `${hz(e.hz)} ${e.fr}` })}</span> `);
+    return;
+  }
+  sfx('ok');
+  node.classList.remove('gd-tap'); void node.getBoundingClientRect(); node.classList.add('gd-tap');
+  quest.i++; quest.miss = 0;
+  if (quest.i < quest.ids.length) { questAsk(box); return; }
+  quest = null;
+  victory('petite');
+  const first = load('gardenQuest', 0) !== today();
+  if (first) { save('gardenQuest', today()); earnCoins(5, tx('Cherche dans le jardin')); }
+  box.innerHTML = `<b>${tx('Bravo, tout est trouvé !')}</b>${first ? ` +5 ${coinIcon()}` : ''}`;
+}
+
+/* ---------- Accords du lettré : des éléments réunis forment une expression ou un poème ---------- */
+
+const ACCORDS = [
+  { id: 'sanyou', need: ['pin', 'bambou', 'prunier'], zh: '岁寒三友', py: 'sui4 han2|san1 you3', fr: tx('Les trois amis de l’hiver'), note: tx('Le pin et le bambou restent verts, le prunier fleurit dans la neige : ils disent la fidélité dans l’épreuve.') },
+  { id: 'junzi', need: ['prunier', 'orchidee', 'bambou', 'chrysanthemes'], zh: '梅兰竹菊', py: 'mei2|lan2|zhu2|ju2', fr: tx('Les quatre gentilshommes'), note: tx('Prunier, orchidée, bambou et chrysanthème : une plante par saison, et les vertus du lettré. Les peintres s’y exercent depuis des siècles.') },
+  { id: 'xishang', need: ['pies', 'prunier'], zh: '喜上眉梢', py: 'xi3|shang4|mei2 shao1', fr: tx('La joie monte aux sourcils'), note: tx('Une pie (喜鹊, l’oiseau de la joie) sur un prunier (梅 méi, comme 眉 « sourcil ») : un jeu de mots pour dire un grand bonheur.') },
+  { id: 'longmen', need: ['carpes', 'cascade'], zh: '鱼跃龙门', py: 'yu2|yue4|long2 men2', fr: tx('La carpe saute la porte du dragon'), note: tx('Selon la légende, la carpe qui remonte la cascade devient dragon. On le dit de qui réussit à force d’efforts.') },
+  { id: 'longfeng', need: ['dragon', 'phenix'], zh: '龙凤呈祥', py: 'long2|feng4|cheng2 xiang2', fr: tx('Le dragon et le phénix annoncent le bonheur'), note: tx('Le dragon et le phénix réunis : un vœu de bonheur, souvent offert aux jeunes mariés.') },
+  { id: 'chunxiao', need: ['pies'], season: 'printemps', t: '春晓', zh: '春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。', py: 'chun1 mian2|bu4|jue2|xiao3|chu4 chu4|wen2|ti2 niao3|ye4 lai2|feng1 yu3|sheng1|hua1|luo4|zhi1|duo1 shao3', fr: tx('« Aube de printemps », poème de Meng Haoran'), note: tx('Au printemps, on dort sans voir venir l’aube ; partout chantent les oiseaux. Cette nuit, le vent et la pluie : combien de fleurs sont tombées ?') },
+];
+const found = load('gardenAccords', {}); // { accord: jour de la découverte }
+// Note les accords réunis (le poème du printemps attend la saison) et les annonce une fois
+function checkAccords() {
+  const { season } = moment();
+  const fresh = ACCORDS.filter(a => !found[a.id] && a.need.every(has) && (!a.season || a.season === season));
+  if (!fresh.length) return;
+  fresh.forEach(a => { found[a.id] = today(); });
+  save('gardenAccords', found);
+  setTimeout(() => toast(tx('Accord du lettré découvert : {nom} !', { nom: fresh.map(a => a.t || a.zh).join('、') })), 1600);
+}
+function accordHTML(a) {
+  if (found[a.id]) {
+    return `<div class="accord"><div class="accord-zh ${a.t ? 'poem' : ''}"><span class="hz">${hz(a.zh, a.py).replace(/。(?=.)/g, '。<br>')}</span></div><div class="accord-py">${pinyinHTML(a.py)}</div>
+      <b>${a.fr}</b><p class="small">${a.note}</p><div class="accord-foot">${sayBtn(a.zh)}<span class="muted small">${a.need.map(id => esc(GARDEN.find(e => e.id === id).hz)).join(' · ')}</span></div></div>`;
+  }
+  const items = a.need.map(id => `<span class="${has(id) ? 'ok-text' : ''}">${label(id)}</span>`).join(' + ');
+  return `<div class="accord locked"><div class="accord-zh"><span class="hz">${'？'.repeat((a.t || a.zh).length)}</span></div><small>${items}${a.season ? ` · ${tx('au printemps')}` : ''}</small></div>`;
+}
+
 const TIME_FR = { aube: tx('l’aube'), jour: tx('le jour'), soir: tx('le soir'), nuit: tx('la nuit') };
 const SEASON_FR = { printemps: tx('printemps'), ete: tx('été'), automne: tx('automne'), hiver: tx('hiver') };
 
-/* ---------- Dessin : le jardin est peint à l'aquarelle (images de art/jardin/, voir js/jardin-encre.js) ---------- */
+/* ---------- Dessin : un long rouleau en couleurs vives (voir js/jardin-dessins.js) ---------- */
 
 const el = (id, body, label) => has(id)
   ? `<g class="gd-el ${fresh.has(id) ? 'gd-new' : ''}" data-act="garden-tap" data-id="${id}" role="button" aria-label="${esc(label)}">${body}</g>` : '';
 
-const bloomSeason = season => season === 'printemps' || season === 'ete';
-function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+// Les dégradés du jardin, posés une seule fois dans la page (les vignettes s'en servent aussi)
+function ensureDefs() {
+  if (document.getElementById('gv-defs')) return;
+  document.body.insertAdjacentHTML('beforeend', `<svg id="gv-defs" width="0" height="0" style="position:absolute" aria-hidden="true">${DEFS}<defs>${POND_CLIP}</defs></svg>`);
+}
+const label = id => GARDEN.find(e => e.id === id)?.fr || '';
 
-// Une image du jardin, à sa place ; les grands dessins se touchent sur leur zone peinte, pas sur tout leur cadre
-function img(id, attrs = '') {
-  const [x, y, w, h, zone] = SPRITES[id];
-  const s = `art/jardin/${id}.webp`;
-  return `<image href="${s}" xlink:href="${s}" x="${x}" y="${y}" width="${w}" height="${h}" ${zone ? 'pointer-events="none"' : ''} ${attrs}/>${zone ? `<path class="gd-hit" d="${zone}"/>` : ''}`;
-}
-// L'image d'un élément selon la saison (fleurs, feuillage, neige)
-function spriteOf(id, season) {
-  return {
-    prunier: `prunier-${season}`, lotus: bloomSeason(season) ? 'lotus-fleur' : 'lotus', pin: season === 'hiver' ? 'pin-hiver' : 'pin',
-    pivoines: bloomSeason(season) ? 'pivoines-fleurs' : `pivoines-${season}`, saule: season === 'automne' ? 'saule-automne' : season === 'hiver' ? 'saule-hiver' : 'saule',
-  }[id] || id;
-}
-const at = (x, y, body, scale = 1) => `<g transform="translate(${x} ${y})${scale !== 1 ? ` scale(${scale})` : ''}">${body}</g>`;
-
-function koi() {
-  return `<g>${img('koi1')}<animateMotion dur="16s" repeatCount="indefinite" rotate="auto" path="M200 197a42 11 0 1 0 84 0a42 11 0 1 0 -84 0"/></g>
-    <g>${img('koi2')}<animateMotion dur="21s" repeatCount="indefinite" rotate="auto" path="M286 199a38 9 0 1 1 -76 0a38 9 0 1 1 76 0"/></g>`;
-}
-function butterflies() {
-  const fly = (x, y, id, d) => at(x, y, `<g class="gd-drift" style="--delay:${d}s"><g class="gd-flutter">${img(id)}</g></g>`);
-  return fly(182, 128, 'papillon1', 0) + fly(242, 156, 'papillon2', -2.2);
-}
-function dragonflies() {
-  const fly = id => `${img(id)}<g class="gd-flutter">${img('libellule-ailes')}</g>`;
-  return `<g>${fly('libellule1')}<animateMotion dur="7s" repeatCount="indefinite" path="M232 182q8-6 14 0t-6 6t-8-6z"/></g>
-    <g>${fly('libellule2')}<animateMotion dur="9s" repeatCount="indefinite" path="M150 170q10-4 16 2t-8 4t-8-6z"/></g>`;
-}
-const kite = () => `<path d="M88 44L44 200" stroke="#6b5b4b" stroke-width=".5" opacity=".6"/>${at(88, 40, `<g class="gd-sway">${img('cerfvolant')}</g>`)}`;
-const crane = () => at(150, 72, `<g class="gd-bob">${img('grue')}<g class="gd-wing">${img('grue-aile')}</g></g>`);
-const phoenix = () => `<g class="gd-float" style="animation-duration:6.5s">${img('phenix')}<g class="gd-wing">${img('phenix-aile')}</g></g>`;
-const boat = () => at(163, 213, `<g class="gd-bob" style="animation-duration:9s">${img('barque')}</g>`);
-const ducks = () => `<g class="gd-bob" style="animation-duration:11s">${img('canards')}</g>`;
-function skyLanterns(lit) {
-  const l = (x, y, k, d) => at(x, y, `<g class="gd-rise" style="--delay:${d}s">${lit ? '<circle cy="-1" r="11" fill="url(#gd-glow)"/>' : ''}${img('kongming')}${lit ? '<circle cy="2.4" r="1.5" fill="#fff3c4"/>' : ''}</g>`, k);
-  return l(352, 86, 1, 0) + l(372, 64, 0.8, -2.6) + l(389, 88, 0.62, -5);
-}
-
-function fireflies(lit) {
-  const r = rnd(42);
-  let s = '';
-  for (let i = 0; i < 10; i++) {
-    const x = (60 + r() * 290).toFixed(1), y = (150 + r() * 70).toFixed(1), d = `--delay:-${(r() * 5).toFixed(1)}s`;
-    s += lit
-      ? `<circle class="gd-fly" cx="${x}" cy="${y}" r="3.6" fill="url(#gd-glow)" style="${d}"/><circle class="gd-fly" cx="${x}" cy="${y}" r="1.2" fill="#f7ef8a" style="${d}"/>`
-      : `<circle class="gd-fly" cx="${x}" cy="${y}" r="1" fill="#c9b64a" style="${d}"/>`;
-  }
-  return s;
-}
-
-// Pétales au printemps, feuilles en automne, neige en hiver, étoiles la nuit
-function particles(season, time) {
-  const r = rnd(season.length * 31 + time.length);
-  let s = '';
-  if (time === 'nuit') {
-    for (let i = 0; i < 18; i++) s += `<circle class="gd-star" cx="${(r() * 400).toFixed(1)}" cy="${(r() * 90).toFixed(1)}" r="${(0.5 + r() * 0.8).toFixed(2)}" fill="#fff" style="--delay:-${(r() * 4).toFixed(1)}s"/>`;
-  }
-  if (season === 'ete' && (time === 'nuit' || time === 'soir')) {
-    for (let i = 0; i < 9; i++) s += `<circle class="gd-fly" cx="${(40 + r() * 320).toFixed(1)}" cy="${(150 + r() * 70).toFixed(1)}" r="1.4" fill="#f7ef8a" style="--delay:-${(r() * 5).toFixed(1)}s"/>`;
-    return s;
-  }
-  const shape = {
-    printemps: () => `<ellipse rx="2.2" ry="1.3" fill="${r() < 0.5 ? '#f4c3cc' : '#e98fa0'}" opacity=".85"/>`,
-    automne: () => `<path d="M0-3q3 2 0 6q-3-4 0-6z" fill="${r() < 0.5 ? '#d39a50' : '#c8372d'}" opacity=".85"/>`,
-    hiver: () => `<circle r="${(1 + r() * 1.2).toFixed(2)}" fill="#fff"/>`,
-  }[season];
-  if (!shape) return s;
-  const n = season === 'hiver' ? 26 : 12;
-  for (let i = 0; i < n; i++) {
-    s += `<g transform="translate(${(r() * 400).toFixed(1)} 0)"><g class="gd-p" style="--d:${(7 + r() * 7).toFixed(1)}s;--delay:-${(r() * 12).toFixed(1)}s;--dx:${(r() * 60 - 20).toFixed(0)}px">${shape()}</g></g>`;
-  }
-  return s;
-}
-
-export function gardenSVG(big = false) {
+const f2 = n => +n.toFixed(1);
+export function gardenSVG() {
+  ensureDefs();
   const { time, season } = moment();
   const lit = time === 'nuit' || time === 'soir';
-  const cloud = (x, y, k) => at(x, y, `<g class="gd-cloud" style="--delay:-${k * 9}s">${img('nuage', `opacity="${time === 'nuit' ? 0.14 : 0.85}"`)}</g>`);
-  const overlay = { nuit: '<rect width="400" height="240" fill="#121a3c" opacity=".46" pointer-events="none"/>', soir: '<rect width="400" height="240" fill="#e8743a" opacity=".1" pointer-events="none"/>', aube: '<rect width="400" height="240" fill="#f2a07a" opacity=".08" pointer-events="none"/>' }[time] || '';
-  const glows = lit ? `
-    ${has('lanterne') ? '<circle cx="96" cy="200" r="16" fill="url(#gd-glow)"/><rect x="93" y="197" width="6" height="6" fill="#ffd27a"/>' : ''}
-    ${has('lampions') ? '<circle cx="251" cy="132" r="13" fill="url(#gd-glow)"/><circle cx="273" cy="132" r="13" fill="url(#gd-glow)"/>' : ''}` : '';
-  const bg = id => img(id, 'pointer-events="none"');
-
+  const ctx = { season, time, lit };
+  const item = id => el(id, drawItem(id, ctx), label(id));
+  const flying = ORDER.filter(id => ITEMS[id].sky && id !== 'arcenciel' && id !== 'kongming').map(item).join('');
+  const land = ORDER.filter(id => !ITEMS[id].sky && !ITEMS[id].water && id !== 'lucioles').map(item).join('');
+  // Lueurs des lumières, posées au-dessus de la teinte du soir et de la nuit
+  const fete = currentFete();
+  const deco = fete && feteDecor(fete.id);
+  const wish = `<g class="gd-el" data-act="garden-wish" role="button" aria-label="${tx('Arbre à vœux')}">${at(VOEUX.x, VOEUX.y, voeux(goalDays(), season))}</g>`;
+  const v = visitorNow({ time, season });
+  const visitor = v ? `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>` : '';
+  const lights = lit ? ORDER.filter(id => has(id) && ITEMS[id].lights).flatMap(id => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))); }).join('') : '';
   return `
-  <svg class="garden-svg ${big ? 'big' : ''}" viewBox="0 0 400 240" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
-    <defs>
-      <radialGradient id="gd-glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect width="400" height="240" fill="#f4ede2"/>
-    ${bg(`ciel-${time}`)}
-    ${el('arcenciel', img('arcenciel', `opacity="${time === 'nuit' ? 0.2 : 0.6}"`), tx('Arc-en-ciel'))}
-    ${cloud(60, 24, 0)}${cloud(185, 16, 1)}${cloud(300, 64, 2)}
-    ${el('dragon', `<g class="gd-float">${img('dragon')}</g>`, tx('Dragon'))}
-    ${el('phenix', phoenix(), tx('Phénix'))}
-    ${el('cerfvolant', kite(), tx('Cerf-volant'))}
-    ${el('grue', crane(), tx('Grue'))}
-    ${el('cerf', img('cerf'), tx('Cerf'))}
-    ${el('pagode', img('pagode'), tx('Pagode'))}
-    ${bg(`sol-${season}`)}
-    ${el('portelune', img('portelune'), tx('Porte de lune'))}
-    ${el('lions', img('lions'), tx('Lions gardiens'))}
-    ${el('saule', img(spriteOf('saule', season)), tx('Saule pleureur'))}
-    ${el('prunier', img(spriteOf('prunier', season)), tx('Prunier en fleurs'))}
-    ${el('pies', img('pies'), tx('Pies porte-bonheur'))}
-    ${el('pavillon', img('pavillon'), tx('Pavillon'))}
-    ${el('chrysanthemes', img('chrysanthemes'), tx('Chrysanthèmes'))}
-    ${el('lampions', img('lampions'), tx('Lanternes rouges'))}
-    ${el('the', img('the'), tx('Service à thé'))}
-    ${el('pierre', img('pierre'), tx('Pierre de lettré'))}
-    ${el('carpes', koi(), tx('Carpes koï'))}
-    ${el('lotus', img(spriteOf('lotus', season)), tx('Lotus'))}
-    ${el('canards', ducks(), tx('Canards mandarins'))}
-    ${el('tortue', img('tortue'), tx('Tortue'))}
-    ${el('grenouille', img('grenouille'), tx('Grenouille'))}
-    ${el('barque', boat(), tx('Barque de pêcheur'))}
-    ${el('pont', img('pont'), tx('Petit pont'))}
-    ${el('lanterne', img('lanterne'), tx('Lanterne de pierre'))}
-    ${el('table', img('table'), tx('Table du lettré'))}
-    ${el('palissade', img('palissade'), tx('Palissade de bambou'))}
-    ${el('lapin', img('lapin'), tx('Lapin'))}
-    ${el('bambou', img('bambou'), tx('Bambou'))}
-    ${el('panda', img('panda'), tx('Panda'))}
-    ${el('pin', img(spriteOf('pin', season)), tx('Pin'))}
-    ${el('pivoines', img(spriteOf('pivoines', season)), tx('Pivoines'))}
-    ${el('paon', img('paon'), tx('Paon'))}
-    ${el('papillons', butterflies(), tx('Papillons'))}
-    ${el('libellules', dragonflies(), tx('Libellules'))}
-    ${overlay}${glows}
-    ${el('kongming', skyLanterns(lit), tx('Lanternes célestes'))}
-    ${el('lucioles', fireflies(lit), tx('Lucioles'))}
+  <svg class="garden-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
+    ${sky(time)}${item('arcenciel')}${far(season)}${hills(season)}${flying}
+    ${ground(season)}
+    <g clip-path="url(#gv-bassin)">${has('pont') ? pontReflet() : ''}${item('carpes')}</g>
+    ${wish}${land}${visitor}${bao(time)}${deco ? deco.body : ''}
+    ${overlay(time)}${lights}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
     <g pointer-events="none">${particles(season, time)}</g>
   </svg>`;
 }
 
-/* ---------- Carte de l'accueil et fiche complète ---------- */
-
-function nextGoal(f) {
-  const el = GARDEN.find(e => !has(e.id));
-  if (!el) return null;
-  const [type, n] = el.need;
-  return { el, hint: HINTS[type](n), cur: Math.min(f[type] || 0, n), n };
+// Le rouleau qu'on fait glisser ; dans la fiche, un bouton par zone
+const ZONE_NAMES = [['竹林', tx('Bosquet')], ['池塘', tx('Étang')], ['亭子', tx('Pavillon')], ['小溪', tx('Ruisseau')]];
+function gardenScrollHTML(count, where = 'fiche') {
+  return `<div class="garden ${where === 'fiche' ? 'big' : 'band'}">
+    <div class="garden-scroll" data-garden-scroll="${where}">${gardenSVG()}</div>
+    ${where === 'fiche' ? `<div class="garden-zones">${ZONE_NAMES.map(([zh, fr], i) => `<button class="chip" data-act="garden-zone" data-z="${i}"><span class="hz">${zh}</span> ${fr}</button>`).join('')}</div>
+      ${count >= 5 ? `<button class="btn small ghost garden-quest-btn" data-act="garden-quest"><span class="hz">找一找</span> ${tx('Cherche dans le jardin')}</button>` : ''}` : ''}
+    <div class="garden-caption" aria-live="polite">${newVisitor() ? `${art('doigt')} ${tx('Un visiteur est dans le jardin : touchez-le !')}` : count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>`;
+}
+const newVisitor = () => { const v = visitorNow(moment()); return v && !met[v.id]; };
+// Fait glisser le rouleau jusqu'à une zone (0 bosquet, 1 étang, 2 pavillon), centrée
+function scrollToZone(box, z, smooth = false) {
+  if (!box) return;
+  const k = box.scrollWidth / W;
+  box.scrollTo({ left: Math.max(0, ZONE_CENTERS[z] * k - box.clientWidth / 2), behavior: smooth ? 'smooth' : 'auto' });
+}
+// Après l'affichage : on retrouve l'endroit où l'on s'était arrêté (l'étang la première fois)
+const lastLeft = {};
+export function initGardenScroll(root = document) {
+  root.querySelectorAll('[data-garden-scroll]').forEach(box => {
+    if (box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const key = box.dataset.gardenScroll;
+    if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else scrollToZone(box, 1);
+    box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
+  });
 }
 
-export function gardenCardHTML() {
+/* ---------- Bande de l'Accueil et fiche complète ---------- */
+
+// Récolte du jour : 2 pièces + 1 par élément planté (40 au plus), une fois par jour
+const harvestAmount = () => Math.min(40, 2 + gardenCount());
+const harvestReady = () => gardenCount() > 0 && load('gardenHarvest', 0) !== today();
+export function harvestOfDay() {
+  if (!harvestReady()) return 0;
+  save('gardenHarvest', today());
+  const coins = harvestAmount();
+  earnCoins(coins, tx('Récolte du jardin'));
+  return coins;
+}
+
+// Le jardin sur l'Accueil : une bande à faire glisser, la récolte du jour et ce qui attend d'être planté
+export function gardenBandHTML() {
   const f = refresh();
-  const count = GARDEN.filter(e => has(e.id)).length;
-  const next = nextGoal(f);
+  const count = gardenCount();
+  const ready = GARDEN.filter(e => !has(e.id) && gardenReady(e, f)).length;
+  const action = harvestReady()
+    ? `<button class="btn small garden-harvest-btn" data-act="garden-harvest">${tx('Récolter')} +${harvestAmount()} ${coinIcon()}</button>`
+    : ready ? `<button class="chip garden-alert" data-act="garden-open"><i class="dot"></i>${tx('{n} à planter', { n: ready })}</button>`
+    : `<button class="chip" data-act="garden-open">${tx('Ouvrir')} ›</button>`;
   const html = `
     <div class="card garden-card">
       <div class="garden-head">
-        <div><p class="eyebrow">${tx('园 · Mon jardin')}</p><b>${tx('Le jardin du lettré')}</b></div>
-        <button class="chip" data-act="garden-open">${count} / ${GARDEN.length} ›</button>
+        <button class="garden-name" data-act="garden-open"><b><span class="hz">园</span> ${tx('Mon jardin')}</b> <small class="muted">${count} / ${GARDEN.length}</small></button>
+        ${action}
       </div>
-      <div class="garden">${gardenSVG()}<div class="garden-caption" aria-live="polite">${count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>
-      ${next ? `<div class="garden-next small">
-        <span>${tx('Prochain :')} <b><span class="hz">${hz(next.el.hz)}</span> ${next.el.fr}</b> — ${next.hint}</span>
-        <span class="bar"><i style="width:${Math.round((next.cur / next.n) * 100)}%"></i></span></div>`
-        : `<p class="small ok-text">${tx('Votre jardin est complet. Magnifique !')}</p>`}
+      ${gardenScrollHTML(count, 'accueil')}
     </div>`;
   fresh = new Set();
   return html;
 }
 
-// Récolte du jour : 2 pièces + 1 par élément planté (40 au plus), une fois par jour à la visite
-export function harvestOfDay() {
-  const n = gardenCount();
-  if (!n || load('gardenHarvest', 0) === today()) return 0;
-  save('gardenHarvest', today());
-  const coins = Math.min(40, 2 + n);
-  earnCoins(coins, tx('Récolte du jardin'));
-  return coins;
+// Petit tableau d'un élément pour sa cellule : son dessin, cadré au plus près
+function thumbHTML(e, season) {
+  ensureDefs();
+  const [x, y, w, h] = ITEMS[e.id].box;
+  return `<svg class="gi-art" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${drawItem(e.id, { season, time: 'jour', lit: false, thumb: true })}</svg>`;
 }
 
-// Petit tableau d'un élément pour sa cellule : ses images peintes, cadrées au plus près
-const THUMBS = {
-  carpes: [['koi1'], ['koi2', 8, 9]], papillons: [['papillon1'], ['papillon2', 16, 7]], grue: [['grue'], ['grue-aile']], phenix: [['phenix'], ['phenix-aile']],
-  libellules: [['libellule1'], ['libellule-ailes'], ['libellule2', 6, 11], ['libellule-ailes', 6, 11]], kongming: [['kongming'], ['kongming', 13, -7]],
-};
-function thumbHTML(e, season) {
-  if (e.id === 'lucioles') {
-    const dots = [[8, 14], [20, 8], [30, 18], [14, 24], [34, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="url(#gi-glow)"/><circle cx="${x}" cy="${y}" r="1.4" fill="#f2d24a"/>`).join('');
-    return `<svg class="gi-art" viewBox="0 0 42 30" aria-hidden="true"><defs><radialGradient id="gi-glow"><stop offset="0" stop-color="#f2d24a" stop-opacity=".7"/><stop offset="1" stop-color="#f2d24a" stop-opacity="0"/></radialGradient></defs>${dots}</svg>`;
+// Une page du carnet : le visiteur rencontré (nom, phrase, son), ou son ombre et ce qui l'attire
+function visitorCardHTML(v, season) {
+  const pic = `<div class="gi-pic">${thumbHTML(v, season)}</div>`;
+  if (met[v.id]) {
+    return `<div class="garden-item">${pic}<div class="gi-zh"><span class="hz">${hz(v.hz, v.py)}</span></div><div class="gi-py">${pinyinHTML(v.py)}</div><b class="gi-fr">${v.fr}</b>
+      <small class="gi-hint"><span class="hz">${hz(v.zh, v.zpy)}</span><br>${v.sfr}</small><div class="gi-foot">${sayBtn(v.zh)}</div></div>`;
   }
-  const parts = THUMBS[e.id] || [[spriteOf(e.id, season)]];
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  const imgs = parts.map(([id, dx = 0, dy = 0]) => {
-    const [x, y, w, h] = SPRITES[id];
-    x0 = Math.min(x0, x + dx); y0 = Math.min(y0, y + dy); x1 = Math.max(x1, x + dx + w); y1 = Math.max(y1, y + dy + h);
-    const src = `art/jardin/${id}.webp`;
-    return `<image href="${src}" xlink:href="${src}" x="${x + dx}" y="${y + dy}" width="${w}" height="${h}"/>`;
-  }).join('');
-  return `<svg class="gi-art" viewBox="${(x0 - 1).toFixed(1)} ${(y0 - 1).toFixed(1)} ${(x1 - x0 + 2).toFixed(1)} ${(y1 - y0 + 2).toFixed(1)}" aria-hidden="true">${imgs}</svg>`;
+  const when = v.seasons ? tx('le jour, au printemps et en été') : v.when ? tx('le soir et la nuit') : '';
+  return `<div class="garden-item locked visitor-unknown">${pic}<div class="gi-zh"><span class="hz">？</span></div>
+    <small class="gi-hint">${tx('Attiré par : {el}', { el: label(v.need) })}${when ? ` · ${when}` : ''}</small></div>`;
 }
 
 // Une cellule : l'élément peint, son nom (chinois, pinyin, français), puis le prix, le son ou ce qu'il reste à faire
@@ -346,7 +397,9 @@ function itemHTML(e, f, season) {
 }
 
 export function openGarden() {
+  quest = null;
   const f = refresh();
+  checkAccords();
   const harvest = harvestOfDay();
   const { time, season } = moment();
   const ready = GARDEN.filter(e => !has(e.id) && gardenReady(e, f)).sort((a, b) => a.price - b.price);
@@ -359,15 +412,23 @@ export function openGarden() {
         <button class="music-btn ${musicOn() ? 'on' : ''}" data-act="garden-music" aria-pressed="${musicOn()}" aria-label="${tx('Musique du jardin')}">${musicIcon()}<span>${musicOn() ? tx('Musique') : tx('Sans musique')}</span></button></div>
       ${harvest ? `<div class="garden-harvest">${art('panier')}<span><b>${tx('Récolte du jour : +{n} pièces', { n: harvest })}</b><br><small>${tx('Votre jardin vous rapporte 2 pièces, plus 1 par élément planté, chaque jour où vous le visitez.')}</small></span></div>` : ''}
       <p class="small muted">${tx('Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : {moment}, {saison}.', { moment: TIME_FR[time], saison: SEASON_FR[season] })}</p>
-      <div class="garden big">${gardenSVG(true)}<div class="garden-caption" aria-live="polite">${mine.length ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>
+      ${currentFete() ? `<p class="small">${art(currentFete().e)} ${tx('Le jardin est décoré pour la fête : {fete}.', { fete: `${hz(currentFete().hz)} ${esc(currentFete().fr)}` })}</p>` : ''}
+      ${gardenScrollHTML(mine.length)}
       ${ready.length ? `<h3 class="section-title">${tx('À planter')} <span class="muted small">${ready.length}</span></h3>
         <div class="garden-list">${ready.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
       ${mine.length ? `<h3 class="section-title">${tx('Dans mon jardin')} <span class="muted small">${mine.length}</span></h3>
         <div class="garden-list">${mine.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
+      <h3 class="section-title">${tx('Carnet des visiteurs')} <span class="muted small">${VISITORS.filter(v => met[v.id]).length} / ${VISITORS.length}</span></h3>
+      <p class="small muted">${tx('Chaque jour, un animal passe dans le jardin, attiré par ce que vous avez planté. Touchez-le pour l’inscrire au carnet.')}</p>
+      <div class="garden-list">${VISITORS.map(v => visitorCardHTML(v, season)).join('')}</div>
+      <h3 class="section-title">${tx('Accords du lettré')} <span class="muted small">${ACCORDS.filter(a => found[a.id]).length} / ${ACCORDS.length}</span></h3>
+      <p class="small muted">${tx('Réunies dans le jardin, certaines plantes et certains animaux forment une expression ou un poème célèbres.')}</p>
+      <div class="accords">${ACCORDS.map(accordHTML).join('')}</div>
       ${locked.length ? `<details class="coll-more"><summary>${tx('À débloquer')} <small>${locked.length}</small></summary>
         <div class="garden-list">${locked.map(e => itemHTML(e, f, season)).join('')}</div></details>` : ''}
       <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} ${tx('Rayon jardin de la boutique')}</button>
     </div>`);
+  initGardenScroll();
   fresh = new Set();
 }
 
@@ -382,12 +443,59 @@ export const jardinActions = {
     el.setAttribute('aria-pressed', on);
     el.innerHTML = `${musicIcon()}<span>${on ? tx('Musique') : tx('Sans musique')}</span>`;
   },
+  'garden-harvest'() {
+    const n = harvestOfDay();
+    if (n) { sfx('coin'); toast(tx('Récolte du jardin : +{n} pièces', { n })); }
+    rerender();
+  },
+  'garden-zone'(btn) { scrollToZone(btn.closest('.garden')?.querySelector('[data-garden-scroll]'), +btn.dataset.z, true); },
+  'garden-visit'(node) {
+    const v = VISITORS.find(x => x.id === node.dataset.id);
+    if (!v) return;
+    speak(v.zh);
+    if (!met[v.id]) {
+      met[v.id] = today();
+      save('gardenVisitors', met);
+      node.querySelector('.gd-ask')?.remove();
+      sfx('chime');
+      toast(tx('Nouveau dans le carnet des visiteurs : {nom}', { nom: `${v.hz} ${v.fr}` }));
+    }
+    const box = node.closest('.garden')?.querySelector('.garden-caption');
+    if (box) box.innerHTML = `<span class="hz">${hz(v.hz, v.py)}</span> <b>${v.fr}</b> · <span class="hz">${hz(v.zh, v.zpy)}</span> ${v.sfr}`;
+    node.classList.remove('gd-tap'); void node.getBoundingClientRect(); node.classList.add('gd-tap');
+  },
   'garden-tap'(node) {
     const e = GARDEN.find(x => x.id === node.dataset.id);
     if (!e) return;
-    speak(e.hz);
     const box = node.closest('.garden')?.querySelector('.garden-caption');
-    if (box) box.innerHTML = `<span class="hz">${hz(e.hz, e.py)}</span> ${pinyinHTML(e.py)} · <b>${e.fr}</b>`;
+    if (quest && box && node.closest('.garden.big')) { questTap(e, node, box); return; }
+    // 1er toucher : le nom ; toucher encore : « un + classificateur + nom »
+    const again = box?.dataset.last === e.id;
+    if (box) box.dataset.last = again ? '' : e.id;
+    if (again) {
+      const p = mwPhrase(e);
+      speak(p.zh);
+      box.innerHTML = `<span class="hz">${hz(p.zh, p.py)}</span> ${pinyinHTML(p.py)} · <span class="hz">${hz(p.m)}</span> : ${p.what}`;
+    } else {
+      speak(e.hz);
+      if (box) box.innerHTML = `<span class="hz">${hz(e.hz, e.py)}</span> ${pinyinHTML(e.py)} · <b>${e.fr}</b> <small class="muted">· ${tx('touchez encore')}</small>`;
+    }
+    const anim = ANIMALS.has(e.id) ? 'gd-hop' : 'gd-tap';
+    node.classList.remove('gd-tap', 'gd-hop'); void node.getBoundingClientRect(); node.classList.add(anim);
+  },
+  'garden-wish'(node) {
+    const n = goalDays();
+    speak('许愿树');
+    const box = node.closest('.garden')?.querySelector('.garden-caption');
+    if (box) box.innerHTML = `<span class="hz">${hz('许愿树', 'xu3 yuan4 shu4')}</span> ${pinyinHTML('xu3 yuan4 shu4')} · <b>${tx('Arbre à vœux')}</b> : ${tx('un ruban rouge par jour où vous atteignez votre objectif ({n} pour l’instant).', { n })}`;
     node.classList.remove('gd-tap'); void node.getBoundingClientRect(); node.classList.add('gd-tap');
+  },
+  'garden-quest'(btn) {
+    const mine = GARDEN.filter(e => has(e.id)).map(e => e.id);
+    const ids = [];
+    while (ids.length < 5 && ids.length < mine.length) { const id = mine[Math.floor(Math.random() * mine.length)]; if (!ids.includes(id)) ids.push(id); }
+    quest = { ids, i: 0, miss: 0 };
+    const box = btn.closest('.garden')?.querySelector('.garden-caption');
+    if (box) { questAsk(box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   },
 };

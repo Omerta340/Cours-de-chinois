@@ -25,7 +25,7 @@ import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
-import { jardinActions } from './views/jardin.js';
+import { jardinActions, initGardenScroll } from './views/jardin.js';
 import { viewExplorer, explorerActions } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { viewRecits, recitsActions } from './views/recits.js';
@@ -101,6 +101,7 @@ function render(keepScroll = true) {
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
   const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : null);
   $('#view').innerHTML = page ? page() : view();
+  initGardenScroll($('#view'));
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(NAV[i][2]); });
   if (!topbarWatched) measureTopbar();

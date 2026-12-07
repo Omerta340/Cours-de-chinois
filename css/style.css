@@ -1739,9 +1739,32 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .garden-head b { font-family: var(--title-font); font-size: 17px; }
 .garden { position: relative; }
 .garden-svg { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+/* Le rouleau du jardin : on le fait glisser du doigt */
+.garden-scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.06); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.garden-scroll::-webkit-scrollbar { display: none; }
+.garden-scroll .garden-svg { width: auto; height: 200px; max-width: none; border-radius: 0; box-shadow: none; }
+.garden.big .garden-scroll .garden-svg { height: 260px; }
+.garden.band .garden-scroll .garden-svg { height: 140px; }
+.garden-head > button { white-space: nowrap; }
+.accords { display: grid; gap: 10px; margin-bottom: 14px; }
+.accord { position: relative; padding: 14px 18px 12px; text-align: center; border-radius: 6px; background: linear-gradient(#fdf6e3, #f7ebcf);
+  box-shadow: inset 6px 0 0 #8a5a2a, inset -6px 0 0 #8a5a2a, 0 2px 6px rgba(0,0,0,.08); }
+.accord-zh { font-size: 28px; letter-spacing: .12em; line-height: 1.3; }
+.accord-zh.poem { font-size: 19px; letter-spacing: .04em; }
+.accord-py { margin: 2px 0 6px; font-size: 13px; }
+.accord p { margin: 6px 0 8px; }
+.accord-foot { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.accord.locked { background: var(--surface-2); box-shadow: inset 6px 0 0 var(--line), inset -6px 0 0 var(--line); color: var(--muted); }
+.accord.locked .accord-zh { opacity: .5; }
+.visitor-unknown .gi-art { filter: brightness(0); opacity: .3; }
+.garden-name { min-width: 0; overflow: hidden; display: flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.garden-alert .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0453a; margin-right: 6px; display: inline-block; }
+.garden-zones { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+.garden-zones .chip { flex: 1; min-width: 0; flex-direction: column; gap: 0; padding: 4px 4px; border-radius: 12px; line-height: 1.2; font-size: 11.5px; }
+.garden-zones .chip .hz { font-size: 14px; }
 .garden-caption b { color: var(--ink); }
 .garden-caption {
-  padding: 6px 8px 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 6px 8px 0; text-align: center;
   font-size: 12.5px; color: var(--muted); min-height: 26px;
 }
 .garden-caption .hz { font-size: 15px; }
@@ -1959,7 +1982,12 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 @keyframes gdWander { 0% { transform: translate(0, 0); } 33% { transform: translate(8px, -6px); } 66% { transform: translate(-4px, -10px); } 100% { transform: translate(6px, 2px); } }
 .gd-rise { animation: gdRise 8s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
 @keyframes gdRise { from { transform: translate(0, 3px); } to { transform: translate(-3px, -8px); } }
-@media (prefers-reduced-motion: reduce) { .gd-flutter, .gd-drift, .gd-rise { animation: none !important; } }
+.gd-el.gd-hop { animation: gdHop .6s ease; transform-box: fill-box; }
+@keyframes gdHop { 30% { transform: translateY(-8px); } 60% { transform: translateY(0); } 78% { transform: translateY(-3px); } }
+.btn.garden-quest-btn { display: flex; margin: 8px auto 0; }
+.gd-flow { stroke-dasharray: 5 7; animation: gdFlow .9s linear infinite; }
+@keyframes gdFlow { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .gd-flutter, .gd-drift, .gd-rise, .gd-flow { animation: none !important; } }
 
 /* Événements des fêtes chinoises */
 .fete-nouvelan { --fg1: #d9452c; --fg2: #8e2213; }

@@ -15,6 +15,7 @@ import { weekCardHTML } from './semaine.js';
 import { duelCardsHTML } from './duels.js';
 import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
+import { gardenBandHTML } from './jardin.js';
 import { tx } from '../i18n.js';
 
 export function viewAccueil() {
@@ -27,7 +28,7 @@ export function viewAccueil() {
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
   const due = dueWords().length > 0;
   return started
-    ? `${installBanner()}${mascotHTML()}${due ? reviewCard() : ''}${nextCardHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}
+    ? `${installBanner()}${mascotHTML()}${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}
        <div class="slim-list">${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
     : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;

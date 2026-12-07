@@ -909,7 +909,7 @@ export function feedBao(id, price) {
 export const TIERS = [null, { id: 'bronze', fr: tx('Bronze'), coins: 20 }, { id: 'argent', fr: tx('Argent'), coins: 50 }, { id: 'or', fr: tx('Or'), coins: 100 }];
 const PHRASES = SITUATIONS.reduce((n, s) => n + s.phrases.length, 0);
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-const GARDEN_SIZE = 37; // éléments du jardin (js/views/jardin.js)
+const GARDEN_SIZE = 51; // éléments du jardin (js/views/jardin.js)
 
 export const TROPHIES = [
   { id: 'mots', fr: tx('Vocabulaire'), zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: tx('mots maîtrisés'), desc: n => tx('{n} mots maîtrisés', { n }) },
