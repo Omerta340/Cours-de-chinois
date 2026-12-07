@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-v47';
+const CACHE = 'zhongwen-v48';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;

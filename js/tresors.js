@@ -1,7 +1,9 @@
 // Trésors à collectionner : trésors de la Chine, créatures légendaires et accessoires de Bao.
 // Certains récompensent un vrai exploit, d'autres sont des trouvailles très rares (partie sans faute, coffre du jour).
 // Images : art/tresors/ (dessins dans js/tresors-encre.js).
+// Dans une autre langue, les textes sont remplacés par leur traduction (dictionnaires js/i18n/, voir js/i18n.js).
 import { load, save } from './core.js';
+import { tx, isFr } from './i18n.js';
 import { unlockFacts, registerFact, onProgress } from './game.js';
 import { WORDS } from './data.js';
 
@@ -69,6 +71,11 @@ export const TRESORS = [
   { id: 'jinguang', fam: 'bao', couche: 'dessous', hz: '金光', py: 'jin1 guang1', fr: 'L’aura dorée', rar: 'legendaire', how: ['exploit', 'fetes', 9],
     text: 'La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.' },
 ];
+if (!isFr) {
+  for (const r of Object.values(RARETES)) r.fr = tx(r.fr);
+  for (const f of Object.values(FAMILLES)) f.fr = tx(f.fr);
+  for (const t of TRESORS) { t.fr = tx(t.fr); t.text = tx(t.text); }
+}
 export const tresorOf = id => TRESORS.find(t => t.id === id);
 
 /* ---------- Ce qu'on possède ---------- */
@@ -102,21 +109,21 @@ registerFact('proverbes', () => load('proverbes', []).length);
 const target = how => (how[2] === 'tous' ? WORDS.length : how[2]);
 export const exploitProgress = (it, f = unlockFacts()) => [Math.min(f[it.how[1]] || 0, target(it.how)), target(it.how)];
 const EXPLOIT_FR = {
-  brevets: n => `obtenez les ${n} brevets`,
-  words: n => `maîtrisez ${n} mots`,
-  scenes: n => `réussissez les ${n} scènes du jeu de rôle`,
-  chests: n => `ouvrez ${n} coffres du jour`,
-  streak: n => `faites une série de ${n} jours`,
-  perfect: n => `terminez ${n} parties sans faute`,
-  garden: n => `plantez les ${n} éléments du jardin`,
-  level: n => `atteignez le niveau ${n}`,
-  proverbes: n => `rassemblez ${n} proverbes dans votre recueil`,
-  stories: n => `lisez les ${n} histoires`,
-  fetes: n => `vivez les ${n} fêtes chinoises`,
+  brevets: n => tx('obtenez les {n} brevets', { n }),
+  words: n => tx('maîtrisez {n} mots', { n }),
+  scenes: n => tx('réussissez les {n} scènes du jeu de rôle', { n }),
+  chests: n => tx('ouvrez {n} coffres du jour', { n }),
+  streak: n => tx('faites une série de {n} jours', { n }),
+  perfect: n => tx('terminez {n} parties sans faute', { n }),
+  garden: n => tx('plantez les {n} éléments du jardin', { n }),
+  level: n => tx('atteignez le niveau {n}', { n }),
+  proverbes: n => tx('rassemblez {n} proverbes dans votre recueil', { n }),
+  stories: n => tx('lisez les {n} histoires', { n }),
+  fetes: n => tx('vivez les {n} fêtes chinoises', { n }),
 };
 export const howText = it => (it.how[0] === 'exploit'
-  ? `Exploit : ${EXPLOIT_FR[it.how[1]](target(it.how))}`
-  : 'Trouvaille très rare : on la découvre par chance après une partie sans faute ou dans le coffre du jour');
+  ? tx('Exploit : {quoi}', { quoi: EXPLOIT_FR[it.how[1]](target(it.how)) })
+  : tx('Trouvaille très rare : on la découvre par chance après une partie sans faute ou dans le coffre du jour'));
 
 function grant(id, why) {
   const o = owned();

@@ -6,7 +6,7 @@ Zhōngwén est une application gratuite pour les débutants complets, en frança
 
 **Ouvrir l’app : [omerta340.github.io/Cours-de-chinois](https://omerta340.github.io/Cours-de-chinois/)**
 
-**Langues** : on choisit sa langue tout en haut des Réglages. L’interface, les 604 mots, les dialogues, les unités, les exercices, les histoires, le jeu de rôle, le volet voyage et les pages de culture (fêtes, histoire, mythes, superstitions, histoire des villes de la carte) sont traduits en anglais, en espagnol et en allemand. Les explications de prononciation sont réécrites pour chaque langue (par exemple, le « x » du pinyin ressemble au *ch* de l’allemand *ich*). Les noms des objets de la boutique, des trésors et des accessoires de Bao sont encore en français : leur traduction suit.
+**Langues** : on choisit sa langue tout en haut des Réglages. Toute l’app est traduite en anglais, en espagnol et en allemand : l’interface, les 604 mots, les dialogues, les unités, les exercices, les histoires, le jeu de rôle, le volet voyage, les pages de culture (fêtes, histoire, mythes, superstitions, histoire des villes de la carte), la boutique, les trésors et les accessoires de Bao. Les explications de prononciation sont réécrites pour chaque langue (par exemple, le « x » du pinyin ressemble au *ch* de l’allemand *ich*).
 
 ## L’installer sur iPhone
 

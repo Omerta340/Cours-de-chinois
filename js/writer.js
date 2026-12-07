@@ -238,7 +238,7 @@ export function traceStars(mistakes, hints, strokes) {
   if (!mistakes && !hints) return 3;
   return mistakes + hints * 2 <= Math.max(2, Math.round(strokes / 3)) ? 2 : 1;
 }
-export const starsHTML = n => `<span class="stars" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+export const starsHTML = n => `<span class="stars" aria-label="${tx('{n} étoile sur 3|{n} étoiles sur 3', { n })}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
 /* ---------- Fiche d'un mot : « À moi ! » ---------- */
 
