@@ -8,6 +8,7 @@ const MARKS = {
   o: ['ō', 'ó', 'ǒ', 'ò'],
   u: ['ū', 'ú', 'ǔ', 'ù'],
   'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+  n: ['n̄', 'ń', 'ň', 'ǹ'], // 嗯 ng4 : syllabe sans voyelle
 };
 
 function parseSyllable(raw) {
@@ -27,6 +28,7 @@ function parseSyllable(raw) {
       if ('iouü'.includes(base[i])) { idx = i; break; }
     }
   }
+  if (idx < 0 && base[0] === 'n') idx = 0;
   if (idx < 0) return res(base);
   return res(base.slice(0, idx) + MARKS[base[idx]][tone - 1] + base.slice(idx + 1));
 }
