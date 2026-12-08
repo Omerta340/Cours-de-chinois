@@ -220,7 +220,7 @@ export const THEME_SEALS = {
   'h3-vie': '居', 'h3-ecole': '校', 'h3-voyage': '季', 'h3-gens': '友', 'h3-temps': '序', 'h3-liens': '连',
 };
 // HSK 4 à 6 : un sceau par catégorie (h4-coeur-2 → coeur)
-const CAT_SEALS = { vie: '活', gens: '人', coeur: '情', corps: '体', travail: '钱', ecole: '文', societe: '社', nature: '自', lieux: '路', temps: '量', agir: '做', penser: '想', decrire: '形', liens: '连' };
+const CAT_SEALS = { vie: '活', gens: '人', coeur: '情', corps: '体', travail: '钱', ecole: '文', societe: '社', nature: '自', lieux: '路', temps: '量', agir: '做', penser: '想', decrire: '形', liens: '连', expr: '成' };
 export const sealOf = id => THEME_SEALS[id] || CAT_SEALS[id.split('-')[1]] || '字';
 export const themeSeal = (id, cls = '') => `<span class="theme-seal ${cls}" aria-hidden="true">${showHz(sealOf(id))}</span>`;
 
