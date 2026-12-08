@@ -24,6 +24,7 @@ export const GAMES = [
   { id: 'menu', title: tx('Lire un menu'), zh: '菜单', icon: 'baguettes', desc: tx('Un nom de plat en caractères : de quel plat s’agit-il ?') },
   { id: 'saveurs', title: tx('Quiz des saveurs'), zh: '五味', icon: 'bol', desc: tx('Piquant, sucré, aigre-doux… Quel goût a ce plat ?') },
   { id: 'regions', title: tx('D’où vient ce plat ?'), zh: '八大菜系', icon: 'carte', desc: tx('Retrouvez la région d’origine de chaque plat.') },
+  { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
 // Deux jeux qui vivent ailleurs, lancés aussi d'ici : le jeu de rôle (ouvert par-dessus Jouer) et les duels (Profil › Amis)
 const MORE = [
@@ -637,7 +638,10 @@ const CUI = {
   menu: { right: p => p.id, pool: () => PLATS.map(p => p.id), title: () => tx('Lire un menu'), q: () => tx('Quel est ce plat ?') },
   saveurs: { right: p => flavourOf(p).hz, pool: () => SAVEURS.map(s => s.hz), title: () => tx('Quiz des saveurs'), q: () => tx('Quel goût domine ?') },
   regions: { right: p => p.region, pool: () => REGIONS.map(r => r.id), title: () => tx('D’où vient ce plat ?'), q: () => tx('De quelle région vient-il ?') },
+  commande: { right: p => p.id, pool: () => PLATS.map(p => p.id), title: () => tx('Commander au restaurant'), q: () => tx('Quel plat le client commande-t-il ?') },
 };
+// La phrase de commande du client (我要一份…), en voix naturelle
+function sayOrder() { const g = state.game; if (g?.id === 'commande' && !g.end) speak(platOf(g.list[g.pos].p).order[0]); }
 
 function startCuisine(id) {
   const c = CUI[id];
@@ -646,10 +650,11 @@ function startCuisine(id) {
     return { p: p.id, right, options: shuffle([right, ...shuffle(c.pool().filter(x => x !== right)).slice(0, 3)]), picked: null };
   });
   state.game = { id, emoji: 'baguettes', list, pos: 0, score: 0, end: false };
+  if (id === 'commande') setTimeout(sayOrder, 400);
 }
 
 function cuiLabel(id, v) {
-  if (id === 'menu') return esc(platOf(v).fr);
+  if (id === 'menu' || id === 'commande') return esc(platOf(v).fr);
   const x = id === 'saveurs' ? SAVEURS.find(s => s.hz === v) : REGIONS.find(r => r.id === v);
   return `<span class="hz">${hz(x.hz)}</span> ${esc(x.fr)}`;
 }
@@ -671,11 +676,15 @@ function cuisineHTML(g) {
   const why = g.id === 'regions' ? REGIONS.find(r => r.id === p.region).line : p.line;
   return `${topHTML(c.title(), `${g.pos + 1} / ${g.list.length}`)}
     <p class="eyebrow center">${c.q()}</p>
-    <div class="card prompt small-prompt cuq-prompt ${g.id === 'menu' ? 'cuq-menu' : ''}">
+    ${g.id === 'commande' ? `<div class="card prompt small-prompt cuq-prompt">
+      <button class="play-big" data-act="cuq-say" aria-label="${tx('Réécouter la commande')}">${icon('sound')}</button>
+      ${answered ? `<img class="cuq-img" src="art/recits/${p.id}.webp" alt=""><span class="hz">${hz(p.order[0], p.order[1])}</span><span class="cuq-py">${pinyinHTML(p.order[1])}</span><b>${esc(p.fr)}</b>`
+        : `<span class="muted small">${tx('Le client passe sa commande')}</span>`}
+    </div>` : `<div class="card prompt small-prompt cuq-prompt ${g.id === 'menu' ? 'cuq-menu' : ''}">
       ${shown ? `<img class="cuq-img" src="art/recits/${p.id}.webp" alt="">` : ''}
       <span class="hz big">${hz(p.hz)}</span>
       ${shown ? `<span class="cuq-py">${pinyinHTML(p.py)} ${sayBtn(p.hz)}</span>${g.id !== 'menu' ? `<b>${esc(p.fr)}</b>` : ''}` : ''}
-    </div>
+    </div>`}
     <div class="opts text cuq-opts">${opts}</div>
     ${answered ? `
       <div class="quiz-fb ${q.picked === q.right ? 'ok' : 'ko'} column"><b>${q.picked === q.right ? tx('Bravo !') : tx('Presque…')}</b><span class="small">${esc(why)}</span></div>
@@ -703,7 +712,7 @@ export function viewJeux() {
 }
 
 const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix,
-  menu: () => startCuisine('menu'), saveurs: () => startCuisine('saveurs'), regions: () => startCuisine('regions') };
+  menu: () => startCuisine('menu'), saveurs: () => startCuisine('saveurs'), regions: () => startCuisine('regions'), commande: () => startCuisine('commande') };
 // Lancer un jeu depuis un autre écran (le recueil de proverbes)
 export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
 
@@ -788,10 +797,11 @@ export const jeuxActions = {
     speak(platOf(q.p).hz);
     rerender();
   },
+  'cuq-say'() { sayOrder(); },
   'cuq-next'() {
     const g = state.game;
     if (!g) return;
-    if (g.pos + 1 < g.list.length) g.pos++;
+    if (g.pos + 1 < g.list.length) { g.pos++; setTimeout(sayOrder, 250); }
     else {
       g.end = true;
       g.newBest = setBest(g.id, g.score);

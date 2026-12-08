@@ -57,7 +57,7 @@ export const SHOPS = [
   // Le restaurant des cuisines régionales : ses plats viennent de la rubrique Cuisine chinoise (js/cuisine.js)
   { id: 'jiulou', hz: '酒楼', py: 'jiu3 lou2', fr: tx('Restaurant des cuisines régionales'), k: ['panda', '#c7302a', 'toque'], need: ['scenes', 7], price: 350, scene: 'diner',
     say: ['服务员，点菜！', 'fu2 wu4 yuan2,|dian3 cai4!', tx('Serveur, on voudrait commander !')],
-    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr.replace(/^(Le|La|Les|El|Los|Las) (.)/,(_, a, c) => c.toUpperCase()), v]; }) }, // sans l'article, comme les autres boutiques
+    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68], ['guobaorou', 38], ['roujiamo', 15], ['youpomian', 20], ['danta', 8], ['yuntunmian', 30], ['niuroumian', 35]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr.replace(/^(Le|La|Les|El|Los|Las) (.)/,(_, a, c) => c.toUpperCase()), v]; }) }, // sans l'article, comme les autres boutiques
   { id: 'simiao', hz: '寺庙', py: 'si4 miao4', fr: tx('Temple'), k: ['tortue', '#f29a3a'], need: ['level', 15], price: 400,
     say: ['祝你好运！', 'zhu4|ni3|hao3 yun4!', tx('Bonne chance !')],
     items: [['门票', 'men2 piao4', tx('Billet d’entrée'), 30], ['香', 'xiang1', tx('Bâtons d’encens'), 10], ['红绳', 'hong2 sheng2', tx('Fil rouge porte-bonheur'), 5], ['福袋', 'fu2 dai4', tx('Sachet porte-bonheur'), 20], ['平安符', 'ping2 an1 fu2', tx('Amulette de protection'), 15], ['素面', 'su4 mian4', tx('Nouilles végétariennes'), 18]] },
@@ -281,8 +281,10 @@ export const MAKE = {
   client() {
     const s = pick(SHOPS.filter(x => has(x.id)));
     const i = Math.floor(Math.random() * s.items.length), it = s.items[i];
+    // 6 choix au plus (le restaurant a 12 plats)
+    const idx = s.items.length > 6 ? shuffle([i, ...shuffle([...s.items.keys()].filter(j => j !== i)).slice(0, 5)]) : [...s.items.keys()];
     return { shop: s, steps: [{ q: tx('Un client entre. Écoutez sa commande : que veut-il ?'), say: [s.ask || '我要', it[0]],
-      choices: s.items.map(([h, p]) => ({ hz: h, py: p })), ok: i, after: [it[0], zhPrice(it[3]).hz], note: `${it[0]} · ${it[2]} · ${fmtPrice(it[3])}` }] };
+      choices: idx.map(j => ({ hz: s.items[j][0], py: s.items[j][1] })), ok: idx.indexOf(i), after: [it[0], zhPrice(it[3]).hz], note: `${it[0]} · ${it[2]} · ${fmtPrice(it[3])}` }] };
   },
   haggle() {
     const pool = SHOPS.filter(x => has(x.id) && !NO_HAGGLE.has(x.id)).flatMap(x => x.items.filter(it => voiced(it[3]) && it[3] >= 10).map(it => [x, it]));

@@ -350,7 +350,7 @@ function cookHTML(p) {
     : k <= n ? `<p class="cook-step">${txt(p.steps[k - 1])}</p>`
     : `<p class="cook-step">${tx('C’est prêt ! On dit : <span class="hz">{hz}</span> (màn man chī), « mangez tranquillement ».', { hz: hz('慢慢吃') })}</p>
       <div class="row-center">
-        ${tasted.has(p.id) ? `<span class="pass">${icon('check')} ${tx('Dans votre carnet du gourmet')}</span>` : `<button class="btn" data-act="cui-taste" data-id="${p.id}">${icon('check')} ${tx('J’ai goûté ce plat')}</button>`}
+        <span class="pass">${icon('check')} ${tx('Dans votre carnet du gourmet')}</span>
       </div>`;
   return `
     ${head('cui-cook-quit', tx('Je cuisine'), esc(p.fr), p.hz)}
@@ -427,7 +427,16 @@ export const recitsActions = {
   },
   'cui-courses'(el) { openCourses(PLATS.find(p => p.id === el.dataset.id)); },
   'cui-cook'() { state.hist.cook = 0; rerender(false); window.scrollTo(0, 0); },
-  'cui-step'(el) { state.hist.cook = Math.max(0, state.hist.cook + Number(el.dataset.d)); rerender(false); window.scrollTo(0, 0); },
+  'cui-step'(el) {
+    const h = state.hist, p = PLATS.find(x => x.id === h.id);
+    h.cook = Math.max(0, h.cook + Number(el.dataset.d));
+    // Recette finie : le plat entre tout seul dans le carnet du gourmet
+    if (p && h.cook > p.steps.length && !tasted.has(p.id)) {
+      tasted.add(p.id); save('gourmet', [...tasted]); refreshUnlocks();
+      toast(tx('Plat ajouté à votre carnet du gourmet'));
+    }
+    rerender(false); window.scrollTo(0, 0);
+  },
   'cui-cook-quit'() { delete state.hist.cook; rerender(false); window.scrollTo(0, 0); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
   // Depuis la carte de la série : ouvrir une période de la frise, un mythe ou un plat dans Explorer

@@ -661,25 +661,25 @@ section { margin-top: 26px; }
    ========================================================= */
 
 /* ---------- Couleurs achetées dans la boutique ---------- */
-:root[data-skin="jade"] { --accent: #177560; }
+:root[data-skin="jade"] { --accent: #126552; }
 :root[data-skin="porcelaine"] { --accent: #2b5aa8; }
 :root[data-skin="encre"] { --accent: #3a3633; }
 :root[data-skin="pourpre"] { --accent: #7a2e8c; }
-:root[data-skin="or"] { --accent: #8a6008; }
+:root[data-skin="or"] { --accent: #7a5507; }
 :root[data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 15%, var(--bg)); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"])[data-skin="jade"] { --accent: #3cbf95; }
-  :root:not([data-theme="light"])[data-skin="porcelaine"] { --accent: #6c9cff; }
-  :root:not([data-theme="light"])[data-skin="encre"] { --accent: #c9beb2; }
+  :root:not([data-theme="light"])[data-skin="jade"] { --accent: #3cbf95; --seal: color-mix(in srgb, var(--accent) 55%, #000); }
+  :root:not([data-theme="light"])[data-skin="porcelaine"] { --accent: #6c9cff; --seal: color-mix(in srgb, var(--accent) 60%, #000); }
+  :root:not([data-theme="light"])[data-skin="encre"] { --accent: #c9beb2; --seal: color-mix(in srgb, var(--accent) 50%, #000); }
   :root:not([data-theme="light"])[data-skin="pourpre"] { --accent: #c67ad9; }
-  :root:not([data-theme="light"])[data-skin="or"] { --accent: #e0b04a; }
+  :root:not([data-theme="light"])[data-skin="or"] { --accent: #e0b04a; --seal: color-mix(in srgb, var(--accent) 52%, #000); }
   :root:not([data-theme="light"])[data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); --accent-ink: #1d1a17; }
 }
-:root[data-theme="dark"][data-skin="jade"] { --accent: #3cbf95; }
-:root[data-theme="dark"][data-skin="porcelaine"] { --accent: #6c9cff; }
-:root[data-theme="dark"][data-skin="encre"] { --accent: #c9beb2; }
+:root[data-theme="dark"][data-skin="jade"] { --accent: #3cbf95; --seal: color-mix(in srgb, var(--accent) 55%, #000); }
+:root[data-theme="dark"][data-skin="porcelaine"] { --accent: #6c9cff; --seal: color-mix(in srgb, var(--accent) 60%, #000); }
+:root[data-theme="dark"][data-skin="encre"] { --accent: #c9beb2; --seal: color-mix(in srgb, var(--accent) 50%, #000); }
 :root[data-theme="dark"][data-skin="pourpre"] { --accent: #c67ad9; }
-:root[data-theme="dark"][data-skin="or"] { --accent: #e0b04a; }
+:root[data-theme="dark"][data-skin="or"] { --accent: #e0b04a; --seal: color-mix(in srgb, var(--accent) 52%, #000); }
 :root[data-theme="dark"][data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); --accent-ink: #1d1a17; }
 
 
