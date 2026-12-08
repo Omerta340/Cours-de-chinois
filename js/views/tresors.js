@@ -125,7 +125,8 @@ export const openTresor = id => openSheet(sheetHTML(id));
 let showing = false;
 // Montre une à une les découvertes en attente : rayons, étincelles, l'objet qui apparaît
 export function flushReveals() {
-  if (showing) return;
+  // Une récompense à la fois : on attend que la fenêtre du badge ou du niveau soit fermée
+  if (showing || document.querySelector('#reward.open')) return;
   checkExploits();
   const next = takeNewTresors();
   if (!next.length) return;

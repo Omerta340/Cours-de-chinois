@@ -1,5 +1,5 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
-import { STORIES, LESSONS, WORDS, NAMES } from '../data.js';
+import { STORIES, LESSONS, WORDS, NAMES, isNew, newTag } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone, today } from '../store.js';
@@ -9,10 +9,14 @@ import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
 
 const done = load('stories', {});
-const opts = { py: load('storyPy', false), fr: load('storyFr', false) };
+// Aides de lecture ; « ear » : écoute seule, le texte est caché
+const OPT_KEYS = { py: 'storyPy', fr: 'storyFr', ear: 'storyEar' };
+const opts = Object.fromEntries(Object.entries(OPT_KEYS).map(([k, key]) => [k, load(key, false)]));
 
 const byHanzi = h => WORDS.find(w => w.hanzi === h);
 const unlocked = st => isLessonDone(st.lesson);
+// Une histoire récente, débloquée et pas encore lue (étiquette « Nouveau » sur la tuile Histoires)
+export const newStories = () => STORIES.some(st => isNew(st.id) && unlocked(st) && !done[st.id]);
 
 // Histoire du jour (Accueil) : une histoire débloquée, pas encore lue si possible ; la même toute la journée
 export function storyOfDay() {
@@ -51,7 +55,7 @@ function listHTML() {
         <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
           ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
           <span class="lesson-meta">
-            <small>${tx('Histoire {n}', { n: i + 1 })}${done[st.id] ? ` · <b class="ok-text">${tx('lue ✓')}</b>` : ''}</small>
+            <small>${tx('Histoire {n}', { n: i + 1 })}${done[st.id] ? ` · <b class="ok-text">${tx('lue ✓')}</b>` : ok && isNew(st.id) ? newTag() : ''}</small>
             <b>${st.title}</b>
             ${ok ? '' : `<small class="muted">${tx('Après l’unité « {titre} »', { titre: lesson.title })}</small>`}
           </span>
@@ -91,12 +95,15 @@ function groups(h, py) {
 
 function readerHTML(st) {
   const quiz = state.storyQuiz || (state.storyQuiz = { id: st.id, answers: {} });
-  const lines = st.lines.map(([h, py, fr], i) => `
+  const lines = st.lines.map(([h, py, fr], i) => (opts.ear ? `
+    <div class="story-line" data-line="${i}">
+      <button class="story-ear" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Phrase {n}', { n: i + 1 })}</button>
+    </div>` : `
     <div class="story-line" data-line="${i}">
       <p class="story-zh">${groups(h, py).map(g => `<span class="sw">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
       <div class="story-tools">${sayBtn(h)}${reportLink(`histoire:${st.id}:${i}`, h, true)}</div>
       ${opts.fr ? `<p class="story-fr">${esc(fr)}</p>` : ''}
-    </div>`).join('');
+    </div>`)).join('');
 
   const questions = st.quiz.map(([q, good, bad], qi) => {
     const choices = [good, ...bad].sort((a, b) => ((a.length * 7 + qi) % 5) - ((b.length * 7 + qi) % 5));
@@ -119,15 +126,17 @@ function readerHTML(st) {
       <div><small class="muted">${tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
     </div>
     <div class="story-bar">
-      <button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">${tx('Pinyin')}</button>
-      <button class="chip ${opts.fr ? 'on' : ''}" data-act="story-opt" data-k="fr">${tx('Traduction')}</button>
+      ${opts.ear ? '' : `<button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">${tx('Pinyin')}</button>
+      <button class="chip ${opts.fr ? 'on' : ''}" data-act="story-opt" data-k="fr">${tx('Traduction')}</button>`}
+      <button class="chip ${opts.ear ? 'on' : ''}" data-act="story-opt" data-k="ear" aria-pressed="${opts.ear}">${tx('Écoute seule')}</button>
       <button class="chip" data-act="story-play">${icon('play')} ${tx('Tout écouter')}</button>
     </div>
+    ${opts.ear ? `<p class="muted small">${tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
     <div class="story-paper">${lines}</div>
     <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>
     ${st.quiz.every((_, i) => quiz.answers[i] !== undefined) ? (st.quiz.every(([, g], i) => quiz.answers[i] === g)
-      ? `<p class="pass center">${art('lanterne')} ${tx('Bravo, histoire comprise !')}</p>`
+      ? `<p class="pass center">${art('lanterne')} ${opts.ear ? tx('Bravo, histoire comprise à l’oreille !') : tx('Bravo, histoire comprise !')}</p>`
       : `<div class="row-center"><button class="btn small" data-act="story-retry">${tx('Réessayer')}</button></div>`) : ''}`;
 }
 
@@ -173,7 +182,7 @@ export const lectureActions = {
   'story-opt'(el) {
     const k = el.dataset.k;
     opts[k] = !opts[k];
-    save(k === 'py' ? 'storyPy' : 'storyFr', opts[k]);
+    save(OPT_KEYS[k], opts[k]);
     rerender();
   },
   'story-word'(el) { openPiece(el.dataset.hz, el.dataset.py); },

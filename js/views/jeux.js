@@ -1,6 +1,7 @@
 // Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes),
 // Dictée, Comprendre les prix, et trois jeux de cuisine (Lire un menu, Quiz des saveurs, D'où vient ce plat ?).
-import { WORDS, DRILL, TONES, CHENGYU } from '../data.js';
+import { WORDS, DRILL, TONES, CHENGYU, newTag } from '../data.js';
+import { newScenes } from './role.js';
 import { PLATS, REGIONS, SAVEURS } from '../cuisine.js';
 import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art, hasRecording } from '../core.js';
 import { proverbsCollected } from './explorer.js';
@@ -68,7 +69,7 @@ function menuHTML() {
         <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
         ${best[g.id] !== undefined ? `<span class="game-best">${tx('Record : {v}', { v: g.id === 'paires' ? `${best[g.id]} s` : best[g.id] })}</span>` : ''}
       </button>`).join('')}${MORE.map(g => `
-      <button class="game-tile g-${g.id}" data-act="${g.act}">
+      <button class="game-tile g-${g.id}" data-act="${g.act}">${g.id === 'role' && newScenes() ? newTag() : ''}
         <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>

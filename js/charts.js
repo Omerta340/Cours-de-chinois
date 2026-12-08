@@ -3,6 +3,7 @@
 import { WORDS, THEMES } from './data.js';
 import { esc } from './core.js';
 import { isMastered, isSeen, today } from './store.js';
+import { HSK, hskKey } from './hsk.js';
 import { tx, dayText, DAY_WEEKDAY, DAY_SHORT } from './i18n.js';
 
 const WEEK = tx('L M M J V S D').split(' '); // lundi → dimanche
@@ -127,6 +128,28 @@ export function themeBars() {
         <div class="tbar"><i class="m" style="width:${pm}%"></i><i class="s" style="width:${ps}%"></i></div>
         <span class="num">${m}<small>/${total}</small></span>
       </div>`;
+  }).join('');
+}
+
+/* ---------- 4 bis. Niveaux HSK (examen officiel) : mêmes barres, sur les mots de la liste que l'app enseigne ---------- */
+
+export function hskBars() {
+  const byKey = new Map();
+  for (const w of WORDS) { const k = hskKey(w.hanzi); if (k) byKey.set(k, [...(byKey.get(k) || []), w]); }
+  // Une entrée compte quand chacune de ses parties (因为……所以……) a un mot qui remplit la condition
+  const every = (e, ok) => e.split('……').filter(Boolean).every(p => (byKey.get(p) || []).some(ok));
+  return [1, 2].map(lv => {
+    const taught = HSK[lv].filter(e => every(e, () => true));
+    const total = taught.length;
+    const m = taught.filter(e => every(e, isMastered)).length;
+    const s = taught.filter(e => every(e, isSeen)).length - m;
+    const label = tx('HSK {lv} : {m} maîtrisé, {s} en cours, sur {total}|HSK {lv} : {m} maîtrisés, {s} en cours, sur {total}', { lv, n: m, m, s, total });
+    return `
+      <div class="theme-stat" data-tip="${esc(label)}" aria-label="${esc(label)}" role="img">
+        <span class="ts-name">HSK ${lv}</span>
+        <div class="tbar"><i class="m" style="width:${(m / total) * 100}%"></i><i class="s" style="width:${(s / total) * 100}%"></i></div>
+        <span class="num">${m}<small>/${total}</small></span>
+      </div>${total < HSK[lv].length ? `<p class="muted small">${tx('L’app enseigne {k} des {n} mots du HSK {lv}.', { k: total, n: HSK[lv].length, lv })}</p>` : ''}`;
   }).join('');
 }
 

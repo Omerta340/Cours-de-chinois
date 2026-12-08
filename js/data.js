@@ -1043,6 +1043,12 @@ export const NAMES = { '小明': 'Xiaoming (prénom)', '小白': 'Petit Blanc (n
 
 // Mini-histoires : chaque histoire se débloque avec une leçon.
 // lines : [caractères, pinyin, traduction] ; quiz : [question, bonne réponse, autres réponses]
+// Contenus ajoutés récemment : étiquette « Nouveau » tant qu'ils ne sont pas faits
+// shortcut: date de fin écrite à la main, à repousser (et la liste à changer) à chaque nouvel ajout
+const NOUVEAUTES = new Set(['h-salut', 'h-marche', 'h-journee', 'h-pourquoi', 'h-parapluie', 'h-chapeau', 'h-train', 'h-raviolis', 'pharmacie', 'vetements', 'hotelsoir']);
+export const isNew = id => NOUVEAUTES.has(id) && Date.now() < Date.UTC(2027, 1, 1);
+export const newTag = () => `<span class="new-tag">${tx('Nouveau')}</span>`;
+
 export const STORIES = [
   { id: 'h-ecole', lesson: 'presenter', title: 'Bonjour, professeure !', zh: '你好，老师', lines: [
     ['你好！我叫小明。', 'ni3 hao3!|wo3|jiao4|Xiao3 Ming2.', 'Bonjour ! Je m’appelle Xiaoming.'],

@@ -8,6 +8,10 @@ import { reward } from '../game.js';
 import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
+import { hskOf } from '../hsk.js';
+
+// Étiquette du niveau HSK (examen officiel) d'un mot, s'il est dans les niveaux 1 ou 2
+const hskTag = w => (hskOf(w.hanzi) ? `<span class="hsk-tag">HSK ${hskOf(w.hanzi)}</span>` : '');
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -95,7 +99,7 @@ export function wordList(words, compact = false) {
     <li>
       <button class="word-row" data-act="word" data-id="${esc(w.id)}">
         <span class="hz">${hz(w.hanzi, w.py)}</span>
-        <span class="word-meta">${pinyinHTML(w.py)}<span class="fr">${esc(w.fr)}</span></span>
+        <span class="word-meta">${pinyinHTML(w.py)}<span class="fr">${esc(w.fr)}</span>${hskTag(w)}</span>
         ${isMastered(w) ? `<span class="badge" title="${tx('Maîtrisé')}">${icon('check')}</span>` : ''}
       </button>
       ${sayBtn(w.hanzi)}
@@ -204,7 +208,7 @@ export function openWord(w) {
   }).join('');
   openSheet(`
     <div class="sheet-body">
-      <span class="muted small sheet-theme">${themeSeal(theme.id, 'mini')} ${theme.name}</span>
+      <span class="muted small sheet-theme">${themeSeal(theme.id, 'mini')} ${theme.name} ${hskTag(w)}</span>
       <div class="hz giant">${hz(w.hanzi, w.py)}</div>
       <div class="py-big">${pinyinHTML(w.py)}</div>
       <div class="fr-big">${esc(w.fr)}</div>

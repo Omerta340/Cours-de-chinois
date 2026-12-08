@@ -3608,3 +3608,13 @@ button.mascot-panda:active { transform: scale(.94); }
 .cuq-menu { background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .cuq-menu .hz.big { font-size: 40px; letter-spacing: .06em; }
 .game-tile.g-menu .game-icon, .game-tile.g-saveurs .game-icon, .game-tile.g-regions .game-icon { display: inline-grid; }
+/* Étiquette du niveau HSK d'un mot (liste et fiche) */
+.hsk-tag { display: inline-block; align-self: flex-start; margin-top: 3px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .03em; }
+.sheet-theme .hsk-tag { margin: 0 0 0 4px; vertical-align: middle; }
+/* Étiquette « Nouveau » : contenus récents pas encore faits ; en coin sur les tuiles */
+.new-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; line-height: 1.5; vertical-align: middle; }
+.game-tile > .new-tag, .ex-tile > .new-tag { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; }
+/* Jeu de rôle sans aide ; histoire en écoute seule */
+.rp-pro-label { font-weight: 700; color: var(--accent); }
+.story-ear { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-weight: 600; }
+.new-dot { display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }

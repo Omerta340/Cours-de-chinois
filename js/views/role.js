@@ -1,11 +1,13 @@
 // Jeu de rôle « Une journée en Chine » : on choisit ses répliques, les personnages répondent à voix haute.
 import { SCENES } from '../scenes.js';
+import { isNew, newTag } from '../data.js';
 import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender, art } from '../core.js';
 import { reward, registerFact, countAnswer } from '../game.js';
 import { sfx } from '../fx.js';
 import { tx } from '../i18n.js';
 
 const results = load('scenes', {}); // { scène: meilleur nombre d'étoiles }
+const pros = load('scenesPro', {}); // { scène: true } une fois réussie sans aide (ni pinyin ni traduction)
 export const scenesDone = () => Object.keys(results).length;
 registerFact('scenes', scenesDone);
 
@@ -15,6 +17,8 @@ const frText = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz"
 const sceneOf = id => SCENES.find(s => s.id === id);
 // Ouverte si la précédente est réussie (ou si elle-même l'est déjà : une scène ajoutée plus tard ne referme rien)
 const isOpen = i => i === 0 || !!results[SCENES[i - 1].id] || !!results[SCENES[i].id];
+// Une scène récente, ouverte et pas encore jouée (étiquette « Nouveau » sur la tuile du jeu)
+export const newScenes = () => SCENES.some((s, i) => isNew(s.id) && isOpen(i) && !results[s.id]);
 const starsHTML = n => `<span class="rp-stars" aria-label="${tx('{n} étoile sur 3|{n} étoiles sur 3', { n })}">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
 /* ---------- La journée (liste des scènes) ---------- */
@@ -34,7 +38,7 @@ function dayHTML() {
         <button class="rp-stop sky-${s.sky} ${open ? '' : 'locked'} ${best ? 'done' : ''}" data-act="rp-start" data-id="${s.id}" ${open ? '' : 'aria-disabled="true"'}>
           <span class="rp-time">${s.time}</span>
           <span class="rp-decor" aria-hidden="true">${art(s.decor)}</span>
-          <span class="lesson-meta"><b>${s.title}</b><small><span class="hz">${hz(s.zh)}</span> · ${esc(s.npc.fr)}</small></span>
+          <span class="lesson-meta"><b>${s.title}${open && !best && isNew(s.id) ? newTag() : ''}</b><small><span class="hz">${hz(s.zh)}</span> · ${esc(s.npc.fr)}${pros[s.id] ? ` · ${tx('Sans aide')} ✓` : ''}</small></span>
           ${best ? starsHTML(best) : open ? `<span class="go">${icon('play')}</span>` : `<span class="rp-lock">${icon('lock')}</span>`}
         </button>`;
     }).join('')}</div>
@@ -48,15 +52,16 @@ function lineHTML(l, i, last) {
   if (l.who === 'oops') return `<div class="rp-oops">${art('reflexion')} ${frText(l.text)} <b>${tx('Essayez une autre réponse.')}</b></div>`;
   const me = l.who === 'me';
   const sc = sceneOf(state.rp.id);
+  const pro = state.rp.pro;
   const showFr = me || state.rp.fr || l.reveal;
   return `
     <div class="rp-line ${me ? 'me' : 'npc'} ${l.wrong ? 'wrong' : ''} ${last ? 'fresh' : ''}">
       ${me ? '' : `<span class="rp-face" aria-hidden="true">${art(sc.npc.e)}</span>`}
       <div class="bubble">
-        <div class="bubble-zh"><span class="hz">${hz(l.h, l.py)}</span>${sayBtn(l.h)}</div>
-        <div class="small">${pinyinHTML(l.py)}</div>
+        <div class="bubble-zh"><span class="hz">${pro ? hz(l.h) : hz(l.h, l.py)}</span>${sayBtn(l.h)}</div>
+        ${pro ? '' : `<div class="small">${pinyinHTML(l.py)}</div>
         ${showFr ? `<div class="bubble-fr muted small">${esc(l.fr)}</div>`
-          : `<button class="link small rp-reveal" data-act="rp-reveal" data-i="${i}">${tx('Traduire')}</button>`}
+          : `<button class="link small rp-reveal" data-act="rp-reveal" data-i="${i}">${tx('Traduire')}</button>`}`}
       </div>
     </div>`;
 }
@@ -72,9 +77,9 @@ function sceneHTML() {
       ${node.choices.map((c, k) => {
         const used = r.tried.includes(k);
         return `<button class="rp-choice ${used ? 'used' : ''}" data-act="rp-choose" data-k="${k}" ${used ? 'disabled' : ''}>
-          <span class="hz">${hz(c.h, c.py)}</span>
-          <span class="small">${pinyinHTML(c.py)}</span>
-          <span class="small muted">${esc(c.fr)}</span>
+          <span class="hz">${r.pro ? hz(c.h) : hz(c.h, c.py)}</span>
+          ${r.pro ? '' : `<span class="small">${pinyinHTML(c.py)}</span>
+          <span class="small muted">${esc(c.fr)}</span>`}
         </button>`;
       }).join('')}
     </div>`;
@@ -84,7 +89,7 @@ function sceneHTML() {
   const end = finished ? `
     <div class="card done rp-end">
       <div class="done-emoji">${art(sc.decor)}</div>
-      <h3>${tx('Scène réussie !')}</h3>
+      <h3>${r.pro ? tx('Réussie sans aide !') : tx('Scène réussie !')}</h3>
       ${starsHTML(stars)}
       <p class="small muted">${r.mistakes ? tx('{n} réponse maladroite.|{n} réponses maladroites.', { n: r.mistakes }) : tx('Aucune maladresse : parfait !')}</p>
       <h4 class="rp-learn-title">${tx('Phrases à retenir')}</h4>
@@ -93,6 +98,7 @@ function sceneHTML() {
       <div class="row-center">
         ${nextScene ? `<button class="btn" data-act="rp-start" data-id="${nextScene.id}">${icon('play')} ${tx('Scène suivante : {titre}', { titre: nextScene.title })}</button>` : ''}
         <button class="btn ghost" data-act="rp-start" data-id="${sc.id}">${icon('redo')} ${tx('Rejouer')}</button>
+        <button class="btn ghost" data-act="rp-start" data-id="${sc.id}" data-pro="1">${tx('Rejouer sans aide')}</button>
       </div>
       <button class="link" data-act="rp-day">${tx('Toute la journée')}</button>
     </div>` : '';
@@ -105,9 +111,11 @@ function sceneHTML() {
       <span class="rp-stage-decor" aria-hidden="true">${art(sc.decor)}</span>
       <span class="rp-stage-npc" aria-hidden="true">${art(sc.npc.e)}</span>
       <div class="rp-stage-text"><b><span class="hz">${hz(sc.npc.zh, sc.npc.py)}</span> ${pinyinHTML(sc.npc.py)}</b><small>${esc(sc.npc.fr)}</small></div>
-      <label class="rp-fr-toggle small"><input type="checkbox" data-act="rp-fr" ${r.fr ? 'checked' : ''}> ${tx('Traductions')}</label>
+      ${r.pro ? `<span class="rp-fr-toggle small rp-pro-label">${tx('Sans aide')}</span>`
+        : `<label class="rp-fr-toggle small"><input type="checkbox" data-act="rp-fr" ${r.fr ? 'checked' : ''}> ${tx('Traductions')}</label>`}
     </div>
-    <p class="muted small rp-intro">${esc(sc.intro)}</p>
+    <p class="muted small rp-intro">${esc(sc.intro)}${r.pro ? ` <b>${tx('Sans aide : ni pinyin ni traduction. Écoutez bien !')}</b>` : ''}</p>
+    ${!r.pro && results[sc.id] && r.node === 'start' && !r.tried.length ? `<p class="center"><button class="link small" data-act="rp-start" data-id="${sc.id}" data-pro="1">${tx('Rejouer sans aide')}</button></p>` : ''}
     <div class="rp-chat">${r.log.map((l, i) => lineHTML(l, i, i === r.log.length - 1)).join('')}</div>
     ${choices}${end}`;
 }
@@ -138,7 +146,9 @@ function finishScene(sc) {
   const stars = r.mistakes === 0 ? 3 : r.mistakes <= 2 ? 2 : 1;
   const first = !results[sc.id];
   if (!results[sc.id] || stars > results[sc.id]) { results[sc.id] = stars; save('scenes', results); }
-  reward('scene', { xp: 20 + stars * 15 + (first ? 20 : 0) });
+  if (r.pro && !pros[sc.id]) { pros[sc.id] = true; save('scenesPro', pros); }
+  // Sans aide : 30 XP de plus
+  reward('scene', { xp: 20 + stars * 15 + (first ? 20 : 0) + (r.pro ? 30 : 0) });
 }
 
 export const roleActions = {
@@ -150,7 +160,7 @@ export const roleActions = {
     if (i < 0) return;
     if (!isOpen(i)) { sfx('ko'); return; }
     const sc = SCENES[i];
-    state.rp = { id: sc.id, node: 'start', log: [], tried: [], mistakes: 0, fr: load('rpFr', false) };
+    state.rp = { id: sc.id, node: 'start', log: [], tried: [], mistakes: 0, fr: load('rpFr', false), pro: el.dataset.pro === '1' && !!results[sc.id] };
     npcSays(sc, 'start');
     rerender(false);
     window.scrollTo(0, 0);

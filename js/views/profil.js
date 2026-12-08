@@ -2,7 +2,7 @@
 import { WORDS } from '../data.js';
 import { $, esc, icon, hz, toast, save, load, state, settings, pinyinHTML, openSheet, closeSheet, rerender, art } from '../core.js';
 import { isMastered, streak, today, dayStats, totals, toneCount, todayCount, lastDays } from '../store.js';
-import { weekChart, activityMap, accuracyChart, themeBars, toneMatrix, dataTable } from '../charts.js';
+import { weekChart, activityMap, accuracyChart, themeBars, hskBars, toneMatrix, dataTable } from '../charts.js';
 import {
   AVATARS, avatarOf, avatarHTML, ownsAvatar, profile, register, renameProfile, equipAvatar,
   levelInfo, gradeOf, nextGrade, coins, coinIcon, badgeCount, BADGES, brevetCount, sealHTML,
@@ -231,6 +231,12 @@ function statsHTML() {
         <p class="muted small">${tx('Foncé : maîtrisés. Clair : en cours. Un mot est maîtrisé après 3 bonnes réponses espacées.')}</p>
         <div class="theme-stats">${themeBars()}</div>
         <div class="chart-legend small"><span class="swatches"><i style="background:var(--accent)"></i><i style="background:color-mix(in srgb, var(--accent) 40%, var(--surface-2))"></i></span> ${tx('maîtrisé · en cours')}</div>
+      </div>
+
+      <div class="card chart-card">
+        <h4>${tx('Niveaux HSK')}</h4>
+        <p class="muted small">${tx('Le HSK est l’examen officiel de chinois. Voici où vous en êtes de ses deux premiers niveaux.')}</p>
+        <div class="theme-stats">${hskBars()}</div>
       </div>
 
       <div class="card chart-card">

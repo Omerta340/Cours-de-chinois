@@ -541,6 +541,8 @@ export function sealHTML(text, cls = '') {
 
 function flush() {
   if (showing || !queue.length) return;
+  // Un trésor est déjà à l'écran : on attend qu'il soit fermé
+  if (document.querySelector('.tr-reveal')) { setTimeout(flush, 400); return; }
   showing = true;
   const item = queue.shift();
   const box = $('#reward');

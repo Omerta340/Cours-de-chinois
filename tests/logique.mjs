@@ -91,6 +91,20 @@ await test('restaurant du village : 12 plats par semaine, les 48 en 4 semaines, 
   assert.equal(seen.size, PLATS.length, 'tous les plats passent à la carte');
 });
 
+await test('HSK : 150 + 149 entrées, tout le HSK 1 dans l’app, 这儿 et 一点 reconnus ; « Nouveau » vise de vrais contenus', async () => {
+  const { HSK, hskOf } = await import('../js/hsk.js');
+  const { WORDS, STORIES, isNew } = await import('../js/data.js');
+  const { SCENES } = await import('../js/scenes.js');
+  assert.equal(HSK[1].length, 150);
+  assert.equal(HSK[2].length, 149);
+  assert.deepEqual(['女儿', '这儿', '一点', '因为', '熊猫'].map(hskOf), [1, 1, 1, 2, 0]);
+  const lv1 = new Set(WORDS.filter(w => hskOf(w.hanzi) === 1).map(w => w.hanzi.replace(/儿$/, '')));
+  assert.ok(HSK[1].every(e => lv1.has(e.replace(/儿$/, ''))), 'chaque mot du HSK 1 est enseigné');
+  const ids = new Set([...STORIES, ...SCENES].map(x => x.id));
+  const nouveaux = [...ids].filter(isNew);
+  assert.equal(nouveaux.length, Date.now() < Date.UTC(2027, 1, 1) ? 11 : 0, '8 histoires + 3 scènes');
+});
+
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js

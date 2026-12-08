@@ -13,6 +13,7 @@ import { difficultyOf, reward, xp, coins, coinIcon, tire } from '../game.js';
 import { energyLineHTML } from './extras.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
 import { viewJeux } from './jeux.js';
+import { newScenes } from './role.js';
 import { onDuelEnd, duelSessionOpts } from './duels.js';
 import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';
@@ -616,7 +617,7 @@ export function viewQuiz() {
   if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : {});
   const sub = `<div class="subnav"><div class="seg">
     <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">${tx('Entraînement')}</button>
-    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">${tx('Mini-jeux')}</button>
+    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">${tx('Mini-jeux')}${state.quizSec !== 'jeux' && newScenes() ? `<i class="new-dot" role="img" aria-label="${tx('Nouveau')}"></i>` : ''}</button>
     <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
   </div></div>`;
   // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels

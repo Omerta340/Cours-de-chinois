@@ -1,5 +1,6 @@
 // « Explorer » : la Bibliothèque (pour relire), mon monde (jardin, village, signe), le voyage, la culture et l'histoire.
-import { CHENGYU } from '../data.js';
+import { CHENGYU, newTag } from '../data.js';
+import { newStories } from './lecture.js';
 import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet, closeSheet, load, save } from '../core.js';
 import { startGame } from './jeux.js';
 import { today } from '../store.js';
@@ -94,7 +95,7 @@ export function viewExplorer() {
         <div class="ex-cat">
           <div class="ex-cat-head"><span class="theme-seal mini">${hz(c.zh)}</span><b>${c.title}</b><span class="small muted">${c.sub}</span></div>
           <div class="ex-grid">${c.items.map(([to, e, title, desc]) => `
-            <button class="ex-tile" data-act="explore" data-to="${to}">
+            <button class="ex-tile" data-act="explore" data-to="${to}">${to === 'histoires' && newStories() ? newTag() : ''}
               <span class="ex-e" aria-hidden="true">${art(e)}</span>
               <span class="ex-txt"><b>${esc(title)}</b><small>${hzDesc(desc)}</small></span>
             </button>`).join('')}

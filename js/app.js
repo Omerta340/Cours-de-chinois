@@ -179,7 +179,7 @@ const ACTIONS = {
   ...voyageActions,
   ...compteActions,
   ...boutiqueActions,
-  'reward-close'() { closeReward(); },
+  'reward-close'() { closeReward(); flushReveals(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
   'open-shop'(el) { openShop(el?.dataset?.rayon); },
