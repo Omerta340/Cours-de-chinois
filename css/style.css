@@ -3548,6 +3548,14 @@ button.mascot-panda:active { transform: scale(.94); }
 .cui-carnet small { font-size: 12.5px; color: var(--muted); }
 .cui-carnet .cui-trophy { width: 44px; height: 44px; flex: none; }
 .cui-carnet.all small { color: var(--accent); font-weight: 600; }
+.cui-bar { margin: 0 2px 10px; }
+.cui-regions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 2px 14px; }
+.cui-rg { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 9px; border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+.cui-rg .hz { color: var(--accent); font-size: 15px; }
+.cui-rg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cui-rg b { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.cui-rg.full { background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
+.cui-rg.full b { color: var(--accent); }
 /* Carte des saveurs : un sceau rond par région, son goût dessous ; rouge vif quand ses 3 plats sont goûtés */
 .map-cui .map-cuisine { width: 28px; height: 28px; font-size: 15px; overflow: visible; }
 .map-cui .map-cuisine small { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); padding: 0 3px; border-radius: 4px; font-size: 9.5px; line-height: 1.35; white-space: nowrap; background: rgba(255, 246, 216, .9); }

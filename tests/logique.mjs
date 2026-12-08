@@ -76,6 +76,21 @@ await test('village : les prix proposés se prononcent et la monnaie est juste',
   }
 });
 
+await test('restaurant du village : 12 plats par semaine, les 48 en 4 semaines, prix et noms avec voix', async () => {
+  const v = await import('../js/views/village.js');
+  const { PLATS } = await import('../js/cuisine.js');
+  const { zhPrice } = await import('../js/views/jeux.js');
+  const { HAS_VOIX } = await import('../js/audio-index.js');
+  const lundi = day0 - ((day0 + 3) % 7), seen = new Set();
+  for (let k = 0; k < 4; k++) {
+    const m = v.menuOfWeek(lundi + 7 * k);
+    assert.equal(m.length, 12);
+    assert.deepEqual(v.menuOfWeek(lundi + 7 * k + 6), m, 'la même carte toute la semaine');
+    for (const [h, , , p] of m) { seen.add(h); assert.ok(HAS_VOIX.has(h), `${h} a sa voix`); assert.ok(HAS_VOIX.has(zhPrice(p).hz), `${p} ¥ a sa voix`); }
+  }
+  assert.equal(seen.size, PLATS.length, 'tous les plats passent à la carte');
+});
+
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js

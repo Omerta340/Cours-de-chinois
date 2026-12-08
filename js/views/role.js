@@ -13,7 +13,8 @@ registerFact('scenes', scenesDone);
 const frText = s => esc(s).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
 
 const sceneOf = id => SCENES.find(s => s.id === id);
-const isOpen = i => i === 0 || !!results[SCENES[i - 1].id];
+// Ouverte si la précédente est réussie (ou si elle-même l'est déjà : une scène ajoutée plus tard ne referme rien)
+const isOpen = i => i === 0 || !!results[SCENES[i - 1].id] || !!results[SCENES[i].id];
 const starsHTML = n => `<span class="rp-stars" aria-label="${tx('{n} étoile sur 3|{n} étoiles sur 3', { n })}">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
 /* ---------- La journée (liste des scènes) ---------- */
@@ -25,7 +26,7 @@ function dayHTML() {
       <button class="ghost-x" data-act="rp-quit" aria-label="${tx('Retour')}">${icon('back')}</button>
       <div><small class="muted">${tx('Jeu de rôle')}</small><h2>${tx('Une journée en Chine')} <span class="hz-inline">${hz('中国一日游')}</span></h2></div>
     </div>
-    <p class="muted">${tx('Sept moments d’une journée à Pékin. Choisissez vos répliques : les personnages vous répondent à voix haute, et la suite dépend de vos choix.')}</p>
+    <p class="muted">${tx('Dix moments d’une journée à Pékin. Choisissez vos répliques : les personnages vous répondent à voix haute, et la suite dépend de vos choix.')}</p>
     <div class="rp-day">${SCENES.map((s, i) => {
       const open = isOpen(i);
       const best = results[s.id];

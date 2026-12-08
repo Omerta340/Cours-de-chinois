@@ -19,6 +19,19 @@ import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
 // items : [chinois, pinyin, traduction, prix en yuans] (des prix dont la voix naturelle existe : 1 à 100, x,5 jusqu'à 20,5, puis de 5 en 5)
+// Restaurant des cuisines régionales : un prix par plat (prononçable par la voix naturelle) ;
+// la carte change chaque lundi : 12 plats sur 48, les mêmes pour toute la semaine, et tous reviennent en 4 semaines.
+const PRIX = { mapo: 22, gongbao: 32, huiguo: 35, chashao: 38, baiqieji: 45, xiajiao: 28, tangcu: 68, congbao: 42, guota: 26, songshu: 88,
+  shizitou: 36, yangzhou: 18, cuyu: 58, dongpo: 48, longjing: 78, fotiao: 195, lizhi: 36, haili: 25, duojiao: 75, lajiao: 30, dongan: 46,
+  chougui: 85, yipinguo: 65, shaobing: 6, kaoya: 98, zhajiang: 20, jingjiang: 38, xiaolong: 18, congyou: 15, yanduxian: 52, dapanji: 68,
+  chuan: 30, zhuafan: 28, guoqiao: 25, qiguo: 58, xianhua: 8, guobaorou: 38, disanxian: 24, dunfentiao: 32, roujiamo: 15, youpomian: 20,
+  paomo: 26, boluobao: 8, danta: 8, yuntunmian: 30, luroufan: 16, niuroumian: 35, naicha: 15 };
+export const menuWeek = (day = today()) => Math.floor((day + 3) / 7); // semaines du lundi au dimanche (le 1er janvier 1970 était un jeudi)
+export function menuOfWeek(day = today()) {
+  const w = menuWeek(day) % 4;
+  return PLATS.filter((p, i) => i % 4 === w).map(p => [p.hz, p.py, p.fr.replace(/^(Le|La|Les|El|Los|Las) (.)/, (_, a, c) => c.toUpperCase()), PRIX[p.id]]); // sans l'article
+}
+
 export const SHOPS = [
   { id: 'chaguan', hz: '茶馆', py: 'cha2 guan3', fr: tx('Maison de thé'), k: ['chat', '#3f9a5a'], need: ['lessons', 1], price: 60, scene: 'the',
     say: ['我想喝茶。', 'wo3|xiang3|he1|cha2.', tx('Je voudrais boire du thé.')],
@@ -57,7 +70,7 @@ export const SHOPS = [
   // Le restaurant des cuisines régionales : ses plats viennent de la rubrique Cuisine chinoise (js/cuisine.js)
   { id: 'jiulou', hz: '酒楼', py: 'jiu3 lou2', fr: tx('Restaurant des cuisines régionales'), k: ['panda', '#c7302a', 'toque'], need: ['scenes', 7], price: 350, scene: 'diner',
     say: ['服务员，点菜！', 'fu2 wu4 yuan2,|dian3 cai4!', tx('Serveur, on voudrait commander !')],
-    items: [['mapo', 22], ['gongbao', 32], ['kaoya', 98], ['xiaolong', 18], ['baiqieji', 45], ['dapanji', 68], ['guobaorou', 38], ['roujiamo', 15], ['youpomian', 20], ['danta', 8], ['yuntunmian', 30], ['niuroumian', 35]].map(([id, v]) => { const p = PLATS.find(x => x.id === id); return [p.hz, p.py, p.fr.replace(/^(Le|La|Les|El|Los|Las) (.)/,(_, a, c) => c.toUpperCase()), v]; }) }, // sans l'article, comme les autres boutiques
+    items: menuOfWeek() },
   { id: 'simiao', hz: '寺庙', py: 'si4 miao4', fr: tx('Temple'), k: ['tortue', '#f29a3a'], need: ['level', 15], price: 400,
     say: ['祝你好运！', 'zhu4|ni3|hao3 yun4!', tx('Bonne chance !')],
     items: [['门票', 'men2 piao4', tx('Billet d’entrée'), 30], ['香', 'xiang1', tx('Bâtons d’encens'), 10], ['红绳', 'hong2 sheng2', tx('Fil rouge porte-bonheur'), 5], ['福袋', 'fu2 dai4', tx('Sachet porte-bonheur'), 20], ['平安符', 'ping2 an1 fu2', tx('Amulette de protection'), 15], ['素面', 'su4 mian4', tx('Nouilles végétariennes'), 18]] },
@@ -235,7 +248,7 @@ function insideHTML(s) {
         <svg class="vg-head-art" viewBox="${-w / 2 - 22} ${-h - 34} ${w + 44} ${h + 46}" aria-hidden="true">${shopArt(s.id, { season: moment().season, time: 'jour', lit: false })}${at(w / 2 - 8, 8, keeperOf(s))}</svg>
         <div><h2><span class="hz">${hz(s.hz, s.py)}</span></h2><div class="gi-py">${pinyinHTML(s.py)}</div><b>${s.fr}</b></div>
       </div>
-      <p class="small muted">${tx('Touchez un article : le marchand dit son nom, puis son prix.')}</p>
+      <p class="small muted">${tx('Touchez un article : le marchand dit son nom, puis son prix.')}${s.id === 'jiulou' ? ` ${tx('La carte change chaque lundi.')}` : ''}</p>
       <div class="garden-list vg-items">${s.items.map(([ih, ipy, ifr, v], i) => { const p = zhPrice(v); return `
         <button class="garden-item vg-item" data-act="village-item" data-id="${s.id}" data-i="${i}">
           <div class="gi-zh"><span class="hz">${hz(ih, ipy)}</span></div><div class="gi-py">${pinyinHTML(ipy)}</div><b class="gi-fr">${ifr}</b>

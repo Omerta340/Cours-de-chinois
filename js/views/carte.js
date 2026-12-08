@@ -126,15 +126,19 @@ export function cuisineMapHTML(act, on = null) {
     </div>`;
 }
 
-// Carnet du gourmet : plats goûtés, régions complètes, trophée quand tout est goûté
+// Carnet du gourmet : plats goûtés (avec une barre), régions complètes, bilan région par région, trophée quand tout est goûté
 export function gourmetHTML() {
   const t = new Set(load('gourmet', []));
   const full = REGIONS.filter(r => tastedIn(r, t) === 3).length;
   const all = full === REGIONS.length;
+  const n = PLATS.filter(p => t.has(p.id)).length;
   return `
     <p class="cui-carnet${all ? ' all' : ''}">${all ? art('trophee', 'cui-trophy') : `<span class="set-seal" aria-hidden="true">${hz('食')}</span>`}
-      <span><span>${tx('Carnet du gourmet : <b>{k}</b> / {n} plats goûtés', { k: PLATS.filter(p => t.has(p.id)).length, n: PLATS.length })}</span>
-      <small>${all ? tx('Toutes les régions sont complètes : vous êtes un fin gourmet !') : tx('{k} / {n} régions complètes', { k: full, n: REGIONS.length })}</small></span></p>`;
+      <span><span>${tx('Carnet du gourmet : <b>{k}</b> / {n} plats goûtés', { k: n, n: PLATS.length })}</span>
+      <small>${all ? tx('Toutes les régions sont complètes : vous êtes un fin gourmet !') : tx('{k} / {n} régions complètes', { k: full, n: REGIONS.length })}</small></span></p>
+    <div class="bar cui-bar" aria-hidden="true"><i style="width:${Math.round((n / PLATS.length) * 100)}%"></i></div>
+    <div class="cui-regions">${REGIONS.map(r => { const k = tastedIn(r, t); return `
+      <span class="cui-rg${k === 3 ? ' full' : ''}"><span class="hz">${hz(r.seal)}</span><span class="cui-rg-name">${esc(r.fr)}</span><b>${k}/3</b></span>`; }).join('')}</div>`;
 }
 
 // Couche affichée : les villes de la série ou les cuisines régionales

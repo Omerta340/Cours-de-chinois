@@ -536,6 +536,12 @@ Object.assign(ENCRE, {
   mamie: personInk({ style: 'grey', hair: '#cfc8be', outfit: '#9b4a6b', collar: '#f3d9e3', extra: `${ink(circ(20.4, 22, 2.6) + circ(27.6, 22, 2.6), 0.55, INK)}${ink('M23 22h2', 0.5)}${blot(circ(24, 8.6, 3.6), '#cfc8be')}` }),
   ami: personInk({ style: 'short', outfit: '#b8453a', collar: '#f3e6d0' }),
   guichetiere: personInk({ style: 'long', outfit: '#2f4560', collar: PAPER, extra: `${wash('M15 14.6c3-6 15-6 18 0z', '#2f4560', 0.9)}${wash('M14.6 13.4h18.8v2.2H14.6z', VERM, 0.9, false)}` }),
+  pharmacienne: personInk({ style: 'bun', outfit: PAPER, collar: JADE, extra: wash('M32 36h2v2h2v2h-2v2h-2v-2h-2v-2h2z', JADE, 0.95, false) }),
+  vendeuse: personInk({ style: 'long', outfit: '#9b4a6b', collar: '#f3e6d0', extra: ink('M17 35q7 7 14 0', 1, OCHRE) }),
+  pharmacie: `${wash('M6 8h36v6H6z', JADE2, 0.9)}${wash('M8 14h32v28H8z', PAPER, 0.95)}${ink('M6 8h36v6H6zM8 14h32v28H8z', 0.8)}
+    ${wash('M20 18h8v7h7v8h-7v7h-8v-7h-7v-8h7z', JADE, 0.92)}`,
+  vetements: `${wash('M16 8l-10 6l4 9l5-3v22h18V20l5 3l4-9l-10-6c-1 3-4 5-8 5s-7-2-8-5z', VERM, 0.88)}
+    ${ink('M16 8l-10 6l4 9l5-3v22h18V20l5 3l4-9l-10-6c-1 3-4 5-8 5s-7-2-8-5z', 0.8)}${ink('M24 13v8M21 17h6M21 25h6', 0.9, OCHRE)}${wash('M15 36h18v6H15z', '#a8301c', 0.7, false)}`,
 });
 
 /* ---------- Décor de l'app : branche de cerisier et lanternes, montagnes au lavis, grain du papier ---------- */

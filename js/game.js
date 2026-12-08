@@ -66,7 +66,7 @@ export const BADGES = [
   ['chasseur', '宝', tx('Chasseur de trésors'), tx('Ouvrir 7 coffres du jour')],
   ['festival', '节', tx('Festivalier'), tx('Participer à une fête chinoise')],
   ['acteur', '演', tx('Premier rôle'), tx('Réussir une scène du jeu de rôle')],
-  ['journee', '游', tx('Une journée en Chine'), tx('Réussir les 7 scènes du jeu de rôle')],
+  ['journee', '游', tx('Une journée en Chine'), tx('Réussir toutes les scènes du jeu de rôle')],
   ['rouleau', '卷', tx('Premier rouleau'), tx('Encadrer une calligraphie en rouleau')],
   ['shenpin', '神', tx('Œuvre divine'), tx('Obtenir 神品 au pinceau')],
   ['jardin10', '园', tx('Main verte'), tx('Planter 10 éléments dans le jardin')],
@@ -469,7 +469,7 @@ export function reward(event, ctx = {}) {
     case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); tire('serie'); break;
     case 'lesson': gain(100, 30, tx('Unité terminée !')); break;
     case 'brevet': gain(150, 60, tx('Brevet obtenu !')); break;
-    case 'story': gain(40, 15, tx('Histoire comprise !')); progressChallenge('story'); break;
+    case 'story': gain(40, 15, tx('Histoire comprise !')); break;
     case 'game': {
       g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
       g.counts.played = (g.counts.played || 0) + 1;

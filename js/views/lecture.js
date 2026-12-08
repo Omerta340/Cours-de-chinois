@@ -2,8 +2,8 @@
 import { STORIES, LESSONS, WORDS, NAMES } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
-import { isLessonDone } from '../store.js';
-import { reward, sealHTML, countAnswer } from '../game.js';
+import { isLessonDone, today } from '../store.js';
+import { reward, sealHTML, countAnswer, progressChallenge } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
@@ -13,6 +13,25 @@ const opts = { py: load('storyPy', false), fr: load('storyFr', false) };
 
 const byHanzi = h => WORDS.find(w => w.hanzi === h);
 const unlocked = st => isLessonDone(st.lesson);
+
+// Histoire du jour (Accueil) : une histoire débloquée, pas encore lue si possible ; la même toute la journée
+export function storyOfDay() {
+  const open = STORIES.filter(unlocked);
+  if (!open.length) return null;
+  const kept = load('storyDay', {});
+  if (kept.d === today() && open.some(s => s.id === kept.id)) return STORIES.find(s => s.id === kept.id);
+  const fresh = open.filter(s => !done[s.id]);
+  const pool = fresh.length ? fresh : open;
+  const st = pool[today() % pool.length];
+  save('storyDay', { d: today(), id: st.id });
+  return st;
+}
+export function storyRowHTML() {
+  const st = storyOfDay();
+  if (!st) return '';
+  return `<button class="slim-row" data-act="story-today" data-id="${st.id}">${art('histoires')}
+    <span><b>${tx('Histoire du jour')}</b> · ${esc(st.title)}${done[st.id] ? ` · ${tx('lue ✓')}` : ''}</span>${icon('play')}</button>`;
+}
 
 /* ---------- Liste des histoires ---------- */
 
@@ -142,6 +161,13 @@ export const lectureActions = {
     state.storyQuiz = null;
     rerender(false);
   },
+  'story-today'(el) {
+    state.tab = 'histoires';
+    state.story = el.dataset.id;
+    state.storyQuiz = null;
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
   'story-retry'() { state.storyQuiz = null; rerender(); },
   'story-close'() { state.story = null; rerender(false); },
   'story-opt'(el) {
@@ -167,7 +193,10 @@ export const lectureActions = {
     const all = st.quiz.every((_, i) => q.answers[i] !== undefined);
     const perfect = st.quiz.every(([, good], i) => q.answers[i] === good);
     rerender();
-    if (all && perfect && !done[st.id]) {
+    if (!all || !perfect) return;
+    // Le défi du jour compte à chaque lecture réussie ; la récompense, une seule fois par histoire
+    progressChallenge('story');
+    if (!done[st.id]) {
       done[st.id] = true;
       save('stories', done);
       reward('story');

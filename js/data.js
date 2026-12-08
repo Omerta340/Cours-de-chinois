@@ -1128,6 +1128,90 @@ export const STORIES = [
     ['Quelle langue apprend-il ?', 'Le chinois', ['Le français', 'L’anglais']],
     ['Qu’y a-t-il demain ?', 'Un examen', ['Des vacances', 'Un film']],
   ] },
+  { id: 'h-salut', lesson: 'saluer', title: 'Ça fait longtemps !', zh: '好久不见', lines: [
+    ['早上，我在路上看见一个朋友。', 'zao3 shang5,|wo3|zai4|lu4 shang5|kan4 jian4|yi2|ge4|peng2 you5.', 'Le matin, je vois un ami dans la rue.'],
+    ['我说：“你好！好久不见！”', 'wo3|shuo1:|ni3 hao3!|hao3 jiu3 bu2 jian4!', 'Je dis : « Bonjour ! Ça fait longtemps ! »'],
+    ['他说：“好久不见！你好吗？”', 'ta1|shuo1:|hao3 jiu3 bu2 jian4!|ni3|hao3|ma5?', 'Il dit : « Ça fait longtemps ! Comment vas-tu ? »'],
+    ['“我很好，谢谢。你呢？”', 'wo3|hen3|hao3,|xie4 xie5.|ni3|ne5?', '« Très bien, merci. Et toi ? »'],
+    ['“我也很好！明天见！”', 'wo3|ye3|hen3|hao3!|ming2 tian1 jian4!', '« Très bien aussi ! À demain ! »'],
+    ['“没问题，明天见！”', 'mei2 wen4 ti2,|ming2 tian1 jian4!', '« Pas de problème, à demain ! »'],
+  ], quiz: [
+    ['Où le narrateur voit-il son ami ?', 'Dans la rue', ['À l’école', 'Au restaurant']],
+    ['Quand vont-ils se revoir ?', 'Demain', ['Ce soir', 'Dans un an']],
+  ] },
+  { id: 'h-marche', lesson: 'compter', title: 'Au marché', zh: '一共多少钱', lines: [
+    ['今天我去买水果。', 'jin1 tian1|wo3|qu4|mai3|shui3 guo3.', 'Aujourd’hui, je vais acheter des fruits.'],
+    ['我要三个苹果和一个西瓜。', 'wo3|yao4|san1|ge4|ping2 guo3|he2|yi2|ge4|xi1 gua1.', 'Je veux trois pommes et une pastèque.'],
+    ['我也买两瓶水。', 'wo3|ye3|mai3|liang3|ping2|shui3.', 'J’achète aussi deux bouteilles d’eau.'],
+    ['“一共多少钱？”', 'yi2 gong4|duo1 shao5|qian2?', '« Ça fait combien en tout ? »'],
+    ['“一共二十块。”', 'yi2 gong4|er4 shi2|kuai4.', '« Vingt yuans en tout. »'],
+    ['我给他二十块，他说：“谢谢！”', 'wo3|gei3|ta1|er4 shi2|kuai4,|ta1|shuo1:|xie4 xie5!', 'Je lui donne vingt yuans, il dit : « Merci ! »'],
+  ], quiz: [
+    ['Combien de pommes achète-t-il ?', 'Trois', ['Deux', 'Dix']],
+    ['Combien paie-t-il en tout ?', '20 yuans', ['10 yuans', '30 yuans']],
+  ] },
+  { id: 'h-journee', lesson: 'verbes', title: 'Une journée de Xiaoming', zh: '小明的一天', lines: [
+    ['小明每天七点起床。', 'Xiao3 Ming2|mei3|tian1|qi1|dian3|qi3 chuang2.', 'Xiaoming se lève à sept heures tous les jours.'],
+    ['他洗脸，吃早饭，然后去学校。', 'ta1|xi3|lian3,|chi1|zao3 fan4,|ran2 hou4|qu4|xue2 xiao4.', 'Il se lave le visage, prend son petit-déjeuner, puis va à l’école.'],
+    ['在学校，他听老师说话，也写汉字。', 'zai4|xue2 xiao4,|ta1|ting1|lao3 shi1|shuo1|hua4,|ye3|xie3|Han4|zi4.', 'À l’école, il écoute le professeur et écrit des caractères.'],
+    ['下午五点，他回家。', 'xia4 wu3|wu3|dian3,|ta1|hui2|jia1.', 'À cinq heures de l’après-midi, il rentre à la maison.'],
+    ['晚上，他看书，十点睡觉。', 'wan3 shang5,|ta1|kan4 shu1,|shi2|dian3|shui4 jiao4.', 'Le soir, il lit, puis il se couche à dix heures.'],
+  ], quiz: [
+    ['À quelle heure se lève Xiaoming ?', 'À sept heures', ['À cinq heures', 'À dix heures']],
+    ['Que fait-il le soir ?', 'Il lit', ['Il court', 'Il téléphone']],
+  ] },
+  { id: 'h-pourquoi', lesson: 'questions', title: 'Pourquoi ?', zh: '为什么', lines: [
+    ['我的妹妹五岁。', 'wo3 de5|mei4 mei5|wu3|sui4.', 'Ma petite sœur a cinq ans.'],
+    ['她每天问：“为什么？”', 'ta1|mei3|tian1|wen4:|wei4 shen2 me5?', 'Chaque jour, elle demande : « Pourquoi ? »'],
+    ['“为什么天是蓝的？”', 'wei4 shen2 me5|tian1|shi4|lan2|de5?', '« Pourquoi le ciel est bleu ? »'],
+    ['“为什么猫不说话？”', 'wei4 shen2 me5|mao1|bu4|shuo1|hua4?', '« Pourquoi le chat ne parle pas ? »'],
+    ['我说：“我不知道。你问妈妈吧！”', 'wo3|shuo1:|wo3|bu4|zhi1 dao4.|ni3|wen4|ma1 ma5|ba5!', 'Je dis : « Je ne sais pas. Demande à maman ! »'],
+    ['妈妈也不知道！', 'ma1 ma5|ye3|bu4|zhi1 dao4!', 'Maman non plus ne sait pas !'],
+  ], quiz: [
+    ['Quel âge a la petite sœur ?', 'Cinq ans', ['Trois ans', 'Dix ans']],
+    ['Quelle question pose-t-elle chaque jour ?', '« Pourquoi ? »', ['« Où ? »', '« Combien ? »']],
+  ] },
+  { id: 'h-parapluie', lesson: 'decrire', title: 'Le parapluie oublié', zh: '我的雨伞', lines: [
+    ['今天下雨了。', 'jin1 tian1|xia4 yu3|le5.', 'Aujourd’hui, il pleut.'],
+    ['我的雨伞很旧，也很小。', 'wo3 de5|yu3 san3|hen3|jiu4,|ye3|hen3|xiao3.', 'Mon parapluie est vieux, et tout petit.'],
+    ['我去商店买一把新雨伞。', 'wo3|qu4|shang1 dian4|mai3|yi4|ba3|xin1|yu3 san3.', 'Je vais au magasin acheter un nouveau parapluie.'],
+    ['新雨伞很大，很漂亮，也不太贵。', 'xin1|yu3 san3|hen3|da4,|hen3|piao4 liang5,|ye3|bu2|tai4|gui4.', 'Le nouveau est grand, très joli, et pas trop cher.'],
+    ['可是，我把新雨伞忘在商店了！', 'ke3 shi4,|wo3|ba3|xin1|yu3 san3|wang4|zai4|shang1 dian4|le5!', 'Mais j’ai oublié le nouveau parapluie au magasin !'],
+  ], quiz: [
+    ['Comment est le vieux parapluie ?', 'Petit', ['Grand', 'Tout neuf']],
+    ['Où est le nouveau parapluie ?', 'Au magasin', ['À la maison', 'À l’école']],
+  ] },
+  { id: 'h-chapeau', lesson: 'couleurs', title: 'Le chapeau rouge', zh: '红帽子', lines: [
+    ['周末，我和姐姐去买衣服。', 'zhou1 mo4,|wo3|he2|jie3 jie5|qu4|mai3|yi1 fu5.', 'Le week-end, je vais acheter des vêtements avec ma grande sœur.'],
+    ['姐姐喜欢红色，我喜欢蓝色。', 'jie3 jie5|xi3 huan5|hong2 se4,|wo3|xi3 huan5|lan2 se4.', 'Ma sœur aime le rouge, moi, j’aime le bleu.'],
+    ['她买了一顶红帽子和一双白鞋。', 'ta1|mai3|le5|yi4|ding3|hong2|mao4 zi5|he2|yi4|shuang1|bai2|xie2.', 'Elle achète un chapeau rouge et une paire de chaussures blanches.'],
+    ['我买了一件蓝衣服，很便宜。', 'wo3|mai3|le5|yi2|jian4|lan2|yi1 fu5,|hen3|pian2 yi5.', 'J’achète un vêtement bleu, pas cher du tout.'],
+    ['我们都很高兴！', 'wo3 men5|dou1|hen3|gao1 xing4!', 'Nous sommes très contents !'],
+  ], quiz: [
+    ['Quelle couleur aime la grande sœur ?', 'Le rouge', ['Le bleu', 'Le vert']],
+    ['Qu’achète le narrateur ?', 'Un vêtement bleu', ['Un chapeau rouge', 'Des chaussures blanches']],
+  ] },
+  { id: 'h-train', lesson: 'transports', title: 'Le train pour Shanghai', zh: '去上海', lines: [
+    ['明天我去上海旅游。', 'ming2 tian1|wo3|qu4|Shang4 hai3|lv3 you2.', 'Demain, je pars visiter Shanghai.'],
+    ['我坐高铁，不坐飞机。', 'wo3|zuo4|gao1 tie3,|bu2|zuo4|fei1 ji1.', 'Je prends le TGV, pas l’avion.'],
+    ['在火车站，我买了一张票。', 'zai4|huo3 che1 zhan4,|wo3|mai3|le5|yi4|zhang1|piao4.', 'À la gare, j’achète un billet.'],
+    ['售票员说：“请给我您的护照。”', 'shou4 piao4 yuan2|shuo1:|qing3|gei3|wo3|nin2|de5|hu4 zhao4.', 'Le guichetier dit : « Votre passeport, s’il vous plaît. »'],
+    ['高铁很快，四个小时就到了！', 'gao1 tie3|hen3|kuai4,|si4|ge4|xiao3 shi2|jiu4|dao4|le5!', 'Le TGV est très rapide : on arrive en quatre heures seulement !'],
+  ], quiz: [
+    ['Comment voyage-t-il ?', 'En TGV', ['En avion', 'En bus']],
+    ['Que demande le guichetier ?', 'Le passeport', ['De l’argent', 'Un ticket de bus']],
+  ] },
+  { id: 'h-raviolis', lesson: 'manger', title: 'Les raviolis de mamie', zh: '奶奶的饺子', lines: [
+    ['今天是春节。', 'jin1 tian1|shi4|Chun1 jie2.', 'Aujourd’hui, c’est la fête du Printemps.'],
+    ['我们去爷爷奶奶家吃晚饭。', 'wo3 men5|qu4|ye2 ye5|nai3 nai5|jia1|chi1|wan3 fan4.', 'Nous allons dîner chez papi et mamie.'],
+    ['奶奶做了很多饺子。', 'nai3 nai5|zuo4|le5|hen3|duo1|jiao3 zi5.', 'Mamie a fait beaucoup de raviolis.'],
+    ['奶奶说：“多吃点儿！”', 'nai3 nai5|shuo1:|duo1|chi1|dianr3!', 'Mamie dit : « Mange encore un peu ! »'],
+    ['我吃了二十个饺子！', 'wo3|chi1|le5|er4 shi2|ge4|jiao3 zi5!', 'J’ai mangé vingt raviolis !'],
+    ['饺子太好吃了！', 'jiao3 zi5|tai4|hao3 chi1|le5!', 'Les raviolis sont trop bons !'],
+  ], quiz: [
+    ['Quelle fête est-ce ?', 'La fête du Printemps', ['La fête de la Lune', 'La fête des Bateaux-dragons']],
+    ['Combien de raviolis mange-t-il ?', 'Vingt', ['Deux', 'Dix']],
+  ] },
 ];
 
 // Traduction des contenus (les thèmes et les mots sont traduits plus haut, avant WORDS)

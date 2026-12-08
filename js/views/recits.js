@@ -430,11 +430,13 @@ export const recitsActions = {
   'cui-step'(el) {
     const h = state.hist, p = PLATS.find(x => x.id === h.id);
     h.cook = Math.max(0, h.cook + Number(el.dataset.d));
-    // Recette finie : le plat entre tout seul dans le carnet du gourmet
-    if (p && h.cook > p.steps.length && !tasted.has(p.id)) {
-      tasted.add(p.id); save('gourmet', [...tasted]); refreshUnlocks();
+    // Recette finie : le défi du jour compte à chaque fois, le carnet du gourmet la première fois
+    if (p && h.cook === p.steps.length + 1) {
       progressChallenge('gourmet');
-      toast(tx('Plat ajouté à votre carnet du gourmet'));
+      if (!tasted.has(p.id)) {
+        tasted.add(p.id); save('gourmet', [...tasted]); refreshUnlocks();
+        toast(tx('Plat ajouté à votre carnet du gourmet'));
+      }
     }
     rerender(false); window.scrollTo(0, 0);
   },

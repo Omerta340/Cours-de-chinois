@@ -1,4 +1,4 @@
-// Jeu de rôle « Une journée en Chine » : sept scènes, de l'hôtel le matin au dîner entre amis le soir.
+// Jeu de rôle « Une journée en Chine » : dix scènes, de l'hôtel le matin au retour à l'hôtel le soir.
 // Chaque scène est un petit arbre de répliques :
 //   say    : réplique du personnage [caractères, pinyin, français]
 //   note   : remarque culturelle (facultative)
@@ -109,6 +109,52 @@ export const SCENES = [
     },
   },
   {
+    id: 'pharmacie', time: '11 h', title: 'À la pharmacie', zh: '药店', py: 'yao4 dian4', decor: 'pharmacie', sky: 'matin',
+    npc: { e: 'pharmacienne', zh: '药剂师', py: 'yao4 ji4 shi1', fr: 'la pharmacienne' },
+    intro: 'Le vent de Pékin vous a donné mal à la tête. Vous entrez dans une pharmacie.',
+    nodes: {
+      start: {
+        say: ['你好！你怎么了？', 'ni3 hao3!|ni3|zen3 me5|le5?', 'Bonjour ! Qu’est-ce qui ne va pas ?'],
+        choices: [
+          { h: '我头疼。', py: 'wo3|tou2|teng2.', fr: 'J’ai mal à la tête.', go: 'fievre' },
+          { h: '我感冒了。', py: 'wo3|gan3 mao4|le5.', fr: 'J’ai un rhume.', go: 'fievre' },
+          { h: '我很饿。', py: 'wo3|hen3|e4.', fr: 'J’ai très faim.', reply: ['饿？这里是药店，不是饭馆！', 'e4?|zhe4 li5|shi4|yao4 dian4,|bu2|shi4|fan4 guan3!', 'Faim ? Ici, c’est une pharmacie, pas un restaurant !'], oops: '饿 (è), c’est avoir faim. Pour dire que vous avez mal à la tête : 我头疼 (wǒ tóuténg).' },
+        ],
+      },
+      fievre: {
+        say: ['发烧吗？', 'fa1 shao1|ma5?', 'Vous avez de la fièvre ?'],
+        note: '疼 (téng) = avoir mal. Partie du corps + 疼 : 头疼 (mal à la tête), 肚子疼 (mal au ventre)…',
+        choices: [
+          { h: '不发烧。', py: 'bu4|fa1 shao1.', fr: 'Pas de fièvre.', go: 'medoc' },
+          { h: '有一点儿。', py: 'you3|yi4 dianr3.', fr: 'Un peu.', go: 'medoc' },
+        ],
+      },
+      medoc: {
+        say: ['这个药一天三次，一次两片。', 'zhe4 ge5|yao4|yi4|tian1|san1|ci4,|yi2|ci4|liang3|pian4.', 'Ce médicament : trois fois par jour, deux comprimés à chaque fois.'],
+        note: '次 (cì) = fois ; 片 (piàn) = comprimé. 一天三次 se lit « un jour, trois fois ».',
+        choices: [
+          { h: '一天三次，好的。', py: 'yi4|tian1|san1|ci4,|hao3 de5.', fr: 'Trois fois par jour, d’accord.', go: 'prix' },
+          { h: '一天三十次？', py: 'yi4|tian1|san1 shi2|ci4?', fr: 'Trente fois par jour ?', reply: ['不是三十，是三！', 'bu2|shi4|san1 shi2,|shi4|san1!', 'Pas trente, trois !'], oops: '三 (sān) = 3 ; 三十 (sānshí) = 30. Écoutez bien la fin du nombre.' },
+        ],
+      },
+      prix: {
+        say: ['一共二十八块。', 'yi2 gong4|er4 shi2 ba1|kuai4.', 'Ça fait 28 yuans en tout.'],
+        choices: [
+          { h: '可以用支付宝吗？', py: 'ke3 yi3|yong4|Zhi1 fu4 bao3|ma5?', fr: 'Je peux payer avec Alipay ?', go: 'alipay' },
+          { h: '给你钱。', py: 'gei3|ni3|qian2.', fr: 'Voici l’argent.', go: 'fin' },
+        ],
+      },
+      alipay: {
+        say: ['可以，扫这里。', 'ke3 yi3,|sao3|zhe4 li5.', 'Oui, scannez ici.'],
+        note: 'En Chine, presque tout se paie avec le téléphone : on scanne un code QR (扫码, sǎo mǎ).',
+        choices: [
+          { h: '好的，谢谢！', py: 'hao3 de5,|xie4 xie5!', fr: 'D’accord, merci !', go: 'fin' },
+        ],
+      },
+      fin: { say: ['多喝水，多休息！', 'duo1|he1|shui3,|duo1|xiu1 xi5!', 'Buvez beaucoup d’eau et reposez-vous !'], end: true },
+    },
+  },
+  {
     id: 'restaurant', time: '12 h', title: 'Au restaurant', zh: '餐厅', py: 'can1 ting1', decor: 'nouilles', sky: 'midi',
     npc: { e: 'serveur', zh: '服务员', py: 'fu2 wu4 yuan2', fr: 'le serveur' },
     intro: 'Midi : une bonne odeur sort d’un petit restaurant. Vous entrez.',
@@ -209,6 +255,58 @@ export const SCENES = [
         ],
       },
       fin: { say: ['谢谢！再见！', 'xie4 xie5!|zai4 jian4!', 'Merci ! Au revoir !'], end: true },
+    },
+  },
+  {
+    id: 'vetements', time: '15 h', title: 'Au magasin de vêtements', zh: '服装店', py: 'fu2 zhuang1 dian4', decor: 'vetements', sky: 'apresmidi',
+    npc: { e: 'vendeuse', zh: '售货员', py: 'shou4 huo4 yuan2', fr: 'la vendeuse' },
+    intro: 'En sortant du taxi, une vitrine pleine de couleurs attire votre regard.',
+    nodes: {
+      start: {
+        say: ['欢迎光临！随便看看！', 'huan1 ying2|guang1 lin2!|sui2 bian4|kan4 kan5!', 'Bienvenue ! Regardez tranquillement !'],
+        note: '欢迎光临 (« bienvenue ») : la formule d’accueil de presque tous les magasins et restaurants.',
+        choices: [
+          { h: '这件衣服多少钱？', py: 'zhe4|jian4|yi1 fu5|duo1 shao5|qian2?', fr: 'Combien coûte ce vêtement ?', go: 'prix' },
+          { h: '我只是看看。', py: 'wo3|zhi3 shi4|kan4 kan5.', fr: 'Je regarde seulement.', go: 'regarder' },
+          { h: '我要一碗面。', py: 'wo3|yao4|yi4|wan3|mian4.', fr: 'Je voudrais un bol de nouilles.', reply: ['面？这里是服装店！', 'mian4?|zhe4 li5|shi4|fu2 zhuang1 dian4!', 'Des nouilles ? Ici, on vend des vêtements !'], oops: 'Dans un magasin de vêtements, demandez plutôt le prix : 多少钱 (duōshao qián).' },
+        ],
+      },
+      regarder: {
+        say: ['好的。这件红色的很漂亮！', 'hao3 de5.|zhe4|jian4|hong2 se4|de5|hen3|piao4 liang5!', 'D’accord. Celui-ci, en rouge, est très joli !'],
+        note: '件 (jiàn) sert à compter les vêtements : 一件衣服, « un vêtement ».',
+        choices: [
+          { h: '多少钱？', py: 'duo1 shao5|qian2?', fr: 'Combien ?', go: 'prix' },
+        ],
+      },
+      prix: {
+        say: ['三百块。', 'san1|bai3|kuai4.', '300 yuans.'],
+        choices: [
+          { h: '太贵了！便宜一点吧。', py: 'tai4|gui4|le5!|pian2 yi5|yi4 dian3|ba5.', fr: 'Trop cher ! Faites-moi un petit prix.', go: 'remise' },
+          { h: '可以试试吗？', py: 'ke3 yi3|shi4 shi5|ma5?', fr: 'Je peux l’essayer ?', go: 'essayer' },
+        ],
+      },
+      remise: {
+        say: ['两百六十块，可以吗？', 'liang3|bai3|liu4 shi2|kuai4,|ke3 yi3|ma5?', '260 yuans, ça vous va ?'],
+        choices: [
+          { h: '好，我买了！', py: 'hao3,|wo3|mai3|le5!', fr: 'D’accord, je le prends !', go: 'fin' },
+          { h: '可以试试吗？', py: 'ke3 yi3|shi4 shi5|ma5?', fr: 'Je peux l’essayer ?', go: 'essayer' },
+        ],
+      },
+      essayer: {
+        say: ['可以，试衣间在那儿。', 'ke3 yi3,|shi4 yi1 jian1|zai4|nar4.', 'Bien sûr, la cabine d’essayage est là-bas.'],
+        note: '那儿 (nàr) = là-bas ; 哪儿 (nǎr) = où ? Seul le ton change !',
+        choices: [
+          { h: '有大一点的吗？', py: 'you3|da4|yi4 dian3|de5|ma5?', fr: 'Vous l’avez un peu plus grand ?', go: 'taille' },
+          { h: '很合适，我买了！', py: 'hen3|he2 shi4,|wo3|mai3|le5!', fr: 'Il me va très bien, je le prends !', go: 'fin' },
+        ],
+      },
+      taille: {
+        say: ['有，给你。', 'you3,|gei3|ni3.', 'Oui, voici.'],
+        choices: [
+          { h: '很合适，我买了！', py: 'hen3|he2 shi4,|wo3|mai3|le5!', fr: 'Il me va très bien, je le prends !', go: 'fin' },
+        ],
+      },
+      fin: { say: ['谢谢惠顾！', 'xie4 xie5|hui4 gu4!', 'Merci de votre visite !'], end: true },
     },
   },
   {
@@ -357,7 +455,43 @@ export const SCENES = [
           { h: '我要买这些。', py: 'wo3|yao4|mai3|zhe4 xie1.', fr: 'Je voudrais acheter tout ça.', reply: ['买这些？这里是饭馆，不是超市！', 'mai3|zhe4 xie1?|zhe4 li5|shi4|fan4 guan3,|bu2|shi4|chao1 shi4!', 'Acheter tout ça ? C’est un restaurant ici, pas un supermarché !'], oops: 'Pour remercier, dites 谢谢 ; pour inviter à votre tour : 我请客.' },
         ],
       },
-      fin: { say: ['好吧！今天吃得真开心。明天见！', 'hao3|ba5!|jin1 tian1|chi1|de5|zhen1|kai1 xin1.|ming2 tian1|jian4!', 'Bon, d’accord ! On a passé un super repas. À demain !'], note: '明天见 (« à demain ») : votre journée en Chine se termine. Bravo !', end: true },
+      fin: { say: ['好吧！今天吃得真开心。明天见！', 'hao3|ba5!|jin1 tian1|chi1|de5|zhen1|kai1 xin1.|ming2 tian1|jian4!', 'Bon, d’accord ! On a passé un super repas. À demain !'], end: true },
+    },
+  },
+  {
+    id: 'hotelsoir', time: '22 h', title: 'Retour à l’hôtel', zh: '回酒店', py: 'hui2 jiu3 dian4', decor: 'lune', sky: 'nuit',
+    npc: { e: 'receptionniste', zh: '前台', py: 'qian2 tai2', fr: 'la réceptionniste de nuit' },
+    intro: 'La journée est finie. De retour à l’hôtel, un petit souci vous attend dans la chambre…',
+    nodes: {
+      start: {
+        say: ['晚上好！今天怎么样？', 'wan3 shang5 hao3!|jin1 tian1|zen3 me5 yang4?', 'Bonsoir ! Comment s’est passée votre journée ?'],
+        choices: [
+          { h: '很好，就是有点儿累。', py: 'hen3|hao3,|jiu4 shi4|you3 dianr3|lei4.', fr: 'Très bien, juste un peu fatigué.', go: 'besoin' },
+          { h: '早上好！', py: 'zao3 shang5 hao3!', fr: 'Bonjour !', reply: ['早上好？现在是晚上！', 'zao3 shang5 hao3?|xian4 zai4|shi4|wan3 shang5!', 'Bonjour ? Mais c’est le soir !'], oops: 'Le soir, on dit 晚上好 (wǎnshang hǎo) : bonsoir. 早上好, c’est seulement le matin.' },
+        ],
+      },
+      besoin: {
+        say: ['有什么需要吗？', 'you3|shen2 me5|xu1 yao4|ma5?', 'Vous avez besoin de quelque chose ?'],
+        choices: [
+          { h: '空调坏了。', py: 'kong1 tiao2|huai4|le5.', fr: 'La climatisation est en panne.', go: 'reparer' },
+          { h: '无线网密码是多少？', py: 'wu2 xian4 wang3|mi4 ma3|shi4|duo1 shao5?', fr: 'Quel est le mot de passe du wifi ?', go: 'wifi' },
+        ],
+      },
+      reparer: {
+        say: ['对不起！我马上叫人来修。', 'dui4 bu5 qi3!|wo3|ma3 shang4|jiao4|ren2|lai2|xiu1.', 'Désolée ! J’envoie tout de suite quelqu’un pour la réparer.'],
+        note: '坏了 (huài le) = « c’est cassé, ça ne marche plus » : très utile en voyage !',
+        choices: [
+          { h: '谢谢，辛苦了！', py: 'xie4 xie5,|xin1 ku3|le5!', fr: 'Merci, et désolé pour le dérangement !', go: 'fin' },
+        ],
+      },
+      wifi: {
+        say: ['密码是八个八。', 'mi4 ma3|shi4|ba1|ge4|ba1.', 'Le mot de passe, c’est huit fois le 8.'],
+        note: '8 (八, bā) est le chiffre porte-bonheur en Chine : il sonne presque comme 发 (fā), « faire fortune ».',
+        choices: [
+          { h: '八个八？太好记了！', py: 'ba1|ge4|ba1?|tai4|hao3|ji4|le5!', fr: 'Huit fois 8 ? Très facile à retenir !', go: 'fin' },
+        ],
+      },
+      fin: { say: ['晚安！明天见！', 'wan3 an1!|ming2 tian1|jian4!', 'Bonne nuit ! À demain !'], note: '晚安 (« bonne nuit ») : votre journée en Chine se termine. Bravo !', end: true },
     },
   },
 ];
