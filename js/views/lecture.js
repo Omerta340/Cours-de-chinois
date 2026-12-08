@@ -1,5 +1,5 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
-import { STORIES, LESSONS, WORDS, NAMES, isNew, newTag } from '../data.js';
+import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, isNew, newTag } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone, today } from '../store.js';
@@ -14,7 +14,11 @@ const OPT_KEYS = { py: 'storyPy', fr: 'storyFr', ear: 'storyEar' };
 const opts = Object.fromEntries(Object.entries(OPT_KEYS).map(([k, key]) => [k, load(key, false)]));
 
 const byHanzi = h => WORDS.find(w => w.hanzi === h);
-const unlocked = st => isLessonDone(st.lesson);
+const ALL = [...STORIES, ...FEUILLETON];
+const storyById = id => ALL.find(s => s.id === id);
+const unitsDone = () => LESSONS.filter(l => isLessonDone(l.id)).length;
+// Un chapitre du feuilleton s'ouvre à chaque unité terminée ; une histoire, après son unité
+const unlocked = st => (st.chap ? unitsDone() >= st.chap : isLessonDone(st.lesson));
 // Une histoire récente, débloquée et pas encore lue (étiquette « Nouveau » sur la tuile Histoires)
 export const newStories = () => STORIES.some(st => isNew(st.id) && unlocked(st) && !done[st.id]);
 
@@ -47,6 +51,24 @@ function listHTML() {
       <h2>${tx('Lire de vraies histoires')}</h2>
       <p>${tx('Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.')}</p>
     </section>
+    <section>
+      <h3 class="section-title">${tx('Feuilleton : le voyage de Xiaoming')}</h3>
+      <p class="muted section-sub">${tx('Xiaoming et son amie Marie traversent la Chine. Un chapitre de plus à chaque unité terminée.')}</p>
+      <div class="story-list">${FEUILLETON.map(st => {
+        const ok = unlocked(st);
+        return `
+        <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
+          ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
+          <span class="lesson-meta">
+            <small>${tx('Chapitre {n}', { n: st.chap })}${done[st.id] ? ` · <b class="ok-text">${tx('lu ✓')}</b>` : ''}</small>
+            <b>${st.title}</b>
+            ${ok ? '' : `<small class="muted">${tx('Après {n} unités terminées ({k} / {n})', { n: st.chap, k: unitsDone() })}</small>`}
+          </span>
+          ${ok ? icon('play') : icon('lock')}
+        </button>`;
+      }).join('')}</div>
+    </section>
+    <h3 class="section-title">${tx('Histoires')}</h3>
     <p class="muted section-sub">${tx('{k} / {n} histoires débloquées · une nouvelle avec certaines unités de la série.', { k: open, n: STORIES.length })}</p>
     <div class="story-list">${STORIES.map((st, i) => {
       const ok = unlocked(st);
@@ -123,7 +145,7 @@ function readerHTML(st) {
   return `
     <div class="lesson-head">
       <button class="ghost-x" data-act="story-close" aria-label="${tx('Retour')}">${icon('back')}</button>
-      <div><small class="muted">${tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
+      <div><small class="muted">${st.chap ? tx('Le voyage de Xiaoming · chapitre {n}', { n: st.chap }) : tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
     </div>
     <div class="story-bar">
       ${opts.ear ? '' : `<button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">${tx('Pinyin')}</button>
@@ -132,6 +154,7 @@ function readerHTML(st) {
       <button class="chip" data-act="story-play">${icon('play')} ${tx('Tout écouter')}</button>
     </div>
     ${opts.ear ? `<p class="muted small">${tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
+    ${st.img ? `<img class="feuil-img" src="art/recits/${st.img}.webp" alt="" decoding="async">` : ''}
     <div class="story-paper">${lines}</div>
     <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>
@@ -141,7 +164,7 @@ function readerHTML(st) {
 }
 
 export function viewLecture() {
-  const st = STORIES.find(s => s.id === state.story);
+  const st = storyById(state.story);
   return st ? readerHTML(st) : listHTML();
 }
 
@@ -164,7 +187,8 @@ function openPiece(h, py) {
 
 export const lectureActions = {
   'story-open'(el) {
-    const st = STORIES.find(s => s.id === el.dataset.id);
+    const st = storyById(el.dataset.id);
+    if (st.chap && !unlocked(st)) { toast(tx('Terminez {n} unités de la série pour lire ce chapitre.', { n: st.chap })); return; }
     if (!unlocked(st)) { toast(tx('Terminez l’unité « {titre} » de la série pour lire cette histoire.', { titre: LESSONS.find(l => l.id === st.lesson).title })); return; }
     state.story = st.id;
     state.storyQuiz = null;
@@ -187,13 +211,13 @@ export const lectureActions = {
   },
   'story-word'(el) { openPiece(el.dataset.hz, el.dataset.py); },
   'story-play'() {
-    const st = STORIES.find(s => s.id === state.story);
+    const st = storyById(state.story);
     speakAll(st.lines.map(l => l[0]), i => {
       document.querySelectorAll('.story-line').forEach(r => r.classList.toggle('speaking', Number(r.dataset.line) === i));
     });
   },
   'story-answer'(el) {
-    const st = STORIES.find(s => s.id === state.story);
+    const st = storyById(state.story);
     const q = state.storyQuiz;
     const qi = Number(el.dataset.q);
     if (q.answers[qi] !== undefined) return;

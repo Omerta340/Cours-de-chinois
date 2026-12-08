@@ -1,13 +1,14 @@
-// Listes officielles du HSK 2.0 (niveaux 1 et 2, version 2012), l'examen officiel de chinois.
+// Listes officielles du HSK 2.0 (niveaux 1 à 3, version 2012), l'examen officiel de chinois.
 // « 因为……所以…… » : une seule entrée, connue quand ses deux parties le sont.
 const LISTES = {
   1: '一 一点儿 七 三 上 上午 下 下午 下雨 不 不客气 东西 个 中午 中国 九 书 买 了 二 五 些 人 什么 今天 他 会 住 你 做 儿子 先生 八 六 再见 写 冷 几 出租车 分钟 前面 北京 医生 医院 十 去 叫 号 吃 同学 名字 后面 吗 听 呢 和 哪 哪儿 商店 喂 喜欢 喝 四 回 在 坐 块 多 多少 大 天气 太 女儿 她 好 妈妈 字 学习 学校 学生 家 对不起 小 小姐 少 岁 工作 年 开 很 怎么 怎么样 想 我 我们 打电话 时候 明天 星期 昨天 是 月 有 朋友 本 来 杯子 桌子 椅子 水 水果 汉语 没关系 没有 漂亮 点 热 爱 爸爸 狗 猫 现在 电影 电脑 电视 的 看 看见 睡觉 米饭 老师 能 苹果 茶 菜 衣服 认识 说 请 读 谁 谢谢 这 那 都 里 钱 飞机 饭店 高兴',
   2: '一下 一起 丈夫 上班 两 为什么 也 事情 介绍 从 件 休息 便宜 公共汽车 公司 再 准备 出 别 到 千 卖 去年 可以 可能 右边 吧 告诉 咖啡 哥哥 唱歌 因为……所以…… 外 大家 女 好吃 妹妹 妻子 姐姐 姓 孩子 它 完 宾馆 对 小时 就 左边 已经 希望 帮助 开始 弟弟 往 得 忙 快 快乐 您 意思 慢 懂 房间 手机 手表 打篮球 找 报纸 教室 新 旁边 旅游 日 早上 时间 晚上 晴 最 服务员 机场 次 正在 每 比 洗 游泳 火车站 牛奶 玩 生日 生病 男 白 百 真 眼睛 着 知道 票 离 穿 笑 第一 等 累 红 给 羊肉 考试 药 虽然……但是…… 西瓜 要 觉得 让 说话 课 贵 走 起床 跑步 路 跳舞 踢足球 身体 过 运动 近 还 进 远 送 铅笔 错 长 门 问 问题 阴 雪 零 非常 面条 题 颜色 高 鱼 鸡蛋 黑',
+  3: '一会儿 一共 一定 一样 一直 一般 一边 万 上网 不但……而且…… 世界 东 个子 中文 中间 为 为了 主要 久 习惯 了解 以前 会议 伞 位 体育 作业 信用卡 借 健康 像 元 先 公园 公斤 关 关于 关心 关系 其他 其实 冬 冰箱 决定 几乎 分 刚才 别人 刮风 刷牙 刻 办公室 办法 动物 努力 包 北方 半 南 历史 参加 又 双 发 发烧 发现 叔叔 变化 口 句子 只 只有……才…… 可爱 司机 同事 同意 后来 向 周末 哭 啊 啤酒 嘴 回答 国家 图书馆 地 地图 地方 地铁 坏 城市 声音 复习 夏 多么 太阳 头发 奇怪 奶奶 如果 季节 安静 完成 客人 害怕 容易 小心 层 差 带 帮忙 帽子 干净 年级 年轻 应该 张 当然 影响 必须 忘记 总是 感兴趣 感冒 愿意 成绩 或者 打扫 打算 把 护照 担心 拿 换 接 提高 搬 放 放心 故事 教 数学 文化 新闻 新鲜 方便 旧 明白 春 更 最后 最近 月亮 有名 机会 条 极 树 校长 根据 检查 楼 欢迎 段 比赛 比较 水平 注意 洗手间 洗澡 清楚 渴 游戏 满意 灯 热情 然后 照片 照相机 照顾 熊猫 爬山 爱好 爷爷 特别 环境 班 瓶子 甜 生气 用 电子邮件 电梯 画 留学 疼 瘦 皮鞋 盘子 相信 着急 短 矮 碗 礼物 离开 秋 种 空调 突然 站 笔记本 筷子 简单 米 练习 终于 经常 经理 经过 结婚 结束 绿 老 耳朵 聊天 聪明 胖 脚 脸 腿 自己 自行车 舒服 船 节日 节目 花 草 菜单 蓝 蛋糕 行李箱 街道 衬衫 被 裙子 裤子 西 要求 见面 角 解决 认为 认真 记得 讲 词典 试 请假 起来 起飞 超市 越 跟 辆 过 过去 还 还是 迟到 选择 遇到 邻居 重要 银行 锻炼 长 阿姨 附近 除了 难 难过 需要 面包 音乐 饮料 饱 饿 香蕉 马 马上 骑 鸟 黄河 黑板 鼻子',
 };
 export const HSK = Object.fromEntries(Object.entries(LISTES).map(([lv, s]) => [lv, s.split(' ')]));
 
-// Niveau HSK d'un mot de l'app (0 s'il n'est pas dans les niveaux 1 et 2) ; 这儿 compte comme 这, 一点 comme 一点儿
+// Niveau HSK d'un mot de l'app (0 s'il n'est pas dans les niveaux 1 à 3) ; 这儿 compte comme 这, 一点 comme 一点儿
 const LEVEL = new Map();
-for (const lv of [2, 1]) for (const e of HSK[lv]) for (const p of e.split('……').filter(Boolean)) LEVEL.set(p, Number(lv));
+for (const lv of [3, 2, 1]) for (const e of HSK[lv]) for (const p of e.split('……').filter(Boolean)) LEVEL.set(p, Number(lv));
 export const hskKey = h => [h, h.replace(/儿$/, ''), `${h}儿`].find(k => LEVEL.has(k)) || null;
 export const hskOf = h => LEVEL.get(hskKey(h)) || 0;

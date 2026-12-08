@@ -9,9 +9,21 @@ import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
 import { hskOf } from '../hsk.js';
+import { exampleOf } from '../exemples.js';
 
 // Étiquette du niveau HSK (examen officiel) d'un mot, s'il est dans les niveaux 1 ou 2
 const hskTag = w => (hskOf(w.hanzi) ? `<span class="hsk-tag">HSK ${hskOf(w.hanzi)}</span>` : '');
+
+// Phrase d'exemple du mot, avec sa voix
+function exampleHTML(w, cls = '') {
+  const e = exampleOf(w.hanzi);
+  return e ? `
+    <div class="card word-ex ${cls}">
+      <p class="eyebrow">${tx('Exemple')}</p>
+      <div class="word-ex-line"><span class="hz">${hz(e.h, e.py)}</span>${sayBtn(e.h)}</div>
+      <p class="small muted">${esc(e.fr)}</p>
+    </div>` : '';
+}
 
 export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
 
@@ -166,7 +178,8 @@ export function flashcardHTML() {
       <button class="btn again" data-act="card-again">${tx('À revoir')}</button>
       ${sayBtn(w.hanzi, tx('Écouter'), 'mid')}
       <button class="btn know" data-act="card-know">${tx('Je sais')}</button>
-    </div>`;
+    </div>
+    ${exampleHTML(w, `flash-ex ${c.flipped ? '' : 'hidden'}`)}`;
 }
 
 /* ---------- Fiches détaillées ---------- */
@@ -220,6 +233,7 @@ export function openWord(w) {
       </div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}
+      ${exampleHTML(w)}
       ${explained ? `<div class="card"><h4>${tx('Comment c’est construit')}</h4><ul class="explain">${explained}</ul></div>` : ''}
       ${writingBlock(shown)}
     </div>`);
@@ -287,6 +301,7 @@ export const motsActions = {
     c.flipped = !c.flipped;
     $('.flash').classList.toggle('flipped', c.flipped);
     $('.card-actions').classList.toggle('hidden', !c.flipped);
+    $('.flash-ex')?.classList.toggle('hidden', !c.flipped);
     if (c.flipped) autoSpeak(c.queue[c.pos].hanzi);
   },
   'card-know'() { const c = state.cards; review(c.queue[c.pos], true); reward('card-ok'); c.known++; c.pos++; c.flipped = false; rerender(); },

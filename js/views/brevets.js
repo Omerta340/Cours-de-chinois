@@ -6,6 +6,7 @@ import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state
 import { brevetOf, saveBrevet, reward, sealHTML, profile, avatarHTML, gradeOf, levelInfo, xp, coins } from '../game.js';
 import { makeChoice, buildOrder } from './quiz.js';
 import { locale, tx } from '../i18n.js';
+import { hskRowsHTML, hskViewHTML, hskActions } from './hsk-examen.js';
 
 // Le brevet d'une unité porte le même nom que l'unité
 export const BREVETS = [
@@ -81,6 +82,7 @@ export function examResultHTML(s) {
 /* ---------- Écran « Examens » (onglet Jouer) ---------- */
 
 export function viewBrevets() {
+  if (state.hsk) return hskViewHTML();
   const lessonsDone = LESSONS.filter(l => isLessonDone(l.id)).length;
   if (lessonsDone < 2) {
     return `
@@ -90,7 +92,8 @@ export function viewBrevets() {
         <p class="muted">${tx('Terminez 2 unités de la série pour débloquer les examens impériaux.')}</p>
         <div class="bar"><i style="width:${lessonsDone * 50}%"></i></div>
         <p class="small muted">${tx('{k} / 2 unités', { k: lessonsDone })}</p>
-      </div>`;
+      </div>
+      ${hskRowsHTML()}`;
   }
   const exams = EXAMS.map((e, i) => {
     const r = brevetOf(e.id);
@@ -127,7 +130,8 @@ export function viewBrevets() {
         const r = brevetOf(b.id);
         return `<button class="brevet-tile done" data-act="diploma" data-id="${b.id}">${sealHTML(b.zh)}<b>${b.title}</b><small>✓ ${r.score}/${r.total}</small></button>`;
       }).join('')}</div>` : ''}
-    </section>`;
+    </section>
+    ${hskRowsHTML()}`;
 }
 
 /* ---------- Diplôme ---------- */
@@ -166,6 +170,7 @@ function diplomaHTML(id) {
 }
 
 export const brevetsActions = {
+  ...hskActions,
   'quiz-sec'(el) { state.quizSec = el.dataset.id; save('quizSec', el.dataset.id); rerender(false); },
   'brevet-open'(el) {
     if (brevetOf(el.dataset.id)) { openSheet(diplomaHTML(el.dataset.id)); return; }

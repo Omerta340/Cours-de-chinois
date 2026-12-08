@@ -217,6 +217,7 @@ export const THEME_SEALS = {
   all: '全', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
   mots: '问', objets: '物', corps: '身', couleurs: '色', transports: '行', loisirs: '乐', travail: '学',
   achats: '买', ville: '城', nature: '天', emotions: '心', cuisine: '菜',
+  'h3-vie': '居', 'h3-ecole': '校', 'h3-voyage': '季', 'h3-gens': '友', 'h3-temps': '序', 'h3-liens': '连',
 };
 export const themeSeal = (id, cls = '') => `<span class="theme-seal ${cls}" aria-hidden="true">${showHz(THEME_SEALS[id] || '字')}</span>`;
 

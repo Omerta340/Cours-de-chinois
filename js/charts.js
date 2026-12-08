@@ -138,7 +138,7 @@ export function hskBars() {
   for (const w of WORDS) { const k = hskKey(w.hanzi); if (k) byKey.set(k, [...(byKey.get(k) || []), w]); }
   // Une entrée compte quand chacune de ses parties (因为……所以……) a un mot qui remplit la condition
   const every = (e, ok) => e.split('……').filter(Boolean).every(p => (byKey.get(p) || []).some(ok));
-  return [1, 2].map(lv => {
+  return [1, 2, 3].map(lv => {
     const taught = HSK[lv].filter(e => every(e, () => true));
     const total = taught.length;
     const m = taught.filter(e => every(e, isMastered)).length;

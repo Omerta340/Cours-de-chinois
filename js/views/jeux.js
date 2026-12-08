@@ -25,6 +25,8 @@ export const GAMES = [
   { id: 'menu', title: tx('Lire un menu'), zh: '菜单', icon: 'baguettes', desc: tx('Un nom de plat en caractères : de quel plat s’agit-il ?') },
   { id: 'saveurs', title: tx('Quiz des saveurs'), zh: '五味', icon: 'bol', desc: tx('Piquant, sucré, aigre-doux… Quel goût a ce plat ?') },
   { id: 'regions', title: tx('D’où vient ce plat ?'), zh: '八大菜系', icon: 'carte', desc: tx('Retrouvez la région d’origine de chaque plat.') },
+  { id: 'sons', title: tx('Lequel avez-vous entendu ?'), zh: '辨音', icon: 'casque', desc: tx('zh ou z, ü ou u, an ou ang, 2e ou 3e ton… Entraînez votre oreille.') },
+  { id: 'clavier', title: tx('Écrire comme les Chinois'), zh: '打字', icon: 'caractere', desc: tx('Tapez le pinyin, puis choisissez le bon caractère, comme sur un téléphone.') },
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
 // Deux jeux qui vivent ailleurs, lancés aussi d'ici : le jeu de rôle (ouvert par-dessus Jouer) et les duels (Profil › Amis)
@@ -692,6 +694,125 @@ function cuisineHTML(g) {
       <button class="btn wide" data-act="cuq-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
 }
 
+/* =========================================================
+   9. Lequel avez-vous entendu ? Deux syllabes proches, une seule entendue
+   ========================================================= */
+
+// Les sons que l'oreille française confond le plus
+const TIP_RETRO = () => tx('zh, ch, sh, r : la langue se recourbe vers l’arrière. z, c, s : la langue reste derrière les dents.');
+const TIP_NASAL = () => tx('-n : la langue touche le haut des dents. -ng : le son vient du fond, la bouche reste ouverte.');
+const TIP_SOUFFLE = () => tx('p, t, k : avec un souffle d’air. b, d, g : sans souffle, presque comme p, t, k en français.');
+const SONS = [
+  ['找', 'zhao3', '早', 'zao3', TIP_RETRO],
+  ['是', 'shi4', '四', 'si4', TIP_RETRO],
+  ['出', 'chu1', '粗', 'cu1', TIP_RETRO],
+  ['七', 'qi1', '吃', 'chi1', () => tx('q : « tch » langue à plat, contre les dents du bas. ch : « tch » langue recourbée.')],
+  ['西', 'xi1', '师', 'shi1', () => tx('x : entre « s » et « ch », langue à plat. sh : « ch » langue recourbée.')],
+  ['鸡', 'ji1', '知', 'zhi1', () => tx('j : « dj » langue à plat. zh : « dj » langue recourbée.')],
+  ['绿', 'lv4', '路', 'lu4', () => tx('ü se dit comme le « u » français ; u se dit « ou ».')],
+  ['女', 'nv3', '努', 'nu3', () => tx('ü se dit comme le « u » français ; u se dit « ou ».')],
+  ['半', 'ban4', '棒', 'bang4', TIP_NASAL],
+  ['饭', 'fan4', '放', 'fang4', TIP_NASAL],
+  ['身', 'shen1', '生', 'sheng1', TIP_NASAL],
+  ['心', 'xin1', '星', 'xing1', TIP_NASAL],
+  ['爸', 'ba4', '怕', 'pa4', TIP_SOUFFLE],
+  ['肚', 'du4', '兔', 'tu4', TIP_SOUFFLE],
+  ['哥', 'ge1', '科', 'ke1', TIP_SOUFFLE],
+  ['多', 'duo1', '都', 'dou1', () => tx('uo se dit « ouo » ; ou se dit « o-ou », comme « go » en anglais.')],
+  ['日', 'ri4', '力', 'li4', () => tx('r : proche du « j » de « jour », langue recourbée ; l : comme en français.')],
+  ['麻', 'ma2', '马', 'ma3', () => tx('2e ton : monte, comme une question. 3e ton : descend tout bas, puis remonte.')],
+  ['汤', 'tang1', '糖', 'tang2', () => tx('1er ton : haut et plat. 2e ton : monte, comme une question.')],
+  ['买', 'mai3', '卖', 'mai4', () => tx('3e ton : très bas. 4e ton : tombe d’un coup, comme un ordre.')],
+];
+export const SONS_TEXTES = SONS.flatMap(p => [[p[0], p[1]], [p[2], p[3]]]);
+
+function startSons() {
+  const list = shuffle(SONS).slice(0, 10).map(p => ({ p, k: Math.random() < 0.5 ? 0 : 2, picked: null }));
+  state.game = { id: 'sons', emoji: 'casque', list, pos: 0, score: 0, end: false };
+  setTimeout(saySons, 400);
+}
+function saySons() { const g = state.game; if (g?.id === 'sons' && !g.end) { const q = g.list[g.pos]; speak(q.p[q.k]); } }
+
+function sonsHTML(g) {
+  if (g.end) {
+    return topHTML(tx('Lequel avez-vous entendu ?')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Une oreille parfaite !') : tx('Bien écouté !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} justes', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
+  }
+  const q = g.list[g.pos];
+  const answered = q.picked !== null;
+  const opts = [0, 2].map(k => {
+    const cls = answered && k === q.k ? 'right' : answered && k === q.picked ? 'wrong' : '';
+    return `<button class="opt sons-opt ${cls}" data-act="sons-pick" data-k="${k}" ${answered ? 'disabled' : ''}>
+      <span class="hz big">${hz(q.p[k])}</span><span>${pinyinHTML(q.p[k + 1])}</span></button>`;
+  }).join('');
+  return `${topHTML(tx('Lequel avez-vous entendu ?'), `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${tx('Écoutez bien, puis touchez la syllabe entendue')}</p>
+    <div class="card prompt small-prompt"><button class="play-big" data-act="sons-say" aria-label="${tx('Réécouter')}">${icon('sound')}</button></div>
+    <div class="opts sons-opts">${opts}</div>
+    ${answered ? `
+      <div class="quiz-fb ${q.picked === q.k ? 'ok' : 'ko'} column"><b>${q.picked === q.k ? tx('Bravo !') : tx('Presque…')}</b>
+        <span class="small">${q.p[4]()}</span>
+        <span class="row-center small">${tx('Comparez :')} ${[0, 2].map(k => `${sayBtn(q.p[k])} ${pinyinHTML(q.p[k + 1])}`).join(' ')}</span></div>
+      <button class="btn wide" data-act="sons-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
+}
+
+/* =========================================================
+   10. Écrire comme les Chinois : pinyin tapé sans les tons, puis choix du bon caractère (clavier de téléphone)
+   ========================================================= */
+
+let lexique = null;
+// Tous les mots de l'app (un par écriture), avec leur pinyin en lettres seules
+const imeLex = () => (lexique ||= [...new Map(WORDS.filter(w => [...w.hanzi].length <= 4).map(w => [w.hanzi, w])).values()]
+  .map(w => ({ w, k: letters(w.py) })));
+// Candidats proposés pour les lettres tapées : d'abord les pinyins exacts, puis les plus courts qui commencent pareil
+export function imeCandidates(typed, max = 8) {
+  const t = letters(typed);
+  if (!t) return [];
+  return imeLex().filter(x => x.k.startsWith(t)).sort((a, b) => (b.k === t) - (a.k === t) || a.k.length - b.k.length).slice(0, max).map(x => x.w);
+}
+
+function startClavier() {
+  const words = shuffle(pool(8, w => [...w.hanzi].length <= 3 && /[1-4]/.test(w.py) && shortFr(w)));
+  state.game = { id: 'clavier', emoji: 'caractere', list: words.slice(0, 8).map(w => ({ w, typed: '', picked: null })), pos: 0, score: 0, end: false };
+}
+const imeCandsHTML = q => {
+  const c = imeCandidates(q.typed);
+  return c.length ? c.map(w => `<button class="ime-cand" data-act="ime-pick" data-h="${esc(w.hanzi)}"><span class="hz">${hz(w.hanzi)}</span></button>`).join('')
+    : `<span class="muted small">${q.typed ? tx('Aucun mot ne commence ainsi.') : tx('Les caractères proposés s’affichent ici.')}</span>`;
+};
+
+function clavierHTML(g) {
+  if (g.end) {
+    return topHTML(tx('Écrire comme les Chinois')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Vous écrivez comme un Chinois !') : tx('Bien joué !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} justes', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
+  }
+  const q = g.list[g.pos];
+  const done = q.picked !== null;
+  const ok = q.picked === q.w.hanzi;
+  const chosen = done && !ok ? WORDS.find(w => w.hanzi === q.picked) : null;
+  return `${topHTML(tx('Écrire comme les Chinois'), `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${tx('Écrivez ce mot en chinois')}</p>
+    <div class="card prompt small-prompt"><b class="fr-big">${esc(q.w.fr)}</b>${sayBtn(q.w.hanzi)}</div>
+    <p class="small center muted">${tx('Tapez le pinyin sans les tons (ü s’écrit v), puis choisissez le bon caractère, comme sur un téléphone en Chine.')}</p>
+    <div class="ime-box">
+      <input id="ime-input" class="text-input" value="${esc(q.typed)}" ${done ? 'disabled' : ''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="pinyin" aria-label="${tx('Pinyin')}">
+      <div class="ime-cands" id="ime-cands">${done ? '' : imeCandsHTML(q)}</div>
+    </div>
+    ${done ? `
+      <div class="quiz-fb ${ok ? 'ok' : 'ko'} column"><b>${ok ? tx('Bravo !') : tx('C’était :')}</b>
+        <span class="hz big">${hz(q.w.hanzi, q.w.py)}</span><span>${pinyinHTML(q.w.py)} · ${esc(q.w.fr)}</span>
+        ${chosen ? `<span class="small">${tx('Vous avez choisi {h} : {fr}', { h: `<span class="hz">${hz(chosen.hanzi)}</span>`, fr: esc(chosen.fr) })}</span>` : ''}</div>
+      <button class="btn wide" data-act="ime-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
+}
+document.addEventListener('input', e => {
+  const g = state.game;
+  if (e.target.id !== 'ime-input' || g?.id !== 'clavier') return;
+  const q = g.list[g.pos];
+  q.typed = e.target.value;
+  const box = $('#ime-cands');
+  if (box) box.innerHTML = imeCandsHTML(q);
+});
+
 /* ---------- Vue et actions ---------- */
 
 export function viewJeux() {
@@ -708,11 +829,13 @@ export function viewJeux() {
   if (g.id === 'proverbes') return proverbesHTML(g);
   if (g.id === 'dictee') return dicteeHTML(g);
   if (g.id === 'prix') return prixHTML(g);
+  if (g.id === 'sons') return sonsHTML(g);
+  if (g.id === 'clavier') return clavierHTML(g);
   if (CUI[g.id]) return cuisineHTML(g);
   return assembleurHTML(g);
 }
 
-const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix,
+const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix, sons: startSons, clavier: startClavier,
   menu: () => startCuisine('menu'), saveurs: () => startCuisine('saveurs'), regions: () => startCuisine('regions'), commande: () => startCuisine('commande') };
 // Lancer un jeu depuis un autre écran (le recueil de proverbes)
 export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
@@ -786,6 +909,55 @@ export const jeuxActions = {
     window.scrollTo(0, 0);
   },
   'prix-say'() { sayPrix(); },
+  'sons-say'() { saySons(); },
+  'sons-pick'(el) {
+    const g = state.game;
+    const q = g?.list[g.pos];
+    if (!q || q.picked !== null) return;
+    q.picked = Number(el.dataset.k);
+    const ok = q.picked === q.k;
+    if (ok) g.score++;
+    sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok);
+    rerender();
+  },
+  'sons-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) { g.pos++; setTimeout(saySons, 250); }
+    else {
+      g.end = true;
+      g.newBest = setBest('sons', g.score);
+      if (g.score) reward('game', { id: 'sons', xp: 10 + g.score * 4 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
+  'ime-pick'(el) {
+    const g = state.game;
+    const q = g?.list[g.pos];
+    if (!q || q.picked !== null) return;
+    q.picked = el.dataset.h;
+    const ok = q.picked === q.w.hanzi;
+    if (ok) g.score++;
+    sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok);
+    speak(q.w.hanzi);
+    rerender();
+  },
+  'ime-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) g.pos++;
+    else {
+      g.end = true;
+      g.newBest = setBest('clavier', g.score);
+      if (g.score) reward('game', { id: 'clavier', xp: 10 + g.score * 6 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
+    if (!g.end) setTimeout(() => $('#ime-input')?.focus(), 50);
+  },
   'cuq-pick'(el) {
     const g = state.game;
     const q = g?.list[g.pos];

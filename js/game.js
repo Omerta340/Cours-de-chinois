@@ -441,7 +441,7 @@ export function countAnswer(ok, { tone = null } = {}) {
 export function reward(event, ctx = {}) {
   // Retour sonore immédiat
   if (/-ok$/.test(event)) { sfx('ok'); buzz(10); } else if (/-ko$/.test(event)) { sfx('ko'); buzz([30, 40, 30]); }
-  else if (event === 'lesson' || event === 'brevet' || event === 'exam') firecrackers('grande');
+  else if (event === 'lesson' || event === 'brevet' || event === 'exam' || event === 'hsk') firecrackers('grande');
   else if (event === 'game' || event === 'story' || event === 'scene') { victory('moyenne'); confetti({ count: 45 }); }
   else if (event === 'trace') { victory('petite'); confetti({ count: 45 }); }
   else if (event === 'fete-mission') victory('petite');
@@ -485,6 +485,7 @@ export function reward(event, ctx = {}) {
       break;
     }
     case 'exam': gain(300, 150, tx('Examen impérial réussi !')); break;
+    case 'hsk': gain(200, 80, tx('Examen HSK réussi !')); break;
     case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), tx('Scène réussie !')); tire('scene'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, tx('Sans faute !'));
@@ -847,7 +848,8 @@ export function unlockFacts() {
     streak: streak(),
     words: WORDS.filter(isMastered).length,
     brevets: Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length,
-    stories: Object.keys(load('stories', {})).length,
+    // Les histoires seules, sans les chapitres du feuilleton
+    stories: Object.keys(load('stories', {})).filter(id => !id.startsWith('f-')).length,
     tasted: load('gourmet', []).length,
     games: Object.keys(c.games || {}).length,
     tones: c.tones || 0,

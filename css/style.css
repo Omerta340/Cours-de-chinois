@@ -3257,7 +3257,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* ---------- Dictée ---------- */
 .dict-row { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
 .dict-row .text-input { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
-.g-dictee .game-icon, .g-prix .game-icon { display: inline-grid; }
+.g-dictee .game-icon, .g-prix .game-icon, .g-sons .game-icon, .g-clavier .game-icon { display: inline-grid; }
 
 /* ---------- Parcours des thèmes hors série ---------- */
 .bonus-card { margin: 0 0 12px; display: grid; gap: 8px; }
@@ -3618,3 +3618,31 @@ button.mascot-panda:active { transform: scale(.94); }
 .rp-pro-label { font-weight: 700; color: var(--accent); }
 .story-ear { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-weight: 600; }
 .new-dot { display: inline-block; width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
+/* Phrase d'exemple d'un mot (fiche et cartes) */
+.word-ex { text-align: left; margin-top: 12px; }
+.word-ex-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 2px; }
+.word-ex-line .hz { font-size: 20px; line-height: 1.9; }
+.word-ex .small { margin: 0; }
+/* Jeux « Lequel avez-vous entendu ? » et « Écrire comme les Chinois » */
+.sons-opts .opt { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 110px; }
+.quiz-fb .row-center { flex-wrap: wrap; gap: 6px; }
+.ime-box { display: grid; gap: 8px; margin: 10px 0; }
+.ime-box .text-input { margin: 0; font-size: 18px; }
+.ime-cands { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; }
+.ime-cand { min-width: 52px; height: 52px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+.ime-cand .hz { font-size: 24px; }
+.ime-cand:active { transform: scale(.95); }
+/* Examen blanc HSK */
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.hsk-clock { font-variant-numeric: tabular-nums; font-weight: 700; }
+.hsk-clock.low { color: var(--ko); }
+.hsk-sentence { font-size: 24px; line-height: 2; text-align: center; }
+.hsk-blank { color: var(--accent); }
+.opts.hsk-hz .opt { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 76px; }
+.opts.hsk-hz .opt .hz { font-size: 30px; }
+.opts.hsk-one { grid-template-columns: 1fr; }
+.hsk-result .hsk-total { font-size: 18px; margin: 4px 0; }
+.hsk-result .hsk-total b { font-size: 40px; font-family: var(--title-font); }
+.hsk-parts { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; }
+/* Feuilleton : image du chapitre */
+.feuil-img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; margin: 4px 0 12px; }
