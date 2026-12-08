@@ -1,6 +1,6 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
 import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
-import { levelOf, isMastered, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
+import { levelOf, isMastered, isSeen, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice } from '../speech.js';
 import { speakResultHTML, micLevel } from './record.js';
@@ -25,7 +25,8 @@ function exampleHTML(w, cls = '') {
     </div>` : '';
 }
 
-export const themeWords = id => (id === 'all' ? WORDS : WORDS.filter(w => w.theme === id));
+// « Tous » : les mots de base, plus ceux des HSK 4 à 6 déjà vus (sinon la liste aurait des milliers de mots)
+export const themeWords = id => (id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : WORDS.filter(w => w.theme === id));
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
@@ -42,20 +43,29 @@ export function themePicker(current, act) {
 }
 
 function themeSheetHTML(current, act) {
-  const all = [{ id: 'all', name: tx('Tous'), icon: 'etoile' }, ...THEMES];
+  const tile = (t, name = t.name) => {
+    const ws = themeWords(t.id);
+    const m = ws.filter(isMastered).length;
+    return `<button class="theme-tile ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
+      ${themeSeal(t.id, 'tt-icon')}
+      <b>${name}</b>
+      <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
+      <small>${tx('{m}/{n} maîtrisés', { m, n: ws.length })}</small>
+    </button>`;
+  };
+  // Les thèmes des HSK 4 à 6 : repliés, un groupe par niveau
+  const levels = [...new Set(THEMES.map(t => t.lv).filter(Boolean))];
   return `
     <div class="sheet-list">
       <h2>${tx('Choisir un thème')}</h2>
-      <div class="theme-grid">${all.map(t => {
-        const ws = themeWords(t.id);
-        const m = ws.filter(isMastered).length;
-        return `<button class="theme-tile ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
-          ${themeSeal(t.id, 'tt-icon')}
-          <b>${t.name}</b>
-          <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
-          <small>${tx('{m}/{n} maîtrisés', { m, n: ws.length })}</small>
-        </button>`;
-      }).join('')}</div>
+      <div class="theme-grid">${[{ id: 'all', name: tx('Tous'), icon: 'etoile' }, ...THEMES.filter(t => !t.lv)].map(t => tile(t)).join('')}</div>
+      ${levels.map(lv => {
+        const ts = THEMES.filter(t => t.lv === lv), ws = WORDS.filter(w => w.lv === lv);
+        return `<details class="coll-more" ${ts.some(t => t.id === current) ? 'open' : ''}>
+          <summary>HSK ${lv} · ${tx('{m}/{n} maîtrisés', { m: ws.filter(isMastered).length, n: ws.length })}</summary>
+          <div class="theme-grid">${ts.map(t => tile(t, t.name.replace(/^HSK \d · /, ''))).join('')}</div>
+        </details>`;
+      }).join('')}
     </div>`;
 }
 

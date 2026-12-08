@@ -1,6 +1,6 @@
 // Duels entre amis, en différé : je joue 10 questions, mon ami a 3 jours pour jouer les mêmes.
 // Le gagnant reçoit 30 pièces (15 chacun en cas d'égalité). Passe par le serveur (docs/serveur-sauvegarde-duels.sql).
-import { WORDS } from '../data.js';
+import { WORDS, CORE } from '../data.js';
 import { esc, hz, icon, art, load, save, toast, state, rerender, openSheet, closeSheet, shuffle } from '../core.js';
 import { isLessonDone } from '../store.js';
 import { xp, coins, earnCoins, profile } from '../game.js';
@@ -100,7 +100,7 @@ function start(questions, duel) {
   state.tab = 'quiz';
   state.quizSec = 'entrainement';
   state.quiz.session = {
-    mode: 'mix', diff: 'normal', questions: qs, pool: WORDS, base: qs.length, pos: 0, score: 0, errors: [], combo: 0,
+    mode: 'mix', diff: 'normal', questions: qs, pool: CORE, base: qs.length, pos: 0, score: 0, errors: [], combo: 0,
     lives: null, over: false, ended: false, xp0: xp(), coins0: coins(), noRetry: true, noHints: true, duel: { ...duel, compact: questions, status: null },
   };
   rerender(false);

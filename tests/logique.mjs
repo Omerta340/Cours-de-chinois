@@ -91,7 +91,7 @@ await test('restaurant du village : 12 plats par semaine, les 48 en 4 semaines, 
   assert.equal(seen.size, PLATS.length, 'tous les plats passent à la carte');
 });
 
-await test('HSK : 150 + 149 + 298 entrées, tout le HSK 1 à 3 dans l’app, avec voix et tracés ; 这儿 et 一点 reconnus ; « Nouveau » vise de vrais contenus', async () => {
+await test('HSK : 150 + 149 + 298 + 600 entrées, tout le HSK 1 à 4 dans l’app, avec voix et tracés ; 这儿 et 一点 reconnus ; « Nouveau » vise de vrais contenus', async () => {
   const { HSK, hskOf, hskKey } = await import('../js/hsk.js');
   const { HAS_VOIX, HAS_AUDIO } = await import('../js/audio-index.js');
   const { toTrad } = await import('../js/trad.js');
@@ -101,12 +101,13 @@ await test('HSK : 150 + 149 + 298 entrées, tout le HSK 1 à 3 dans l’app, ave
   assert.equal(HSK[1].length, 150);
   assert.equal(HSK[2].length, 149);
   assert.equal(HSK[3].length, 298);
-  assert.deepEqual(['女儿', '这儿', '一点', '因为', '熊猫', '老虎'].map(hskOf), [1, 1, 1, 2, 3, 0]);
+  assert.equal(HSK[4].length, 600);
+  assert.deepEqual(['女儿', '这儿', '一点', '因为', '熊猫', '老虎', '火锅'].map(hskOf), [1, 1, 1, 2, 3, 4, 0]);
   const lv1 = new Set(WORDS.filter(w => hskOf(w.hanzi) === 1).map(w => w.hanzi.replace(/儿$/, '')));
   assert.ok(HSK[1].every(e => lv1.has(e.replace(/儿$/, ''))), 'chaque mot du HSK 1 est enseigné');
   const keys = new Set(WORDS.map(w => hskKey(w.hanzi)));
-  const absents = [...HSK[2], ...HSK[3]].filter(e => !e.split('……').filter(Boolean).every(p => keys.has(p)));
-  assert.deepEqual(absents, [], 'chaque mot du HSK 2 et du HSK 3 est enseigné');
+  const absents = [...HSK[2], ...HSK[3], ...HSK[4]].filter(e => !e.split('……').filter(Boolean).every(p => keys.has(p)));
+  assert.deepEqual(absents, [], 'chaque mot des HSK 2 à 4 est enseigné');
   assert.equal(hskOf('地'), 3);
   for (const w of WORDS.filter(x => hskOf(x.hanzi) >= 2)) {
     assert.ok(HAS_VOIX.has(w.hanzi) || HAS_AUDIO.has(w.hanzi), `${w.hanzi} a sa voix`);

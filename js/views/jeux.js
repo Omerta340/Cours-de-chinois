@@ -761,8 +761,8 @@ function sonsHTML(g) {
    ========================================================= */
 
 let lexique = null;
-// Tous les mots de l'app (un par écriture), avec leur pinyin en lettres seules
-const imeLex = () => (lexique ||= [...new Map(WORDS.filter(w => [...w.hanzi].length <= 4).map(w => [w.hanzi, w])).values()]
+// Les mots de base et ceux déjà vus (un par écriture), avec leur pinyin en lettres seules ; refait à chaque partie
+const imeLex = () => (lexique ||= [...new Map(WORDS.filter(w => [...w.hanzi].length <= 4 && (!w.lv || isSeen(w))).map(w => [w.hanzi, w])).values()]
   .map(w => ({ w, k: letters(w.py) })));
 // Candidats proposés pour les lettres tapées : d'abord les pinyins exacts, puis les plus courts qui commencent pareil
 export function imeCandidates(typed, max = 8) {
@@ -772,6 +772,7 @@ export function imeCandidates(typed, max = 8) {
 }
 
 function startClavier() {
+  lexique = null;
   const words = shuffle(pool(8, w => [...w.hanzi].length <= 3 && /[1-4]/.test(w.py) && shortFr(w)));
   state.game = { id: 'clavier', emoji: 'caractere', list: words.slice(0, 8).map(w => ({ w, typed: '', picked: null })), pos: 0, score: 0, end: false };
 }

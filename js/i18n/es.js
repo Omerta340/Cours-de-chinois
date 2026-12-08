@@ -2238,7 +2238,7 @@ export default {
   "Bao se fatigue avec les mini-jeux, les scènes, les duels et, un peu, les séries. Offrez-lui de quoi reprendre des forces.": "Bao se cansa con los minijuegos, las escenas, los duelos y, un poco, el curso. Ofrécele algo para recuperar fuerzas.",
   "Nouveau": "Nuevo",
   "Niveaux HSK": "Niveles HSK",
-  "Le HSK est l’examen officiel de chinois. Voici où vous en êtes de ses trois premiers niveaux.": "El HSK es el examen oficial de chino. Así vas en sus tres primeros niveles.",
+  "Le HSK est l’examen officiel de chinois. Voici où vous en êtes, niveau par niveau.": "El HSK es el examen oficial de chino. Así vas, nivel por nivel.",
   "HSK {lv} : {m} maîtrisé, {s} en cours, sur {total}|HSK {lv} : {m} maîtrisés, {s} en cours, sur {total}": "HSK {lv}: {m} dominada, {s} en curso, de {total}|HSK {lv}: {m} dominadas, {s} en curso, de {total}",
   "L’app enseigne {k} des {n} mots du HSK {lv}.": "La app enseña {k} de las {n} palabras del HSK {lv}.",
   "Sans aide": "Sin ayuda",

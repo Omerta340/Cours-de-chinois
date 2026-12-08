@@ -115,7 +115,8 @@ export function accuracyChart(stats) {
 /* ---------- 4. Mots par thème : barres empilées (maîtrisés / en cours) ---------- */
 
 export function themeBars() {
-  return THEMES.map(t => {
+  // Les thèmes des HSK 4 à 6 n'apparaissent qu'une fois commencés
+  return THEMES.filter(t => !t.lv || WORDS.some(w => w.theme === t.id && isSeen(w))).map(t => {
     const ws = WORDS.filter(w => w.theme === t.id);
     const total = ws.length;
     const m = ws.filter(isMastered).length;
@@ -138,7 +139,7 @@ export function hskBars() {
   for (const w of WORDS) { const k = hskKey(w.hanzi); if (k) byKey.set(k, [...(byKey.get(k) || []), w]); }
   // Une entrée compte quand chacune de ses parties (因为……所以……) a un mot qui remplit la condition
   const every = (e, ok) => e.split('……').filter(Boolean).every(p => (byKey.get(p) || []).some(ok));
-  return [1, 2, 3].map(lv => {
+  return Object.keys(HSK).map(lv => {
     const taught = HSK[lv].filter(e => every(e, () => true));
     const total = taught.length;
     const m = taught.filter(e => every(e, isMastered)).length;

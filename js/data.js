@@ -4,6 +4,7 @@
 // (dictionnaires js/i18n/*-contenu.js, voir js/i18n.js).
 import { tx, isFr } from './i18n.js';
 import { PLATS } from './cuisine.js';
+import HSK_PLUS from './hsk-plus.js';
 
 const T = s => (s ? tx(s) : s);
 
@@ -842,6 +843,7 @@ export const THEMES = [
     ['一边', 'yi4 bian1', 'tout en (faisant autre chose)', '一边吃饭一边看电视 = manger en regardant la télé.'],
     ['起来', 'qi3 lai5', 'se lever ; se mettre à', '笑起来 = se mettre à rire.'],
   ]},
+  ...HSK_PLUS,
 ];
 
 if (!isFr) for (const t of THEMES) {
@@ -854,8 +856,10 @@ THEMES.push({ id: 'cuisine', name: tx('Cuisine chinoise'), icon: 'bol', extra: t
 
 // Liste à plat de tous les mots
 export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => ({
-  id: hanzi + '|' + py, hanzi, py, fr, note, theme: t.id,
+  id: hanzi + '|' + py, hanzi, py, fr, note, theme: t.id, lv: t.lv,
 })));
+// Les mots de base (sans les HSK 4 à 6) : c'est là qu'on pioche les mauvaises réponses et les listes « Tous »
+export const CORE = WORDS.filter(w => !w.lv);
 
 // Les 5 tons. Contour : niveaux de hauteur (1 = grave, 5 = aigu), échelle de Chao.
 export const TONES = [

@@ -1,6 +1,6 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
-import { WORDS, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
-import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, THEME_SEALS } from '../core.js';
+import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
+import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
@@ -25,7 +25,7 @@ const PART_NAMES_TONES = [tx('Les 4 tons'), tx('Le ton neutre'), tx('Quand les t
 
 function runOf(questions, serie, extra = {}) {
   return {
-    mode: 'mix', diff: 'facile', questions, pool: WORDS, base: questions.filter(q => !q.info).length,
+    mode: 'mix', diff: 'facile', questions, pool: CORE, base: questions.filter(q => !q.info).length,
     pos: 0, score: 0, errors: [], combo: 0, lives: null, over: false, ended: false, xp0: xp(), coins0: coins(),
     serie, ...extra,
   };
@@ -62,7 +62,7 @@ function tonePyItems(n) {
 const soundOf = w => w.py.replace(/\|/g, ' ').replace(/[1-5]/g, '').trim();
 const tonesSeq = w => w.py.replace(/[^1-5]/g, '');
 const SOUNDS = new Map();
-WORDS.forEach(w => { if (/[1-4]/.test(w.py)) SOUNDS.set(soundOf(w), [...(SOUNDS.get(soundOf(w)) || []), w]); });
+CORE.forEach(w => { if (/[1-4]/.test(w.py)) SOUNDS.set(soundOf(w), [...(SOUNDS.get(soundOf(w)) || []), w]); });
 const twinsOf = w => (SOUNDS.get(soundOf(w)) || []).filter(o => o.hanzi !== w.hanzi && tonesSeq(o) !== tonesSeq(w));
 // On entend l'un des deux mots et on choisit lequel (de préférence avec un « jumeau » déjà appris)
 function pairItem(w, known = []) {
@@ -170,7 +170,7 @@ function buildPart(u, p) {
   }
   const qs = u.kind === 'tones' ? tonesPart(u, p) : wordsPart(u, p);
   // pool : les mots connus, pour les questions reposées après une erreur
-  return runOf(qs, { kind: 'part', unit: u.id, part: p, label: labelOf(u, p) }, { pool: u.theme ? knownWords(u, p) : WORDS });
+  return runOf(qs, { kind: 'part', unit: u.id, part: p, label: labelOf(u, p) }, { pool: u.theme ? knownWords(u, p) : CORE });
 }
 
 // Thème hors série : mêmes exercices que la série, sur une dizaine de mots par partie
@@ -196,7 +196,7 @@ function bonusPart(t, p) {
 }
 function buildBonus(t, p) {
   const { q, known } = bonusPart(t, p);
-  return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · ${tx('Partie {n}', { n: p + 1 })}`, seal: THEME_SEALS[t.id] }, { pool: known });
+  return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · ${tx('Partie {n}', { n: p + 1 })}`, seal: sealOf(t.id) }, { pool: known });
 }
 
 // Mes erreurs : les mots et phrases ratés récemment
@@ -216,7 +216,7 @@ function buildErreurs() {
     const w = WMAP.get(k);
     return w ? choice(w, seenOf(w), modes[i % 3]) : null;
   }).filter(Boolean);
-  return runOf(qs, { kind: 'erreurs', label: tx('Mes erreurs') }, { pool: seen.length >= 4 ? seen : WORDS });
+  return runOf(qs, { kind: 'erreurs', label: tx('Mes erreurs') }, { pool: seen.length >= 4 ? seen : CORE });
 }
 
 // Test de placement : 2 questions par unité, dans l'ordre ; la première erreur arrête le test

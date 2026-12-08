@@ -2238,7 +2238,7 @@ export default {
   "Bao se fatigue avec les mini-jeux, les scènes, les duels et, un peu, les séries. Offrez-lui de quoi reprendre des forces.": "Bao gets tired with mini-games, scenes, duels and, a little, the course. Give him something to get his strength back.",
   "Nouveau": "New",
   "Niveaux HSK": "HSK levels",
-  "Le HSK est l’examen officiel de chinois. Voici où vous en êtes de ses trois premiers niveaux.": "The HSK is the official Chinese exam. Here is where you stand on its first three levels.",
+  "Le HSK est l’examen officiel de chinois. Voici où vous en êtes, niveau par niveau.": "The HSK is the official Chinese exam. Here is where you stand, level by level.",
   "HSK {lv} : {m} maîtrisé, {s} en cours, sur {total}|HSK {lv} : {m} maîtrisés, {s} en cours, sur {total}": "HSK {lv}: {m} mastered, {s} in progress, out of {total}",
   "L’app enseigne {k} des {n} mots du HSK {lv}.": "The app teaches {k} of the {n} HSK {lv} words.",
   "Sans aide": "No help",

@@ -1,5 +1,5 @@
 // Brevets (un par unité de la série, plus la grammaire) et examens impériaux, avec diplôme.
-import { WORDS, DRILL, LESSONS } from '../data.js';
+import { WORDS, CORE, DRILL, LESSONS } from '../data.js';
 import { unitWords } from '../serie.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state, rerender, speak, save, art } from '../core.js';
@@ -37,7 +37,7 @@ function mixedQuestions(pool, count) {
   return shuffle(pool).slice(0, Math.min(count, pool.length)).map((w, i) => {
     let mode = MODES[i % MODES.length];
     if (mode === 'hanzi-py' && !/[1-4]/.test(w.py)) mode = 'hanzi-fr';
-    return { ...makeChoice(w, pool.length >= 4 ? pool : WORDS, mode, 4, { distinct: true }), mode, fresh: !isSeen(w) };
+    return { ...makeChoice(w, pool.length >= 4 ? pool : CORE, mode, 4, { distinct: true }), mode, fresh: !isSeen(w) };
   });
 }
 

@@ -1,4 +1,4 @@
-import { WORDS, DIALOGUES, GRAMMAR, TONES } from '../data.js';
+import { WORDS, CORE, DIALOGUES, GRAMMAR, TONES } from '../data.js';
 import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity, logTone, isSeen } from '../store.js';
@@ -59,15 +59,15 @@ function pickTargets(pool, count) {
 export function buildQuestions(pool, mode, count = 10, nOpts = 4, opts = {}) {
   if (mode === 'hanzi-py') {
     let p = pool.filter(w => tonesOf(w.py).some(t => t !== 5));
-    if (p.length < 4) p = WORDS.filter(w => tonesOf(w.py).some(t => t !== 5));
+    if (p.length < 4) p = CORE.filter(w => tonesOf(w.py).some(t => t !== 5));
     return pickTargets(p, count).map(word => ({ word, options: shuffle([word, ...toneVariants(word.py, nOpts - 1)]), picked: null }));
   }
   if (mode === 'parler') {
     let p = pool.filter(w => [...w.hanzi].length <= 3);
-    if (p.length < 4) p = WORDS.filter(w => [...w.hanzi].length <= 3);
+    if (p.length < 4) p = CORE.filter(w => [...w.hanzi].length <= 3);
     return pickTargets(p, count).map(word => ({ word, ok: null, heard: '', tries: 0 }));
   }
-  if (pool.length < 4) pool = WORDS;
+  if (pool.length < 4) pool = CORE;
   return pickTargets(pool, count).map(word => ({ ...makeChoice(word, pool, mode, nOpts, opts), fresh: !isSeen(word) }));
 }
 
@@ -83,7 +83,7 @@ export function makeChoice(word, pool, mode, nOpts = 4, opts = {}) {
     const near = others.filter(o => ![...o.hanzi].some(c => chars.has(c)));
     others = [...near, ...others.filter(o => !near.includes(o))];
   } else if (opts.distinct) {
-    const far = shuffle(WORDS.filter(o => o !== word && key(o) !== key(word) && ![...o.hanzi].some(c => chars.has(c))
+    const far = shuffle(CORE.filter(o => o !== word && key(o) !== key(word) && ![...o.hanzi].some(c => chars.has(c))
       && (opts.distinct !== 'theme' || o.theme !== word.theme)));
     const near = others.filter(o => ![...o.hanzi].some(c => chars.has(c)));
     others = opts.distinct === 'theme' ? [...far, ...near] : [...near, ...far];
@@ -637,7 +637,7 @@ export function quickSession(diff) {
   const qs = pickTargets(pool, 8).map((w, i) => {
     let mode = QUICK_MODES[i % QUICK_MODES.length];
     if (mode === 'hanzi-py' && !/[1-4]/.test(w.py)) mode = 'hanzi-fr';
-    return { ...makeChoice(w, pool.length >= 4 ? pool : WORDS, mode, nOpts, { distinct: distinctFor(diff) }), mode, fresh: !isSeen(w) };
+    return { ...makeChoice(w, pool.length >= 4 ? pool : CORE, mode, nOpts, { distinct: distinctFor(diff) }), mode, fresh: !isSeen(w) };
   });
   const ord = buildOrder(2).map(q => ({ ...q, mode: 'ordre' }));
   const questions = [...qs.slice(0, 4), ord[0], ...qs.slice(4), ord[1]].filter(Boolean);
@@ -690,7 +690,7 @@ export const quizActions = {
       // Dans la série, les mauvaises réponses restent des mots déjà appris
       const distinct = s.serie ? 'pool' : distinctFor(s.diff);
       if (mode === 'paire') s.questions.push({ ...item, options: shuffle(item.options), picked: null, removed: [], hint: 0, requeued: false, retry: true });
-      else s.questions.push({ ...makeChoice(item.word, s.pool?.length >= 4 ? s.pool : WORDS, mode, item.options.length, { distinct }), mode: item.mode, retry: true, showPy: true });
+      else s.questions.push({ ...makeChoice(item.word, s.pool?.length >= 4 ? s.pool : CORE, mode, item.options.length, { distinct }), mode: item.mode, retry: true, showPy: true });
       item.requeued = true;
     }
     keep(s);

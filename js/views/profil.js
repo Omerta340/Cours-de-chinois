@@ -235,7 +235,7 @@ function statsHTML() {
 
       <div class="card chart-card">
         <h4>${tx('Niveaux HSK')}</h4>
-        <p class="muted small">${tx('Le HSK est l’examen officiel de chinois. Voici où vous en êtes de ses trois premiers niveaux.')}</p>
+        <p class="muted small">${tx('Le HSK est l’examen officiel de chinois. Voici où vous en êtes, niveau par niveau.')}</p>
         <div class="theme-stats">${hskBars()}</div>
       </div>
 
