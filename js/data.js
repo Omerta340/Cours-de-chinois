@@ -65,6 +65,11 @@ export const THEMES = [
     ['同事', 'tong2 shi4', 'collègue'],
     ['邻居', 'lin2 ju1', 'voisin, voisine'],
     ['客人', 'ke4 ren2', 'invité ; client'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['介绍', 'jie4 shao4', 'présenter (quelqu’un)', '我介绍一下 = je me présente, ou je vous présente quelqu’un.'],
+    ['姓', 'xing4', 'avoir pour nom de famille', '我姓王 = mon nom de famille est Wang. 您贵姓？= Quel est votre nom ? (poli)'],
+    ['男', 'nan2', 'homme, masculin', '男人 = un homme ; 男朋友 = un petit ami.'],
+    ['女', 'nv3', 'femme, féminin', '女人 = une femme ; 女朋友 = une petite amie.'],
   ]},
   { id: 'famille', name: 'La famille', icon: 'maison', words: [
     ['爸爸', 'ba4 ba5', 'papa'],
@@ -175,6 +180,8 @@ export const THEMES = [
     ['最近', 'zui4 jin4', 'ces derniers temps'],
     ['马上', 'ma3 shang4', 'tout de suite'],
     ['春节', 'Chun1 jie2', 'la fête du Printemps (Nouvel An chinois)'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['日', 'ri4', 'jour (dans une date écrite)', 'À l’écrit, la date finit par 日 ; à l’oral, on dit 号 : 五月一日 = le 1er mai.'],
   ]},
   { id: 'manger', name: 'Manger', icon: 'nouilles', words: [
     ['吃', 'chi1', 'manger'],
@@ -254,6 +261,9 @@ export const THEMES = [
     ['地方', 'di4 fang5', 'endroit'],
     ['国家', 'guo2 jia1', 'pays'],
     ['上海', 'Shang4 hai3', 'Shanghai', 'Littéralement « sur la mer ».'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['从', 'cong2', 'depuis, à partir de', '从……到…… = de … à … : 从北京到上海.'],
+    ['外', 'wai4', 'dehors, l’extérieur', 'Souvent dans 外面 (dehors) ou 外国 (l’étranger).'],
   ]},
   { id: 'verbes', name: 'Agir', icon: 'course', words: [
     ['去', 'qu4', 'aller'],
@@ -299,6 +309,11 @@ export const THEMES = [
     ['记得', 'ji4 de5', 'se souvenir'],
     ['打开', 'da3 kai1', 'ouvrir'],
     ['关', 'guan1', 'fermer, éteindre'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['一下', 'yi2 xia4', 'un instant, un peu (après un verbe)', 'Adoucit une demande : 看一下 = jeter un œil ; 等一下 = attendez un instant.'],
+    ['正在', 'zheng4 zai4', 'être en train de', '我正在吃饭 = je suis en train de manger.'],
+    ['让', 'rang4', 'laisser, faire faire', '让我看看 = laisse-moi voir.'],
+    ['说话', 'shuo1 hua4', 'parler, discuter', '别说话 = ne parle pas.'],
   ]},
   { id: 'mots', name: 'Questionner', icon: 'question', words: [
     ['这', 'zhe4', 'ce, ceci'],
@@ -336,6 +351,11 @@ export const THEMES = [
     ['可能', 'ke3 neng2', 'peut-être ; possible'],
     ['一定', 'yi2 ding4', 'sûrement, sans faute'],
     ['只', 'zhi3', 'seulement'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['虽然', 'sui1 ran2', 'bien que', '虽然……但是…… = bien que …, (mais) … : les deux vont ensemble.'],
+    ['得', 'de5', 'particule de manière (verbe + 得 + adjectif)', '他说得很好 = il parle bien.'],
+    ['着', 'zhe5', 'particule d’un état qui dure', '门开着 = la porte est (restée) ouverte.'],
+    ['过', 'guo5', 'particule d’expérience (déjà fait)', '我去过中国 = je suis déjà allé en Chine.'],
   ]},
   { id: 'objets', name: 'Décrire', icon: 'ombrelle', words: [
     ['很', 'hen3', 'très'],
@@ -516,6 +536,10 @@ export const THEMES = [
     ['办公室', 'ban4 gong1 shi4', 'bureau (la pièce)'],
     ['经理', 'jing1 li3', 'directeur, responsable'],
     ['会议', 'hui4 yi4', 'réunion'],
+    // Mots du HSK 2 ajoutés en fin de thème (les 15 premiers forment l’unité de la série)
+    ['事情', 'shi4 qing5', 'affaire, chose à faire', '我有事情 = j’ai quelque chose à faire.'],
+    ['错', 'cuo4', 'faux, erroné ; une erreur', '不错 = pas mal, bien ; 你说错了 = tu t’es trompé.'],
+    ['题', 'ti2', 'question, exercice (d’examen)', '这个题很难 = cette question est difficile.'],
   ]},
   // Thèmes hors de la série : on les découvre dans la Bibliothèque (liste et cartes), puis ils reviennent dans les révisions
   { id: 'achats', name: 'Acheter', icon: 'panier', words: [
