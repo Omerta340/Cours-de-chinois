@@ -462,7 +462,7 @@ export function reward(event, ctx = {}) {
     // Tracé (20 à 40 s par caractère) : 20 XP sans faute, 12 sinon ; de mémoire (sans modèle) : 30 ou 18. Les indices réduisent l'XP.
     case 'trace': g.counts.traced++; logActivity(true); gain((ctx.memory ? (ctx.perfect ? 30 : 18) : (ctx.perfect ? 20 : 12)) * (ctx.factor ?? 1)); progressChallenge('trace'); if (ctx.shenpin) unlock('shenpin'); break;
     case 'fete-mission': gain(30, 10, tx('Mission de fête réussie !')); break;
-    case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); break;
+    case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); tire('serie'); break;
     case 'lesson': gain(100, 30, tx('Unité terminée !')); break;
     case 'brevet': gain(150, 60, tx('Brevet obtenu !')); break;
     case 'story': gain(40, 15, tx('Histoire comprise !')); break;

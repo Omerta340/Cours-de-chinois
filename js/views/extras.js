@@ -95,7 +95,7 @@ function energySheetHTML() {
         <button class="link" data-act="shop-open" data-rayon="bao">${tx('Marchander à la boutique')}</button></p>
       <h3 class="section-title">${tx('Ce qui le fatigue')}</h3>
       <ul class="energy-costs">${Object.values(COSTS).map(c => `<li><span>${c.fr}</span><b>−${c.n}</b></li>`).join('')}</ul>
-      <p class="small muted">${tx('Apprendre ne le fatigue jamais : la série, les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.')}</p>
+      <p class="small muted">${tx('Le reste ne le fatigue jamais : les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.')}</p>
     </div>`;
 }
 

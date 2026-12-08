@@ -149,7 +149,7 @@ function rayonHTML() {
   const lockedGarden = kind === 'garden' ? list.filter(it => !isOwned(kind, it.id) && !gardenReady(it)).length : 0;
   const mine = list.filter(it => durable(kind) && isOwned(kind, it.id));
   const intro = {
-    bao: `<p class="muted small">${tx('Bao se fatigue avec les mini-jeux, les scènes et les duels. Offrez-lui de quoi reprendre des forces.')}</p>${energyLineHTML(true)}`,
+    bao: `<p class="muted small">${tx('Bao se fatigue avec les mini-jeux, les scènes, les duels et, un peu, les séries. Offrez-lui de quoi reprendre des forces.')}</p>${energyLineHTML(true)}`,
     objets: `<p class="muted small">${tx('Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.')}</p>`,
     images: `<p class="muted small">${tx('Votre image sur la carte de lettré. Touchez-en une pour l’essayer.')}</p>`,
     couleurs: `<p class="muted small">${tx('La couleur de toute l’app. On peut l’essayer avant de l’acheter.')}</p>`,

@@ -544,7 +544,6 @@ export default {
   "À vous": "Yours",
   "+{n} d’énergie": "+{n} energy",
   "Vous en avez {k} / {n}": "You have {k} / {n}",
-  "Bao se fatigue avec les mini-jeux, les scènes et les duels. Offrez-lui de quoi reprendre des forces.": "Bao gets tired with mini-games, scenes and duels. Give him something to get his strength back.",
   "Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.": "Items to protect your streak, earn more XP, or try your luck.",
   "Votre image sur la carte de lettré. Touchez-en une pour l’essayer.": "Your picture on your scholar card. Tap one to try it.",
   "La couleur de toute l’app. On peut l’essayer avant de l’acheter.": "The colour of the whole app. You can try it before buying it.",
@@ -950,7 +949,6 @@ export default {
   "Bao n’a besoin de rien pour l’instant !": "Bao doesn’t need anything for now!",
   "Marchander à la boutique": "Haggle at the shop",
   "Ce qui le fatigue": "What tires him",
-  "Apprendre ne le fatigue jamais : la série, les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.": "Learning never tires him: the course, reviews, practice, certificates, exams, stories, calligraphy and the Journey section are free. Bao rests on his own: he gets all his energy back in 4 hours.",
   "<b>Coffre du jour</b> · une surprise vous attend": "<b>Daily chest</b> · a surprise awaits you",
   "Image rare : {nom}": "Rare picture: {nom}",
   "Vous l’aviez déjà : les pièces sont pour vous !": "You already had it: the coins are yours!",
@@ -2229,4 +2227,6 @@ export default {
   // Village : restaurant des cuisines régionales
   "Restaurant des cuisines régionales": "Regional cuisine restaurant",
   "Serveur, on voudrait commander !": "Waiter, we’d like to order!",
+  "Le reste ne le fatigue jamais : les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.": "Nothing else tires him: reviews, practice, certificates, exams, stories, calligraphy and the Journey section are free. Bao rests on his own: he gets all his energy back in 4 hours.",
+  "Bao se fatigue avec les mini-jeux, les scènes, les duels et, un peu, les séries. Offrez-lui de quoi reprendre des forces.": "Bao gets tired with mini-games, scenes, duels and, a little, the course. Give him something to get his strength back.",
 };

@@ -1,5 +1,5 @@
-// Énergie de Bao le panda : les mini-jeux, les scènes du jeu de rôle et les duels le fatiguent, il récupère tout seul avec le temps.
-// Apprendre ne le fatigue jamais (série, révisions, entraînement, brevets, examens).
+// Énergie de Bao le panda : les mini-jeux, les scènes du jeu de rôle et les duels le fatiguent (les parties de série, un peu), il récupère tout seul avec le temps.
+// Le reste d'Apprendre ne le fatigue jamais (révisions, entraînement, brevets, examens).
 // Quand il dort, les jeux rapportent moitié moins d'XP et de pièces ; apprendre n'est pas touché.
 import { load, save } from './core.js';
 import { tx } from './i18n.js';
@@ -7,8 +7,9 @@ import { tx } from './i18n.js';
 export const MAX_ENERGY = 100;
 const FULL_MS = 4 * 3600 * 1000; // de 0 à 100 en 4 heures (25 par heure)
 
-// Ce que coûte un jeu terminé (tout ce qui sert à apprendre est gratuit)
+// Ce que coûte un jeu terminé (une partie de série coûte peu ; le reste d'Apprendre est gratuit)
 export const COSTS = {
+  serie: { n: 3, fr: tx('Une partie de la série') },
   jeu: { n: 10, fr: tx('Une partie de mini-jeu') },
   scene: { n: 10, fr: tx('Une scène du jeu de rôle') },
   duel: { n: 10, fr: tx('Un duel entre amis') },

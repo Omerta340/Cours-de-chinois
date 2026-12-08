@@ -544,7 +544,6 @@ export default {
   "À vous": "Deins",
   "+{n} d’énergie": "+{n} Energie",
   "Vous en avez {k} / {n}": "Du hast {k} / {n}",
-  "Bao se fatigue avec les mini-jeux, les scènes et les duels. Offrez-lui de quoi reprendre des forces.": "Bao wird bei Minispielen, Szenen und Duellen müde. Gib ihm etwas, damit er wieder zu Kräften kommt.",
   "Des objets pour protéger votre série, gagner plus d’XP, ou tenter votre chance.": "Gegenstände, um deine Serie zu schützen, mehr XP zu verdienen oder dein Glück zu versuchen.",
   "Votre image sur la carte de lettré. Touchez-en une pour l’essayer.": "Dein Bild auf der Gelehrtenkarte. Tippe eines an, um es auszuprobieren.",
   "La couleur de toute l’app. On peut l’essayer avant de l’acheter.": "Die Farbe der ganzen App. Du kannst sie vor dem Kauf ausprobieren.",
@@ -950,7 +949,6 @@ export default {
   "Bao n’a besoin de rien pour l’instant !": "Bao braucht im Moment nichts!",
   "Marchander à la boutique": "Im Laden feilschen",
   "Ce qui le fatigue": "Was ihn müde macht",
-  "Apprendre ne le fatigue jamais : la série, les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.": "Lernen macht ihn nie müde: Kurs, Wiederholungen, Training, Zertifikate, Prüfungen, Geschichten, Kalligrafie und der Bereich Reise sind kostenlos. Bao erholt sich von selbst: In 4 Stunden hat er seine ganze Energie zurück.",
   "<b>Coffre du jour</b> · une surprise vous attend": "<b>Tagestruhe</b> · eine Überraschung wartet auf dich",
   "Image rare : {nom}": "Seltenes Bild: {nom}",
   "Vous l’aviez déjà : les pièces sont pour vous !": "Du hattest es schon: Die Münzen gehören dir!",
@@ -2229,4 +2227,6 @@ export default {
   // Village : restaurant des cuisines régionales
   "Restaurant des cuisines régionales": "Restaurant der Regionalküchen",
   "Serveur, on voudrait commander !": "Bedienung, wir möchten bestellen!",
+  "Le reste ne le fatigue jamais : les révisions, l’entraînement, les brevets, les examens, les histoires, la calligraphie et le volet Voyage sont gratuits. Bao se repose tout seul : il retrouve toute son énergie en 4 heures.": "Alles andere macht ihn nie müde: Wiederholungen, Training, Zertifikate, Prüfungen, Geschichten, Kalligrafie und der Bereich Reise sind kostenlos. Bao ruht sich von selbst aus: In 4 Stunden hat er seine ganze Energie zurück.",
+  "Bao se fatigue avec les mini-jeux, les scènes, les duels et, un peu, les séries. Offrez-lui de quoi reprendre des forces.": "Bao wird bei Minispielen, Szenen, Duellen und ein wenig beim Kurs müde. Gib ihm etwas, damit er wieder zu Kräften kommt.",
 };
