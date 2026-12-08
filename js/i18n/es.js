@@ -2298,4 +2298,7 @@ export default {
   "Après {n} unités terminées ({k} / {n})": "Tras {n} unidades terminadas ({k} / {n})",
   "Le voyage de Xiaoming · chapitre {n}": "El viaje de Xiaoming · capítulo {n}",
   "Terminez {n} unités de la série pour lire ce chapitre.": "Termina {n} unidades del curso para leer este capítulo.",
+  "mot de mesure des animaux": "clasificador de animales",
+  "mot de mesure des objets à poignée (parapluie, chaise…)": "clasificador de objetos con mango (paraguas, silla…)",
+  "passer ; fêter (une fête)": "pasar, celebrar (una fiesta)",
 };

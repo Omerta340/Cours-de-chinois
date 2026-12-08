@@ -117,6 +117,15 @@ await test('HSK : 150 + 149 + 298 entrées, tout le HSK 1 à 3 dans l’app, ave
   assert.equal(nouveaux.length, Date.now() < Date.UTC(2027, 1, 1) ? 11 : 0, '8 histoires + 3 scènes');
 });
 
+await test('histoires : 只, 把 et 过 gardent le sens qu’ils ont dans la phrase', async () => {
+  const { otherSense } = await import('../js/views/lecture.js');
+  assert.match(otherSense('只', 'zhī', '一'), /animaux/);
+  assert.match(otherSense('把', 'bǎ', '一'), /poignée/);
+  assert.equal(otherSense('把', 'bǎ', '我'), '', '把 particule : la fiche du mot');
+  assert.match(otherSense('过', 'guò', '北京'), /fêter/);
+  assert.equal(otherSense('过', 'guo', '去'), '', '过 d’expérience : la fiche du mot');
+});
+
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js

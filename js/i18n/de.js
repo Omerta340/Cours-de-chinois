@@ -2298,4 +2298,7 @@ export default {
   "Après {n} unités terminées ({k} / {n})": "Nach {n} abgeschlossenen Einheiten ({k} / {n})",
   "Le voyage de Xiaoming · chapitre {n}": "Xiaomings Reise · Kapitel {n}",
   "Terminez {n} unités de la série pour lire ce chapitre.": "Schließ {n} Einheiten des Kurses ab, um dieses Kapitel zu lesen.",
+  "mot de mesure des animaux": "Zählwort für Tiere",
+  "mot de mesure des objets à poignée (parapluie, chaise…)": "Zählwort für Dinge mit Griff (Schirm, Stuhl …)",
+  "passer ; fêter (une fête)": "verbringen, feiern (ein Fest)",
 };

@@ -2298,4 +2298,7 @@ export default {
   "Après {n} unités terminées ({k} / {n})": "After {n} finished units ({k} / {n})",
   "Le voyage de Xiaoming · chapitre {n}": "Xiaoming’s journey · chapter {n}",
   "Terminez {n} unités de la série pour lire ce chapitre.": "Finish {n} units of the course to read this chapter.",
+  "mot de mesure des animaux": "measure word for animals",
+  "mot de mesure des objets à poignée (parapluie, chaise…)": "measure word for things with a handle (umbrella, chair…)",
+  "passer ; fêter (une fête)": "to spend, to celebrate (a festival)",
 };

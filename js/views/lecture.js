@@ -122,7 +122,7 @@ function readerHTML(st) {
       <button class="story-ear" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Phrase {n}', { n: i + 1 })}</button>
     </div>` : `
     <div class="story-line" data-line="${i}">
-      <p class="story-zh">${groups(h, py).map(g => `<span class="sw">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
+      <p class="story-zh">${groups(h, py).map((g, j, a) => `<span class="sw">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}" data-prev="${esc(a[j - 1]?.w.hz || '')}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
       <div class="story-tools">${sayBtn(h)}${reportLink(`histoire:${st.id}:${i}`, h, true)}</div>
       ${opts.fr ? `<p class="story-fr">${esc(fr)}</p>` : ''}
     </div>`)).join('');
@@ -170,15 +170,25 @@ export function viewLecture() {
 
 /* ---------- Fiche d'un mot touché ---------- */
 
-function openPiece(h, py) {
-  const w = byHanzi(h);
+// Même caractère, autre sens dans la phrase que sur sa fiche : 一只猫, 一把伞 (mots de mesure), 过春节 (guò)
+const MESURES = { 只: tx('mot de mesure des animaux'), 把: tx('mot de mesure des objets à poignée (parapluie, chaise…)') };
+const LECTURES = { 过: ['guò', tx('passer ; fêter (une fête)')] };
+export function otherSense(h, py, prev) {
+  if (MESURES[h] && /[一二两三四五六七八九十几这那每]$/.test(prev)) return MESURES[h];
+  if (LECTURES[h]?.[0] === py.toLowerCase()) return LECTURES[h][1];
+  return '';
+}
+
+function openPiece(h, py, prev = '') {
+  const sens = otherSense(h, py, prev);
+  const w = !sens && byHanzi(h);
   if (w) { openWord(w); return; }
-  const parts = [...h].map(c => byHanzi(c)).filter(Boolean);
+  const parts = sens ? [] : [...h].map(c => byHanzi(c)).filter(Boolean);
   openSheet(`
     <div class="sheet-body">
       <div class="hz giant">${hz(h, py)}</div>
       <div class="py-big">${pinyinHTML(py.replace(/\s+/g, ' '))}</div>
-      ${NAMES[h] ? `<div class="fr-big">${esc(NAMES[h])}</div>` : ''}
+      ${sens || NAMES[h] ? `<div class="fr-big">${esc(sens || NAMES[h])}</div>` : ''}
       ${parts.length ? `<div class="card"><h4>${tx('Mot à mot')}</h4><ul class="explain">${parts.map(p => `
         <li><button class="link-row" data-act="word" data-id="${esc(p.id)}"><span class="hz">${showHz(p.hanzi)}</span> <span>${esc(p.fr)}</span></button></li>`).join('')}</ul></div>` : ''}
       <div class="row-center"><button class="btn" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Écouter')}</button></div>
@@ -209,7 +219,7 @@ export const lectureActions = {
     save(OPT_KEYS[k], opts[k]);
     rerender();
   },
-  'story-word'(el) { openPiece(el.dataset.hz, el.dataset.py); },
+  'story-word'(el) { openPiece(el.dataset.hz, el.dataset.py, el.dataset.prev); },
   'story-play'() {
     const st = storyById(state.story);
     speakAll(st.lines.map(l => l[0]), i => {
