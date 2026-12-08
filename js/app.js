@@ -275,6 +275,7 @@ document.addEventListener('visibilitychange', () => {
 refreshUnlocks();
 initCloud(); // sauvegarde en ligne automatique
 setTimeout(flushReveals, 1800); // trésors découverts (exploits déjà accomplis, trouvailles en attente)
+setTimeout(() => import('./horsligne.js').then(m => m.syncPack()).catch(() => {}), 6000); // sons et tracés du voyage changés depuis : retéléchargés seuls
 initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

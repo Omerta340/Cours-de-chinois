@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-5ae8c26e4e';
+const CACHE = 'zhongwen-134dbee259';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
@@ -60,6 +60,8 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin;
   // Recherche exacte, sans « ?… » : ignoreSearch obligerait à parcourir tout le cache (plus de 10 000 fichiers du voyage)
   const key = url.origin + url.pathname;
+  // Mise à jour du pack du voyage (js/horsligne.js) : la version du serveur, pas la copie déjà gardée
+  if (sameOrigin && PACKED.test(url.pathname) && e.request.cache === 'no-cache') return;
   e.respondWith((async () => {
     if (sameOrigin && PACKED.test(url.pathname)) {
       const packed = await (await caches.open(PACK)).match(key);
