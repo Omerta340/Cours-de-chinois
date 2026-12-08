@@ -15,6 +15,7 @@ import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakC
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
 import { openMap } from './carte.js';
+import { energyLineHTML } from './extras.js';
 import { tx } from '../i18n.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
@@ -417,6 +418,7 @@ export function viewApprendre() {
       <div class="bar"><i style="width:${(done / UNITS.length) * 100}%"></i></div>
       <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
+    ${energyLineHTML()}
     ${nextCardHTML()}
     ${placementCardHTML()}
     ${erreursCardHTML()}

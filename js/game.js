@@ -211,6 +211,9 @@ const CHALLENGES = [
   { id: 'combo', target: 6, label: tx('Faire un combo de 6') },
   { id: 'speak', target: 3, label: tx('Prononcer 3 mots') },
   { id: 'ordre', target: 3, label: tx('Remettre 3 phrases dans l’ordre') },
+  { id: 'game', target: 1, label: tx('Jouer 1 mini-jeu') },
+  { id: 'gourmet', target: 1, label: tx('Goûter ou cuisiner un plat') },
+  { id: 'story', target: 1, label: tx('Lire une histoire') },
 ];
 
 /* ---------- État ---------- */
@@ -230,6 +233,7 @@ export const TITLES = [
   { id: 'zhiyin', zh: '知音', fr: tx('Ami fidèle'), unlock: { type: 'friends', need: 5 } },
   { id: 'festif', zh: '节庆达人', fr: tx('Expert des fêtes'), unlock: { type: 'fetes', need: 3 } },
   { id: 'jardinier', zh: '园丁', fr: tx('Jardinier'), unlock: { type: 'garden', need: 15 } },
+  { id: 'meishijia', zh: '美食家', fr: tx('Gourmet'), unlock: { type: 'tasted', need: 12 } },
   { id: 'sage', zh: '圣贤', fr: tx('Sage'), unlock: { type: 'words', need: 300 } },
   { id: 'perseverant', zh: '持之以恒', fr: tx('Persévérant'), unlock: { type: 'streak', need: 30 } },
   { id: 'daru', zh: '大儒', fr: tx('Grand lettré'), unlock: { type: 'level', need: 30 } },
@@ -286,7 +290,7 @@ export function dailyChallenges() {
   });
 }
 
-function progressChallenge(id, amount = 1, mode = 'add') {
+export function progressChallenge(id, amount = 1, mode = 'add') {
   const list = dailyChallenges();
   const c = list.find(x => x.id === id);
   if (!c || c.done) return;
@@ -465,7 +469,7 @@ export function reward(event, ctx = {}) {
     case 'part': gain(30, 8, tx('Partie terminée !')); progressChallenge('part'); tire('serie'); break;
     case 'lesson': gain(100, 30, tx('Unité terminée !')); break;
     case 'brevet': gain(150, 60, tx('Brevet obtenu !')); break;
-    case 'story': gain(40, 15, tx('Histoire comprise !')); break;
+    case 'story': gain(40, 15, tx('Histoire comprise !')); progressChallenge('story'); break;
     case 'game': {
       g.counts.games = { ...(g.counts.games || {}), [ctx.id]: true };
       g.counts.played = (g.counts.played || 0) + 1;
@@ -477,6 +481,7 @@ export function reward(event, ctx = {}) {
       const x = Math.min(ctx.xp || 10, 150);
       gain(x * f, Math.round(((ctx.xp || 10) * f) / 6), f < 1 ? tx('Partie terminée ! (déjà jouée aujourd’hui : gains à {p} %)', { p: f * 100 }) : tx('Partie terminée !'));
       tire('jeu');
+      progressChallenge('game');
       break;
     }
     case 'exam': gain(300, 150, tx('Examen impérial réussi !')); break;
@@ -818,6 +823,7 @@ const UNLOCK_TEXT = {
   friends: n => tx('{n} ami|{n} amis', { n }),
   fetes: n => tx('{n} fête chinoise|{n} fêtes chinoises', { n }),
   garden: n => tx('{n} éléments du jardin', { n }),
+  tasted: n => tx('{n} plats goûtés', { n }),
 };
 export const unlockHint = u => (u ? `<svg class="art lock-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ${UNLOCK_TEXT[u.type](u.need)}` : '');
 
@@ -840,6 +846,7 @@ export function unlockFacts() {
     words: WORDS.filter(isMastered).length,
     brevets: Object.keys(g.brevets).filter(k => !k.startsWith('exam-')).length,
     stories: Object.keys(load('stories', {})).length,
+    tasted: load('gourmet', []).length,
     games: Object.keys(c.games || {}).length,
     tones: c.tones || 0,
     traced: c.traced || 0,

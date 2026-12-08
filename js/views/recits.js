@@ -5,7 +5,7 @@ import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
 import { REGIONS, PLATS, CUISINE_HIST, TABLE, TABLE_PHRASES, FETE_PLATS, VERBES, qty } from '../cuisine.js';
 import { WORDS } from '../data.js';
 import { addToReview, isSeen } from '../store.js';
-import { refreshUnlocks } from '../game.js';
+import { refreshUnlocks, progressChallenge } from '../game.js';
 import { cuisineMapHTML, openCuisineMap, gourmetHTML } from './carte.js';
 import { FETES } from '../fetes.js';
 import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save, toast } from '../core.js';
@@ -412,7 +412,7 @@ export const recitsActions = {
   'cui-page'(el) { show('cuisine', el.dataset.id); },
   'cui-taste'(el) {
     const id = el.dataset.id;
-    if (tasted.has(id)) tasted.delete(id); else tasted.add(id);
+    if (tasted.has(id)) tasted.delete(id); else { tasted.add(id); progressChallenge('gourmet'); }
     save('gourmet', [...tasted]);
     refreshUnlocks();
     rerender(false);
@@ -433,6 +433,7 @@ export const recitsActions = {
     // Recette finie : le plat entre tout seul dans le carnet du gourmet
     if (p && h.cook > p.steps.length && !tasted.has(p.id)) {
       tasted.add(p.id); save('gourmet', [...tasted]); refreshUnlocks();
+      progressChallenge('gourmet');
       toast(tx('Plat ajouté à votre carnet du gourmet'));
     }
     rerender(false); window.scrollTo(0, 0);
