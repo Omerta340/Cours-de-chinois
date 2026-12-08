@@ -31,6 +31,14 @@ export function review(w, ok) {
   logActivity(ok);
 }
 
+// Ajouté à la main (ex. un plat de la cuisine) : à réviser dès aujourd'hui, sans compter dans les nouveaux mots du jour
+export function addToReview(w) {
+  if (progress[w.id]) return false;
+  progress[w.id] = { l: 0, d: today() };
+  save('progress', progress);
+  return true;
+}
+
 export const dueWords = () => WORDS.filter(w => progress[w.id] && progress[w.id].d <= today());
 
 function newLog() {

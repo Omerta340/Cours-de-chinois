@@ -144,7 +144,7 @@ export function nextStep() {
 
 /* ---------- Thèmes hors série : 3 parties d'exercices chacun (depuis la Bibliothèque) ---------- */
 
-export const BONUS = THEMES.filter(t => !LESSONS.some(l => l.theme === t.id));
+export const BONUS = THEMES.filter(t => !t.extra && !LESSONS.some(l => l.theme === t.id));
 export const bonusOf = id => BONUS.find(t => t.id === id);
 export function bonusWords(t, p) {
   const ws = WORDS.filter(w => w.theme === t.id);

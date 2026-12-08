@@ -1,6 +1,6 @@
 // Carte de la série : chaque unité est une ville de Chine, avec une anecdote culturelle.
 import { LESSONS } from '../data.js';
-import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender } from '../core.js';
+import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender, load, art } from '../core.js';
 import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
@@ -79,8 +79,6 @@ export function mapHTML() {
         <span class="map-cap ${caps.includes(id) ? 'capital' : ''}" data-cap="${id}" style="left:${x}%;top:${y}%" aria-label="${fr}"><i></i><span class="hz">${hz(h)}</span></span>`).join('')}
       ${LIEUX.map(l => `
         <button class="map-lieu" style="left:${l.x}%;top:${l.y}%" data-act="lieu-open" data-id="${l.id}" aria-label="${esc(l.fr)}"><span class="hz">${hz(l.seal)}</span></button>`).join('')}
-      ${REGIONS.filter(r => r.carte).map(r => `
-        <button class="map-lieu map-cuisine" style="left:${r.carte[0]}%;top:${r.carte[1]}%" data-act="cuisine-open" data-id="${r.id}" aria-label="${tx('Cuisine chinoise')} · ${esc(r.fr)}"><span class="hz">${hz(r.hz[0])}</span></button>`).join('')}
       ${pts.map((c, i) => {
         const l = LESSONS[i];
         const done = isLessonDone(l.id);
@@ -104,7 +102,58 @@ export function mapHTML() {
     </div>`;
 }
 
-const openMap = () => openSheet(`<div class="sheet-list map-sheet"><h2>${tx('La route de la série')}</h2>${mapHTML()}</div>`);
+/* ---------- Couche « Cuisine » : un sceau par cuisine régionale ---------- */
+
+// Plats goûtés d'une région (carnet du gourmet, enregistré par la page Cuisine)
+const tastedIn = (r, t) => PLATS.filter(p => p.region === r.id && t.has(p.id)).length;
+
+// act : action au toucher (sans act, petite carte non cliquable) ; on : la région mise en avant
+// Un sceau devient rouge vif quand ses 3 plats sont goûtés
+export function cuisineMapHTML(act, on = null) {
+  const t = new Set(load('gourmet', []));
+  return `
+    <div class="map-wrap map-cui${act ? '' : ' mini'}">
+      ${REGIONS.map(r => {
+        const k = tastedIn(r, t);
+        const cls = `map-lieu map-cuisine${k === 3 ? ' full' : ''}${on === r.id ? ' focus' : on && !act ? ' dim' : ''}`;
+        const pos = `left:${r.carte[0]}%;top:${r.carte[1]}%`;
+        const inner = `<span class="hz">${hz(r.seal)}</span><small><span class="hz">${hz(r.gout[0])}</span></small>`;
+        return act
+          ? `<button class="${cls}" style="${pos}" data-act="${act}" data-id="${r.id}" aria-label="${esc(r.fr)} · ${tx('{k} / 3 plats goûtés', { k })}">${inner}</button>`
+          : `<span class="${cls}" style="${pos}" aria-hidden="true">${inner}</span>`;
+      }).join('')}
+      <span class="map-compass" aria-hidden="true">北<br>↑</span>
+    </div>`;
+}
+
+// Carnet du gourmet : plats goûtés, régions complètes, trophée quand tout est goûté
+export function gourmetHTML() {
+  const t = new Set(load('gourmet', []));
+  const full = REGIONS.filter(r => tastedIn(r, t) === 3).length;
+  const all = full === REGIONS.length;
+  return `
+    <p class="cui-carnet${all ? ' all' : ''}">${all ? art('trophee', 'cui-trophy') : `<span class="set-seal" aria-hidden="true">${hz('食')}</span>`}
+      <span><span>${tx('Carnet du gourmet : <b>{k}</b> / {n} plats goûtés', { k: PLATS.filter(p => t.has(p.id)).length, n: PLATS.length })}</span>
+      <small>${all ? tx('Toutes les régions sont complètes : vous êtes un fin gourmet !') : tx('{k} / {n} régions complètes', { k: full, n: REGIONS.length })}</small></span></p>`;
+}
+
+// Couche affichée : les villes de la série ou les cuisines régionales
+let layer = 'villes', focus = null;
+function showMap() {
+  const cui = layer === 'cuisine';
+  openSheet(`
+    <div class="sheet-list map-sheet">
+      <h2>${cui ? tx('La carte des saveurs') : tx('La route de la série')}</h2>
+      <div class="seg compact" role="tablist">${[['villes', tx('Villes')], ['cuisine', tx('Cuisine')]].map(([v, l]) => `
+        <button role="tab" aria-selected="${v === layer}" class="${v === layer ? 'on' : ''}" data-act="map-layer" data-v="${v}">${l}</button>`).join('')}</div>
+      ${cui ? `${cuisineMapHTML('cuisine-open', focus)}
+        <p class="map-legend small">${tx('Touchez un sceau pour découvrir la cuisine de la région. Il devient rouge vif quand vous avez goûté ses trois plats.')}</p>
+        ${gourmetHTML()}` : mapHTML()}
+    </div>`);
+}
+const openMap = () => { layer = 'villes'; focus = null; showMap(); };
+// Depuis une fiche de la Cuisine : la carte des saveurs, la région mise en avant
+export const openCuisineMap = id => { layer = 'cuisine'; focus = id; showMap(); };
 
 // Liens vers la frise ou les mythes
 const liensHTML = liens => `<div class="lien-chips">${liens.map(([sec, id]) => {
@@ -115,9 +164,10 @@ const liensHTML = liens => `<div class="lien-chips">${liens.map(([sec, id]) => {
 // Les plats des régions liées à une ville ou à un lieu (ou d'une région), vers leur recette
 const cuisineHTML = regions => {
   const plats = PLATS.filter(p => regions.some(r => r.id === p.region));
+  const t = new Set(load('gourmet', []));
   return plats.length ? `<h4>${tx('À table')}</h4><div class="lien-chips">${plats.map(p => {
     const r = REGIONS.find(x => x.id === p.region);
-    return `<button class="lien-chip" data-act="hist-goto" data-sec="cuisine" data-id="${p.id}"><img src="art/recits/${p.id}.webp" alt="" loading="lazy"><span><small>${esc(r.fr)}</small><b>${esc(p.fr)}</b></span></button>`;
+    return `<button class="lien-chip" data-act="hist-goto" data-sec="cuisine" data-id="${p.id}"><img src="art/recits/${p.id}.webp" alt="" loading="lazy"><span><small>${esc(r.fr)}${t.has(p.id) ? ` · ${tx('Goûté')}` : ''}</small><b>${esc(p.fr)}</b></span></button>`;
   }).join('')}</div>` : '';
 };
 const cuisineOf = id => cuisineHTML(REGIONS.filter(r => r.villes.includes(id)));
@@ -188,7 +238,9 @@ function cuisineSheet(id) {
       <div class="fr-big">${esc(r.fr)}</div>
       <div class="card city-hist">
         <p>${esc(r.line)}</p>
+        <p class="cui-gout-line"><span class="hz">${hz(r.gout[0], r.gout[1])}</span> ${pinyinHTML(r.gout[1])} · <b>${esc(r.gout[2])}</b> ${sayBtn(r.gout[0])}</p>
         ${cuisineHTML([r])}
+        <button class="btn wide" data-act="hist-goto" data-sec="cuisine" data-id="${r.id}">${tx('Toute la cuisine de la région')} ›</button>
       </div>
     </div>`);
 }
@@ -200,7 +252,8 @@ export const carteActions = {
   'city-open'(el) { citySheet(el.dataset.id); },
   'lieu-open'(el) { lieuSheet(el.dataset.id); },
   'cuisine-open'(el) { cuisineSheet(el.dataset.id); },
-  'map-back'() { openMap(); },
+  'map-back'() { showMap(); },
+  'map-layer'(el) { layer = el.dataset.v; focus = null; showMap(); },
   'city-lesson'(el) {
     closeSheet();
     state.tab = 'apprendre';

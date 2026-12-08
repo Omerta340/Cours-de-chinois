@@ -3,6 +3,7 @@
 // Les textes sont écrits en français ; dans une autre langue, ils sont remplacés par leur traduction
 // (dictionnaires js/i18n/*-contenu.js, voir js/i18n.js).
 import { tx, isFr } from './i18n.js';
+import { PLATS } from './cuisine.js';
 
 const T = s => (s ? tx(s) : s);
 
@@ -656,6 +657,9 @@ if (!isFr) for (const t of THEMES) {
   t.name = T(t.name);
   for (const w of t.words) { w[2] = T(w[2]); if (w[3]) w[3] = T(w[3]); }
 }
+
+// Les plats de la cuisine chinoise : on les ajoute aux révisions depuis leur fiche (pas de parcours d'exercices)
+THEMES.push({ id: 'cuisine', name: tx('Cuisine chinoise'), icon: 'bol', extra: true, words: PLATS.map(p => [p.hz, p.py, p.fr]) });
 
 // Liste à plat de tous les mots
 export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => ({

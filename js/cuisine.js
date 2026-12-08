@@ -1,21 +1,138 @@
 // Cuisine chinoise (Explorer et carte) : douze cuisines régionales, trois plats typiques chacune,
 // avec leur histoire, les ingrédients pour 2 personnes et la recette pas à pas. Vignettes : art/recits/<id>.webp.
-import { tx } from './i18n.js';
+import { tx, locale } from './i18n.js';
 
-// villes : unités de la carte (et lieux) où la région apparaît ; carte : sceau [x, y] pour une région sans ville
+// villes : unités de la carte (et lieux) où la région apparaît ; carte : sceau [x, y] en % sur la carte peinte ;
+// gout : le goût typique ; ingr : les ingrédients phares [caractères, pinyin, sens] ; why : pourquoi on mange ainsi
 export const REGIONS = [
-  { id: 'sichuan', hz: '川菜', py: 'chuan1 cai4', fr: 'Sichuan', villes: ['corps', 'couleurs'], line: 'Le piment qui pique et le poivre qui engourdit les lèvres' },
-  { id: 'canton', hz: '粤菜', py: 'yue4 cai4', fr: 'Canton', villes: ['lieux', 'manger'], line: 'La fraîcheur avant tout, des saveurs douces et délicates' },
-  { id: 'shandong', hz: '鲁菜', py: 'lu3 cai4', fr: 'Shandong', villes: [], carte: [89, 37], line: 'La plus ancienne des grandes cuisines, celle de la cour impériale' },
-  { id: 'jiangsu', hz: '苏菜', py: 'su1 cai4', fr: 'Jiangsu', villes: ['presenter', 'compter'], line: 'Une cuisine fine et un peu sucrée, aux découpes savantes' },
-  { id: 'zhejiang', hz: '浙菜', py: 'zhe4 cai4', fr: 'Zhejiang', villes: ['temps'], line: 'Poissons du lac, thé vert et vin de Shaoxing' },
-  { id: 'fujian', hz: '闽菜', py: 'min3 cai4', fr: 'Fujian', villes: [], carte: [79, 74], line: 'Les soupes et les fruits de mer de la côte' },
-  { id: 'hunan', hz: '湘菜', py: 'xiang1 cai4', fr: 'Hunan', villes: [], carte: [59, 66], line: 'Le piment frais, acide et fumé' },
-  { id: 'anhui', hz: '徽菜', py: 'hui1 cai4', fr: 'Anhui', villes: [], carte: [69, 55], line: 'La cuisine des montagnes : herbes, champignons et longues cuissons' },
-  { id: 'pekin', hz: '京菜', py: 'jing1 cai4', fr: 'Pékin', villes: ['tons'], line: 'Les plats de la capitale, entre cour impériale et cuisine du Nord' },
-  { id: 'shanghai', hz: '本帮菜', py: 'ben3 bang1 cai4', fr: 'Shanghai', villes: ['famille'], line: 'Sauce soja et sucre : le rouge brillant de Shanghai' },
-  { id: 'xinjiang', hz: '新疆菜', py: 'xin1 jiang1 cai4', fr: 'Xinjiang', villes: ['soie'], line: 'Agneau, cumin et pain au four, sur la route de la soie' },
-  { id: 'yunnan', hz: '滇菜', py: 'dian1 cai4', fr: 'Yunnan', villes: ['questions'], line: 'Champignons sauvages, fleurs et nouilles de riz' },
+  { id: 'sichuan', hz: '川菜', py: 'chuan1 cai4', fr: 'Sichuan', seal: '川', villes: ['corps', 'couleurs'], carte: [32, 57],
+    line: 'Le piment qui pique et le poivre qui engourdit les lèvres',
+    gout: ['麻辣', 'ma2 la4', 'Ça pique et ça engourdit'],
+    ingr: [['花椒', 'hua1 jiao1', 'poivre du Sichuan'], ['辣椒', 'la4 jiao1', 'piment'], ['豆瓣酱', 'dou4 ban4 jiang4', 'pâte de fèves pimentée']],
+    why: [
+      'Le bassin du Sichuan, entouré de montagnes, est chaud et très humide. On dit que le piment et le poivre font transpirer et chassent l’humidité du corps : c’est pour cela qu’on en met partout.',
+      'Le poivre du Sichuan pousse ici depuis toujours ; le piment, venu d’Amérique, n’est arrivé qu’au XVIIIe siècle. Leur mariage donne le goût 麻辣, mais la cuisine du Sichuan connaît plus de vingt saveurs, et beaucoup de plats ne piquent pas du tout.',
+    ] },
+  { id: 'canton', hz: '粤菜', py: 'yue4 cai4', fr: 'Canton', seal: '粤', villes: ['lieux'], carte: [60, 83],
+    line: 'La fraîcheur avant tout, des saveurs douces et délicates',
+    gout: ['鲜', 'xian1', 'Frais et délicat'],
+    ingr: [['海鲜', 'hai3 xian1', 'fruits de mer'], ['蚝油', 'hao2 you2', 'sauce d’huître'], ['姜葱', 'jiang1 cong1', 'gingembre et ciboule']],
+    why: [
+      'Au sud, au bord de la mer, il fait chaud toute l’année et les marchés débordent de poissons, de fruits de mer et de légumes frais. Les cuisiniers cantonais veulent garder le goût naturel des produits : cuisson courte, vapeur, peu d’épices.',
+      'Grand port ouvert au monde depuis des siècles, Canton a inventé le 早茶, le thé du matin avec ses dim sum. Un proverbe dit : 食在广州, « pour bien manger, allez à Canton ».',
+    ] },
+  { id: 'shandong', hz: '鲁菜', py: 'lu3 cai4', fr: 'Shandong', seal: '鲁', villes: [], carte: [89, 37],
+    line: 'La plus ancienne des grandes cuisines, celle de la cour impériale',
+    gout: ['咸鲜', 'xian2 xian1', 'Salé et savoureux'],
+    ingr: [['葱', 'cong1', 'ciboule'], ['海参', 'hai3 shen1', 'concombre de mer'], ['小麦', 'xiao3 mai4', 'blé']],
+    why: [
+      'Le Shandong, pays de Confucius, a la plus ancienne des huit grandes cuisines. Ses cuisiniers ont longtemps servi à la cour impériale de Pékin : beaucoup de plats du Nord viennent d’ici.',
+      'Entre la mer et les plaines à blé, on y aime les fruits de mer, les pains et les nouilles, la ciboule géante et les bouillons clairs. Les saveurs sont franches : salé, frais, un peu d’ail.',
+    ] },
+  { id: 'jiangsu', hz: '苏菜', py: 'su1 cai4', fr: 'Jiangsu', seal: '苏', villes: ['presenter', 'compter'], carte: [74, 46],
+    line: 'Une cuisine fine et un peu sucrée, aux découpes savantes',
+    gout: ['甜', 'tian2', 'Un peu sucré'],
+    ingr: [['鳜鱼', 'gui4 yu2', 'perche chinoise'], ['酱油', 'jiang4 you2', 'sauce soja'], ['糖', 'tang2', 'sucre']],
+    why: [
+      'Le Jiangsu est un pays d’eau : lacs, canaux, le Yangzi et le Grand Canal. Poissons, crevettes et légumes d’eau sont partout dans l’assiette.',
+      'Riche et lettrée, la région a développé une cuisine fine, servie aujourd’hui aux banquets officiels de la Chine. Ses cuisiniers sont célèbres pour leurs découpes, si fines qu’un bloc de tofu devient des fils.',
+    ] },
+  { id: 'zhejiang', hz: '浙菜', py: 'zhe4 cai4', fr: 'Zhejiang', seal: '浙', villes: ['temps'], carte: [81, 62],
+    line: 'Poissons du lac, thé vert et vin de Shaoxing',
+    gout: ['鲜嫩', 'xian1 nen4', 'Frais et tendre'],
+    ingr: [['龙井茶', 'long2 jing3 cha2', 'thé vert Longjing'], ['黄酒', 'huang2 jiu3', 'vin jaune de Shaoxing'], ['笋', 'sun3', 'pousses de bambou']],
+    why: [
+      'Collines de thé, forêts de bambous, lac de l’Ouest et mer : le Zhejiang a de tout, et sa cuisine reste légère et fraîche.',
+      'Hangzhou fut la capitale des Song du Sud : les cuisiniers de la cour s’y sont installés, et les poètes y ont laissé leurs plats préférés, comme le porc de Su Dongpo. Le vin jaune de Shaoxing parfume beaucoup de recettes.',
+    ] },
+  { id: 'fujian', hz: '闽菜', py: 'min3 cai4', fr: 'Fujian', seal: '闽', villes: [], carte: [77, 73],
+    line: 'Les soupes et les fruits de mer de la côte',
+    gout: ['鲜甜', 'xian1 tian2', 'Frais et doux'],
+    ingr: [['海鲜', 'hai3 xian1', 'fruits de mer'], ['红糟', 'hong2 zao1', 'lie de vin rouge'], ['汤', 'tang1', 'soupe']],
+    why: [
+      'Montagnes couvertes de forêts et longue côte découpée : le Fujian mêle les champignons et le thé des collines aux fruits de mer.',
+      'On dit qu’au Fujian, un repas sans soupe n’est pas un repas : bouillons et soupes y sont rois. Beaucoup de Chinois partis en Asie du Sud-Est venaient d’ici, et leurs plats ont voyagé avec eux.',
+    ] },
+  { id: 'hunan', hz: '湘菜', py: 'xiang1 cai4', fr: 'Hunan', seal: '湘', villes: [], carte: [56, 67],
+    line: 'Le piment frais, acide et fumé',
+    gout: ['香辣', 'xiang1 la4', 'Piquant et parfumé'],
+    ingr: [['剁椒', 'duo4 jiao1', 'piments hachés salés'], ['腊肉', 'la4 rou4', 'porc fumé'], ['辣椒', 'la4 jiao1', 'piment']],
+    why: [
+      'Le Hunan, pays de rizières et de collines, est chaud et humide l’été, froid et mouillé l’hiver. Comme au Sichuan, le piment réchauffe et chasse l’humidité, mais ici il est frais, aigre ou fumé, sans le poivre qui engourdit.',
+      'On y fume la viande au-dessus du feu de la cuisine pour la conserver : le 腊肉 parfume beaucoup de plats. Un dicton dit que les gens du Hunan ont peur… que ce ne soit pas assez piquant : 怕不辣.',
+    ] },
+  { id: 'anhui', hz: '徽菜', py: 'hui1 cai4', fr: 'Anhui', seal: '徽', villes: [], carte: [67, 54],
+    line: 'La cuisine des montagnes : herbes, champignons et longues cuissons',
+    gout: ['浓', 'nong2', 'Riche et mijoté'],
+    ingr: [['香菇', 'xiang1 gu1', 'champignons shiitake'], ['笋', 'sun3', 'pousses de bambou'], ['火腿', 'huo3 tui3', 'jambon']],
+    why: [
+      'Le sud de l’Anhui est un pays de montagnes, autour du célèbre Huangshan. On y cuisine ce que donne la forêt : pousses de bambou, champignons, herbes sauvages.',
+      'Les marchands de Huizhou voyageaient dans toute la Chine et emmenaient leurs cuisiniers : leur cuisine, mijotée longtemps et riche en sauce, s’est fait connaître partout.',
+    ] },
+  { id: 'pekin', hz: '京菜', py: 'jing1 cai4', fr: 'Pékin', seal: '京', villes: ['tons'], carte: [67, 25],
+    line: 'Les plats de la capitale, entre cour impériale et cuisine du Nord',
+    gout: ['咸', 'xian2', 'Salé'],
+    ingr: [['甜面酱', 'tian2 mian4 jiang4', 'pâte de soja sucrée'], ['鸭', 'ya1', 'canard'], ['面', 'mian4', 'farine et nouilles']],
+    why: [
+      'Capitale depuis plus de sept cents ans, Pékin a reçu les cuisiniers de tout le pays : plats du Shandong, recettes de la cour impériale, cuisine musulmane et mongole.',
+      'Au nord, l’hiver est froid et sec, et le blé pousse mieux que le riz : on mange des nouilles, des raviolis, des petits pains, et de l’agneau en fondue quand il gèle.',
+    ] },
+  { id: 'shanghai', hz: '本帮菜', py: 'ben3 bang1 cai4', fr: 'Shanghai', seal: '沪', villes: ['famille'], carte: [90, 53],
+    line: 'Sauce soja et sucre : le rouge brillant de Shanghai',
+    gout: ['浓油赤酱', 'nong2 you2 chi4 jiang4', 'Huile riche et sauce rouge'],
+    ingr: [['酱油', 'jiang4 you2', 'sauce soja'], ['糖', 'tang2', 'sucre'], ['黄酒', 'huang2 jiu3', 'vin jaune']],
+    why: [
+      'Shanghai était un bourg de pêcheurs devenu une immense ville en moins d’un siècle. Sa cuisine maison, le 本帮菜, « la cuisine d’ici », mêle celles de ses voisins du Jiangsu et du Zhejiang.',
+      'La sauce soja et le sucre mijotés ensemble donnent aux plats leur rouge brillant : on dit 浓油赤酱. Les Shanghaïens aiment aussi leurs petits déjeuners de rue : beignets, galettes et petits pains à la soupe.',
+    ] },
+  { id: 'xinjiang', hz: '新疆菜', py: 'xin1 jiang1 cai4', fr: 'Xinjiang', seal: '新', villes: ['soie'], carte: [13, 27],
+    line: 'Agneau, cumin et pain au four, sur la route de la soie',
+    gout: ['孜然', 'zi1 ran2', 'Le cumin'],
+    ingr: [['羊肉', 'yang2 rou4', 'agneau'], ['孜然', 'zi1 ran2', 'cumin'], ['馕', 'nang2', 'pain naan']],
+    why: [
+      'Le Xinjiang, immense région de déserts, de montagnes et d’oasis, était une étape de la route de la soie. Les Ouïghours, peuple musulman de langue turque, y élèvent moutons et chevaux.',
+      'Leur cuisine ressemble à celle d’Asie centrale : agneau grillé au cumin, riz pilaf, pain naan cuit dans un four en terre, raisins et melons des oasis.',
+    ] },
+  { id: 'yunnan', hz: '滇菜', py: 'dian1 cai4', fr: 'Yunnan', seal: '滇', villes: ['questions'], carte: [25, 77],
+    line: 'Champignons sauvages, fleurs et nouilles de riz',
+    gout: ['酸辣', 'suan1 la4', 'Aigre et piquant'],
+    ingr: [['菌子', 'jun4 zi5', 'champignons sauvages'], ['米线', 'mi3 xian4', 'vermicelles de riz'], ['鲜花', 'xian1 hua1', 'fleurs fraîches']],
+    why: [
+      'Au sud-ouest, le Yunnan est le pays du « printemps éternel ». Plus de vingt peuples y vivent, chacun avec sa cuisine : Bai, Yi, Dai, Naxi…',
+      'Forêts et montagnes donnent des centaines de champignons sauvages, et l’on y mange même des fleurs. Le riz se transforme en vermicelles, les 米线, servis à tous les repas.',
+    ] },
+  { id: 'dongbei', hz: '东北菜', py: 'dong1 bei3 cai4', fr: 'Dongbei', seal: '东', villes: ['travail'], carte: [84, 13],
+    line: 'Le grand Nord-Est : ragoûts, chou fermenté et grands plats pour l’hiver',
+    gout: ['咸香', 'xian2 xiang1', 'Salé et généreux'],
+    ingr: [['酸菜', 'suan1 cai4', 'chou fermenté'], ['土豆', 'tu3 dou4', 'pommes de terre'], ['粉条', 'fen3 tiao2', 'nouilles de patate douce']],
+    why: [
+      'Le Dongbei, le « Nord-Est », a des hivers très longs : il fait parfois moins trente degrés à Harbin. On y cuisine des plats chauds et copieux, mijotés dans de grandes marmites, et l’on garde le chou fermenté dans de grandes jarres pour l’hiver.',
+      'Les gens du Nord-Est sont connus pour leur générosité : les portions sont énormes. La région a aussi reçu des influences russes : pain noir, saucisson et bière de Harbin.',
+    ] },
+  { id: 'shaanxi', hz: '陕菜', py: 'shan3 cai4', fr: 'Shaanxi', seal: '陕', villes: ['transports'], carte: [44, 40],
+    line: 'Les pains et les nouilles de Xi’an, l’ancienne capitale',
+    gout: ['酸辣', 'suan1 la4', 'Aigre et piquant'],
+    ingr: [['面', 'mian4', 'farine et nouilles'], ['馍', 'mo2', 'pain plat'], ['醋', 'cu4', 'vinaigre']],
+    why: [
+      'Xi’an, l’ancienne Chang’an, fut la capitale de treize dynasties, dont les Qin et les Tang. Au départ de la route de la soie, elle a reçu des marchands et des cuisiniers venus d’Asie centrale.',
+      'Ici, on cultive le blé : les gens du Shaanxi mangent des nouilles presque à chaque repas, larges comme une ceinture, et des pains plats, les 馍. Dans le quartier musulman, on grille l’agneau et le bœuf jusque tard le soir.',
+    ] },
+  { id: 'hongkong', hz: '港式', py: 'gang3 shi4', fr: 'Hong Kong', seal: '港', villes: ['manger'], carte: [70, 90],
+    line: 'Thé du matin, pâtisseries et nouilles : la cuisine d’un grand port',
+    gout: ['中西合璧', 'zhong1 xi1 he2 bi4', 'L’Orient et l’Occident réunis'],
+    ingr: [['奶茶', 'nai3 cha2', 'thé au lait'], ['黄油', 'huang2 you2', 'beurre'], ['云吞', 'yun2 tun1', 'raviolis wonton']],
+    why: [
+      'Hong Kong partage la cuisine cantonaise, mais plus d’un siècle et demi de présence britannique y a ajouté le pain, le beurre, le thé au lait et les pâtisseries.',
+      'Dans les 茶餐厅, les « restaurants à thé », on mange vite et pas cher : toasts, nouilles et thé au lait servi dans des tasses épaisses. Et le matin, on se retrouve pour le 饮茶 et ses dim sum.',
+    ] },
+  { id: 'taiwan', hz: '台湾菜', py: 'Tai2 wan1 cai4', fr: 'Taïwan', seal: '台', villes: [], carte: [94, 75],
+    line: 'Marchés de nuit, nouilles au bœuf et thé aux perles',
+    gout: ['咸甜', 'xian2 tian2', 'Salé et sucré'],
+    ingr: [['酱油', 'jiang4 you2', 'sauce soja'], ['五香', 'wu3 xiang1', 'cinq-épices'], ['珍珠', 'zhen1 zhu1', 'perles de tapioca']],
+    why: [
+      'Sur l’île de Taïwan, la cuisine mêle celle du Fujian, d’où venaient beaucoup d’habitants, à des influences japonaises et aux plats apportés en 1949 par des cuisiniers de toute la Chine.',
+      'Les marchés de nuit, les 夜市, sont célèbres : on y goûte des dizaines de petits plats debout, entre deux étals. Et c’est à Taïwan qu’est né, dans les années 1980, le thé aux perles.',
+    ] },
 ];
 
 // Nom chinois des ingrédients principaux (clé : nom français dans les recettes)
@@ -52,6 +169,14 @@ const ING = {
   'piment en poudre': ['辣椒面', 'la4 jiao1 mian4'], 'riz long': ['大米', 'da4 mi3'], 'carottes': ['胡萝卜', 'hu2 luo2 bo5'],
   'raisins secs': ['葡萄干', 'pu2 tao5 gan1'], 'vermicelles de riz': ['米线', 'mi3 xian4'], 'coriandre': ['香菜', 'xiang1 cai4'],
   'baies de goji': ['枸杞', 'gou3 qi3'], 'confiture de pétales de rose': ['玫瑰酱', 'mei2 gui1 jiang4'],
+  'carotte': ['胡萝卜', 'hu2 luo2 bo5'], 'pomme de terre': ['土豆', 'tu3 dou4'], 'aubergine': ['茄子', 'qie2 zi5'],
+  'nouilles de patate douce': ['粉条', 'fen3 tiao2'], 'levure sèche': ['酵母', 'jiao4 mu3'], 'bâton de cannelle': ['桂皮', 'gui4 pi2'],
+  'pak-choï': ['青菜', 'qing1 cai4'], 'galettes de pain': ['馍', 'mo2'], 'vermicelles de soja': ['粉丝', 'fen3 si1'],
+  'ail confit au sucre': ['糖蒜', 'tang2 suan4'], 'sauce pimentée': ['辣酱', 'la4 jiang4'], 'lait': ['牛奶', 'niu2 nai3'],
+  'beurre': ['黄油', 'huang2 you2'], 'pâte feuilletée': ['酥皮', 'su1 pi2'], 'lait concentré non sucré': ['淡奶', 'dan4 nai3'],
+  'feuilles à wonton': ['云吞皮', 'yun2 tun1 pi2'], 'nouilles aux œufs': ['蛋面', 'dan4 mian4'], 'poivre blanc': ['白胡椒', 'bai2 hu2 jiao1'],
+  'échalotes': ['红葱头', 'hong2 cong1 tou2'], 'jarret de bœuf': ['牛腱', 'niu2 jian4'], 'tomate': ['番茄', 'fan1 qie2'],
+  'perles de tapioca': ['珍珠', 'zhen1 zhu1'], 'thé noir': ['红茶', 'hong2 cha2'], 'sucre brun': ['红糖', 'hong2 tang2'], 'glaçons': ['冰块', 'bing1 kuai4'],
 };
 
 // ingr : [quantité pour 2, ingrédient]
@@ -659,7 +784,7 @@ export const PLATS = [
       'On apporte un grand bol de bouillon de poulet très chaud et, à côté, des tranches de viande crue, des légumes, un œuf et des nouilles de riz. Chacun les plonge dans le bouillon, qui les cuit en quelques secondes.',
       'C’est aujourd’hui le repas préféré de Kunming. On le sert dans d’immenses bols, avec une dizaine de petites assiettes à plonger dans le bouillon. Attention : la couche de graisse cache la chaleur, et le bouillon est bien plus chaud qu’il n’en a l’air !',
     ],
-    ingr: [['200 g', 'vermicelles de riz'], ['1 l', 'bouillon de poulet'], ['100 g', 'blanc de poulet'], ['100 g', 'filet de porc'], ['2', 'œufs de caille'], ['50 g', 'pousses de soja'], ['2 tiges', 'ciboule'], ['1 bouquet', 'coriandre'], ['1 c. à café', 'sel']],
+    ingr: [['200 g', 'vermicelles de riz'], ['1 l', 'bouillon de poulet'], ['100 g', 'blanc de poulet'], ['100 g', 'filet de porc'], ['2', 'œufs de caille'], ['50 g', 'pousses de soja'], ['2 tiges', 'ciboule'], ['4 tiges', 'coriandre'], ['1 c. à café', 'sel']],
     steps: [
       'Faites cuire les vermicelles de riz comme indiqué sur le paquet, puis rincez-les à l’eau froide.',
       'Coupez le poulet et le porc en tranches aussi fines que du papier (c’est plus facile s’ils sont un peu congelés).',
@@ -702,16 +827,250 @@ export const PLATS = [
       'Faites cuire 20 minutes au four à 180 °C : les gâteaux doivent rester pâles. Laissez refroidir avant de croquer.',
     ],
   },
+  /* ---------- Dongbei ---------- */
+  {
+    id: 'guobaorou', region: 'dongbei', hz: '锅包肉', py: 'guo1 bao1 rou4', fr: 'Le porc croustillant de Harbin',
+    line: 'Grandes tranches de porc croustillantes, nappées d’aigre-doux',
+    text: [
+      'Né à Harbin au début du XXᵉ siècle, dans la cuisine du haut fonctionnaire qui gouvernait la ville. Son cuisinier, Zheng Xingwen, voulait plaire aux invités russes, qui aimaient le sucré et l’acide : il nappa ses tranches de porc frites d’une sauce aigre-douce.',
+      'Son nom viendrait de 锅爆肉, « la viande saisie au wok », que l’on a fini par prononcer 锅包肉. Les grandes tranches fines sont frites deux fois : elles craquent sous la dent, puis fondent dans la sauce.',
+      'C’est le plat préféré du Nord-Est : on le commande dans tous les restaurants du Dongbei, pour les fêtes comme entre amis. À Shenyang, on y ajoute même du ketchup, pour une sauce plus rouge et plus sucrée.',
+    ],
+    ingr: [['250 g', 'filet de porc'], ['80 g', 'fécule de pomme de terre'], ['3 c. à soupe', 'sucre'], ['3 c. à soupe', 'vinaigre de riz'], ['1 c. à café', 'sauce soja claire'], ['1', 'carotte'], ['2 cm', 'gingembre'], ['2 gousses', 'ail'], ['2 tiges', 'ciboule'], ['2 tiges', 'coriandre'], ['1/2 c. à café', 'sel'], ['500 ml', 'huile']],
+    steps: [
+      'Coupez le porc en grandes tranches de 3 mm et aplatissez-les avec le plat du couteau. Salez-les.',
+      'Mélangez la fécule avec un peu d’eau froide jusqu’à obtenir une pâte épaisse et enrobez-en les tranches.',
+      'Faites frire les tranches une à une 3 minutes dans l’huile bien chaude, puis sortez-les. Montez le feu et refaites-les frire 1 minute : elles deviennent dorées et très croustillantes.',
+      'Préparez la sauce : le sucre, le vinaigre, la sauce soja et 2 c. à soupe d’eau.',
+      'Dans le wok avec un peu d’huile, faites revenir l’ail, le gingembre, la ciboule et la carotte en fins bâtonnets. Versez la sauce et laissez-la épaissir.',
+      'Jetez la viande dans la sauce, mélangez quelques secondes à feu vif, ajoutez la coriandre et servez tout de suite, tant que c’est croustillant.',
+    ],
+  },
+  {
+    id: 'disanxian', region: 'dongbei', hz: '地三鲜', py: 'di4 san1 xian1', fr: 'Les trois trésors de la terre',
+    line: 'Pomme de terre, aubergine et poivron sautés à l’ail',
+    text: [
+      'Son nom veut dire « les trois fraîcheurs de la terre » : la pomme de terre, l’aubergine et le poivron, les trois légumes du potager d’été dans le Nord-Est.',
+      'Là-bas, l’été est court : tout se récolte en même temps, et ces trois légumes finissent ensemble dans le wok. Frits d’abord chacun de leur côté, ils sont ensuite enrobés d’une sauce brillante à l’ail et à la sauce soja.',
+      'Bon marché et très parfumé, c’est un plat de tous les jours, servi dans toutes les cantines du pays. C’est aussi l’un des plats sans viande les plus aimés de Chine : même les grands mangeurs de viande en redemandent.',
+    ],
+    ingr: [['1', 'pomme de terre'], ['1', 'aubergine'], ['1', 'poivron vert'], ['3 gousses', 'ail'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à café', 'sucre'], ['2 c. à café', 'fécule de maïs'], ['2 tiges', 'ciboule'], ['300 ml', 'huile']],
+    steps: [
+      'Épluchez la pomme de terre et coupez-la en morceaux irréguliers. Coupez l’aubergine en gros morceaux et le poivron en carrés.',
+      'Saupoudrez l’aubergine d’une cuillère de fécule : elle boira moins d’huile.',
+      'Faites frire la pomme de terre jusqu’à ce qu’elle soit dorée, puis l’aubergine, puis le poivron quelques secondes. Égouttez.',
+      'Préparez la sauce : la sauce soja, le sucre, le reste de fécule et 4 c. à soupe d’eau.',
+      'Dans le wok avec 1 c. à soupe d’huile, faites revenir l’ail haché et la ciboule. Versez la sauce, puis les légumes, et mélangez jusqu’à ce que tout brille.',
+    ],
+  },
+  {
+    id: 'dunfentiao', region: 'dongbei', hz: '猪肉炖粉条', py: 'zhu1 rou4 dun4 fen3 tiao2', fr: 'Le porc mijoté aux nouilles de patate douce',
+    line: 'Porc et nouilles de patate douce mijotés pour l’hiver',
+    text: [
+      'Pendant les longs hivers du Nord-Est, on fait mijoter de grandes marmites. Dans les maisons de campagne, la cuisinière à bois chauffe aussi le 炕, le grand lit de briques où toute la famille se tient quand il gèle dehors.',
+      '炖 veut dire « mijoter longtemps à petit feu » : c’est la cuisson préférée du Dongbei. Les nouilles de patate douce, transparentes et élastiques, boivent tout le bouillon de la viande.',
+      'On y ajoute souvent du chou fermenté, le 酸菜, préparé à l’automne dans de grandes jarres pour tenir jusqu’au printemps. On pose la marmite au milieu de la table et chacun se sert.',
+    ],
+    ingr: [['300 g', 'poitrine de porc'], ['100 g', 'nouilles de patate douce'], ['200 g', 'chou chinois'], ['3 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['2', 'anis étoilé'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['1 c. à café', 'sucre'], ['1 c. à soupe', 'huile'], ['1/2 c. à café', 'sel']],
+    steps: [
+      'Faites tremper les nouilles de patate douce 30 minutes dans l’eau tiède.',
+      'Coupez la poitrine en morceaux de 3 cm. Plongez-les 3 minutes dans l’eau bouillante, puis rincez.',
+      'Dans la marmite, faites fondre le sucre dans l’huile jusqu’à ce qu’il caramélise, puis faites dorer la viande.',
+      'Ajoutez le gingembre, la ciboule, l’anis, les sauces soja et de l’eau chaude à hauteur. Laissez mijoter 45 minutes à couvert.',
+      'Ajoutez le chou en morceaux et les nouilles égouttées. Mijotez encore 10 minutes, jusqu’à ce que les nouilles aient bu le bouillon. Salez et servez dans la marmite.',
+    ],
+  },
+  /* ---------- Shaanxi ---------- */
+  {
+    id: 'roujiamo', region: 'shaanxi', hz: '肉夹馍', py: 'rou4 jia1 mo2', fr: 'Le pain fourré de Xi’an',
+    line: 'Porc braisé haché, glissé dans un petit pain croustillant',
+    text: [
+      'On l’appelle parfois « le hamburger chinois ». Son nom est un peu étrange : « la viande serre le pain », alors que c’est le pain qui serre la viande ! Ce serait un raccourci d’une vieille tournure, 肉夹于馍, « la viande serrée dans le pain ».',
+      'Le porc mijote des heures dans un bouillon aux épices, puis on le hache au couteau et on le glisse, bien juteux, dans un petit pain plat cuit au four, le 白吉馍, croustillant dehors et moelleux dedans.',
+      'À Xi’an, certaines boutiques gardent le même bouillon de braisage depuis des générations, en le complétant chaque jour : on dit qu’il en devient meilleur. Dans le quartier musulman, on le prépare au bœuf ou à l’agneau.',
+    ],
+    ingr: [['400 g', 'poitrine de porc'], ['250 g', 'farine'], ['3 g', 'levure sèche'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['20 g', 'sucre candi'], ['2', 'anis étoilé'], ['1', 'bâton de cannelle'], ['3 cm', 'gingembre']],
+    steps: [
+      'Coupez la poitrine en gros morceaux, plongez-les 5 minutes dans l’eau bouillante, puis rincez.',
+      'Mettez la viande dans une marmite avec les sauces soja, le sucre candi, l’anis, la cannelle, le gingembre et de l’eau à hauteur. Laissez mijoter 2 heures à petit feu.',
+      'Pendant ce temps, mélangez la farine, la levure, une pincée de sel et 130 ml d’eau tiède. Pétrissez, puis laissez lever 30 minutes.',
+      'Divisez la pâte en 4, aplatissez chaque boule en galette de 1 cm et faites-les dorer à la poêle sans huile, puis 10 minutes au four à 200 °C.',
+      'Hachez la viande au couteau avec un peu de bouillon (et un piment vert, si vous aimez).',
+      'Ouvrez les pains sur le côté et remplissez-les de viande bien juteuse. Mangez chaud.',
+    ],
+  },
+  {
+    id: 'youpomian', region: 'shaanxi', hz: '油泼面', py: 'you2 po1 mian4', fr: 'Les nouilles à l’huile brûlante',
+    line: 'Nouilles larges, piment et ail, arrosés d’huile brûlante',
+    text: [
+      'Son nom raconte le geste : 油, l’huile, 泼, verser d’un coup, 面, les nouilles. On pose sur les nouilles du piment en poudre, de l’ail et de la ciboule, puis on verse de l’huile fumante : ça grésille, et tout le parfum éclate.',
+      'Parmi les « bizarreries du Shaanxi » que les habitants récitent en riant, il y a celle-ci : 面条像裤带, « les nouilles sont comme des ceintures ». Elles sont larges, longues et tirées à la main.',
+      'Simple et bon marché, c’est le repas des ouvriers et des étudiants de Xi’an. Le piment du Shaanxi, très parfumé et pas trop fort, donne une huile rouge et brillante.',
+    ],
+    ingr: [['250 g', 'nouilles larges'], ['2', 'pak-choï'], ['2 c. à soupe', 'piment en poudre'], ['3 gousses', 'ail'], ['2 tiges', 'ciboule'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'vinaigre noir'], ['1/2 c. à café', 'sel'], ['4 c. à soupe', 'huile']],
+    steps: [
+      'Faites cuire les nouilles et le pak-choï dans l’eau bouillante. Égouttez-les dans un grand bol.',
+      'Versez dessus la sauce soja et le vinaigre noir.',
+      'Posez en petit tas l’ail haché, la ciboule ciselée, le piment en poudre et le sel.',
+      'Faites chauffer l’huile jusqu’à ce qu’elle fume légèrement.',
+      'Versez-la d’un coup sur le tas d’épices, en reculant un peu : ça grésille ! Mélangez bien et mangez tout de suite.',
+    ],
+  },
+  {
+    id: 'paomo', region: 'shaanxi', hz: '羊肉泡馍', py: 'yang2 rou4 pao4 mo2', fr: 'La soupe d’agneau au pain émietté',
+    line: 'Pain émietté à la main, dans un bouillon d’agneau',
+    text: [
+      'Le plat le plus célèbre de Xi’an. Au restaurant, on vous donne d’abord un pain plat et dur, le 馍 : c’est à vous de l’émietter à la main, en morceaux pas plus gros qu’un grain de maïs. Cela prend du temps, et l’on bavarde en attendant.',
+      'Le cuisinier verse ensuite sur le pain un bouillon d’agneau brûlant, avec la viande et des vermicelles. C’est un plat de la communauté musulmane hui de Xi’an ; on le mange avec de l’ail confit au sucre (糖蒜) et de la sauce pimentée, qu’on croque entre deux bouchées.',
+      'Une légende raconte que Zhao Kuangyin, avant de devenir le premier empereur des Song, pauvre et affamé, reçut d’un marchand un bol de bouillon d’agneau pour y tremper son pain sec. Devenu empereur, il n’oublia jamais ce goût.',
+    ],
+    ingr: [['400 g', 'épaule d’agneau'], ['2', 'galettes de pain'], ['40 g', 'vermicelles de soja'], ['3 cm', 'gingembre'], ['2', 'anis étoilé'], ['2 tiges', 'ciboule'], ['2 tiges', 'coriandre'], ['4 gousses', 'ail confit au sucre'], ['1 c. à soupe', 'sauce pimentée'], ['1 c. à café', 'sel']],
+    steps: [
+      'Plongez l’agneau 5 minutes dans l’eau bouillante, puis rincez-le.',
+      'Mettez-le dans une marmite avec 1,5 l d’eau, le gingembre, l’anis et la ciboule. Laissez mijoter 2 heures à tout petit feu. Salez.',
+      'Pendant ce temps, faites tremper les vermicelles dans l’eau tiède. Émiettez les galettes de pain à la main, en tout petits morceaux.',
+      'Sortez la viande et coupez-la en tranches fines.',
+      'Faites bouillir le pain, la viande et les vermicelles 2 minutes dans le bouillon. Servez avec la coriandre, l’ail confit et la sauce pimentée.',
+    ],
+  },
+  /* ---------- Hong Kong ---------- */
+  {
+    id: 'boluobao', region: 'hongkong', hz: '菠萝包', py: 'bo1 luo2 bao1', fr: 'Le pain ananas',
+    line: 'Pain au lait sous une croûte sucrée et craquelée',
+    text: [
+      'Il n’y a pas d’ananas dans le pain ananas ! Son nom vient de sa croûte dorée, craquelée en petits carreaux, qui rappelle la peau d’un ananas.',
+      'Dessous, un pain au lait moelleux ; dessus, une croûte sucrée au beurre et au sucre. On le trouve dans toutes les boulangeries de Hong Kong et dans tous les 茶餐厅, les « restaurants à thé ».',
+      'Les Hongkongais l’aiment chaud, coupé en deux avec une épaisse tranche de beurre froid : c’est le 菠萝油. On le mange au goûter, avec un thé au lait.',
+    ],
+    ingr: [['330 g', 'farine'], ['130 ml', 'lait'], ['4 g', 'levure sèche'], ['90 g', 'sucre'], ['60 g', 'beurre'], ['1', 'œuf']],
+    steps: [
+      'Pâte : mélangez 250 g de farine, le lait tiède, la levure et 30 g de sucre. Pétrissez 10 minutes, ajoutez 20 g de beurre mou et pétrissez encore jusqu’à ce que la pâte soit lisse.',
+      'Laissez lever 1 heure, puis formez 4 boules. Laissez-les gonfler encore 40 minutes.',
+      'Croûte : mélangez le reste du beurre, du sucre et de la farine avec la moitié de l’œuf battu. Formez 4 disques fins.',
+      'Posez un disque sur chaque boule, dorez avec le reste de l’œuf et tracez des carreaux avec le dos d’un couteau.',
+      'Faites cuire 15 minutes au four à 190 °C, jusqu’à ce que la croûte soit dorée et craquelée.',
+    ],
+  },
+  {
+    id: 'danta', region: 'hongkong', hz: '蛋挞', py: 'dan4 ta4', fr: 'Les tartelettes aux œufs',
+    line: 'Tartelettes feuilletées à la crème d’œuf',
+    text: [
+      'Elles seraient nées à Canton dans les années 1920, dans les salons de thé des grands magasins, inspirées des tartes à la crème anglaises. Elles sont ensuite devenues l’un des symboles de Hong Kong.',
+      'La crème, simple mélange d’œufs, de sucre et de lait, doit rester lisse comme un miroir et trembler à peine. À Macao, tout près, on mange leurs cousines portugaises, les 葡挞, à la crème caramélisée.',
+      'Le dernier gouverneur britannique de Hong Kong les aimait tant qu’on vient encore de loin goûter « ses » tartelettes, dans une vieille boulangerie du centre. On les mange tièdes, au petit déjeuner ou au goûter.',
+    ],
+    ingr: [['230 g', 'pâte feuilletée'], ['2', 'œufs'], ['40 g', 'sucre'], ['80 ml', 'lait concentré non sucré']],
+    steps: [
+      'Faites fondre le sucre dans 80 ml d’eau chaude. Laissez tiédir.',
+      'Battez les œufs sans faire de mousse, ajoutez le lait concentré et l’eau sucrée. Passez au tamis : la crème sera bien lisse.',
+      'Découpez des disques de pâte et garnissez-en des moules à tartelettes.',
+      'Remplissez-les de crème aux trois quarts.',
+      'Faites cuire 10 minutes à 200 °C, puis 10 minutes à 180 °C, jusqu’à ce que la crème tremble à peine. Mangez tiède.',
+    ],
+  },
+  {
+    id: 'yuntunmian', region: 'hongkong', hz: '云吞面', py: 'yun2 tun1 mian4', fr: 'Les nouilles aux wontons',
+    line: 'Raviolis aux crevettes et nouilles fines dans un bouillon clair',
+    text: [
+      '云吞, « nuages avalés » : c’est le nom cantonais des raviolis 馄饨. Dans le bouillon, leurs fines feuilles flottent comme de petits nuages.',
+      'À Hong Kong, le bol est petit et tout est réglé : les wontons aux crevettes au fond, les nouilles aux œufs, fines et croquantes, posées dessus pour qu’elles ne trempent pas trop, et un bouillon clair et parfumé.',
+      'Les meilleures nouilles, les 竹升面, sont encore pétries à l’ancienne : le cuisinier s’assoit au bout d’un gros bambou et sautille dessus pour écraser la pâte.',
+    ],
+    ingr: [['150 g', 'crevettes crues décortiquées'], ['100 g', 'porc haché'], ['16', 'feuilles à wonton'], ['150 g', 'nouilles aux œufs'], ['800 ml', 'bouillon de poulet'], ['2 cm', 'gingembre'], ['2 tiges', 'ciboule'], ['1 c. à café', 'sauce soja claire'], ['1 c. à café', 'huile de sésame'], ['1/2 c. à café', 'poivre blanc'], ['1/2 c. à café', 'sel']],
+    steps: [
+      'Hachez grossièrement les crevettes et mélangez-les au porc avec la sauce soja, l’huile de sésame, le poivre blanc et un peu de gingembre râpé.',
+      'Posez une petite cuillère de farce au centre de chaque feuille, mouillez les bords et refermez en petite bourse.',
+      'Faites chauffer le bouillon avec le reste du gingembre en tranches. Salez.',
+      'Faites cuire les wontons 3 minutes dans l’eau bouillante, puis les nouilles 30 secondes : elles doivent rester fermes.',
+      'Mettez les wontons au fond du bol, les nouilles dessus, versez le bouillon brûlant et parsemez de ciboule.',
+    ],
+  },
+  /* ---------- Taïwan ---------- */
+  {
+    id: 'luroufan', region: 'taiwan', hz: '卤肉饭', py: 'lu3 rou4 fan4', fr: 'Le riz au porc braisé',
+    line: 'Riz blanc nappé de porc mijoté à la sauce soja',
+    text: [
+      'Le plat de tous les jours à Taïwan : un bol de riz blanc nappé de petits morceaux de porc mijotés dans la sauce soja, brillants et fondants.',
+      'Le secret, ce sont les échalotes frites, qui parfument la sauce, et le gras du porc, qui fond dans le riz. Chaque ville a sa version ; dans le sud de l’île, on parle souvent de 肉燥饭.',
+      'Pas cher et vite servi, on le mange dans les petites échoppes et les marchés de nuit, avec un œuf braisé dans la même sauce. Pour beaucoup de Taïwanais qui vivent loin de chez eux, c’est le goût de la maison.',
+    ],
+    ingr: [['300 g', 'poitrine de porc'], ['4', 'échalotes'], ['3 gousses', 'ail'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['1 c. à soupe', 'vin de Shaoxing'], ['15 g', 'sucre candi'], ['1/2 c. à café', 'cinq-épices'], ['2', 'œufs'], ['200 g', 'riz long'], ['2 c. à soupe', 'huile']],
+    steps: [
+      'Faites cuire les œufs 9 minutes dans l’eau bouillante, puis écalez-les.',
+      'Coupez la poitrine en petits dés. Émincez les échalotes et faites-les frire dans l’huile jusqu’à ce qu’elles soient dorées. Réservez-les.',
+      'Dans la même huile, faites revenir la viande et l’ail haché jusqu’à ce que le gras devienne transparent.',
+      'Ajoutez le vin, les sauces soja, le sucre candi, le cinq-épices, les échalotes frites, les œufs et de l’eau à hauteur. Laissez mijoter 1 heure à petit feu, jusqu’à ce que la sauce soit épaisse et brillante.',
+      'Faites cuire le riz. Versez la viande et sa sauce sur les bols de riz chaud, avec un œuf braisé coupé en deux.',
+    ],
+  },
+  {
+    id: 'niuroumian', region: 'taiwan', hz: '牛肉面', py: 'niu2 rou4 mian4', fr: 'La soupe de nouilles au bœuf',
+    line: 'Bouillon rouge, jarret de bœuf fondant et nouilles',
+    text: [
+      'Pour beaucoup, c’est le plat national de Taïwan. Il serait né après 1949, dans les villages de soldats venus du continent : des cuisiniers du Sichuan y auraient ajouté leur pâte de fèves pimentée au bœuf braisé.',
+      'Le bouillon rouge, au bœuf, à l’anis et à la pâte de fèves, mijote des heures. Le jarret devient si tendre qu’il se coupe avec les baguettes.',
+      'Taipei a même son festival de la soupe de nouilles au bœuf, où les restaurants se disputent le titre du meilleur bol. Il existe aussi une version au bouillon clair, sans sauce soja, pour ceux qui préfèrent le goût pur du bœuf.',
+    ],
+    ingr: [['500 g', 'jarret de bœuf'], ['200 g', 'nouilles de blé'], ['1', 'tomate'], ['2', 'pak-choï'], ['1 c. à soupe', 'pâte de fèves pimentée'], ['2', 'anis étoilé'], ['3 cm', 'gingembre'], ['3 gousses', 'ail'], ['2 tiges', 'ciboule'], ['2 c. à soupe', 'sauce soja claire'], ['1 c. à soupe', 'sauce soja foncée'], ['1 c. à soupe', 'vin de Shaoxing'], ['1 c. à soupe', 'huile']],
+    steps: [
+      'Coupez le jarret en gros cubes, plongez-les 5 minutes dans l’eau bouillante, puis rincez.',
+      'Dans la marmite, faites revenir le gingembre, l’ail et la ciboule dans l’huile, puis la pâte de fèves pimentée, jusqu’à ce que l’huile devienne rouge.',
+      'Ajoutez le bœuf, la tomate en morceaux, l’anis, le vin, les sauces soja et 1,2 l d’eau. Laissez mijoter 2 heures à petit feu.',
+      'Faites cuire les nouilles et le pak-choï dans une autre casserole d’eau bouillante.',
+      'Dans de grands bols, posez les nouilles, versez le bouillon brûlant et la viande, ajoutez le pak-choï et un peu de ciboule.',
+    ],
+  },
+  {
+    id: 'naicha', region: 'taiwan', hz: '珍珠奶茶', py: 'zhen1 zhu1 nai3 cha2', fr: 'Le thé aux perles',
+    line: 'Thé au lait glacé et perles de tapioca élastiques',
+    text: [
+      'Né à Taïwan dans les années 1980 : deux salons de thé, l’un à Taichung, l’autre à Tainan, se disputent encore l’invention. L’idée : mettre des perles de tapioca, un dessert taïwanais, dans un thé au lait glacé.',
+      'Les perles, faites de fécule de manioc, sont noires et élastiques ; les Taïwanais disent de cette texture qu’elle est « QQ ». On les aspire avec une paille très large.',
+      'Il a fait le tour du monde : on en boit aujourd’hui de Paris à New York, au thé vert, aux fruits ou au lait frais. Pour le commander, on choisit aussi la quantité de sucre et de glaçons.',
+    ],
+    ingr: [['60 g', 'perles de tapioca'], ['2 c. à soupe', 'thé noir'], ['40 g', 'sucre brun'], ['200 ml', 'lait'], ['8', 'glaçons']],
+    steps: [
+      'Faites infuser le thé noir 5 minutes dans 300 ml d’eau bouillante. Filtrez et laissez refroidir.',
+      'Faites cuire les perles dans beaucoup d’eau bouillante, le temps indiqué sur le paquet, puis laissez-les gonfler 10 minutes à couvert.',
+      'Égouttez-les et mélangez-les tout de suite au sucre brun avec 2 c. à soupe d’eau : elles deviennent brillantes comme du caramel.',
+      'Répartissez les perles dans deux grands verres, ajoutez les glaçons, le thé, puis le lait.',
+      'Mélangez avec une paille large et buvez en aspirant les perles.',
+    ],
+  },
 ];
+
+// Fiche pratique : [minutes, difficulté 1-3, piment 0-3, végétarien, mot de mesure pour commander (份 par défaut)]
+const META = {
+  mapo: [25, 1, 3], gongbao: [30, 1, 2], huiguo: [45, 2, 2], chashao: [60, 2, 0], baiqieji: [50, 2, 0], xiajiao: [60, 3, 0, 0, '笼'],
+  tangcu: [40, 3, 0], congbao: [15, 1, 0], guota: [30, 2, 0], songshu: [50, 3, 0], shizitou: [90, 2, 0], yangzhou: [20, 1, 0],
+  cuyu: [30, 2, 0], dongpo: [120, 2, 0], longjing: [40, 2, 0], fotiao: [240, 3, 0], lizhi: [40, 2, 0], haili: [20, 1, 1],
+  duojiao: [35, 2, 3], lajiao: [20, 1, 3], dongan: [40, 2, 2], chougui: [4320, 3, 1], yipinguo: [90, 2, 0], shaobing: [75, 3, 0, 0, '个'],
+  kaoya: [180, 3, 0, 0, '只'], zhajiang: [30, 1, 0, 0, '碗'], jingjiang: [30, 2, 0], xiaolong: [120, 3, 0, 0, '笼'], congyou: [20, 1, 0, 1, '碗'], yanduxian: [120, 1, 0],
+  dapanji: [50, 2, 2], chuan: [80, 1, 1], zhuafan: [75, 2, 0], guoqiao: [40, 1, 0, 0, '碗'], qiguo: [200, 1, 0], xianhua: [90, 3, 0, 0, '个'],
+  guobaorou: [40, 2, 0], disanxian: [30, 1, 0, 1], dunfentiao: [75, 1, 0], roujiamo: [150, 3, 0, 0, '个'], youpomian: [20, 1, 2, 1, '碗'], paomo: [150, 2, 0, 0, '碗'],
+  boluobao: [150, 3, 0, 1, '个'], danta: [45, 2, 0, 1, '个'], yuntunmian: [50, 2, 0, 0, '碗'], luroufan: [90, 1, 0, 0, '碗'], niuroumian: [150, 2, 1, 0, '碗'], naicha: [40, 1, 0, 1, '杯'],
+};
+for (const p of PLATS) [p.min, p.diff, p.piment, p.vege = 0, p.mw = '份'] = META[p.id];
+// Pour commander : 我要一碗…, avec 一 au 2e ton devant un 4e ton
+for (const p of PLATS) p.order = [`我要一${p.mw}${p.hz}。`, `wo3|yao4|yi${['份', '个'].includes(p.mw) ? 2 : 4} ${{ 份: 'fen4', 个: 'ge4', 碗: 'wan3', 笼: 'long2', 只: 'zhi1', 杯: 'bei1' }[p.mw]}|${p.py}.`];
+
+// Quantité pour k fois 2 personnes, traduite : « 1,5 c. à soupe », « 1,2 kg »…
+export function qty(q, k = 1) {
+  const m = q.match(/^(1\/2|\d+(?:,\d+)?) ?(.*)$/);
+  let v = (m[1] === '1/2' ? 0.5 : parseFloat(m[1].replace(',', '.'))) * k, u = m[2];
+  if (v >= 1000 && (u === 'g' || u === 'ml')) { v /= 1000; u = u === 'g' ? 'kg' : 'l'; }
+  const n = v === 0.5 ? '1/2' : (Math.round(v * 10) / 10).toLocaleString(locale);
+  return u ? `${n} ${tx(u, { n: v })}` : n;
+}
 
 // Saveurs (quiz des saveurs) : seuls les plats au goût bien net y figurent
 export const SAVEURS = [
   { hz: '麻辣', py: 'ma2 la4', fr: 'Ça pique et ça engourdit', plats: ['mapo', 'dapanji'] },
-  { hz: '辣', py: 'la4', fr: 'Piquant', plats: ['duojiao', 'lajiao', 'chuan', 'huiguo'] },
-  { hz: '酸甜', py: 'suan1 tian2', fr: 'Aigre-doux', plats: ['tangcu', 'songshu', 'lizhi', 'cuyu'] },
-  { hz: '甜', py: 'tian2', fr: 'Sucré', plats: ['chashao', 'dongpo', 'xianhua', 'jingjiang'] },
-  { hz: '鲜', py: 'xian1', fr: 'Frais et délicat', plats: ['baiqieji', 'xiajiao', 'longjing', 'xiaolong', 'yanduxian', 'qiguo', 'guoqiao', 'shizitou'] },
-  { hz: '咸', py: 'xian2', fr: 'Salé', plats: ['zhajiang', 'chougui', 'shaobing'] },
+  { hz: '辣', py: 'la4', fr: 'Piquant', plats: ['duojiao', 'lajiao', 'chuan', 'huiguo', 'youpomian'] },
+  { hz: '酸甜', py: 'suan1 tian2', fr: 'Aigre-doux', plats: ['tangcu', 'songshu', 'lizhi', 'cuyu', 'guobaorou'] },
+  { hz: '甜', py: 'tian2', fr: 'Sucré', plats: ['chashao', 'dongpo', 'xianhua', 'jingjiang', 'boluobao', 'danta', 'naicha'] },
+  { hz: '鲜', py: 'xian1', fr: 'Frais et délicat', plats: ['baiqieji', 'xiajiao', 'longjing', 'xiaolong', 'yanduxian', 'qiguo', 'guoqiao', 'shizitou', 'yuntunmian'] },
+  { hz: '咸', py: 'xian2', fr: 'Salé', plats: ['zhajiang', 'chougui', 'shaobing', 'luroufan', 'roujiamo'] },
 ];
 
 // Histoire de la cuisine chinoise : [sceau, dates, titre, texte]
@@ -797,10 +1156,15 @@ for (const t of TABLE) { t[1] = tx(t[1]); t[2] = t[2].map(s => tx(s)); }
 for (const p of TABLE_PHRASES) p[2] = tx(p[2]);
 for (const f of FETE_PLATS) { f.w[2] = tx(f.w[2]); f.why = tx(f.why); }
 for (const v of VERBES) { v.v[2] = tx(v.v[2]); v.ex[2] = tx(v.ex[2]); }
-for (const r of REGIONS) { r.fr = tx(r.fr); r.line = tx(r.line); }
+for (const r of REGIONS) {
+  for (const k of ['fr', 'line']) r[k] = tx(r[k]);
+  r.gout[2] = tx(r.gout[2]);
+  for (const w of r.ingr) w[2] = tx(w[2]);
+  r.why = r.why.map(s => tx(s));
+}
 for (const p of PLATS) {
   for (const k of ['fr', 'line']) p[k] = tx(p[k]);
   p.text = p.text.map(s => tx(s));
   p.steps = p.steps.map(s => tx(s));
-  p.ingr = p.ingr.map(([q, n]) => [tx(q), tx(n), ...(ING[n] || [])]);
+  p.ingr = p.ingr.map(([q, n]) => [q, tx(n), ...(ING[n] || [])]); // q reste en français : qty() la calcule et la traduit
 }

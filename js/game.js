@@ -5,6 +5,7 @@ import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTo
 import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
+import { PLATS } from './cuisine.js';
 import { asleep, spendEnergy, addEnergy, COSTS, SNACKS } from './energie.js';
 import { tx } from './i18n.js';
 
@@ -77,6 +78,7 @@ export const BADGES = [
   ['signe', '肖', tx('Mon signe'), tx('Découvrir son signe chinois')],
   ['niveau10', '举', tx('Licencié'), tx('Atteindre le grade 举人 (niveau 10)')],
   ['niveau20', '进', tx('Docteur'), tx('Atteindre le grade 进士 (niveau 20)')],
+  ['gourmet', '食', tx('Fin gourmet'), tx('Goûter tous les plats de la cuisine chinoise')],
 ];
 
 // Boutique : couleurs de l'app
@@ -392,6 +394,7 @@ function checkBadges() {
   if (load('zodiac', null)) unlock('signe');
   if (f.level >= 10) unlock('niveau10');
   if (f.level >= 20) unlock('niveau20');
+  if (load('gourmet', []).length >= PLATS.length) unlock('gourmet');
   progressUnlocks();
   checkTrophies();
   checks.forEach(fn => fn());
