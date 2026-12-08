@@ -9,7 +9,7 @@ const FULL_MS = 4 * 3600 * 1000; // de 0 à 100 en 4 heures (25 par heure)
 
 // Ce que coûte un jeu terminé (une partie de série coûte peu ; le reste d'Apprendre est gratuit)
 export const COSTS = {
-  serie: { n: 3, fr: tx('Une partie de la série') },
+  serie: { n: 5, fr: tx('Une partie de la série') },
   jeu: { n: 10, fr: tx('Une partie de mini-jeu') },
   scene: { n: 10, fr: tx('Une scène du jeu de rôle') },
   duel: { n: 10, fr: tx('Un duel entre amis') },
