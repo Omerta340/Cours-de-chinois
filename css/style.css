@@ -41,7 +41,7 @@
     --accent-soft: #3b231c;
     --gold: #cfa45a;
     --ok: #4cc07f;
-    --ko: #ef6a55;
+    --ko: #f27461;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
     --t1: #ff6a5c;
     --t2: #f5a742;
@@ -61,7 +61,7 @@
     --accent-soft: #3b231c;
     --gold: #cfa45a;
     --ok: #4cc07f;
-    --ko: #ef6a55;
+    --ko: #f27461;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
     --t1: #ff6a5c;
     --t2: #f5a742;
@@ -2655,12 +2655,12 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #17161b; --surface: #222027; --surface-2: #2c2931; --ink: #efe7dc; --muted: #a59c93; --line: #37333b;
-    --accent: #e0604f; --accent-soft: #3a2326; --seal: color-mix(in srgb, var(--accent) 72%, #000); --blossom: #d77a8c; --indigo: #8fa9c6;
+    --accent: #ec705e; --accent-soft: #3a2326; --seal: color-mix(in srgb, var(--accent) 66%, #000); --blossom: #d77a8c; --indigo: #8fa9c6;
   }
 }
 :root[data-theme="dark"] {
   --bg: #17161b; --surface: #222027; --surface-2: #2c2931; --ink: #efe7dc; --muted: #a59c93; --line: #37333b;
-  --accent: #e0604f; --accent-soft: #3a2326; --seal: color-mix(in srgb, var(--accent) 72%, #000); --blossom: #d77a8c; --indigo: #8fa9c6;
+  --accent: #ec705e; --accent-soft: #3a2326; --seal: color-mix(in srgb, var(--accent) 66%, #000); --blossom: #d77a8c; --indigo: #8fa9c6;
 }
 
 /* Le papier : grain, lavis rose en haut, lavis indigo en bas */
@@ -2718,7 +2718,7 @@ body::before { display: none; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.4C40 2 80 4.6 140 3.2S260 1.6 320 3.4S380 4.4 400 2.6V4C360 5.6 300 4.4 240 4.8S90 5.6 0 4.6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.4C40 2 80 4.6 140 3.2S260 1.6 320 3.4S380 4.4 400 2.6V4C360 5.6 300 4.4 240 4.8S90 5.6 0 4.6z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
-.tabbar button.on .tab-ic { background: var(--accent); color: #fff; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 80%, transparent); }
+.tabbar button.on .tab-ic { background: var(--seal, var(--accent)); color: #fff; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 80%, transparent); }
 
 /* Bandeaux : montagnes au lavis rose et indigo plutôt qu'en aplat */
 .hero::after { background: linear-gradient(180deg, var(--indigo), var(--blossom)); opacity: .16; }
@@ -2980,7 +2980,7 @@ body::before { display: none; }
     linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
 }
 /* Onglet actif de la barre du bas */
-.tabbar button.on .tab-ic { background: var(--xiangyun-w) right -6px bottom -5px / 26px auto no-repeat, var(--accent); }
+.tabbar button.on .tab-ic { background: var(--xiangyun-w) right -6px bottom -5px / 26px auto no-repeat, var(--seal, var(--accent)); }
 /* Titres de section : un petit nuage après le titre */
 .section-title::after {
   content: ""; flex: none; width: 28px; height: 14px; margin-left: 2px; background: var(--accent); opacity: .38;
