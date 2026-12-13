@@ -28,6 +28,10 @@ export const CITIES = [
 ];
 
 const cityOf = id => CITIES.find(c => c[0] === id);
+// Dessin de chaque ville (art/villes/, source js/villes-encre.js) ; position horizontale du monument pour la vignette ronde
+export const cityImg = id => `art/villes/${id}.webp`;
+const FOCUS = { temps: 72, verbes: 70, questions: 18, corps: 56, couleurs: 22, transports: 60, travail: 22 };
+export const cityThumb = id => `background-image:url(${cityImg(id)});background-position:${FOCUS[id] ?? 50}% 50%`;
 // « Les Tang » → « des Tang », « La République » → « de la République »
 // (dans une autre langue, la forme vient du dictionnaire : voir la fin de recits.js)
 const deFr = e => (isFr ? e.fr.replace(/^Les /, 'des ').replace(/^La /, 'de la ').replace(/^Le /, 'du ') : e.nomDe);
@@ -85,12 +89,18 @@ export function mapHTML() {
         const isNext = next && l.id === next.id;
         return `<button class="city ${done ? 'done' : ''} ${isNext ? 'next' : ''} ${!done && !isNext ? 'locked' : ''} ${caps.includes(l.id) ? 'capital' : ''}" data-cap="${l.id}" style="left:${c[4]}%; top:${c[5]}%"
           data-act="city-open" data-id="${l.id}" aria-label="${c[3]}">
-          <span class="city-dot">${done ? '✓' : i + 1}</span>
+          <span class="city-dot" style="${cityThumb(l.id)}"><b>${done ? '✓' : i + 1}</b></span>
           <span class="city-name"><span class="hz">${hz(c[1])}</span></span>
         </button>`;
       }).join('')}
       <span class="map-compass" aria-hidden="true">北<br>↑</span>
     </div>
+    <div class="city-strip">${pts.map((c, i) => {
+      const l = LESSONS[i], done = isLessonDone(l.id);
+      return `<button class="city-pin ${done ? 'done' : ''}" data-act="city-open" data-id="${l.id}">
+        <img src="${cityImg(l.id)}" alt="" width="900" height="550" loading="lazy">
+        <span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${i + 1} · ${esc(c[3])}${done ? ' ✓' : ''}</i></span></button>`;
+    }).join('')}</div>
     <p class="map-legend small">${tx('Touchez une ville pour son histoire, ou un sceau :')}
       ${LIEUX.map(l => `<button class="link" data-act="lieu-open" data-id="${l.id}"><span class="map-seal-mini hz">${hz(l.seal)}</span> ${esc(sansArticle(l.fr))}</button>`).join(' · ')}.
       ${tx('Chaque unité terminée vous fait avancer sur la route.')}</p>
@@ -190,6 +200,7 @@ function citySheet(id) {
   openSheet(`
     <div class="sheet-body city-sheet">
       ${backToMap}
+      <img class="city-hero" src="${cityImg(id)}" alt="" width="900" height="550">
       <span class="muted small">${tx('Unité {n} · « {titre} »', { n: i + 1, titre: l.title })}</span>
       <div class="hz giant">${hz(c[1], c[2])}</div>
       <div class="py-big">${pinyinHTML(c[2])} ${sayBtn(c[1])}</div>

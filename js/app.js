@@ -11,6 +11,7 @@ import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
 import { brevetsActions } from './views/brevets.js';
+import { viewHskPage } from './views/hsk-examen.js';
 import { lectureActions, viewLecture } from './views/lecture.js';
 import { jeuxActions } from './views/jeux.js';
 import { extrasActions, applyFeteDecor } from './views/extras.js';
@@ -27,7 +28,7 @@ import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
 import { jardinActions, initGardenScroll } from './views/jardin.js';
 import { villageActions } from './views/village.js';
-import { viewExplorer, explorerActions } from './views/explorer.js';
+import { viewExplorer, explorerActions, onExploreSearch } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { viewRecits, recitsActions } from './views/recits.js';
 import { tresorsActions, flushReveals } from './views/tresors.js';
@@ -100,7 +101,7 @@ function render(keepScroll = true) {
   title.classList.remove('tight');
   if (title.scrollWidth > title.clientWidth) title.classList.add('tight');
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : null);
+  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : null);
   $('#view').innerHTML = page ? page() : view();
   initGardenScroll($('#view'));
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
@@ -115,6 +116,8 @@ function mainScreen() {
   state.rp = null;
   state.ev = null;
   state.hist = null;
+  state.hskp = null;
+  state.exQ = '';
   state.story = null;
   state.runOpen = false;
   if (state.cards?.source === 'review') state.cards = null;
@@ -197,6 +200,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.dataset.input === 'rate') onSettingInput(e.target);
   if (e.target.dataset.input === 'carte-temps') onMapInput(e.target);
+  if (e.target.dataset.input === 'ex-search') onExploreSearch(e.target);
 });
 document.addEventListener('change', e => {
   if (e.target.dataset.input === 'voice') onSettingInput(e.target);

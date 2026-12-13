@@ -1,18 +1,25 @@
-// « Explorer » : la Bibliothèque (pour relire), mon monde (jardin, village, signe), le voyage, la culture et l'histoire.
-import { CHENGYU, newTag } from '../data.js';
+// « Explorer » : une mosaïque d'images (à la façon de Pinterest) : les niveaux HSK, la Bibliothèque (pour relire),
+// mon monde (jardin, village, signe), le voyage et les villes, la culture et l'histoire. En haut, une recherche
+// (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
+import { CHENGYU, newTag, WORDS, LESSONS } from '../data.js';
 import { newStories } from './lecture.js';
-import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, openSheet, closeSheet, load, save } from '../core.js';
+import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save } from '../core.js';
 import { startGame } from './jeux.js';
-import { today } from '../store.js';
+import { today, isLessonDone, isMastered } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
 import { openVillage } from './village.js';
-import { openMap } from './carte.js';
+import { openMap, CITIES, cityImg, cityThumb } from './carte.js';
+import { PLATS } from '../cuisine.js';
+import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
 
 const CATS = [
-  { zh: '书', title: tx('Bibliothèque'), sub: tx('Pour relire et approfondir'), items: [
+  { id: 'hsk', title: tx('HSK'), items: [
+    ['hsk', null, tx('Les niveaux HSK'), tx('6 niveaux, leurs mots, un examen blanc chacun')],
+  ] },
+  { id: 'lib', title: tx('Bibliothèque'), items: [
     ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
     ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
     ['caracteres', 'caractere', tx('Caractères'), tx('Construction et clés')],
@@ -21,27 +28,32 @@ const CATS = [
     ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
     ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
   ] },
-  { zh: '我', title: tx('Mon monde'), sub: tx('Ce qui grandit avec vous'), items: [
+  { id: 'monde', title: tx('Mon monde'), items: [
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
     ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
   ] },
-  { zh: '旅', title: tx('Voyage'), sub: tx('Préparer son séjour'), items: [
+  { id: 'voyage', title: tx('Voyage'), items: [
+    ['villes', null, tx('Villes de Chine'), tx('16 villes et leur histoire')],
+    ['carte', null, tx('Carte de Chine'), tx('Villes, lieux et plats')],
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
     ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
-    ['carte', 'carte', tx('Carte de Chine'), tx('Villes, lieux et plats')],
   ] },
-  { zh: '文', title: tx('Culture'), sub: tx('La Chine autrement'), items: [
+  { id: 'culture', title: tx('Culture'), items: [
     ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
     ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
     ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
   ] },
-  { zh: '史', title: tx('Histoire et légendes'), sub: tx('Cinq mille ans de récits'), items: [
+  { id: 'histoire', title: tx('Histoire et légendes'), items: [
     ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
     ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
   ] },
 ];
-
+// « Tout » : les rubriques mêlées, grandes et petites images en alternance, comme une mosaïque
+const MIX = ['hsk', 'villes', 'jardin', 'carte', 'cuisine', 'mots', 'fetes', 'tons', 'histoires', 'pinceau', 'village', 'voyage',
+  'mythes', 'phrases', 'superstitions', 'histoire', 'zodiaque', 'caracteres', 'grammaire', 'fiches'];
+const ITEMS = CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id })));
+const itemOf = to => ITEMS.find(x => x.it[0] === to);
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
 const todayIndex = () => today() % CHENGYU.length;
@@ -88,26 +100,90 @@ function proverbCard(i = todayIndex()) {
 
 /* ---------- Onglet Explorer ---------- */
 
+// La ville où l'on en est sur la route de la série (la prochaine à atteindre, ou la dernière)
+const cityNow = () => (LESSONS.find(l => !isLessonDone(l.id)) || LESSONS[LESSONS.length - 1]).id;
+
+function media(to, e) {
+  if (to === 'carte') return '<img src="art/carte/fond.webp" alt="" loading="lazy">';
+  if (to === 'villes') {
+    const c = CITIES.find(x => x[0] === cityNow());
+    return `<img src="${cityImg(c[0])}" alt="" loading="lazy"><span class="pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(pinyinText(c[2]))} · ${esc(c[3])}</i></span>`;
+  }
+  if (to === 'hsk') {
+    return `<span class="pin-hsk-rows">${[1, 2, 3, 4, 5, 6].map(lv => {
+      const ws = themeWords(`hsk${lv}`), p = Math.round((ws.filter(isMastered).length / ws.length) * 100);
+      return `<span class="pin-hsk-row"><span class="pin-hsk-seal hz">${hz('一二三四五六'[lv - 1])}</span><span class="pin-hsk-bar"><i style="width:${p}%"></i></span></span>`;
+    }).join('')}</span>`;
+  }
+  return `<span class="pin-art">${art(e)}</span>`;
+}
+
+function pinHTML({ it: [to, e, title, desc], cat }) {
+  const act = to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`;
+  return `
+    <button class="pin pin-${cat} pin-${to}" ${act}>${to === 'histoires' && newStories() ? newTag() : ''}
+      <span class="pin-media">${media(to, e)}</span>
+      <span class="pin-txt"><b>${esc(title)}</b><small>${hzDesc(desc)}</small></span>
+    </button>`;
+}
+
 export function viewExplorer() {
+  const cur = CATS.some(c => c.id === state.exCat) ? state.exCat : 'all';
+  const list = cur === 'all' ? MIX.map(itemOf) : ITEMS.filter(x => x.cat === cur);
+  const q = state.exQ || '';
   return `
     <section class="explorer" id="explorer">
-      ${CATS.map(c => `
-        <div class="ex-cat">
-          <div class="ex-cat-head"><span class="theme-seal mini">${hz(c.zh)}</span><b>${c.title}</b><span class="small muted">${c.sub}</span></div>
-          <div class="ex-grid">${c.items.map(([to, e, title, desc]) => `
-            <button class="ex-tile" data-act="explore" data-to="${to}">${to === 'histoires' && newStories() ? newTag() : ''}
-              <span class="ex-e" aria-hidden="true">${art(e)}</span>
-              <span class="ex-txt"><b>${esc(title)}</b><small>${hzDesc(desc)}</small></span>
-            </button>`).join('')}
-          </div>
-        </div>`).join('')}
+      <label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" value="${esc(q)}" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label>
+      <div id="ex-results" ${q ? '' : 'hidden'}>${q ? resultsHTML(q) : ''}</div>
+      <div id="ex-pins" ${q ? 'hidden' : ''}>
+        <div class="ex-chips" role="tablist">${[['all', tx('Tout')], ...CATS.map(c => [c.id, c.title])].map(([id, l]) => `
+          <button class="ex-chip ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" data-act="ex-cat" data-id="${id}">${esc(l)}</button>`).join('')}</div>
+        <div class="ex-masonry">${list.map(pinHTML).join('')}</div>
+      </div>
     </section>`;
 }
 const hzDesc = d => esc(d).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; };
+/* ---------- Recherche : mots, villes, plats, rubriques ---------- */
+
+// Sans accents, sans tons, sans espaces : « nǐ hǎo », « ni3 hao3 » et « nihao » se valent
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\d'’·-]/g, '');
+let index = null;
+const wordIndex = () => (index ||= [...new Map(WORDS.map(w => [w.hanzi, w])).values()].map(w => ({ w, py: norm(w.py), fr: norm(w.fr) })));
+
+function resultsHTML(raw) {
+  const q = raw.trim(), n = norm(q), han = /\p{Script=Han}/u.test(q);
+  if (!q || (!han && n.length < 2)) return `<p class="muted small center">${tx('Tapez au moins deux lettres.')}</p>`;
+  const hit = (h, py, fr) => (han ? h.includes(q) : norm(py).startsWith(n) || norm(fr).includes(n));
+  const tiles = ITEMS.filter(x => norm(x.it[2]).includes(n) || norm(x.it[3]).includes(n)).slice(0, 4);
+  const cities = CITIES.filter(c => hit(c[1], c[2], c[3])).slice(0, 4);
+  const plats = PLATS.filter(p => hit(p.hz, p.py, p.fr)).slice(0, 6);
+  // Mots : ceux dont le pinyin commence par la recherche d'abord, puis ceux qui la contiennent dans leur sens
+  const ws = wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : x.py.startsWith(n) || x.fr.includes(n)))
+    .sort((a, b) => (a.py === n || a.fr === n ? 0 : 1) - (b.py === n || b.fr === n ? 0 : 1) || (a.w.lv ? 1 : 0) - (b.w.lv ? 1 : 0) || a.w.hanzi.length - b.w.hanzi.length)
+    .slice(0, 30).map(x => x.w);
+  const row = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
+  const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
+  const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
+    `<span class="ex-res-img ex-res-art">${to === 'villes' || to === 'carte' || to === 'hsk' ? art(to === 'hsk' ? 'diplome' : 'carte') : art(e)}</span>`, esc(title), hzDesc(desc))).join(''))
+    + group(tx('Villes'), cities.map(c => row(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''))
+    + group(tx('Plats'), plats.map(p => row(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> ${esc(pinyinText(p.py))}`)).join(''))
+    + group(tx('Mots'), ws.map(w => row(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''));
+  return out || `<p class="muted small center">${tx('Aucun résultat pour « {q} ».', { q: esc(q) })}</p>`;
+}
+
+// À chaque lettre : seuls les résultats changent (le champ garde le clavier)
+export function onExploreSearch(el) {
+  state.exQ = el.value;
+  const res = document.getElementById('ex-results'), pins = document.getElementById('ex-pins');
+  if (!res || !pins) return;
+  res.hidden = !el.value; pins.hidden = !!el.value;
+  res.innerHTML = el.value ? resultsHTML(el.value) : '';
+}
+
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; };
 // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state[key] = value; state.pageTab = 'explorer'; };
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -119,6 +195,7 @@ const ROUTES = {
   fiches() { go('fiches'); state.fiche = null; },
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
+  hsk() { page('hskp', true); },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
   histoire() { page('hist', { sec: 'histoire', id: null }); },
@@ -176,6 +253,7 @@ export const explorerActions = {
     rerender(false);
     window.scrollTo(0, 0);
   },
+  'ex-cat'(el) { state.exCat = el.dataset.id; rerender(); },
   explore(el) {
     const to = el.dataset.to;
     if (SHEETS[to]) { SHEETS[to](); return; }

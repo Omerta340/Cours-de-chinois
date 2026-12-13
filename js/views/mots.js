@@ -25,12 +25,17 @@ function exampleHTML(w, cls = '') {
     </div>` : '';
 }
 
-// « Tous » : les mots de base, plus ceux des HSK 4 à 6 déjà vus (sinon la liste aurait des milliers de mots)
-export const themeWords = id => (id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : WORDS.filter(w => w.theme === id));
+// « Tous » : les mots de base, plus ceux des HSK 4 à 6 déjà vus (sinon la liste aurait des milliers de mots).
+// « hsk1 » à « hsk6 » : tous les mots d'un niveau HSK (page HSK d'Explorer), chacun une seule fois
+const hskLv = id => (/^hsk[1-6]$/.test(id) ? Number(id[3]) : 0);
+const levelCache = {};
+const levelWords = lv => (levelCache[lv] ||= [...new Map(WORDS.filter(w => hskOf(w.hanzi) === lv).map(w => [w.hanzi, w])).values()]);
+export const themeWords = id => (id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : hskLv(id) ? levelWords(hskLv(id)) : WORDS.filter(w => w.theme === id));
+const themeOf = id => (id === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : hskLv(id) ? { id, name: `HSK ${hskLv(id)}` } : THEMES.find(x => x.id === id));
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
-  const t = current === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : THEMES.find(x => x.id === current);
+  const t = themeOf(current);
   const ws = themeWords(current);
   const m = ws.filter(isMastered).length;
   return `
@@ -95,7 +100,10 @@ export function viewMots() {
       <div class="bar"><i style="width:${pct}%"></i></div>
       <span>${tx('{m} / {n} maîtrisés', { m: mastered, n: words.length })}</span>
     </div>`;
-  const body = state.vocabMode === 'liste' ? wordList(words) : flashcardHTML();
+  // Les longues listes (HSK 5 et 6 : des milliers de mots) s'affichent par tranches de 200
+  const shown = state.vocabMore || 200;
+  const more = words.length > shown ? `<button class="btn ghost wide" data-act="vocab-more">${tx('Afficher {n} mots de plus', { n: Math.min(200, words.length - shown) })}</button>` : '';
+  const body = state.vocabMode === 'liste' ? wordList(words.slice(0, shown)) + more : flashcardHTML();
   return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
 }
 
@@ -269,7 +277,8 @@ export function openChar(ch, py, fr, how) {
 let speaking = false;
 
 export const motsActions = {
-  theme(el) { state.vocabTheme = el.dataset.id; closeSheet(); rerender(false); },
+  theme(el) { state.vocabTheme = el.dataset.id; state.vocabMore = 0; closeSheet(); rerender(false); },
+  'vocab-more'() { state.vocabMore = (state.vocabMore || 200) + 200; rerender(); },
   'theme-sheet'(el) { openSheet(themeSheetHTML(el.dataset.current, el.dataset.target)); },
   vmode(el) { state.vocabMode = el.dataset.mode; save('vocabMode', el.dataset.mode); if (state.cards?.source === 'review') state.cards = null; rerender(); },
   word(el) { const w = WORDS.find(x => x.id === el.dataset.id); if (w) openWord(w); },

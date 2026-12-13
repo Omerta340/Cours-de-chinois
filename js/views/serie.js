@@ -14,7 +14,7 @@ import {
 import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakCurrent, finish } from './quiz.js';
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
-import { openMap } from './carte.js';
+import { openMap, CITIES, cityImg } from './carte.js';
 import { energyLineHTML } from './extras.js';
 import { tx } from '../i18n.js';
 
@@ -325,8 +325,10 @@ export function nextCardHTML() {
   }
   const i = unitIndex(n.u);
   const started = unitsDone() || partsDone(UNITS[0]);
+  const c = CITIES.find(x => x[0] === n.u.id);
   return `
-    <button class="card next-lesson" data-act="part-start" data-id="${n.u.id}" data-p="${n.p}">
+    <button class="card next-lesson ${c ? 'photo' : ''}" data-act="part-start" data-id="${n.u.id}" data-p="${n.p}">
+      ${c ? `<span class="next-photo" style="background-image:url(${cityImg(c[0])})"><span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(c[3])}</i></span></span>` : ''}
       <span class="lesson-seal next-seal"><span class="hz">${hz(n.u.zh[0])}</span></span>
       <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: UNITS.length })}</small>
         <b>${esc(n.u.title)} — ${n.p === 3 ? tx('Brevet') : tx('Partie {n}', { n: n.p + 1 })}</b>${dots(n.u)}</span>
