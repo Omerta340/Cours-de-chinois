@@ -2548,4 +2548,5 @@ export default {
   "Mes progrès": "Mis progresos",
   "À la une": "Destacados",
   "Les rayons": "Secciones",
+  "Le parcours": "El recorrido",
 };

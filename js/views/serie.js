@@ -421,9 +421,8 @@ export function viewApprendre() {
       <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
     ${energyLineHTML()}
-    ${nextCardHTML()}
-    ${placementCardHTML()}
-    ${erreursCardHTML()}
+    ${(h => (h.trim() ? `<h3 class="ac-sec">${tx('À faire')}</h3>${h}` : ''))(`${nextCardHTML()}${placementCardHTML()}${erreursCardHTML()}`)}
+    <h3 class="ac-sec">${tx('Le parcours')}</h3>
     <div class="units">${UNITS.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(UNITS.filter(u => !unitOpen(u)))}</div>`;
 }
 

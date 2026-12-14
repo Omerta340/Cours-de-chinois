@@ -2548,4 +2548,5 @@ export default {
   "Mes progrès": "Mein Fortschritt",
   "À la une": "Im Fokus",
   "Les rayons": "Regale",
+  "Le parcours": "Der Weg",
 };

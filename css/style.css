@@ -4190,3 +4190,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .shop-item { min-height: 64px; }
 .shop-purse + .ac-sec, .shop-purse ~ .ac-sec { margin-top: 16px; }
 .subnav + .shop-grid2, .subnav + .shop-grid { margin-top: 6px; }
+
+/* Apprendre sur smartphone : progression collée en haut, lignes faciles à toucher */
+.serie-head { position: sticky; top: var(--topbar-h, 60px); z-index: 7; margin: -4px -16px 6px; padding: 8px 16px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.serie-head .btn { min-height: 44px; }
+.unit-head { min-height: 64px; }
+.part-row { min-height: 56px; }
+.locked-row { min-height: 48px; }
