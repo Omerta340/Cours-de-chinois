@@ -4052,3 +4052,20 @@ body {
 .pose-chip span { font-size: 44px; line-height: 0; }
 .pose-chip b { font-size: 11px; line-height: 1.2; text-align: center; }
 .pose-chip.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Bao change de pose : une petite animation propre à chaque pose */
+.mascot-panda .panda { display: inline-block; transform-origin: 50% 100%; }
+.panda.anim-forme { animation: poseForme .6s ease-out; }
+.panda.anim-salut { animation: poseSalut .9s ease-in-out; }
+.panda.anim-fete { animation: poseFete .9s cubic-bezier(.3, .7, .4, 1); }
+.panda.anim-etude { animation: poseEtude .8s ease-in-out; }
+.panda.anim-kungfu { animation: poseKungfu .6s cubic-bezier(.2, .8, .3, 1); }
+.panda.anim-pense { animation: posePense 1s ease-in-out; }
+.panda.anim-las, .panda.anim-fatigue, .panda.anim-epuise, .panda.anim-dort { animation: poseForme .8s ease-out; }
+@keyframes poseForme { 0% { transform: scale(.9, 1.08); } 60% { transform: scale(1.04, .96); } 100% { transform: none; } }
+@keyframes poseSalut { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+@keyframes poseFete { 0% { transform: scale(1.1, .85); } 35% { transform: translateY(-16%) scale(.95, 1.08); } 60% { transform: translateY(0) scale(1.08, .9); } 80% { transform: translateY(-5%); } 100% { transform: none; } }
+@keyframes poseEtude { 0%, 100% { transform: none; } 30% { transform: translateY(3%) rotate(3deg); } 60% { transform: translateY(2%) rotate(-2deg); } }
+@keyframes poseKungfu { 0% { transform: translateX(-10%) scale(.92, 1.06); } 50% { transform: translateX(6%) scale(1.06, .95); } 100% { transform: none; } }
+@keyframes posePense { 0%, 100% { transform: none; } 30% { transform: rotate(6deg) translateX(2%); } 65% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .panda[class*="anim-"] { animation: none !important; } }
