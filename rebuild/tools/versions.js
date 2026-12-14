@@ -8,7 +8,7 @@ const hash = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10)
 // shortcut: ni art/ ni pack.json pour l'instant, à ajouter avec les phases qui les créent (illustrations, paquet voyage).
 const FILES = [
   './', './index.html', './css/style.css', './fonts/fonts.css',
-  './js/app.js', './js/core.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/hsk.js', './js/hsk-plus.js', './js/exemples.js', './js/i18n.js', './js/i18n/en.js', './js/i18n/es.js', './js/i18n/de.js', './js/i18n/en-contenu.js', './js/i18n/es-contenu.js', './js/i18n/de-contenu.js', './js/i18n/en-culture.js', './js/i18n/es-culture.js', './js/i18n/de-culture.js',
+  './js/app.js', './js/core.js', './js/data.js', './js/pinyin.js', './js/trad.js', './js/hsk.js', './js/hsk-plus.js', './js/exemples.js', './js/i18n.js', './js/speech.js', './js/i18n/en.js', './js/i18n/es.js', './js/i18n/de.js', './js/i18n/en-contenu.js', './js/i18n/es-contenu.js', './js/i18n/de-contenu.js', './js/i18n/en-culture.js', './js/i18n/es-culture.js', './js/i18n/de-culture.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 
