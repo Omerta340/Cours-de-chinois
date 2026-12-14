@@ -93,6 +93,38 @@ export const TRESORS = [
     text: 'Un nuage porte-bonheur sur lequel Bao flotte doucement, comme les immortels des légendes.' },
   { id: 'jinguang', fam: 'bao', couche: 'dessous', hz: '金光', py: 'jin1 guang1', fr: 'L’aura dorée', rar: 'legendaire', how: ['exploit', 'fetes', 9],
     text: 'La lumière de la sagesse, pour celles et ceux qui ont vécu toutes les fêtes de l’année.' },
+  { id: 'mianguan', fam: 'bao', couche: 'dessus', hz: '冕旒', py: 'mian3 liu2', fr: 'La couronne impériale', rar: 'epique', how: ['exploit', 'level', 35],
+    text: 'Les empereurs portaient une couronne dont les pendentifs de jade leur rappelaient de ne pas tout voir et de ne pas tout croire.' },
+  { id: 'wushamao', fam: 'bao', couche: 'dessus', hz: '乌纱帽', py: 'wu1 sha1 mao4', fr: 'Le chapeau de fonctionnaire', rar: 'rare', how: ['trouvaille'],
+    text: 'Le chapeau noir aux deux ailes des mandarins : perdre son « chapeau de gaze noire », c’était perdre son poste.' },
+  { id: 'guapimao', fam: 'bao', couche: 'dessus', hz: '瓜皮帽', py: 'gua1 pi2 mao4', fr: 'Le bonnet du nouvel an', rar: 'rare', how: ['exploit', 'streak', 7],
+    text: 'Le petit bonnet rond « en peau de melon », orné d’un pompon rouge porte-bonheur.' },
+  { id: 'zhusun', fam: 'bao', couche: 'dessus', hz: '竹笋', py: 'zhu2 sun3', fr: 'Les pousses de bambou', rar: 'rare', how: ['exploit', 'words', 100],
+    text: 'Le repas préféré du panda : le bambou pousse parfois de presque un mètre par jour.' },
+  { id: 'weijin', fam: 'bao', couche: 'cou', hz: '围巾', py: 'wei2 jin1', fr: 'L’écharpe rouge', rar: 'rare', how: ['exploit', 'streak', 14],
+    text: 'Le rouge est la couleur de la chance : une écharpe pour affronter l’hiver, la série et la neige.' },
+  { id: 'changmingsuo', fam: 'bao', couche: 'cou', hz: '长命锁', py: 'chang2 ming4 suo3', fr: 'Le cadenas de longue vie', rar: 'epique', how: ['exploit', 'chests', 20],
+    text: 'On l’offre aux bébés pour « verrouiller » leur longue vie et les protéger des mauvais esprits.' },
+  { id: 'yupei', fam: 'bao', couche: 'cou', hz: '玉佩', py: 'yu4 pei4', fr: 'Le pendentif de jade', rar: 'epique', how: ['trouvaille'],
+    text: 'Le jade symbolise la pureté et la vertu : les lettrés en portaient à la ceinture, et son tintement rythmait leur pas.' },
+  { id: 'lingdang', fam: 'bao', couche: 'cou', hz: '铃铛', py: 'ling2 dang1', fr: 'La clochette', rar: 'rare', how: ['exploit', 'perfect', 10],
+    text: 'Un petit grelot sur un ruban rouge : on l’entend avant de voir Bao arriver.' },
+  { id: 'denglong', fam: 'bao', couche: 'cote', hz: '灯笼', py: 'deng1 long5', fr: 'Les lanternes flottantes', rar: 'rare', how: ['exploit', 'fetes', 5],
+    text: 'Pour la fête des Lanternes, on les allume et on les laisse flotter dans la nuit.' },
+  { id: 'hudie', fam: 'bao', couche: 'cote', hz: '蝴蝶', py: 'hu2 die2', fr: 'Les papillons', rar: 'rare', how: ['trouvaille'],
+    text: 'Un papillon est un symbole d’amour et de liberté, et son nom sonne comme « 80 ans » : longue vie !' },
+  { id: 'huaban', fam: 'bao', couche: 'cote', hz: '花瓣', py: 'hua1 ban4', fr: 'La pluie de pétales', rar: 'epique', how: ['exploit', 'garden', 40],
+    text: 'Au printemps, les cerisiers perdent leurs pétales comme une neige rose : on s’assoit dessous pour les regarder tomber.' },
+  { id: 'tianxue', fam: 'bao', couche: 'cote', hz: '雪花', py: 'xue3 hua1', fr: 'Les flocons de neige', rar: 'epique', how: ['exploit', 'proverbes', 15],
+    text: 'Il tombe à peine quelques jours de neige dans le sud, mais au nord, elle recouvre les toits des palais.' },
+  { id: 'pijian', fam: 'bao', couche: 'dessous', hz: '披风', py: 'pi1 feng1', fr: 'La cape rouge', rar: 'epique', how: ['exploit', 'words', 300],
+    text: 'La cape des généraux et des héros de l’opéra, qui flotte au vent pendant les combats.' },
+  { id: 'lianhua', fam: 'bao', couche: 'dessous', hz: '莲花座', py: 'lian2 hua1 zuo4', fr: 'Le trône de lotus', rar: 'legendaire', how: ['exploit', 'garden', 68],
+    text: 'Le lotus sort pur de la boue : c’est le siège des sages et des bouddhas.' },
+  { id: 'taiji', fam: 'bao', couche: 'dessous', hz: '八卦', py: 'ba1 gua4', fr: 'Le disque des trigrammes', rar: 'legendaire', how: ['exploit', 'words', 1000],
+    text: 'Les huit trigrammes du Livre des mutations, trois traits pleins ou brisés, décrivent tout ce qui change.' },
+  { id: 'zhulin', fam: 'bao', couche: 'dessous', hz: '竹林', py: 'zhu2 lin2', fr: 'La forêt de bambou', rar: 'epique', how: ['trouvaille'],
+    text: 'Les sages aimaient s’y retirer : le bambou plie sous le vent sans jamais se rompre.' },
 ];
 if (!isFr) {
   for (const r of Object.values(RARETES)) r.fr = tx(r.fr);
@@ -111,10 +143,11 @@ export const tresorCount = () => TRESORS.filter(t => ownsTresor(t.id)).length;
 export const favTresor = () => { const f = load('tresorFav', null); return f && ownsTresor(f) ? f : null; };
 export const setFavTresor = id => save('tresorFav', id && ownsTresor(id) ? id : null);
 
-// Accessoires portés par Bao : un par-dessus (chapeau…), un par-dessous (aura, nuage)
+// Accessoires portés par Bao : un par couche (derrière, cou, côté, tête)
+export const COUCHES = ['dessous', 'cou', 'cote', 'dessus'];
 export function baoTenue() {
   const t = load('baoTenue', {});
-  return { dessus: t.dessus && ownsTresor(t.dessus) ? t.dessus : null, dessous: t.dessous && ownsTresor(t.dessous) ? t.dessous : null };
+  return Object.fromEntries(COUCHES.map(c => [c, t[c] && ownsTresor(t[c]) ? t[c] : null]));
 }
 export function toggleBaoTenue(id) {
   const it = tresorOf(id);

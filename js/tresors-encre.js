@@ -3,6 +3,7 @@
 // PORTES : les accessoires de Bao, dessinés à leur place sur Bao (carré de 96 × 96, comme js/bao-encre.js) ;
 // « dessous » se place derrière Bao (aura, nuage), « dessus » par-dessus (chapeaux, lunettes…).
 import { PAL, circ, ell, wash, ink, blot, blossom, leaf } from './art-encre.js';
+import { PORTES_PLUS } from './portes-plus.js';
 
 const { INK, VERM, VERM2, CRIMSON, PINK, PINK2, INDIGO, INDIGO2, OCHRE, OCHRE2, JADE, PAPER, LEAF, BROWN } = PAL;
 const GOLD = '#d9a440', GOLD2 = '#f3d27a', GOLD3 = '#a8741e', JADEST = '#79b394', JADEDK = '#3f7a5e', BRONZE = '#6f8f74', BRONZE2 = '#46624e', COBALT = '#2f4f8a', WHITE = '#fbf8f0';
@@ -311,6 +312,7 @@ export const OBJETS = {
 /* ---------- Accessoires portés par Bao (96 × 96, tête centrée en 48 ; 35) ---------- */
 
 export const PORTES = {
+  ...PORTES_PLUS,
   // Bonnet de tigre (虎头帽), oreilles rondes et 王 sur le front
   hutoumao: { dessus: `
     ${solid(circ(30, 12, 7), '#e8963a')}${solid(circ(66, 12, 7), '#e8963a')}${wash(circ(30, 12, 7) + circ(66, 12, 7), '#e8963a', 0.95)}

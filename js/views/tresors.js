@@ -2,9 +2,12 @@
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
-import { TRESORS, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
+import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
 import { tx } from '../i18n.js';
+import { start3d } from '../bao3d.js';
+
+start3d();
 
 const img = (id, cls = '') => `<img class="${cls}" src="art/tresors/${id}.webp" alt="" loading="lazy" decoding="async">`;
 const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)} ${RARETES[it.rar].fr}</span>`;
@@ -20,7 +23,9 @@ export function baoFigure(artId, pose) {
     const tr = l === 'dessus' && POSE[pose] ? ` transform="${POSE[pose]}"` : '';
     return `<svg class="bao-layer ${l} t-${id}" viewBox="0 0 96 96" aria-hidden="true"><image href="${s}" xlink:href="${s}" width="96" height="96"${tr}/></svg>`;
   };
-  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}">${t.dessous ? layer(t.dessous, 'dessous') : ''}${art(artId)}${t.dessus ? layer(t.dessus, 'dessus') : ''}</span>`;
+  // Les couches sont empilées en profondeur : en bougeant, Bao tourne un peu et le décor se décale (js/bao3d.js)
+  const L = c => (t[c] ? layer(t[c], c) : '');
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId)}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
 }
 
 /* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
@@ -48,12 +53,11 @@ function wardrobeHTML() {
       <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...wardrobeBao)}</div>
       <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
         ${tx('Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.')}</p>
-      <h3 class="section-title">${tx('Sur la tête')}</h3>
-      <div class="tr-grid">${items.filter(it => it.couche === 'dessus').map(card).join('')}</div>
-      <h3 class="section-title">${tx('Autour de lui')}</h3>
-      <div class="tr-grid">${items.filter(it => it.couche === 'dessous').map(card).join('')}</div>
+      ${[['dessus', 'Sur la tête'], ['cou', 'Autour du cou'], ['cote', 'Qui flotte autour de lui'], ['dessous', 'Derrière lui']].map(([c, titre]) => `
+      <h3 class="section-title">${tx(titre)}</h3>
+      <div class="tr-grid">${items.filter(it => it.couche === c).map(card).join('')}</div>`).join('')}
       <div class="wardrobe-actions">
-        ${t.dessus || t.dessous ? `<button class="btn ghost small" data-act="bao-retirer">${tx('Tout lui retirer')}</button>` : ''}
+        ${COUCHES.some(c => t[c]) ? `<button class="btn ghost small" data-act="bao-retirer">${tx('Tout lui retirer')}</button>` : ''}
         <button class="link" data-act="bao-vitrine">${tx('Voir ma vitrine de trésors')}</button>
       </div>
     </div>`;
@@ -191,6 +195,6 @@ export const tresorsActions = {
   },
   'tresor-close'() { closeSheet(); },
   'bao-porter'(el) { toggleBaoTenue(el.dataset.id); refreshWardrobe(); rerender(); },
-  'bao-retirer'() { save('baoTenue', { dessus: null, dessous: null }); refreshWardrobe(); rerender(); },
+  'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },
 };

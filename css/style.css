@@ -3214,16 +3214,27 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 
 /* Bao et ses accessoires */
 .bao-fig { position: relative; display: inline-block; width: 1em; height: 1em; line-height: 0; vertical-align: bottom; }
-.bao-fig > svg { position: absolute; left: 0; top: 0; width: 1em !important; height: 1em !important; }
-.bao-fig > svg.art { position: relative; z-index: 1; }
-.bao-layer.dessous { z-index: 0; }
-.bao-layer.dessus { z-index: 2; }
-.bao-layer.t-jinguang { animation: trSpin 40s linear infinite; }
+.bao-fig { perspective: 3.2em; }
+.bao-3d { position: relative; display: block; width: 1em; height: 1em; transform-style: preserve-3d;
+  transform: translateY(var(--up, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+.bao-3d > svg { position: absolute; left: 0; top: 0; width: 1em !important; height: 1em !important; }
+.bao-3d > svg.art { position: relative; transform: translateZ(0); }
+.bao-layer.dessous { transform: translateZ(-.1em); }
+.bao-layer.cou { transform: translateZ(.025em); }
+.bao-layer.dessus { transform: translateZ(.06em); }
+.bao-layer.cote { transform: translateZ(.15em); }
+.bao-layer.t-taiji { animation: baoSpinBack 60s linear infinite; }
+.bao-layer.t-jinguang { animation: baoSpinBack 40s linear infinite; }
+@keyframes baoSpinBack { from { transform: translateZ(-.1em) rotate(0); } to { transform: translateZ(-.1em) rotate(360deg); } }
+.bao-layer.cote.t-huaban, .bao-layer.cote.t-tianxue { animation: baoDrift 5s ease-in-out infinite alternate; }
+.bao-layer.cote.t-hudie, .bao-layer.cote.t-denglong { animation: baoDrift 3.4s ease-in-out infinite alternate; }
+@keyframes baoDrift { from { margin-top: 0; } to { margin-top: -.035em; } }
 .bao-fig.sous-yun { animation: baoFloat 3s ease-in-out infinite alternate; }
 @keyframes baoFloat { from { transform: translateY(0); } to { transform: translateY(-5%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .tr-card *, .tr-card::after, .tr-stage *, .tr-reveal *, .carte-tresor *, .bao-layer, .bao-fig { animation: none !important; }
+  .bao-3d { transform: none !important; }
 }
 
 /* ---------- Voyage : hors ligne et carte santé ---------- */
