@@ -7,6 +7,7 @@ import { PAL, circ, ell, wash, ink, blot } from './art-encre.js';
 
 const { INK, VERM, PINK, INDIGO, INDIGO2, PAPER } = PAL;
 const ROBE = '#df9a3c', ROBE2 = '#c47a26', ROBE3 = '#f0be6e', COLLAR = '#8e3a1f', SASH = '#a8301f', WOOD = '#8a5a2c', BEAD = '#6b3a1c';
+const GOLD2 = '#f3d27a';
 const FUR = '#2b2624', FUR2 = '#4a4340', WRAP = '#ece1c6', CREAM = '#fbf7ee';
 const washS = (d, c, w, o = 0.9) => `<g filter="url(#aq)"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/></g>`;
 // Fond plein sous un lavis : le grain de l'aquarelle ne laisse plus voir ce qui est derrière
@@ -318,6 +319,39 @@ export const BAO = {
     <g transform="rotate(13 48 46) translate(-2 2)">${head({ eyes: 'closed', mouth: 'sleep', blush: 0.4, brows: 'calm' })}</g>
     ${sleeve('M29 51c-5 6-7 14-4 20c2 3.4 7 2.4 8-1.4l2-12c-1.4-3.4-3.4-6-6-6.6z', 'M27 60q2 1.4 5 .6')}${paw(25.6, 56, 3.8)}${ink('M23.4 54.6q1.6-.8 3.4 0M23.2 57.4q1.8-.8 3.6 0', 0.5, '#6a625e', 0.95)}
     ${ink('M74 20h5l-5 5h5M82 11h3.6l-3.6 3.6h3.6', 1, INDIGO, 0.9)}${wash('M82 40q3-4 6-1q-3 5-6 1z', '#f3e3b0', 0.0, false)}`,
+
+  // Épuisé : plié en deux, la tête lourde, la langue pendante
+  'bao-affale': `${shadow(32)}
+    ${staff(10, 88, 86, 84)}
+    <g transform="translate(0 2)">${robeSeated()}</g>
+    ${sleeve('M31 52.6c-4.6 4.4-6.4 12-5 19.4c1 3.4 4.6 4 7 1.4l2.4-8.6c-.6-5-2-9.6-4.4-12.2z')}${paw(29.4, 74.6, 3.4)}
+    ${sleeve('M65 52.6c4.6 4.4 6.4 12 5 19.4c-1 3.4-4.6 4-7 1.4l-2.4-8.6c.6-5 2-9.6 4.4-12.2z')}${paw(66.6, 74.6, 3.4)}
+    ${beads(48, 57)}
+    <g transform="rotate(16 48 46) translate(2 5)">${head({ eyes: 'spiral', mouth: 'wobble', blush: 0.2, brows: 'worry' })}${wash('M46.4 48.4q1.6 5 3.2 0q-1.6 1-3.2 0z', '#e07a86', 0.95)}</g>
+    ${sweat(76, 22)}${sweat(82, 32)}${ink('M12 30h5l-5 5h5M20 22h3.6l-3.6 3.6h3.6', 1, INDIGO, 0.7)}`,
+
+  // Épuisé : il s'évente avec un éventail rouge
+  'bao-eventail': `${shadow(32)}
+    ${staff(10, 88, 60, 86)}
+    <g transform="translate(0 2)">${robeSeated()}</g>
+    ${sleeve('M31 52.6c-4.6 4.4-6.4 12-5 19.4c1 3.4 4.6 4 7 1.4l2.4-8.6c-.6-5-2-9.6-4.4-12.2z')}${paw(29.4, 74.6, 3.4)}
+    ${beads(48, 55)}
+    <g transform="rotate(6 48 46) translate(0 2)">${head({ eyes: 'lids', mouth: 'o', blush: 0.5, brows: 'worry' })}</g>
+    <g transform="translate(79 36) rotate(-14)">${solid('M0 0L-15-17a21 21 0 0 1 30 0z', VERM)}${wash('M0 0L-15-17a21 21 0 0 1 30 0z', '#d23a2a', 0.97)}${ink('M0 0L-10-19M0 0L-5-21M0 0V-21M0 0L5-21M0 0L10-19', 0.5, GOLD2, 0.9)}${ink('M-15-17a21 21 0 0 1 30 0', 0.9, '#8a1e18', 0.8)}${wash('M-12-11q12-8 24 0', GOLD2, 0.4, false)}${ink('M0 0v5', 1.6, WOOD)}</g>
+    ${sleeve('M62 54c4-3 8-6 10-11c1-3 5-2.6 5 1c-.4 6-4 11-9 14c-3 1.6-6 1-6-4z', 'M66 52q3-2 5-5')}${paw(78, 43, 3.6)}
+    ${ink('M64 38q-5-1-9-4M62 44q-6 .6-10-2M66 31q-4-2-7-6', 0.9, INDIGO2, 0.6)}${sweat(15, 26)}${sweat(20.6, 35)}`,
+
+  // Épuisé : son âme s'échappe par la bouche
+  'bao-ame': `${shadow(32)}
+    ${staff(10, 88, 86, 84)}
+    <g transform="translate(0 2)">${robeSeated()}</g>
+    ${sleeve('M31 52.6c-4.6 4.4-6.4 12-5 19.4c1 3.4 4.6 4 7 1.4l2.4-8.6c-.6-5-2-9.6-4.4-12.2z')}${paw(29.4, 74.6, 3.4)}
+    ${sleeve('M65 52.6c4.6 4.4 6.4 12 5 19.4c-1 3.4-4.6 4-7 1.4l-2.4-8.6c.6-5 2-9.6 4.4-12.2z')}${paw(66.6, 74.6, 3.4)}
+    ${beads(48, 55)}
+    <g transform="rotate(9 48 46) translate(0 2)">${head({ eyes: 'spiral', mouth: 'yawn', blush: 0.15, brows: 'worry' })}</g>
+    ${ink('M62 42q5-2 4-7t4-7q4-4 8-3', 1, '#b8c4d4', 0.8)}
+    <g transform="translate(80 22) rotate(8)">${solid('M0 0c-6 0-8-6-8-10c0-6 4-10 8-10s8 4 8 10c0 4-2 10-8 10z', '#f4f8fc', 0.97)}${wash('M0 0c-6 0-8-6-8-10c0-6 4-10 8-10s8 4 8 10c0 4-2 10-8 10z', '#e6eef8', 0.9)}${ink('M-7 -3q2 5 4 0q2 5 3 0q2 5 4 0q2 5 3 -1', 0.7, '#9fb0c8', 0.8)}${ink('M-8 -10c0-6 4-10 8-10s8 4 8 10', 0.7, '#9fb0c8', 0.8)}${blot(circ(-2.8, -11, 1.1) + circ(2.8, -11, 1.1), INDIGO)}${blot(ell(0, -6.6, 1.2, 1.5), INDIGO)}${wash(ell(-4.4, -8, 1.6, 1), PINK, 0.7, false)}${wash(ell(4.4, -8, 1.6, 1), PINK, 0.7, false)}</g>
+    ${sweat(18, 24)}`,
 };
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)

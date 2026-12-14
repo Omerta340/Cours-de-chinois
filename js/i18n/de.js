@@ -2495,4 +2495,10 @@ export default {
   "Il ronfle": "Er schnarcht",
   "Tête sur la main": "Kopf auf der Hand",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure. Épuisé, Bao garde sa vraie pose.": "Wähle seine Pose für jeden Zustand. „Automatisch“ ändert sie je nach Nachricht oder Tageszeit. Erschöpft behält Bao seine echte Pose.",
+  "Quand il est épuisé": "Wenn er erschöpft ist",
+  "Affaissé": "Zusammengesackt",
+  "Tête baissée": "Kopf gesenkt",
+  "Il s’évente": "Er fächelt sich Luft zu",
+  "Son âme s’envole": "Seine Seele fliegt davon",
+  "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Wähle seine Pose für jeden Zustand. „Automatisch“ ändert sie je nach Nachricht oder Tageszeit.",
 };

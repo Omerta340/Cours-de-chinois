@@ -44,7 +44,7 @@ export function mascotHTML() {
   const st = stageOf();
   // Une pose choisie dans la garde-robe, sinon celle du message (en forme) ou une variante selon l'heure (fatigué, endormi)
   const g = groupeDePose(st.id);
-  const pose = (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[m.mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % 3][0]) || st.id;
+  const pose = (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[m.mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % POSES_GROUPES[g].length][0]) || st.id;
   // Un son quand Bao change de pose tout seul (pas au premier affichage)
   const change = dernierePose && dernierePose !== pose;
   if (change) sfx(`pose-${pose}`);

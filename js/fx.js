@@ -86,6 +86,11 @@ const SOUNDS = {
   'pose-ronfle'() { swish(0, 0.45, 300, 160, 0.12); swish(0.6, 0.5, 260, 140, 0.12); },
   'pose-dort'() { tone(262, 0, 0.5, { type: 'sine', gain: 0.07 }); tone(196, 0.4, 0.8, { type: 'sine', gain: 0.07 }); },
   'pose-accoude'() { tone(294, 0, 0.5, { type: 'sine', gain: 0.07, slide: 0.92 }); },
+  // Épuisé : gros soupir, éventail, âme qui s'envole
+  'pose-epuise'() { swish(0, 0.6, 500, 200, 0.12); },
+  'pose-affale'() { swish(0, 0.6, 500, 200, 0.12); tone(180, 0.1, 0.5, { type: 'sine', gain: 0.07, slide: 0.7 }); },
+  'pose-eventail'() { swish(0, 0.14, 1800, 900, 0.1); swish(0.2, 0.14, 1800, 900, 0.1); swish(0.4, 0.14, 1800, 900, 0.1); },
+  'pose-ame'() { tone(330, 0, 0.9, { type: 'sine', gain: 0.08, slide: 2 }); tone(495, 0.1, 0.8, { type: 'sine', gain: 0.04, slide: 2 }); },
   firecracker() {
     const a = ctx();
     if (!a) return;

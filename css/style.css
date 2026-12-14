@@ -4061,7 +4061,13 @@ body {
 .panda.anim-etude { animation: poseEtude .8s ease-in-out; }
 .panda.anim-kungfu { animation: poseKungfu .6s cubic-bezier(.2, .8, .3, 1); }
 .panda.anim-pense { animation: posePense 1s ease-in-out; }
-.panda.anim-las, .panda.anim-epuise { animation: poseForme .8s ease-out; }
+.panda.anim-las { animation: poseForme .8s ease-out; }
+.panda.anim-epuise, .panda.anim-affale { animation: poseAffale 1.2s ease-in; }
+.panda.anim-eventail { animation: poseEventail .9s ease-in-out; }
+.panda.anim-ame { animation: poseAme 1.4s ease-out; }
+@keyframes poseAffale { 0% { transform: none; } 50% { transform: scale(1.04, .9); } 100% { transform: none; } }
+@keyframes poseEventail { 0%, 100% { transform: none; } 25% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } 75% { transform: rotate(-2deg); } }
+@keyframes poseAme { 0% { transform: translateY(6%); opacity: .5; } 100% { transform: none; opacity: 1; } }
 .panda.anim-fatigue, .panda.anim-bailleur { animation: poseBailleur 1.2s ease-in-out; }
 .panda.anim-somnole, .panda.anim-accoude { animation: poseSomnole 1.4s ease-in-out; }
 .panda.anim-dort, .panda.anim-ronfle { animation: poseRonfle 1.6s ease-in-out; }

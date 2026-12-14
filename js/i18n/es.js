@@ -2495,4 +2495,10 @@ export default {
   "Il ronfle": "Roncando",
   "Tête sur la main": "Cabeza en la mano",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure. Épuisé, Bao garde sa vraie pose.": "Elige su pose para cada estado. « Automática » la cambia según su mensaje o la hora. Agotado, Bao mantiene su pose real.",
+  "Quand il est épuisé": "Cuando está agotado",
+  "Affaissé": "Desplomado",
+  "Tête baissée": "Cabeza baja",
+  "Il s’évente": "Abanicándose",
+  "Son âme s’envole": "Su alma se escapa",
+  "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Elige su pose para cada estado. « Automática » la cambia según su mensaje o la hora.",
 };

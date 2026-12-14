@@ -15,7 +15,7 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 /* ---------- Bao et ses accessoires ---------- */
 
 // Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
-const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)' };
+const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)', affale: 'rotate(16 48 46) translate(2 5)', eventail: 'rotate(6 48 46) translate(0 2)', ame: 'rotate(9 48 46) translate(0 2)' };
 export function baoFigure(artId, pose) {
   const t = baoTenue();
   const layer = (id, l) => {
@@ -53,14 +53,14 @@ function wardrobeHTML() {
     <div class="sheet-body wardrobe">
       <p class="eyebrow">${tx('衣柜 · La garde-robe de Bao')}</p>
       <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...(choix ? [`bao-${choix}`, choix] : wardrobeBao))}</div>
-      ${[['forme', 'Sa pose', wardrobeBao[0]], ['fatigue', 'Quand il est fatigué', 'bao-fatigue'], ['dort', 'Quand il dort', 'bao-dort']].map(([g, titre, base]) => {
+      ${[['forme', 'Sa pose', wardrobeBao[0]], ['fatigue', 'Quand il est fatigué', 'bao-fatigue'], ['epuise', 'Quand il est épuisé', 'bao-epuise'], ['dort', 'Quand il dort', 'bao-dort']].map(([g, titre, base]) => {
         const c = baoPoseChoisie(g);
         return `<h3 class="section-title">${tx(titre)}</h3>
       <div class="pose-row" role="group" aria-label="${tx(titre)}">
         <button class="pose-chip ${c ? '' : 'on'}" data-act="bao-pose" data-g="${g}" data-id="" aria-pressed="${!c}"><span aria-hidden="true">${art(g === 'forme' ? (/^bao-(forme|las)$/.test(base) ? base : 'bao-forme') : base)}</span><b>${tx('Automatique')}</b></button>
         ${POSES_GROUPES[g].map(([id, fr]) => `<button class="pose-chip ${c === id ? 'on' : ''}" data-act="bao-pose" data-g="${g}" data-id="${id}" aria-pressed="${c === id}"><span aria-hidden="true">${art(`bao-${id}`)}</span><b>${tx(fr)}</b></button>`).join('')}
       </div>`; }).join('')}
-      <p class="small muted">${tx('Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure. Épuisé, Bao garde sa vraie pose.')}</p>
+      <p class="small muted">${tx('Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.')}</p>
       <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
         ${tx('Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.')}</p>
       ${[['dessus', 'Sur la tête'], ['cou', 'Autour du cou'], ['cote', 'Qui flotte autour de lui'], ['dessous', 'Derrière lui']].map(([c, titre]) => `

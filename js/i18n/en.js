@@ -2495,4 +2495,10 @@ export default {
   "Il ronfle": "Snoring",
   "Tête sur la main": "Head on hand",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure. Épuisé, Bao garde sa vraie pose.": "Pick his pose for each state. “Automatic” changes it according to his message or the time of day. When exhausted, Bao keeps his real pose.",
+  "Quand il est épuisé": "When he is exhausted",
+  "Affaissé": "Slumped",
+  "Tête baissée": "Head down",
+  "Il s’évente": "Fanning himself",
+  "Son âme s’envole": "His soul flies away",
+  "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Pick his pose for each state. “Automatic” changes it according to his message or the time of day.",
 };
