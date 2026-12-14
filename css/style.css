@@ -4259,3 +4259,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .troph-cup, .troph-cup svg.cup { width: 72px; height: 72px; }
 .troph-ic { top: 11px; font-size: 22px; }
 .troph-sum-item svg.cup { width: 48px; height: 48px; }
+
+/* Collection sur smartphone : onglets collés en haut, objets plus grands et faciles à toucher */
+.coll-tabs { position: sticky; top: var(--topbar-h, 60px); z-index: 7; margin: 0 -16px 6px; padding: 8px 16px; scroll-snap-type: x proximity;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.coll-tabs button { min-height: 52px; justify-content: center; scroll-snap-align: start; }
+.coll-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.coll-item { min-height: 112px; padding: 12px 6px; }
+.coll-item small { font-size: 12.5px; }
+.coll-item em { font-size: 11px; }
+.coll-item .avatar-medal { font-size: 30px; }
+.title-chip { min-height: 44px; }
+.coll-body > .btn { min-height: 46px; }
