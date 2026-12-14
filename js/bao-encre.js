@@ -428,12 +428,18 @@ export const ANIMAUX = {
     mark: () => '', nose: () => `${wash(ell(48, 43.6, 6.6, 4.6), '#f08f90', 0.97, false)}<ellipse cx="45.6" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/><ellipse cx="50.4" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/>` }),
 };
 
+// La silhouette de chaque animal : largeur et hauteur du corps (pieds fixes au sol), pour qu'on les reconnaisse même en ombre
+export const FORMES = {
+  rat: [0.86, 0.88], boeuf: [1.06, 0.95], tigre: [1.05, 0.98], lapin: [0.9, 1], dragon: [0.94, 1], serpent: [0.8, 0.98],
+  cheval: [0.88, 1], chevre: [0.9, 0.99], singe: [0.92, 0.9], coq: [0.88, 0.92], chien: [1, 0.94], cochon: [1.08, 0.9],
+};
+const forme = (animal, svg) => { const [sx, sy] = FORMES[animal] || [1, 1]; return sx === 1 && sy === 1 ? svg : `<g transform="translate(48 90) scale(${sx} ${sy}) translate(-48 -90)">${svg}</g>`; };
 // Halo des skins légendaires : lueur au sol et anneau de points lumineux
 const halo = c => `${wash(ell(48, 90.4, 34, 4.2), c, 0.45, false)}<circle cx="48" cy="50" r="45.6" fill="none" stroke="${c}" stroke-width=".9" stroke-linecap="round" stroke-dasharray=".1 2.6" opacity=".8"/>`;
 // Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon… ; `legende` (js/skins-encre.js) en fait un skin légendaire
 export function baoDe(animal, legende) {
   T = { ...PANDA, ...ANIMAUX[animal], ...legende?.theme, patch: false }; robe(legende ? legende.robe : ROBES[animal]);
-  try { const P = makeBao(); if (legende) for (const k in P) P[k] = `${legende.aura()}${halo(legende.robe.COLLAR)}${P[k]}${legende.fx()}`; return P; } finally { T = PANDA; robe(); }
+  try { const P = makeBao(); for (const k in P) { const f = forme(animal, P[k]); P[k] = legende ? `${legende.aura()}${halo(legende.robe.COLLAR)}${f}${legende.fx()}` : f; } return P; } finally { T = PANDA; robe(); }
 }
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)

@@ -4489,3 +4489,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .pin-hsk .pin-media { height: 128px; display: grid; align-content: center; }
 .pin-txt { min-height: 44px; }
 @media (max-width: 360px) { .pin .pin-media { height: 112px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 130px; } }
+
+/* Explorer : même écart entre toutes les cases (12 px en largeur comme en hauteur) */
+.ex-masonry { gap: 12px; }
+.ex-masonry .pin { margin: 0; }
+.ex-masonry + .ex-sec, .ex-sec { margin-top: 18px; }
