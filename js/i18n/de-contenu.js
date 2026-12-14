@@ -11122,4 +11122,8 @@ export default {
   "Comme chacun sait, la Terre est ronde.": "Wie allgemein bekannt, ist die Erde rund.",
   "Nous devons compter sur nos propres forces, sans dépendre des autres.": "Wir müssen auf eigenen Füßen stehen und nicht auf andere angewiesen sein.",
   "En somme, ce plan n’est pas réalisable.": "Kurzum, dieser Plan ist nicht durchführbar.",
+  "Comme il pleuvait, nous ne sommes pas allés au parc.": "Weil es geregnet hat, sind wir nicht in den Park gegangen.",
+  "Bien que je sois fatigué, je suis très content.": "Obwohl ich müde bin, bin ich sehr froh.",
+  "Non seulement elle sait chanter, mais elle sait aussi danser.": "Sie kann nicht nur singen, sondern auch tanzen.",
+  "Ce n’est qu’en étudiant dur qu’on peut réussir l’examen.": "Nur wer fleißig lernt, kann die Prüfung bestehen.",
 };

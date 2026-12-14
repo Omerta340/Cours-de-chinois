@@ -11122,4 +11122,8 @@ export default {
   "Comme chacun sait, la Terre est ronde.": "Como todos saben, la Tierra es redonda.",
   "Nous devons compter sur nos propres forces, sans dépendre des autres.": "Debemos valernos por nosotros mismos y no depender de otros.",
   "En somme, ce plan n’est pas réalisable.": "En resumen, este plan no es viable.",
+  "Comme il pleuvait, nous ne sommes pas allés au parc.": "Como llovía, no fuimos al parque.",
+  "Bien que je sois fatigué, je suis très content.": "Aunque estoy cansado, estoy muy contento.",
+  "Non seulement elle sait chanter, mais elle sait aussi danser.": "No solo sabe cantar, sino que también sabe bailar.",
+  "Ce n’est qu’en étudiant dur qu’on peut réussir l’examen.": "Solo estudiando mucho se puede aprobar el examen.",
 };

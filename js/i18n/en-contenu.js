@@ -11122,4 +11122,8 @@ export default {
   "Comme chacun sait, la Terre est ronde.": "As everyone knows, the Earth is round.",
   "Nous devons compter sur nos propres forces, sans dépendre des autres.": "We must rely on ourselves and not on others.",
   "En somme, ce plan n’est pas réalisable.": "In short, this plan is not feasible.",
+  "Comme il pleuvait, nous ne sommes pas allés au parc.": "Because it rained, we did not go to the park.",
+  "Bien que je sois fatigué, je suis très content.": "Although I am tired, I am very happy.",
+  "Non seulement elle sait chanter, mais elle sait aussi danser.": "She can not only sing, but also dance.",
+  "Ce n’est qu’en étudiant dur qu’on peut réussir l’examen.": "Only by studying hard can you pass the exam.",
 };

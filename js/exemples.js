@@ -4774,6 +4774,12 @@ export const PROPRES = {
   '众所周知': ['众所周知，地球是圆的。', 'zhong4 suo3 zhou1 zhi1,|di4 qiu2|shi4|yuan2|de5.', 'Comme chacun sait, la Terre est ronde.'],
   '自力更生': ['我们要自力更生，不依赖别人。', 'wo3 men5|yao4|zi4 li4 geng1 sheng1,|bu4|yi1 lai4|bie2 ren2.', 'Nous devons compter sur nos propres forces, sans dépendre des autres.'],
   '总而言之': ['总而言之，这个计划不可行。', 'zong3 er2 yan2 zhi1,|zhe4 ge5|ji4 hua4|bu4|ke3 xing2.', 'En somme, ce plan n’est pas réalisable.'],
+  // HSK 2
+  '因为……所以……': ['因为下雨，所以我们没去公园。', 'yin1 wei4|xia4 yu3,|suo3 yi3|wo3 men5|mei2|qu4|gong1 yuan2.', 'Comme il pleuvait, nous ne sommes pas allés au parc.'],
+  '虽然……但是……': ['虽然很累，但是我很高兴。', 'sui1 ran2|hen3|lei4,|dan4 shi4|wo3|hen3|gao1 xing4.', 'Bien que je sois fatigué, je suis très content.'],
+  // HSK 3
+  '不但……而且……': ['她不但会唱歌，而且会跳舞。', 'ta1|bu2 dan4|hui4|chang4 ge1,|er2 qie3|hui4|tiao4 wu3.', 'Non seulement elle sait chanter, mais elle sait aussi danser.'],
+  '只有……才……': ['只有努力学习，才能通过考试。', 'zhi3 you3|nu3 li4|xue2 xi2,|cai2|neng2|tong1 guo4|kao3 shi4.', 'Ce n’est qu’en étudiant dur qu’on peut réussir l’examen.'],
 };
 
 const nHan = s => [...s].filter(c => /\p{Script=Han}/u.test(c)).length;
