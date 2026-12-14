@@ -14,6 +14,7 @@ import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
 import { openCarte } from './profil.js';
 import { TRESORS, tresorOf, favTresor } from '../tresors.js';
 import { tx } from '../i18n.js';
+import { gardenShare, cleanGardenView, openFriendGarden } from './jardin.js';
 const friends = load('amis', []);
 export const friendsList = () => friends;
 const persist = () => save('amis', friends);
@@ -36,12 +37,13 @@ export function myId() {
 }
 export const prettyId = id => `${id.slice(0, 4)}-${id.slice(4)}`;
 
-function myCard() {
+// full : avec le jardin (pour le serveur ; le lien d'invitation reste court)
+function myCard(full = false) {
   const p = profile();
   const f = unlockFacts();
   return { v: 1, i: myId(), n: p?.name || tx('Un lettré'), a: p?.avatar || 'panda', t: p?.title || null,
     x: xp(), s: streak(), w: WORDS.filter(isMastered).length, le: LESSONS.filter(l => isLessonDone(l.id)).length,
-    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor() };
+    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor(), ...(full ? { jd: gardenShare() } : {}) };
 }
 
 const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -62,6 +64,7 @@ function clean(o) {
     x: num(o.x, 1e8), s: num(o.s, 1e5), w: num(o.w, 1e5), le: num(o.le, 1e3), b: num(o.b, 1e3),
     g: num(o.g, 1e3), j: num(o.j, 1e3), f: num(o.f, 1e4), d: Math.min(num(o.d, 1e7), today()),
     o: TRESORS.some(t => t.id === o.o) ? o.o : null,
+    jd: cleanGardenView(o.jd),
   };
 }
 function decode(token) {
@@ -88,8 +91,8 @@ const levelUps = [];
 // Nouvelle carte d'un ami : on garde les anciens chiffres pour montrer ce qui a changé
 function applyCard(k, card, extra = {}) {
   const old = friends[k];
-  if (sameCard(card, old)) { friends[k] = { ...old, d: Math.max(old.d, card.d), ...extra }; return false; }
-  friends[k] = { ...card, added: old.added, prev: Object.fromEntries(STATS.map(key => [key, old[key]])), seen: false, ...extra };
+  if (sameCard(card, old)) { friends[k] = { ...old, d: Math.max(old.d, card.d), jd: card.jd || old.jd, ...extra }; return false; }
+  friends[k] = { ...card, jd: card.jd || old.jd, added: old.added, prev: Object.fromEntries(STATS.map(key => [key, old[key]])), seen: false, ...extra };
   if (lvOf(card.x) > lvOf(old.x)) levelUps.push(tx('{nom} monte au niveau {n} !', { nom: card.n, n: lvOf(card.x) }));
   return true;
 }
@@ -136,7 +139,7 @@ let published = load('amiPublished', '');
 // Publie ma carte si elle a changé depuis la dernière fois
 export async function publishMine({ force = false, keepalive = false } = {}) {
   if (!syncOn() || !profile()) return;
-  const card = myCard();
+  const card = myCard(true);
   const key = JSON.stringify({ ...card, d: 0 });
   if (key === published && !force) return;
   await publishCard(card, keepalive);
@@ -288,6 +291,7 @@ function friendHTML(c) {
           ${compareRow(tx('Fêtes'), me.f, c.f, c.prev?.f)}
         </tbody>
       </table>
+      ${c.jd?.ids.length ? `<button class="btn ghost wide" data-act="ami-jardin" data-id="${c.i}">${art('jardin')} ${tx('Visiter son jardin')}</button>` : ''}
       ${duelButtonHTML(c)}
       <button class="btn ${duelsOn() && c.auto ? 'ghost' : ''} wide" data-act="amis-cheer" data-id="${c.i}">${art('force')} ${tx('Envoyer un encouragement')}</button>
       ${syncOn() && c.auto ? '' : `<button class="btn ghost wide" data-act="amis-ask" data-id="${c.i}">${art('revision')} ${tx('Lui demander son nouveau code')}</button>
@@ -351,6 +355,7 @@ export const amisActions = {
     // Les nouveautés sont vues : la flèche du classement disparaît
     if (!c.seen) { c.seen = true; persist(); rerender(); }
   },
+  'ami-jardin'(el) { openFriendGarden(friendOf(el.dataset.id)); },
   'amis-sync'() { syncFriends({ force: true }); rerender(); },
   'amis-register'() { openCarte('moi'); },
   'amis-share'() { if (profile()) share(inviteText()); },

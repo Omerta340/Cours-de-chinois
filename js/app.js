@@ -40,6 +40,8 @@ import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
+import { epinglesActions, noteResume, resumeData } from './epingles.js';
+import { saisonActions, applyTermeColor } from './views/saison.js';
 import { tx, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 
 // Écrans (state.tab) : titre, titre chinois, vue
@@ -182,10 +184,22 @@ const ACTIONS = {
   ...voyageActions,
   ...compteActions,
   ...boutiqueActions,
+  ...epinglesActions,
+  ...saisonActions,
   'reward-close'() { closeReward(); flushReveals(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
   'open-shop'(el) { openShop(el?.dataset?.rayon); },
+  // « Reprendre » : rouvre la dernière chose ouverte, dans son onglet
+  'resume-go'() {
+    const r = resumeData();
+    if (!r || !ACTIONS[r.act]) return;
+    state.tab = r.act === 'story-open' ? 'histoires' : 'explorer';
+    render();
+    const el = document.createElement('button');
+    Object.entries(r.data || {}).forEach(([k, v]) => { el.dataset[k] = v; });
+    ACTIONS[r.act](el);
+  },
 };
 
 document.addEventListener('click', e => {
@@ -194,6 +208,7 @@ document.addEventListener('click', e => {
   const fn = ACTIONS[el.dataset.act];
   if (!fn) return;
   e.stopPropagation();
+  noteResume(el);
   fn(el);
 });
 
@@ -236,6 +251,7 @@ document.addEventListener('touchmove', e => {
 applySettings();
 applySkin();
 applyFeteDecor();
+applyTermeColor();
 
 // Hauteur de la barre du haut, pour que les onglets internes restent collés juste dessous
 // (la valeur est divisée par la taille du texte, car les onglets internes sont eux-mêmes agrandis)

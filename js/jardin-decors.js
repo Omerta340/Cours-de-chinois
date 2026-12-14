@@ -1,7 +1,7 @@
 // Les décors du jardin : chaque ville finie dans la série offre son paysage au loin.
 // Même jardin, mêmes plantes : seuls les montagnes du fond et deux monuments changent
 // (l'un derrière l'étang, l'autre derrière le bosquet). Dessinés comme le reste du rouleau, en SVG.
-import { at, toit, LOIN } from './jardin-dessins.js';
+import { at, toit, LOIN, loin } from './jardin-dessins.js';
 
 const f = n => +n.toFixed(1);
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -60,6 +60,7 @@ function collines(c1, c2, seed, brume = false) {
 const plaine = () => '<path d="M0 118V94C200 89 400 96 600 92S1000 88 1200 93S1500 90 1600 92V118Z" fill="url(#gv-mont-loin)" opacity=".75"/>';
 // Le Zijin shan de Nankin : la « montagne pourpre »
 const pourpre = () => `<path d="${LOIN}" fill="#b4a2d8"/>`;
+const NEIGE = ['#e3eaf2', '#cfdbe6'];
 
 /* ---------- Les monuments ---------- */
 
@@ -248,8 +249,8 @@ function leshan({ season }) {
     <ellipse cx="0" cy="-48" rx="11" ry="13" fill="#c08a68"/><path d="M-11 -50C-12 -62 -6 -64 0 -64C6 -64 12 -62 11 -50C8 -56 -8 -56 -11 -50Z" fill="#3f4a5a"/>
     <path d="M-12 -46v8M12 -46v8" stroke="#a87452" stroke-width="2"/><path d="M-5 -48h3M2 -48h3M-2 -40h4" stroke="#6a3f2a" stroke-width=".8"/>`;
 }
+const bambou = x => `<path d="M${x} 0V-46" stroke="#5fae5a" stroke-width="1.6"/><path d="M${x} -40l6 -4M${x} -30l-6 -3M${x} -20l6 -3M${x} -44l-5 -4" stroke="#3f9a45" stroke-width="2" stroke-linecap="round"/>`;
 function wangjiang({ season, snow }) {
-  const bambou = x => `<path d="M${x} 0V-46" stroke="#5fae5a" stroke-width="1.6"/><path d="M${x} -40l6 -4M${x} -30l-6 -3M${x} -20l6 -3M${x} -44l-5 -4" stroke="#3f9a45" stroke-width="2" stroke-linecap="round"/>`;
   return `${[-60, -50, -42, 40, 48, 58].map(bambou).join('')}
     <rect x="-12" y="-16" width="24" height="16" fill="#b8473a"/>${at(0, -16, toit(17, 6, '#4f5a5a', '#9aa6a6', snow))}
     <rect x="-10" y="-30" width="20" height="10" fill="#b8473a"/>${at(0, -30, toit(14, 6, '#4f5a5a', '#9aa6a6', snow))}
@@ -330,37 +331,157 @@ function glace({ lit, season }) {
   return [svg, lit ? [[-44, -30, 12], [0, -50, 16], [44, -30, 12], [-18, -36, 10], [18, -36, 10]] : []];
 }
 
+/* ---------- La ville sur toute la longueur : de petits motifs régionaux entre les deux monuments ---------- */
+// Chaque motif a son pied en 0 ; i = numéro de l'emplacement (pour varier), r = hasard fixe
+
+const arbre = (x, h, r, season) => `<path d="M${x} 0v${-h}" stroke="#7a5a3e" stroke-width="1.8"/>${bosquets([[x, -h - r * 0.5, r]], season)}`;
+const saulePetit = season => {
+  const c = TREE[season];
+  return `<path d="M0 0C1 -10 -1 -20 2 -30" stroke="#7a5a3e" stroke-width="2" fill="none"/>${[-12, -7, -2, 3, 8, 13].map((x, k) => `<path d="M2 -30C${x * 0.6} -32 ${x} -26 ${x} ${-12 + (k % 2) * 4}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join('')}`;
+};
+// Pékin : la Grande Muraille court sur la crête des montagnes, avec ses tours
+function grandeMuraille() {
+  const d = LOIN.replace(/^M0 112V/, 'M0 ').replace(/V112Z$/, '');
+  const tours = [[75, 56], [190, 46], [310, 56], [455, 50], [590, 40], [730, 62], [1280, 34], [1440, 28], [1520, 50]];
+  return `<path d="${d}" stroke="#cdb88a" stroke-width="3.4" fill="none"/><path d="${d}" stroke="#d6c191" stroke-width="2" stroke-dasharray="1.6 1.6" fill="none" transform="translate(0 -2.6)"/>
+    ${tours.map(([x, y]) => `<rect x="${x - 4}" y="${y - 9}" width="8" height="10" fill="#d6c191"/><path d="M${x - 4} ${y - 9.6}h8" stroke="#d6c191" stroke-width="2" stroke-dasharray="1.4 1.2"/><rect x="${x - 1.2}" y="${y - 6}" width="2.4" height="3" fill="#6d5a3e"/>`).join('')}`;
+}
+// Nankin, Xi'an : le rempart de la ville court tout du long, avec ses bastions
+const rempart = (c, sombre) => ({ season }) => {
+  let bast = '';
+  for (let x = 40; x < 1600; x += 120) bast += `<rect x="${x}" y="92" width="16" height="22" fill="${c}"/><path d="M${x} 91h16" stroke="${c}" stroke-width="3" stroke-dasharray="2.6 2"/>`;
+  return `<rect y="96" width="1600" height="18" fill="${c}"/><path d="M0 95h1600" stroke="${season === 'hiver' ? '#fff' : c}" stroke-width="4" stroke-dasharray="3 2.6"/><path d="M0 104h1600" stroke="${sombre}" stroke-width=".6"/>${bast}`;
+};
+function hutong({ season, snow }, i) {
+  return `<rect x="-24" y="-14" width="48" height="14" fill="#a9a196"/><path d="M-24 -14h48" stroke="#8a8378" stroke-width="2"/>
+    <rect x="-15" y="-26" width="30" height="12" fill="#bdb4a6"/>${at(0, -26, toit(17, 6, '#59606c', '#9aa3ae', snow))}<rect x="-3" y="-11" width="6" height="11" fill="#b8312a"/>
+    ${i % 2 ? arbre(-30, 24, 9, season) : arbre(30, 20, 8, season)}`;
+}
+function maisonEuro({ lit, snow }, i) {
+  const c = ['#efd9b8', '#e2c5a0', '#f3e7d2', '#d9b896'][i % 4], toitC = snow ? '#f4f6fa' : ['#b8503a', '#6d7c94', '#5f8f7a'][i % 3];
+  const h = 28 + (i % 3) * 6;
+  return `<rect x="-14" y="${-h}" width="28" height="${h}" fill="${c}"/><path d="M-17 ${-h}L0 ${-h - 12}L17 ${-h}Z" fill="${toitC}"/>${fen(-10, -h + 5, 3, Math.floor(h / 9), 8, 9, 4, 5, lit, '#8a6a50', i + 60)}
+    ${i % 3 === 0 ? `<rect x="14" y="-44" width="9" height="44" fill="${c}"/><path d="M13 -44L18.5 -54L24 -44Z" fill="${toitC}"/>${fen(16.5, -38, 1, 4, 0, 9, 4, 5, lit, '#8a6a50', i + 80)}` : ''}`;
+}
+const platanes = ({ season }) => `${[-14, 14].map(x => `<path d="M${x} 0v-22M${x} -18l-6 -7M${x} -16l6 -8" stroke="#cfc6b0" stroke-width="2.2"/>`).join('')}${bosquets([[-14, -32, 12], [14, -34, 13], [0, -40, 10]], season)}`;
+function suzhou({ season, snow }, i) {
+  if (i % 3 === 2) return `<path d="M-30 0Q0 -26 30 0" fill="none" stroke="#c9c3b6" stroke-width="4"/><path d="M-20 0a20 13 0 0 1 40 0Z" fill="#7fb0c4" opacity=".5"/>${at(26, 0, saulePetit(season))}`;
+  const h = 26 + (i % 2) * 8, g = (x, dir) => `<path d="M${x} ${-h}v-4h${dir * 5}v-4h${dir * 5}" stroke="#3a3f46" stroke-width="2.4" fill="none"/>`;
+  return `<rect x="-18" y="${-h}" width="36" height="${h}" fill="#f6f4ee"/><path d="M-10 ${-h - 8}h20" stroke="${snow ? '#fff' : '#3a3f46'}" stroke-width="3"/>${g(-18, 1)}${g(18, -1)}
+    <rect x="-3" y="-11" width="6" height="11" fill="#5a4636"/><rect x="-12" y="${-h + 7}" width="6" height="5" fill="#5a4636"/><rect x="6" y="${-h + 7}" width="6" height="5" fill="#5a4636"/>${i % 2 ? at(-26, 0, saulePetit(season)) : ''}`;
+}
+// Shanghai, Hong Kong : des tours serrées, aux fenêtres allumées le soir
+const tours = cols => ({ lit }, i, r) => {
+  let s = '';
+  for (let k = 0; k < 4; k++) {
+    const x = -24 + k * 12, h = 26 + r() * 34, c = cols[Math.floor(r() * cols.length)];
+    s += `<rect x="${x}" y="${f(-h)}" width="11" height="${f(h)}" fill="${c}"/>${fen(x + 2, -h + 3, 2, Math.floor(h / 6), 4.4, 6, 2.4, 3, lit, '#7f90a6', i * 7 + k)}${k === 2 && i % 2 ? `<path d="M${x + 5.5} ${f(-h)}v-12" stroke="${c}" stroke-width="1.4"/>` : ''}`;
+  }
+  return s;
+};
+function hangzhou({ season, snow }, i) {
+  if (i % 3 === 0) {
+    const vert = snow ? '#cfdbe6' : '#4f9a5a';
+    return `<path d="M-44 0C-32 -26 -12 -36 0 -36C12 -36 32 -26 44 0Z" fill="${HILL[season]}"/><path d="M-36 -6Q0 -14 36 -6M-28 -14Q0 -22 28 -14M-20 -22Q0 -30 20 -22M-12 -29Q0 -34 12 -29" stroke="${vert}" stroke-width="2.6" stroke-dasharray="3 1.4" fill="none"/>`;
+  }
+  if (i % 3 === 1) return `${saulePetit(season)}${at(18, 0, saulePetit(season), 0.8)}`;
+  return `${[-10, 10].map(x => `<rect x="${x - 1.2}" y="-16" width="2.4" height="16" fill="#b8473a"/>`).join('')}<rect x="-14" y="-4" width="28" height="4" fill="#d6cfc4"/>${at(0, -16, toit(15, 8, '#4f5a5a', '#9aa6a6', snow))}<circle cx="0" cy="-25" r="1.6" fill="#f2c94c"/>`;
+}
+function canton({ lit, season }, i) {
+  if (i % 3 === 1) {
+    const fleurs = season === 'printemps' ? Array.from({ length: 9 }, (_, k) => `<circle cx="${-14 + (k % 5) * 7}" cy="${-38 + Math.floor(k / 5) * 9 + (k % 2) * 3}" r="2.6" fill="#e2462e"/>`).join('') : bosquets([[-8, -36, 9], [8, -38, 9]], season);
+    return `<path d="M0 0v-44M0 -34l-14 -4M0 -28l13 -6M0 -40l-9 -6M0 -40l9 -6" stroke="#8a6a50" stroke-width="2"/>${fleurs}`;
+  }
+  const c = ['#e8c9a0', '#d9b48a', '#f0dcc0'][i % 3];
+  return `<rect x="-22" y="-36" width="44" height="36" fill="${c}"/><path d="M-23 -36h46" stroke="#a07a50" stroke-width="2.4"/>
+    ${[-16, -4, 8].map(x => `<path d="M${x} 0v-8a4 4 0 0 1 8 0v8Z" fill="#6a4a30"/>`).join('')}${fen(-17, -30, 4, 2, 10, 9, 4, 5, lit, '#8a6a4a', i + 70)}`;
+}
+function guilin({ season }, i) {
+  if (i % 2) return [-8, -2, 4, 10].map(bambou).join('');
+  return `<path d="${hump(0, 70, 18)}" fill="#7aa9b4" transform="translate(0 -118)"/><path d="${hump(16, 84, 12)}" fill="#5e9a7e" transform="translate(0 -118)"/>${bosquets([[-12, -6, 6]], season)}`;
+}
+function kunming({ season }, i) {
+  const C = ['#ff8fb8', '#ffd84a', '#b48ae0', '#ff6a4a', '#ffffff'];
+  return `<path d="M-44 0C-30 -22 -12 -30 0 -30C12 -30 30 -22 44 0Z" fill="${season === 'hiver' ? '#8fbf7a' : HILL.ete}"/>
+    ${[[-36, -4, 36], [-28, -12, 28], [-20, -19, 20], [-12, -25, 12]].map(([x, y, w], k) => `<path d="M${x} ${y}Q0 ${y - 8} ${w} ${y}" stroke="${C[(k + i) % 5]}" stroke-width="3.4" fill="none"/>`).join('')}`;
+}
+function lhassa(ctx, i) {
+  if (i % 3 === 1) return `<rect x="-11" y="-6" width="22" height="6" fill="#f4f1ea"/><rect x="-8" y="-11" width="16" height="5" fill="#ebe5d8"/><path d="M-8 -11Q-9 -26 0 -27Q9 -26 8 -11Z" fill="#f4f1ea"/><rect x="-1.6" y="-38" width="3.2" height="11" fill="#e8b43a"/><circle cx="0" cy="-40" r="2" fill="#e8b43a"/>`;
+  const w = 18 + (i % 2) * 6;
+  return `<path d="M${-w} 0L${-w + 2} -28H${w - 2}L${w} 0Z" fill="#f4f1ea"/><rect x="${-w + 2}" y="-31" width="${2 * w - 4}" height="4" fill="#8a2a24"/>
+    ${[-w + 8, 0, w - 8].map(x => `<path d="M${x - 3} -12l1 -7h4l1 7Z" fill="#2a2a2a"/>`).join('')}<path d="M-3 0v-8h6v8Z" fill="#5a3a24"/>`;
+}
+function chengdu({ season, snow }, i) {
+  if (i % 2) return [-12, -5, 2, 9, 16].map(bambou).join('');
+  return `<rect x="-20" y="-16" width="40" height="16" fill="#9a6a48"/>${[-12, 0, 12].map(x => `<rect x="${x - 3}" y="-12" width="6" height="7" fill="#f3d9a0"/>`).join('')}${at(0, -16, toit(22, 8, '#4f5a5a', '#9aa6a6', snow))}
+    <path d="M-16 -14v4M16 -14v4" stroke="#8a6a50" stroke-width=".6"/><circle cx="-16" cy="-8" r="2.4" fill="#e2462e"/><circle cx="16" cy="-8" r="2.4" fill="#e2462e"/>`;
+}
+function chongqing({ lit }, i, r) {
+  let s = '<path d="M-44 0C-32 -14 -14 -36 6 -42C22 -46 34 -30 44 0Z" fill="#8f8a7e"/>';
+  for (let k = 0; k < 7; k++) {
+    const x = -34 + k * 10, base = -Math.min(k, 5 - k * 0.6) * 7, h = 12 + r() * 16;
+    s += `<rect x="${x}" y="${f(base - h)}" width="9" height="${f(h - base)}" fill="${['#c9c3b8', '#b9b2a6', '#d6cfc4', '#a9a196'][k % 4]}"/>${fen(x + 1.6, base - h + 3, 2, Math.floor(h / 6), 3.6, 6, 2, 3, lit, '#7a7268', i * 9 + k)}`;
+  }
+  return s;
+}
+function xian({ season, snow }, i) {
+  if (i % 2) return arbre(0, 22, 11, season);
+  return `<g transform="translate(0 -17)"><rect x="-12" y="-12" width="24" height="12" fill="#b5412f"/>${[-8, -2, 4].map(x => `<rect x="${x}" y="-10" width="3" height="6" fill="#5a1e16"/>`).join('')}${at(0, -12, toit(16, 7, '#5d5a58', '#9a958e', snow))}</g>`;
+}
+function luoyang({ season, snow }, i) {
+  if (i % 2) {
+    const fleur = season === 'printemps' || season === 'ete';
+    return `${bosquets([[-10, -8, 9], [8, -9, 10]], season)}${fleur ? [[-14, -12], [-6, -16], [4, -14], [12, -10], [8, -18]].map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="3" fill="${['#ff8fb8', '#e2462e', '#fff0f4'][k % 3]}"/>`).join('') : ''}`;
+  }
+  return `<rect x="-20" y="-4" width="40" height="4" fill="#d6cfc4"/><rect x="-16" y="-18" width="32" height="14" fill="#c23a2c"/>${[-10, -4, 2, 8].map(x => `<path d="M${x} -18v14" stroke="#8a2a20" stroke-width=".8"/>`).join('')}${at(0, -18, toit(20, 9, '#5d5a58', '#9a958e', snow))}`;
+}
+function harbin({ season, snow, lit }, i) {
+  if (snow && i % 2) {
+    return `<path d="M-16 0V-22L-10 -30L-4 -22V0Z" fill="#bfe6f7" stroke="#8ccbe8" stroke-width=".8"/><path d="M-2 0V-34L6 -46L14 -34V0Z" fill="#d8f2fb" stroke="#8ccbe8" stroke-width=".8"/><path d="M16 0V-16l4 -6l4 6V0Z" fill="#bfe6f7" stroke="#8ccbe8" stroke-width=".8"/>`;
+  }
+  const c = ['#f2d27a', '#9ad0b0', '#f0b8a8'][i % 3];
+  return `<rect x="-16" y="-26" width="32" height="26" fill="${c}"/><rect x="-16" y="-26" width="32" height="3" fill="#fff" opacity=".6"/>${fen(-11, -20, 3, 2, 9, 9, 4, 6, lit, '#5a6a7a', i + 90)}
+    <rect x="-5" y="-36" width="10" height="10" fill="${c}"/><path d="M-6 -36C-7 -42 -2 -46 0 -50C2 -46 7 -42 6 -36Z" fill="${snow ? '#fff' : '#3f8a62'}"/>${croix(0, -50)}`;
+}
+
 /* ---------- Les 16 décors, un par ville (même identifiant que l'unité de la série) ---------- */
 
 export const DECORS = {
-  tons: { range: null, etang: templeCiel, bosquet: muraille },
-  saluer: { range: plaine, etang: tianjinEye, bosquet: cinqAvenues },
-  presenter: { range: pourpre, etang: mausolee, bosquet: porteMing },
-  compter: { range: null, etang: huqiu, bosquet: maisonsSuzhou },
-  famille: { range: plaine, etang: pudong, bosquet: bund },
-  temps: { range: () => collines('#a7c4c6', '#8db6a8', 21), etang: leifeng, bosquet: baochu },
-  manger: { range: null, etang: central, bosquet: peak },
-  lieux: { range: null, etang: cantonTower, bosquet: zhenhai },
-  verbes: { range: karst, etang: elephant, bosquet: pitons },
-  questions: { range: null, etang: archeKunming, bosquet: collinesOuest, ciel: [[580, 46, 1], [602, 36, 0.8], [626, 52, 0.9], [700, 40, 1], [722, 30, 0.7], [742, 48, 0.8], [300, 34, 0.8], [330, 46, 0.9]] },
-  decrire: { range: himalaya, etang: potala, bosquet: drapeaux },
-  corps: { range: () => collines('#9cc3a8', '#7fb08f', 33, true), etang: leshan, bosquet: wangjiang },
-  couleurs: { range: null, etang: hongyadong, bosquet: telepherique },
-  transports: { range: null, etang: oieSauvage, bosquet: porteXian },
-  loisirs: { range: null, etang: longmen, bosquet: qiyun },
-  travail: { range: null, etang: sophia, bosquet: glace },
+  tons: { range: s => loin(s === 'hiver') + grandeMuraille(), etang: templeCiel, bosquet: muraille, rue: hutong },
+  saluer: { range: plaine, etang: tianjinEye, bosquet: cinqAvenues, rue: maisonEuro },
+  presenter: { range: pourpre, etang: mausolee, bosquet: porteMing, mur: rempart('#a9a39a', '#968f86'), rue: platanes },
+  compter: { range: null, etang: huqiu, bosquet: maisonsSuzhou, rue: suzhou },
+  famille: { range: plaine, etang: pudong, bosquet: bund, rue: tours(['#b9c6d6', '#a7b5c8', '#c8d2de', '#9fc3d8']) },
+  temps: { range: s => collines(...(s === 'hiver' ? NEIGE : ['#a7c4c6', '#8db6a8']), 21), etang: leifeng, bosquet: baochu, rue: hangzhou },
+  manger: { range: null, etang: central, bosquet: peak, rue: tours(['#9db0c8', '#c3ccd6', '#8fa2b8', '#d6dbe2', '#b4c2d2']) },
+  lieux: { range: null, etang: cantonTower, bosquet: zhenhai, rue: canton },
+  verbes: { range: karst, etang: elephant, bosquet: pitons, rue: guilin },
+  questions: { range: null, etang: archeKunming, bosquet: collinesOuest, rue: kunming, ciel: [[580, 46, 1], [602, 36, 0.8], [626, 52, 0.9], [700, 40, 1], [722, 30, 0.7], [742, 48, 0.8], [300, 34, 0.8], [330, 46, 0.9]] },
+  decrire: { range: himalaya, etang: potala, bosquet: drapeaux, rue: lhassa },
+  corps: { range: s => collines(...(s === 'hiver' ? NEIGE : ['#9cc3a8', '#7fb08f']), 33, true), etang: leshan, bosquet: wangjiang, rue: chengdu },
+  couleurs: { range: null, etang: hongyadong, bosquet: telepherique, rue: chongqing },
+  transports: { range: null, etang: oieSauvage, bosquet: porteXian, mur: rempart('#8f8578', '#7d7468'), rue: xian },
+  loisirs: { range: null, etang: longmen, bosquet: qiyun, rue: luoyang },
+  travail: { range: null, etang: sophia, bosquet: glace, rue: harbin },
 };
 
-// Le décor prêt à poser dans le rouleau : { range (remplace les montagnes du fond), marks (monuments), glows (lueurs du soir) }
+// Les emplacements des motifs : entre les monuments (bosquet 150-350, étang 520-760), là où les montagnes vertes et les pics ne les cachent pas
+const ARRIERE = [18, 70, 122, 392, 446, 500, 772, 826, 878, 1268, 1320, 1588];
+const AVANT = [940, 1000, 1150, 1212]; // devant le pied de la montagne verte du pavillon
+
+// Le décor prêt à poser dans le rouleau : { range (remplace les montagnes du fond), marks (ville et monuments), front (motifs devant la montagne verte), glows (lueurs du soir) }
 export function decorLayer(id, season, time) {
   const d = DECORS[id];
   if (!d) return null;
   const ctx = { season, time, snow: season === 'hiver', lit: time === 'nuit' || time === 'soir' };
   const place = (fn, x) => { const r = fn(ctx); const [svg, gl] = Array.isArray(r) ? r : [r, []]; return { svg: at(x, B, svg), glows: gl.map(([gx, gy, gr]) => [f(x + gx), f(B + gy), gr]) }; };
   const a = place(d.bosquet, BOSQUET), b = place(d.etang, ETANG);
+  const r = rnd(id.length * 7 + 3);
+  const rue = (xs, from) => (d.rue ? xs.map((x, i) => at(x, B, d.rue(ctx, i + from, r), f(0.85 + r() * 0.3))).join('') : '');
   return {
     range: d.range ? d.range(season) : null,
-    marks: `${(d.ciel || []).map(([x, y, k]) => mouette(x, y, k)).join('')}${a.svg}${b.svg}`,
+    marks: `${d.mur ? d.mur(ctx) : ''}${rue(ARRIERE, 0)}${(d.ciel || []).map(([x, y, k]) => mouette(x, y, k)).join('')}${a.svg}${b.svg}`,
+    front: rue(AVANT, ARRIERE.length),
     glows: [...a.glows, ...b.glows],
   };
 }

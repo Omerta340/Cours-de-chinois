@@ -10,6 +10,7 @@ import { cuisineMapHTML, openCuisineMap, gourmetHTML } from './carte.js';
 import { FETES } from '../fetes.js';
 import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save, toast } from '../core.js';
 import { tx } from '../i18n.js';
+import { pinBtn } from '../epingles.js';
 
 const img = (id, cls) => `<img class="${cls}" src="art/recits/${id}.webp" alt="" loading="lazy" decoding="async">`;
 // Texte français où les caractères chinois suivent le réglage simplifié / traditionnel
@@ -318,6 +319,7 @@ function platHTML(id) {
       <button class="btn" data-act="cui-cook" data-id="${p.id}">${icon('play')} ${tx('Je cuisine')}</button>
       <button class="btn ghost" data-act="cui-courses" data-id="${p.id}">${icon('cards')} ${tx('Liste de courses')}</button>
       <button class="btn ghost ${done ? 'on' : ''}" data-act="cui-taste" data-id="${p.id}" aria-pressed="${done}">${icon('check')} ${done ? tx('Goûté !') : tx('J’ai goûté ce plat')}</button>
+      ${pinBtn('plats', p.id)}
     </div>
     <div class="card recit-text">${p.text.map(t => `<p>${txt(t)}</p>`).join('')}</div>
     <div class="card cui-card cui-order">

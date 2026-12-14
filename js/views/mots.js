@@ -8,6 +8,7 @@ import { reward } from '../game.js';
 import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
+import { pinBtn } from '../epingles.js';
 import { hskOf } from '../hsk.js';
 import { exampleOf } from '../exemples.js';
 
@@ -249,6 +250,7 @@ export function openWord(w) {
         <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">${tx('Lentement')}</button>
         ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} ${tx('Prononcer')}</button>` : ''}
       </div>
+      <div class="row-center">${pinBtn('mots', w.id)}</div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}
       ${exampleHTML(w)}

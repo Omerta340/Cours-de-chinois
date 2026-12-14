@@ -17,6 +17,8 @@ import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
 import { gardenBandHTML } from './jardin.js';
 import { storyRowHTML } from './lecture.js';
+import { termeRowHTML, motRowHTML } from './saison.js';
+import { resumeHTML } from '../epingles.js';
 import { tx } from '../i18n.js';
 
 export function viewAccueil() {
@@ -30,7 +32,7 @@ export function viewAccueil() {
   const due = dueWords().length > 0;
   return started
     ? `${installBanner()}${mascotHTML()}${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}
-       <div class="slim-list">${storyRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`
+       <div class="slim-list">${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>${resumeHTML()}`
     : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
 }

@@ -129,6 +129,20 @@ await test('histoires : 只, 把 et 过 gardent le sens qu’ils ont dans la phr
   assert.equal(otherSense('过', 'guo', '去'), '', '过 d’expérience : la fiche du mot');
 });
 
+await test('jardin d’ami : seulement des éléments connus, à des places permises', async () => {
+  const { cleanGardenView } = await import('../js/views/jardin.js');
+  const { placeOk } = await import('../js/jardin-dessins.js');
+  assert.equal(cleanGardenView(null), null);
+  assert.equal(cleanGardenView({ i: 'carpes' }), null, 'liste attendue');
+  const v = cleanGardenView({ i: ['carpes', 'panda', 'pirate', '__proto__'], d: 'atlantide', p: { carpes: [604, 208], panda: [604, 200], toString: [1, 2], pont: [300, 200], lotus: ['x', 1] } });
+  assert.ok(v.ids.includes('carpes') && !v.ids.includes('pirate') && !v.ids.includes('__proto__'), 'pas d’élément inconnu');
+  assert.equal(v.decor, 'lettre', 'décor inconnu → jardin du lettré');
+  assert.deepEqual(v.pos.carpes, [604, 208], 'carpe dans l’étang : gardée');
+  assert.ok(!('panda' in v.pos), 'panda dans l’étang : refusé');
+  assert.ok(!('pont' in v.pos) && !('lotus' in v.pos) && !Object.hasOwn(v.pos, 'toString'));
+  assert.ok(placeOk('panda', 300, 200) && !placeOk('carpes', 300, 200), 'panda sur la terre, carpe hors de l’eau');
+});
+
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js

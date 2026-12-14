@@ -115,7 +115,8 @@ p { margin: .4em 0; }
 }
 .topbar::after {
   content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 70%, transparent) 20%, color-mix(in srgb, var(--gold) 70%, transparent) 80%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--term, var(--gold)) 75%, transparent) 20%, color-mix(in srgb, var(--term, var(--gold)) 75%, transparent) 80%, transparent);
+  height: 2px;
 }
 .topbar h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
 .seal {
@@ -1983,7 +1984,16 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 @keyframes gdRise { from { transform: translate(0, 3px); } to { transform: translate(-3px, -8px); } }
 .gd-el.gd-hop { animation: gdHop .6s ease; transform-box: fill-box; }
 @keyframes gdHop { 30% { transform: translateY(-8px); } 60% { transform: translateY(0); } 78% { transform: translateY(-3px); } }
-.btn.garden-quest-btn { display: flex; margin: 8px auto 0; }
+.garden-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
+.garden-tools[hidden] { display: none; }
+.garden-tools .btn .ic { width: 16px; height: 16px; }
+/* Aménager : le rouleau ne défile plus seul, on y porte les éléments du doigt */
+.garden.edit .garden-scroll { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; box-shadow: 0 0 0 2px var(--accent); }
+.garden.edit .gd-mv { cursor: grab; }
+.gd-mv.gd-drag { cursor: grabbing; }
+.gd-mv.gd-bad { opacity: .45; }
+.gd-grid { display: none; }
+.garden.edit .gd-grid { display: inline; }
 .gd-flow { stroke-dasharray: 5 7; animation: gdFlow .9s linear infinite; }
 @keyframes gdFlow { to { stroke-dashoffset: -12; } }
 @media (prefers-reduced-motion: reduce) { .gd-flutter, .gd-drift, .gd-rise, .gd-flow { animation: none !important; } }
@@ -3747,3 +3757,68 @@ button.mascot-panda:active { transform: scale(.94); }
 .decor-chip.on small { color: var(--accent); font-weight: 600; }
 .decor-chip.locked .decor-img { filter: grayscale(1); opacity: .55; }
 .decor-chip.locked .decor-img svg { position: absolute; width: 20px; height: 20px; color: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+
+/* Koï : bulles quand des mots attendent la révision */
+.gd-bulle { animation: gdBulle 3.2s ease-in infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+@keyframes gdBulle { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gd-bulle { animation: none; opacity: .8; } }
+
+/* Mes épingles */
+.pin-btn.on { color: var(--accent); background: var(--accent-soft); }
+.pin-btn .ic { width: 15px; height: 15px; }
+.pin-board { display: grid; gap: 4px; width: 100%; height: 100%; padding: 6px; grid-template-columns: 1fr 1fr; }
+.pin-board.n1 { grid-template-columns: 1fr; }
+.pin-board.n3 > i:first-child { grid-row: span 2; }
+.pin-board > i { display: grid; place-items: center; border-radius: 14px; background: var(--surface-2) center / cover no-repeat; font-style: normal; font-size: 30px; color: var(--ink); }
+.pins-board { display: grid; gap: 8px; width: 100%; text-align: left; }
+
+/* Reprendre : pastille au-dessus de la barre du bas */
+.resume-pill { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom)); display: flex; align-items: center; max-width: min(92vw, 420px);
+  border-radius: 99px; background: var(--surface); box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); animation: resumeIn .3s ease; }
+@keyframes resumeIn { from { opacity: 0; transform: translate(-50%, 10px); } }
+.resume-go { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 4px 8px 14px; font-size: 13.5px; color: var(--ink); text-align: left; }
+.resume-go > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-go small { color: var(--accent); font-weight: 700; margin-right: 4px; }
+.resume-go .ic { width: 16px; height: 16px; flex: none; color: var(--accent); }
+.resume-x { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: var(--muted); }
+.resume-x .ic { width: 14px; height: 14px; }
+
+/* Les 24 termes solaires */
+.slim-row > .terme-dot, .terme-dot { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--c); color: #fff; font-size: 14px; }
+.terme-dot .hz span { color: inherit !important; }
+.termes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; width: 100%; margin-top: 6px; }
+.terme { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
+.terme b { font-size: 12.5px; line-height: 1.25; }
+.terme small { font-size: 11px; color: var(--muted); }
+.terme-sw { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--c); color: #fff; font-size: 18px; }
+.terme-sw .hz span { color: inherit !important; }
+.terme.now { box-shadow: 0 0 0 2px var(--c); }
+
+/* Mot du jour */
+.mot-jour-card { width: 100%; padding: 22px 12px; border-radius: 20px; background: linear-gradient(170deg, color-mix(in srgb, var(--c) 28%, var(--surface)), var(--surface)); box-shadow: var(--shadow); }
+
+/* Passeport */
+.pin-pass { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(135deg, #e8dcc0, #d9c8a2); }
+.pass-cover { position: relative; display: grid; place-items: center; gap: 4px; width: 92px; height: 124px; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, #5a1414, #7a1d1d 12%, #8e2424); color: #e9c46a; box-shadow: 0 6px 14px rgba(60, 20, 10, .35); }
+.pass-cover .hz { font-size: 20px; letter-spacing: .1em; }
+.pass-cover .hz span, .pass-cover i .hz span { color: inherit !important; }
+.pass-cover i { font-style: normal; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e9c46a; font-size: 18px; }
+.pass-cover small { font-size: 11px; }
+.pass-head { display: flex; align-items: center; gap: 12px; text-align: left; }
+.pass-head > .hz { display: grid; place-items: center; width: 54px; height: 72px; flex: none; border-radius: 4px 9px 9px 4px; background: #7a1d1d; color: #e9c46a; font-size: 16px; writing-mode: vertical-rl; }
+.pass-head > .hz span { color: inherit !important; }
+.pass-head h2 { margin: 0; }
+.pass-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; width: 100%; margin-top: 6px; }
+.pass-page { display: grid; justify-items: center; gap: 4px; padding: 12px 6px 10px; border-radius: 10px; background: repeating-linear-gradient(0deg, transparent 0 17px, rgba(120, 100, 60, .08) 17px 18px), #f7f0dd; color: #3a3020; }
+.pass-page small { font-size: 11px; color: #7a6a50; }
+.pass-page b { font-size: 13px; }
+.pass-stamp { display: grid; place-items: center; align-content: center; width: 70px; height: 70px; border-radius: 50%; border: 2px dashed #c9bda0; color: #b0a280; transform: rotate(var(--r)); }
+.pass-stamp .ic { width: 18px; height: 18px; }
+.pass-page.done .pass-stamp { border: 3px double #c23a2c; color: #c23a2c; background: rgba(194, 58, 44, .06); }
+.pass-stamp .hz { font-size: 17px; line-height: 1.1; }
+.pass-stamp .hz span { color: inherit !important; }
+.pass-stamp small { font-size: 9px; color: inherit; }
+
+/* Carte de Chine : petits dessins */
+.map-deco { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: .92; }
+.map-deco svg { display: block; width: 100%; height: auto; }

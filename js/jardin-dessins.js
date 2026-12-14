@@ -58,8 +58,9 @@ export const DEFS = `<defs>
 /* ---------- Le fond : ciel, montagnes, collines, sol, étang ---------- */
 
 const POND = 'M448 190C448 168 480 152 512 150C524 149 532 153 540 152C560 140 620 136 644 150C652 154 662 151 676 148C716 144 762 162 760 190C758 216 718 230 650 232C590 234 520 234 484 224C460 216 448 206 448 190Z';
-export const POND_CLIP = `<clipPath id="gv-bassin"><path d="${POND}"/></clipPath>`;
 const BASSIN = 'M1376 213C1376 197 1410 192 1452 192C1500 192 1530 199 1530 213C1530 228 1496 235 1452 235C1406 235 1376 228 1376 213Z';
+// Les poissons nagent dans l'étang ou dans le bassin du ruisseau (on peut les y déplacer)
+export const POND_CLIP = `<clipPath id="gv-bassin"><path d="${POND}${BASSIN.replace('M', ' M')}"/></clipPath>`;
 const RUISSEAU = 'M1462 128C1454 146 1474 160 1454 176C1444 184 1434 190 1428 196L1470 196C1476 188 1482 180 1486 170C1494 156 1472 146 1472 128Z';
 
 const nuage = (x, y, k, night) => at(x, y, `<g class="gd-cloud" style="--delay:-${f(x / 30)}s"><g fill="#fff" opacity="${night ? 0.16 : 0.95}"><circle cx="-12" cy="0" r="7"/><circle cx="-3" cy="-5" r="9"/><circle cx="8" cy="-3" r="8"/><circle cx="16" cy="1" r="5.5"/><rect x="-19" y="0" width="40" height="6" rx="3"/></g>
@@ -80,9 +81,10 @@ export function sky(time) {
 
 // Montagnes du fond (exportées pour les décors des villes, qui peuvent les recolorer)
 export const LOIN = 'M0 112V80C30 70 50 58 75 56C95 55 110 66 130 64C150 62 165 48 190 46C215 44 230 60 250 66C270 72 290 60 310 56C335 52 350 62 380 68C410 74 430 60 455 50C470 44 488 46 500 56C512 66 530 70 545 66C560 62 572 48 590 40C608 32 622 44 636 56C650 68 666 66 682 60C698 54 712 58 730 62C760 68 790 50 820 40C840 34 860 30 880 26C905 20 925 30 945 18C965 6 990 14 1010 30C1030 46 1050 40 1075 30C1100 20 1130 28 1150 40C1170 52 1190 50 1200 48C1230 44 1250 30 1280 34C1310 38 1330 52 1360 50C1390 48 1410 30 1440 28C1470 26 1490 44 1520 50C1550 56 1580 46 1600 44V112Z';
+export const loin = snow => `<path d="${LOIN}" fill="url(#gv-mont-loin)"/>${snow ? '<path d="M935 24l10-6l12 8l-7 1l-5 4l-4-4zM862 30l18-4l10 5l-8 2l-6 3l-6-3zM583 44l7-4l8 6l-5 0l-3 3l-3-3z" fill="#fff" opacity=".9"/>' : ''}`;
 export function far(season, d = null) {
   const snow = season === 'hiver';
-  return `${d?.range ?? `<path d="${LOIN}" fill="url(#gv-mont-loin)"/>${snow ? '<path d="M935 24l10-6l12 8l-7 1l-5 4l-4-4zM862 30l18-4l10 5l-8 2l-6 3l-6-3zM583 44l7-4l8 6l-5 0l-3 3l-3-3z" fill="#fff" opacity=".9"/>' : ''}`}
+  return `${d?.range ?? loin(snow)}
     <path d="M820 116V70C850 60 880 50 905 46C930 42 950 56 975 54C1000 52 1020 36 1050 36C1080 36 1100 52 1125 60C1150 68 1175 62 1200 64C1225 66 1250 84 1270 116Z" fill="url(#gv-mont-haut)" opacity=".92"/>
     <path d="M0 112V92C30 84 50 76 75 80C100 84 115 92 140 88C165 84 180 72 205 74C230 76 245 88 270 90C295 92 315 80 340 78C365 76 385 86 400 88C430 84 450 76 475 80C500 84 515 92 540 88C565 84 580 72 605 74C630 76 645 88 670 90C695 92 715 80 740 78C765 76 785 86 800 88C830 84 860 82 890 86C920 90 950 92 980 88C1020 82 1060 84 1100 88C1140 92 1170 90 1200 86C1240 82 1280 88 1320 90C1360 92 1400 84 1440 86C1500 90 1550 88 1600 84V118Z" fill="url(#gv-mont-moy)"/>
     ${d?.marks ?? ''}
@@ -91,7 +93,8 @@ export function far(season, d = null) {
     <path d="M985 52C1010 40 1030 30 1052 30C1060 30 1066 32 1072 36C1050 40 1030 54 1012 72C1000 84 990 100 980 118L952 120C960 96 970 70 985 52Z" fill="${snow ? '#ffffff' : '#7cc4a0'}" opacity=".8"/>
     <path d="M1060 34c-4 20-14 40-18 70M1100 56c-6 18-10 34-10 60" stroke="${snow ? '#c9d6e2' : '#3f8a6e'}" stroke-width="2" fill="none" opacity=".5"/>
     ${pics(snow)}
-    ${[[1000, 70], [1018, 56], [1120, 74], [1140, 86], [1160, 96]].map(([x, y]) => `<path d="M${x} ${y}l-4 8h8z M${x} ${y + 4}l-5 9h10z" fill="${snow ? '#b9cddd' : '#2f7a5a'}"/>`).join('')}`;
+    ${[[1000, 70], [1018, 56], [1120, 74], [1140, 86], [1160, 96]].map(([x, y]) => `<path d="M${x} ${y}l-4 8h8z M${x} ${y + 4}l-5 9h10z" fill="${snow ? '#b9cddd' : '#2f7a5a'}"/>`).join('')}
+    ${d?.front ?? ''}`;
 }
 
 // Zone 4 : pics de roche à la chinoise, d'où descend le ruisseau (la cascade s'y plante)
@@ -993,6 +996,39 @@ export const ITEMS = {
   hibou: { x: 336, y: 150, k: 1.3, draw: hibou, box: [-13, -21, 26, 23] },
   renard: { x: 848, y: 238, k: 1.4, draw: renard, box: [-12, -26, 30, 28] },
 };
+/* ---------- Aménager : chaque élément se déplace, mais reste où il a sa place ---------- */
+// L'eau, à peu près : l'étang et le bassin du ruisseau (ellipses), et le ruisseau qui descend des pics
+const EAUX = [[604, 190, 156, 44], [1453, 213, 77, 21]];
+export const inWater = (x, y, m = 1) => EAUX.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= m);
+const inStream = (x, y) => x > 1428 && x < 1488 && y > 120 && y < 196;
+// Le point d'appui des éléments dessinés à leur place dans le rouleau (les autres : leur x, y)
+const ANCRES = { saule: [440, 158], carpes: [604, 208], lotus: [694, 204], libellules: [640, 176], papillons: [605, 154] };
+export const anchorOf = id => ANCRES[id] || [ITEMS[id].x, ITEMS[id].y];
+// Ce qui ne bouge pas : l'arc-en-ciel, les ponts, la cascade, les lucioles partout ; le service à thé suit sa table
+export const FIXES = new Set(['arcenciel', 'pont', 'zigzag', 'cascade', 'lucioles', 'the']);
+const EAU = new Set(['carpes', 'lotus', 'canards', 'barque']), RIVE = new Set(['grenouille', 'tortue', 'shuixie']), AIR = new Set(['papillons', 'libellules']);
+export const kindOf = id => (ITEMS[id].sky ? 'ciel' : EAU.has(id) ? 'eau' : RIVE.has(id) ? 'rive' : AIR.has(id) ? 'air' : 'terre');
+export function placeOk(id, x, y) {
+  if (FIXES.has(id) || x < 8 || x > W - 8) return false;
+  switch (kindOf(id)) {
+    case 'ciel': return y >= 14 && y <= 110;
+    case 'eau': return inWater(x, y, 0.75);
+    case 'rive': return y >= 132 && y <= H - 2 && !inStream(x, y);
+    case 'air': return y >= 120 && y <= H - 4;
+    default: return y >= 118 && y <= H - 2 && !inWater(x, y, 1.1) && !inStream(x, y);
+  }
+}
+// Perspective : plus un élément descend (vient vers nous), plus il est grand
+export const depth = y => 0.6 + (Math.min(H, Math.max(110, y)) - 120) / 240;
+// Le quadrillage montré pendant qu'on aménage : lignes de fuite, l'eau en pointillés, la limite du ciel
+export function editGrid() {
+  const fuite = Array.from({ length: 17 }, (_, i) => { const xb = i * 100; return `M${f(800 + (xb - 800) * 0.661)} 118L${xb} 240`; }).join('');
+  const rangs = [124, 134, 148, 166, 190, 220].map(y => `M0 ${y}H${W}`).join('');
+  return `<g class="gd-grid" pointer-events="none"><path d="${fuite}${rangs}" stroke="#fff" stroke-width=".8" opacity=".45" fill="none"/>
+    ${EAUX.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2fb2ff" stroke-width="1.4" stroke-dasharray="5 4"/>`).join('')}
+    <path d="M0 110H${W}" stroke="#fff" stroke-width="1" stroke-dasharray="3 5" opacity=".7"/></g>`;
+}
+
 // Petite bulle « ? » au-dessus d'un visiteur pas encore rencontré
 export function visitBubble(id) {
   const { x, y, k = 1, box } = ITEMS[id];

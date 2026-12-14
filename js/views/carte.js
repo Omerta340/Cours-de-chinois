@@ -6,6 +6,7 @@ import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
 import { REGIONS, PLATS } from '../cuisine.js';
 import { tx, isFr } from '../i18n.js';
+import { pinBtn } from '../epingles.js';
 
 // [unité, caractères, pinyin, nom, x, y, anecdote] — x, y en % (carte stylisée, sans frontières : fond peint dans js/carte-encre.js)
 export const CITIES = [
@@ -63,6 +64,25 @@ function showEpoch(i) {
 }
 export function onMapInput(el) { showEpoch(Number(el.value)); }
 
+// Petits dessins de la carte, comme sur une carte illustrée : [x %, y %, largeur %, dessin]
+const camel = x => `<g transform="translate(${x} 0)"><path d="M4 14C5 9 8 8 9 11C10 7 13 7 14 11C16 10 17 11 17 13L19 8C19 6 21 6 22 7L23.5 8.2L21 9L19.5 15C18 17 15 17 13 17H6C4 17 3.5 16 4 14Z"/><path d="M6 17v7M8.5 17v7M13 17v7M15.5 17v7" fill="none" stroke-width="1.2" stroke-linecap="round"/></g>`;
+const DESSINS = [
+  // Caravane dans le désert de Gobi
+  [33, 9, 13, `<svg viewBox="0 0 52 26"><g fill="#a9743f" stroke="#6a4520" stroke-width=".6">${camel(0)}${camel(16)}${camel(32)}</g><path d="M0 25.5h52" stroke="#c99a5c" stroke-width="1"/></svg>`],
+  // Grue du Mandchourie
+  [70, 8, 10, '<svg viewBox="0 0 40 24"><path d="M4 12C10 4 16 6 20 11C24 6 30 4 36 10C30 9 25 11 22 14L14 14C11 11 8 10 4 12Z" fill="#fbf7ee" stroke="#4a4038" stroke-width=".7"/><path d="M4 12l3-1M36 10l-3 .3" stroke="#222" stroke-width="2" stroke-linecap="round"/><path d="M22 13.5L31 16.5" stroke="#222" stroke-width="1.4"/><circle cx="31.6" cy="16.6" r="1.4" fill="#fbf7ee" stroke="#222" stroke-width=".5"/><circle cx="31.8" cy="15.6" r=".7" fill="#d7262a"/><path d="M32.8 16.9l3 1" stroke="#8a7a5a" stroke-width=".7"/><path d="M14 14L8 19" stroke="#4a4038" stroke-width=".7"/></svg>'],
+  // Yak du plateau tibétain
+  [19, 47.5, 9, '<svg viewBox="0 0 34 22"><path d="M5 9C7 5 17 4 23 6C27 5 30 7 30 10L31 13C31 15 29 15.5 28 14L26.6 12.5C26 15 25 16 23 16.6L22 20M19 17L19 20M10 17L10 20M7 16L6.5 20" fill="none" stroke="#3a2c24" stroke-width="1.4" stroke-linecap="round"/><path d="M5 9C7 5 17 4 23 6C27 5 30 7 30 10L31 13C30 15 29 15 28 14C27 16 25 17 23 17L21 18.5L19 17.5L16 18.5L13 17.5L10 18.5L7.5 17.2L5.5 16C3 15 3 11 5 9Z" fill="#4c3b30"/><path d="M27.5 6.8C28 4.5 30 4 31 5M27.3 7C26 5 26.5 3.6 27.6 3.2" fill="none" stroke="#efe6d2" stroke-width="1" stroke-linecap="round"/><circle cx="29" cy="9.6" r=".5" fill="#efe6d2"/></svg>'],
+  // Panda géant et son bambou
+  [34, 67, 7.5, '<svg viewBox="0 0 26 26"><path d="M20 26V3M20 9l4-3M20 15l-4-3M20 20l4-3" stroke="#5c8a3a" stroke-width="1.3" stroke-linecap="round"/><path d="M23.6 5.5c1.5-.3 2.3.4 2.3.4c-.8.9-1.9.8-2.3-.4ZM16.5 11.8c-1.6-.2-2.3.6-2.3.6c.9.8 2 .7 2.3-.6Z" fill="#7aa64a"/><ellipse cx="10" cy="19" rx="7.5" ry="6" fill="#fbf8f2" stroke="#2a2a2a" stroke-width=".6"/><path d="M3.2 18c1-3 4-4 6.8-4c2.6 0 5 1 6.4 3.4C15 19.5 12.5 20 10 20c-3 0-5.4-.6-6.8-2Z" fill="#232323"/><path d="M5 25l.3-3M14.8 25l-.3-3" stroke="#232323" stroke-width="2.6" stroke-linecap="round"/><circle cx="10" cy="9" r="5.4" fill="#fbf8f2" stroke="#2a2a2a" stroke-width=".6"/><circle cx="5.6" cy="4.8" r="1.9" fill="#232323"/><circle cx="14.4" cy="4.8" r="1.9" fill="#232323"/><ellipse cx="8" cy="9" rx="1.3" ry="1.7" fill="#232323" transform="rotate(-20 8 9)"/><ellipse cx="12" cy="9" rx="1.3" ry="1.7" fill="#232323" transform="rotate(20 12 9)"/><ellipse cx="10" cy="11.4" rx=".9" ry=".6" fill="#232323"/><path d="M15.5 15.5l3.4-2" stroke="#232323" stroke-width="2.2" stroke-linecap="round"/></svg>'],
+  // Jonque sur le Yangzi
+  [58.5, 58.5, 8, '<svg viewBox="0 0 30 24"><path d="M14 2C10 6 9 12 10 17H18C19 12 18 6 14 2Z" fill="#c4612f" stroke="#7a3618" stroke-width=".6"/><path d="M10.5 6H17M9.8 9H18.2M9.6 12H18.4M9.8 15H18.2" stroke="#7a3618" stroke-width=".5"/><path d="M22 7C20 10 20 13 20.6 17H25C25.4 13 24.6 10 22 7Z" fill="#d98a4a" stroke="#7a3618" stroke-width=".6"/><path d="M14 2V18M22 7V18" stroke="#5a3418" stroke-width=".7"/><path d="M2 17H28L25 21.5H6Z" fill="#7a4a26"/><path d="M1 23C6 22 10 23.5 15 22.6S24 23.5 29 22.6" fill="none" stroke="#6aa0c0" stroke-width=".8"/></svg>'],
+  // Rizières en terrasses du Sud
+  [38, 86, 11, '<svg viewBox="0 0 40 22"><path d="M2 20C10 14 30 14 38 20Z" fill="#7fae55"/><path d="M5 15C12 10 28 10 35 15C28 13 12 13 5 15Z" fill="#9cc46a"/><path d="M9 10.5C15 6.5 25 6.5 31 10.5C25 9 15 9 9 10.5Z" fill="#b6d683"/><path d="M13 6.5C17 3.6 23 3.6 27 6.5C23 5.6 17 5.6 13 6.5Z" fill="#cfe5a0"/><path d="M6 18.6C14 15.4 26 15.4 34 18.6M9 14C15 11.8 25 11.8 31 14M12.5 9.8C17 8 23 8 27.5 9.8" fill="none" stroke="#e8f5ff" stroke-width=".7" opacity=".9"/></svg>'],
+  // Barque de pêcheur en mer de Chine orientale
+  [88, 80, 7, '<svg viewBox="0 0 26 20"><path d="M12 2V14" stroke="#5a3418" stroke-width=".7"/><path d="M12 2.5C16 5 18 9 18.5 13H12.6Z" fill="#efe2c4" stroke="#7a5a38" stroke-width=".5"/><path d="M3 14H23L20 17.5H6Z" fill="#5c3a20"/><path d="M8 14V11.5H10V14" fill="#2a2a2a"/><path d="M7 11.6L9 10.2L11 11.6Z" fill="#c9a24a"/><path d="M1 19C6 18 9 19.4 13 18.6S20 19.4 25 18.6" fill="none" stroke="#4f86a8" stroke-width=".8"/></svg>'],
+];
+
 export function mapHTML() {
   const next = LESSONS.find(l => !isLessonDone(l.id));
   const pts = LESSONS.map(l => cityOf(l.id));
@@ -76,6 +96,7 @@ export function mapHTML() {
         <path class="map-route" d="${path}"/>
         <path class="map-route done" d="${donePath}"/>
       </svg>
+      ${DESSINS.map(([x, y, w, svg]) => `<span class="map-deco" style="left:${x}%;top:${y}%;width:${w}%" aria-hidden="true">${svg}</span>`).join('')}
       <span class="map-label" style="left:51%;top:21.5%">${hz('黄河')}</span>
       <span class="map-label" style="left:52%;top:63.4%">${hz('长江')}</span>
       <span class="map-label sea" style="left:95%;top:66%">${hz('东海')}</span>
@@ -205,6 +226,7 @@ function citySheet(id) {
       <div class="hz giant">${hz(c[1], c[2])}</div>
       <div class="py-big">${pinyinHTML(c[2])} ${sayBtn(c[1])}</div>
       <div class="fr-big">${esc(c[3])}</div>
+      <div class="row-center">${pinBtn('villes', id)}</div>
       <p class="note city-fact">${txt(c[6])}</p>
       ${open ? `<button class="btn" data-act="city-lesson" data-id="${id}">${icon('play')} ${done ? tx('Revoir l’unité') : tx('Ouvrir l’unité')}</button>`
         : `<p class="muted small">${tx('Terminez les étapes précédentes pour atteindre cette ville.')}</p>`}

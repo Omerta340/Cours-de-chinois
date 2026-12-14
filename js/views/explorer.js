@@ -14,6 +14,7 @@ import { PLATS } from '../cuisine.js';
 import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
+import { pinsOf } from '../epingles.js';
 
 const CATS = [
   { id: 'hsk', title: tx('HSK'), items: [
@@ -32,10 +33,12 @@ const CATS = [
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
     ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
+    ['epingles', 'epingle', tx('Mes épingles'), tx('Mots, plats et villes gardés')],
   ] },
   { id: 'voyage', title: tx('Voyage'), items: [
     ['villes', null, tx('Villes de Chine'), tx('16 villes et leur histoire')],
     ['carte', null, tx('Carte de Chine'), tx('Villes, lieux et plats')],
+    ['passeport', 'carte', tx('Mon passeport'), tx('Un tampon par ville atteinte')],
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
     ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
   ] },
@@ -50,7 +53,7 @@ const CATS = [
   ] },
 ];
 // « Tout » : les rubriques mêlées, grandes et petites images en alternance, comme une mosaïque
-const MIX = ['hsk', 'villes', 'jardin', 'carte', 'cuisine', 'mots', 'fetes', 'tons', 'histoires', 'pinceau', 'village', 'voyage',
+const MIX = ['hsk', 'villes', 'jardin', 'epingles', 'carte', 'cuisine', 'mots', 'passeport', 'fetes', 'tons', 'histoires', 'pinceau', 'village', 'voyage',
   'mythes', 'phrases', 'superstitions', 'histoire', 'zodiaque', 'caracteres', 'grammaire', 'fiches'];
 const ITEMS = CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id })));
 const itemOf = to => ITEMS.find(x => x.it[0] === to);
@@ -114,6 +117,15 @@ function media(to, e) {
       const ws = themeWords(`hsk${lv}`), p = Math.round((ws.filter(isMastered).length / ws.length) * 100);
       return `<span class="pin-hsk-row"><span class="pin-hsk-seal hz">${hz('一二三四五六'[lv - 1])}</span><span class="pin-hsk-bar"><i style="width:${p}%"></i></span></span>`;
     }).join('')}</span>`;
+  }
+  if (to === 'epingles') {
+    const pics = [...pinsOf('villes').map(id => `<i style="${cityThumb(id)}"></i>`), ...pinsOf('plats').map(id => `<i style="background-image:url(art/recits/${esc(id)}.webp)"></i>`),
+      ...pinsOf('mots').map(id => WORDS.find(w => w.id === id)).filter(Boolean).map(w => `<i class="hz">${hz(w.hanzi)}</i>`)].slice(0, 4);
+    if (pics.length) return `<span class="pin-board n${pics.length}">${pics.join('')}</span>`;
+  }
+  if (to === 'passeport') {
+    const n = LESSONS.filter(l => isLessonDone(l.id)).length;
+    return `<span class="pin-pass"><span class="pass-cover"><span class="hz">${hz('护照')}</span><i aria-hidden="true">${hz('中')}</i><small>${n} / ${LESSONS.length}</small></span></span>`;
   }
   return `<span class="pin-art">${art(e)}</span>`;
 }
@@ -203,7 +215,50 @@ const ROUTES = {
   superstitions() { page('hist', { sec: 'superstitions', id: null }); },
   cuisine() { page('hist', { sec: 'cuisine', id: null }); },
 };
+/* ---------- Mes épingles et mon passeport ---------- */
+
+const resRow = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
+function openPins() {
+  const villes = pinsOf('villes').map(id => CITIES.find(c => c[0] === id)).filter(Boolean);
+  const plats = pinsOf('plats').map(id => PLATS.find(p => p.id === id)).filter(Boolean);
+  const mots = pinsOf('mots').map(id => WORDS.find(w => w.id === id)).filter(Boolean);
+  const board = (title, html, n) => (n ? `<h3 class="section-title">${title} <span class="muted small">${n}</span></h3><div class="pins-board">${html}</div>` : '');
+  openSheet(`
+    <div class="sheet-body pins-sheet">
+      <p class="eyebrow">${tx('Explorer')}</p>
+      <h2>${art('epingle')} ${tx('Mes épingles')}</h2>
+      ${villes.length + plats.length + mots.length ? '' : `<p class="muted">${tx('Rien d’épinglé pour l’instant : touchez « Épingler » sur la fiche d’un mot, d’un plat ou d’une ville.')}</p>`}
+      ${board(tx('Villes'), villes.map(c => resRow(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''), villes.length)}
+      ${board(tx('Plats'), plats.map(p => resRow(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> ${esc(pinyinText(p.py))}`)).join(''), plats.length)}
+      ${board(tx('Mots'), mots.map(w => resRow(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''), mots.length)}
+    </div>`);
+}
+
+// Le passeport : un tampon rouge par ville atteinte dans la série, avec sa date
+const dayDate = d => new Date(d * 86400000).toLocaleDateString(document.documentElement.lang || 'fr', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function openPassport() {
+  const stamps = load('passeport', {});
+  let added = false;
+  LESSONS.forEach(l => { if (isLessonDone(l.id) && !stamps[l.id]) { stamps[l.id] = today(); added = true; } });
+  if (added) save('passeport', stamps);
+  const n = LESSONS.filter(l => isLessonDone(l.id)).length;
+  openSheet(`
+    <div class="sheet-body passport-sheet">
+      <div class="pass-head"><span class="hz">${hz('护照')}</span><div><h2>${tx('Mon passeport')}</h2><p class="small muted">${tx('{n} tampon sur {t}|{n} tampons sur {t}', { n, t: LESSONS.length })}</p></div></div>
+      <p class="small muted">${tx('Chaque ville atteinte dans la série reçoit son tampon, à la date de votre arrivée.')}</p>
+      <div class="pass-pages">${LESSONS.map((l, i) => {
+        const c = CITIES.find(x => x[0] === l.id);
+        const done = isLessonDone(l.id);
+        return `<button class="pass-page ${done ? 'done' : ''}" data-act="city-open" data-id="${l.id}" aria-label="${esc(c[3])}">
+          <span class="pass-stamp" style="--r:${((i * 37) % 17) - 8}deg">${done ? `<span class="hz">${hz(c[1])}</span><small>${esc(dayDate(stamps[l.id]))}</small>` : icon('lock')}</span>
+          <b>${esc(c[3])}</b><small>${tx('Unité {n}', { n: i + 1 })}</small></button>`;
+      }).join('')}</div>
+    </div>`);
+}
+
 const SHEETS = {
+  epingles: openPins,
+  passeport: openPassport,
   zodiaque: openZodiac,
   jardin: openGarden,
   village: openVillage,

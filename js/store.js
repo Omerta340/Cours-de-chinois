@@ -135,6 +135,9 @@ export function completeLesson(id) {
   if (lessonsDone[id]) return false;
   lessonsDone[id] = true;
   save('lessons', lessonsDone);
+  const stamps = load('passeport', {}); // le tampon du passeport : le jour où la ville est atteinte
+  stamps[id] = today();
+  save('passeport', stamps);
   return true;
 }
 
