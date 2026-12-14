@@ -6,7 +6,11 @@
 import { PAL, circ, ell, wash, ink, blot } from './art-encre.js';
 
 const { INK, VERM, PINK, INDIGO, INDIGO2, PAPER } = PAL;
-const ROBE = '#df9a3c', ROBE2 = '#c47a26', ROBE3 = '#f0be6e', COLLAR = '#8e3a1f', SASH = '#a8301f', WOOD = '#8a5a2c', BEAD = '#6b3a1c';
+const BEAD = '#6b3a1c';
+// La robe : safran par défaut ; un skin légendaire en change les couleurs (baoDe)
+const ROBE0 = { ROBE: '#df9a3c', ROBE2: '#c47a26', ROBE3: '#f0be6e', COLLAR: '#8e3a1f', SASH: '#a8301f', WOOD: '#8a5a2c' };
+let { ROBE, ROBE2, ROBE3, COLLAR, SASH, WOOD } = ROBE0;
+const robe = (r = {}) => { ({ ROBE, ROBE2, ROBE3, COLLAR, SASH, WOOD } = { ...ROBE0, ...r }); };
 const GOLD2 = '#f3d27a';
 const FUR = '#2b2624', FUR2 = '#4a4340', WRAP = '#ece1c6', CREAM = '#fbf7ee';
 const washS = (d, c, w, o = 0.9) => `<g filter="url(#aq)"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/></g>`;
@@ -69,7 +73,7 @@ const BROWS = {
 const PANDA = {
   face: CREAM, line: FUR, lid: CREAM, lidc: FUR, paw: FUR, paw2: FUR2, patch: true,
   back: () => `${blot(circ(28.4, 18, 8.2), FUR, 0.95)}${blot(circ(67.6, 18, 8.2), FUR, 0.95)}${wash(circ(29.2, 19, 4.2), '#7a6a66', 0.7, false)}${wash(circ(66.8, 19, 4.2), '#7a6a66', 0.7, false)}`,
-  mark: () => '', front: () => '',
+  mark: () => '', front: () => '', crown: () => '',
   nose: () => `${blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', FUR, 0.96)}<ellipse cx="47.2" cy="42.9" rx=".9" ry=".45" fill="#fff" opacity=".6"/>`,
 };
 let T = PANDA;
@@ -96,6 +100,7 @@ function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}
     ${ink('M41.6 45.6h.1M54.4 45.6h.1M40.2 47.4h.1M55.8 47.4h.1', 0.9, T.line, 0.28)}
     ${MOUTHS[mouth]}
     ${T.front()}
+    ${T.crown()}
     ${blush ? `${wash(ell(31.4, 45.4, 3.8, 2.5), PINK, blush, false)}${wash(ell(64.6, 45.4, 3.8, 2.5), PINK, blush, false)}` : ''}`;
 }
 
@@ -366,12 +371,12 @@ const makeBao = () => ({
 export const BAO = makeBao();
 
 /* ---------- Les 12 animaux du zodiaque : la même tête et le même moine, un autre visage ---------- */
-const E = (x, y, r, o, i) => `${blot(circ(x, y, r), o, 0.95)}${wash(circ(x + 0.5, y + 1, r * 0.5), i, 0.8, false)}`;
-const both = f => `${f(0)}<g transform="translate(96 0) scale(-1 1)">${f(1)}</g>`;
-const DK = '#3a2a24';
-const NOSE = c => blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', c, 0.96);
-const MUZ = (c, ry = 6.2, y = 47, rx = 10) => wash(ell(48, y, rx, ry), c, 0.95, false);
-const nos = (y = 44.2) => `<ellipse cx="45.4" cy="${y}" rx=".75" ry=".55" fill="${DK}"/><ellipse cx="50.6" cy="${y}" rx=".75" ry=".55" fill="${DK}"/>`;
+export const E = (x, y, r, o, i) => `${blot(circ(x, y, r), o, 0.95)}${wash(circ(x + 0.5, y + 1, r * 0.5), i, 0.8, false)}`;
+export const both = f => `${f(0)}<g transform="translate(96 0) scale(-1 1)">${f(1)}</g>`;
+export const DK = '#3a2a24';
+export const NOSE = c => blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', c, 0.96);
+export const MUZ = (c, ry = 6.2, y = 47, rx = 10) => wash(ell(48, y, rx, ry), c, 0.95, false);
+export const nos = (y = 44.2) => `<ellipse cx="45.4" cy="${y}" rx=".75" ry=".55" fill="${DK}"/><ellipse cx="50.6" cy="${y}" rx=".75" ry=".55" fill="${DK}"/>`;
 const noir = (o = {}) => ({ line: DK, lid: DK, lidc: o.face, paw: o.paw || o.face, paw2: o.paw2 || '#fff', mark: () => '', nose: () => NOSE('#c4767a'), front: () => '', ...o });
 export const ANIMAUX = {
   rat: noir({ face: '#d6cdc4', paw: '#b9afa6', back: () => both(() => E(24.6, 20, 9.6, '#b9afa6', '#f0a8b0')),
@@ -401,8 +406,11 @@ export const ANIMAUX = {
     mark: () => '', nose: () => `${wash(ell(48, 43.6, 6.6, 4.6), '#f08f90', 0.97, false)}<ellipse cx="45.6" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/><ellipse cx="50.4" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/>` }),
 };
 
-// Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon…
-export function baoDe(animal) { T = { ...PANDA, ...ANIMAUX[animal], patch: false }; try { return makeBao(); } finally { T = PANDA; } }
+// Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon… ; `legende` (js/skins-encre.js) en fait un skin légendaire
+export function baoDe(animal, legende) {
+  T = { ...PANDA, ...ANIMAUX[animal], ...legende?.theme, patch: false }; robe(legende?.robe);
+  try { const P = makeBao(); if (legende) for (const k in P) P[k] = `${legende.aura()}${P[k]}${legende.fx()}`; return P; } finally { T = PANDA; robe(); }
+}
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)
 export const ICONES = {

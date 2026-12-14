@@ -12,7 +12,7 @@ export const MAX_FRIENDS = 30; // une classe entière, et un classement qui rest
 
 import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
 import { openCarte } from './profil.js';
-import { TRESORS, POSES_GROUPES, COUCHES, tresorOf, favTresor, baoTenue, mascotteChoisie, mascotteValide } from '../tresors.js';
+import { TRESORS, POSES_GROUPES, COUCHES, tresorOf, favTresor, baoTenue, mascotteArt, mascotteValide } from '../tresors.js';
 import { baoFigure } from './tresors.js';
 import { poseDeBao } from './extras.js';
 import { stageOf } from '../energie.js';
@@ -46,7 +46,7 @@ function myCard(full = false) {
   const f = unlockFacts();
   return { v: 1, i: myId(), n: p?.name || tx('Un lettré'), a: p?.avatar || 'panda', t: p?.title || null,
     x: xp(), s: streak(), w: WORDS.filter(isMastered).length, le: LESSONS.filter(l => isLessonDone(l.id)).length,
-    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor(), p: poseDeBao(stageOf()), m: mascotteChoisie(), h: Object.values(baoTenue()).filter(Boolean), ...(full ? { jd: gardenShare() } : {}) };
+    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor(), p: poseDeBao(stageOf()), m: mascotteArt(), h: Object.values(baoTenue()).filter(Boolean), ...(full ? { jd: gardenShare() } : {}) };
 }
 
 const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

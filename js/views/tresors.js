@@ -2,7 +2,7 @@
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
-import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, mascotteChoisie, setMascotte,
+import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, mascotteChoisie, setMascotte, skinPossede, skinPorte, setSkin, mascotteArt,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
 import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
@@ -59,6 +59,13 @@ function wardrobeHTML() {
         ${[{ id: 'bao', fr: 'Bao' }, ...ANIMAUX].map(a => { const own = a.id === 'bao' || ownsAvatar(a.id); return `<button class="pose-chip ${mascotteChoisie() === a.id ? 'on' : ''} ${own ? '' : 'locked'}" ${own ? `data-act="mascotte-choisir" data-id="${a.id}"` : 'disabled'} aria-pressed="${mascotteChoisie() === a.id}"><span aria-hidden="true">${art('bao-forme', '', '', a.id)}</span><b>${a.fr}</b></button>`; }).join('')}
       </div>
       <p class="small muted">${tx('Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.')}</p>
+      ${(m => { if (m === 'bao') return ''; const it = tresorOf(`skin-${m}`), has = skinPossede(m), on = skinPorte(m);
+        return `<h3 class="section-title">${tx('Son aspect')}</h3>
+      <div class="pose-row" role="group" aria-label="${tx('Son aspect')}">
+        <button class="pose-chip ${on ? '' : 'on'}" data-act="mascotte-skin" data-id="${m}" data-on="" aria-pressed="${!on}"><span aria-hidden="true">${art('bao-forme', '', '', m)}</span><b>${tx('Classique')}</b></button>
+        <button class="pose-chip legend ${on ? 'on' : ''} ${has ? '' : 'locked'}" ${has ? `data-act="mascotte-skin" data-id="${m}" data-on="1"` : `data-act="tresor-open" data-id="${it.id}"`} aria-pressed="${on}"><span aria-hidden="true">${art('bao-forme', '', '', `${m}-legende`)}</span><b>${esc(it.fr)}</b></button>
+      </div>
+      ${has ? '' : `<p class="small muted">${esc(howText(it))}.</p>`}`; })(mascotteChoisie())}
       ${[['forme', 'Sa pose', wardrobeBao[0]], ['fatigue', 'Quand il est fatigué', 'bao-fatigue'], ['epuise', 'Quand il est épuisé', 'bao-epuise'], ['dort', 'Quand il dort', 'bao-dort']].map(([g, titre, base]) => {
         const c = baoPoseChoisie(g);
         return `<h3 class="section-title">${tx(titre)}</h3>
@@ -88,7 +95,7 @@ const refreshWardrobe = () => { const el = document.querySelector('#sheet-conten
 function cardHTML(it) {
   const own = ownsTresor(it.id);
   const fav = favTresor() === it.id;
-  const worn = it.fam === 'bao' && Object.values(baoTenue()).includes(it.id);
+  const worn = (it.fam === 'bao' && Object.values(baoTenue()).includes(it.id)) || (it.fam === 'skin' && mascotteArt() === `${it.animal}-legende`);
   return `
     <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ` ${tx('(à découvrir)')}`}">
       <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
@@ -124,6 +131,12 @@ function sheetHTML(id) {
     if (it.fam === 'bao') {
       const worn = Object.values(baoTenue()).includes(id);
       actions += `<button class="btn ${worn ? 'ghost' : ''} wide" data-act="tresor-porter" data-id="${id}">${worn ? tx('Le retirer à Bao') : `${art('panda')} ${tx('Le faire porter à Bao')}`}</button>`;
+    }
+    if (it.fam === 'skin') {
+      const worn = mascotteArt() === `${it.animal}-legende`;
+      actions += ownsAvatar(it.animal)
+        ? `<button class="btn ${worn ? 'ghost' : ''} wide" data-act="tresor-skin" data-id="${id}" data-animal="${it.animal}">${worn ? tx('Reprendre l’aspect classique') : tx('Choisir cet aspect pour ma mascotte')}</button>`
+        : `<p class="small muted">${tx('Achetez d’abord l’image de profil de cet animal dans la boutique.')}</p>`;
     }
   }
   const prog = !own && it.how[0] === 'exploit' ? exploitProgress(it) : null;
@@ -218,6 +231,8 @@ export const tresorsActions = {
     // L'aperçu montre la pose touchée ; « Automatique » revient à la pose du moment (ou à la pose de base de l'état)
     const base = POSES_GROUPES[g][0][0];
     wardrobeBao = id ? [`bao-${id}`, id] : groupeDePose(wardrobeStart[1]) === g ? wardrobeStart : [`bao-${base}`, base]; refreshWardrobe(); rerender(); },
+  'mascotte-skin'(el) { setSkin(el.dataset.id, !!el.dataset.on); refreshWardrobe(); rerender(); },
+  'tresor-skin'(el) { const a = el.dataset.animal; setMascotte(a); setSkin(a, !skinPorte(a)); openTresor(el.dataset.id); rerender(); },
   'mascotte-choisir'(el) { setMascotte(el.dataset.id); refreshWardrobe(); rerender(); },
   'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },

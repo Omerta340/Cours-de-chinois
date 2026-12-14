@@ -4058,6 +4058,8 @@ body {
 .pose-chip span { font-size: 44px; line-height: 0; }
 .pose-chip b { font-size: 11px; line-height: 1.2; text-align: center; }
 .pose-chip.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.pose-chip.legend { border-color: #d9a441; background: linear-gradient(180deg, color-mix(in srgb, #f2c13a 14%, var(--surface)), var(--surface)); }
+.pose-chip.locked { opacity: .55; filter: grayscale(.6); }
 
 /* Bao change de pose : une petite animation propre à chaque pose */
 .mascot-panda .panda { display: inline-block; transform-origin: 50% 100%; }

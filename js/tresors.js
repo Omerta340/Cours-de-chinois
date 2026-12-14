@@ -17,6 +17,7 @@ export const FAMILLES = {
   tresor: { fr: 'Trésors de la Chine', hz: '宝' },
   creature: { fr: 'Créatures légendaires', hz: '灵' },
   bao: { fr: 'Accessoires de Bao', hz: '饰' },
+  skin: { fr: 'Skins légendaires', hz: '皮肤' },
 };
 
 // how : ['exploit', fait, nombre] ou ['trouvaille'] ; couche : où Bao porte l'accessoire
@@ -126,6 +127,31 @@ export const TRESORS = [
     text: 'Les huit trigrammes du Livre des mutations, trois traits pleins ou brisés, décrivent tout ce qui change.' },
   { id: 'zhulin', fam: 'bao', couche: 'dessous', hz: '竹林', py: 'zhu2 lin2', fr: 'La forêt de bambou', rar: 'epique', how: ['trouvaille'],
     text: 'Les sages aimaient s’y retirer : le bambou plie sous le vent sans jamais se rompre.' },
+
+  { id: 'skin-rat', fam: 'skin', animal: 'rat', hz: '月鼠', py: 'yue4 shu3', fr: 'Le rat de lune', rar: 'legendaire', how: ['exploit', 'proverbes', 40],
+    text: 'Dit-on, le rat veille sur la lune. Son manteau d’argent brille comme le croissant que les lettrés admiraient à la fête de la mi-automne.' },
+  { id: 'skin-boeuf', fam: 'skin', animal: 'boeuf', hz: '星牛', py: 'xing1 niu2', fr: 'Le bœuf des étoiles', rar: 'legendaire', how: ['exploit', 'traced', 300],
+    text: 'Dans la légende de Qixi, le bouvier garde un bœuf fidèle. Ce bœuf a la robe de la nuit et une constellation sur le front.' },
+  { id: 'skin-tigre', fam: 'skin', animal: 'tigre', hz: '霜虎', py: 'shuang1 hu3', fr: 'Le tigre de givre', rar: 'legendaire', how: ['exploit', 'streak', 60],
+    text: 'Un tigre blanc comme la neige, rayé de bleu de nuit. Le 王 de son front, « roi », est brodé en fil d’or.' },
+  { id: 'skin-lapin', fam: 'skin', animal: 'lapin', hz: '玉兔', py: 'yu4 tu4', fr: 'Le lapin de jade', rar: 'legendaire', how: ['exploit', 'tasted', 36],
+    text: 'Sur la lune, un lapin de jade broie l’élixir d’immortalité. Il se tient devant l’astre, une feuille de jade sur le front.' },
+  { id: 'skin-dragon', fam: 'skin', animal: 'dragon', hz: '御龙', py: 'yu4 long2', fr: 'Le dragon impérial', rar: 'legendaire', how: ['exploit', 'words', 1000],
+    text: 'Rouge et or, les couleurs de l’empereur : bois de cerf, moustaches dorées et perle de feu, tel un dragon de la cour.' },
+  { id: 'skin-serpent', fam: 'skin', animal: 'serpent', hz: '翠蛇', py: 'cui4 she2', fr: 'Le serpent d’émeraude', rar: 'legendaire', how: ['exploit', 'perfect', 100],
+    text: 'Dans la légende du serpent blanc, la sagesse prend la forme d’un serpent. Ses écailles de perle sont ornées d’émeraudes.' },
+  { id: 'skin-cheval', fam: 'skin', animal: 'cheval', hz: '天马', py: 'tian1 ma3', fr: 'Le cheval céleste', rar: 'legendaire', how: ['exploit', 'tones', 800],
+    text: 'Les empereurs Han rêvaient de chevaux célestes, rapides comme le vent. Celui-ci a des ailes et une crinière de feu doré.' },
+  { id: 'skin-chevre', fam: 'skin', animal: 'chevre', hz: '云羊', py: 'yun2 yang2', fr: 'La chèvre des nuages', rar: 'legendaire', how: ['exploit', 'fetes', 9],
+    text: 'Une chèvre à la laine de nuage et aux cornes d’or, parmi les fleurs de pêcher : douceur et bon augure.' },
+  { id: 'skin-singe', fam: 'skin', animal: 'singe', hz: '美猴王', py: 'mei3 hou2 wang2', fr: 'Le roi des singes', rar: 'legendaire', how: ['exploit', 'perfect', 200],
+    text: 'Sun Wukong, héros du Voyage en Occident : couronne aux plumes de faisan, armure dorée et bâton qui grandit à volonté.' },
+  { id: 'skin-coq', fam: 'skin', animal: 'coq', hz: '金鸡', py: 'jin1 ji1', fr: 'Le coq d’or', rar: 'legendaire', how: ['exploit', 'level', 45],
+    text: 'Le coq annonce l’aube et chasse les mauvais esprits. Sa crête de flammes et sa queue de plumes de phénix éclairent le jour.' },
+  { id: 'skin-chien', fam: 'skin', animal: 'chien', hz: '天狗', py: 'tian1 gou3', fr: 'Le chien céleste', rar: 'legendaire', how: ['exploit', 'scenes', 10],
+    text: 'Dans les légendes, le chien céleste avale la lune lors des éclipses. Il porte un pelage de nuit et une étoile d’argent.' },
+  { id: 'skin-cochon', fam: 'skin', animal: 'cochon', hz: '财猪', py: 'cai2 zhu1', fr: 'Le cochon de fortune', rar: 'legendaire', how: ['exploit', 'chests', 100],
+    text: 'Un lingot d’or sur la tête, des pièces tout autour : le cochon rond et content est un porte-bonheur de prospérité.' },
 ];
 if (!isFr) {
   for (const r of Object.values(RARETES)) r.fr = tx(r.fr);
@@ -172,10 +198,16 @@ export const setBaoPose = (id, g = 'forme') => save(CLE_POSE[g], POSES_GROUPES[g
 
 // Mascotte : Bao, ou l'un des 12 animaux du zodiaque, débloqué en achetant l'image de profil du même nom
 export const ANIMAUX = AVATARS.filter(a => a.zodiac);
-export const mascotteValide = id => ANIMAUX.some(a => a.id === id);
+export const mascotteValide = id => ANIMAUX.some(a => a.id === String(id).replace(/-legende$/, ''));
 export const mascotteChoisie = () => { const m = load('mascotte', 'bao'); return mascotteValide(m) && ownsAvatar(m) ? m : 'bao'; };
+// Le skin légendaire d'un animal : gagné par un exploit (TRESORS, famille « skin »), puis choisi dans la garde-robe
+export const skinPossede = a => ownsTresor(`skin-${a}`);
+export const skinPorte = a => !!load('skinOn', {})[a] && skinPossede(a);
+export const setSkin = (a, on) => save('skinOn', { ...load('skinOn', {}), [a]: !!on && skinPossede(a) });
+// L'image utilisée : « tigre », ou « tigre-legende » avec son skin
+export const mascotteArt = () => { const m = mascotteChoisie(); return m !== 'bao' && skinPorte(m) ? `${m}-legende` : m; };
 export const setMascotte = id => save('mascotte', id !== 'bao' && mascotteValide(id) && ownsAvatar(id) ? id : 'bao');
-fournisseurMascotte(mascotteChoisie);
+fournisseurMascotte(mascotteArt);
 
 /* ---------- Exploits ---------- */
 
@@ -196,6 +228,9 @@ const EXPLOIT_FR = {
   proverbes: n => tx('rassemblez {n} proverbes dans votre recueil', { n }),
   stories: n => tx('lisez les {n} histoires', { n }),
   fetes: n => tx('vivez les {n} fêtes chinoises', { n }),
+  traced: n => tx('tracez {n} caractères', { n }),
+  tones: n => tx('réussissez {n} exercices de tons', { n }),
+  tasted: n => tx('goûtez {n} plats chinois', { n }),
 };
 export const howText = it => (it.how[0] === 'exploit'
   ? tx('Exploit : {quoi}', { quoi: EXPLOIT_FR[it.how[1]](target(it.how)) })

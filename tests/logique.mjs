@@ -48,6 +48,7 @@ await test('codes d’ami : un code trafiqué est refusé ou borné', () => {
   assert.deepEqual(b.h, { dessus: 'hutoumao' }, 'accessoires inventés refusés, un seul par couche');
   assert.equal(findCard(code({ v: 1, i: 'ABCD2345', p: 'ronfle' })).p, 'ronfle');
   assert.equal(findCard(code({ v: 1, i: 'ABCD2345', m: 'tigre' })).m, 'tigre'); assert.equal(findCard(code({ v: 1, i: 'ABCD2345', m: 'licorne' })).m, null, 'mascotte inconnue refusée');
+  assert.equal(findCard(code({ v: 1, i: 'ABCD2345', m: 'tigre-legende' })).m, 'tigre-legende');
 });
 
 await test('sauvegarde : chiffrée puis relue, les données reviennent à l’identique', async () => {
@@ -151,6 +152,18 @@ await test('jardin d’ami : seulement des éléments connus, à des places perm
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js
+});
+
+await test('skins légendaires : 12 animaux, 17 poses et une vignette chacun, tous dans la liste hors ligne', async () => {
+  const fs = await import('node:fs');
+  const { TRESORS } = await import('../js/tresors.js');
+  const skins = TRESORS.filter(t => t.fam === 'skin'), index = JSON.parse(fs.readFileSync('art/index.json', 'utf8'));
+  assert.equal(skins.length, 12);
+  for (const s of skins) {
+    assert.ok(index.includes(`tresors/${s.id}.webp`), `vignette ${s.id}`);
+    for (const f of fs.readdirSync('art/mascotte').filter(n => n.startsWith(`${s.animal}-legende-`))) assert.ok(index.includes(`mascotte/${f}`), f);
+    assert.equal(fs.readdirSync('art/mascotte').filter(n => n.startsWith(`${s.animal}-legende-`)).length, 17, s.animal);
+  }
 });
 
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
