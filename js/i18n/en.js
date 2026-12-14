@@ -2534,4 +2534,9 @@ export default {
   "Dans les légendes, le chien céleste avale la lune lors des éclipses. Il porte un pelage de nuit et une étoile d’argent.": "In legends, the celestial hound swallows the moon during eclipses. It wears a coat of night and a silver star.",
   "Le cochon de fortune": "The fortune pig",
   "Un lingot d’or sur la tête, des pièces tout autour : le cochon rond et content est un porte-bonheur de prospérité.": "A gold ingot on its head, coins all around: the plump, happy pig is a lucky charm for prosperity.",
+  "Elle rejoint Bao ! Choisissez-la comme mascotte, puis habillez-la dans la garde-robe.": "She joins Bao! Pick her as your mascot, then dress her up in the wardrobe.",
+  "Nouvelle mascotte : {nom}": "New mascot: {nom}",
+  "Nouvelle mascotte !": "New mascot!",
+  "La choisir comme mascotte": "Pick as my mascot",
+  "Plus tard": "Later",
 };

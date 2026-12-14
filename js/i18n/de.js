@@ -2534,4 +2534,9 @@ export default {
   "Dans les légendes, le chien céleste avale la lune lors des éclipses. Il porte un pelage de nuit et une étoile d’argent.": "In den Legenden verschluckt der Himmelshund bei Finsternissen den Mond. Er trägt ein Nachtfell und einen Silberstern.",
   "Le cochon de fortune": "Das Glücksschwein",
   "Un lingot d’or sur la tête, des pièces tout autour : le cochon rond et content est un porte-bonheur de prospérité.": "Ein Goldbarren auf dem Kopf, Münzen ringsum: das runde, zufriedene Schwein ist ein Glücksbringer für Wohlstand.",
+  "Elle rejoint Bao ! Choisissez-la comme mascotte, puis habillez-la dans la garde-robe.": "Sie gesellt sich zu Bao! Wähle sie als Maskottchen und kleide sie in der Garderobe ein.",
+  "Nouvelle mascotte : {nom}": "Neues Maskottchen: {nom}",
+  "Nouvelle mascotte !": "Neues Maskottchen!",
+  "La choisir comme mascotte": "Als Maskottchen wählen",
+  "Plus tard": "Später",
 };

@@ -208,6 +208,12 @@ export const setSkin = (a, on) => save('skinOn', { ...load('skinOn', {}), [a]: !
 export const mascotteArt = () => { const m = mascotteChoisie(); return m !== 'bao' && skinPorte(m) ? `${m}-legende` : m; };
 export const setMascotte = id => save('mascotte', id !== 'bao' && mascotteValide(id) && ownsAvatar(id) ? id : 'bao');
 fournisseurMascotte(mascotteArt);
+// Les mascottes débloquées depuis la dernière révélation (la première fois, on note celles qu'on a déjà, sans animation)
+export function takeNewMascottes() {
+  const has = ANIMAUX.filter(a => ownsAvatar(a.id)), vues = load('mascotteVues', null);
+  save('mascotteVues', has.map(a => a.id));
+  return vues ? has.filter(a => !vues.includes(a.id)) : [];
+}
 
 /* ---------- Exploits ---------- */
 

@@ -2,7 +2,7 @@
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
-import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, mascotteChoisie, setMascotte, skinPossede, skinPorte, setSkin, mascotteArt,
+import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, takeNewMascottes, mascotteChoisie, setMascotte, skinPossede, skinPorte, setSkin, mascotteArt,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
 import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
@@ -162,7 +162,8 @@ export function flushReveals() {
   // Une récompense à la fois : on attend que la fenêtre du badge ou du niveau soit fermée
   if (showing || document.querySelector('#reward.open')) return;
   checkExploits();
-  const next = takeNewTresors();
+  // Une nouvelle mascotte passe comme un trésor légendaire, avec sa propre animation
+  const next = [...takeNewMascottes().map(a => [{ ...a, id: a.id, rar: 'legendaire', mascotte: true, text: tx('Elle rejoint Bao ! Choisissez-la comme mascotte, puis habillez-la dans la garde-robe.') }, 'mascotte']), ...takeNewTresors()];
   if (!next.length) return;
   const queue = [...next];
   const show = () => {
@@ -170,6 +171,7 @@ export function flushReveals() {
     showing = true;
     const legend = it.rar === 'legendaire';
     sfx(legend ? 'gong' : 'chime');
+    if (it.mascotte) setTimeout(() => sfx('pose-fete'), 1000);
     if (legend) confetti({ count: 80, y: 0.3 });
     const sparks = Array.from({ length: 22 }, (_, i) => {
       const a = (i / 22) * Math.PI * 2, d = 90 + (i % 5) * 26;
@@ -178,18 +180,19 @@ export function flushReveals() {
     const el = document.createElement('div');
     el.className = `tr-reveal r-${it.rar}`;
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', tx('Nouveau trésor : {nom}', { nom: it.fr }));
+    el.setAttribute('aria-label', it.mascotte ? tx('Nouvelle mascotte : {nom}', { nom: it.fr }) : tx('Nouveau trésor : {nom}', { nom: it.fr }));
     el.innerHTML = `
       <div class="tr-reveal-box">
-        <p class="tr-reveal-kicker">${why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
-        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${img(it.id, 'tr-big')}</div>
+        <p class="tr-reveal-kicker">${why === 'mascotte' ? tx('Nouvelle mascotte !') : why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
+        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}</div>
         ${rarTag(it)}
         <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
         <div class="py-big">${pinyinHTML(it.py)}</div>
         <h2>${esc(it.fr)}</h2>
         <p class="tr-text">${esc(it.text)}</p>
-        <button class="btn wide" data-tr-close>${queue.length ? tx('Suivant') : tx('Magnifique !')}</button>
-        <button class="link" data-tr-see="${it.id}">${tx('Voir ma vitrine')}</button>
+        ${it.mascotte ? `<button class="btn wide" data-tr-pick="${it.id}">${tx('La choisir comme mascotte')}</button>` : ''}
+        <button class="btn ${it.mascotte ? 'ghost' : ''} wide" data-tr-close>${queue.length ? tx('Suivant') : it.mascotte ? tx('Plus tard') : tx('Magnifique !')}</button>
+        ${it.mascotte ? '' : `<button class="link" data-tr-see="${it.id}">${tx('Voir ma vitrine')}</button>`}
       </div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('open'));
@@ -201,7 +204,8 @@ export function flushReveals() {
       if (queue.length) setTimeout(show, 350);
     };
     el.querySelector('[data-tr-close]').addEventListener('click', () => close(false));
-    el.querySelector('[data-tr-see]').addEventListener('click', () => { queue.length = 0; close(true); });
+    el.querySelector('[data-tr-see]')?.addEventListener('click', () => { queue.length = 0; close(true); });
+    el.querySelector('[data-tr-pick]')?.addEventListener('click', e => { setMascotte(e.currentTarget.dataset.trPick); rerender(); close(false); });
   };
   show();
 }

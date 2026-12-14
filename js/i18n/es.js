@@ -2534,4 +2534,9 @@ export default {
   "Dans les légendes, le chien céleste avale la lune lors des éclipses. Il porte un pelage de nuit et une étoile d’argent.": "En las leyendas, el perro celestial se traga la luna en los eclipses. Lleva un pelaje de noche y una estrella de plata.",
   "Le cochon de fortune": "El cerdo de la fortuna",
   "Un lingot d’or sur la tête, des pièces tout autour : le cochon rond et content est un porte-bonheur de prospérité.": "Un lingote de oro en la cabeza y monedas alrededor: el cerdo redondo y contento es un amuleto de prosperidad.",
+  "Elle rejoint Bao ! Choisissez-la comme mascotte, puis habillez-la dans la garde-robe.": "¡Se une a Bao! Elígela como mascota y vístela en el armario.",
+  "Nouvelle mascotte : {nom}": "Nueva mascota: {nom}",
+  "Nouvelle mascotte !": "¡Nueva mascota!",
+  "La choisir comme mascotte": "Elegir como mascota",
+  "Plus tard": "Más tarde",
 };
