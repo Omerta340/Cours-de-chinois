@@ -4396,3 +4396,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .coll-grid { gap: 8px; }
 .coll-item { min-height: 100px; padding: 8px 6px; }
 .coll-body > .btn { margin-top: 6px; }
+
+/* Amis : écran plus compact */
+.ami-me-head { margin: 2px 0 6px; gap: 12px; }
+.ami-me-name { font-size: 18px; }
+.ami-me, .ami-add { margin-top: 8px; }
+.ami-steps { line-height: 1.4; }
+.ami-row { padding: 8px 12px; min-height: 48px; }
