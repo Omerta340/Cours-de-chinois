@@ -2,8 +2,9 @@
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
-import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose,
+import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, mascotteChoisie, setMascotte,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
+import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
 import { start3d } from '../bao3d.js';
 
@@ -16,7 +17,7 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 
 // Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
 const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)', affale: 'rotate(16 48 46) translate(2 5)', eventail: 'rotate(6 48 46) translate(0 2)', ame: 'rotate(9 48 46) translate(0 2)' };
-export function baoFigure(artId, pose, tenue = baoTenue()) {
+export function baoFigure(artId, pose, tenue = baoTenue(), mascotte) {
   const t = tenue;
   const layer = (id, l) => {
     const s = `art/tresors/porte-${id}-${l}.webp`;
@@ -25,7 +26,7 @@ export function baoFigure(artId, pose, tenue = baoTenue()) {
   };
   // Les couches sont empilées en profondeur : en bougeant, Bao tourne un peu et le décor se décale (js/bao3d.js)
   const L = c => (t[c] ? layer(t[c], c) : '');
-  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId)}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId, '', '', mascotte)}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
 }
 
 /* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
@@ -53,6 +54,11 @@ function wardrobeHTML() {
     <div class="sheet-body wardrobe">
       <p class="eyebrow">${tx('衣柜 · La garde-robe de Bao')}</p>
       <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...(choix ? [`bao-${choix}`, choix] : wardrobeBao))}</div>
+      <h3 class="section-title">${tx('Sa mascotte')}</h3>
+      <div class="pose-row" role="group" aria-label="${tx('Sa mascotte')}">
+        ${[{ id: 'bao', fr: 'Bao' }, ...ANIMAUX].map(a => { const own = a.id === 'bao' || ownsAvatar(a.id); return `<button class="pose-chip ${mascotteChoisie() === a.id ? 'on' : ''} ${own ? '' : 'locked'}" ${own ? `data-act="mascotte-choisir" data-id="${a.id}"` : 'disabled'} aria-pressed="${mascotteChoisie() === a.id}"><span aria-hidden="true">${art('bao-forme', '', '', a.id)}</span><b>${a.fr}</b></button>`; }).join('')}
+      </div>
+      <p class="small muted">${tx('Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.')}</p>
       ${[['forme', 'Sa pose', wardrobeBao[0]], ['fatigue', 'Quand il est fatigué', 'bao-fatigue'], ['epuise', 'Quand il est épuisé', 'bao-epuise'], ['dort', 'Quand il dort', 'bao-dort']].map(([g, titre, base]) => {
         const c = baoPoseChoisie(g);
         return `<h3 class="section-title">${tx(titre)}</h3>
@@ -212,6 +218,7 @@ export const tresorsActions = {
     // L'aperçu montre la pose touchée ; « Automatique » revient à la pose du moment (ou à la pose de base de l'état)
     const base = POSES_GROUPES[g][0][0];
     wardrobeBao = id ? [`bao-${id}`, id] : groupeDePose(wardrobeStart[1]) === g ? wardrobeStart : [`bao-${base}`, base]; refreshWardrobe(); rerender(); },
+  'mascotte-choisir'(el) { setMascotte(el.dataset.id); refreshWardrobe(); rerender(); },
   'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },
 };

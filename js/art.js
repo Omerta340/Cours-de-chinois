@@ -9,11 +9,15 @@ const RECITS = new Set(['origines', 'xia', 'shang', 'zhou', 'qin', 'han', 'trois
   'fuenvers', 'nouvelan', 'benming', 'miroir', 'fantomes', 'pie', 'paupiere']);
 // Bao le panda en entier, selon son énergie (art/bao/, voir js/bao-encre.js)
 const BAO = new Set(['bao-forme', 'bao-las', 'bao-fatigue', 'bao-epuise', 'bao-dort', 'bao-salut', 'bao-fete', 'bao-etude', 'bao-kungfu', 'bao-pense', 'bao-bailleur', 'bao-somnole', 'bao-ronfle', 'bao-accoude', 'bao-affale', 'bao-eventail', 'bao-ame']);
-const src = id => (IDS.has(id) ? `art/${id}.webp` : RECITS.has(id) ? `art/recits/${id}.webp` : BAO.has(id) ? `art/bao/${id}.webp` : 'art/lanterne.webp');
+// La mascotte choisie (js/tresors.js) : Bao, ou l'un des 12 animaux du zodiaque dans les mêmes poses (art/mascotte/)
+let mascotteDe = () => 'bao';
+export const fournisseurMascotte = f => { mascotteDe = f; };
+const baoSrc = (id, m) => (m && m !== 'bao' ? `art/mascotte/${m}-${id.slice(4)}.webp` : `art/bao/${id}.webp`);
+const src = (id, m) => (IDS.has(id) ? `art/${id}.webp` : RECITS.has(id) ? `art/recits/${id}.webp` : BAO.has(id) ? baoSrc(id, m || mascotteDe()) : 'art/lanterne.webp');
 
 // SVG prêt à insérer, à la taille du texte (1em)
-export function art(id, cls = '', label = '') {
-  const s = src(id);
+export function art(id, cls = '', label = '', m) {
+  const s = src(id, m);
   return `<svg class="art ${cls}" viewBox="0 0 48 48" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><image href="${s}" xlink:href="${s}" width="48" height="48"/></svg>`;
 }
 

@@ -4,7 +4,8 @@
 // Dans une autre langue, les textes sont remplacés par leur traduction (dictionnaires js/i18n/, voir js/i18n.js).
 import { load, save } from './core.js';
 import { tx, isFr } from './i18n.js';
-import { unlockFacts, registerFact, onProgress } from './game.js';
+import { unlockFacts, registerFact, onProgress, AVATARS, ownsAvatar } from './game.js';
+import { fournisseurMascotte } from './art.js';
 import { WORDS } from './data.js';
 
 export const RARETES = {
@@ -168,6 +169,13 @@ export const groupeDePose = id => ({ forme: 'forme', las: 'forme', fatigue: 'fat
 const CLE_POSE = { forme: 'baoPose', fatigue: 'baoPoseFatigue', epuise: 'baoPoseEpuise', dort: 'baoPoseDort' };
 export function baoPoseChoisie(g = 'forme') { const p = load(CLE_POSE[g], null); return POSES_GROUPES[g].some(([id]) => id === p) ? p : null; }
 export const setBaoPose = (id, g = 'forme') => save(CLE_POSE[g], POSES_GROUPES[g].some(([p]) => p === id) ? id : null);
+
+// Mascotte : Bao, ou l'un des 12 animaux du zodiaque, débloqué en achetant l'image de profil du même nom
+export const ANIMAUX = AVATARS.filter(a => a.zodiac);
+export const mascotteValide = id => ANIMAUX.some(a => a.id === id);
+export const mascotteChoisie = () => { const m = load('mascotte', 'bao'); return mascotteValide(m) && ownsAvatar(m) ? m : 'bao'; };
+export const setMascotte = id => save('mascotte', id !== 'bao' && mascotteValide(id) && ownsAvatar(id) ? id : 'bao');
+fournisseurMascotte(mascotteChoisie);
 
 /* ---------- Exploits ---------- */
 

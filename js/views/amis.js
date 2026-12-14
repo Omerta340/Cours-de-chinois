@@ -12,7 +12,7 @@ export const MAX_FRIENDS = 30; // une classe entière, et un classement qui rest
 
 import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
 import { openCarte } from './profil.js';
-import { TRESORS, POSES_GROUPES, COUCHES, tresorOf, favTresor, baoTenue } from '../tresors.js';
+import { TRESORS, POSES_GROUPES, COUCHES, tresorOf, favTresor, baoTenue, mascotteChoisie, mascotteValide } from '../tresors.js';
 import { baoFigure } from './tresors.js';
 import { poseDeBao } from './extras.js';
 import { stageOf } from '../energie.js';
@@ -46,7 +46,7 @@ function myCard(full = false) {
   const f = unlockFacts();
   return { v: 1, i: myId(), n: p?.name || tx('Un lettré'), a: p?.avatar || 'panda', t: p?.title || null,
     x: xp(), s: streak(), w: WORDS.filter(isMastered).length, le: LESSONS.filter(l => isLessonDone(l.id)).length,
-    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor(), p: poseDeBao(stageOf()), h: Object.values(baoTenue()).filter(Boolean), ...(full ? { jd: gardenShare() } : {}) };
+    b: brevetCount(), g: badgeCount(), j: f.garden || 0, f: f.fetes || 0, d: today(), o: favTresor(), p: poseDeBao(stageOf()), m: mascotteChoisie(), h: Object.values(baoTenue()).filter(Boolean), ...(full ? { jd: gardenShare() } : {}) };
 }
 
 const b64e = str => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -78,6 +78,7 @@ function clean(o) {
     g: num(o.g, 1e3), j: num(o.j, 1e3), f: num(o.f, 1e4), d: Math.min(num(o.d, 1e7), today()),
     o: TRESORS.some(t => t.id === o.o) ? o.o : null,
     p: POSES_VALIDES.includes(o.p) ? o.p : null,
+    m: mascotteValide(o.m) ? o.m : null,
     h: cleanTenue(o.h),
     jd: cleanGardenView(o.jd),
   };
@@ -106,7 +107,7 @@ const levelUps = [];
 // Nouvelle carte d'un ami : on garde les anciens chiffres pour montrer ce qui a changé
 function applyCard(k, card, extra = {}) {
   const old = friends[k];
-  if (sameCard(card, old)) { friends[k] = { ...old, d: Math.max(old.d, card.d), jd: card.jd || old.jd, p: card.p, h: card.h, ...extra }; return false; }
+  if (sameCard(card, old)) { friends[k] = { ...old, d: Math.max(old.d, card.d), jd: card.jd || old.jd, p: card.p, m: card.m, h: card.h, ...extra }; return false; }
   friends[k] = { ...card, jd: card.jd || old.jd, added: old.added, prev: Object.fromEntries(STATS.map(key => [key, old[key]])), seen: false, ...extra };
   if (lvOf(card.x) > lvOf(old.x)) levelUps.push(tx('{nom} monte au niveau {n} !', { nom: card.n, n: lvOf(card.x) }));
   return true;
@@ -286,7 +287,7 @@ function friendHTML(c) {
   const removing = confirmRemove === c.i;
   return `
     <div class="sheet-body ami-sheet">
-      <div class="ami-head">${avatarHTML(c.a, { size: 'big' })}<span class="ami-bao" aria-hidden="true">${(po => baoFigure(`bao-${po}`, po, c.h || {}))(c.p || 'forme')}</span></div>
+      <div class="ami-head">${avatarHTML(c.a, { size: 'big' })}<span class="ami-bao" aria-hidden="true">${(po => baoFigure(`bao-${po}`, po, c.h || {}, c.m || 'bao'))(c.p || 'forme')}</span></div>
       <h2>${esc(c.n)}</h2>
       ${c.t ? `<p class="small">${titleLine(c)}</p>` : ''}
       <div class="ami-grade">${sealHTML(gradeOf(lv).hz)}<span class="small">${esc(gradeOf(lv).fr)} · ${tx('niveau {n}', { n: lv })}</span></div>

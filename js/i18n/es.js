@@ -2501,4 +2501,6 @@ export default {
   "Il s’évente": "Abanicándose",
   "Son âme s’envole": "Su alma se escapa",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Elige su pose para cada estado. « Automática » la cambia según su mensaje o la hora.",
+  "Sa mascotte": "Su mascota",
+  "Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.": "Los 12 signos del zodiaco se desbloquean al comprar su imagen de perfil en la tienda.",
 };

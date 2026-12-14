@@ -65,27 +65,37 @@ const BROWS = {
   angry: `M${EL - 3.8} ${EY - 7}q3.2 .6 6.8 3.4M${ER + 3.8} ${EY - 7}q-3.2 .6-6.8 3.4`,
   calm: `M${EL - 3.4} ${EY - 4.4}q3.2 1.8 6.4 0M${ER - 3} ${EY - 4.4}q3.2 1.8 6.4 0`,
 };
+// Le visage du panda ; chaque animal du zodiaque (ANIMAUX, plus bas) en remplace les oreilles, la couleur et les marques
+const PANDA = {
+  face: CREAM, line: FUR, lid: CREAM, lidc: FUR, paw: FUR, paw2: FUR2, patch: true,
+  back: () => `${blot(circ(28.4, 18, 8.2), FUR, 0.95)}${blot(circ(67.6, 18, 8.2), FUR, 0.95)}${wash(circ(29.2, 19, 4.2), '#7a6a66', 0.7, false)}${wash(circ(66.8, 19, 4.2), '#7a6a66', 0.7, false)}`,
+  mark: () => '', front: () => '',
+  nose: () => `${blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', FUR, 0.96)}<ellipse cx="47.2" cy="42.9" rx=".9" ry=".45" fill="#fff" opacity=".6"/>`,
+};
+let T = PANDA;
 function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}) {
   const FACE = 'M23.4 35.4c0-13.8 10.6-21.6 24.6-21.6s24.6 7.8 24.6 21.6c0 12.4-10.8 19.8-24.6 19.8S23.4 47.8 23.4 35.4z';
+  // Les yeux ont été écrits pour le panda (traits crème sur taches noires) : on les repeint pour les autres
+  const yeux = T === PANDA ? EYES[eyes] : EYES[eyes].replaceAll(`stroke="${CREAM}"`, `stroke="${T.lid}"`).replaceAll('fill="#2b2624"', `fill="${T.lidc}"`);
   return `${wash(ell(48, 57.4, 15.6, 3.6), INK, 0.2, false)}
-    ${blot(circ(28.4, 18, 8.2), FUR, 0.95)}${blot(circ(67.6, 18, 8.2), FUR, 0.95)}
-    ${wash(circ(29.2, 19, 4.2), '#7a6a66', 0.7, false)}${wash(circ(66.8, 19, 4.2), '#7a6a66', 0.7, false)}
-    ${solid('M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z', CREAM)}${wash(FACE, CREAM, 1, false)}
+    ${T.back()}
+    ${solid('M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z', T.face)}${wash(FACE, T.face, 1, false)}
+    ${T.mark()}
     ${wash(ell(44, 21.6, 10, 4.4), '#ffffff', 0.75, false)}
     ${ink('M26.4 30c1.2-6.4 5.4-11 11.4-13', 1.1, '#fff', 0.85)}${ink('M60.4 17.8c4.6 2.2 8.2 6.4 9.4 11.6', 0.8, '#e9dfd0', 0.7)}
-    ${ink('M22.8 14.4l1.6 1.8M25 11.4l1 2.4M73.2 14.4l-1.6 1.8M71 11.4l-1 2.4', 0.7, '#6a625e', 0.85)}
-    ${ink('M44.6 55.4l-.6 1.6M48 55.8v1.8M51.4 55.4l.6 1.6', 0.7, FUR, 0.5)}
-    ${ink('M46.4 14.6q.4-3.2 2.8-3.6q-1 1.6-.4 3.6M49.6 14.4q1.8-2.4 3.8-1.9q-1.6.8-1.9 2.1', 0.95, FUR, 0.8)}
+    ${ink('M44.6 55.4l-.6 1.6M48 55.8v1.8M51.4 55.4l.6 1.6', 0.7, T.line, 0.5)}
+    ${T === PANDA ? ink('M46.4 14.6q.4-3.2 2.8-3.6q-1 1.6-.4 3.6M49.6 14.4q1.8-2.4 3.8-1.9q-1.6.8-1.9 2.1', 0.95, FUR, 0.8) : ''}
     ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, '#9a908a', 0.8)}
     ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', '#d8d0c4', 0.45, false)}
-    ${ink('M23.6 37.4c1 11.4 10.8 17.6 24.4 17.6s23.4-6.2 24.4-17.6', 1.25, FUR, 0.55)}${ink('M37.4 16.2c3.4-1.4 7-2.2 10.6-2.2s7.2.8 10.6 2.2', 0.9, FUR, 0.28)}
-    <g transform="rotate(34 ${EL - 0.4} ${EY - 0.4})">${blot(ell(EL - 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
-    <g transform="rotate(-34 ${ER + 0.4} ${EY - 0.4})">${blot(ell(ER + 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
-    ${EYES[eyes]}
-    ${ink(BROWS[brows], 1.05, CREAM, 0.9)}
-    ${blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', FUR, 0.96)}<ellipse cx="47.2" cy="42.9" rx=".9" ry=".45" fill="#fff" opacity=".6"/>
-    ${ink('M41.6 45.6h.1M54.4 45.6h.1M40.2 47.4h.1M55.8 47.4h.1', 0.9, FUR, 0.28)}
+    ${ink('M23.6 37.4c1 11.4 10.8 17.6 24.4 17.6s23.4-6.2 24.4-17.6', 1.25, T.line, 0.55)}${ink('M37.4 16.2c3.4-1.4 7-2.2 10.6-2.2s7.2.8 10.6 2.2', 0.9, T.line, 0.28)}
+    ${T.patch ? `<g transform="rotate(34 ${EL - 0.4} ${EY - 0.4})">${blot(ell(EL - 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
+    <g transform="rotate(-34 ${ER + 0.4} ${EY - 0.4})">${blot(ell(ER + 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>` : ''}
+    ${yeux}
+    ${ink(BROWS[brows], 1.05, T.lid, T === PANDA ? 0.9 : 0.75)}
+    ${T.nose()}
+    ${ink('M41.6 45.6h.1M54.4 45.6h.1M40.2 47.4h.1M55.8 47.4h.1', 0.9, T.line, 0.28)}
     ${MOUTHS[mouth]}
+    ${T.front()}
     ${blush ? `${wash(ell(31.4, 45.4, 3.8, 2.5), PINK, blush, false)}${wash(ell(64.6, 45.4, 3.8, 2.5), PINK, blush, false)}` : ''}`;
 }
 
@@ -148,7 +158,7 @@ const sleeve = (d, folds = '') => `${solid(d, ROBE)}${wash(d, ROBE, 0.97)}${fold
 // Bande de tissu blanc au poignet, comme les moines combattants
 const wrap = (x, y, rot = 0) => `<g transform="rotate(${rot} ${x} ${y})">${wash(`M${x - 3.4} ${y - 1.6}h6.8v3.2h-6.8z`, WRAP, 0.97)}${ink(`M${x - 3} ${y - 0.4}l6 .8M${x - 3} ${y + 1}l6 .8`, 0.5, '#a8987a', 0.9)}</g>`;
 const cuff = d => wash(d, COLLAR, 0.9);
-const paw = (x, y, r = 3.4) => `${blot(circ(x, y, r), FUR, 0.95)}${wash(circ(x - r * 0.3, y - r * 0.3, r * 0.35), FUR2, 0.6, false)}`;
+const paw = (x, y, r = 3.4) => `${blot(circ(x, y, r), T.paw, 0.95)}${wash(circ(x - r * 0.3, y - r * 0.3, r * 0.35), T.paw2, 0.6, false)}`;
 // Bâton de moine, cerclé de rouge aux deux bouts
 const staff = (x1, y1, x2, y2) => {
   const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
@@ -159,7 +169,7 @@ const staff = (x1, y1, x2, y2) => {
 const shadow = (w = 26) => wash(ell(48, 90.6, w, 3), INK, 0.13, false);
 const sweat = (x, y) => wash(`M${x} ${y}c1.8 2.4 2.8 3.8 2.8 5a2.8 2.8 0 0 1-5.6 0c0-1.2 1-2.6 2.8-5z`, INDIGO2, 0.9);
 
-export const BAO = {
+const makeBao = () => ({
   // En pleine forme : le salut de Shaolin, poing droit contre paume gauche, bâton dans le dos
   'bao-forme': `${shadow()}
     ${staff(20, 89, 78, 20)}
@@ -168,8 +178,8 @@ export const BAO = {
     ${sleeve('M65 50.6c5.6 4.4 8 10 6.4 14.6c-1.8 3.4-9.4 2.4-15.4-1.8l-3.2-4.6c3-4.4 7-7.4 12.2-8.2z', 'M68 58q-3 2-8 0M69 62q-4 1.6-9-.6')}${cuff('M57.6 67.6l-4.4-5.8l-2.4 1.6l4.6 5.8z')}
     ${wrap(42.4, 65.2, -50)}${wrap(53.6, 65.2, 50)}
     ${beads()}
-    ${blot('M50.6 56.4c2.4-.6 4.2.8 4.4 3.4l.4 7.4c.1 1.8-1.4 3-3.2 2.8l-3.2-.4c-1.4-.2-2.2-1.4-2.2-2.8l.2-7.6c0-1.4 1.6-2.6 3.6-2.8z', FUR, 0.95)}
-    ${ink('M50.6 57.6v4M52.6 57.4v4.2M54.2 58.4v3.6', 0.55, FUR2, 0.95)}
+    ${blot('M50.6 56.4c2.4-.6 4.2.8 4.4 3.4l.4 7.4c.1 1.8-1.4 3-3.2 2.8l-3.2-.4c-1.4-.2-2.2-1.4-2.2-2.8l.2-7.6c0-1.4 1.6-2.6 3.6-2.8z', T.paw, 0.95)}
+    ${ink('M50.6 57.6v4M52.6 57.4v4.2M54.2 58.4v3.6', 0.55, T.paw2, 0.95)}
     ${paw(44.2, 64.8, 4.2)}${ink('M41.4 63.2q2.8-1.2 5.6 0M41.6 65.6q2.8-1.2 5.4 0M41.8 68q2.6-1 5 0', 0.6, '#6a625e', 0.95)}
     ${head({ eyes: 'open', mouth: 'smile' })}
     ${['M12 30l1.2 2.8l2.8 1.2l-2.8 1.2l-1.2 2.8l-1.2-2.8l-2.8-1.2l2.8-1.2z', 'M83 40l.9 2.1l2.1.9l-2.1.9l-.9 2.1l-.9-2.1l-2.1-.9l2.1-.9z', 'M17 14l.7 1.6l1.6.7l-1.6.7l-.7 1.6l-.7-1.6l-1.6-.7l1.6-.7z'].map(d => wash(d, '#e8b84a', 0.95)).join('')}
@@ -198,7 +208,7 @@ export const BAO = {
     ${beads()}
     ${head({ eyes: 'closed', mouth: 'yawn', blush: 0.35, brows: 'worry' })}
     ${sleeve('M28.6 52.4c-2.4 5.6-1.8 11.4 1.8 13.8c3.4 2.2 6.6-.4 7.2-4.6l1.8-14.4c-4.8-1-9 1.6-10.8 5.2z')}${cuff('M36.2 49.4l3.2-.4l-.6 5.4l-3.2.2z')}
-    ${ink('M37.8 50.4L37.4 43', 5.4, FUR, 0.92)}${paw(37.2, 41.4, 3.8)}
+    ${ink('M37.8 50.4L37.4 43', 5.4, T.paw, 0.92)}${paw(37.2, 41.4, 3.8)}
     ${sweat(17, 18)}`,
 
   // Épuisé : assis par terre, affaissé, le bâton tombé à côté
@@ -229,7 +239,7 @@ export const BAO = {
     ${sleeve('M31 50.6c-5 3-8 9-8 16c0 3 2 5 5 5c3 0 5-2 5.6-5l2-8c-1-4-2.4-6.4-4.6-8z', 'M27 60q2 1.4 5 0')}${wrap(28.4, 69, 4)}${paw(28, 73, 3.4)}
     ${beads()}
     ${sleeve('M62 52c5-4 10-10 13-18c1.4-3.4 6.6-2.6 6.4 1.2c-.6 9-5.6 17-12 22c-3.6 2.6-9 2.4-9.4-1.6z', 'M70 46q3-2 5-6M66 52q4-2 7-6')}${wrap(77, 40.4, 24)}
-    ${paw(79.6, 31, 4.2)}${blot(circ(76.2, 27.6, 1.7) + circ(79.8, 26.4, 1.7) + circ(83.2, 28, 1.6), FUR, 0.95)}
+    ${paw(79.6, 31, 4.2)}${blot(circ(76.2, 27.6, 1.7) + circ(79.8, 26.4, 1.7) + circ(83.2, 28, 1.6), T.paw, 0.95)}
     ${ink('M86 20q4 4 3 10M90 16q6 6 4 16', 0.9, INDIGO2, 0.65)}
     ${head({ eyes: 'happy', mouth: 'grin', blush: 0.7 })}
     ${wash('M10 18l.9 2.1l2.1.9l-2.1.9l-.9 2.1l-.9-2.1l-2.1-.9l2.1-.9z', '#e8b84a', 0.95)}`,
@@ -237,7 +247,7 @@ export const BAO = {
   // Il fait la fête : bras en l'air, yeux étoilés, confettis
   'bao-fete': `${shadow()}
     ${robeStanding()}
-    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-6-2-13-10-16-20c-1-3.6 4-5.2 6-2c3.4 6.4 8 11 14 13z', 'M27 50q3 1 5 4M22 42q2 2 5 3')}${wrap(21.6, 39.6, -26)}${paw(19.6, 31.6, 4.2)}${blot(circ(16.4, 28, 1.7) + circ(19.8, 26.8, 1.7) + circ(23, 28.4, 1.6), FUR, 0.95)}</g>`).join('')}
+    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-6-2-13-10-16-20c-1-3.6 4-5.2 6-2c3.4 6.4 8 11 14 13z', 'M27 50q3 1 5 4M22 42q2 2 5 3')}${wrap(21.6, 39.6, -26)}${paw(19.6, 31.6, 4.2)}${blot(circ(16.4, 28, 1.7) + circ(19.8, 26.8, 1.7) + circ(23, 28.4, 1.6), T.paw, 0.95)}</g>`).join('')}
     ${beads()}
     ${head({ eyes: 'star', mouth: 'cheer', blush: 0.85 })}
     ${[[10, 12, '#e0707e', 20], [30, 5, '#4aa6c8', -30], [66, 4, '#e8b84a', 40], [86, 14, '#7ac07a', -20], [48, 3, '#e0707e', 10], [90, 40, '#e8b84a', 30], [6, 42, '#4aa6c8', -40], [78, 8, '#e0707e', 70], [20, 18, '#7ac07a', 50]]
@@ -264,7 +274,7 @@ export const BAO = {
     ${robeStanding()}
     ${sleeve('M31 52c-5 4-7 9-6 14c1 3 5 3 8 0l2-8z')}${paw(29.4, 68, 3.8)}
     ${sleeve('M62 49c6 0 12 1 17 3l2 8c-6 1-13 0-19-2z', 'M66 52q4 1 8 .6M66 56q4 .8 8 .2')}${cuff('M60.6 49.6l1.6-.2l1.4 8l-2 .2z')}
-    ${blot(circ(83.6, 55, 4.6), FUR, 0.96)}${ink('M80.6 52.6q2.4-.6 5 0M80.4 55q2.4-.6 5.2 0M80.6 57.4q2.4-.6 5 0', 0.5, '#6a625e', 0.95)}${wash(circ(81.8, 53, 1.6), FUR2, 0.6, false)}
+    ${blot(circ(83.6, 55, 4.6), T.paw, 0.96)}${ink('M80.6 52.6q2.4-.6 5 0M80.4 55q2.4-.6 5.2 0M80.6 57.4q2.4-.6 5 0', 0.5, '#6a625e', 0.95)}${wash(circ(81.8, 53, 1.6), T.paw2, 0.6, false)}
     ${ink('M91 49h4.6M92 55h4M91 61h4.4', 0.8, INDIGO2, 0.6)}
     ${beads()}
     ${head({ eyes: 'open', mouth: 'smirk', blush: 0.5, brows: 'angry' })}
@@ -284,7 +294,7 @@ export const BAO = {
   // Fatigué : il s'étire de tout son long en bâillant
   'bao-bailleur': `${shadow()}
     ${robeStanding({ legs: 'close' })}
-    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-9-3-17-12-20-24c-.8-3.6 4.2-5 6-1.2c3 7 8 13 15 16z', 'M24 50q3 1 5 4M18 42q2 2 5 3')}${wrap(18.6, 38, -24)}${paw(15.6, 28.6, 4.2)}${blot(circ(12.2, 25, 1.7) + circ(15.6, 23.8, 1.7) + circ(18.8, 25.4, 1.6), FUR, 0.95)}</g>`).join('')}
+    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-9-3-17-12-20-24c-.8-3.6 4.2-5 6-1.2c3 7 8 13 15 16z', 'M24 50q3 1 5 4M18 42q2 2 5 3')}${wrap(18.6, 38, -24)}${paw(15.6, 28.6, 4.2)}${blot(circ(12.2, 25, 1.7) + circ(15.6, 23.8, 1.7) + circ(18.8, 25.4, 1.6), T.paw, 0.95)}</g>`).join('')}
     ${beads()}
     ${head({ eyes: 'closed', mouth: 'yawn', blush: 0.35, brows: 'worry' })}
     ${wash('M88 38c1.4 1.8 2.2 3 2.2 4a2.2 2.2 0 0 1-4.4 0c0-1 .8-2.2 2.2-4z', INDIGO2, 0.85)}
@@ -352,7 +362,47 @@ export const BAO = {
     ${ink('M62 42q5-2 4-7t4-7q4-4 8-3', 1, '#b8c4d4', 0.8)}
     <g transform="translate(80 22) rotate(8)">${solid('M0 0c-6 0-8-6-8-10c0-6 4-10 8-10s8 4 8 10c0 4-2 10-8 10z', '#f4f8fc', 0.97)}${wash('M0 0c-6 0-8-6-8-10c0-6 4-10 8-10s8 4 8 10c0 4-2 10-8 10z', '#e6eef8', 0.9)}${ink('M-7 -3q2 5 4 0q2 5 3 0q2 5 4 0q2 5 3 -1', 0.7, '#9fb0c8', 0.8)}${ink('M-8 -10c0-6 4-10 8-10s8 4 8 10', 0.7, '#9fb0c8', 0.8)}${blot(circ(-2.8, -11, 1.1) + circ(2.8, -11, 1.1), INDIGO)}${blot(ell(0, -6.6, 1.2, 1.5), INDIGO)}${wash(ell(-4.4, -8, 1.6, 1), PINK, 0.7, false)}${wash(ell(4.4, -8, 1.6, 1), PINK, 0.7, false)}</g>
     ${sweat(18, 24)}`,
+});
+export const BAO = makeBao();
+
+/* ---------- Les 12 animaux du zodiaque : la même tête et le même moine, un autre visage ---------- */
+const E = (x, y, r, o, i) => `${blot(circ(x, y, r), o, 0.95)}${wash(circ(x + 0.5, y + 1, r * 0.5), i, 0.8, false)}`;
+const both = f => `${f(0)}<g transform="translate(96 0) scale(-1 1)">${f(1)}</g>`;
+const DK = '#3a2a24';
+const NOSE = c => blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', c, 0.96);
+const MUZ = (c, ry = 6.2, y = 47, rx = 10) => wash(ell(48, y, rx, ry), c, 0.95, false);
+const nos = (y = 44.2) => `<ellipse cx="45.4" cy="${y}" rx=".75" ry=".55" fill="${DK}"/><ellipse cx="50.6" cy="${y}" rx=".75" ry=".55" fill="${DK}"/>`;
+const noir = (o = {}) => ({ line: DK, lid: DK, lidc: o.face, paw: o.paw || o.face, paw2: o.paw2 || '#fff', mark: () => '', nose: () => NOSE('#c4767a'), front: () => '', ...o });
+export const ANIMAUX = {
+  rat: noir({ face: '#d6cdc4', paw: '#b9afa6', back: () => both(() => E(24.6, 20, 9.6, '#b9afa6', '#f0a8b0')),
+    mark: () => `${MUZ('#efe8df', 6, 47, 9)}${ink('M36 46l-14-3M36 48.4l-14 3M60 46l14-3M60 48.4l14 3', 0.5, DK, 0.7)}`, nose: () => NOSE('#e48a96') }),
+  boeuf: noir({ face: '#bd8f62', paw: '#9a6c44', back: () => both(() => `${blot('M33 21c-7-.5-12-5-12-12c3 4 7 6 12 6z', '#f2e8cf', 0.97)}${E(21.6, 30, 5.2, '#a87850', '#e8a898')}`),
+    mark: () => `${MUZ('#ecb9a2', 6.6, 47, 11)}${nos(44)}`, nose: () => '' }),
+  tigre: noir({ face: '#f0a642', paw: '#e08e2a', back: () => both(() => E(29.4, 18.6, 7.6, '#e0902e', '#fbe4c0')),
+    mark: () => `${ink('M44.4 15.6l.8 5.4M48 14.6v7.4M51.6 15.6l-.8 5.4', 1.6, DK, 0.9)}${ink('M24.8 32l5.4 1.6M24.4 37.6l6 .6M71.2 32l-5.4 1.6M71.6 37.6l-6 .6M26 43l5 .6M70 43l-5 .6', 1.5, DK, 0.85)}${MUZ('#fff5e2', 6.2, 47.4, 9.6)}`, nose: () => NOSE('#d27a6a') }),
+  lapin: noir({ face: '#f6f1e9', paw: '#e6ddd0', back: () => both(() => `${blot('M31 25c-5-9-6-19-3-22c4-1 8 8 9 21z', '#f6f1e9', 0.97)}${wash('M32 22c-3-6-3-13-2-15c2 0 4 6 5 14z', '#f2a9b4', 0.85, false)}${ink('M28 3.4c-1 3 0 9 3 16', 0.6, '#cfc4b4', 0.7)}`),
+    nose: () => NOSE('#ee94a2'), mark: () => ink('M36 47c-5 0-9 1-12 3M60 47c5 0 9 1 12 3', 0.5, DK, 0.5) }),
+  dragon: noir({ face: '#8ccaa6', paw: '#6fb190', back: () => `${ink('M33 18l-5-9l-4-4M29 9l-4 .4M63 18l5-9l4-4M67 9l4 .4', 1.7, '#d9a441', 0.97)}${both(() => E(23.6, 28, 6, '#66ad88', '#c4e6d4'))}`,
+    mark: () => `${MUZ('#b0e0c6', 6.4, 47, 10)}${wash(circ(48, 21, 3.2), '#d9a441', 0.7, false)}${ink('M37 47c-6 1-10 4-12 10M59 47c6 1 10 4 12 10', 0.9, '#d9a441', 0.95)}`, nose: () => `${NOSE('#4e9a76')}${nos(44.4)}` }),
+  serpent: noir({ face: '#9fcf78', paw: '#7fb35a', back: () => '',
+    mark: () => `${ink('M48 15l4.2 5.4l-4.2 5.4l-4.2-5.4z', 1.1, '#4f8a3a', 0.9)}${wash('M48 15l4.2 5.4l-4.2 5.4l-4.2-5.4z', '#6fa84e', 0.6, false)}${ink('M27 34l3 2M69 34l-3 2M26 40l3.4 1.4M70 40l-3.4 1.4', 1, '#6fa84e', 0.8)}${MUZ('#d8eebc', 5.6, 47.6, 9)}`,
+    nose: () => nos(43.6), front: () => `${ink('M48 47.4v5.6M48 53l-1.8 2.4M48 53l1.8 2.4', 0.8, '#d23a2a', 0.95)}` }),
+  cheval: noir({ face: '#c58a5a', paw: '#a46c40', back: () => both(() => E(29, 17, 6, '#a46c40', '#ecc2a0') + blot('M28 22l-3-12l9 8z', '#a46c40', 0.95)),
+    mark: () => `${blot('M39 16c2-5 6-6 9-5c3-1 7 0 9 5c-6-2-12-2-18 0z', '#3b2a20', 0.95)}${wash('M46.4 20q2 8 1.4 18h2.4q-.6-10 1.4-18z', '#fbf3e6', 0.9, false)}${MUZ('#dfae86', 6.4, 48.2, 8.6)}`, nose: () => nos(45) }),
+  chevre: noir({ face: '#f2e9da', paw: '#ddd0bb', back: () => both(() => `${blot('M34 18c-7-1-12-7-11-13c3 5 8 7 12 8z', '#c3b08e', 0.97)}${E(21.6, 29, 5.6, '#e4d6c0', '#f0b4b0')}`),
+    mark: () => '', nose: () => NOSE('#e8a4a0'), front: () => blot('M44.4 54q3.6 9.6 7.2 0z', '#f8f2e8', 0.97) }),
+  singe: noir({ face: '#f2d5b2', paw: '#a87244', back: () => both(() => E(21.6, 36, 7.6, '#b98254', '#f2c9a4')),
+    mark: () => `${blot('M24 33c0-13 10-19 24-19s24 6 24 19c-4-5-9-8-14-8c-3 4-6 6-10 6s-7-2-10-6c-5 0-10 3-14 8z', '#b98254', 0.95)}${MUZ('#f8e4cc', 6, 47, 8.6)}`, nose: () => nos(43.6) }),
+  coq: noir({ face: '#fff3d6', paw: '#e8d4a8', back: () => blot(circ(42, 13.4, 4.4) + circ(48, 10.6, 5) + circ(54, 13.4, 4.4), '#d9382b', 0.97),
+    mark: () => '', nose: () => `${blot('M44 42q4-2.4 8 0q-1 5.4-4 7.4q-3-2-4-7.4z', '#f2b233', 0.97)}${ink('M44.6 44.6h6.8', 0.4, '#b27a16')}`, front: () => blot('M45.6 52.6q2.4 7 4.8 0z', '#d9382b', 0.97) }),
+  chien: noir({ face: '#e3bb82', paw: '#c29458', back: () => both(() => blot('M28 19c-9 0-12 12-9 25c3 2 8 0 10-7z', '#7b4a2a', 0.96)),
+    mark: () => `${MUZ('#f8e8cc', 6.4, 47.6, 9.8)}${wash(ell(60, 36, 4.2, 5.4), '#9a6a3c', 0.5, false)}`, nose: () => blot('M43.6 41.8c2-1.6 6.8-1.6 8.8 0c.8 1.6-2 4-4.4 4s-5.2-2.4-4.4-4z', DK, 0.97) }),
+  cochon: noir({ face: '#f7bcb6', paw: '#e89c98', back: () => both(() => blot('M30 24c-4-5-4-11-1-13c4 0 8 3 9 8z', '#ee9a98', 0.96)),
+    mark: () => '', nose: () => `${wash(ell(48, 43.6, 6.6, 4.6), '#f08f90', 0.97, false)}<ellipse cx="45.6" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/><ellipse cx="50.4" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/>` }),
 };
+
+// Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon…
+export function baoDe(animal) { T = { ...PANDA, ...ANIMAUX[animal], patch: false }; try { return makeBao(); } finally { T = PANDA; } }
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)
 export const ICONES = {

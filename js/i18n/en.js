@@ -2501,4 +2501,6 @@ export default {
   "Il s’évente": "Fanning himself",
   "Son âme s’envole": "His soul flies away",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Pick his pose for each state. “Automatic” changes it according to his message or the time of day.",
+  "Sa mascotte": "Its mascot",
+  "Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.": "The 12 zodiac signs unlock when you buy their profile picture in the shop.",
 };

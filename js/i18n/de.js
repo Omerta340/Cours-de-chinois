@@ -2501,4 +2501,6 @@ export default {
   "Il s’évente": "Er fächelt sich Luft zu",
   "Son âme s’envole": "Seine Seele fliegt davon",
   "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.": "Wähle seine Pose für jeden Zustand. „Automatisch“ ändert sie je nach Nachricht oder Tageszeit.",
+  "Sa mascotte": "Sein Maskottchen",
+  "Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.": "Die 12 Tierkreiszeichen werden freigeschaltet, wenn du ihr Profilbild im Shop kaufst.",
 };

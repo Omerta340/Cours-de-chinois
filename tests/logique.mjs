@@ -47,6 +47,7 @@ await test('codes d’ami : un code trafiqué est refusé ou borné', () => {
   assert.equal(b.p, null, 'pose inconnue refusée');
   assert.deepEqual(b.h, { dessus: 'hutoumao' }, 'accessoires inventés refusés, un seul par couche');
   assert.equal(findCard(code({ v: 1, i: 'ABCD2345', p: 'ronfle' })).p, 'ronfle');
+  assert.equal(findCard(code({ v: 1, i: 'ABCD2345', m: 'tigre' })).m, 'tigre'); assert.equal(findCard(code({ v: 1, i: 'ABCD2345', m: 'licorne' })).m, null, 'mascotte inconnue refusée');
 });
 
 await test('sauvegarde : chiffrée puis relue, les données reviennent à l’identique', async () => {
