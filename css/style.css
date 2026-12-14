@@ -23,7 +23,7 @@
   --radius: 18px;
   --hz-font: "WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
   --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --title-font: "Lora", "Iowan Old Style", "Palatino", Georgia, serif;
+  --title-font: "WenKai", "Lora", "Kaiti SC", "STKaiti", "Iowan Old Style", Georgia, serif;
   color-scheme: light dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -4506,3 +4506,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .game-tile::after, .pin-media::after { display: none; }
 .game-tile, .pin-media { box-shadow: var(--shadow); }
 .section-sub, .pin-txt small { display: none; }
+
+/* Titres en calligraphie (WenKai, une seule graisse) : pas de faux gras */
+body { font-synthesis-weight: none; }
