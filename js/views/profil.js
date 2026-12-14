@@ -259,7 +259,7 @@ function trophiesHTML() {
   const f = trophyFacts();
   const got = [1, 2, 3].map(t => TROPHIES.filter(tr => trophyTier(tr.id) === t).length);
   return `
-    <p class="muted section-sub">${tx('Les grands objectifs de votre apprentissage. Chaque trophée se gagne en bronze, puis en argent, puis en or.')}</p>
+    <p class="muted section-sub troph-intro">${tx('Les grands objectifs de votre apprentissage. Chaque trophée se gagne en bronze, puis en argent, puis en or.')}</p>
     <div class="troph-sum">${[3, 2, 1].map(t => `
       <div class="troph-sum-item">${trophyCup(t)}<b>${got[t - 1]}</b><small>${TIERS[t].fr}</small></div>`).join('')}
     </div>

@@ -1,7 +1,7 @@
 {
  "./": "ca498c74fc",
  "./index.html": "ca498c74fc",
- "./css/style.css": "8ef5b953ec",
+ "./css/style.css": "342e03e52f",
  "./fonts/fonts.css": "6d9df372ba",
  "./js/app.js": "463f6dc7a4",
  "./js/core.js": "825bf2faea",
@@ -26,7 +26,7 @@
  "./js/views/reglages.js": "dcbc0df7d3",
  "./js/views/record.js": "2234755858",
  "./js/views/fiches.js": "282a308eac",
- "./js/views/profil.js": "8d32da0889",
+ "./js/views/profil.js": "5e4ecb0edb",
  "./js/views/brevets.js": "c50b5efe73",
  "./js/views/lecture.js": "783677bd68",
  "./js/views/report.js": "4f83013bac",

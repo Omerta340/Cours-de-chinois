@@ -4304,3 +4304,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .carte-stats { margin-top: 10px; }
 .carte-stats div { padding: 4px 2px; }
 .carte-seal { transform: scale(.6); top: 6px; right: 8px; }
+
+/* Trophées : résumé plus bas, les trophées remontent */
+.troph-intro { display: none; }
+.troph-sum { margin: 0 0 6px; gap: 28px; }
+.troph-sum-item svg.cup { width: 38px; height: 38px; }
+.troph-sum-item b { font-size: 18px; }
+.troph-sum + .ac-sec { margin-top: 10px; }
