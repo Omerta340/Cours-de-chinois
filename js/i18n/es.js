@@ -2551,4 +2551,6 @@ export default {
   "Le parcours": "El recorrido",
   "Mes fiches": "Mis fichas",
   "Comment ça marche ?": "¿Cómo funciona?",
+  "À poursuivre": "En curso",
+  "Accomplis": "Logrados",
 };

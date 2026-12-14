@@ -263,7 +263,9 @@ function trophiesHTML() {
     <div class="troph-sum">${[3, 2, 1].map(t => `
       <div class="troph-sum-item">${trophyCup(t)}<b>${got[t - 1]}</b><small>${TIERS[t].fr}</small></div>`).join('')}
     </div>
-    <div class="troph-grid">${TROPHIES.map(tr => {
+    ${(() => {
+      const pctOf = tr => { const t = trophyTier(tr.id), v = Math.min(f[tr.fact] || 0, tr.need[2]), n = tr.need[t], fr = t ? tr.need[t - 1] : 0; return n ? (v - fr) / (n - fr) : 2; };
+      const one = tr => {
       const tier = trophyTier(tr.id);
       const value = Math.min(f[tr.fact] || 0, tr.need[2]);
       const next = tr.need[tier];
@@ -280,7 +282,12 @@ function trophiesHTML() {
                <small>${value} / ${next} ${esc(next > 1 || !tr.one ? tr.unit : tr.one)}<br><span class="muted">${TIERS[tier + 1].fr} : ${esc(tr.desc(next))}</span></small>`
             : `<small class="ok-text">${tx('Or obtenu !')} ${esc(tr.desc(tr.need[2]))}</small>`}
         </div>`;
-    }).join('')}</div>
+      };
+      const going = TROPHIES.filter(tr => trophyTier(tr.id) < 3).sort((a, b) => pctOf(b) - pctOf(a));
+      const done = TROPHIES.filter(tr => trophyTier(tr.id) === 3);
+      return (going.length ? `<h3 class="ac-sec">${tx('À poursuivre')}</h3><div class="troph-grid">${going.map(one).join('')}</div>` : '')
+        + (done.length ? `<h3 class="ac-sec">${tx('Accomplis')}</h3><div class="troph-grid">${done.map(one).join('')}</div>` : '');
+    })()}
     <p class="small muted center">${tx('Bronze : {b} pièces · argent : {a} · or : {o}', { b: TIERS[1].coins, a: TIERS[2].coins, o: TIERS[3].coins })}</p>`;
 }
 

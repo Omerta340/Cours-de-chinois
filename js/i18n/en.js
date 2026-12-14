@@ -2551,4 +2551,6 @@ export default {
   "Le parcours": "The path",
   "Mes fiches": "My sheets",
   "Comment ça marche ?": "How does it work?",
+  "À poursuivre": "In progress",
+  "Accomplis": "Completed",
 };

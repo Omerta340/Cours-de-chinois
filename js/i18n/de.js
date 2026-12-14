@@ -2551,4 +2551,6 @@ export default {
   "Le parcours": "Der Weg",
   "Mes fiches": "Meine Karten",
   "Comment ça marche ?": "Wie funktioniert es?",
+  "À poursuivre": "Laufend",
+  "Accomplis": "Erreicht",
 };
