@@ -4364,3 +4364,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .set-entry-art { display: none; }
 .settings .set-profile { padding-top: 8px; padding-bottom: 8px; }
 .set-menu { gap: 6px; }
+
+/* Accueil : en-tête plus bas, le travail du jour remonte */
+.mascot { margin-bottom: 4px; }
+.ac-sec { margin-top: 12px; margin-bottom: 6px; font-size: 16px; }
+.review-card { padding-top: 12px; padding-bottom: 12px; }
