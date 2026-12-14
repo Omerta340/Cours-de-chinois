@@ -4061,7 +4061,13 @@ body {
 .panda.anim-etude { animation: poseEtude .8s ease-in-out; }
 .panda.anim-kungfu { animation: poseKungfu .6s cubic-bezier(.2, .8, .3, 1); }
 .panda.anim-pense { animation: posePense 1s ease-in-out; }
-.panda.anim-las, .panda.anim-fatigue, .panda.anim-epuise, .panda.anim-dort { animation: poseForme .8s ease-out; }
+.panda.anim-las, .panda.anim-epuise { animation: poseForme .8s ease-out; }
+.panda.anim-fatigue, .panda.anim-bailleur { animation: poseBailleur 1.2s ease-in-out; }
+.panda.anim-somnole, .panda.anim-accoude { animation: poseSomnole 1.4s ease-in-out; }
+.panda.anim-dort, .panda.anim-ronfle { animation: poseRonfle 1.6s ease-in-out; }
+@keyframes poseBailleur { 0% { transform: none; } 40% { transform: scale(.96, 1.08); } 70% { transform: scale(1.02, .97); } 100% { transform: none; } }
+@keyframes poseSomnole { 0% { transform: none; } 30% { transform: rotate(4deg) translateY(2%); } 45% { transform: rotate(-1deg); } 70% { transform: rotate(3deg) translateY(1%); } 100% { transform: none; } }
+@keyframes poseRonfle { 0%, 100% { transform: none; } 30% { transform: scale(1.03, 1.04); } 60% { transform: scale(.98, .97); } }
 @keyframes poseForme { 0% { transform: scale(.9, 1.08); } 60% { transform: scale(1.04, .96); } 100% { transform: none; } }
 @keyframes poseSalut { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
 @keyframes poseFete { 0% { transform: scale(1.1, .85); } 35% { transform: translateY(-16%) scale(.95, 1.08); } 60% { transform: translateY(0) scale(1.08, .9); } 80% { transform: translateY(-5%); } 100% { transform: none; } }

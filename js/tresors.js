@@ -157,10 +157,16 @@ export function toggleBaoTenue(id) {
   save('baoTenue', t);
 }
 
-// Pose choisie pour Bao dans la garde-robe (aucune : il prend la pose de son message)
-export const POSES = [['forme', 'En forme'], ['salut', 'Il salue'], ['fete', 'Fête'], ['etude', 'Lecture'], ['kungfu', 'Kung-fu'], ['pense', 'Réflexion']];
-export function baoPoseChoisie() { const p = load('baoPose', null); return POSES.some(([id]) => id === p) ? p : null; }
-export const setBaoPose = id => save('baoPose', POSES.some(([p]) => p === id) ? id : null);
+// Poses de Bao, par état : en forme (ou un peu las), fatigué, endormi. Aucune pose choisie : il prend celle de son message ou de l'heure
+export const POSES_GROUPES = {
+  forme: [['forme', 'En forme'], ['salut', 'Il salue'], ['fete', 'Fête'], ['etude', 'Lecture'], ['kungfu', 'Kung-fu'], ['pense', 'Réflexion']],
+  fatigue: [['fatigue', 'Bâillement'], ['bailleur', 'Étirement'], ['somnole', 'Il somnole']],
+  dort: [['dort', 'Méditation'], ['ronfle', 'Il ronfle'], ['accoude', 'Tête sur la main']],
+};
+export const groupeDePose = id => ({ forme: 'forme', las: 'forme', fatigue: 'fatigue', dort: 'dort' }[id] || (Object.keys(POSES_GROUPES).find(g => POSES_GROUPES[g].some(([p]) => p === id)) || null));
+const CLE_POSE = { forme: 'baoPose', fatigue: 'baoPoseFatigue', dort: 'baoPoseDort' };
+export function baoPoseChoisie(g = 'forme') { const p = load(CLE_POSE[g], null); return POSES_GROUPES[g].some(([id]) => id === p) ? p : null; }
+export const setBaoPose = (id, g = 'forme') => save(CLE_POSE[g], POSES_GROUPES[g].some(([p]) => p === id) ? id : null);
 
 /* ---------- Exploits ---------- */
 

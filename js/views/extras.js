@@ -7,7 +7,7 @@ import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, d
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
-import { rollTrouvaille, baoPoseChoisie } from '../tresors.js';
+import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES } from '../tresors.js';
 import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
 import { tx, lower } from '../i18n.js';
 
@@ -42,7 +42,9 @@ let dernierePose = null;
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
-  const pose = (st.id === 'forme' || st.id === 'las') && baoPoseChoisie() || st.id === 'forme' && POSE_HUMEUR[m.mood] || st.id;
+  // Une pose choisie dans la garde-robe, sinon celle du message (en forme) ou une variante selon l'heure (fatigué, endormi)
+  const g = groupeDePose(st.id);
+  const pose = (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[m.mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % 3][0]) || st.id;
   // Un son quand Bao change de pose tout seul (pas au premier affichage)
   const change = dernierePose && dernierePose !== pose;
   if (change) sfx(`pose-${pose}`);

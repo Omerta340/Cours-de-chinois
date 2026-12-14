@@ -279,6 +279,45 @@ export const BAO = {
     ${sleeve('M66 54c4 4 3 9-1 11l-8 1c-2-1-2-3 0-5z')}${paw(55.4, 57.4, 3.6)}${ink('M53.6 55.8q1.8-.8 3.6 0', 0.5, '#6a625e', 0.95)}
     ${wash(ell(85, 12, 10, 8), '#fbf8f0', 0.97)}${ink(ell(85, 12, 10, 8), 0.8, INDIGO, 0.8)}${wash(circ(73.6, 23.8, 2.2), '#fbf8f0', 0.97)}${ink(circ(73.6, 23.8, 2.2), 0.6, INDIGO, 0.8)}${wash(circ(69.4, 29.4, 1.3), '#fbf8f0', 0.97)}${ink(circ(69.4, 29.4, 1.3), 0.5, INDIGO, 0.8)}
     ${ink('M81.4 9.6q0-3.6 3.6-3.6t3.6 3.4q0 2.4-2.6 3.6q-1 .6-1 2.2', 1.3, INDIGO)}${blot(circ(85, 18.2, .9), INDIGO)}`,
+
+  // Fatigué : il s'étire de tout son long en bâillant
+  'bao-bailleur': `${shadow()}
+    ${robeStanding({ legs: 'close' })}
+    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-9-3-17-12-20-24c-.8-3.6 4.2-5 6-1.2c3 7 8 13 15 16z', 'M24 50q3 1 5 4M18 42q2 2 5 3')}${wrap(18.6, 38, -24)}${paw(15.6, 28.6, 4.2)}${blot(circ(12.2, 25, 1.7) + circ(15.6, 23.8, 1.7) + circ(18.8, 25.4, 1.6), FUR, 0.95)}</g>`).join('')}
+    ${beads()}
+    ${head({ eyes: 'closed', mouth: 'yawn', blush: 0.35, brows: 'worry' })}
+    ${wash('M88 38c1.4 1.8 2.2 3 2.2 4a2.2 2.2 0 0 1-4.4 0c0-1 .8-2.2 2.2-4z', INDIGO2, 0.85)}
+    ${ink('M10 12h5l-5 5h5M18 6h3.6l-3.6 3.6h3.6', 1, INDIGO, 0.85)}`,
+
+  // Fatigué : il somnole debout, la tête penchée contre son bâton
+  'bao-somnole': `${shadow()}
+    ${staff(70, 90, 70, 28)}
+    ${robeStanding({ legs: 'close' })}
+    ${sleeve('M31 50.6c-5 3-8 9-8 16c0 3 2 5 5 5c3 0 5-2 5.6-5l2-8c-1-4-2.4-6.4-4.6-8z', 'M27 60q2 1.4 5 0')}${wrap(28.4, 69, 4)}${paw(28, 73, 3.4)}
+    ${beads()}
+    <g transform="rotate(9 48 46) translate(0 1)">${head({ eyes: 'lids', mouth: 'flat', blush: 0.3, brows: 'calm' })}</g>
+    ${sleeve('M65 50.6c4.4 3 6.4 6.4 7 9.6l-.2 4.6c-3.6 1.4-7.4-.2-9.4-3.4l-2.2-5.8c.8-2.4 2.6-4.4 4.8-5z')}${cuff('M66 62.6l5.8.2l-.4 3l-5.8-.4z')}${paw(70, 60.6, 3.6)}
+    ${ink('M12 22h5l-5 5h5M20 14h3.6l-3.6 3.6h3.6', 1, INDIGO, 0.85)}`,
+
+  // Endormi : assis, il ronfle (bulle au nez)
+  'bao-ronfle': `${shadow(32)}
+    ${staff(78, 88, 86, 34)}
+    ${robeSeated()}
+    ${sleeve('M31 50.6c-5 5-7 11-5 15.6c2 3.4 9 3 14.6-.6l2-4.4c-3-4.4-6.6-9.4-11.6-10.6z')}${cuff('M37.6 65.4l3.6-5.6l2.6 1.4l-3.6 5.8z')}
+    ${sleeve('M65 50.6c5 5 7 11 5 15.6c-2 3.4-9 3-14.6-.6l-2-4.4c3-4.4 6.6-9.4 11.6-10.6z')}${cuff('M58.4 65.4l-3.6-5.6l-2.6 1.4l3.6 5.8z')}
+    ${paw(43.6, 66, 3.4)}${paw(52.4, 66, 3.4)}${beads()}
+    <g transform="rotate(-4 48 44) translate(0 1.4)">${head({ eyes: 'closed', mouth: 'sleep', blush: 0.4, brows: 'calm' })}
+      ${wash(circ(54.4, 47.6, 3.6), '#cfe6f2', 0.8, false)}${ink(circ(54.4, 47.6, 3.6), 0.6, INDIGO2, 0.8)}<ellipse cx="53" cy="46.2" rx="1" ry=".7" fill="#fff" opacity=".9" transform="rotate(-30 53 46.2)"/></g>
+    ${ink('M70 22h6l-6 6h6M80 12h4.4l-4.4 4.4h4.4', 1.2, INDIGO, 0.9)}`,
+
+  // Endormi : la tête appuyée sur la patte, le coude sur le genou
+  'bao-accoude': `${shadow(32)}
+    ${robeSeated()}
+    ${sleeve('M65 50.6c5 5 7 11 5 15.6c-2 3.4-9 3-14.6-.6l-2-4.4c3-4.4 6.6-9.4 11.6-10.6z')}${paw(56, 70, 3.4)}
+    ${beads()}
+    <g transform="rotate(13 48 46) translate(-2 2)">${head({ eyes: 'closed', mouth: 'sleep', blush: 0.4, brows: 'calm' })}</g>
+    ${sleeve('M29 51c-5 6-7 14-4 20c2 3.4 7 2.4 8-1.4l2-12c-1.4-3.4-3.4-6-6-6.6z', 'M27 60q2 1.4 5 .6')}${paw(25.6, 56, 3.8)}${ink('M23.4 54.6q1.6-.8 3.4 0M23.2 57.4q1.8-.8 3.6 0', 0.5, '#6a625e', 0.95)}
+    ${ink('M74 20h5l-5 5h5M82 11h3.6l-3.6 3.6h3.6', 1, INDIGO, 0.9)}${wash('M82 40q3-4 6-1q-3 5-6 1z', '#f3e3b0', 0.0, false)}`,
 };
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)

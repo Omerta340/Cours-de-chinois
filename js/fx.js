@@ -78,6 +78,14 @@ const SOUNDS = {
   'pose-kungfu'() { swish(0, 0.18, 600, 3200, 0.16); tone(150, 0.14, 0.22, { type: 'sawtooth', gain: 0.1, slide: 0.6 }); },
   // « Hmm ? » : une note qui monte
   'pose-pense'() { tone(330, 0, 0.18, { type: 'sine', gain: 0.1, slide: 0.95 }); tone(420, 0.24, 0.3, { type: 'sine', gain: 0.1, slide: 1.35 }); },
+  // Bâillement : une note qui descend, tout en souplesse
+  'pose-bailleur'() { tone(520, 0, 0.5, { type: 'sine', gain: 0.1, slide: 0.55 }); },
+  'pose-fatigue'() { tone(520, 0, 0.5, { type: 'sine', gain: 0.1, slide: 0.55 }); },
+  'pose-somnole'() { tone(392, 0, 0.3, { type: 'sine', gain: 0.08 }); tone(330, 0.28, 0.5, { type: 'sine', gain: 0.07, slide: 0.9 }); },
+  // Ronflement : deux souffles graves
+  'pose-ronfle'() { swish(0, 0.45, 300, 160, 0.12); swish(0.6, 0.5, 260, 140, 0.12); },
+  'pose-dort'() { tone(262, 0, 0.5, { type: 'sine', gain: 0.07 }); tone(196, 0.4, 0.8, { type: 'sine', gain: 0.07 }); },
+  'pose-accoude'() { tone(294, 0, 0.5, { type: 'sine', gain: 0.07, slide: 0.92 }); },
   firecracker() {
     const a = ctx();
     if (!a) return;

@@ -2486,4 +2486,13 @@ export default {
   "Kung-fu": "Kung-Fu",
   "Réflexion": "Nachdenken",
   "Bao garde la pose choisie tant qu’il a de l’énergie. Épuisé ou endormi, il reprend sa vraie pose.": "Bao behält die gewählte Pose, solange er Energie hat. Erschöpft oder schlafend nimmt er seine echte Pose wieder ein.",
+  "Quand il est fatigué": "Wenn er müde ist",
+  "Quand il dort": "Wenn er schläft",
+  "Bâillement": "Gähnen",
+  "Étirement": "Strecken",
+  "Il somnole": "Er döst",
+  "Méditation": "Meditieren",
+  "Il ronfle": "Er schnarcht",
+  "Tête sur la main": "Kopf auf der Hand",
+  "Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure. Épuisé, Bao garde sa vraie pose.": "Wähle seine Pose für jeden Zustand. „Automatisch“ ändert sie je nach Nachricht oder Tageszeit. Erschöpft behält Bao seine echte Pose.",
 };
