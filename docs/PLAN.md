@@ -35,7 +35,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 2.5 `trad.js` : conversion en traditionnel, `showHz`. **Test** : 汉语 → 漢語 quand `trad` est activé.
 - [x] 2.6 `hsk.js` / `hsk-plus.js` : vocabulaire HSK 1 à 6. **Test** : chaque niveau non vide, pas de doublon d'id.
 - [x] 2.7 `exemples.js` : phrase d'exemple par mot HSK 3 et 4. **Test** : 262 et 588 entrées, chacune avec traductions en/es/de.
-- [ ] 2.8 `js/i18n.js` : `tx()` avec repli sur le français. **Test** : clé absente → texte source.
+- [x] 2.8 `js/i18n.js` : `tx()` avec repli sur le français. **Test** : clé absente → texte source.
 - [ ] 2.9 Dictionnaires `en`, `es`, `de` (interface). **Test** : script compare les clés, aucune manquante.
 - [ ] 2.10 Dictionnaires `*-contenu` (mots, dialogues, exercices). **Test** : couverture 100 % des 604 mots.
 - [ ] 2.11 Dictionnaires `*-culture` (fêtes, histoire, mythes, villes). **Test** : couverture 100 % des entrées culturelles.
