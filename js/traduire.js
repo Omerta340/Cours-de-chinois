@@ -1,4 +1,5 @@
 // Touche un mot chinois n'importe où : une bulle donne le pinyin et le sens en français.
+// Marche aussi sur le chinois des boutons (l'action du bouton a lieu en même temps).
 // Désactivé pendant les exercices, jeux, examens et cartes mémoire (sinon on lirait la réponse).
 import { state } from './core.js';
 import { WORDS } from './data.js';
@@ -60,7 +61,7 @@ function montrer(w, rect) {
 
 document.addEventListener('click', e => {
   if (tip && !tip.contains(e.target)) fermer();
-  if (enExercice() || e.target.closest('[data-act], a, button, input, textarea, select, #zh-tip')) return;
+  if (enExercice() || e.target.closest('input, textarea, select, #zh-tip, .say, [data-act="say"]')) return;
   const c = caretAt(e.clientX, e.clientY);
   if (!c || c.node?.nodeType !== 3 || !HAN.test(c.node.data)) return;
   const o = Math.min(c.off, c.node.data.length - 1);
