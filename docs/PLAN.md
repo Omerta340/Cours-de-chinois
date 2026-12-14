@@ -39,7 +39,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 2.9 Dictionnaires `en`, `es`, `de` (interface). **Test** : script compare les clés, aucune manquante.
 - [x] 2.10 Dictionnaires `*-contenu` (mots, dialogues, exercices). **Test** : couverture 100 % des 604 mots.
 - [x] 2.11 Dictionnaires `*-culture` (fêtes, histoire, mythes, villes). **Test** : couverture 100 % des entrées culturelles.
-- [ ] 2.12 Préchargement de la langue choisie dans `index.html`. **Test** : seule la langue active est demandée au réseau.
+- [x] 2.12 Préchargement de la langue choisie dans `index.html`. **Test** : seule la langue active est demandée au réseau.
 - [ ] 2.13 Sélecteur de langue en haut des Réglages. **Test** : changer de langue traduit tout l'écran sans recharger.
 
 ## Phase 3 — Audio

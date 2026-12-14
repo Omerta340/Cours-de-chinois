@@ -8,6 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    // Les dictionnaires de la langue choisie (hors français), demandés dès le début ; les autres langues ne sont jamais chargées
+    try {
+      const l = JSON.parse(localStorage.getItem('zhongwen_settings') || '{}').lang;
+      if (['en', 'es', 'de'].includes(l)) for (const f of [l, l + '-contenu', l + '-culture']) document.head.insertAdjacentHTML('beforeend', '<link rel="modulepreload" href="js/i18n/' + f + '.js">');
+    } catch {}
+  </script>
   <link rel="stylesheet" href="fonts/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
