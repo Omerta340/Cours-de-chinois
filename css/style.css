@@ -4413,3 +4413,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Accueil : encore plus serré */
 .ac-sec { margin-top: 10px; margin-bottom: 4px; }
 .slim-list { gap: 6px; margin: 2px 0 8px; }
+
+/* Jouer : tuiles plus serrées */
+.game-grid { gap: 8px; margin-top: 8px; }
+.game-tile { min-height: 112px; }
+.game-grid + .ac-sec, .hero + .ac-sec { margin-top: 12px; }
