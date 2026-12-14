@@ -79,7 +79,7 @@ export function energyLineHTML(withBao = false) {
   const st = stageOf();
   return `
     <button class="energy-line s-${st.id}" data-act="energy-open" aria-label="${tx('Énergie de Bao : {n} sur {max}, {etat}', { n: e, max: MAX_ENERGY, etat: lower(st.fr) })}">
-      ${withBao ? `<span class="energy-bao" aria-hidden="true">${baoFigure(baoArt(st), st.id)}</span>` : ''}
+      ${withBao ? `<span class="energy-bao" aria-hidden="true">${(p => baoFigure(`bao-${p}`, p))(poseDeBao(st))}</span>` : ''}
       <span class="energy-txt"><b>${tx('Énergie de Bao')}</b><small>${st.fr}</small></span>
       <span class="energy-bar"><i style="width:${e}%"></i></span>
       <b class="energy-num">${e}</b>
