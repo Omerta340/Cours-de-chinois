@@ -20,7 +20,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 
 ## Phase 1 — Hors ligne (PWA)
 
-- [ ] 1.1 `sw.js` : installation, cache `zhongwen-<empreinte>` rempli depuis `versions.json`. **Test** : mode avion après une ouverture, l'app charge.
+- [x] 1.1 `sw.js` : installation, cache `zhongwen-<empreinte>` rempli depuis `versions.json`. **Test** : mode avion après une ouverture, l'app charge.
 - [ ] 1.2 `sw.js` : mise à jour différentielle (copie des fichiers à empreinte inchangée depuis l'ancien cache). **Test** : changer un fichier, seul celui-ci est retéléchargé.
 - [ ] 1.3 `sw.js` : activation, suppression des anciens caches sauf `zhongwen-voyage`. **Test** : le cache voyage survit à une mise à jour.
 - [ ] 1.4 `sw.js` : stratégie de requête (même origine → réseau `no-cache`, repli cache ; réseau lent → copie locale). **Test** : réseau bridé, l'app reste fluide.

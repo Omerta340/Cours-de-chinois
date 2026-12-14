@@ -10,7 +10,8 @@ try {
   cpSync(new URL('..', import.meta.url).pathname, dir, { recursive: true });
   const run = (...a) => spawnSync('node', ['tools/versions.js', ...a], { cwd: dir, encoding: 'utf8' });
 
-  assert.equal(run('--check').status === 0, false, 'versions.json absent ou périmé : --check doit échouer');
+  rmSync(join(dir, 'versions.json'));
+  assert.equal(run('--check').status, 1, 'versions.json absent : --check doit échouer');
   execFileSync('node', ['tools/versions.js'], { cwd: dir });
   assert.equal(run('--check').status, 0, 'juste après la génération : --check passe');
 
