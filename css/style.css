@@ -4198,3 +4198,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .unit-head { min-height: 64px; }
 .part-row { min-height: 56px; }
 .locked-row { min-height: 48px; }
+
+/* Réglages sur smartphone : retour toujours visible, lignes et interrupteurs faciles à toucher */
+.set-page-head { position: sticky; top: -18px; z-index: 5; margin: -18px -20px 10px; padding: 14px 20px 10px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.set-entry { min-height: 68px; }
+.set-row { min-height: 56px; }
+.set-row .seg.compact button { min-height: 44px; }
+.settings .switch::before { content: ""; position: absolute; inset: -8px -6px; }
