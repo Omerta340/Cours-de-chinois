@@ -25,3 +25,37 @@ export function applySettings() {
   if (settings.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = settings.theme;
   root.style.setProperty('--zoom', settings.zoom || 1);
 }
+
+/* ---------- Rendu (branché par app.js) ---------- */
+
+export const hooks = { render: () => {} };
+export const rerender = (keepScroll = true) => hooks.render(keepScroll);
+
+
+let toastTimer;
+export function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+export const sheetHooks = [];
+
+export function openSheet(html) {
+  $('#sheet-content').innerHTML = html;
+  // La page derrière la fiche ne défile plus
+  document.documentElement.classList.add('sheet-open');
+  $('#sheet').classList.add('open');
+  $('#sheet').setAttribute('aria-hidden', 'false');
+  $('.sheet-panel').scrollTop = 0;
+  sheetHooks.forEach(f => f());
+}
+export function closeSheet() {
+  document.documentElement.classList.remove('sheet-open');
+  $('#sheet').classList.remove('open');
+  $('#sheet').setAttribute('aria-hidden', 'true');
+  sheetHooks.forEach(f => f());
+}
+

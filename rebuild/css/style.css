@@ -62,3 +62,8 @@ body {
 .toast.show { opacity: 1; }
 
 .reward { position: fixed; inset: 0; display: none; z-index: 40; }
+
+.tabbar button {
+  flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-size: .8rem;
+}
+.tabbar button[aria-current="page"] { color: var(--accent); font-weight: 600; }

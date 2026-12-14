@@ -13,8 +13,8 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 0.5 `core.js` : `$`, `esc`, `shuffle`, `pick`, `isHan`. **Test** : mini-tests Node (`esc('<')`, `shuffle` garde les éléments).
 - [x] 0.6 `core.js` : `load/save` (`localStorage`, préfixe `zhongwen_`, JSON, repli si invalide) et `onSave`. **Test** : écrire, relire, valeur corrompue → défaut.
 - [x] 0.7 `core.js` : `DEFAULT_SETTINGS`, `settings`, `saveSettings`, `applySettings`. **Test** : un réglage survit au rechargement.
-- [ ] 0.8 `core.js` : `openSheet/closeSheet`, `toast`, `hooks.render/rerender`. **Test** : ouvrir/fermer la feuille, toast affiché puis masqué.
-- [ ] 0.9 `app.js` : routeur à cinq onglets (Accueil, Apprendre, Jouer, Explorer, Profil), démarrage sur Accueil, délégation `data-act`. **Test** : chaque onglet affiche son écran vide.
+- [x] 0.8 `core.js` : `openSheet/closeSheet`, `toast`, `hooks.render/rerender`. **Test** : ouvrir/fermer la feuille, toast affiché puis masqué.
+- [x] 0.9 `app.js` : routeur à cinq onglets (Accueil, Apprendre, Jouer, Explorer, Profil), démarrage sur Accueil, délégation `data-act`. **Test** : chaque onglet affiche son écran vide.
 - [ ] 0.10 `tests/logique.mjs` : faux navigateur (localStorage, document) et premier test de `load/save`. **Test** : `node tests/logique.mjs` passe.
 - [ ] 0.11 `tools/versions.js` : génère `versions.json` et le nom du cache dans `sw.js`, option `--check`. **Test** : `--check` échoue si un fichier change sans régénération.
 
