@@ -4351,3 +4351,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .shop-purse:not(:has(.small)) { display: none; }
 .shop-purse { margin-bottom: 4px; }
 .shop-purse ~ .ac-sec { margin-top: 10px; margin-bottom: 6px; }
+
+/* Explorer : en-tête plus bas, les tuiles remontent */
+.ex-search { min-height: 44px; margin-bottom: 4px; }
+.ex-search input { padding: 9px 0; }
+.ex-chips { padding-top: 2px; padding-bottom: 4px; margin-bottom: 2px; }
+.ex-chip { min-height: 40px; }
+.ex-sec { margin-top: 2px; margin-bottom: 6px; font-size: 16px; }
