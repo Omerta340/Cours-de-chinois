@@ -85,7 +85,7 @@ function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}
   const yeux = T === PANDA ? EYES[eyes] : EYES[eyes].replaceAll(`stroke="${CREAM}"`, `stroke="${T.lid}"`).replaceAll('fill="#2b2624"', `fill="${T.lidc}"`).replaceAll('#5e3416', T.iris || '#5e3416');
   // Fourrure en volume : lumière au centre, ombre teintée vers les bords, joues duveteuses
   const ombre = mix(T.face, '#40283a', 0.3), clair = mix(T.face, '#ffffff', 0.55);
-  const volume = T === PANDA ? '' : `<defs><radialGradient id="fg" cx=".42" cy=".34" r=".78"><stop offset=".35" stop-color="${clair}" stop-opacity="0"/><stop offset="1" stop-color="${ombre}" stop-opacity=".85"/></radialGradient></defs><path d="M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z" fill="url(#fg)"/>`;
+  const volume = `<defs><radialGradient id="fg" cx=".42" cy=".34" r=".78"><stop offset=".35" stop-color="${clair}" stop-opacity="0"/><stop offset="1" stop-color="${ombre}" stop-opacity="${T === PANDA ? 0.55 : 0.85}"/></radialGradient></defs><path d="M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z" fill="url(#fg)"/>`;
   return `${wash(ell(48, 57.4, 15.6, 3.6), INK, 0.2, false)}
     ${T.back()}
     ${solid('M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z', T.face)}${wash(FACE, T.face, 1, false)}
@@ -95,8 +95,8 @@ function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}
     ${ink('M26.4 30c1.2-6.4 5.4-11 11.4-13', 1.1, '#fff', 0.85)}${ink('M60.4 17.8c4.6 2.2 8.2 6.4 9.4 11.6', 0.8, '#e9dfd0', 0.7)}
     ${ink('M44.6 55.4l-.6 1.6M48 55.8v1.8M51.4 55.4l.6 1.6', 0.7, T.line, 0.5)}
     ${T === PANDA ? ink('M46.4 14.6q.4-3.2 2.8-3.6q-1 1.6-.4 3.6M49.6 14.4q1.8-2.4 3.8-1.9q-1.6.8-1.9 2.1', 0.95, FUR, 0.8) : ''}
-    ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, T === PANDA ? '#9a908a' : ombre, 0.85)}${T === PANDA ? '' : ink('M25 36.6l-2.6-.4M26.2 41.4l-2.8.6M71 36.6l2.6-.4M69.8 41.4l2.8.6M30 51l-1.4 1.8M66 51l1.4 1.8', 0.6, ombre, 0.7)}
-    ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', T === PANDA ? '#d8d0c4' : ombre, 0.45, false)}
+    ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, ombre, 0.85)}${ink('M25 36.6l-2.6-.4M26.2 41.4l-2.8.6M71 36.6l2.6-.4M69.8 41.4l2.8.6M30 51l-1.4 1.8M66 51l1.4 1.8', 0.6, ombre, 0.7)}
+    ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', ombre, 0.45, false)}
     ${ink('M23.6 37.4c1 11.4 10.8 17.6 24.4 17.6s23.4-6.2 24.4-17.6', 1.25, T.line, 0.55)}${ink('M37.4 16.2c3.4-1.4 7-2.2 10.6-2.2s7.2.8 10.6 2.2', 0.9, T.line, 0.28)}
     ${T.patch ? `<g transform="rotate(34 ${EL - 0.4} ${EY - 0.4})">${blot(ell(EL - 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
     <g transform="rotate(-34 ${ER + 0.4} ${EY - 0.4})">${blot(ell(ER + 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>` : ''}
