@@ -4345,3 +4345,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .serie-count b { font-size: 17px; }
 .serie-head .bar { flex: 1; }
 .serie-head ~ .ac-sec { margin-top: 12px; margin-bottom: 6px; }
+
+/* Boutique : en-tête plus bas (les pièces sont déjà en haut de l'écran), les articles remontent */
+.shop-purse .purse-n { display: none; }
+.shop-purse:not(:has(.small)) { display: none; }
+.shop-purse { margin-bottom: 4px; }
+.shop-purse ~ .ac-sec { margin-top: 10px; margin-bottom: 6px; }
