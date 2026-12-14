@@ -14,7 +14,7 @@ import { PLATS } from '../cuisine.js';
 import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
 import { tx } from '../i18n.js';
-import { pinsOf } from '../epingles.js';
+import { pinsOf, resumeHTML } from '../epingles.js';
 
 const CATS = [
   { id: 'hsk', title: tx('HSK'), items: [
@@ -156,6 +156,7 @@ export function viewExplorer() {
       <label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" value="${esc(q)}" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label>
       <div id="ex-results" ${q ? '' : 'hidden'}>${q ? resultsHTML(q) : ''}</div>
       <div id="ex-pins" ${q ? 'hidden' : ''}>
+        ${resumeHTML(true)}
         <div class="ex-chips" role="tablist">${GROUPS.map(x => `
           <button class="ex-chip ${x.id === cur ? 'on' : ''}" role="tab" aria-selected="${x.id === cur}" data-act="ex-cat" data-id="${x.id}">${esc(x.title)}</button>`).join('')}</div>${sections}
       </div>

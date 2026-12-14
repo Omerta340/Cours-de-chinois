@@ -4153,3 +4153,4 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Explorer : titres de section dans un groupe */
 .ex-sec { margin: 6px 2px 8px; font-family: var(--title-font); font-size: 16px; color: var(--muted); }
 .ex-masonry + .ex-sec { margin-top: 10px; }
+.resume-pill.inline { position: static; transform: none; max-width: none; margin: 0 0 12px; }

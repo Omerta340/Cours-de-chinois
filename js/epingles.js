@@ -27,10 +27,10 @@ export function noteResume(el) {
 }
 export const resumeData = () => { const r = load('resume', null); return r && RESUMABLE.has(r.act) ? r : null; };
 // La pastille, au-dessus de la barre du bas (seulement sur l'Accueil)
-export function resumeHTML() {
+export function resumeHTML(inline = false) {
   const r = resumeData();
   if (!r) return '';
-  return `<div class="resume-pill"><button class="resume-go" data-act="resume-go">${icon('play')} <span><small>${tx('Reprendre')}</small> ${esc(r.label)}</span></button>
+  return `<div class="resume-pill${inline ? ' inline' : ''}"><button class="resume-go" data-act="resume-go">${icon('play')} <span><small>${tx('Reprendre')}</small> ${esc(r.label)}</span></button>
     <button class="resume-x" data-act="resume-off" aria-label="${tx('Fermer')}">${icon('close')}</button></div>`;
 }
 
