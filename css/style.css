@@ -4391,3 +4391,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .troph { padding: 10px 8px; }
 .troph-cup, .troph-cup svg.cup { width: 64px; height: 64px; }
 .troph-ic { top: 9px; font-size: 20px; }
+
+/* Collection : objets plus serrés, plus d'objets à l'écran */
+.coll-grid { gap: 8px; }
+.coll-item { min-height: 100px; padding: 8px 6px; }
+.coll-body > .btn { margin-top: 6px; }
