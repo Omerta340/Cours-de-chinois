@@ -4327,3 +4327,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .village-sheet .garden-harvest { padding: 8px 12px; margin: 6px 0; }
 .village-sheet .garden-how summary { min-height: 40px; }
 .village-sheet .garden-caption { min-height: 0; }
+
+/* Jardin : en-tête plus bas, le tableau remonte */
+.garden-sheet:not(.village-sheet) > .eyebrow { display: none; }
+.garden-sheet:not(.village-sheet) .garden-title h2 { font-size: 20px; margin: 0 0 4px; }
+.garden-sheet:not(.village-sheet) .garden-harvest { padding: 8px 12px; margin: 6px 0; }
+.garden-sheet:not(.village-sheet) .garden-how summary { min-height: 40px; }
