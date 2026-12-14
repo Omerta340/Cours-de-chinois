@@ -4320,3 +4320,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Amis : cartes plus basses, le classement remonte */
 .ami-me, .ami-add { padding: 12px 14px; }
 .ami-steps { margin: 4px 0 8px; padding-left: 18px; }
+
+/* Village : en-tête plus bas, le plan remonte */
+.village-sheet > .eyebrow { display: none; }
+.village-sheet > h2 { font-size: 20px; margin: 0 0 6px; }
+.village-sheet .garden-harvest { padding: 8px 12px; margin: 6px 0; }
+.village-sheet .garden-how summary { min-height: 40px; }
+.village-sheet .garden-caption { min-height: 0; }
