@@ -2546,4 +2546,6 @@ export default {
   "Culture et vie pratique": "Kultur und Alltag",
   "Aventure et défis": "Abenteuer und Duelle",
   "Mes progrès": "Mein Fortschritt",
+  "À la une": "Im Fokus",
+  "Les rayons": "Regale",
 };

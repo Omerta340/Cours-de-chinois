@@ -2546,4 +2546,6 @@ export default {
   "Culture et vie pratique": "Culture and daily life",
   "Aventure et défis": "Adventure and challenges",
   "Mes progrès": "My progress",
+  "À la une": "Featured",
+  "Les rayons": "Shelves",
 };

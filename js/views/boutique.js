@@ -220,8 +220,8 @@ export function viewBoutique() {
       ${left ? `<span class="small">${art('encens')} ${tx('XP × 2 encore {n} min', { n: Math.ceil(left / 60000) })}</span>` : ''}
       ${lanterns ? `<span class="small">${art('lanterne')} ${tx('{n} lanterne de série|{n} lanternes de série', { n: lanterns })}</span>` : ''}
     </div>
-    ${wishCardHTML()}
-    ${featuredHTML()}
+    ${(w => (w.trim() ? `<h3 class="ac-sec">${tx('À la une')}</h3>${w}` : ''))(`${wishCardHTML()}${featuredHTML()}`)}
+    <h3 class="ac-sec">${tx('Les rayons')}</h3>
     <div class="subnav"><div class="seg shop-seg">${RAYONS.map(([id, label]) =>
       `<button class="${rayon === id ? 'on' : ''}" data-act="shop-rayon" data-id="${id}">${label}</button>`).join('')}</div></div>
     ${rayonHTML()}

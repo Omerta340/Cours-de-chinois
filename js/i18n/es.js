@@ -2546,4 +2546,6 @@ export default {
   "Culture et vie pratique": "Cultura y vida práctica",
   "Aventure et défis": "Aventura y desafíos",
   "Mes progrès": "Mis progresos",
+  "À la une": "Destacados",
+  "Les rayons": "Secciones",
 };
