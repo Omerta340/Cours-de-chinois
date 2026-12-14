@@ -23,7 +23,7 @@ export function viewFiches() {
 
 export function fichesSectionHTML() {
   const seen = WORDS.filter(isSeen).length;
-  const cards = LESSONS.map((l, i) => {
+  const tile = (l, i) => {
     const open = isLessonDone(l.id);
     return `
       <button class="fiche-tile ${open ? '' : 'locked'}" data-act="fiche-open" data-id="${l.id}" ${open ? '' : 'aria-disabled="true"'}>
@@ -32,7 +32,9 @@ export function fichesSectionHTML() {
         <span class="fiche-title">${l.title}</span>
         ${open ? '' : `<span class="fiche-lock">${icon('lock')}</span>`}
       </button>`;
-  }).join('');
+  };
+  const open = LESSONS.map((l, i) => [l, i]).filter(([l]) => isLessonDone(l.id)).map(([l, i]) => tile(l, i)).join('');
+  const locked = LESSONS.map((l, i) => [l, i]).filter(([l]) => !isLessonDone(l.id)).map(([l, i]) => tile(l, i)).join('');
   const done = LESSONS.filter(l => isLessonDone(l.id)).length;
   return `
     <section>
@@ -42,7 +44,8 @@ export function fichesSectionHTML() {
         <span><b>${tx('Tous mes mots')}</b><br><span class="small muted">${tx('{n} mot déjà rencontré, classés par thème|{n} mots déjà rencontrés, classés par thème', { n: seen })}</span></span>
         ${icon('play')}
       </button>
-      <div class="fiche-grid">${cards}</div>
+      ${open ? `<h3 class="ac-sec">${tx('Mes fiches')}</h3><div class="fiche-grid">${open}</div>` : ''}
+      ${locked ? `<h3 class="ac-sec">${tx('À débloquer')}</h3><div class="fiche-grid">${locked}</div>` : ''}
     </section>`;
 }
 

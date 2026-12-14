@@ -2549,4 +2549,5 @@ export default {
   "À la une": "Destacados",
   "Les rayons": "Secciones",
   "Le parcours": "El recorrido",
+  "Mes fiches": "Mis fichas",
 };

@@ -4206,3 +4206,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .set-row { min-height: 56px; }
 .set-row .seg.compact button { min-height: 44px; }
 .settings .switch::before { content: ""; position: absolute; inset: -8px -6px; }
+
+/* Fiches sur smartphone : fiches disponibles d'abord, retour et actions toujours à portée */
+.fiche-tile { min-height: 84px; }
+.fiche-all { min-height: 64px; }
+.fiche-vocab tr { min-height: 44px; }
+.fiche-vocab td { padding-top: 9px; padding-bottom: 9px; }
+.lesson-head.no-print { position: sticky; top: var(--topbar-h, 60px); z-index: 7; margin: -4px -16px 8px; padding: 4px 16px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.fiche-paper + .row-center.no-print { position: sticky; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 7; padding: 10px 0;
+  background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.fiche-paper + .row-center .btn { min-height: 46px; }

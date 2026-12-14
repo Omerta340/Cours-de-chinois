@@ -2549,4 +2549,5 @@ export default {
   "À la une": "Featured",
   "Les rayons": "Shelves",
   "Le parcours": "The path",
+  "Mes fiches": "My sheets",
 };

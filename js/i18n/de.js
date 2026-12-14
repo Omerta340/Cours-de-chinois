@@ -2549,4 +2549,5 @@ export default {
   "À la une": "Im Fokus",
   "Les rayons": "Regale",
   "Le parcours": "Der Weg",
+  "Mes fiches": "Meine Karten",
 };
