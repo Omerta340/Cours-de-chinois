@@ -63,6 +63,16 @@ await test('sauvegarde : chiffrée puis relue, les données reviennent à l’id
   await assert.rejects(compte.openKey(blob, 'mauvais-mot'), 'un mauvais mot de passe ne l’ouvre pas');
 });
 
+await test('e-mail : la progression est empaquetée puis relue, sans les clés propres à l’appareil', async () => {
+  const mail = await import('../js/mail.js');
+  mem.set('zhongwen_mailSess', '{"x":1}'); mem.set('zhongwen_cloud', '{"key":"secret"}');
+  const text = await mail.pack();
+  const obj = await mail.unpack(text);
+  assert.equal(obj.data.zhongwen_compte, mem.get('zhongwen_compte'));
+  assert.ok(!('zhongwen_cloud' in obj.data) && !('zhongwen_mailSess' in obj.data), 'ni session ni clé de chiffrement envoyées');
+  mem.delete('zhongwen_mailSess'); mem.delete('zhongwen_cloud');
+});
+
 await test('village : les prix proposés se prononcent et la monnaie est juste', async () => {
   const v = await import('../js/views/village.js');
   const { zhPrice } = await import('../js/views/jeux.js');

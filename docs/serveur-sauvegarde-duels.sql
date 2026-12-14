@@ -184,3 +184,18 @@ grant execute on function public.recuperer(text, text) to anon;
 grant execute on function public.lancer_duel(text, text, text, jsonb, int) to anon;
 grant execute on function public.mes_duels(text, text) to anon;
 grant execute on function public.jouer_duel(uuid, text, text, int) to anon;
+
+-- Récupération par e-mail (Supabase Auth, code à 6 chiffres) : la progression, lisible seulement par son propriétaire.
+-- Prérequis : Authentication › Email Templates › « Magic Link » et « Confirm signup » doivent contenir {{ .Token }} ;
+-- pour envoyer à tout le monde, configurer un SMTP personnalisé (Authentication › Emails › SMTP Settings).
+create table if not exists public.sauvegardes_mail (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  donnees text not null check (length(donnees) < 6000000),
+  maj timestamptz not null default now()
+);
+alter table public.sauvegardes_mail enable row level security;
+revoke all on public.sauvegardes_mail from anon;
+grant select, insert, update on public.sauvegardes_mail to authenticated;
+create policy sm_lire on public.sauvegardes_mail for select to authenticated using ((select auth.uid()) = user_id);
+create policy sm_creer on public.sauvegardes_mail for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy sm_maj on public.sauvegardes_mail for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

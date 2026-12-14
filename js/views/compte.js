@@ -9,6 +9,7 @@ import { profile, levelInfo } from '../game.js';
 import { myId, prettyId } from './amis.js';
 import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
 import { locale, tx } from '../i18n.js';
+import { mailOn, mailSession, sendCode, checkCode, signOut, uploadNow, fetchRemote, unpack } from '../mail.js';
 
 const ITER = 150000;
 const MIN = 8;
@@ -254,10 +255,36 @@ function boxInner() {
     </div>`;
 }
 
-export function accountSectionHTML() {
-  return `<div class="card acct" id="compte-box">${boxInner()}</div>`;
+/* ---------- Récupération par e-mail (js/mail.js) ---------- */
+
+let mailStep = null, mailAddr = '';
+function mailInner() {
+  const m = mailSession();
+  if (!m) {
+    if (mailStep === 'code') return `
+      <p class="small">${tx('Un code à 6 chiffres vient d’être envoyé à {mail}. Tapez-le ici (pensez aux courriers indésirables).', { mail: `<b>${esc(mailAddr)}</b>` })}</p>
+      <input class="text-input" id="mail-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="${tx('Code reçu par e-mail')}" aria-label="${tx('Code reçu par e-mail')}">
+      <div class="row-center"><button class="btn" data-act="mail-check">${tx('Valider')}</button><button class="link" data-act="mail-mode" data-mode="">${tx('Annuler')}</button></div>`;
+    return `
+      <p class="small"><b>${tx('Récupération par e-mail')}</b><br><span class="muted">${tx('Ajoutez votre e-mail : si vous perdez votre téléphone ou votre mot de passe, un code reçu par e-mail vous rend votre progression. Elle est alors lisible par le serveur (non chiffrée avec un mot de passe).')}</span></p>
+      <input class="text-input" id="mail-addr" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${tx('Votre adresse e-mail')}" aria-label="${tx('Votre adresse e-mail')}" value="${esc(mailAddr)}">
+      <div class="row-center"><button class="btn" data-act="mail-send">${tx('Recevoir un code')}</button></div>`;
+  }
+  const msg = m.err === 'session' ? tx('connexion expirée : reconnectez-vous') : m.err ? tx('pas de connexion pour l’instant, nouvel essai bientôt') : m.at ? `${tx('à jour')} · ${agoMin(m.at)}` : tx('première sauvegarde en cours…');
+  return `
+    <p class="small ${m.err ? 'ko-text' : ''}"><b>${tx('Récupération par e-mail')}</b> : ${esc(m.email)}<br><span class="muted">${msg}</span></p>
+    <div class="acct-actions">
+      <button class="btn ghost" data-act="mail-now">${tx('Sauvegarder maintenant')}</button>
+      <button class="link" data-act="mail-restore">${tx('Récupérer ma progression')}</button>
+      <button class="link" data-act="mail-out">${tx('Retirer cet e-mail de cet appareil')}</button>
+    </div>`;
 }
-const redraw = () => { const box = $('#compte-box'); if (box) box.innerHTML = boxInner(); };
+const mailBox = () => (mailOn() ? `<div class="card acct" id="mail-box">${mailInner()}</div>` : '');
+
+export function accountSectionHTML() {
+  return `<div class="card acct" id="compte-box">${boxInner()}</div>${mailBox()}`;
+}
+const redraw = () => { const box = $('#compte-box'); if (box) box.innerHTML = boxInner(); const mb = $('#mail-box'); if (mb) mb.innerHTML = mailInner(); };
 
 // Depuis l'inscription (nouvel appareil) : lier directement
 export function openLinkSheet() {
@@ -284,15 +311,53 @@ export async function readKeyFile(input) {
 }
 
 // Remplace la progression de cet appareil par celle du compte
-function restore(obj, who) {
-  if (!confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: who }))) return;
+function restore(obj, who, asked = false) {
+  if (!asked && !confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: who }))) return;
   running = true; clearTimeout(timer); // plus aucun envoi : il partirait avec la clé de l'ancien compte
+  const mailKeep = localStorage.getItem('zhongwen_mailSess');
   Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
   Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
+  if (mailKeep) localStorage.setItem('zhongwen_mailSess', mailKeep);
   location.reload();
 }
 
+const mailErr = e => toast(e?.message === 'limite' ? tx('Trop d’envois : réessayez dans quelques minutes.') : e?.message === 'code' ? tx('Code incorrect ou expiré.') : e?.message === 'refus' ? tx('Adresse refusée par le serveur.') : tx('Pas de connexion : réessayez dans un moment.'));
+const mailWho = row => tx('la sauvegarde du {date}', { date: new Date(row.maj).toLocaleDateString(locale) });
+
 export const compteActions = {
+  'mail-mode'(el) { mailStep = el.dataset.mode || null; redraw(); },
+  async 'mail-send'() {
+    const mail = val('mail-addr').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { toast(tx('Adresse e-mail invalide.')); return; }
+    mailAddr = mail;
+    try { await sendCode(mail); mailStep = 'code'; redraw(); } catch (e) { mailErr(e); }
+  },
+  async 'mail-check'() {
+    const code = val('mail-code').replace(/\D/g, '');
+    if (code.length < 6) { toast(tx('Tapez les 6 chiffres reçus par e-mail.')); return; }
+    try {
+      await checkCode(mailAddr, code);
+      mailStep = null;
+      const row = await fetchRemote();
+      // Une sauvegarde existe déjà pour cet e-mail : on propose de la reprendre ; sinon cet appareil devient la sauvegarde
+      if (row && confirm(tx('Une sauvegarde existe pour cet e-mail ({qui}). OK : remplacer la progression de cet appareil par elle. Annuler : garder cet appareil et remplacer la sauvegarde en ligne.', { qui: mailWho(row) }))) {
+        restore(await unpack(row.donnees), mailWho(row), true);
+        return;
+      }
+      await uploadNow();
+      toast(tx('E-mail enregistré. Votre progression est sauvegardée.'));
+    } catch (e) { mailErr(e); }
+    redraw();
+  },
+  async 'mail-now'() { toast(tx('Sauvegarde en cours…')); await uploadNow(); redraw(); },
+  async 'mail-restore'() {
+    try {
+      const row = await fetchRemote();
+      if (!row) { toast(tx('Aucune sauvegarde pour cet e-mail.')); return; }
+      restore(await unpack(row.donnees), mailWho(row));
+    } catch (e) { mailErr(e); }
+  },
+  'mail-out'() { if (confirm(tx('Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.'))) { signOut(); mailStep = null; redraw(); } },
   'acct-mode'(el) { mode = el.dataset.mode || null; lastKey = null; redraw(); },
   async 'acct-create'() {
     const p = await newPasswordOK();
