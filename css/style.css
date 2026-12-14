@@ -4217,3 +4217,19 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .fiche-paper + .row-center.no-print { position: sticky; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 7; padding: 10px 0;
   background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .fiche-paper + .row-center .btn { min-height: 46px; }
+
+/* Boutique : grille à 2 colonnes, grandes images sur fond teinté */
+.shop-grid2 { gap: 12px; }
+.shop-tile { padding: 0 0 12px; overflow: hidden; gap: 3px; min-height: 196px; }
+.shop-tile > b, .shop-tile > small, .shop-tile > .price, .shop-tile > .tag { margin-left: 8px; margin-right: 8px; }
+.shop-tile > b { margin-top: 8px; font-size: 14.5px; }
+.shop-tile .shop-art, .shop-tile .swatch, .shop-tile .garden-seal, .shop-tile .avatar-medal {
+  margin: 0 0 2px; }
+.shop-tile .shop-art { width: 100%; height: 112px; font-size: 84px; border-radius: 0;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 12%, var(--surface)), color-mix(in srgb, var(--accent) 5%, var(--surface-2))); }
+.shop-tile .shop-art svg.art { width: 84px; height: 84px; }
+.shop-tile .swatch, .shop-tile .garden-seal { width: 100%; height: 112px; border-radius: 0; font-size: 44px; }
+.shop-tile .avatar-medal { margin: 14px auto 6px; transform: scale(1.18); }
+.shop-tile .promo-tag { z-index: 2; }
+.shop-grid2 .shop-tile, .shop-grid2.k-snack .shop-tile, .shop-grid2.k-objet .shop-tile { padding-top: 0; }
+.shop-tile .avatar-medal { margin: 20px auto 10px; } .shop-tile .garden-seal { margin: 0; }
