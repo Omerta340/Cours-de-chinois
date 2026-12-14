@@ -3953,3 +3953,61 @@ body {
 .sheet-panel { border-radius: 28px; background: linear-gradient(180deg, color-mix(in srgb, var(--v-ciel-b) 35%, var(--bg)) 0, var(--bg) 90px); }
 .text-input { border-radius: 14px; background: var(--surface); }
 @media (prefers-reduced-motion: reduce) { .btn, .opt, .tab-ic { transition: none; } }
+
+/* ---- Écran par écran ---- */
+
+/* Jouer : chaque tuile prend une couleur du jardin */
+.game-tile { border: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--tile-b, var(--line)) 55%, transparent), var(--shadow); }
+.game-tile::after { background: radial-gradient(circle, rgba(255,255,255,.65), transparent 70%); opacity: .9; width: 110px; height: 110px; }
+.game-tile:nth-child(6n+1) { --tile-a: #ffe9d6; --tile-b: #ff6a45; }
+.game-tile:nth-child(6n+2) { --tile-a: #dff4ff; --tile-b: #26c6f0; }
+.game-tile:nth-child(6n+3) { --tile-a: #e6f8d8; --tile-b: #5cba4f; }
+.game-tile:nth-child(6n+4) { --tile-a: #fff2c4; --tile-b: #e9a92c; }
+.game-tile:nth-child(6n+5) { --tile-a: #ffe0ee; --tile-b: #f0508e; }
+.game-tile:nth-child(6n) { --tile-a: #d9f3ef; --tile-b: #2a8f86; }
+.game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-a, var(--surface)) 100%, var(--surface)), var(--surface) 95%); }
+.game-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tile-b, var(--line)) 55%, transparent), var(--shadow); }
+.game-tile b { color: color-mix(in srgb, var(--tile-b, var(--ink)) 45%, var(--ink)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-b, #444) 22%, var(--surface)), var(--surface) 95%); } }
+:root[data-theme="dark"] .game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-b, #444) 22%, var(--surface)), var(--surface) 95%); }
+
+/* Apprendre : sceaux de leçon et unités en couleurs */
+.lesson-seal { border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.lesson-row.done .lesson-seal, .unit.is-done .lesson-seal { background: linear-gradient(180deg, var(--v-vert-a), var(--v-vert-b)); box-shadow: 0 3px 0 #2a7a30; }
+.lesson-row.next .lesson-seal, .unit.open:not(.is-done) .lesson-seal {
+  background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); box-shadow: 0 3px 0 #8f1f1a, 0 0 0 4px rgba(255, 106, 69, .22);
+}
+.lesson-row.next { box-shadow: 0 0 0 2px var(--v-or-a), var(--shadow); }
+.unit { border-radius: 20px; }
+.unit-dots i.on { background: linear-gradient(180deg, var(--v-vert-a), var(--v-vert-b)); }
+
+/* Explorer : vignettes à fond coloré et reflet */
+.pin-media { border-radius: 24px; box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 80%, transparent), var(--shadow); }
+.pin-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.28), transparent 45%); pointer-events: none; }
+.pin:active .pin-media { transform: translateY(3px); }
+.ex-chip { border-radius: 999px; box-shadow: 0 2px 0 var(--line); }
+.ex-chip.on { background: linear-gradient(180deg, var(--v-teal-a), var(--v-teal-b)); color: #fff; border-color: var(--v-teal-b); }
+.ex-search { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 var(--line); }
+.ex-res { border-radius: 18px; }
+
+/* Boutique : articles en relief, pièces dorées */
+.shop-item { border-radius: 20px; box-shadow: 0 3px 0 var(--line), var(--shadow); }
+.shop-item.on { box-shadow: 0 0 0 2px var(--v-or-b), 0 3px 0 var(--v-or-b); }
+.coins-pill { background: linear-gradient(180deg, #fff6cf, #ffe07a); color: #6a4a00; font-weight: 700; box-shadow: 0 2px 0 #e9a92c, inset 0 1px 0 #fff; }
+.tag { border-radius: 999px; }
+.tag.own { background: linear-gradient(180deg, var(--v-vert-a), var(--v-vert-b)); color: #fff; }
+.promo-tag { background: linear-gradient(180deg, var(--v-rose-a), var(--v-rose-b)); color: #fff; border-radius: 999px; }
+
+/* Profil : médaillon, série, succès */
+.avatar-medal { box-shadow: 0 0 0 3px var(--v-or-a), 0 6px 14px -4px rgba(233, 169, 44, .6); }
+.streak-card, .chart-card { border-radius: 22px; }
+.streak-n { background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.coll-item { border-radius: 18px; box-shadow: 0 3px 0 var(--line); }
+.coll-item.locked { filter: grayscale(.85); opacity: .7; box-shadow: none; }
+
+/* Énergie, défis, lignes */
+.energy-bar { height: 12px; box-shadow: inset 0 1px 2px rgba(0,0,0,.14); }
+.energy-bar i, .energy-bar > * { background: linear-gradient(180deg, #ffe07a, #e9a92c); }
+.challenge.done { background: color-mix(in srgb, var(--v-vert-a) 18%, var(--surface)); }
+.slim-row { border-radius: 18px; box-shadow: 0 3px 0 var(--line); }
+.slim-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
