@@ -4385,3 +4385,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .profile-actions .chip { min-height: 44px; }
 .streak-card { padding-top: 12px; padding-bottom: 12px; }
 .carte-edit .text-input, .carte-edit .btn { min-height: 44px; }
+
+/* Trophées : cartes plus serrées, plus de trophées à l'écran */
+.troph-grid { gap: 8px; }
+.troph { padding: 10px 8px; }
+.troph-cup, .troph-cup svg.cup { width: 64px; height: 64px; }
+.troph-ic { top: 9px; font-size: 20px; }
