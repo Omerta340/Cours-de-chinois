@@ -678,8 +678,65 @@ export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => 
   id: hanzi + '|' + py, hanzi, py, fr, note, theme: t.id,
 })));
 
-// La série : une unité par thème
-// shortcut: une seule unité d'exemple, les 16 unités sont saisies à la tâche 2.3.
+// La série : une unité par thème (introduction, mots, dialogue, points clés, grammaire)
+// keys : les astuces de l’unité ; keyParts : la partie (0 à 2) où chacune apparaît (par défaut 0, 1, 2)
 export const LESSONS = [
-  { id: 'saluer', title: 'Saluer', zh: '问好', theme: 'salut' },
+  { id: 'tons', title: 'Les tons', zh: '声调', kind: 'tones',
+    intro: 'Tout commence par l’oreille : en chinois, la mélodie de la voix change le sens des mots. Écoutez les 4 tons, puis reconnaissez-les.' },
+  { id: 'saluer', title: 'Saluer', zh: '问好', theme: 'salut', keys: ["你好 se prononce « ní hǎo » : deux 3e tons de suite, le premier devient un 2e ton.", "吗 à la fin d’une phrase en fait une question oui/non : 你好吗？", "Pour renvoyer la question (« et toi ? »), on ajoute 呢 : 你呢？"], grammar: [4],
+    dialogue: 'saluer',
+    intro: 'Bonjour, merci, au revoir. Notez que 你好 se dit « ní hǎo » : deux 3e tons se suivent.' },
+  { id: 'presenter', title: 'Se présenter', zh: '介绍', theme: 'gens', keys: ["他 (il) et 她 (elle) se prononcent de la même façon : tā.", "们 marque le pluriel des personnes : 我们, 你们, 他们.", "我叫… = je m’appelle… ; 你叫什么名字？ = comment t’appelles-tu ?"], grammar: [4],
+    dialogue: 'presenter',
+    intro: 'Je, tu, il… Pour le pluriel, il suffit d’ajouter 们 : 我 → 我们.' },
+  { id: 'compter', title: 'Compter', zh: '数字', theme: 'nombres', keys: ["Les nombres s’additionnent : 十一 = 11, 二十 = 20, 二十五 = 25.", "Nombre + classificateur + nom : 三个人, 一本书 (un livre).", "Devant un classificateur, « deux » se dit 两 et non 二 : 两个人."], keyParts: [1,  2,  2], grammar: [1, 2],
+    dialogue: 'acheter',
+    intro: 'Des nombres très logiques : 十一 (dix-un) = 11, 二十 (deux-dix) = 20.' },
+  { id: 'famille', title: 'La famille', zh: '家庭', theme: 'famille', keys: ["Les mots de famille sont souvent redoublés : 爸爸, 妈妈, 哥哥.", "Pour la famille proche, pas besoin de 的 : 我妈妈.", "有 (avoir) se nie avec 没 : 没有."], grammar: [7, 6],
+    dialogue: 'famille',
+    intro: 'La famille et la maison. Beaucoup de mots se redoublent : 爸爸, 妈妈.' },
+  { id: 'temps', title: 'Le temps', zh: '时间', theme: 'temps', keys: ["Le mot de temps se place avant le verbe : 我明天去 (j’y vais demain).", "Jours de la semaine : 星期 + nombre (星期一 = lundi).", "Une date va du plus grand au plus petit : année, mois, jour."], keyParts: [0,  1,  1], grammar: [0, 3],
+    dialogue: 'temps',
+    intro: 'Dates, heures et météo. Les jours se comptent : 星期一 (semaine-un) = lundi.' },
+  { id: 'manger', title: 'Manger', zh: '吃饭', theme: 'manger', keys: ["想 + verbe = avoir envie de : 我想喝茶 (j’ai envie de boire du thé).", "好 + verbe donne un adjectif : 好吃 (bon), 好看 (joli).", "Les trois repas : 早饭, 午饭, 晚饭."], grammar: [3],
+    dialogue: 'restaurant',
+    intro: 'Au restaurant, 想 + verbe veut dire « avoir envie de » : c’est ainsi qu’on commande poliment.' },
+  { id: 'lieux', title: 'Se repérer', zh: '地方', theme: 'lieux', keys: ["在 + lieu = être à : 我在北京 (je suis à Pékin).", "Le repère vient d’abord : 学校后面 = derrière l’école.", "哪儿 = où ? ; 这儿 = ici ; 那儿 = là-bas."], grammar: [3, 4],
+    dialogue: 'chemin',
+    intro: 'Pour dire où se trouve une chose : 在 + lieu. « Devant » (前面) et « derrière » (后面) se placent après le repère.' },
+  { id: 'verbes', title: 'Agir', zh: '动词', theme: 'verbes', keys: ["Le verbe ne se conjugue jamais : 我去, 他去, 我们去.", "了 après le verbe indique une action accomplie : 我看了 (j’ai regardé).", "会 = savoir faire (appris) ; 能 = pouvoir (en être capable)."], grammar: [0, 6],
+    dialogue: 'projets',
+    intro: 'Aucune conjugaison : « je vais », « tu vas », « il ira » se disent tous 去.' },
+  { id: 'questions', title: 'Questionner', zh: '问题', theme: 'mots', keys: ["Le mot interrogatif prend la place de la réponse : 这是什么？", "谁 = qui, 什么 = quoi, 哪儿 = où, 几 / 多少 = combien.", "为什么 = pourquoi ; on répond avec 因为… 所以…"], grammar: [4],
+    dialogue: 'questions',
+    intro: 'On remplace le mot inconnu par 什么 (quoi), 谁 (qui) ou 哪儿 (où), sans toucher à l’ordre des mots.' },
+  { id: 'decrire', title: 'Décrire', zh: '描述', theme: 'objets', keys: ["很 est presque obligatoire devant un adjectif seul : 很大, 很小.", "不太 + adjectif = pas très… : 不太贵.", "Pas de 是 devant un adjectif : 我很高兴, 电脑很贵."], grammar: [5],
+    dialogue: 'decrire',
+    intro: 'Adjectifs et objets du quotidien. Devant un adjectif, on dit 很 et non 是.' },
+  { id: 'corps', title: 'Le corps', zh: '身体', theme: 'corps', keys: ["Partie du corps + 疼 = avoir mal à… : 头疼.", "了 en fin de phrase signale un changement : 我感冒了.", "应该 = devoir (il faudrait) : 你应该休息."], keyParts: [0,  2,  2], grammar: [6],
+    dialogue: 'medecin',
+    intro: 'Le corps et la santé. « J’ai mal à la tête » se dit 头疼, littéralement « tête-mal ».' },
+  { id: 'couleurs', title: 'Couleurs', zh: '颜色', theme: 'couleurs', keys: ["Les couleurs prennent souvent 色 : 红色, 白色.", "Adjectif + 的 = celui qui est… : 红色的 = le rouge.", "太 + adjectif + 了 = trop… : 太贵了！"], grammar: [5],
+    dialogue: 'vetements',
+    intro: 'Couleurs et vêtements. Avec 的, un adjectif devient un nom : 红色的 = « le rouge ».' },
+  { id: 'transports', title: 'Voyager', zh: '旅游', theme: 'transports', keys: ["坐 + transport = prendre : 坐地铁, 坐火车.", "离 = être éloigné de : 这儿离机场很远.", "怎么走？ = comment y va-t-on ?"], keyParts: [0,  2,  2], grammar: [3],
+    dialogue: 'metro',
+    intro: 'Se déplacer. On « s’assoit » dans un transport : 坐地铁 = prendre le métro.' },
+  { id: 'loisirs', title: 'Loisirs', zh: '爱好', theme: 'loisirs', keys: ["喜欢 + verbe = aimer faire : 喜欢游泳.", "一起 (ensemble) se place avant le verbe : 一起去.", "吧 en fin de phrase = proposition : 我们走吧！"], grammar: [3],
+    dialogue: 'weekend',
+    intro: 'Sports et loisirs. 吧 en fin de phrase transforme une phrase en proposition : « Allons-y ! »' },
+  { id: 'travail', title: 'À l’école', zh: '学校', theme: 'travail', keys: ["了 = changement d’état : 我懂了 (ça y est, j’ai compris).", "Verbe + 好 = action menée à bien : 准备好了.", "知道 = savoir une information ; 会 = savoir faire."], grammar: [0],
+    dialogue: 'ecole',
+    intro: 'En classe. 了 marque un changement : 我懂了 = « ça y est, j’ai compris ».' },
 ];
+
+export const PARTS = 4; // 3 parties d'exercices + le brevet de l'unité
+
+// Les 15 premiers mots du thème de l'unité, répartis en 3 parties (les autres arrivent ensuite dans les révisions)
+export const UNIT_SIZE = 15;
+export const unitWords = u => (u.theme ? WORDS.filter(w => w.theme === u.theme).slice(0, UNIT_SIZE) : []);
+export function partWords(u, p) {
+  const ws = unitWords(u);
+  const cut = i => Math.round((ws.length * i) / 3);
+  return ws.slice(cut(p), cut(p + 1));
+}
