@@ -146,7 +146,7 @@ export function prizeSheet(title, prize) {
 
 export const extrasActions = {
   'energy-open'() { openSheet(energySheetHTML()); },
-  'bao-garderobe'() { const st = stageOf(); openWardrobe(baoArt(st), st.id); },
+  'bao-garderobe'() { const p = dernierePose || stageOf().id; openWardrobe(`bao-${p}`, p); },
   'energy-feed'(el) {
     const sn = SNACKS.find(x => x.id === el.dataset.id);
     if (!sn || !feedBao(sn.id)) { toast(tx('Pas assez de pièces… gagnez-en avec la série et l’entraînement !')); return; }

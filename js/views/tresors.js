@@ -73,7 +73,8 @@ function wardrobeHTML() {
     </div>`;
 }
 // Bao est dessiné dans sa pose du moment (selon son énergie)
-export function openWardrobe(artId, pose) { wardrobeBao = [artId, pose]; openSheet(wardrobeHTML()); }
+let wardrobeStart = wardrobeBao;
+export function openWardrobe(artId, pose) { wardrobeStart = wardrobeBao = [artId, pose]; openSheet(wardrobeHTML()); }
 const refreshWardrobe = () => { const el = document.querySelector('#sheet-content .wardrobe'); if (el) el.outerHTML = wardrobeHTML(); };
 
 /* ---------- Vitrine ---------- */
@@ -205,7 +206,12 @@ export const tresorsActions = {
   },
   'tresor-close'() { closeSheet(); },
   'bao-porter'(el) { toggleBaoTenue(el.dataset.id); refreshWardrobe(); rerender(); },
-  'bao-pose'(el) { setBaoPose(el.dataset.id, el.dataset.g); refreshWardrobe(); rerender(); },
+  'bao-pose'(el) {
+    const { id, g } = el.dataset;
+    setBaoPose(id, g);
+    // L'aperçu montre la pose touchée ; « Automatique » revient à la pose du moment (ou à la pose de base de l'état)
+    const base = POSES_GROUPES[g][0][0];
+    wardrobeBao = id ? [`bao-${id}`, id] : groupeDePose(wardrobeStart[1]) === g ? wardrobeStart : [`bao-${base}`, base]; refreshWardrobe(); rerender(); },
   'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },
 };
