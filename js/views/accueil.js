@@ -30,11 +30,15 @@ export function viewAccueil() {
   // Le proverbe du jour tient sur une ligne, après.
   // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
   const due = dueWords().length > 0;
-  return started
-    ? `${installBanner()}${mascotHTML()}${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}
-       <div class="slim-list">${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>${resumeHTML()}`
-    : `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
+  // Trois temps, avec un titre chacun : ce qu'il y a à faire, le jour en cours, à découvrir
+  const sec = (title, html) => (html.trim() ? `<h3 class="ac-sec">${title}</h3>${html}` : '');
+  if (!started) return `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
+  return `${installBanner()}${mascotHTML()}`
+    + sec(tx('À faire'), `${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}`)
+    + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}`)
+    + sec(tx('À découvrir'), `<div class="slim-list">${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
+    + resumeHTML();
 }
 
 /* ---------- Révisions du jour ---------- */

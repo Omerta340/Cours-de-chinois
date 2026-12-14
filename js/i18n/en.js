@@ -2539,4 +2539,7 @@ export default {
   "Nouvelle mascotte !": "New mascot!",
   "La choisir comme mascotte": "Pick as my mascot",
   "Plus tard": "Later",
+  "À faire": "To do",
+  "Aujourd’hui": "Today",
+  "À découvrir": "To discover",
 };

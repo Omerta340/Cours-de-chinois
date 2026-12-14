@@ -2539,4 +2539,7 @@ export default {
   "Nouvelle mascotte !": "Neues Maskottchen!",
   "La choisir comme mascotte": "Als Maskottchen wählen",
   "Plus tard": "Später",
+  "À faire": "Zu tun",
+  "Aujourd’hui": "Heute",
+  "À découvrir": "Zu entdecken",
 };

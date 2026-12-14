@@ -4168,3 +4168,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .resume-x { width: 44px; height: 44px; }
 .resume-pill.inline { box-shadow: var(--shadow); }
 @media (max-width: 360px) { .pin-media { height: 104px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 180px; } .pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 140px; } }
+
+/* Accueil sur smartphone : trois temps, lignes plus faciles à toucher */
+.ac-sec { display: flex; align-items: center; gap: 10px; margin: 18px 2px 8px; font-family: var(--title-font); font-size: 17px; }
+.ac-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.slim-row { min-height: 52px; }
+.review-card .btn { min-height: 46px; }
