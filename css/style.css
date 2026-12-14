@@ -4276,3 +4276,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .ami-input { min-height: 96px; font-size: 16px; }
 .ami-me .btn, .ami-add .btn { min-height: 48px; }
 .ami-me, .ami-add { margin-top: 12px; }
+
+/* Réglages : bandeau du sommaire plus bas, pour que les catégories remontent */
+.set-hero { margin-bottom: 8px; padding: 12px 20px 22px; }
+.set-hero::after { height: 40px; }
+.set-hero-sun { top: 14px; width: 30px; height: 30px; right: 64px; }
+.set-hero-seal { top: 14px; font-size: 13px; }
+.settings .set-hero h2 { font-size: 22px; }
+.set-hero p { display: none; }
