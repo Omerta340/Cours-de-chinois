@@ -4333,3 +4333,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .garden-sheet:not(.village-sheet) .garden-title h2 { font-size: 20px; margin: 0 0 4px; }
 .garden-sheet:not(.village-sheet) .garden-harvest { padding: 8px 12px; margin: 6px 0; }
 .garden-sheet:not(.village-sheet) .garden-how summary { min-height: 40px; }
+
+/* Fiches : en-tête plus bas, les fiches remontent */
+.fiches-intro { display: none; }
+.fiche-all { min-height: 56px; padding-top: 8px; padding-bottom: 8px; margin-bottom: 4px; }
+.fiche-all + .ac-sec { margin-top: 10px; }

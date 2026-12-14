@@ -38,7 +38,7 @@ export function fichesSectionHTML() {
   const done = LESSONS.filter(l => isLessonDone(l.id)).length;
   return `
     <section>
-      <p class="muted section-sub">${done ? tx('{n} fiche débloquée · chaque unité terminée débloque sa fiche.|{n} fiches débloquées · chaque unité terminée débloque sa fiche.', { n: done }) : tx('Chaque unité terminée de la série débloque sa fiche de révision.')}</p>
+      <p class="muted section-sub fiches-intro">${done ? tx('{n} fiche débloquée · chaque unité terminée débloque sa fiche.|{n} fiches débloquées · chaque unité terminée débloque sa fiche.', { n: done }) : tx('Chaque unité terminée de la série débloque sa fiche de révision.')}</p>
       <button class="card fiche-all" data-act="fiche-open" data-id="mots" ${seen ? '' : 'disabled'}>
         ${sealHTML('词汇')}
         <span><b>${tx('Tous mes mots')}</b><br><span class="small muted">${tx('{n} mot déjà rencontré, classés par thème|{n} mots déjà rencontrés, classés par thème', { n: seen })}</span></span>
