@@ -240,7 +240,7 @@ export function viewAmis() {
   const canPaste = !!navigator.clipboard?.readText;
   const how = `<details class="coll-more garden-how"><summary>${tx('Comment ça marche ?')}</summary><p class="muted small">${syncOn()
       ? tx('Ajoutez vos amis une seule fois avec leur code : ensuite, leurs progrès se mettent à jour tout seuls. Comparez-vous et encouragez-vous !')
-      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p></details>`;
+      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p>${p ? `<p class="small muted">${syncOn() ? tx('Votre pseudo, votre image et vos chiffres de progrès sont aussi publiés en ligne, pour vos amis seulement (ils ne sont lisibles qu’avec votre numéro d’ami).') : tx('Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.')}</p>` : ''}</details>`;
   const meCard = `
     <div class="card ami-me">
       <p class="eyebrow">${tx('Ma carte d’ami')}</p>
@@ -253,7 +253,7 @@ export function viewAmis() {
           <button class="btn" data-act="amis-share">${art('envoyer')} ${tx('Envoyer mon code')}</button>
           <button class="btn ghost" data-act="amis-copy">${tx('Copier')}</button>
         </div>
-        <p class="small muted">${syncOn() ? tx('Votre pseudo, votre image et vos chiffres de progrès sont aussi publiés en ligne, pour vos amis seulement (ils ne sont lisibles qu’avec votre numéro d’ami).') : tx('Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.')}</p>`
+      `
       : `<p>${tx('Pour avoir un code d’ami, inscrivez-vous d’abord au registre impérial avec un pseudo.')}</p>
         <button class="btn" data-act="amis-register">${tx('M’inscrire')}</button>`}
     </div>

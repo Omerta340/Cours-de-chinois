@@ -4316,3 +4316,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .coll-tabs { padding-top: 4px; padding-bottom: 4px; }
 .coll-tabs button { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
 .coll-body > p.small.muted { display: none; }
+
+/* Amis : cartes plus basses, le classement remonte */
+.ami-me, .ami-add { padding: 12px 14px; }
+.ami-steps { margin: 4px 0 8px; padding-left: 18px; }
