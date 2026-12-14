@@ -69,6 +69,24 @@ export const GARDEN = [
   { id: 'louchuang', hz: '漏窗', py: 'lou4 chuang1', fr: tx('Mur à fenêtres ajourées'), need: ['brevets', 5], price: 200 },
   { id: 'cascade', hz: '瀑布', py: 'pu4 bu4', fr: tx('Cascade'), need: ['level', 18], price: 260 },
   { id: 'shuixie', hz: '水榭', py: 'shui3 xie4', fr: tx('Pavillon sur l’eau'), need: ['level', 22], price: 280 },
+  // Encore plus de trouvailles
+  { id: 'hirondelles', hz: '燕子', py: 'yan4 zi5', fr: tx('Hirondelles'), need: ['streak', 4], price: 60 },
+  { id: 'camelia', hz: '山茶花', py: 'shan1 cha2 hua1', fr: tx('Camélia'), need: ['words', 25], price: 70 },
+  { id: 'guqin', hz: '古琴', py: 'gu3 qin2', fr: tx('Cithare guqin'), need: ['scrolls', 1], price: 120 },
+  { id: 'tambour', hz: '战鼓', py: 'zhan4 gu3', fr: tx('Tambour de fête'), need: ['fetes', 1], price: 90 },
+  { id: 'ombrelle', hz: '油纸伞', py: 'you2 zhi3 san3', fr: tx('Ombrelle de papier huilé'), need: ['stories', 1], price: 60 },
+  { id: 'jarre', hz: '陶罐', py: 'tao2 guan4', fr: tx('Jarre de céramique'), need: ['lessons', 4], price: 70 },
+  { id: 'gong', hz: '铜锣', py: 'tong2 luo2', fr: tx('Gong de bronze'), need: ['scenes', 2], price: 100 },
+  { id: 'puits', hz: '水井', py: 'shui3 jing3', fr: tx('Puits de pierre'), need: ['lessons', 7], price: 110 },
+  { id: 'epouvantail', hz: '稻草人', py: 'dao4 cao3 ren2', fr: tx('Épouvantail'), need: ['games', 2], price: 80 },
+  { id: 'cerisier', hz: '樱花树', py: 'ying1 hua1 shu4', fr: tx('Cerisier en fleurs'), need: ['words', 60], price: 150 },
+  { id: 'narcisses', hz: '水仙', py: 'shui3 xian1', fr: tx('Narcisses'), need: ['tones', 30], price: 60 },
+  { id: 'singe', hz: '猴子', py: 'hou2 zi5', fr: tx('Singe'), need: ['stories', 5], price: 130 },
+  { id: 'bocal', hz: '金鱼缸', py: 'jin1 yu2 gang1', fr: tx('Bocal de poissons rouges'), need: ['tones', 60], price: 90 },
+  { id: 'crapaud', hz: '金蟾', py: 'jin1 chan2', fr: tx('Crapaud porte-bonheur'), need: ['streak', 12], price: 170 },
+  { id: 'cloche', hz: '铜钟', py: 'tong2 zhong1', fr: tx('Cloche de bronze'), need: ['brevets', 2], price: 160 },
+  { id: 'buffle', hz: '水牛', py: 'shui3 niu2', fr: tx('Buffle d’eau'), need: ['level', 12], price: 190 },
+  { id: 'paifang', hz: '牌坊', py: 'pai2 fang1', fr: tx('Arche porte-bonheur'), need: ['lessons', 14], price: 240 },
 ];
 
 const HINTS = {

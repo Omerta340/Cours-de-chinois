@@ -933,7 +933,9 @@ function renard() {
     <path d="M-4 0v-3M3 0v-3" stroke="#3a2a1a" stroke-width="2" stroke-linecap="round"/>`;
 }
 
+import { PLUS, PLUS_ORDER } from './jardin-plus.js';
 export const ITEMS = {
+  ...PLUS,
   arcenciel: { x: 820, y: 190, draw: arcenciel, box: [-382, -172, 764, 176], sky: true },
   dragon: { x: 960, y: 44, draw: dragon, box: [-82, -24, 154, 34], sky: true },
   phenix: { x: 1120, y: 64, draw: phenix, box: [-26, -20, 74, 50], sky: true },
@@ -1036,7 +1038,7 @@ export function visitBubble(id) {
 }
 // Ordre de dessin : du fond vers l'avant
 export const ORDER = ['arcenciel', 'dragon', 'phenix', 'cerfvolant', 'grue', 'kongming', 'cascade', 'pecher', 'ginkgo', 'osmanthe', 'erable', 'louchuang', 'pagode', 'cerf', 'pies', 'prunier', 'pierre', 'table', 'the', 'lanterne', 'portelune', 'lions', 'pavillon', 'lampions',
-  'saule', 'pont', 'lotus', 'canards', 'barque', 'grenouille', 'tortue', 'bambou', 'panda', 'palissade', 'lapin', 'chrysanthemes', 'pivoines', 'pin', 'paon', 'encens', 'shuixie', 'zigzag', 'glycine', 'cage', 'bonsai', 'orchidee', 'balancoire', 'libellules', 'papillons', 'lucioles'];
+  'saule', 'pont', 'lotus', 'canards', 'barque', 'grenouille', 'tortue', 'bambou', 'panda', 'palissade', 'lapin', 'chrysanthemes', 'pivoines', 'pin', 'paon', 'encens', 'shuixie', 'zigzag', 'glycine', 'cage', 'bonsai', 'orchidee', 'balancoire', 'libellules', 'papillons', 'lucioles', ...PLUS_ORDER];
 
 // Un élément à sa place dans le rouleau (ou seul dans sa vignette)
 export function drawItem(id, ctx) {

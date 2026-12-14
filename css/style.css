@@ -4011,3 +4011,26 @@ body {
 .challenge.done { background: color-mix(in srgb, var(--v-vert-a) 18%, var(--surface)); }
 .slim-row { border-radius: 18px; box-shadow: 0 3px 0 var(--line); }
 .slim-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+
+/* Accueil : le jardin en vitrine, rappel du jour et défis en relief */
+.garden-card { border-radius: 26px; padding: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--v-ciel-b) 45%, var(--surface)), var(--surface)); }
+.garden-card::before { display: none; }
+.garden-scroll, .garden-svg { border-radius: 18px; box-shadow: 0 0 0 2px #fff, 0 6px 16px -6px rgba(20, 70, 60, .4); }
+.garden-head b { color: var(--v-teal-b); }
+.review-card { background: linear-gradient(135deg, color-mix(in srgb, var(--v-or-a) 38%, var(--surface)), var(--surface) 70%); }
+.review-card h3 { color: color-mix(in srgb, var(--v-rouge-b) 70%, var(--ink)); }
+.challenges { background: linear-gradient(160deg, color-mix(in srgb, var(--v-vert-a) 18%, var(--surface)), var(--surface) 70%); }
+.challenge-check { border-radius: 50%; }
+.streak-card { background: linear-gradient(160deg, color-mix(in srgb, var(--v-rose-a) 20%, var(--surface)), var(--surface) 70%); }
+.wk-row, .wk-grid { border-radius: 18px; }
+
+/* Réglages : ciel, sceaux laqués, rangées claires */
+.set-hero { background: linear-gradient(180deg, color-mix(in srgb, var(--v-ciel-a) 45%, transparent), transparent 90%); }
+.set-hero-sun { background: radial-gradient(circle at 40% 38%, #fffbe6, var(--v-or-a) 70%); opacity: .95; }
+.settings .set-card, .settings .set-profile { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 3px 0 var(--line), var(--shadow); }
+.set-seal, .set-hero-seal { background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); box-shadow: 0 2px 0 #8f1f1a, inset 0 1px 0 rgba(255,255,255,.4); }
+.set-val { background: color-mix(in srgb, var(--v-or-a) 40%, var(--surface)); color: #6a4a00; }
+.set-title { color: var(--v-teal-b); }
+.set-pick { border-radius: 18px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .set-title { color: var(--v-teal-a); } }
+:root[data-theme="dark"] .set-title { color: var(--v-teal-a); }
