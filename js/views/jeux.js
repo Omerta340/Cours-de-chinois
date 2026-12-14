@@ -58,7 +58,7 @@ const shortFr = w => w.fr.length <= 22 && !w.fr.includes('(');
 
 function menuHTML() {
   return `
-    <section class="hero">
+    <section class="hero compact">
       <p class="eyebrow">${tx('游戏 · Mini-jeux')}</p>
       <h2>${tx('Apprendre en s’amusant')}</h2>
       <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>

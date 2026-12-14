@@ -1,7 +1,7 @@
 {
  "./": "ca498c74fc",
  "./index.html": "ca498c74fc",
- "./css/style.css": "6a31c477d0",
+ "./css/style.css": "fcb7e7f77f",
  "./fonts/fonts.css": "6d9df372ba",
  "./js/app.js": "463f6dc7a4",
  "./js/core.js": "825bf2faea",
@@ -31,7 +31,7 @@
  "./js/views/lecture.js": "783677bd68",
  "./js/views/report.js": "4f83013bac",
  "./js/views/onboarding.js": "97ea59a43d",
- "./js/views/jeux.js": "f99bf36d36",
+ "./js/views/jeux.js": "240a1de593",
  "./js/views/extras.js": "308440d77e",
  "./js/views/carte.js": "e47e6ffdf9",
  "./js/views/partage.js": "eb7c8ff460",

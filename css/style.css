@@ -4284,3 +4284,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .set-hero-seal { top: 14px; font-size: 13px; }
 .settings .set-hero h2 { font-size: 22px; }
 .set-hero p { display: none; }
+
+/* Mini-jeux : bandeau réduit, les jeux remontent */
+.hero.compact { padding-top: 12px; padding-bottom: 12px; margin-bottom: 4px; }
+.hero.compact h2 { font-size: 20px; margin: 2px 0; }
+.hero.compact p:not(.eyebrow) { display: none; }
+.hero.compact + .ac-sec { margin-top: 12px; }
