@@ -2079,6 +2079,9 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 .ami-empty p { margin: 0; }
 .ami-sheet { display: grid; justify-items: center; text-align: center; gap: 6px; }
 .ami-sheet h2 { margin: 4px 0 0; }
+.ami-head { display: flex; align-items: flex-end; justify-content: center; gap: 14px; }
+.ami-bao { font-size: 84px; line-height: 0; }
+.ami-bao svg.art { width: 1em; height: 1em; }
 .ami-sheet .btn.wide { width: 100%; }
 .ami-grade { display: flex; align-items: center; gap: 8px; }
 .ami-tip { margin: 6px 0 0; }

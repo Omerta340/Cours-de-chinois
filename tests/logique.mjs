@@ -43,6 +43,10 @@ await test('codes d’ami : un code trafiqué est refusé ou borné', () => {
   const c = findCard(code({ v: 1, i: 'ABCD2345', n: 'A\u0000'.repeat(40), x: 1e12, s: -5, a: 'pirate', d: 9e9 }));
   assert.equal(c.x, 1e8); assert.equal(c.s, 0); assert.equal(c.a, 'panda');
   assert.ok(c.n.length <= 24 && !/\u0000/.test(c.n)); assert.ok(c.d <= day0);
+  const b = findCard(code({ v: 1, i: 'ABCD2345', p: 'robot', h: ['pirate', 'hutoumao', 'douli', 'yanjing'] }));
+  assert.equal(b.p, null, 'pose inconnue refusée');
+  assert.deepEqual(b.h, { dessus: 'hutoumao' }, 'accessoires inventés refusés, un seul par couche');
+  assert.equal(findCard(code({ v: 1, i: 'ABCD2345', p: 'ronfle' })).p, 'ronfle');
 });
 
 await test('sauvegarde : chiffrée puis relue, les données reviennent à l’identique', async () => {

@@ -16,8 +16,8 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 
 // Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
 const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)', affale: 'rotate(16 48 46) translate(2 5)', eventail: 'rotate(6 48 46) translate(0 2)', ame: 'rotate(9 48 46) translate(0 2)' };
-export function baoFigure(artId, pose) {
-  const t = baoTenue();
+export function baoFigure(artId, pose, tenue = baoTenue()) {
+  const t = tenue;
   const layer = (id, l) => {
     const s = `art/tresors/porte-${id}-${l}.webp`;
     const tr = l === 'dessus' && POSE[pose] ? ` transform="${POSE[pose]}"` : '';
