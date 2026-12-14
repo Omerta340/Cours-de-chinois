@@ -35,6 +35,22 @@ function tone(freq, start, dur, { type = 'sine', gain = 0.18, slide = 0 } = {}) 
   o.stop(t + dur + 0.05);
 }
 
+// Souffle filtré (frottement, coup de vent) : bruit blanc passé dans un filtre qui glisse de f1 à f2
+function swish(start, dur, f1, f2, gain = 0.1) {
+  const a = ctx();
+  if (!a) return;
+  const t = a.currentTime + start;
+  const buf = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * dur)), a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / d.length);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.value = gain;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t);
+}
+
 // Gamme pentatonique chinoise (gōng, shāng, jué, zhǐ, yǔ)
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880];
 
@@ -51,6 +67,17 @@ const SOUNDS = {
     [[110, 0.25], [164.8, 0.12], [220.5, 0.1], [293, 0.06], [415, 0.04]].forEach(([f, g]) =>
       tone(f, 0, 2.6, { type: 'sine', gain: g, slide: 0.985 }));
   },
+  // Les poses de Bao : un petit son pour chacune
+  'pose-forme'() { tone(PENTA[2], 0, 0.3, { type: 'sine', gain: 0.1 }); tone(PENTA[4], 0.1, 0.4, { type: 'sine', gain: 0.08 }); },
+  // « Ni-hao » : deux notes qui montent et glissent
+  'pose-salut'() { tone(560, 0, 0.16, { type: 'triangle', gain: 0.13, slide: 1.25 }); tone(760, 0.17, 0.26, { type: 'triangle', gain: 0.13, slide: 0.9 }); },
+  'pose-fete'() { PENTA.forEach((f, i) => tone(f * 1.5, i * 0.06, 0.22, { type: 'triangle', gain: 0.09 })); tone(PENTA[4] * 2, 0.34, 0.4, { type: 'sine', gain: 0.07 }); },
+  // Page qu'on tourne, puis un petit « toc »
+  'pose-etude'() { swish(0, 0.22, 2400, 900, 0.1); tone(900, 0.24, 0.05, { type: 'sine', gain: 0.07 }); },
+  // Coup de vent et « hah » grave
+  'pose-kungfu'() { swish(0, 0.18, 600, 3200, 0.16); tone(150, 0.14, 0.22, { type: 'sawtooth', gain: 0.1, slide: 0.6 }); },
+  // « Hmm ? » : une note qui monte
+  'pose-pense'() { tone(330, 0, 0.18, { type: 'sine', gain: 0.1, slide: 0.95 }); tone(420, 0.24, 0.3, { type: 'sine', gain: 0.1, slide: 1.35 }); },
   firecracker() {
     const a = ctx();
     if (!a) return;

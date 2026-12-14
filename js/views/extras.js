@@ -38,10 +38,14 @@ function mascotMessage() {
 
 // En pleine forme, Bao prend la pose qui va avec son message
 const POSE_HUMEUR = { salut: 'salut', soleil: 'salut', fete: 'fete', etoile: 'fete', flamme: 'kungfu', livres: 'etude', sourire: 'pense' };
+let dernierePose = null;
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
   const pose = (st.id === 'forme' || st.id === 'las') && baoPoseChoisie() || st.id === 'forme' && POSE_HUMEUR[m.mood] || st.id;
+  // Un son quand Bao change de pose tout seul (pas au premier affichage)
+  if (dernierePose && dernierePose !== pose) sfx(`pose-${pose}`);
+  dernierePose = pose;
   return `
     <div class="mascot s-${st.id}">
       <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
