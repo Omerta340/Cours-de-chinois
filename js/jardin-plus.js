@@ -75,8 +75,9 @@ function cerisier() {
     <path d="M-8 4l2 -1M6 3l3 -1M-2 5l2 0" stroke="#ffc2dc" stroke-width="2" stroke-linecap="round"/>`;
 }
 function narcisses() {
-  const t = x => `<path d="M${x} 0C${x - 1} -8 ${x - 2} -14 ${x - 3} -20" stroke="#4cb878" stroke-width="2" fill="none" stroke-linecap="round"/><g transform="translate(${x - 3} -22)"><g fill="#fff">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-4" rx="2.6" ry="4" transform="rotate(${a})"/>`).join('')}</g><circle r="2.6" fill="#ffd84a"/></g>`;
-  return `${ombre(14)}<path d="M-14 -2h28l-3 -4h-22z" fill="url(#gv-bois)"/>${t(-8)}${t(0)}${t(8)}`;
+  const t = (x, h, k) => `<path d="M${x} 0C${x} -${h * .4} ${x + k} -${h * .7} ${x + k} -${h}" stroke="#4cb878" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${x} -2C${x - 6} -${h * .5} ${x - 8} -${h * .8} ${x - 7} -${h + 2}" stroke="#7fd68a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <g transform="translate(${x + k} -${h + 4})"><g fill="#fff" stroke="#dfe9e0" stroke-width=".4">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-4" rx="2.8" ry="4" transform="rotate(${a})"/>`).join('')}</g><circle r="2.6" fill="#ffd84a"/><circle r="1.2" fill="#ff9a2a"/></g>`;
+  return `${ombre(14)}<path d="M-14 -2h28l-3 -4h-22z" fill="url(#gv-bois)"/><path d="M-12 -6h24" stroke="#c98a52" stroke-width="1"/>${t(-8, 18, -2)}${t(0, 24, 1)}${t(8, 16, 3)}`;
 }
 function epouvantail() {
   return `${ombre(10)}<path d="M0 0V-34M-16 -26h32" stroke="#8a5a2a" stroke-width="2.4" stroke-linecap="round"/>
@@ -143,7 +144,7 @@ export const PLUS = {
   epouvantail: { x: 1450, y: 238, k: 1.5, draw: epouvantail, box: [-17, -48, 34, 50] },
   puits: { x: 1500, y: 232, k: 1.3, draw: puits, box: [-18, -46, 36, 48] },
   paifang: { x: 1180, y: 214, k: 1.4, draw: paifang, box: [-28, -50, 56, 52] },
-  crapaud: { x: 1002, y: 238, k: 1.4, draw: crapaud, box: [-15, -20, 30, 22] },
+  crapaud: { x: 1002, y: 238, k: 1.4, draw: crapaud, box: [-21, -20, 42, 24] },
   guqin: { x: 70, y: 188, k: 1.4, draw: guqin, box: [-20, -20, 40, 22] },
   buffle: { x: 1370, y: 214, k: 1.3, draw: buffle, box: [-22, -24, 56, 28] },
   camelia: { x: 28, y: 190, k: 1.5, draw: camelia, box: [-14, -30, 28, 32] },

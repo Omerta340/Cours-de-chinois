@@ -423,12 +423,13 @@ function cerf() {
 }
 function grue() {
   return `<g class="gd-bob" style="animation-duration:7s">
-    <path d="M10 0l12 3M10 1l12 5" stroke="#2a2a2a" stroke-width=".8" stroke-linecap="round"/>
-    <ellipse cx="0" cy="0" rx="12" ry="4" fill="url(#gv-blanc)"/>
-    <path d="M8 1l8 3l-6 -1z" fill="#1d1d1d"/>
-    <path d="M-10 -1c-6 -1-10 -1-14 1" stroke="#1d1d1d" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-    <circle cx="-24" cy="0" r="2.2" fill="#fff"/><circle cx="-24.4" cy="-1.4" r="1.2" fill="#e8322c"/><path d="M-26 .4l-6 .8l6 .6z" fill="#c9b26a"/>
-    <g class="gd-wing"><path d="M-6 -2c2-8 10-14 22-12c-4 4-8 8-12 12z" fill="#fff"/><path d="M8 -12c4 -1 7 -1 8 -2c-1 3 -4 6 -8 8z" fill="#1d1d1d"/></g></g>`;
+    <path d="M10 0l14 3M10 1l14 6M9 2l12 8" stroke="#2a2a2a" stroke-width=".8" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="13" ry="4.4" fill="url(#gv-blanc)"/><path d="M-10 2q10 3 20 0" stroke="#c9d6e0" stroke-width="1.2" fill="none"/>
+    <path d="M8 1l9 3.6l-7 -1.2z" fill="#1d1d1d"/>
+    <path d="M-11 -1c-6 -1-11 -1-15 1" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <path d="M-11 -1c-6 -1-11 -1-15 1" stroke="#1d1d1d" stroke-width="1" stroke-linecap="round" fill="none" opacity=".55" transform="translate(0 1.4)"/>
+    <circle cx="-26" cy="0" r="2.6" fill="#fff"/><path d="M-27.6 -2.2a2.4 2.4 0 0 1 3.2 -.6l-.2 1.8z" fill="#e8322c"/><circle cx="-26.6" cy="-.6" r=".7" fill="#1a1a1a"/><path d="M-28.4 .6l-7 .9l7 .7z" fill="#d9b86a"/>
+    <g class="gd-wing"><path d="M-7 -2c2-9 11-15 24-13c-4 4-9 9-13 13z" fill="#fff"/><path d="M-4 -5c4-4 9-7 14-8" stroke="#dbe6ee" stroke-width="1" fill="none"/><path d="M9 -13c4 -1 8 -1 9 -2c-1 3 -5 7 -9 9z" fill="#1d1d1d"/></g></g>`;
 }
 function cerfvolant({ thumb }) {
   return `${thumb ? '' : '<path d="M0 6C10 60 50 120 70 178" stroke="#6b5b4b" stroke-width=".5" fill="none" opacity=".7"/>'}
@@ -670,10 +671,16 @@ function phenix() {
     <g class="gd-wing"><path d="M-4 -3c2-10 12-16 24-14c-4 3-8 6-10 10c-4 2-8 4-14 4z" fill="#ff8a2a"/><path d="M4 -10c4-3 10-5 16-7c-3 4-6 7-10 9z" fill="#ffd34d"/></g></g>`;
 }
 function kongming({ lit, thumb }) {
-  const l = (x, y, k, d) => at(x, y, `<g class="gd-rise" style="--delay:${d}s">${lit ? '<circle cy="-1" r="12" fill="url(#gv-lueur)"/>' : ''}
-    <path d="M-4.6 -7h9.2l1.6 11h-12.4z" fill="${lit ? '#ffd08a' : '#ffe0b0'}"/><path d="M-4.6 -7h9.2" stroke="#e8a04a" stroke-width=".8"/>
-    <path d="M-1.6 -3h3.2" stroke="#e8322c" stroke-width="1.6"/>${lit ? '<circle cy="2.6" r="1.6" fill="#fff3c4"/>' : ''}</g>`, k);
-  return thumb ? l(0, 0, 1, 0) + l(12, -8, 0.8, 0) : l(0, 0, 1, 0) + l(22, -22, 0.8, -2.6) + l(40, 2, 0.62, -5);
+  const l = (x, y, k, d) => at(x, y, `<g class="gd-rise" style="--delay:${d}s">${lit ? '<circle cy="2" r="15" fill="url(#gv-lueur)"/>' : ''}
+    <path d="M-5.6 -9c1.6 -1.4 9.6 -1.4 11.2 0l1.8 14c-1.8 2.2 -12.8 2.2 -14.8 0z" fill="${lit ? '#ffcf86' : '#fff1d2'}"/>
+    <path d="M-5.6 -9c1.6 -1.4 9.6 -1.4 11.2 0l.7 5h-12.6z" fill="#ff6a45"/>
+    <path d="M-7.6 5c2 2.2 13 2.2 15 0" stroke="#e8a04a" stroke-width="1" fill="none"/>
+    <path d="M-6.4 -4h12.8" stroke="#ffe07a" stroke-width=".8"/>
+    <path d="M-1.8 -0.6h3.6M0 -2.4v6M-2.4 1.8h4.8" stroke="#e8322c" stroke-width="1.1" stroke-linecap="round"/>
+    <path d="M-3 -9.2l-1 -3M3 -9.2l1 -3" stroke="#e8a04a" stroke-width=".8"/>
+    ${lit ? '<ellipse cy="5.6" rx="2.4" ry="3" fill="#ffb347"/><ellipse cy="5.8" rx="1.1" ry="1.8" fill="#fff6c8"/>' : '<ellipse cy="5.4" rx="2" ry="1" fill="#ffb347" opacity=".8"/>'}
+    <path d="M-4 -7q-.6 4 -.2 9" stroke="#fff" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/></g>`, k);
+  return thumb ? l(0, 0, 1, 0) + l(14, -9, 0.8, 0) : l(0, 0, 1, 0) + l(22, -22, 0.8, -2.6) + l(40, 2, 0.62, -5);
 }
 
 // La liste : où chaque élément se place dans le rouleau, et le cadre de sa vignette
