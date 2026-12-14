@@ -2550,4 +2550,5 @@ export default {
   "Les rayons": "Secciones",
   "Le parcours": "El recorrido",
   "Mes fiches": "Mis fichas",
+  "Comment ça marche ?": "¿Cómo funciona?",
 };

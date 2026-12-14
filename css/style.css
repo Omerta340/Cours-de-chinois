@@ -4233,3 +4233,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .shop-tile .promo-tag { z-index: 2; }
 .shop-grid2 .shop-tile, .shop-grid2.k-snack .shop-tile, .shop-grid2.k-objet .shop-tile { padding-top: 0; }
 .shop-tile .avatar-medal { margin: 20px auto 10px; } .shop-tile .garden-seal { margin: 0; }
+
+/* Jardin sur smartphone : le tableau d'abord, les sections longues repliées */
+.garden-sec { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
+.garden-sec summary, .garden-how summary { min-height: 48px; font-family: var(--title-font); font-size: 17px; color: var(--ink); }
+.garden-sec summary small { color: var(--muted); font-weight: 400; }
+.garden-sec[open] summary::before, .garden-how[open] summary::before { transform: rotate(90deg); }
+.garden-sheet .section-title { margin-top: 18px; }

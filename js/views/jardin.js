@@ -588,6 +588,8 @@ function itemHTML(e, f, season) {
     <small class="gi-price">${coinIcon()} ${e.price}</small></div>`;
 }
 
+// Sections repliables : celles qu'on a ouvertes le restent quand le jardin se redessine
+const openSecs = new Set();
 export function openGarden() {
   quest = null;
   const f = refresh();
@@ -603,7 +605,7 @@ export function openGarden() {
       <div class="garden-title"><h2>${tx('Mon jardin')} <span class="muted small">${mine.length} / ${GARDEN.length}</span></h2>
         <button class="music-btn ${musicOn() ? 'on' : ''}" data-act="garden-music" aria-pressed="${musicOn()}" aria-label="${tx('Musique du jardin')}">${musicIcon()}<span>${musicOn() ? tx('Musique') : tx('Sans musique')}</span></button></div>
       ${harvest ? `<div class="garden-harvest">${art('panier')}<span><b>${tx('Récolte du jour : +{n} pièces', { n: harvest })}</b><br><small>${tx('Votre jardin vous rapporte 2 pièces, plus 1 par élément planté, chaque jour où vous le visitez.')}</small></span></div>` : ''}
-      <p class="small muted">${tx('Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : {moment}, {saison}.', { moment: TIME_FR[time], saison: SEASON_FR[season] })}</p>
+      <details class="coll-more garden-how" ${openSecs.has('how') ? 'open' : ''}><summary data-act="garden-sec" data-id="how">${tx('Comment ça marche ?')}</summary><p class="small muted">${tx('Chaque élément se débloque en progressant, puis se plante avec des pièces. Le jardin vit avec l’heure et les saisons. En ce moment : {moment}, {saison}.', { moment: TIME_FR[time], saison: SEASON_FR[season] })}</p></details>
       ${currentFete() ? `<p class="small">${art(currentFete().e)} ${tx('Le jardin est décoré pour la fête : {fete}.', { fete: `${hz(currentFete().hz)} ${esc(currentFete().fr)}` })}</p>` : ''}
       ${gardenScrollHTML(mine.length)}
       ${decorPickerHTML()}
@@ -611,12 +613,12 @@ export function openGarden() {
         <div class="garden-list">${ready.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
       ${mine.length ? `<h3 class="section-title">${tx('Dans mon jardin')} <span class="muted small">${mine.length}</span></h3>
         <div class="garden-list">${mine.map(e => itemHTML(e, f, season)).join('')}</div>` : ''}
-      <h3 class="section-title">${tx('Carnet des visiteurs')} <span class="muted small">${VISITORS.filter(v => met[v.id]).length} / ${VISITORS.length}</span></h3>
+      <details class="coll-more garden-sec" ${openSecs.has('carnet') ? 'open' : ''}><summary data-act="garden-sec" data-id="carnet">${tx('Carnet des visiteurs')} <small>${VISITORS.filter(v => met[v.id]).length} / ${VISITORS.length}</small></summary>
       <p class="small muted">${tx('Chaque jour, un animal passe dans le jardin, attiré par ce que vous avez planté. Touchez-le pour l’inscrire au carnet.')}</p>
-      <div class="garden-list">${VISITORS.map(v => visitorCardHTML(v, season)).join('')}</div>
-      <h3 class="section-title">${tx('Accords du lettré')} <span class="muted small">${ACCORDS.filter(a => found[a.id]).length} / ${ACCORDS.length}</span></h3>
+      <div class="garden-list">${VISITORS.map(v => visitorCardHTML(v, season)).join('')}</div></details>
+      <details class="coll-more garden-sec" ${openSecs.has('accords') ? 'open' : ''}><summary data-act="garden-sec" data-id="accords">${tx('Accords du lettré')} <small>${ACCORDS.filter(a => found[a.id]).length} / ${ACCORDS.length}</small></summary>
       <p class="small muted">${tx('Réunies dans le jardin, certaines plantes et certains animaux forment une expression ou un poème célèbres.')}</p>
-      <div class="accords">${ACCORDS.map(accordHTML).join('')}</div>
+      <div class="accords">${ACCORDS.map(accordHTML).join('')}</div></details>
       ${locked.length ? `<details class="coll-more"><summary>${tx('À débloquer')} <small>${locked.length}</small></summary>
         <div class="garden-list">${locked.map(e => itemHTML(e, f, season)).join('')}</div></details>` : ''}
       <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} ${tx('Rayon jardin de la boutique')}</button>
@@ -655,6 +657,7 @@ export function openFriendGarden(c) {
 const musicIcon = () => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/>${musicOn() ? '' : '<path d="M3 3l18 18"/>'}</svg>`;
 
 export const jardinActions = {
+  'garden-sec'(el) { const d = el.parentElement, id = el.dataset.id; if (d.open) openSecs.delete(id); else openSecs.add(id); },
   'garden-open'() { openGarden(); },
   'garden-music'(el) {
     const on = gardenMusicToggle();

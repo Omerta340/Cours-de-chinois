@@ -2550,4 +2550,5 @@ export default {
   "Les rayons": "Regale",
   "Le parcours": "Der Weg",
   "Mes fiches": "Meine Karten",
+  "Comment ça marche ?": "Wie funktioniert es?",
 };
