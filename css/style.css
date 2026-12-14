@@ -4154,3 +4154,17 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .ex-sec { margin: 6px 2px 8px; font-family: var(--title-font); font-size: 16px; color: var(--muted); }
 .ex-masonry + .ex-sec { margin-top: 10px; }
 .resume-pill.inline { position: static; transform: none; max-width: none; margin: 0 0 12px; }
+
+/* Smartphone : Explorer à portée de pouce, zones de toucher de 44 px */
+.ex-chips { position: sticky; top: var(--topbar-h, 60px); z-index: 7; padding-top: 6px; padding-bottom: 8px; margin-bottom: 6px; scroll-snap-type: x proximity;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ex-chip { min-height: 44px; display: inline-flex; align-items: center; scroll-snap-align: start; font-size: 14.5px; }
+.ex-search { min-height: 48px; }
+.ex-sec { position: relative; display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink); }
+.ex-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pin-txt b { font-size: 14.5px; }
+.pin-txt small { font-size: 12.5px; }
+.ghost-x { width: 44px; height: 44px; margin: -4px; }
+.resume-x { width: 44px; height: 44px; }
+.resume-pill.inline { box-shadow: var(--shadow); }
+@media (max-width: 360px) { .pin-media { height: 104px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 180px; } .pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 140px; } }
