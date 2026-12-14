@@ -4113,3 +4113,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .mascot-panda .panda:not([class*="anim-"]) { animation: respire 4.5s ease-in-out infinite; }
 @keyframes respire { 0%, 100% { transform: none; } 50% { transform: scale(1.012, 1.02); } }
 @media (prefers-reduced-motion: reduce) { .mascot-panda .panda { animation: none !important; } .btn, .card, .bar i { transition: none; } }
+
+/* Finition des autres écrans : tuiles, listes, champs, messages */
+.shop-item, .coll-item, .badge, .zo-cell, .pose-chip, .lesson-row, .fiche-tile, .tr-card, .word-chip, .char-card, .tone-card { transition: transform .15s, box-shadow .2s, background-color .2s, border-color .2s; }
+.shop-item:active, .coll-item:active, .zo-cell:active, .pose-chip:active, .badge:active { transform: scale(.97); }
+.badge { box-shadow: var(--shadow); border: 1px solid color-mix(in srgb, var(--line) 50%, transparent); }
+.zo-cell { box-shadow: 0 1px 2px rgba(60, 40, 20, .06); }
+.text-input { transition: border-color .2s, box-shadow .2s; }
+.text-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.toast { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+.report-list li, .grade-ladder li { transition: background-color .2s; }
+@media (prefers-reduced-motion: reduce) { .shop-item, .coll-item, .badge, .zo-cell, .pose-chip, .lesson-row, .fiche-tile, .tr-card, .word-chip, .char-card, .tone-card, .text-input { transition: none; } }
