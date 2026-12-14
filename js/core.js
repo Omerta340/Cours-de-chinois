@@ -264,7 +264,7 @@ const ICONS = {
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
-  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  lock: '<path d="M7.5 11.5V8.2a4.5 4.5 0 0 1 9 0v3.3" stroke="#e5b04a" stroke-width="2"/><rect x="3.8" y="10.5" width="16.4" height="12" rx="2.6" fill="#c8372d" stroke="#e5b04a" stroke-width="1"/><circle cx="12" cy="16.5" r="3" fill="#e5b04a" stroke="none"/><rect x="10.5" y="15" width="3" height="3" fill="#8f1f1a" stroke="none"/>',
   pin: '<path d="M9 3h6l-1 6 3 3H7l3-3z"/><path d="M12 12v9"/>',
   move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
 };

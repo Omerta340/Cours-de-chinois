@@ -4466,3 +4466,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .city.locked::after { content: ""; position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; z-index: 3; pointer-events: none; background: var(--cadenas) center / contain no-repeat; }
 .title-chip.locked { padding-right: 30px; }
 .fiche-tile.locked .fiche-lock { display: none; }
+
+/* Un seul cadenas : l'icône rouge est déjà là, on retire la pastille en double */
+.story-row.locked::after, .bonus-part.locked::after, .part-row.locked::after, .exam-row.locked::after,
+.rp-stop.locked::after, .decor-chip.locked::after, .unit.locked::after, .locked-row::after { display: none; }
