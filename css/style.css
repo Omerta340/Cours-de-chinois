@@ -4494,3 +4494,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .ex-masonry { gap: 12px; }
 .ex-masonry .pin { margin: 0; }
 .ex-masonry + .ex-sec, .ex-sec { margin-top: 18px; }
+
+/* Allègement : moins de décoration (plus de nuages en filigrane), ombres douces, textes d'aide secondaires masqués */
+.btn:not(.ghost):not(.again):not(.know):not(.danger),
+.btn.small:not(.ghost):not(.again):not(.know):not(.danger),
+.btn.wide:not(.ghost):not(.again):not(.know):not(.danger) {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
+}
+.tabbar button.on .tab-ic { background: var(--seal, var(--accent)); }
+.section-title::after, .card::after, .set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile:not(.locked)::before { display: none; }
+.game-tile::after, .pin-media::after { display: none; }
+.game-tile, .pin-media { box-shadow: var(--shadow); }
+.section-sub, .pin-txt small { display: none; }
