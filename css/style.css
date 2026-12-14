@@ -4418,3 +4418,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .game-grid { gap: 8px; margin-top: 8px; }
 .game-tile { min-height: 112px; }
 .game-grid + .ac-sec, .hero + .ac-sec { margin-top: 12px; }
+
+/* À débloquer : plus de nuages. Silhouette à l'encre + sceau « ? » */
+.coll-item.locked .avatar-medal::before, .coll-item.locked .swatch::before,
+.garden-item.locked .gi-pic::before, .tr-card.locked .tr-pic::before, .tr-sheet.locked .tr-stage::before { display: none; }
+.coll-item.locked .avatar-medal::after, .coll-item.locked .swatch::after, .garden-item.locked .gi-pic::after,
+.tr-card.locked .tr-pic::after, .tr-sheet.locked .tr-stage::after {
+  content: "?"; inset: auto; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px;
+  display: grid; place-items: center; border-radius: 50%; background-image: none; animation: lockPulse 3s ease-in-out infinite;
+  background: var(--surface); color: var(--muted); border: 1.5px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  font: 700 16px/1 var(--title-font);
+}
+.garden-item.locked .gi-art, .tr-card.locked .tr-pic img { opacity: .3; }
+.tr-sheet.locked .tr-stage::after { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 24px; }
+@keyframes lockPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .locked [class]::after { animation: none; } }
