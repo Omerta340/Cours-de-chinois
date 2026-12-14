@@ -4045,3 +4045,10 @@ body {
 .set-pick { border-radius: 18px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .set-title { color: var(--v-teal-a); } }
 :root[data-theme="dark"] .set-title { color: var(--v-teal-a); }
+
+/* Garde-robe : choix de la pose de Bao */
+.pose-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pose-chip { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+.pose-chip span { font-size: 44px; line-height: 0; }
+.pose-chip b { font-size: 11px; line-height: 1.2; text-align: center; }
+.pose-chip.on { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }

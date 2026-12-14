@@ -7,7 +7,7 @@ import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, d
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
-import { rollTrouvaille } from '../tresors.js';
+import { rollTrouvaille, baoPoseChoisie } from '../tresors.js';
 import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
 import { tx, lower } from '../i18n.js';
 
@@ -41,7 +41,7 @@ const POSE_HUMEUR = { salut: 'salut', soleil: 'salut', fete: 'fete', etoile: 'fe
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
-  const pose = st.id === 'forme' && POSE_HUMEUR[m.mood] || st.id;
+  const pose = (st.id === 'forme' || st.id === 'las') && baoPoseChoisie() || st.id === 'forme' && POSE_HUMEUR[m.mood] || st.id;
   return `
     <div class="mascot s-${st.id}">
       <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>

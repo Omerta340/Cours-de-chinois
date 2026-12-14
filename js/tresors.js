@@ -157,6 +157,11 @@ export function toggleBaoTenue(id) {
   save('baoTenue', t);
 }
 
+// Pose choisie pour Bao dans la garde-robe (aucune : il prend la pose de son message)
+export const POSES = [['forme', 'En forme'], ['salut', 'Il salue'], ['fete', 'Fête'], ['etude', 'Lecture'], ['kungfu', 'Kung-fu'], ['pense', 'Réflexion']];
+export function baoPoseChoisie() { const p = load('baoPose', null); return POSES.some(([id]) => id === p) ? p : null; }
+export const setBaoPose = id => save('baoPose', POSES.some(([p]) => p === id) ? id : null);
+
 /* ---------- Exploits ---------- */
 
 // Chiffres en plus de ceux du jeu

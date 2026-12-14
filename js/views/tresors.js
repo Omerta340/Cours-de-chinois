@@ -2,7 +2,7 @@
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
 import { sfx, confetti } from '../fx.js';
-import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue,
+import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES, baoPoseChoisie, setBaoPose,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
 import { tx } from '../i18n.js';
 import { start3d } from '../bao3d.js';
@@ -33,6 +33,7 @@ export function baoFigure(artId, pose) {
 let wardrobeBao = ['bao-forme', 'forme'];
 function wardrobeHTML() {
   const t = baoTenue();
+  const choix = baoPoseChoisie();
   const items = TRESORS.filter(it => it.fam === 'bao');
   const n = items.filter(it => ownsTresor(it.id)).length;
   const card = it => {
@@ -50,7 +51,13 @@ function wardrobeHTML() {
   return `
     <div class="sheet-body wardrobe">
       <p class="eyebrow">${tx('衣柜 · La garde-robe de Bao')}</p>
-      <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...wardrobeBao)}</div>
+      <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...(choix ? [`bao-${choix}`, choix] : wardrobeBao))}</div>
+      <h3 class="section-title">${tx('Sa pose')}</h3>
+      <div class="pose-row" role="group" aria-label="${tx('Sa pose')}">
+        <button class="pose-chip ${choix ? '' : 'on'}" data-act="bao-pose" data-id="" aria-pressed="${!choix}"><span aria-hidden="true">${art(wardrobeBao[0])}</span><b>${tx('Automatique')}</b></button>
+        ${POSES.map(([id, fr]) => `<button class="pose-chip ${choix === id ? 'on' : ''}" data-act="bao-pose" data-id="${id}" aria-pressed="${choix === id}"><span aria-hidden="true">${art(`bao-${id}`)}</span><b>${tx(fr)}</b></button>`).join('')}
+      </div>
+      <p class="small muted">${tx('Bao garde la pose choisie tant qu’il a de l’énergie. Épuisé ou endormi, il reprend sa vraie pose.')}</p>
       <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
         ${tx('Les autres se gagnent par un exploit ou se trouvent par chance : touchez-les pour savoir comment.')}</p>
       ${[['dessus', 'Sur la tête'], ['cou', 'Autour du cou'], ['cote', 'Qui flotte autour de lui'], ['dessous', 'Derrière lui']].map(([c, titre]) => `
@@ -195,6 +202,7 @@ export const tresorsActions = {
   },
   'tresor-close'() { closeSheet(); },
   'bao-porter'(el) { toggleBaoTenue(el.dataset.id); refreshWardrobe(); rerender(); },
+  'bao-pose'(el) { setBaoPose(el.dataset.id); refreshWardrobe(); rerender(); },
   'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },
 };

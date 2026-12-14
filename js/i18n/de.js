@@ -2478,4 +2478,12 @@ export default {
   "Autour du cou": "Um den Hals",
   "Qui flotte autour de lui": "Um ihn herum schwebend",
   "Derrière lui": "Hinter ihm",
+  "Sa pose": "Seine Pose",
+  "Automatique": "Automatisch",
+  "En forme": "Fit",
+  "Il salue": "Winkend",
+  "Fête": "Fest",
+  "Kung-fu": "Kung-Fu",
+  "Réflexion": "Nachdenken",
+  "Bao garde la pose choisie tant qu’il a de l’énergie. Épuisé ou endormi, il reprend sa vraie pose.": "Bao behält die gewählte Pose, solange er Energie hat. Erschöpft oder schlafend nimmt er seine echte Pose wieder ein.",
 };
