@@ -4338,3 +4338,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .fiches-intro { display: none; }
 .fiche-all { min-height: 56px; padding-top: 8px; padding-bottom: 8px; margin-bottom: 4px; }
 .fiche-all + .ac-sec { margin-top: 10px; }
+
+/* Apprendre : en-tête plus bas, le parcours remonte */
+.serie-head { gap: 10px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 0; }
+.serie-count { flex-direction: row; align-items: baseline; gap: 6px; }
+.serie-count b { font-size: 17px; }
+.serie-head .bar { flex: 1; }
+.serie-head ~ .ac-sec { margin-top: 12px; margin-bottom: 6px; }
