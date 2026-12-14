@@ -651,7 +651,7 @@ function quickHTML(q) {
   const d = difficultyOf(q.diff);
   const seen = WORDS.filter(isSeen).length;
   return `
-    <section class="hero quick">
+    <section class="hero compact quick">
       <p class="eyebrow">${tx('练习 · Entraînement')}</p>
       <h2>${tx('10 questions, tout mélangé')}</h2>
       <p>${tx('Sens, écoute, caractères, tons et phrases, sur {mots}. Chaque bonne réponse fait progresser le mot dans vos révisions.', { mots: seen >= 8 ? tx('les {n} mots que vous avez déjà vus', { n: seen }) : tx('les premiers mots de la série') })}</p>

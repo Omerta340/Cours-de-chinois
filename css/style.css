@@ -4288,5 +4288,5 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Mini-jeux : bandeau réduit, les jeux remontent */
 .hero.compact { padding-top: 12px; padding-bottom: 12px; margin-bottom: 4px; }
 .hero.compact h2 { font-size: 20px; margin: 2px 0; }
-.hero.compact p:not(.eyebrow) { display: none; }
+.hero.compact p:not(.eyebrow):not(.quick-diff) { display: none; }
 .hero.compact + .ac-sec { margin-top: 12px; }

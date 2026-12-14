@@ -1,7 +1,7 @@
 {
  "./": "ca498c74fc",
  "./index.html": "ca498c74fc",
- "./css/style.css": "fcb7e7f77f",
+ "./css/style.css": "86373bf8ce",
  "./fonts/fonts.css": "6d9df372ba",
  "./js/app.js": "463f6dc7a4",
  "./js/core.js": "825bf2faea",
@@ -22,7 +22,7 @@
  "./js/views/tons.js": "7d873dfaf6",
  "./js/views/mots.js": "efc0fb1710",
  "./js/views/logique.js": "0dc529f1de",
- "./js/views/quiz.js": "c85cb2628c",
+ "./js/views/quiz.js": "bce7840838",
  "./js/views/reglages.js": "dcbc0df7d3",
  "./js/views/record.js": "2234755858",
  "./js/views/fiches.js": "282a308eac",
