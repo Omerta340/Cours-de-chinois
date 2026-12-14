@@ -37,11 +37,14 @@ export function viewAccueil() {
   return `${installBanner()}${mascotHTML()}`
     + sec(tx('À faire'), `${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}`)
     + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}`)
-    + sec(tx('À découvrir'), `<div class="slim-list">${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
+    + sec(tx('À découvrir'), `<div class="slim-list">${examRowHTML()}${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
     + resumeHTML();
 }
 
 /* ---------- Révisions du jour ---------- */
+
+const examRowHTML = () => `<button class="slim-row" data-act="explore" data-to="examens">${art('diplome')}
+    <span><b>${tx('Examens')}</b> · ${tx('impériaux, brevets et HSK')}</span>${icon('play')}</button>`;
 
 function reviewCard() {
   const due = dueWords().length;

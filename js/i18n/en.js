@@ -2553,4 +2553,7 @@ export default {
   "Comment ça marche ?": "How does it work?",
   "À poursuivre": "In progress",
   "Accomplis": "Completed",
+  "Examens et HSK": "Exams and HSK",
+  "Examens impériaux, brevets et HSK": "Imperial exams, certificates and HSK",
+  "impériaux, brevets et HSK": "imperial, certificates and HSK",
 };

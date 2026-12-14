@@ -384,6 +384,22 @@ export const NOSE = c => blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.
 export const MUZ = (c, ry = 6.2, y = 47, rx = 10) => wash(ell(48, y, rx, ry), c, 0.95, false);
 export const nos = (y = 44.2) => `<ellipse cx="45.4" cy="${y}" rx=".75" ry=".55" fill="${DK}"/><ellipse cx="50.6" cy="${y}" rx=".75" ry=".55" fill="${DK}"/>`;
 const noir = (o = {}) => ({ line: DK, lid: DK, lidc: o.face, paw: o.paw || o.face, paw2: o.paw2 || '#fff', mark: () => '', nose: () => NOSE('#c4767a'), front: () => '', ...o });
+// Une robe de couleur propre à chaque animal (Bao garde la sienne, orange)
+const R = (ROBE, ROBE2, ROBE3, COLLAR, SASH, WOOD = '#8a5a2c') => ({ ROBE, ROBE2, ROBE3, COLLAR, SASH, WOOD });
+export const ROBES = {
+  rat: R('#9c8470', '#7c6652', '#bda791', '#f2e6d8', '#8a3a3a'),
+  boeuf: R('#5f8a5a', '#47703f', '#8db586', '#e8dcb0', '#8c3b22'),
+  tigre: R('#c8372d', '#9e261f', '#e46a5c', '#f2c14e', '#2b2b2b'),
+  lapin: R('#b79ad8', '#9478bc', '#d6c4ee', '#ffffff', '#e0568a'),
+  dragon: R('#2e8f86', '#1e6f68', '#5fc0b4', '#e9c15a', '#d9a441'),
+  serpent: R('#7f9a3a', '#627a28', '#a8c25e', '#f0e4a0', '#3a5a20'),
+  cheval: R('#3b4f86', '#2a3a68', '#6a7fb8', '#f4f0e6', '#c98a2a'),
+  chevre: R('#7fb6d8', '#5a96bc', '#aad2ea', '#ffffff', '#e8c86a'),
+  singe: R('#a0427a', '#7e2f5e', '#c97aa6', '#f6d56a', '#d9382b'),
+  coq: R('#f2c230', '#d4a01a', '#f8dc78', '#d9382b', '#7a2a1a'),
+  chien: R('#5a5f6e', '#40444f', '#848a9c', '#e8c868', '#c0392b'),
+  cochon: R('#d96a7a', '#b84e5e', '#ec96a2', '#fbe4d0', '#8a3a2a'),
+};
 export const ANIMAUX = {
   rat: noir({ face: '#d6cdc4', paw: '#b9afa6', back: () => both(() => E(24.6, 20, 9.6, '#b9afa6', '#f0a8b0')),
     mark: () => `${MUZ('#efe8df', 6, 47, 9)}${ink('M36 46l-14-3M36 48.4l-14 3M60 46l14-3M60 48.4l14 3', 0.5, DK, 0.7)}`, nose: () => NOSE('#e48a96') }),
@@ -416,7 +432,7 @@ export const ANIMAUX = {
 const halo = c => `${wash(ell(48, 90.4, 34, 4.2), c, 0.45, false)}<circle cx="48" cy="50" r="45.6" fill="none" stroke="${c}" stroke-width=".9" stroke-linecap="round" stroke-dasharray=".1 2.6" opacity=".8"/>`;
 // Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon… ; `legende` (js/skins-encre.js) en fait un skin légendaire
 export function baoDe(animal, legende) {
-  T = { ...PANDA, ...ANIMAUX[animal], ...legende?.theme, patch: false }; robe(legende?.robe);
+  T = { ...PANDA, ...ANIMAUX[animal], ...legende?.theme, patch: false }; robe(legende ? legende.robe : ROBES[animal]);
   try { const P = makeBao(); if (legende) for (const k in P) P[k] = `${legende.aura()}${halo(legende.robe.COLLAR)}${P[k]}${legende.fx()}`; return P; } finally { T = PANDA; robe(); }
 }
 

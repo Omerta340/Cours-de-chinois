@@ -17,7 +17,8 @@ import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
 const CATS = [
-  { id: 'hsk', title: tx('HSK'), items: [
+  { id: 'hsk', title: tx('Examens et HSK'), items: [
+    ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')],
     ['hsk', null, tx('Les niveaux HSK'), tx('6 niveaux, leurs mots, un examen blanc chacun')],
   ] },
   { id: 'lib', title: tx('Bibliothèque'), items: [
@@ -201,9 +202,9 @@ export function onExploreSearch(el) {
   res.innerHTML = el.value ? resultsHTML(el.value) : '';
 }
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; };
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; };
 // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state[key] = value; state.pageTab = 'explorer'; };
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -216,6 +217,7 @@ const ROUTES = {
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   hsk() { page('hskp', true); },
+  examens() { state.tab = 'explorer'; page('examp', true); },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
   histoire() { page('hist', { sec: 'histoire', id: null }); },

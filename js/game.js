@@ -95,7 +95,7 @@ export const AVATARS = [
   { id: 'boeuf', hz: '牛', py: 'niu2', fr: tx('Bœuf'), price: 120, bg: '#efe4d8', zodiac: true },
   { id: 'tigre', hz: '虎', py: 'hu3', fr: tx('Tigre'), price: 120, bg: '#fbe8cf', zodiac: true },
   { id: 'lapin', hz: '兔', py: 'tu4', fr: tx('Lapin'), price: 120, bg: '#f1e9f2', zodiac: true },
-  { id: 'dragon', hz: '龙', py: 'long2', fr: tx('Dragon'), price: 400, bg: '#f9e7b8', zodiac: true },
+  { id: 'dragon', hz: '龙', py: 'long2', fr: tx('Dragon'), price: 250, bg: '#f9e7b8', zodiac: true },
   { id: 'serpent', hz: '蛇', py: 'she2', fr: tx('Serpent'), price: 120, bg: '#e1efe3', zodiac: true },
   { id: 'cheval', hz: '马', py: 'ma3', fr: tx('Cheval'), price: 120, bg: '#f0e3d6', zodiac: true },
   { id: 'chevre', hz: '羊', py: 'yang2', fr: tx('Chèvre'), price: 120, bg: '#eef0e6', zodiac: true },
