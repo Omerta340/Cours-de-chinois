@@ -1,7 +1,7 @@
 {
  "./": "ca498c74fc",
  "./index.html": "ca498c74fc",
- "./css/style.css": "5dd123e666",
+ "./css/style.css": "26d166ba0f",
  "./fonts/fonts.css": "6d9df372ba",
  "./js/app.js": "463f6dc7a4",
  "./js/core.js": "825bf2faea",
@@ -61,7 +61,7 @@
  "./js/amis-sync.js": "de515202f3",
  "./js/jardin-dessins.js": "48f7a4944a",
  "./js/jardin-decors.js": "402b4b0b7d",
- "./js/views/village.js": "de08b970b8",
+ "./js/views/village.js": "426f8ddfc9",
  "./js/village-dessins.js": "2fcd17560e",
  "./js/recits.js": "8e54ac71f5",
  "./js/views/recits.js": "3ca3caa5e8",

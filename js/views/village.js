@@ -217,7 +217,7 @@ function streetHTML(rent) {
       <h2>${tx('Mon village')} <span class="muted small">${mine.length} / ${SHOPS.length}</span></h2>
       ${rent ? `<div class="garden-harvest">${coinIcon()}<span><b>${tx('Loyers du jour : +{n} pièces', { n: rent })}</b><br><small>${tx('Chaque boutique vous rapporte 2 pièces par jour (20 au plus), quand vous passez au village.')}</small></span></div>` : ''}
       ${fete ? `<p class="small">${art(fete.e)} ${tx('Le village est décoré pour la fête : {fete}.', { fete: `${hz(fete.hz)} ${esc(fete.fr)}` })}</p>` : ''}
-      <p class="small muted">${tx('Chaque boutique se débloque en progressant, puis se construit avec des pièces. Entrez : le marchand vous dit le nom et le prix de chaque article en chinois.')}</p>
+      <details class="coll-more garden-how"><summary>${tx('Comment ça marche ?')}</summary><p class="small muted">${tx('Chaque boutique se débloque en progressant, puis se construit avec des pièces. Entrez : le marchand vous dit le nom et le prix de chaque article en chinois.')}</p></details>
       ${nightOpen() ? `<div class="vg-zones">${[['rue', `小镇 · ${tx('La rue')}`], ['yeshi', `夜市 · ${tx('Le marché de nuit')}`]].map(([z, label]) => `<button class="btn small ${zone === z ? '' : 'ghost'}" data-act="village-zone" data-z="${z}">${label}</button>`).join('')}</div>` : ''}
       <div class="garden big">
         <div class="garden-scroll" data-garden-scroll="${night ? 'village-yeshi' : 'village'}">${night ? nightSVG() : streetSVG()}</div>
@@ -243,7 +243,7 @@ function insideHTML(s) {
   const [zh, py, fr] = s.say;
   return `
     <div class="sheet-list village-sheet">
-      <button class="link" data-act="village-back">‹ ${tx('Retour à la rue')}</button>
+      <button class="link vg-back" data-act="village-back">‹ ${tx('Retour à la rue')}</button>
       <div class="vg-head">
         <svg class="vg-head-art" viewBox="${-w / 2 - 22} ${-h - 34} ${w + 44} ${h + 46}" aria-hidden="true">${shopArt(s.id, { season: moment().season, time: 'jour', lit: false })}${at(w / 2 - 8, 8, keeperOf(s))}</svg>
         <div><h2><span class="hz">${hz(s.hz, s.py)}</span></h2><div class="gi-py">${pinyinHTML(s.py)}</div><b>${s.fr}</b></div>
