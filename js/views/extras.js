@@ -38,13 +38,16 @@ function mascotMessage() {
 
 // En pleine forme, Bao prend la pose qui va avec son message
 const POSE_HUMEUR = { salut: 'salut', soleil: 'salut', fete: 'fete', etoile: 'fete', flamme: 'kungfu', livres: 'etude', sourire: 'pense' };
+// Une pose choisie dans la garde-robe, sinon celle du message (en forme) ou une variante selon l'heure (fatigué, épuisé, endormi)
+function poseDeBao(st, mood) {
+  const g = groupeDePose(st.id);
+  return (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % POSES_GROUPES[g].length][0]) || st.id;
+}
 let dernierePose = null;
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
-  // Une pose choisie dans la garde-robe, sinon celle du message (en forme) ou une variante selon l'heure (fatigué, endormi)
-  const g = groupeDePose(st.id);
-  const pose = (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[m.mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % POSES_GROUPES[g].length][0]) || st.id;
+  const pose = poseDeBao(st, m.mood);
   // Un son quand Bao change de pose tout seul (pas au premier affichage)
   const change = dernierePose && dernierePose !== pose;
   if (change) sfx(`pose-${pose}`);
@@ -89,7 +92,7 @@ function energySheetHTML() {
   const full = e >= MAX_ENERGY - 0.5;
   return `
     <div class="sheet-body energy-sheet s-${st.id}">
-      <div class="energy-big" aria-hidden="true">${baoFigure(baoArt(st), st.id)}</div>
+      <div class="energy-big" aria-hidden="true">${(p => baoFigure(`bao-${p}`, p))(poseDeBao(st))}</div>
       <h2>${tx('Bao est {etat}', { etat: lower(st.fr) })} <span class="hz-inline">${hz(st.hz)}</span></h2>
       <div class="energy-bar big"><i style="width:${Math.floor(e)}%"></i></div>
       <p class="small muted">${tx('Énergie')} ${Math.floor(e)} / ${MAX_ENERGY} · ${full ? tx('au maximum') : tx('pleine forme dans {duree}', { duree: durationText(minutesTo()) })}</p>
