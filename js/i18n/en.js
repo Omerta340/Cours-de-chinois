@@ -2318,4 +2318,8 @@ export default {
   "Examen": "Exam",
   "Quel mot a ce sens ?": "Which word has this meaning?",
   "Afficher {n} mots de plus": "Show {n} more words",
+  "Le lettré": "The scholar",
+  "Décor du jardin": "Garden scenery",
+  "Chaque ville finie dans la série offre son paysage au fond du jardin.": "Each city you finish in the course adds its landscape to the back of the garden.",
+  "Finissez l’unité {n} de la série pour débloquer ce décor.": "Finish unit {n} of the course to unlock this scenery.",
 };

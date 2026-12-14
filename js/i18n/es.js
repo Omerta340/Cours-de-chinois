@@ -2318,4 +2318,8 @@ export default {
   "Examen": "Examen",
   "Quel mot a ce sens ?": "¿Qué palabra tiene este significado?",
   "Afficher {n} mots de plus": "Mostrar {n} palabras más",
+  "Le lettré": "El letrado",
+  "Décor du jardin": "Paisaje del jardín",
+  "Chaque ville finie dans la série offre son paysage au fond du jardin.": "Cada ciudad que terminas en el curso añade su paisaje al fondo del jardín.",
+  "Finissez l’unité {n} de la série pour débloquer ce décor.": "Termina la unidad {n} del curso para desbloquear este paisaje.",
 };

@@ -2318,4 +2318,8 @@ export default {
   "Examen": "Prüfung",
   "Quel mot a ce sens ?": "Welches Wort hat diese Bedeutung?",
   "Afficher {n} mots de plus": "{n} weitere Wörter anzeigen",
+  "Le lettré": "Der Gelehrte",
+  "Décor du jardin": "Gartenkulisse",
+  "Chaque ville finie dans la série offre son paysage au fond du jardin.": "Jede Stadt, die du im Kurs abschließt, schenkt dem Garten ihre Landschaft im Hintergrund.",
+  "Finissez l’unité {n} de la série pour débloquer ce décor.": "Schließe Einheit {n} des Kurses ab, um diese Kulisse freizuschalten.",
 };
