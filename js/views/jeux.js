@@ -63,21 +63,32 @@ function menuHTML() {
       <h2>${tx('Apprendre en s’amusant')}</h2>
       <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
     </section>
-    <div class="game-grid">${GAMES.map(g => `
+    ${SECTIONS.map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
+    <div class="game-grid">${ids.map(id => GAMES.find(g => g.id === id) || MORE.find(g => g.id === id)).map(tileHTML).join('')}</div>`).join('')}`;
+}
+
+// Les jeux rangés par ce qu'ils travaillent
+const SECTIONS = [
+  [tx('Caractères et sons'), ['paires', 'pluie', 'assembleur', 'course', 'sons', 'dictee', 'clavier']],
+  [tx('Culture et vie pratique'), ['proverbes', 'prix', 'menu', 'saveurs', 'regions', 'commande']],
+  [tx('Aventure et défis'), ['role', 'duels']],
+];
+function tileHTML(g) {
+  if (g.act) return `
+      <button class="game-tile g-${g.id}" data-act="${g.act}">${g.id === 'role' && newScenes() ? newTag() : ''}
+        <span class="game-icon">${art(g.icon)}</span>
+        <b>${g.title}</b>
+        <span class="hz-inline">${hz(g.zh)}</span>
+        <small>${g.desc}</small>
+      </button>`;
+  return `
       <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
         <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
         <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
         ${best[g.id] !== undefined ? `<span class="game-best">${tx('Record : {v}', { v: g.id === 'paires' ? `${best[g.id]} s` : best[g.id] })}</span>` : ''}
-      </button>`).join('')}${MORE.map(g => `
-      <button class="game-tile g-${g.id}" data-act="${g.act}">${g.id === 'role' && newScenes() ? newTag() : ''}
-        <span class="game-icon">${art(g.icon)}</span>
-        <b>${g.title}</b>
-        <span class="hz-inline">${hz(g.zh)}</span>
-        <small>${g.desc}</small>
-      </button>`).join('')}
-    </div>`;
+      </button>`;
 }
 
 function topHTML(title, extra = '') {

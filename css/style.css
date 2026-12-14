@@ -4174,3 +4174,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .ac-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .slim-row { min-height: 52px; }
 .review-card .btn { min-height: 46px; }
+
+/* Jouer sur smartphone : jeux rangés par titres */
+.game-grid + .ac-sec, .hero + .ac-sec { margin-top: 20px; }
+.ac-sec + .game-grid { margin-top: 0; }
+.game-tile { min-height: 132px; }

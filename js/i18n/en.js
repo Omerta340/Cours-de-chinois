@@ -2542,4 +2542,7 @@ export default {
   "À faire": "To do",
   "Aujourd’hui": "Today",
   "À découvrir": "To discover",
+  "Caractères et sons": "Characters and sounds",
+  "Culture et vie pratique": "Culture and daily life",
+  "Aventure et défis": "Adventure and challenges",
 };

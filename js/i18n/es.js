@@ -2542,4 +2542,7 @@ export default {
   "À faire": "Por hacer",
   "Aujourd’hui": "Hoy",
   "À découvrir": "Por descubrir",
+  "Caractères et sons": "Caracteres y sonidos",
+  "Culture et vie pratique": "Cultura y vida práctica",
+  "Aventure et défis": "Aventura y desafíos",
 };

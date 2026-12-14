@@ -2542,4 +2542,7 @@ export default {
   "À faire": "Zu tun",
   "Aujourd’hui": "Heute",
   "À découvrir": "Zu entdecken",
+  "Caractères et sons": "Zeichen und Klänge",
+  "Culture et vie pratique": "Kultur und Alltag",
+  "Aventure et défis": "Abenteuer und Duelle",
 };
