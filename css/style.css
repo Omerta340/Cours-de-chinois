@@ -4089,3 +4089,27 @@ body {
 @keyframes poseKungfu { 0% { transform: translateX(-10%) scale(.92, 1.06); } 50% { transform: translateX(6%) scale(1.06, .95); } 100% { transform: none; } }
 @keyframes posePense { 0%, 100% { transform: none; } 30% { transform: rotate(6deg) translateX(2%); } 65% { transform: rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { .panda[class*="anim-"] { animation: none !important; } }
+
+/* ---------- Finition : profondeur, fluidité, détails ---------- */
+:root { --shadow: 0 1px 1px rgba(60, 40, 20, .05), 0 3px 8px rgba(60, 40, 20, .06), 0 14px 32px rgba(60, 40, 20, .08); }
+html { text-rendering: optimizeLegibility; }
+body { -moz-osx-font-smoothing: grayscale; font-kerning: normal; }
+::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card { transition: box-shadow .2s, transform .15s; }
+/* Boutons : léger relief et ombre de la couleur du bouton */
+.btn:not(.ghost):not(.again) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 4px 12px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.btn { transition: transform .12s, filter .12s, box-shadow .2s; }
+.bar i { transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+/* Fiches : fond flouté, liseré, poignée, défilement sans rebond sur la page */
+.sheet-backdrop { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.sheet-panel { border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); overscroll-behavior: contain; scrollbar-width: none; }
+.sheet-panel::-webkit-scrollbar { display: none; }
+.sheet-panel::before { content: ""; display: block; width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: -8px auto 10px; }
+/* La mascotte respire doucement quand elle ne change pas de pose */
+.mascot-panda .panda:not([class*="anim-"]) { animation: respire 4.5s ease-in-out infinite; }
+@keyframes respire { 0%, 100% { transform: none; } 50% { transform: scale(1.012, 1.02); } }
+@media (prefers-reduced-motion: reduce) { .mascot-panda .panda { animation: none !important; } .btn, .card, .bar i { transition: none; } }
