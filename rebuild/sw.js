@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-368f1302bb';
+const CACHE = 'zhongwen-8e0c821c3c';
 // Sons et tracés téléchargés pour le voyage : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 
@@ -30,4 +30,30 @@ self.addEventListener('install', e => {
 // Une nouvelle version prête : on efface les anciennes copies, sauf celle du voyage
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== PACK).map(k => caches.delete(k)))));
+});
+
+// Les fichiers de l'app sont servis tout de suite depuis la copie du téléphone : l'app s'ouvre aussi vite
+// avec un mauvais réseau que sans réseau. Ce qui n'a pas de copie (et ce qui vient d'ailleurs) est demandé au réseau,
+// avec la copie en secours : tout de suite sans connexion, ou au bout de 5 secondes si le réseau traîne.
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const sameOrigin = url.origin === location.origin;
+  // Recherche exacte, sans « ?… » : ignoreSearch obligerait à parcourir tout le cache
+  const key = url.origin + url.pathname;
+  e.respondWith((async () => {
+    if (sameOrigin) {
+      const copy = await caches.match(key);
+      if (copy) return copy;
+    }
+    const net = (sameOrigin ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request))
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; }); // jamais une erreur 404/503 en cache
+    const cached = sameOrigin ? caches.match(key) : caches.match(e.request, { ignoreSearch: true });
+    const slow = new Promise(r => setTimeout(r, 5000)).then(() => cached).then(c => c || net);
+    try {
+      return await Promise.race([net, slow]);
+    } catch {
+      return (await cached) || Response.error();
+    }
+  })());
 });
