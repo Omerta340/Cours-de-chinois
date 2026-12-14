@@ -1151,11 +1151,14 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 }
 .carte .muted { color: #7d6c58; }
 .carte-title { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a4b22; }
-.carte-main { display: flex; align-items: center; gap: 20px; }
+.carte-main { display: flex; align-items: center; gap: 14px; }
 .carte-name { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
 .carte-grade { margin: 2px 0; font-weight: 700; }
 .carte-grade .hz { font-size: 18px; }
 .carte-main p { margin: 2px 0; }
+.carte-main > div { min-width: 0; flex: 1; }
+.carte-bao { flex: none; font-size: 64px; line-height: 0; align-self: flex-end; margin-right: -2px; }
+.carte-bao svg.art { width: 1em; height: 1em; }
 .carte-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 14px; text-align: center; }
 .carte-stats div { display: flex; flex-direction: column; padding: 6px 2px; border-radius: 10px; background: rgba(201, 139, 28, .12); }
 .carte-stats b { font-size: 17px; }

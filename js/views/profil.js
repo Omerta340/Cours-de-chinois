@@ -13,7 +13,9 @@ import {
 } from '../game.js';
 import { GARDEN } from './jardin.js';
 import { TRESORS, tresorCount, favTresor, tresorOf } from '../tresors.js';
-import { vitrineHTML, setVitrineOpener } from './tresors.js';
+import { vitrineHTML, setVitrineOpener, baoFigure } from './tresors.js';
+import { poseDeBao } from './extras.js';
+import { stageOf } from '../energie.js';
 import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
 import { evenementsActions } from './evenements.js';
@@ -109,6 +111,7 @@ function carteHTML(p) {
           <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
           <p class="small muted">${tx('Inscrit le {date}', { date: dayToDate(p.since) })}</p>
         </div>
+        <span class="carte-bao" aria-hidden="true">${(po => baoFigure(`bao-${po}`, po))(poseDeBao(stageOf()))}</span>
       </div>
       <div class="carte-xp">
         <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>

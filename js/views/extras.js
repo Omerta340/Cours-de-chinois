@@ -39,7 +39,7 @@ function mascotMessage() {
 // En pleine forme, Bao prend la pose qui va avec son message
 const POSE_HUMEUR = { salut: 'salut', soleil: 'salut', fete: 'fete', etoile: 'fete', flamme: 'kungfu', livres: 'etude', sourire: 'pense' };
 // Une pose choisie dans la garde-robe, sinon celle du message (en forme) ou une variante selon l'heure (fatigué, épuisé, endormi)
-function poseDeBao(st, mood) {
+export function poseDeBao(st, mood) {
   const g = groupeDePose(st.id);
   return (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % POSES_GROUPES[g].length][0]) || st.id;
 }
