@@ -151,3 +151,98 @@ export const PORTES_PLUS = {
     ${leaf(9, 24, -50, 9, LEAF)}${leaf(9, 42, 220, 8, JADE)}${leaf(17, 30, -30, 8, '#8ac07a')}${leaf(81, 28, 210, 8, '#8ac07a')}${leaf(89, 22, -20, 9, LEAF)}${leaf(89, 46, 200, 8, JADE)}
     ${leaf(3, 40, -40, 7, '#8ac07a')}${leaf(94, 52, 210, 7, '#8ac07a')}` },
 };
+
+/* ---------- Les 8 premiers accessoires, redessinés ---------- */
+
+const ORANGE = '#e8963a', ORANGE2 = '#f0a850', TIGRE = '#7a3a10';
+const fur = (pts, c, w = 0.7, o = 0.8) => ink(pts, w, c, o);
+
+Object.assign(PORTES_PLUS, {
+  // Bonnet de tigre (虎头帽) : oreilles rondes, 王 sur le front, gros yeux, moustaches et liseré rouge clouté d'or
+  hutoumao: { dessus: `
+    ${[[28, 12], [68, 12]].map(([x, y]) => `${solid(circ(x, y, 7.6), ORANGE)}${wash(circ(x, y, 7.6), ORANGE, 0.97)}${wash(circ(x + (x < 48 ? .8 : -.8), y + .8, 4), PINK2, 0.95, false)}${ink(circ(x, y, 7.6), 0.8, TIGRE, 0.85)}${wash(circ(x - 2, y - 2.4, 2.2), '#ffd7a0', 0.7, false)}`).join('')}
+    ${solid('M20 30c0-14 12-22 28-22s28 8 28 22c-8-3.4-17-5-28-5S28 26.6 20 30z', ORANGE2)}
+    ${wash('M20 30c0-14 12-22 28-22s28 8 28 22c-8-3.4-17-5-28-5S28 26.6 20 30z', ORANGE2, 0.97)}
+    ${wash('M22 22q26-16 52 0q-8-5-26-5t-26 5z', '#ffd7a0', 0.55, false)}${wash('M21 28q27-8 54 0l.4 2q-27-7-54.8 0z', TIGRE, 0.3, false)}
+    ${ink('M24 19q4 2 5 7M30 13q3 3 3.4 8M72 19q-4 2-5 7M66 13q-3 3-3.4 8M37 11q1.6 3 1.4 6M59 11q-1.6 3-1.4 6', 1.9, INK, 0.88)}
+    ${ink('M43.4 13h9.2M44.2 16.8h7.6M43.4 20.6h9.2M48 13v7.6', 1.7, INK, 0.96)}
+    ${fur('M21 24l-2.4-1.2M20.6 27.6l-2.6.2M75 24l2.4-1.2M75.4 27.6l2.6.2', TIGRE, 0.8, 0.8)}
+    ${wash('M19.6 28q28.4-8.6 56.8 0l.8 4q-29-8.4-58.4 0z', VERM, 0.97)}${ink('M20 29.6q28-8 56 0', 0.5, '#8a1e18', 0.8)}
+    ${[[24, 29], [31, 27.6], [38, 26.4], [58, 26.4], [65, 27.6], [72, 29]].map(([x, y]) => solid(circ(x, y + 1.4, 1), GOLD2)).join('')}
+    ${solid(circ(37, 14.6, 2.6), WHITE)}${solid(circ(59, 14.6, 2.6), WHITE)}${ink(circ(37, 14.6, 2.6) + circ(59, 14.6, 2.6), 0.5, TIGRE, 0.8)}${blot(circ(37.4, 14.8, 1.4) + circ(59.4, 14.8, 1.4), INK)}${solid(circ(37.8, 14.2, .5) + circ(59.8, 14.2, .5), WHITE)}
+    ${ink('M30 26.6l-5 1.2M30.4 28.4l-5.2 2M66 26.6l5 1.2M65.6 28.4l5.2 2', 0.6, WHITE, 0.9)}` },
+
+  // Bandeau rouge de kung-fu, noué sur le côté, deux pans qui flottent
+  toujin: { dessus: `
+    ${solid('M22.6 28.6c8.6-5 17.4-7 25.4-7s16.8 2 25.4 7l-.8 5.6c-8.4-4.6-16.6-6.4-24.6-6.4s-16.2 1.8-24.6 6.4z', VERM)}
+    ${wash('M22.6 28.6c8.6-5 17.4-7 25.4-7s16.8 2 25.4 7l-.8 5.6c-8.4-4.6-16.6-6.4-24.6-6.4s-16.2 1.8-24.6 6.4z', '#d23a2a', 0.95)}
+    ${wash('M23 30q25-9.6 50 0l-.4 1.6q-24.6-8.6-49.2 0z', '#8a1e18', 0.5, false)}${wash('M30 25.4q18-5.4 36 0', '#ff8a70', 0.35, false)}
+    ${ink('M24 31q24-10.4 48 0', 0.6, '#7a1a10', 0.8)}${ink('M31 26.6l1.2 5M38 25l.8 5M58 25l-.8 5M65 26.6l-1.2 5', 0.5, GOLD2, 0.85)}
+    ${solid(circ(48, 25.4, 3), GOLD)}${ink(circ(48, 25.4, 3), 0.6, GOLD3)}${ink('M46.4 25.4h3.2M48 23.8v3.2', 0.7, VERM)}
+    ${body('M71 28.6c3 .4 5 2 5 4.6c0 2.6-2.6 4.4-5.4 4c-2.6-.6-3.4-3-2.6-5.2z', '#a8281c', '#6a1a10')}
+    ${washS('M75 31c5 1.4 9.4 3.6 12 8', VERM, 3.6, 0.96)}${washS('M74 34c1.4 5 4 9 5.6 14', VERM2, 3.2, 0.96)}${washS('M73 35c-1.4 4-1.2 8 .4 12', '#a8281c', 2.6, 0.9)}
+    ${ink('M82 33l1.4.6M78 41l1 1.8M85 40.6l1.4 1', 0.7, '#8a2216', 0.8)}${ink('M76 30.6q6 1.4 10 6', 0.5, '#ff8a70', 0.5)}` },
+
+  // Chapeau de paille conique (斗笠), tressé, avec sa jugulaire rouge sous le menton
+  douli: { dessus: `
+    ${ink('M25 27q-4 22 23 30q27-8 23-30', 0.9, VERM, 0.9)}${blot(circ(48, 57.4, 1.6), VERM)}
+    ${solid('M6 23c10-3.4 27-4.4 42-4.4s32 1 42 4.4c-6 4.6-23 6.6-42 6.6s-36-2-42-6.6z', '#d4aa5a')}
+    ${wash('M6 23c10-3.4 27-4.4 42-4.4s32 1 42 4.4c-6 4.6-23 6.6-42 6.6s-36-2-42-6.6z', '#d9b56a', 0.97)}
+    ${wash('M8 25c10 4 26 5.6 40 5.6s30-1.6 40-5.6c-6 4.6-23 6.6-40 6.6s-34-2-40-6.6z', '#8a6a2a', 0.35, false)}
+    ${solid('M19 22l29-21l29 21c-8 2.4-18 3.6-29 3.6s-21-1.2-29-3.6z', '#e8c880')}${wash('M19 22l29-21l29 21c-8 2.4-18 3.6-29 3.6s-21-1.2-29-3.6z', '#eccf88', 0.97)}
+    ${wash('M48 1l29 21c-3 1-6.4 1.8-10 2.4c-6-8-12.6-15-19-23.4z', '#b8923e', 0.4, false)}${wash('M48 1l-12 9l-6 12l8-3z', '#fff2c8', 0.5, false)}
+    ${[...Array(9).keys()].map(k => ink(`M48 1L${(19 + k * 7.25).toFixed(1)} ${(22 + (k % 2 ? 2.6 : 3.2)).toFixed(1)}`, 0.45, '#a8843a', 0.85)).join('')}
+    ${[7, 12, 17, 22].map(y => ink(`M${(48 - (y - 1) * 1.38).toFixed(1)} ${y}q${(y * 1.38).toFixed(1)} ${(y * 0.16).toFixed(1)} ${(y * 2.76).toFixed(1)} 0`, 0.5, '#a8843a', 0.8)).join('')}
+    ${ink('M6 23c10-3.4 27-4.4 42-4.4s32 1 42 4.4c-6 4.6-23 6.6-42 6.6s-36-2-42-6.6z', 0.8, '#7a5a1a', 0.85)}
+    ${ink('M12 26.4l4 .6M22 28.4l3 .4M70 28.4l-3 .4M80 26.4l-4 .6', 0.6, '#a8843a', 0.9)}
+    ${solid(circ(48, 2.4, 2), VERM)}${shine(47.4, 1.8, .7, .6, 0, .9)}` },
+
+  // Couronne de fleurs de prunier : branche, boutons, pétales à étamines et pétales qui tombent
+  meihuaguan: { dessus: `
+    ${ink('M23 25c5-9 14-13 25-13s20 4 25 13', 1.7, BROWN)}${ink('M24 24c5-8 13-11 24-11s19 3 24 11', 0.6, '#a8784a', 0.7)}
+    ${ink('M30 18l-3-5M40 14l-2-5M56 14l2-5M66 18l3-5M48 12v-4', 1, BROWN)}
+    ${[[24, 24.4, 5, PINK], [28.6, 18.6, 4.4, PINK2], [35, 14.6, 4.8, PINK], [41.6, 12.4, 4, WHITE], [48, 11.6, 5.4, PINK], [54.4, 12.4, 4, WHITE], [61, 14.6, 4.8, PINK], [67.4, 18.6, 4.4, PINK2], [72, 24.4, 5, PINK]].map(([x, y, r, c]) => `${[0, 1, 2, 3, 4].map(k => { const a = k * 1.2566 - 1.5708; return wash(circ(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.55), c, 0.97, false); }).join('')}${solid(circ(x, y, r * 0.3), '#f3d27a')}${[0, 1, 2, 3, 4].map(k => { const a = k * 1.2566 - 0.3; return ink(`M${x} ${y}L${(x + Math.cos(a) * r * 0.62).toFixed(1)} ${(y + Math.sin(a) * r * 0.62).toFixed(1)}`, 0.35, VERM, 0.9); }).join('')}`).join('')}
+    ${[[32, 11.4], [44, 7.6], [58, 10.4], [64, 8.4]].map(([x, y]) => `${solid(circ(x, y, 1.7), PINK2)}${ink(circ(x, y, 1.7), 0.4, VERM, 0.8)}`).join('')}
+    ${leaf(26, 14, -40, 7, JADE)}${leaf(70, 14, 220, 7, JADE)}${leaf(36, 9, -80, 5.4, LEAF)}${leaf(60, 8, -100, 5.4, LEAF)}
+    ${petal(17, 40, 40, 1.6)}${petal(80, 46, -30, 1.4)}${petal(12, 54, 120, 1.2, PINK2)}` },
+
+  // Chapeau de lettré noir (方巾), plaque de jade sertie d'or et rubans qui retombent
+  rujin: { dessus: `
+    ${washS('M64 16c7 3 11 8 12 15', '#2a2420', 3.2, 0.95)}${washS('M66 14c9 1 14 6 17 12', '#3a322c', 2.6, 0.9)}${solid(circ(77, 30, 1.6), GOLD)}
+    ${solid('M30 23c0-11 8-17 18-17s18 6 18 17c-5.6-2.4-11.6-3.4-18-3.4s-12.4 1-18 3.4z', '#2a2420')}
+    ${wash('M30 23c0-11 8-17 18-17s18 6 18 17c-5.6-2.4-11.6-3.4-18-3.4s-12.4 1-18 3.4z', '#2a2420', 0.97)}
+    ${solid('M35 8h26l-2 9h-22z', '#3a322c')}${wash('M35 8h26l-2 9h-22z', '#4a403a', 0.9)}${ink('M35 8h26l-2 9h-22zM48 8v9M41.6 8l-.6 9M54.4 8l.6 9', 0.6, '#7a6a5e', 0.85)}
+    ${wash('M33 14q15-6.4 30 0', '#7a6a5e', 0.45, false)}${wash('M31 22q17-5.4 34 0l.4 1.6q-17.4-5.4-34.8 0z', '#0a0806', 0.5, false)}
+    ${ink('M31 21.4q17-5 34 0', 0.5, GOLD, 0.9)}
+    ${solid(circ(48, 19.8, 4.6), GOLD)}${ink(circ(48, 19.8, 4.6), 0.5, GOLD3)}
+    ${solid(ell(48, 19.8, 3.4, 2.4), '#bfe0cc')}${wash(ell(48, 19.8, 3.4, 2.4), JADEST, 0.9, false)}${ink(ell(48, 19.8, 3.4, 2.4), 0.5, JADEDK)}${shine(47, 19, 1.4, .6, 0, .9)}` },
+
+  // Lunettes rondes du sage : monture dorée, branches, verres teintés qui brillent et chaînette
+  yanjing: { dessus: `
+    ${ink('M31.6 37.4l-7.4-1.6M64.4 37.4l7.4-1.6', 1.2, GOLD3, 0.95)}${ink('M24 35.8q-1.6 6 .6 12M72 35.8q1.6 6-.6 12', 0.7, GOLD3, 0.7)}
+    ${solid(circ(38.6, 38, 7.2), '#dff0f6', 0.1)}${solid(circ(57.4, 38, 7.2), '#dff0f6', 0.1)}
+    ${wash(ell(38.6, 42, 4.6, 1.6), '#9fd0e6', 0.22, false)}${wash(ell(57.4, 42, 4.6, 1.6), '#9fd0e6', 0.22, false)}
+    ${ink(circ(38.6, 38, 7.2) + circ(57.4, 38, 7.2), 1.5, GOLD3)}${ink(circ(38.6, 38, 7.2) + circ(57.4, 38, 7.2), 0.5, GOLD2, 0.8)}
+    ${ink('M45.8 37q2.2-2.6 4.4 0', 1.2, GOLD3)}${solid(circ(44.6, 40.6, .8) + circ(51.4, 40.6, .8), GOLD2)}
+    ${shine(35, 34.4, 2.6, .9, -35, 0.9)}${shine(53.8, 34.4, 2.6, .9, -35, 0.9)}${shine(41.6, 41.4, 1, .5, -35, .7)}${shine(60.4, 41.4, 1, .5, -35, .7)}
+    ${ink('M24.6 47q-3 8-1.4 13M71.4 47q3 8 1.4 13', 0.5, GOLD2, 0.8)}${solid(circ(23.4, 61, 1) + circ(72.6, 61, 1), GOLD)}` },
+
+  // Petit nuage porte-bonheur (祥云) : volutes en spirale, lavis rosé et traînées de vent
+  yun: { dessous: `
+    ${wash(ell(48, 88, 44, 9), INDIGO2, 0.2, false)}
+    ${solid('M10 90c-6 0-8-6-4-9c-2-5 3-9 8-7c2-5 9-6 12-2c4-4 11-3 13 2c4-3 10-2 12 2c4-3 11-2 13 3c5-1 9 3 7 7c3 3 1 8-4 8z', WHITE)}
+    ${wash('M10 90c-6 0-8-6-4-9c-2-5 3-9 8-7c2-5 9-6 12-2c4-4 11-3 13 2c4-3 10-2 12 2c4-3 11-2 13 3c5-1 9 3 7 7c3 3 1 8-4 8z', '#f6f8fc', 0.97)}
+    ${wash('M70 90c5-1 9 3 7 7c-6 2-14 1-18-1z', '#dce6f2', 0.6, false)}
+    ${wash('M10 90c20 4 50 4 66 0c-14-2.4-48-2.4-66 0z', INDIGO2, 0.4, false)}${wash('M16 79q8-6 16-2M44 76q8-5 14 0', PINK2, 0.5, false)}
+    ${ink('M10 90c-6 0-8-6-4-9c-2-5 3-9 8-7c2-5 9-6 12-2c4-4 11-3 13 2c4-3 10-2 12 2c4-3 11-2 13 3c5-1 9 3 7 7c3 3 1 8-4 8z', 1, INDIGO, 0.65)}
+    ${ink('M15 82c2.6-3 6-1 5.4 1.6c-.6 2.4-4 2-3.8-.2M40 78.6c2.6-3 6-1 5.4 1.6c-.6 2.4-4 2-3.8-.2M64 82c2.6-3 6-1 5.4 1.6c-.6 2.4-4 2-3.8-.2', 0.9, INDIGO, 0.65)}
+    ${washS('M80 86c5 .2 9 2 12 5c-3 0-6 .4-8 2', INDIGO2, 2, 0.7)}${washS('M4 86c-2 1-3 3-3 6', INDIGO2, 2, 0.6)}${ink('M82 84c4-1 7 0 9 2M2 82c1-2 3-3 5-3', 0.7, INDIGO2, 0.6)}
+    ${shine(26, 80, 3, 1.1, -20, .7)}${shine(52, 80.4, 3, 1, -10, .6)}` },
+
+  // Aura dorée : halo, anneau et rayons derrière Bao, avec des étincelles
+  jinguang: { dessous: `
+    ${wash(circ(48, 46, 46), GOLD2, 0.22, false)}${wash(circ(48, 46, 34), GOLD2, 0.3, false)}${wash(circ(48, 40, 22), '#fff3c0', 0.35, false)}
+    ${[...Array(24).keys()].map(k => { const a = k * Math.PI / 12, w = k % 2 ? 0.05 : 0.09, r = k % 2 ? 40 : 47; return `M48 46L${(48 + Math.cos(a - w) * r).toFixed(1)} ${(46 + Math.sin(a - w) * r).toFixed(1)}L${(48 + Math.cos(a + w) * r).toFixed(1)} ${(46 + Math.sin(a + w) * r).toFixed(1)}Z`; }).map((d, k) => wash(d, k % 2 ? GOLD2 : GOLD, k % 2 ? 0.3 : 0.4, false)).join('')}
+    ${ink(circ(48, 46, 38), 0.9, GOLD, 0.7)}${ink(circ(48, 46, 41.4), 0.4, GOLD2, 0.8)}
+    ${[...Array(12).keys()].map(k => { const a = k * Math.PI / 6 + 0.2; return solid(circ(48 + Math.cos(a) * 41.4, 46 + Math.sin(a) * 41.4, 1.3), GOLD2); }).join('')}` },
+});
