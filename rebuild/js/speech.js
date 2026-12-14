@@ -1,7 +1,49 @@
 // Voix de l'appareil (synthèse vocale du navigateur) : choix d'une voix chinoise et lecture d'un texte.
-// shortcut: seulement la synthèse de l'appareil ; les enregistrements et les voix naturelles arrivent aux tâches 3.2 à 3.4.
+// shortcut: enregistrements de locuteurs natifs et synthèse de l'appareil ; la voix naturelle (voix/) vient à la tâche 3.3.
 import { settings, saveSettings, toast } from './core.js';
 import { tx } from './i18n.js';
+import { HAS_AUDIO } from './audio-index.js';
+
+/* ---------- Enregistrements de locuteurs natifs (dossier audio/) ---------- */
+
+const player = new Audio();
+player.preload = 'auto';
+
+// iOS n'autorise le son qu'après un premier geste : on « débloque » le lecteur au premier toucher
+function unlock() {
+  player.muted = true;
+  player.src = 'audio/' + encodeURIComponent('一') + '.mp3';
+  player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+  window.removeEventListener('pointerdown', unlock);
+}
+window.addEventListener('pointerdown', unlock, { once: true });
+
+// Le fichier à lire pour ce texte (réglage « voix humaine » désactivable), ou null
+function recordingOf(text) {
+  const t = text.trim();
+  return settings.human !== false && HAS_AUDIO.has(t) ? 'audio/' + encodeURIComponent(t) + '.mp3' : null;
+}
+export const hasRecording = text => !!recordingOf(text);
+
+function playRecording(text, slow) {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  player.pause();
+  player.muted = false;
+  player.src = recordingOf(text);
+  // Le curseur de vitesse agit aussi sur les enregistrements (75 % = vitesse normale) ; « Lentement » ralentit encore
+  const pace = Math.min(1.35, Math.max(0.55, settings.rate / 0.75));
+  player.playbackRate = slow ? Math.min(0.7, pace) : pace;
+  player.preservesPitch = true;
+  player.play().catch(() => {});
+}
+
+// Lit un texte : l'enregistrement d'un locuteur natif s'il existe, sinon la voix de l'appareil
+export function speak(text, rate = settings.rate) {
+  if (hasRecording(text)) { playRecording(text, rate < 0.6); return; }
+  speakDevice(text, rate);
+}
+
+/* ---------- Voix de l'appareil ---------- */
 
 // Classe les voix chinoises : les plus naturelles d'abord (cantonais exclu)
 export function chineseVoices() {
@@ -44,6 +86,7 @@ export function speakDevice(text, rate = settings.rate) {
     warnedVoice = true;
     toast(tx('Aucune voix chinoise trouvée. Sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Chinois.'));
   }
+  player.pause();
   speechSynthesis.cancel();
   speechSynthesis.speak(utter(text, rate));
 }

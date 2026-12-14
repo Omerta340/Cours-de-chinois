@@ -8,6 +8,12 @@ const el = { classList: { add() {}, remove() {} }, set textContent(t) { toasts.p
 globalThis.document = { documentElement: { classList: { toggle() {} }, dataset: {}, style: { setProperty() {} } }, querySelector: () => el };
 globalThis.window = globalThis;
 globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+// Faux lecteur audio : garde le dernier fichier demandé
+const joues = [];
+globalThis.Audio = class { constructor() { this.muted = false; } pause() { this.paused = true; } play() { this.paused = false; joues.push({ src: this.src, rate: this.playbackRate, muted: this.muted }); return Promise.resolve(); } };
+const gestes = [];
+globalThis.addEventListener = (e, f) => gestes.push(e);
+globalThis.removeEventListener = () => {};
 
 const v = (name, lang) => ({ name, lang, voiceURI: name });
 const VOIX = [v('Thomas', 'fr-FR'), v('Sinji', 'zh-HK'), v('Ting-Ting', 'zh-CN'), v('Lili (Premium)', 'zh-CN'), v('Meijia', 'zh-TW'), v('Cantonese', 'yue-HK')];
@@ -36,6 +42,29 @@ const u = speechSynthesis.said[0];
 assert.deepEqual([u.text, u.lang, u.voice.name, u.rate], ['你好', 'zh-CN', 'Lili (Premium)', 0.75]);
 A.speakDevice('你好', 0.5);
 assert.equal(speechSynthesis.said[1].rate, 0.5);
+
+// Enregistrement d'un locuteur natif : le fichier du dossier audio/ est lu, la synthèse reste muette
+assert.ok(gestes.includes('pointerdown')); // déblocage du son sur iOS au premier toucher
+assert.ok(A.hasRecording('谢谢') && A.hasRecording(' 谢谢 '));
+assert.ok(!A.hasRecording('你好吗，我很好')); // pas d'enregistrement : voix de l'appareil
+speechSynthesis.said.length = 0; joues.length = 0;
+A.speak('谢谢');
+assert.deepEqual(joues[0], { src: 'audio/' + encodeURIComponent('谢谢') + '.mp3', rate: 1, muted: false }); // 0,75 = vitesse normale
+assert.equal(speechSynthesis.said.length, 0);
+A.speak('谢谢', 0.5); // « lentement »
+
+assert.equal(joues[1].rate, 0.7); // « lentement » : au plus 70 % de la vitesse normale
+A.speak('你好吗，我很好');
+assert.equal(joues.length, 2);
+assert.equal(speechSynthesis.said[0].text, '你好吗，我很好');
+{
+  const { settings } = await import('../js/core.js');
+  settings.human = false; // réglage « voix humaine » coupé : la voix de l'appareil lit tout
+  A.speak('谢谢');
+  assert.equal(joues.length, 2);
+  assert.equal(speechSynthesis.said.at(-1).text, '谢谢');
+  settings.human = true;
+}
 
 // Les voix arrivent après le chargement (événement voiceschanged)
 mem.clear();

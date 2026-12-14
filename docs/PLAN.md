@@ -45,7 +45,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 ## Phase 3 — Audio
 
 - [x] 3.1 `speech.js` : synthèse de l'appareil, choix de voix chinoise (`chineseVoices`, `setVoice`). **Test** : une voix zh est sélectionnée si disponible.
-- [ ] 3.2 `audio-index.js` + lecture d'un enregistrement humain (`audio/`). **Test** : un mot enregistré joue le fichier.
+- [x] 3.2 `audio-index.js` + lecture d'un enregistrement humain (`audio/`). **Test** : un mot enregistré joue le fichier.
 - [ ] 3.3 Voix naturelle pré-générée (`voix/`) en second choix. **Test** : mot sans enregistrement → fichier `voix/`.
 - [ ] 3.4 Repli final sur la synthèse de l'appareil. **Test** : texte sans fichier → synthèse.
 - [ ] 3.5 Réglage vitesse (défaut 0,75) et lecture automatique (`autoplay`). **Test** : la vitesse s'applique à toutes les voix.
