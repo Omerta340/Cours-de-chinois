@@ -99,6 +99,6 @@ function challengesCard() {
 }
 
 export const accueilActions = {
-  'open-games'() { state.tab = 'quiz'; state.quizSec = 'jeux'; state.quiz.session = null; save('quizSec', 'jeux'); rerender(false); },
+  'open-games'() { state.tab = 'jeux'; state.quiz.session = null; rerender(false); },
   'review-start'() { startReview(); rerender(false); window.scrollTo(0, 0); },
 };

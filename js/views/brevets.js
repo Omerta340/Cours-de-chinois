@@ -137,7 +137,7 @@ export function viewBrevets() {
 // Page « Examens » (Explorer et Accueil) : les mêmes examens que Jouer › Examens, plus l'accès aux niveaux HSK
 export function viewExamsPage() {
   return `<section class="exams-page">
-    <button class="map-back" data-act="tab" data-tab="explorer">‹ ${tx('Explorer')}</button>
+    <button class="map-back" data-act="tab" data-tab="explorer">‹ ${tx('Jouer')}</button>
     ${viewBrevets()}
     <button class="exam-row" data-act="explore" data-to="hsk">${sealHTML('汉')}
       <span class="exam-meta"><b>${tx('Les niveaux HSK')}</b><small>${tx('6 niveaux, leurs mots, un examen blanc chacun')}</small></span>${icon('play')}</button>

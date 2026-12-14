@@ -1570,7 +1570,7 @@ export default {
   "Nouveaux mots par jour": "Palabras nuevas al día",
   "Ajoutés aux révisions du jour": "Añadidas a los repasos del día",
   "Difficulté de l’entraînement": "Dificultad del entrenamiento",
-  "Onglet Jouer › Entraînement": "Pestaña Jugar › Entrenamiento",
+  "Onglet S’exercer › Entraînement": "Pestaña Jugar › Entrenamiento",
   "Mes données": "Mis datos",
   "Sauvegarde et compte": "Copia y cuenta",
   "erreurs signalées": "errores señalados",
@@ -2556,4 +2556,6 @@ export default {
   "Examens et HSK": "Exámenes y HSK",
   "Examens impériaux, brevets et HSK": "Exámenes imperiales, diplomas y HSK",
   "impériaux, brevets et HSK": "imperiales, diplomas y HSK",
+  "S’exercer": "Practicar",
+  "Jeux, jeu de rôle et duels": "Juegos, juego de rol y duelos",
 };

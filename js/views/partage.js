@@ -132,8 +132,7 @@ export const partageActions = {
   },
   'defi-accept'() {
     closeSheet();
-    state.tab = 'quiz';
-    state.quizSec = 'jeux';
+    state.tab = 'jeux';
     state.quiz.session = null;
     rerender(false);
     document.querySelector(`[data-act="game-start"][data-id="${state.defi.game}"]`)?.click();

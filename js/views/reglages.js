@@ -155,7 +155,7 @@ const CATS = [
       const diff = load('diff', 'normal');
       return row(tx('Objectif du jour'), tx('Réponses par jour pour prolonger votre série'), '', choice('goal', [10, 20, 30, 50], v => `${v}`))
         + row(tx('Nouveaux mots par jour'), tx('Ajoutés aux révisions du jour'), '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
-        + row(tx('Difficulté de l’entraînement'), tx('Onglet Jouer › Entraînement'), '', `<div class="seg compact">${DIFFICULTIES.map(d =>
+        + row(tx('Difficulté de l’entraînement'), tx('Onglet S’exercer › Entraînement'), '', `<div class="seg compact">${DIFFICULTIES.map(d =>
           `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`);
     },
   },

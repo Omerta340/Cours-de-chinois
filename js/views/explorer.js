@@ -31,6 +31,7 @@ const CATS = [
     ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
+    ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux, jeu de rôle et duels')],
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
     ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
@@ -217,6 +218,7 @@ const ROUTES = {
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   hsk() { page('hskp', true); },
+  minijeux() { go('jeux'); state.game = null; state.quiz.session = null; },
   examens() { state.tab = 'explorer'; page('examp', true); },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
@@ -235,7 +237,7 @@ function openPins() {
   const board = (title, html, n) => (n ? `<h3 class="section-title">${title} <span class="muted small">${n}</span></h3><div class="pins-board">${html}</div>` : '');
   openSheet(`
     <div class="sheet-body pins-sheet">
-      <p class="eyebrow">${tx('Explorer')}</p>
+      <p class="eyebrow">${tx('Jouer')}</p>
       <h2>${art('epingle')} ${tx('Mes épingles')}</h2>
       ${villes.length + plats.length + mots.length ? '' : `<p class="muted">${tx('Rien d’épinglé pour l’instant : touchez « Épingler » sur la fiche d’un mot, d’un plat ou d’une ville.')}</p>`}
       ${board(tx('Villes'), villes.map(c => resRow(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''), villes.length)}
@@ -310,9 +312,7 @@ export const explorerActions = {
   },
   'proverbe-jeu'() {
     closeSheet();
-    state.tab = 'quiz';
-    state.quizSec = 'jeux';
-    save('quizSec', 'jeux');
+    state.tab = 'jeux';
     state.quiz.session = null;
     startGame('proverbes');
     rerender(false);

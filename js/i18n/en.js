@@ -1570,7 +1570,7 @@ export default {
   "Nouveaux mots par jour": "New words per day",
   "Ajoutés aux révisions du jour": "Added to today’s reviews",
   "Difficulté de l’entraînement": "Practice difficulty",
-  "Onglet Jouer › Entraînement": "Play tab › Practice",
+  "Onglet S’exercer › Entraînement": "Play tab › Practice",
   "Mes données": "My data",
   "Sauvegarde et compte": "Backup and account",
   "erreurs signalées": "reported errors",
@@ -2556,4 +2556,6 @@ export default {
   "Examens et HSK": "Exams and HSK",
   "Examens impériaux, brevets et HSK": "Imperial exams, certificates and HSK",
   "impériaux, brevets et HSK": "imperial, certificates and HSK",
+  "S’exercer": "Practice",
+  "Jeux, jeu de rôle et duels": "Games, role-play and duels",
 };

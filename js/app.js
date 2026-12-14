@@ -6,7 +6,7 @@ import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
 import { viewApprendre, serieActions } from './views/serie.js';
-import { viewQuiz, quizActions } from './views/quiz.js';
+import { viewQuiz, viewMiniJeux, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
@@ -49,8 +49,9 @@ import { tx, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 const VIEWS = {
   accueil: [tx('Accueil'), '首页', viewAccueil],
   apprendre: [tx('Apprendre'), '学习', viewApprendre],
-  quiz: [tx('Jouer'), '游戏', viewQuiz],
-  explorer: [tx('Explorer'), '探索', viewExplorer],
+  quiz: [tx('S’exercer'), '练习', viewQuiz],
+  jeux: [tx('Mini-jeux'), '游戏', viewMiniJeux],
+  explorer: [tx('Jouer'), '游戏', viewExplorer],
   profil: [tx('Profil'), '我的', viewProfil],
   // Bibliothèque et voyage : pages rangées dans Explorer
   tons: [tx('Les tons'), '声调', viewTons],
@@ -62,16 +63,16 @@ const VIEWS = {
   // La boutique, ouverte par le compteur de pièces en haut de l'écran
   boutique: [tx('Boutique'), '商店', viewBoutique],
 };
-const LIB = ['tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
+const LIB = ['jeux', 'tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
 // Barre du bas : identifiant, libellé, chinois, icône
 const NAV = [
   ['accueil', tx('Accueil'), '首页', 'accueil'],
   ['apprendre', tx('Apprendre'), '学习', 'apprendre'],
-  ['quiz', tx('Jouer'), '游戏', 'jouer'],
-  ['explorer', tx('Explorer'), '探索', 'explorer'],
+  ['quiz', tx('S’exercer'), '练习', 'jouer'],
+  ['explorer', tx('Jouer'), '游戏', 'explorer'],
   ['profil', tx('Profil'), '我的', 'profil'],
 ];
-const navOf = tab => (LIB.includes(tab) ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
+const navOf = tab => (LIB.includes(tab) || tab === 'jeux' ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
 let brandBack = null;
 function render(keepScroll = true) {

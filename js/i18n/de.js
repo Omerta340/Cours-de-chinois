@@ -1570,7 +1570,7 @@ export default {
   "Nouveaux mots par jour": "Neue Wörter pro Tag",
   "Ajoutés aux révisions du jour": "Zu den heutigen Wiederholungen hinzugefügt",
   "Difficulté de l’entraînement": "Schwierigkeit des Trainings",
-  "Onglet Jouer › Entraînement": "Tab Spielen › Training",
+  "Onglet S’exercer › Entraînement": "Tab Spielen › Training",
   "Mes données": "Meine Daten",
   "Sauvegarde et compte": "Sicherung und Konto",
   "erreurs signalées": "gemeldete Fehler",
@@ -2556,4 +2556,6 @@ export default {
   "Examens et HSK": "Prüfungen und HSK",
   "Examens impériaux, brevets et HSK": "Kaiserliche Prüfungen, Zeugnisse und HSK",
   "impériaux, brevets et HSK": "kaiserlich, Zeugnisse und HSK",
+  "S’exercer": "Üben",
+  "Jeux, jeu de rôle et duels": "Spiele, Rollenspiel und Duelle",
 };

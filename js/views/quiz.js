@@ -609,20 +609,23 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
 // Session en cours : une partie de la série (onglet Apprendre) ou un entraînement (onglet Jouer)
 const activeSession = () => (state.tab === 'apprendre' && state.run) || state.quiz.session;
 
+// Mini-jeux : une page de l'onglet Jouer (ex-Explorer)
+export function viewMiniJeux() {
+  return (state.game ? '' : `<button class="map-back" data-act="tab" data-tab="explorer">‹ ${tx('Jouer')}</button>` + energyLineHTML(true)) + viewJeux();
+}
+
 export function viewQuiz() {
   const q = state.quiz;
   q.diff = load('diff', 'facile');
   if (!state.quizSec || state.quizSec === 'brevets') state.quizSec = load('quizSec', 'entrainement');
-  if (!['entrainement', 'jeux', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
+  if (!['entrainement', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
   if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : {});
   const sub = `<div class="subnav"><div class="seg">
     <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">${tx('Entraînement')}</button>
-    <button class="${state.quizSec === 'jeux' ? 'on' : ''}" data-act="quiz-sec" data-id="jeux">${tx('Mini-jeux')}${state.quizSec !== 'jeux' && newScenes() ? `<i class="new-dot" role="img" aria-label="${tx('Nouveau')}"></i>` : ''}</button>
     <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
   </div></div>`;
   // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels
   if (state.quizSec === 'examens') return sub + viewBrevets();
-  if (state.quizSec === 'jeux') return (state.game ? '' : sub + energyLineHTML(true)) + viewJeux();
   return sub + quickHTML(q);
 }
 
