@@ -15,7 +15,7 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 /* ---------- Bao et ses accessoires ---------- */
 
 // Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
-const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)' };
+const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)' };
 export function baoFigure(artId, pose) {
   const t = baoTenue();
   const layer = (id, l) => {

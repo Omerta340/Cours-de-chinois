@@ -16,14 +16,25 @@ const at = (x, y, body, extra = '') => `<g transform="translate(${x} ${y})${extr
 /* ---------- La tête : ronde, grande, avec de grands yeux brillants ---------- */
 
 // Œil ouvert : grand iris brun, pupille, un gros reflet et un petit
-const eyeOpen = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.7" ry="4.1" fill="${CREAM}"/><ellipse cx="${x + 0.15}" cy="${y + 0.35}" rx="3.1" ry="3.5" fill="#5e3416"/>
+const eyeOpen = (x, y, dx = 0, dy = 0) => `<ellipse cx="${x}" cy="${y}" rx="3.7" ry="4.1" fill="${CREAM}"/><g transform="translate(${dx} ${dy})"><ellipse cx="${x + 0.15}" cy="${y + 0.35}" rx="3.1" ry="3.5" fill="#5e3416"/>
   <ellipse cx="${x + 0.15}" cy="${y + 0.9}" rx="2" ry="2.2" fill="#120d0b"/><ellipse cx="${x + 0.2}" cy="${y + 2.2}" rx="2.2" ry="1" fill="#8a5a2e" opacity=".55"/>
-  <circle cx="${x + 1.2}" cy="${y - 1}" r="1.45" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.7}" r=".6" fill="#fff" opacity=".9"/>`;
+  <circle cx="${x + 1.2}" cy="${y - 1}" r="1.45" fill="#fff"/><circle cx="${x - 1}" cy="${y + 1.7}" r=".6" fill="#fff" opacity=".9"/></g>`;
+// Étoile à quatre branches (yeux brillants)
+const star4 = (x, y, r) => `<path d="M${x} ${y - r}q.5 ${r - .5} ${r} ${r}q-${r - .5} .5-${r} ${r}q-.5-${r - .5}-${r}-${r}q${r - .5}-.5 ${r}-${r}z" fill="#fff"/>`;
 const EL = 38.6, ER = 57.4, EY = 38;
 const EYES = {
   open: `${eyeOpen(EL, EY)}${eyeOpen(ER, EY)}`,
   // Paupières mi-closes (las)
   lids: `${eyeOpen(EL, EY + 0.6)}${eyeOpen(ER, EY + 0.6)}${blot(`M${EL - 4} ${EY}q4-4 8 0v-4.6h-8z`, FUR, 1)}${blot(`M${ER - 4} ${EY}q4-4 8 0v-4.6h-8z`, FUR, 1)}${ink(`M${EL - 4} ${EY + 0.2}q4-2 8 0M${ER - 4} ${EY + 0.2}q4-2 8 0`, 0.8, CREAM, 0.9)}`,
+  // Yeux qui rient (^ ^) : joie, fête
+  happy: ink(`M${EL - 3.4} ${EY + 1.2}q3.4-4.6 6.8 0M${ER - 3.4} ${EY + 1.2}q3.4-4.6 6.8 0`, 1.3, CREAM, 0.97),
+  // Yeux étoilés : émerveillé
+  star: `${eyeOpen(EL, EY)}${eyeOpen(ER, EY)}${star4(EL + 0.2, EY + 0.4, 2.4)}${star4(ER + 0.2, EY + 0.4, 2.4)}`,
+  // Regards : vers le bas (il lit), vers le haut à droite (il réfléchit)
+  down: `${eyeOpen(EL, EY + 0.4, 0.1, 1.5)}${eyeOpen(ER, EY + 0.4, 0.1, 1.5)}${blot(`M${EL - 4} ${EY + 0.6}q4-3 8 0v-5.4h-8z`, FUR, 0.9)}${blot(`M${ER - 4} ${EY + 0.6}q4-3 8 0v-5.4h-8z`, FUR, 0.9)}`,
+  up: `${eyeOpen(EL, EY, 1.1, -1.6)}${eyeOpen(ER, EY, 1.1, -1.6)}`,
+  // Clin d'œil : œil droit fermé
+  wink: `${eyeOpen(EL, EY)}${ink(`M${ER - 3.2} ${EY + 0.8}q3.2-3.8 6.4 0`, 1.3, CREAM, 0.97)}`,
   // Yeux fermés, en arcs souriants (bâillement, sommeil)
   closed: ink(`M${EL - 3.2} ${EY + 0.4}q3.2 2.8 6.4 0M${ER - 3.2} ${EY + 0.4}q3.2 2.8 6.4 0`, 1.2, CREAM, 0.95),
   // Yeux épuisés (en spirale)
@@ -35,6 +46,12 @@ const MOUTHS = {
   flat: ink('M46 46.6q2 .7 4 0', 0.85, FUR),
   yawn: `${blot(ell(48, 47.4, 2.6, 3), '#3a1a16', 0.95)}${wash(ell(48, 48.6, 1.7, 1.2), '#e07a86', 0.95, false)}`,
   wobble: ink('M45.4 46.8q.9-1 1.8 0q.9 1 1.8 0q.9-1 1.8 0', 0.8, FUR),
+  // Grand sourire ouvert, langue rose
+  grin: `${blot('M44.4 46q3.6 5.2 7.2 0z', '#3a1a16', 0.96)}${wash(ell(48, 49, 1.9, 1), '#e07a86', 0.95, false)}${ink('M44.2 46h7.6', 0.7, FUR)}`,
+  cheer: `${blot('M43.6 45.8q4.4 8 8.8 0z', '#3a1a16', 0.96)}${wash(ell(48, 49.8, 2.6, 1.5), '#e07a86', 0.95, false)}${ink('M43.4 45.8h9.2', 0.7, FUR)}`,
+  // Petit « o » : surpris ou songeur
+  o: `${blot(ell(48, 47.4, 1.4, 1.7), '#3a1a16', 0.95)}`,
+  smirk: ink('M45 46.8q2.6 1.8 5.4-.6', 0.9, FUR),
   sleep: `<ellipse cx="48" cy="46.6" rx="1.1" ry=".85" fill="${FUR}" opacity=".85"/>`,
 };
 
@@ -43,6 +60,8 @@ const BROWS = {
   up: `M${EL - 3.6} ${EY - 5.6}q3.2-2.2 6.6-.6M${ER - 3} ${EY - 6.2}q3.4-1.6 6.6.6`,
   flat: `M${EL - 3.6} ${EY - 4.6}q3.4-.6 6.6.2M${ER - 3} ${EY - 4.4}q3.2-.8 6.6-.2`,
   worry: `M${EL - 3.6} ${EY - 4.2}q3.4-1.6 6.4-3.4M${ER + 3.4} ${EY - 4.2}q-3.4-1.6-6.4-3.4`,
+  // Sourcils froncés : concentré, déterminé
+  angry: `M${EL - 3.8} ${EY - 7}q3.2 .6 6.8 3.4M${ER + 3.8} ${EY - 7}q-3.2 .6-6.8 3.4`,
   calm: `M${EL - 3.4} ${EY - 4.4}q3.2 1.8 6.4 0M${ER - 3} ${EY - 4.4}q3.2 1.8 6.4 0`,
 };
 function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}) {
@@ -201,6 +220,65 @@ export const BAO = {
     <g transform="rotate(-7 48 44) translate(0 1.4)">${head({ eyes: 'closed', mouth: 'sleep', blush: 0.35, brows: 'calm' })}</g>
     ${wash('M80 7a7 7 0 1 0 5 12a6 6 0 1 1-5-12z', '#f3e3b0', 0.95)}
     ${ink('M76.6 24h5l-5 5h5M84 33h3.6l-3.6 3.6h3.6', 1, INDIGO)}`,
+
+  // Il salue de la patte : « 你好 ! »
+  'bao-salut': `${shadow()}
+    ${staff(13, 90, 15, 24)}
+    ${robeStanding()}
+    ${sleeve('M31 50.6c-5 3-8 9-8 16c0 3 2 5 5 5c3 0 5-2 5.6-5l2-8c-1-4-2.4-6.4-4.6-8z', 'M27 60q2 1.4 5 0')}${wrap(28.4, 69, 4)}${paw(28, 73, 3.4)}
+    ${beads()}
+    ${sleeve('M62 52c5-4 10-10 13-18c1.4-3.4 6.6-2.6 6.4 1.2c-.6 9-5.6 17-12 22c-3.6 2.6-9 2.4-9.4-1.6z', 'M70 46q3-2 5-6M66 52q4-2 7-6')}${wrap(77, 40.4, 24)}
+    ${paw(79.6, 31, 4.2)}${blot(circ(76.2, 27.6, 1.7) + circ(79.8, 26.4, 1.7) + circ(83.2, 28, 1.6), FUR, 0.95)}
+    ${ink('M86 20q4 4 3 10M90 16q6 6 4 16', 0.9, INDIGO2, 0.65)}
+    ${head({ eyes: 'happy', mouth: 'grin', blush: 0.7 })}
+    ${wash('M10 18l.9 2.1l2.1.9l-2.1.9l-.9 2.1l-.9-2.1l-2.1-.9l2.1-.9z', '#e8b84a', 0.95)}`,
+
+  // Il fait la fête : bras en l'air, yeux étoilés, confettis
+  'bao-fete': `${shadow()}
+    ${robeStanding()}
+    ${[0, 1].map(m => `<g ${m ? 'transform="translate(96 0) scale(-1 1)"' : ''}>${sleeve('M33 56c-6-2-13-10-16-20c-1-3.6 4-5.2 6-2c3.4 6.4 8 11 14 13z', 'M27 50q3 1 5 4M22 42q2 2 5 3')}${wrap(21.6, 39.6, -26)}${paw(19.6, 31.6, 4.2)}${blot(circ(16.4, 28, 1.7) + circ(19.8, 26.8, 1.7) + circ(23, 28.4, 1.6), FUR, 0.95)}</g>`).join('')}
+    ${beads()}
+    ${head({ eyes: 'star', mouth: 'cheer', blush: 0.85 })}
+    ${[[10, 12, '#e0707e', 20], [30, 5, '#4aa6c8', -30], [66, 4, '#e8b84a', 40], [86, 14, '#7ac07a', -20], [48, 3, '#e0707e', 10], [90, 40, '#e8b84a', 30], [6, 42, '#4aa6c8', -40], [78, 8, '#e0707e', 70], [20, 18, '#7ac07a', 50]]
+      .map(([x, y, c, r]) => `<rect x="${x}" y="${y}" width="3.4" height="1.8" rx=".4" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`).join('')}
+    ${washS('M4 20c4 4 2 10 6 12M92 22c-4 4-2 10-6 12', VERM, 1.1, 0.85)}
+    ${['M82 22l1 2.2l2.2 1l-2.2 1l-1 2.2l-1-2.2l-2.2-1l2.2-1z', 'M12 6l.8 1.8l1.8.8l-1.8.8l-.8 1.8l-.8-1.8l-1.8-.8l1.8-.8z'].map(d => wash(d, '#e8b84a', 0.95)).join('')}`,
+
+  // Il lit un livre, concentré
+  'bao-etude': `${shadow()}
+    ${robeStanding()}
+    ${sleeve('M31 50.6c-5.6 4.4-8 10-6.4 14.6c1.8 3.4 9.4 2.4 15.4-1.8l3.2-4.6c-3-4.4-7-7.4-12.2-8.2z', 'M28 58q3 2 8 0')}
+    ${sleeve('M65 50.6c5.6 4.4 8 10 6.4 14.6c-1.8 3.4-9.4 2.4-15.4-1.8l-3.2-4.6c3-4.4 7-7.4 12.2-8.2z', 'M68 58q-3 2-8 0')}
+    ${beads()}
+    ${solid('M27 62q10.4-4.6 21 0q10.6-4.6 21 0v13.6q-10.4-4.2-21 0q-10.6-4.2-21 0z', '#a8301f')}
+    ${solid('M29 62.8q9.6-3.6 19 .4v11.4q-9.4-3-19 0z', CREAM)}${solid('M48 63.2q9.4-4 19-.4v11.4q-9.6-3-19 0z', '#f6efe0')}
+    ${ink('M29 62.8q9.6-3.6 19 .4v11.4q-9.4-3-19 0zM48 63.2q9.4-4 19-.4v11.4q-9.6-3-19 0zM48 63.2v11.4', 0.6, INDIGO, 0.75)}
+    ${ink('M31.4 66q6-1.8 13 .2M31.4 68.6q6-1.8 13 .2M31.4 71.2q6-1.8 10 .2M51.6 66.2q6-1.8 13-.2M51.6 68.8q6-1.8 13-.2M51.6 71.4q6-1.8 8 0', 0.45, FUR, 0.6)}
+    ${paw(27.6, 70.6, 3.6)}${paw(68.4, 70.6, 3.6)}
+    ${head({ eyes: 'down', mouth: 'flat', blush: 0.4, brows: 'flat' })}`,
+
+  // Il est prêt au combat : position de Shaolin, poing en avant
+  'bao-kungfu': `${shadow(30)}
+    ${staff(78, 90, 84, 22)}
+    ${robeStanding()}
+    ${sleeve('M31 52c-5 4-7 9-6 14c1 3 5 3 8 0l2-8z')}${paw(29.4, 68, 3.8)}
+    ${sleeve('M62 49c6 0 12 1 17 3l2 8c-6 1-13 0-19-2z', 'M66 52q4 1 8 .6M66 56q4 .8 8 .2')}${cuff('M60.6 49.6l1.6-.2l1.4 8l-2 .2z')}
+    ${blot(circ(83.6, 55, 4.6), FUR, 0.96)}${ink('M80.6 52.6q2.4-.6 5 0M80.4 55q2.4-.6 5.2 0M80.6 57.4q2.4-.6 5 0', 0.5, '#6a625e', 0.95)}${wash(circ(81.8, 53, 1.6), FUR2, 0.6, false)}
+    ${ink('M91 49h4.6M92 55h4M91 61h4.4', 0.8, INDIGO2, 0.6)}
+    ${beads()}
+    ${head({ eyes: 'open', mouth: 'smirk', blush: 0.5, brows: 'angry' })}
+    ${wash('M8 88q3-3 7-1q3-2 6 0q-3 3-7 2q-3 2-6-1z', '#d8d0c4', 0.55, false)}`,
+
+  // Il réfléchit, la patte au menton, un point d'interrogation dans une bulle
+  'bao-pense': `${shadow()}
+    ${staff(20, 89, 78, 20)}
+    ${robeStanding()}
+    ${sleeve('M28 58c10 10 24 12 34 8l1.4 5c-12 6-28 3-38-8z', 'M34 64q6 3 14 2')}${paw(62, 70, 3.4)}
+    ${beads()}
+    <g transform="rotate(5 48 46)">${head({ eyes: 'up', mouth: 'o', blush: 0.55, brows: 'up' })}</g>
+    ${sleeve('M66 54c4 4 3 9-1 11l-8 1c-2-1-2-3 0-5z')}${paw(55.4, 57.4, 3.6)}${ink('M53.6 55.8q1.8-.8 3.6 0', 0.5, '#6a625e', 0.95)}
+    ${wash(ell(85, 12, 10, 8), '#fbf8f0', 0.97)}${ink(ell(85, 12, 10, 8), 0.8, INDIGO, 0.8)}${wash(circ(73.6, 23.8, 2.2), '#fbf8f0', 0.97)}${ink(circ(73.6, 23.8, 2.2), 0.6, INDIGO, 0.8)}${wash(circ(69.4, 29.4, 1.3), '#fbf8f0', 0.97)}${ink(circ(69.4, 29.4, 1.3), 0.5, INDIGO, 0.8)}
+    ${ink('M81.4 9.6q0-3.6 3.6-3.6t3.6 3.4q0 2.4-2.6 3.6q-1 .6-1 2.2', 1.3, INDIGO)}${blot(circ(85, 18.2, .9), INDIGO)}`,
 };
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)

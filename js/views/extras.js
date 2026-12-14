@@ -36,12 +36,15 @@ function mascotMessage() {
   return { mood: 'sourire', text: tx('{hi}{hz} (jiāyóu) : courage, continuez comme ça !', { hi, hz: `<span class="hz">${hz('加油')}</span>` }) };
 }
 
+// En pleine forme, Bao prend la pose qui va avec son message
+const POSE_HUMEUR = { salut: 'salut', soleil: 'salut', fete: 'fete', etoile: 'fete', flamme: 'kungfu', livres: 'etude', sourire: 'pense' };
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
+  const pose = st.id === 'forme' && POSE_HUMEUR[m.mood] || st.id;
   return `
     <div class="mascot s-${st.id}">
-      <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda">${baoFigure(baoArt(st), st.id)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
+      <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
     </div>`;
 }
