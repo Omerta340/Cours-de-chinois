@@ -9,7 +9,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 0.1 Créer `index.html` minimal (en-tête, `<main id="view">`, `<nav class="tabbar">`, `#sheet`, `#toast`, `#xp-pop`, `#reward`, `<script type="module" src="js/app.js">`). **Test** : la page s'ouvre sans erreur console.
 - [x] 0.2 Créer `css/style.css` (variables de couleurs, mise en page mobile, zoom désactivé via `meta viewport`). **Test** : rendu correct à 375 px de large.
 - [x] 0.3 Créer `fonts/fonts.css` avec polices locales (aucune requête externe). **Test** : onglet Réseau sans domaine tiers.
-- [ ] 0.4 Créer `manifest.webmanifest` + icônes 192/512 + `apple-touch-icon`. **Test** : Lighthouse/DevTools reconnaît la PWA installable.
+- [x] 0.4 Créer `manifest.webmanifest` + icônes 192/512 + `apple-touch-icon`. **Test** : Lighthouse/DevTools reconnaît la PWA installable.
 - [ ] 0.5 `core.js` : `$`, `esc`, `shuffle`, `pick`, `isHan`. **Test** : mini-tests Node (`esc('<')`, `shuffle` garde les éléments).
 - [ ] 0.6 `core.js` : `load/save` (`localStorage`, préfixe `zhongwen_`, JSON, repli si invalide) et `onSave`. **Test** : écrire, relire, valeur corrompue → défaut.
 - [ ] 0.7 `core.js` : `DEFAULT_SETTINGS`, `settings`, `saveSettings`, `applySettings`. **Test** : un réglage survit au rechargement.
