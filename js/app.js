@@ -225,6 +225,17 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+// Retour du téléphone (geste ou bouton) : ferme la fiche, puis la page ouverte, puis revient à Explorer ; l'app ne se ferme plus par accident
+history.replaceState({ zw: 0 }, '');
+history.pushState({ zw: 1 }, '');
+window.addEventListener('popstate', () => {
+  history.pushState({ zw: 1 }, '');
+  if ($('#sheet').classList.contains('open')) closeSheet();
+  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
+  else if (state.tab === 'boutique') goTo(state.shopFrom || 'accueil');
+  else if (LIB.includes(state.tab)) goTo('explorer');
+});
+
 // Pas de zoom sur la page : Safari sur iPhone ignore user-scalable=no, on bloque donc le geste à deux doigts
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 
