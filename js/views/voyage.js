@@ -10,7 +10,7 @@ import { SANTE_TITRE, SANTE_INTRO, ALLERGIES, MALADIES, TRAITEMENTS, ENCEINTE, G
   phraseAllergie, phraseMaladie, phraseTraitement, phraseSang } from '../sante.js';
 import { tx } from '../i18n.js';
 
-const data = { date: '', hotel: '', check: {}, known: {}, ...load('voyage', {}) };
+const data = { date: '', hotel: '', check: {}, known: {}, taux: 8, ...load('voyage', {}) };
 const SANTE0 = { allergies: [], maladies: [], traitements: [], enceinte: false, sang: '', rh: '', autre: '', contact: '', assurance: '' };
 data.sante = { ...SANTE0, ...(data.sante || {}) };
 const persist = () => save('voyage', data);
@@ -40,6 +40,26 @@ function advice(n) {
 
 /* ---------- Préparation ---------- */
 
+const fmtMoney = n => String(Math.round(n * 100) / 100).replace('.', ',');
+const numOf = v => parseFloat(String(v).replace(',', '.'));
+// Convertisseur : taper dans un champ met l'autre à jour, sans redessiner la page (le clavier reste ouvert).
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (!id?.startsWith('money-')) return;
+  const eur = $('#money-eur'), cny = $('#money-cny'), rate = $('#money-rate');
+  if (id === 'money-rate') {
+    const r = numOf(rate.value);
+    if (!(r > 0)) return;
+    data.taux = r; persist();
+    const x = numOf(eur.value);
+    if (x >= 0) cny.value = fmtMoney(x * r);
+    return;
+  }
+  const x = numOf(e.target.value);
+  const other = id === 'money-eur' ? cny : eur;
+  other.value = x >= 0 ? fmtMoney(id === 'money-eur' ? x * data.taux : x / data.taux) : '';
+});
+
 function prepHTML() {
   const n = daysLeft();
   const done = checkedCount();
@@ -63,6 +83,19 @@ function prepHTML() {
       <p class="small muted">${tx('Copiez-la en chinois depuis votre réservation : l’app l’affichera en grand, avec « emmenez-moi à cette adresse ».')}</p>
       <textarea class="text-input" id="voy-hotel" rows="2" placeholder="例如：北京市东城区王府井大街 1 号" aria-label="${tx('Adresse de l’hôtel en chinois')}">${esc(data.hotel)}</textarea>
       <button class="btn ghost small" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
+    </div>
+
+    <div class="card voy-money">
+      <p class="eyebrow">${tx('Convertisseur euro · yuan')}</p>
+      <div class="voy-money-row">
+        <label>€ <input class="text-input" id="money-eur" type="text" inputmode="decimal" value="1" aria-label="${tx('Euros')}"></label>
+        <span aria-hidden="true">=</span>
+        <label>¥ <input class="text-input" id="money-cny" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Yuans')}"></label>
+      </div>
+      <div class="voy-money-row">
+        <label class="small muted">${tx('Taux : 1 € =')} <input class="text-input" id="money-rate" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Taux de change')}"> ¥</label>
+      </div>
+      <p class="small muted">${tx('Taux approximatif, modifiable : vérifiez le taux du jour avant de partir.')}</p>
     </div>
 
     ${santeCardHTML()}

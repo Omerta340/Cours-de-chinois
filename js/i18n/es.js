@@ -2379,4 +2379,10 @@ export default {
   "Fond d’écran": "Fondo de pantalla",
   "Sa fiche": "Su ficha",
   "Une image aux dimensions de l’iPhone : enregistrez-la, puis Réglages › Fond d’écran. Le mot change chaque jour.": "Una imagen del tamaño del iPhone: guárdala y luego Ajustes › Fondo de pantalla. La palabra cambia cada día.",
+  "Convertisseur euro · yuan": "Conversor euro · yuan",
+  "Euros": "Euros",
+  "Yuans": "Yuanes",
+  "Taux de change": "Tipo de cambio",
+  "Taux : 1 € =": "Cambio: 1 € =",
+  "Taux approximatif, modifiable : vérifiez le taux du jour avant de partir.": "Cambio aproximado, modificable: compruebe el del día antes de salir.",
 };
