@@ -22,13 +22,13 @@ const CATS = [
     ['hsk', null, tx('Les niveaux HSK'), tx('6 niveaux, leurs mots, un examen blanc chacun')],
   ] },
   { id: 'lib', title: tx('Bibliothèque'), items: [
-    ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
     ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
+    ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
     ['caracteres', 'caractere', tx('Caractères'), tx('Construction et clés')],
     ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')],
-    ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
     ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
     ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
+    ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
@@ -37,11 +37,11 @@ const CATS = [
     ['epingles', 'epingle', tx('Mes épingles'), tx('Mots, plats et villes gardés')],
   ] },
   { id: 'voyage', title: tx('Voyage'), items: [
+    ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
+    ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
     ['villes', null, tx('Villes de Chine'), tx('16 villes et leur histoire')],
     ['carte', null, tx('Carte de Chine'), tx('Villes, lieux et plats')],
     ['passeport', 'carte', tx('Mon passeport'), tx('Un tampon par ville atteinte')],
-    ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
-    ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
   ] },
   { id: 'culture', title: tx('Culture'), items: [
     ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
@@ -55,7 +55,7 @@ const CATS = [
 ];
 // Quatre grands groupes, rangés par usage ; chacun garde ses rubriques (titres de section et couleurs)
 const GROUPS = [
-  { id: 'apprendre', title: tx('Apprendre'), cats: ['hsk', 'lib'] },
+  { id: 'apprendre', title: tx('Apprendre'), cats: ['lib', 'hsk'] },
   { id: 'monde', title: tx('Mon monde'), cats: ['monde'] },
   { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
   { id: 'culture', title: tx('Culture'), cats: ['culture', 'histoire'] },

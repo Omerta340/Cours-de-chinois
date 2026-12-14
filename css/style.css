@@ -4477,3 +4477,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 #zh-tip b { font-size: 20px; font-family: var(--hanzi-font, inherit); }
 #zh-tip span { font-size: 13px; color: var(--accent); }
 #zh-tip em { font-style: normal; font-size: 14px; font-weight: 600; }
+
+/* Explorer : tuiles régulières (2 colonnes, même hauteur) ; villes et carte en pleine largeur ; une tuile seule en fin de rang s'étale */
+.ex-masonry { align-items: stretch; }
+.pin .pin-media, .pin-village .pin-media, .pin-voyage .pin-media, .pin-histoire .pin-media, .pin-zodiaque .pin-media,
+.pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 128px; }
+.pin-villes, .pin-carte, .ex-masonry .pin:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pin-villes .pin-media, .pin-carte .pin-media { height: 150px; }
+.pin-art, .pin-jardin .pin-art, .pin-cuisine .pin-art, .pin-fetes .pin-art, .pin-mythes .pin-art,
+.pin-village .pin-art, .pin-voyage .pin-art, .pin-histoire .pin-art, .pin-zodiaque .pin-art { font-size: 84px; }
+.pin-hsk .pin-media { height: 128px; display: grid; align-content: center; }
+.pin-txt { min-height: 44px; }
+@media (max-width: 360px) { .pin .pin-media { height: 112px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 130px; } }
