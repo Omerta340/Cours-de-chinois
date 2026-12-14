@@ -4379,3 +4379,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .exam-list { gap: 6px; }
 .brevet-tile { min-height: 84px; }
 .hero.compact + .exam-list { margin-top: 6px; }
+
+/* Profil : accès rapides et série plus serrés, plus de contenu à l'écran */
+.profile-actions { margin: 6px 0 4px; }
+.profile-actions .chip { min-height: 44px; }
+.streak-card { padding-top: 12px; padding-bottom: 12px; }
+.carte-edit .text-input, .carte-edit .btn { min-height: 44px; }
