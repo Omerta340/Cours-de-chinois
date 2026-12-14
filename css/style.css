@@ -4470,3 +4470,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Un seul cadenas : l'icône rouge est déjà là, on retire la pastille en double */
 .story-row.locked::after, .bonus-part.locked::after, .part-row.locked::after, .exam-row.locked::after,
 .rp-stop.locked::after, .decor-chip.locked::after, .unit.locked::after, .locked-row::after { display: none; }
+
+/* Bulle de traduction au toucher d'un mot chinois */
+#zh-tip { position: fixed; z-index: 400; max-width: min(78vw, 280px); display: grid; gap: 1px; padding: 8px 12px; border-radius: 14px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0,0,0,.22); pointer-events: none; text-align: center; }
+#zh-tip b { font-size: 20px; font-family: var(--hanzi-font, inherit); }
+#zh-tip span { font-size: 13px; color: var(--accent); }
+#zh-tip em { font-style: normal; font-size: 14px; font-weight: 600; }

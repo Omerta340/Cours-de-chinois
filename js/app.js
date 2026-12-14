@@ -18,6 +18,7 @@ import { extrasActions, applyFeteDecor } from './views/extras.js';
 import { carteActions, onMapInput } from './views/carte.js';
 import { partageActions, readChallenge } from './views/partage.js';
 import { splash } from './fx.js';
+import './traduire.js';
 import { refreshUnlocks } from './game.js';
 import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
