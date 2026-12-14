@@ -238,11 +238,10 @@ export function viewAmis() {
   const p = profile();
   const mine = myCard();
   const canPaste = !!navigator.clipboard?.readText;
-  return `
-    <p class="muted">${syncOn()
+  const how = `<details class="coll-more garden-how"><summary>${tx('Comment ça marche ?')}</summary><p class="muted small">${syncOn()
       ? tx('Ajoutez vos amis une seule fois avec leur code : ensuite, leurs progrès se mettent à jour tout seuls. Comparez-vous et encouragez-vous !')
-      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p>
-
+      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p></details>`;
+  const meCard = `
     <div class="card ami-me">
       <p class="eyebrow">${tx('Ma carte d’ami')}</p>
       ${p ? `
@@ -259,6 +258,8 @@ export function viewAmis() {
         <button class="btn" data-act="amis-register">${tx('M’inscrire')}</button>`}
     </div>
 
+`;
+  const addCard = `
     <div class="card ami-add">
       <p class="eyebrow">${tx('Ajouter un ami')}</p>
       <ol class="small ami-steps"><li>${tx('Envoyez votre code à un ami.')}</li><li>${tx('Il vous envoie le sien.')}</li><li>${tx('Collez son message ci-dessous.')}</li></ol>
@@ -269,9 +270,13 @@ export function viewAmis() {
       </div>
     </div>
 
+`;
+  const ranking = `
     <h3 class="section-title">${tx('Classement')} <span class="muted small">${tx('{k} / {n} amis', { k: friends.length, n: MAX_FRIENDS })}</span></h3>
     ${friends.length ? rankingHTML() + duelsSectionHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>${tx('Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !')}</p></div>`}
     ${syncLineHTML()}`;
+  // Avec des amis : le classement d'abord. Sans ami : d'abord son code à envoyer.
+  return how + (friends.length ? ranking + addCard + meCard : meCard + addCard + ranking);
 }
 
 /* ---------- Fiche d'un ami ---------- */
