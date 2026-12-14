@@ -4373,3 +4373,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Jouer : onglets Entraînement / Mini-jeux / Examens plus bas */
 .subnav { padding-top: 6px; padding-bottom: 6px; margin-bottom: 8px; }
 .subnav .seg button { min-height: 40px; }
+
+/* Examens : lignes plus serrées, plus d'examens à l'écran */
+.exam-row { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.exam-list { gap: 6px; }
+.brevet-tile { min-height: 84px; }
+.hero.compact + .exam-list { margin-top: 6px; }
