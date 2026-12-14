@@ -4295,3 +4295,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .exam-row { min-height: 72px; }
 .exam-row + .retry, .exam-list .retry { min-height: 44px; display: inline-flex; align-items: center; }
 .brevet-tile { min-height: 92px; }
+
+/* Profil : carte de lettré plus basse, la série et les accès remontent */
+.carte { padding: 12px 14px; }
+.carte-title { margin-bottom: 6px; }
+.carte-main p.small.muted { display: none; }
+.carte-bao { font-size: 52px; }
+.carte-stats { margin-top: 10px; }
+.carte-stats div { padding: 4px 2px; }
+.carte-seal { transform: scale(.6); top: 6px; right: 8px; }
