@@ -90,6 +90,20 @@ const SOUNDS = {
   'pose-epuise'() { swish(0, 0.6, 500, 200, 0.12); },
   'pose-affale'() { swish(0, 0.6, 500, 200, 0.12); tone(180, 0.1, 0.5, { type: 'sine', gain: 0.07, slide: 0.7 }); },
   'pose-eventail'() { swish(0, 0.14, 1800, 900, 0.1); swish(0.2, 0.14, 1800, 900, 0.1); swish(0.4, 0.14, 1800, 900, 0.1); },
+  // Le cri de chaque mascotte du zodiaque (écran de déblocage, choix de la mascotte)
+  'cri-bao'() { tone(440, 0, 0.18, { type: 'triangle', gain: 0.1, slide: 1.2 }); tone(520, 0.2, 0.28, { type: 'triangle', gain: 0.1, slide: 0.8 }); },
+  'cri-rat'() { [0, 0.09, 0.18].forEach((t, i) => tone(2200 + i * 200, t, 0.06, { type: 'triangle', gain: 0.07, slide: 1.3 })); },
+  'cri-boeuf'() { tone(140, 0, 0.35, { type: 'sawtooth', gain: 0.09, slide: 1.3 }); tone(182, 0.33, 0.55, { type: 'sawtooth', gain: 0.09, slide: 0.75 }); },
+  'cri-tigre'() { swish(0, 0.6, 500, 160, 0.14); tone(110, 0, 0.7, { type: 'sawtooth', gain: 0.11, slide: 0.6 }); tone(96, 0.05, 0.6, { type: 'square', gain: 0.05, slide: 0.7 }); },
+  'cri-lapin'() { tone(120, 0, 0.07, { gain: 0.16 }); tone(120, 0.13, 0.07, { gain: 0.16 }); tone(1800, 0.24, 0.09, { type: 'triangle', gain: 0.05, slide: 1.2 }); },
+  'cri-dragon'() { tone(80, 0, 0.8, { type: 'sawtooth', gain: 0.12, slide: 1.6 }); swish(0, 0.8, 300, 1400, 0.12); tone(PENTA[0] / 2, 0.35, 1.2, { gain: 0.1 }); tone(PENTA[3] / 2, 0.4, 1.1, { gain: 0.06 }); },
+  'cri-serpent'() { swish(0, 0.9, 6500, 4200, 0.13); swish(0.05, 0.9, 3000, 2500, 0.06); },
+  'cri-cheval'() { tone(700, 0, 0.16, { type: 'sawtooth', gain: 0.08, slide: 1.6 }); tone(1100, 0.15, 0.2, { type: 'sawtooth', gain: 0.08, slide: 0.55 }); tone(650, 0.36, 0.28, { type: 'sawtooth', gain: 0.07, slide: 1.3 }); },
+  'cri-chevre'() { for (let i = 0; i < 8; i++) tone(i % 2 ? 480 : 430, i * 0.055, 0.07, { type: 'sawtooth', gain: 0.06 }); tone(450, 0.44, 0.2, { type: 'sawtooth', gain: 0.05, slide: 0.9 }); },
+  'cri-singe'() { [500, 640, 780, 920, 700].forEach((f, i) => tone(f, i * 0.075, 0.09, { type: 'triangle', gain: 0.09, slide: 1.2 })); },
+  'cri-coq'() { tone(700, 0, 0.13, { type: 'triangle', gain: 0.1, slide: 1.3 }); tone(900, 0.15, 0.13, { type: 'triangle', gain: 0.1, slide: 1.3 }); tone(1100, 0.3, 0.15, { type: 'triangle', gain: 0.1, slide: 1.2 }); tone(950, 0.47, 0.6, { type: 'triangle', gain: 0.1, slide: 0.55 }); },
+  'cri-chien'() { [0, 0.24].forEach(t => { tone(320, t, 0.13, { type: 'sawtooth', gain: 0.13, slide: 0.6 }); swish(t, 0.1, 900, 300, 0.1); }); },
+  'cri-cochon'() { tone(220, 0, 0.13, { type: 'sawtooth', gain: 0.1, slide: 1.5 }); tone(190, 0.14, 0.22, { type: 'sawtooth', gain: 0.1, slide: 0.65 }); swish(0, 0.3, 500, 900, 0.07); },
   'pose-ame'() { tone(330, 0, 0.9, { type: 'sine', gain: 0.08, slide: 2 }); tone(495, 0.1, 0.8, { type: 'sine', gain: 0.04, slide: 2 }); },
   firecracker() {
     const a = ctx();

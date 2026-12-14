@@ -166,5 +166,11 @@ await test('skins légendaires : 12 animaux, 17 poses et une vignette chacun, to
   }
 });
 
+await test('chaque mascotte a son cri', async () => {
+  const fx = (await import('node:fs')).readFileSync('js/fx.js', 'utf8');
+  const { ANIMAUX } = await import('../js/tresors.js');
+  for (const id of ['bao', ...ANIMAUX.map(a => a.id)]) assert.ok(fx.includes(`'cri-${id}'()`), id);
+});
+
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
 process.exit(failed ? 1 : 0);

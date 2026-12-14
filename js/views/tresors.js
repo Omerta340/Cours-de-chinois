@@ -171,7 +171,7 @@ export function flushReveals() {
     showing = true;
     const legend = it.rar === 'legendaire';
     sfx(legend ? 'gong' : 'chime');
-    if (it.mascotte) setTimeout(() => sfx('pose-fete'), 1000);
+    if (it.mascotte) { setTimeout(() => sfx(`cri-${it.id}`), 900); setTimeout(() => sfx(`cri-${it.id}`), 2700); }
     if (legend) confetti({ count: 80, y: 0.3 });
     const sparks = Array.from({ length: 22 }, (_, i) => {
       const a = (i / 22) * Math.PI * 2, d = 90 + (i % 5) * 26;
@@ -205,7 +205,7 @@ export function flushReveals() {
     };
     el.querySelector('[data-tr-close]').addEventListener('click', () => close(false));
     el.querySelector('[data-tr-see]')?.addEventListener('click', () => { queue.length = 0; close(true); });
-    el.querySelector('[data-tr-pick]')?.addEventListener('click', e => { setMascotte(e.currentTarget.dataset.trPick); rerender(); close(false); });
+    el.querySelector('[data-tr-pick]')?.addEventListener('click', e => { setMascotte(e.currentTarget.dataset.trPick); sfx(`cri-${e.currentTarget.dataset.trPick}`); rerender(); close(false); });
   };
   show();
 }
@@ -237,7 +237,7 @@ export const tresorsActions = {
     wardrobeBao = id ? [`bao-${id}`, id] : groupeDePose(wardrobeStart[1]) === g ? wardrobeStart : [`bao-${base}`, base]; refreshWardrobe(); rerender(); },
   'mascotte-skin'(el) { setSkin(el.dataset.id, !!el.dataset.on); refreshWardrobe(); rerender(); },
   'tresor-skin'(el) { const a = el.dataset.animal; setMascotte(a); setSkin(a, !skinPorte(a)); openTresor(el.dataset.id); rerender(); },
-  'mascotte-choisir'(el) { setMascotte(el.dataset.id); refreshWardrobe(); rerender(); },
+  'mascotte-choisir'(el) { setMascotte(el.dataset.id); sfx(`cri-${el.dataset.id}`); refreshWardrobe(); rerender(); },
   'bao-retirer'() { save('baoTenue', {}); refreshWardrobe(); rerender(); },
   'bao-vitrine'() { closeSheet(); openVitrine(); },
 };
