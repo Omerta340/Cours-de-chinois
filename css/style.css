@@ -4509,3 +4509,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 
 /* Titres en calligraphie (WenKai, une seule graisse) : pas de faux gras */
 body { font-synthesis-weight: none; }
+
+/* Titres de sections : rouge laqué + sceau */
+.section-title, .ac-sec { color: var(--accent); }
+.ac-sec::before { content: ""; width: 9px; height: 9px; flex: none; border-radius: 2px; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--accent-soft); }
