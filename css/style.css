@@ -4311,3 +4311,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .troph-sum-item svg.cup { width: 38px; height: 38px; }
 .troph-sum-item b { font-size: 18px; }
 .troph-sum + .ac-sec { margin-top: 10px; }
+
+/* Collection : onglets et en-tête plus bas, les objets remontent */
+.coll-tabs { padding-top: 4px; padding-bottom: 4px; }
+.coll-tabs button { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
+.coll-body > p.small.muted { display: none; }
