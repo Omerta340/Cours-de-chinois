@@ -213,6 +213,99 @@ export const OBJETS = {
     ${blot(circ(45.2, 23.2, 0.9), INK)}<circle cx="45.6" cy="22.8" r=".35" fill="#fff"/>
     ${ink('M42 20q-1-5 2-7M44 20q1-5 5-6M46 21q3-3 6-2', 1, GOLD)}${wash(circ(44, 12.6, 1.2) + circ(49.4, 13.6, 1.2) + circ(52.2, 18.6, 1.2), GOLD2, 0.95)}
     ${washS('M44 29c0 3-2 5-4 6', '#3f8f86', 1.6, 0.8)}`,
+
+  // Le sceptre ruyi (如意) : jade et ruban de soie rouge
+  ruyi: `${shadow(22)}
+    ${solid('M8 44c8-2 12-12 20-18c6-4 14-4 18 0c3 3 1 8-3 8c-4 0-4-5-1-5', JADEST)}${washS('M10 44c8-3 12-12 20-18c6-4 12-3 15 0', JADEST, 5, 0.95)}
+    ${washS('M10 44c8-3 12-12 20-18', '#cfeedd', 1.6, 0.9)}
+    ${solid('M44 24c4-3 10-2 11 3c1 4-3 7-7 6c-3-1-4-4-2-6c1-1 3-1 3 1', JADEST)}${wash('M44 24c4-3 10-2 11 3c1 4-3 7-7 6c-3-1-4-4-2-6', JADEDK, 0.7)}
+    ${ink('M44 24c4-3 10-2 11 3c1 4-3 7-7 6', 0.8, '#2c5a44', 0.85)}
+    ${solid(circ(10, 44, 3.4), VERM)}${ink('M10 47c-2 5 1 8-2 11M10 47c2 5-1 8 2 11', 1.6, VERM2)}${wash('M8 50l-2 6M12 50l2 6', VERM2, 0.6, false)}
+    ${shine(24, 30, 4, 1.4, -35, 0.8)}`,
+
+  // La lanterne de palais (宫灯)
+  gongdeng: `${shadow(14, 60)}
+    ${ink('M32 6v7', 1.6, BROWN)}${solid('M24 13h16l2 4H22z', GOLD)}${ink('M24 13h16l2 4H22z', 0.8, GOLD3)}
+    ${solid('M22 17h20l2 4v22l-2 4H22l-2-4V21z', VERM)}${wash('M22 17h20l2 4v22l-2 4H22l-2-4V21z', VERM2, 0.9)}
+    ${solid('M26 21h12v22H26z', '#f9d98a', 0.7)}${wash('M26 21h12v22H26z', GOLD2, 0.7, false)}
+    ${ink('M26 21v22M32 21v22M38 21v22M20 29h24M20 36h24', 0.7, GOLD3, 0.8)}
+    ${solid('M22 47h20l-2 4H24z', GOLD)}${ink('M22 47h20l-2 4H24z', 0.8, GOLD3)}
+    ${ink('M32 51v4M28 51l-1 5M36 51l1 5', 1.4, VERM2)}${solid(circ(32, 58, 1.6), VERM)}
+    ${blot('M32 32c-2-1-2-3 0-5c2 2 2 4 0 5z', VERM2)}${shine(25, 25, 1.8, 4, 8, 0.6)}`,
+
+  // Le boulier (算盘)
+  suanpan: `${shadow(22, 56)}
+    ${solid('M8 20h48v32H8z', BROWN)}${wash('M8 20h48v32H8z', '#9a6a3a', 0.9)}${solid('M12 24h40v24H12z', '#e2c48a')}
+    ${ink('M12 31h40', 1.4, BROWN)}${ink('M8 20h48v32H8z', 1, '#5a3a1a', 0.9)}
+    ${[16, 24, 32, 40, 48].map(x => `${ink(`M${x} 24v24`, 0.8, '#7a5a3a')}${solid(ell(x, 27, 2.4, 2), VERM)}${solid(ell(x, 36, 2.4, 2), '#2a2a2a')}${solid(ell(x, 40, 2.4, 2), '#2a2a2a')}${solid(ell(x, 44, 2.4, 2), '#2a2a2a')}`).join('')}
+    ${solid(ell(24, 33.6, 2.4, 2), VERM)}${solid(ell(40, 33.6, 2.4, 2), VERM)}${shine(14, 22, 5, 1, 0, 0.5)}`,
+
+  // Le sceau de lettré (印章) : pierre et empreinte rouge
+  yinzhang: `${shadow(20, 58)}
+    ${solid('M26 8h12c3 0 4 3 3 6c-1 3-1 6 0 9H23c1-3 1-6 0-9c-1-3 0-6 3-6z', '#d9b36a')}${wash('M26 8h12c3 0 4 3 3 6', GOLD2, 0.9)}${ink('M26 8h12c3 0 4 3 3 6c-1 3-1 6 0 9H23c1-3 1-6 0-9c-1-3 0-6 3-6z', 0.8, GOLD3, 0.8)}
+    ${solid('M20 23h24v18H20z', '#efe2c4')}${wash('M20 23h24v18H20z', '#e8d6a8', 0.8, false)}${ink('M20 23h24v18H20z', 0.9, '#8a6a3a', 0.8)}
+    ${solid('M16 46h32v10H16z', VERM)}${wash('M16 46h32v10H16z', VERM2, 0.85)}
+    ${solid('M20 49h6v4h-6zM28 49h8v1.6h-8zM28 52h8v1.6h-8zM38 49h6v4h-6z', '#fbe4d8')}${ink('M16 46h32v10H16z', 0.8, '#7a1a14', 0.85)}
+    ${shine(26, 12, 2, 1, -30, 0.7)}`,
+
+  // Le miroir bagua (八卦镜)
+  bagua: `${shadow(22, 58)}
+    ${solid(circ(32, 32, 24), VERM)}${wash(circ(32, 32, 24), VERM2, 0.9)}${ink(circ(32, 32, 24), 1, '#7a1a14', 0.9)}
+    ${solid(circ(32, 32, 10), '#dff1f0')}${wash(circ(32, 32, 10), '#9fd0d8', 0.7)}${ink(circ(32, 32, 10), 0.9, GOLD3)}${shine(28, 28, 3.4, 1.4, -40, 0.9)}
+    ${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<g transform="rotate(${a} 32 32)">${ink('M28 11h8M28 14h3.4M32.6 14h3.4M28 17h8', 1, GOLD2)}</g>`).join('')}
+    ${solid(circ(32, 32, 0.1), GOLD)}`,
+
+  // Le vase cloisonné (景泰蓝)
+  jingtailan: `${shadow(16, 59)}
+    ${solid('M26 8h12l-1 8c8 4 12 12 11 22c-1 8-6 14-16 14s-15-6-16-14c-1-10 3-18 11-22z', COBALT)}${wash('M26 8h12l-1 8c8 4 12 12 11 22c-1 8-6 14-16 14s-15-6-16-14c-1-10 3-18 11-22z', '#3f63a8', 0.9)}
+    ${solid('M24 52h16v4H24z', GOLD)}${ink('M24 52h16v4H24zM26 8h12', 0.9, GOLD3)}
+    ${[[26, 28], [38, 26], [32, 38], [24, 40], [40, 40]].map(([x, y]) => `${solid(circ(x, y, 3.4), GOLD2)}${ink(circ(x, y, 3.4), 0.7, GOLD3)}${blot(circ(x, y, 1.2), VERM)}`).join('')}
+    ${ink('M20 22c8 3 16 3 24 0M18 46c9 3 19 3 28 0', 1, GOLD, 0.9)}
+    ${wash('M22 28c-1 6 0 12 3 16', '#bcd0f0', 0.5, false)}${shine(24, 22, 1.6, 5, 8, 0.55)}`,
+
+  // Les quatre trésors du lettré (文房四宝) : pinceau, bâton d'encre, pierre à encre, papier
+  wenfang: `${wash(circ(32, 32, 27), GOLD2, 0.18, false)}${shadow(24, 58)}
+    ${solid('M8 44l44-18l3 6l-44 18z', '#fffaf0')}${ink('M8 44l44-18l3 6l-44 18z', 0.8, '#a89878', 0.8)}${ink('M16 44l30-12M20 49l30-12', 0.5, '#c8b898', 0.7)}
+    ${solid('M30 40h22v14H30z', '#5a5a64')}${wash('M30 40h22v14H30z', '#3a3a44', 0.9)}${solid(ell(41, 46, 7, 3.4), '#14141c')}${ink('M30 40h22v14H30z', 0.9, '#2a2a30')}
+    ${solid('M10 28l16-10l3 5l-16 10z', '#1a1a22')}${ink('M10 28l16-10l3 5l-16 10z', 0.7, GOLD, 0.9)}${solid('M14 24l3-2', GOLD)}
+    ${solid('M16 52l32-22', BROWN)}${ink('M16 52l30-21', 2.4, BROWN)}${solid('M46 31l8-5l-1 5z', '#2a2a30')}${ink('M52 27l5-3', 1.4, INK)}
+    ${shine(36, 42, 3, 1.2, -20, 0.5)}`,
+
+  // Le lapin de jade (玉兔) pilant l'élixir sous la lune
+  yutu: `${wash(circ(32, 26, 22), '#fff6d0', 0.35, false)}${shadow(16, 59)}
+    ${solid(circ(32, 26, 20), '#fffbe8', 0.5)}${ink(circ(32, 26, 20), 0.8, GOLD2, 0.7)}
+    ${solid('M20 56c-4-10 0-20 8-22c6-1 12 2 14 8c2 6 0 12-2 14z', JADEST)}${wash('M20 56c-4-10 0-20 8-22c6-1 12 2 14 8c2 6 0 12-2 14z', '#a7d6bc', 0.9)}
+    ${solid(circ(36, 32, 7), '#a7d6bc')}${wash(circ(36, 32, 7), JADEST, 0.8)}
+    ${solid(ell(33, 17, 2.2, 8), '#a7d6bc')}${solid(ell(40, 18, 2.2, 8), '#a7d6bc')}${wash(ell(33, 17, 1, 5.4), PINK, 0.6, false)}${wash(ell(40, 18, 1, 5.4), PINK, 0.6, false)}
+    ${ink('M31 10c-1 6 0 10 2 14M41 11c2 5 1 9-1 13', 0.8, JADEDK, 0.8)}
+    ${blot(circ(38.6, 31, 1), INK)}<circle cx="38.9" cy="30.7" r=".35" fill="#fff"/>${ink('M40 35q1.4 1 2.6 0', 0.6, JADEDK)}
+    ${solid('M44 38l8 14', BROWN)}${ink('M44 38l9 15', 2.2, BROWN)}${solid('M50 50h8v6h-8z', '#d9a440')}${ink('M50 50h8v6h-8z', 0.8, GOLD3)}${shine(33, 40, 2, 4, 10, 0.5)}`,
+
+  // Le crapaud d'or (金蟾), une pièce dans la gueule
+  jinchan: `${shadow(22, 58)}
+    ${solid('M10 50c-2-12 6-22 22-22s24 10 22 22c0 4-8 6-22 6s-22-2-22-6z', GOLD)}${wash('M10 50c-2-12 6-22 22-22s24 10 22 22c0 4-8 6-22 6s-22-2-22-6z', '#e3b04a', 0.95)}
+    ${ink('M10 50c-2-12 6-22 22-22s24 10 22 22', 0.9, GOLD3, 0.85)}
+    ${solid(circ(22, 28, 5), GOLD2)}${solid(circ(42, 28, 5), GOLD2)}${ink(circ(22, 28, 5), 0.7, GOLD3)}${ink(circ(42, 28, 5), 0.7, GOLD3)}
+    ${blot(circ(22, 28, 2), INK)}${blot(circ(42, 28, 2), INK)}<circle cx="22.6" cy="27.4" r=".7" fill="#fff"/><circle cx="42.6" cy="27.4" r=".7" fill="#fff"/>
+    ${ink('M20 40q12 6 24 0', 1, '#7a4a12')}${solid(circ(32, 46, 4.4), GOLD2)}${ink(circ(32, 46, 4.4), 0.8, GOLD3)}${solid('M30.6 44.6h2.8v2.8h-2.8z', GOLD3)}
+    ${[[18, 40], [46, 40], [26, 34], [38, 34], [32, 31]].map(([x, y]) => blot(circ(x, y, 1.2), GOLD3, 0.5)).join('')}${shine(24, 36, 4, 1.4, -30, 0.7)}`,
+
+  // La gourde (葫芦), protectrice des maisons
+  hulu: `${shadow(14, 59)}
+    ${solid('M32 6c4 0 6 3 4 6c-2 0-4 0-4 0s-2 0-4 0c-2-3 0-6 4-6z', '#4aa56a')}${ink('M32 6c0-4 4-4 6-2', 1.4, '#3a7a4a')}
+    ${solid('M32 12c8 0 12 5 11 11c-1 4-4 6-5 8c6 3 10 8 10 15c0 9-7 12-16 12s-16-3-16-12c0-7 4-12 10-15c-1-2-4-4-5-8c-1-6 3-11 11-11z', GOLD)}${wash('M32 12c8 0 12 5 11 11c-1 4-4 6-5 8c6 3 10 8 10 15c0 9-7 12-16 12s-16-3-16-12c0-7 4-12 10-15c-1-2-4-4-5-8c-1-6 3-11 11-11z', '#e3a73a', 0.95)}
+    ${ink('M26 31c4 2 8 2 12 0', 1, GOLD3)}${ink('M32 12c8 0 12 5 11 11c-1 4-4 6-5 8', 0.8, GOLD3, 0.85)}
+    ${ink('M28 6c-6-1-9 3-8 6', 1.2, '#4aa56a')}${solid('M22 12c4 1 6 0 6-2', '#5cba7a')}
+    ${solid('M36 31l6 6M30 31l-6 6', VERM, 0)}${ink('M34 29l3 3M30 29l-3 3', 1.4, VERM2)}${shine(26, 46, 3, 7, 10, 0.55)}${shine(27, 20, 2.4, 1.2, -30, 0.7)}`,
+
+  // Le champignon d'immortalité (灵芝)
+  lingzhi: `${wash(circ(32, 30, 25), PINK, 0.14, false)}${shadow(14, 58)}
+    ${solid('M30 56c0-8 1-14-1-20h6c-2 6-1 12 0 20z', '#c9a06a')}${ink('M30 56c0-8 1-14-1-20M35 36c-2 6-1 12 0 20', 0.8, BROWN, 0.8)}
+    ${solid('M10 34c0-12 10-20 22-20s22 8 22 20c-6 4-14 4-22 2c-8 2-16 2-22-2z', VERM)}${wash('M10 34c0-12 10-20 22-20s22 8 22 20c-6 4-14 4-22 2c-8 2-16 2-22-2z', '#d94a3a', 0.9)}
+    ${ink('M14 30c8-8 24-8 36 0M18 24c8-5 20-5 28 0M22 19c6-3 14-3 20 0', 0.9, '#8a1e18', 0.7)}
+    ${wash('M6 40c-2-6 0-10 4-10c2 4 6 6 10 6c-4 4-10 6-14 4z', '#e8604c', 0.9)}${wash('M58 40c2-6 0-10-4-10c-2 4-6 6-10 6c4 4 10 6 14 4z', '#e8604c', 0.9)}
+    ${ink('M14 36c6 2 12 2 18 0s12-2 18 0', 0.8, '#8a1e18', 0.7)}${shine(24, 22, 5, 1.6, -20, 0.6)}
+    ${blossom ? '' : ''}`,
 };
 
 /* ---------- Accessoires portés par Bao (96 × 96, tête centrée en 48 ; 35) ---------- */
