@@ -4149,3 +4149,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 @keyframes mvChien { 0%, 55%, 80%, 100% { transform: none; } 58%, 66%, 74% { transform: rotate(-4deg); } 62%, 70% { transform: rotate(4deg); } }
 @keyframes mvCochon { 0%, 100% { transform: rotate(-2.5deg) translateX(-2%); } 50% { transform: rotate(2.5deg) translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { .panda.mv, .tr-reveal .mascotte-hop .panda { animation: none !important; } }
+
+/* Explorer : titres de section dans un groupe */
+.ex-sec { margin: 6px 2px 8px; font-family: var(--title-font); font-size: 16px; color: var(--muted); }
+.ex-masonry + .ex-sec { margin-top: 10px; }

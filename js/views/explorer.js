@@ -52,9 +52,13 @@ const CATS = [
     ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
   ] },
 ];
-// « Tout » : les rubriques mêlées, grandes et petites images en alternance, comme une mosaïque
-const MIX = ['hsk', 'villes', 'jardin', 'epingles', 'carte', 'cuisine', 'mots', 'passeport', 'fetes', 'tons', 'histoires', 'pinceau', 'village', 'voyage',
-  'mythes', 'phrases', 'superstitions', 'histoire', 'zodiaque', 'caracteres', 'grammaire', 'fiches'];
+// Quatre grands groupes, rangés par usage ; chacun garde ses rubriques (titres de section et couleurs)
+const GROUPS = [
+  { id: 'apprendre', title: tx('Apprendre'), cats: ['hsk', 'lib'] },
+  { id: 'monde', title: tx('Mon monde'), cats: ['monde'] },
+  { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
+  { id: 'culture', title: tx('Culture'), cats: ['culture', 'histoire'] },
+];
 const ITEMS = CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id })));
 const itemOf = to => ITEMS.find(x => x.it[0] === to);
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
@@ -140,17 +144,20 @@ function pinHTML({ it: [to, e, title, desc], cat }) {
 }
 
 export function viewExplorer() {
-  const cur = CATS.some(c => c.id === state.exCat) ? state.exCat : 'all';
-  const list = cur === 'all' ? MIX.map(itemOf) : ITEMS.filter(x => x.cat === cur);
+  // Le dernier groupe visité se rouvre tel quel
+  const cur = (GROUPS.find(g => g.id === (state.exCat || load('exGroupe', ''))) || GROUPS[0]).id;
+  const g = GROUPS.find(x => x.id === cur);
   const q = state.exQ || '';
+  const sections = g.cats.map(id => CATS.find(c => c.id === id)).map(c => `
+        ${g.cats.length > 1 ? `<h3 class="ex-sec">${esc(c.title)}</h3>` : ''}
+        <div class="ex-masonry">${c.items.map(it => pinHTML({ it, cat: c.id })).join('')}</div>`).join('');
   return `
     <section class="explorer" id="explorer">
       <label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" value="${esc(q)}" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label>
       <div id="ex-results" ${q ? '' : 'hidden'}>${q ? resultsHTML(q) : ''}</div>
       <div id="ex-pins" ${q ? 'hidden' : ''}>
-        <div class="ex-chips" role="tablist">${[['all', tx('Tout')], ...CATS.map(c => [c.id, c.title])].map(([id, l]) => `
-          <button class="ex-chip ${id === cur ? 'on' : ''}" role="tab" aria-selected="${id === cur}" data-act="ex-cat" data-id="${id}">${esc(l)}</button>`).join('')}</div>
-        <div class="ex-masonry">${list.map(pinHTML).join('')}</div>
+        <div class="ex-chips" role="tablist">${GROUPS.map(x => `
+          <button class="ex-chip ${x.id === cur ? 'on' : ''}" role="tab" aria-selected="${x.id === cur}" data-act="ex-cat" data-id="${x.id}">${esc(x.title)}</button>`).join('')}</div>${sections}
       </div>
     </section>`;
 }
@@ -308,7 +315,7 @@ export const explorerActions = {
     rerender(false);
     window.scrollTo(0, 0);
   },
-  'ex-cat'(el) { state.exCat = el.dataset.id; rerender(); },
+  'ex-cat'(el) { state.exCat = el.dataset.id; save('exGroupe', state.exCat); rerender(); window.scrollTo(0, 0); },
   explore(el) {
     const to = el.dataset.to;
     if (SHEETS[to]) { SHEETS[to](); return; }
