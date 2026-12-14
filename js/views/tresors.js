@@ -184,7 +184,7 @@ export function flushReveals() {
     el.innerHTML = `
       <div class="tr-reveal-box">
         <p class="tr-reveal-kicker">${why === 'mascotte' ? tx('Nouvelle mascotte !') : why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
-        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}</div>
+        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete mv m-${it.id}">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}</div>
         ${rarTag(it)}
         <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
         <div class="py-big">${pinyinHTML(it.py)}</div>

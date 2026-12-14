@@ -7,7 +7,7 @@ import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, d
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
-import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES } from '../tresors.js';
+import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES, mascotteChoisie } from '../tresors.js';
 import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
 import { tx, lower } from '../i18n.js';
 
@@ -54,7 +54,7 @@ export function mascotHTML() {
   dernierePose = pose;
   return `
     <div class="mascot s-${st.id}">
-      <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${change ? ` anim-${pose}` : ''}">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
+      <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
     </div>`;
 }
