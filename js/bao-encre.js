@@ -77,20 +77,26 @@ const PANDA = {
   nose: () => `${blot('M45.8 42.6c1.1-1.2 3.3-1.2 4.4 0c.4 1.1-.9 2.4-2.2 2.4s-2.6-1.3-2.2-2.4z', FUR, 0.96)}<ellipse cx="47.2" cy="42.9" rx=".9" ry=".45" fill="#fff" opacity=".6"/>`,
 };
 let T = PANDA;
+// Mélange de deux couleurs « #rrggbb » : t = 0 la première, t = 1 la seconde
+const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('')}`; };
 function head({ eyes = 'open', mouth = 'smile', blush = 0.6, brows = 'up' } = {}) {
   const FACE = 'M23.4 35.4c0-13.8 10.6-21.6 24.6-21.6s24.6 7.8 24.6 21.6c0 12.4-10.8 19.8-24.6 19.8S23.4 47.8 23.4 35.4z';
   // Les yeux ont été écrits pour le panda (traits crème sur taches noires) : on les repeint pour les autres
-  const yeux = T === PANDA ? EYES[eyes] : EYES[eyes].replaceAll(`stroke="${CREAM}"`, `stroke="${T.lid}"`).replaceAll('fill="#2b2624"', `fill="${T.lidc}"`);
+  const yeux = T === PANDA ? EYES[eyes] : EYES[eyes].replaceAll(`stroke="${CREAM}"`, `stroke="${T.lid}"`).replaceAll('fill="#2b2624"', `fill="${T.lidc}"`).replaceAll('#5e3416', T.iris || '#5e3416');
+  // Fourrure en volume : lumière au centre, ombre teintée vers les bords, joues duveteuses
+  const ombre = mix(T.face, '#40283a', 0.3), clair = mix(T.face, '#ffffff', 0.55);
+  const volume = T === PANDA ? '' : `<defs><radialGradient id="fg" cx=".42" cy=".34" r=".78"><stop offset=".35" stop-color="${clair}" stop-opacity="0"/><stop offset="1" stop-color="${ombre}" stop-opacity=".85"/></radialGradient></defs><path d="M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z" fill="url(#fg)"/>`;
   return `${wash(ell(48, 57.4, 15.6, 3.6), INK, 0.2, false)}
     ${T.back()}
     ${solid('M24 35.4c0-13.4 10.4-21 24-21s24 7.6 24 21c0 12-10.6 19.2-24 19.2S24 47.4 24 35.4z', T.face)}${wash(FACE, T.face, 1, false)}
+    ${volume}
     ${T.mark()}
-    ${wash(ell(44, 21.6, 10, 4.4), '#ffffff', 0.75, false)}
+    ${wash(ell(44, 21.6, 10, 4.4), T === PANDA ? '#ffffff' : clair, T === PANDA ? 0.75 : 0.6, false)}
     ${ink('M26.4 30c1.2-6.4 5.4-11 11.4-13', 1.1, '#fff', 0.85)}${ink('M60.4 17.8c4.6 2.2 8.2 6.4 9.4 11.6', 0.8, '#e9dfd0', 0.7)}
     ${ink('M44.6 55.4l-.6 1.6M48 55.8v1.8M51.4 55.4l.6 1.6', 0.7, T.line, 0.5)}
     ${T === PANDA ? ink('M46.4 14.6q.4-3.2 2.8-3.6q-1 1.6-.4 3.6M49.6 14.4q1.8-2.4 3.8-1.9q-1.6.8-1.9 2.1', 0.95, FUR, 0.8) : ''}
-    ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, '#9a908a', 0.8)}
-    ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', '#d8d0c4', 0.45, false)}
+    ${ink('M24.2 39.4l-1.7.9M25.2 43l-1.6 1.1M71.8 39.4l1.7.9M70.8 43l1.6 1.1', 0.7, T === PANDA ? '#9a908a' : ombre, 0.85)}${T === PANDA ? '' : ink('M25 36.6l-2.6-.4M26.2 41.4l-2.8.6M71 36.6l2.6-.4M69.8 41.4l2.8.6M30 51l-1.4 1.8M66 51l1.4 1.8', 0.6, ombre, 0.7)}
+    ${wash('M27.6 44c4.6 7 11.6 9.6 20.4 9.6s15.8-2.6 20.4-9.6c-3.4 2.2-10 4-20.4 4S31 46.2 27.6 44z', T === PANDA ? '#d8d0c4' : ombre, 0.45, false)}
     ${ink('M23.6 37.4c1 11.4 10.8 17.6 24.4 17.6s23.4-6.2 24.4-17.6', 1.25, T.line, 0.55)}${ink('M37.4 16.2c3.4-1.4 7-2.2 10.6-2.2s7.2.8 10.6 2.2', 0.9, T.line, 0.28)}
     ${T.patch ? `<g transform="rotate(34 ${EL - 0.4} ${EY - 0.4})">${blot(ell(EL - 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>
     <g transform="rotate(-34 ${ER + 0.4} ${EY - 0.4})">${blot(ell(ER + 0.4, EY - 0.4, 6.4, 7.6), FUR, 0.93)}</g>` : ''}
@@ -383,13 +389,13 @@ export const ANIMAUX = {
     mark: () => `${MUZ('#efe8df', 6, 47, 9)}${ink('M36 46l-14-3M36 48.4l-14 3M60 46l14-3M60 48.4l14 3', 0.5, DK, 0.7)}`, nose: () => NOSE('#e48a96') }),
   boeuf: noir({ face: '#bd8f62', paw: '#9a6c44', back: () => both(() => `${blot('M33 21c-7-.5-12-5-12-12c3 4 7 6 12 6z', '#f2e8cf', 0.97)}${E(21.6, 30, 5.2, '#a87850', '#e8a898')}`),
     mark: () => `${MUZ('#ecb9a2', 6.6, 47, 11)}${nos(44)}`, nose: () => '' }),
-  tigre: noir({ face: '#f0a642', paw: '#e08e2a', back: () => both(() => E(29.4, 18.6, 7.6, '#e0902e', '#fbe4c0')),
+  tigre: noir({ face: '#f0a642', iris: '#c8801a', paw: '#e08e2a', back: () => both(() => E(29.4, 18.6, 7.6, '#e0902e', '#fbe4c0')),
     mark: () => `${ink('M44.4 15.6l.8 5.4M48 14.6v7.4M51.6 15.6l-.8 5.4', 1.6, DK, 0.9)}${ink('M24.8 32l5.4 1.6M24.4 37.6l6 .6M71.2 32l-5.4 1.6M71.6 37.6l-6 .6M26 43l5 .6M70 43l-5 .6', 1.5, DK, 0.85)}${MUZ('#fff5e2', 6.2, 47.4, 9.6)}`, nose: () => NOSE('#d27a6a') }),
   lapin: noir({ face: '#f6f1e9', paw: '#e6ddd0', back: () => both(() => `${blot('M31 25c-5-9-6-19-3-22c4-1 8 8 9 21z', '#f6f1e9', 0.97)}${wash('M32 22c-3-6-3-13-2-15c2 0 4 6 5 14z', '#f2a9b4', 0.85, false)}${ink('M28 3.4c-1 3 0 9 3 16', 0.6, '#cfc4b4', 0.7)}`),
     nose: () => NOSE('#ee94a2'), mark: () => ink('M36 47c-5 0-9 1-12 3M60 47c5 0 9 1 12 3', 0.5, DK, 0.5) }),
-  dragon: noir({ face: '#8ccaa6', paw: '#6fb190', back: () => `${ink('M33 18l-5-9l-4-4M29 9l-4 .4M63 18l5-9l4-4M67 9l4 .4', 1.7, '#d9a441', 0.97)}${both(() => E(23.6, 28, 6, '#66ad88', '#c4e6d4'))}`,
+  dragon: noir({ face: '#8ccaa6', iris: '#d89a1a', paw: '#6fb190', back: () => `${ink('M33 18l-5-9l-4-4M29 9l-4 .4M63 18l5-9l4-4M67 9l4 .4', 1.7, '#d9a441', 0.97)}${both(() => E(23.6, 28, 6, '#66ad88', '#c4e6d4'))}`,
     mark: () => `${MUZ('#b0e0c6', 6.4, 47, 10)}${wash(circ(48, 21, 3.2), '#d9a441', 0.7, false)}${ink('M37 47c-6 1-10 4-12 10M59 47c6 1 10 4 12 10', 0.9, '#d9a441', 0.95)}`, nose: () => `${NOSE('#4e9a76')}${nos(44.4)}` }),
-  serpent: noir({ face: '#9fcf78', paw: '#7fb35a', back: () => '',
+  serpent: noir({ face: '#9fcf78', iris: '#7a9a1a', paw: '#7fb35a', back: () => '',
     mark: () => `${ink('M48 15l4.2 5.4l-4.2 5.4l-4.2-5.4z', 1.1, '#4f8a3a', 0.9)}${wash('M48 15l4.2 5.4l-4.2 5.4l-4.2-5.4z', '#6fa84e', 0.6, false)}${ink('M27 34l3 2M69 34l-3 2M26 40l3.4 1.4M70 40l-3.4 1.4', 1, '#6fa84e', 0.8)}${MUZ('#d8eebc', 5.6, 47.6, 9)}`,
     nose: () => nos(43.6), front: () => `${ink('M48 47.4v5.6M48 53l-1.8 2.4M48 53l1.8 2.4', 0.8, '#d23a2a', 0.95)}` }),
   cheval: noir({ face: '#c58a5a', paw: '#a46c40', back: () => both(() => E(29, 17, 6, '#a46c40', '#ecc2a0') + blot('M28 22l-3-12l9 8z', '#a46c40', 0.95)),
@@ -406,10 +412,12 @@ export const ANIMAUX = {
     mark: () => '', nose: () => `${wash(ell(48, 43.6, 6.6, 4.6), '#f08f90', 0.97, false)}<ellipse cx="45.6" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/><ellipse cx="50.4" cy="43.8" rx=".9" ry="1.3" fill="#a8505a"/>` }),
 };
 
+// Halo des skins légendaires : lueur au sol et anneau de points lumineux
+const halo = c => `${wash(ell(48, 90.4, 34, 4.2), c, 0.45, false)}<circle cx="48" cy="50" r="45.6" fill="none" stroke="${c}" stroke-width=".9" stroke-linecap="round" stroke-dasharray=".1 2.6" opacity=".8"/>`;
 // Les poses d'un animal : Bao (le panda) devient le Rat, le Tigre, le Dragon… ; `legende` (js/skins-encre.js) en fait un skin légendaire
 export function baoDe(animal, legende) {
   T = { ...PANDA, ...ANIMAUX[animal], ...legende?.theme, patch: false }; robe(legende?.robe);
-  try { const P = makeBao(); if (legende) for (const k in P) P[k] = `${legende.aura()}${P[k]}${legende.fx()}`; return P; } finally { T = PANDA; robe(); }
+  try { const P = makeBao(); if (legende) for (const k in P) P[k] = `${legende.aura()}${halo(legende.robe.COLLAR)}${P[k]}${legende.fx()}`; return P; } finally { T = PANDA; robe(); }
 }
 
 // L'image de profil « Panda » : le visage de Bao, dans le carré de 48 × 48 des illustrations (js/art-encre.js)

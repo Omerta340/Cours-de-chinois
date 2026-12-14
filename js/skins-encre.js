@@ -16,7 +16,7 @@ const CLAIR = '#f4f6ff';
 export const LEGENDES = {
   // Le rat de lune : fourrure d'argent, robe de nuit, croissant au front
   rat: {
-    theme: { face: '#e9e6f5', paw: '#d4cfe6', line: '#5a5272', lid: DK,
+    theme: { iris: '#6a4aa8', face: '#e9e6f5', paw: '#d4cfe6', line: '#5a5272', lid: DK,
       back: () => both(() => `${E(24.6, 20, 9.6, '#d4cfe6', '#f4b8d2')}${ink('M17 18q3-7 11-6', 0.8, '#f6d56a', 0.95)}`),
       mark: () => `${MUZ('#faf8ff', 6, 47, 9)}${ink('M36 46l-14-3M36 48.4l-14 3M60 46l14-3M60 48.4l14 3', 0.5, '#8a82b0', 0.8)}`, nose: () => NOSE('#f2a0c0'),
       crown: () => `${blot('M46 16.6a5.4 5.4 0 1 0 6.6 6.4a4.2 4.2 0 1 1-6.6-6.4z', '#f6d56a', 0.97)}${ST(55, 19, 1.8, '#f6d56a')}` },
@@ -25,7 +25,7 @@ export const LEGENDES = {
     fx: () => stars([[20, 36, 2], [78, 30, 2.2], [84, 64, 2]], '#f6d56a') },
   // Le bœuf étoilé : bœuf du Bouvier, bleu de nuit semé d'étoiles
   boeuf: {
-    theme: { face: '#4c5ca0', paw: '#34427c', line: '#1e2658', lid: CLAIR, lidc: '#4c5ca0',
+    theme: { iris: '#4a8ad0', face: '#4c5ca0', paw: '#34427c', line: '#1e2658', lid: CLAIR, lidc: '#4c5ca0',
       back: () => both(() => `${blot('M33 21c-7-.5-12-5-12-12c3 4 7 6 12 6z', '#e8d79a', 0.97)}${E(21.6, 30, 5.2, '#3a4888', '#9aa8e8')}`),
       mark: () => `${MUZ('#8f9de2', 6.6, 47, 11)}${nos(44)}${dots([[30, 36, 0.7], [66, 34, 0.7], [34, 28, 0.5], [62, 26, 0.6], [58, 49, 0.5], [38, 50, 0.5]], '#fff', 0.9)}${ink('M47 49.8a2.6 2.6 0 1 0 2 0', 0.7, '#e8c868', 0.95)}`, nose: () => '',
       crown: () => `${ink('M42 22l6-5l7 4', 0.5, '#f6e19a', 0.9)}${ST(42, 22, 2.2, '#f6d56a')}${ST(48, 17, 2.8, '#f6d56a')}${ST(55, 21, 2.2, '#f6d56a')}` },
@@ -34,7 +34,7 @@ export const LEGENDES = {
     fx: () => stars([[18, 30, 2], [82, 26, 2], [84, 70, 2.4]], '#e8c868') },
   // Le tigre de givre : blanc aux rayures de nuit, le 王 du front en or
   tigre: {
-    theme: { face: '#f5f8fc', paw: '#e2e9f2', line: '#2b3b66', lid: DK,
+    theme: { iris: '#3a9ad8', face: '#f5f8fc', paw: '#e2e9f2', line: '#2b3b66', lid: DK,
       back: () => both(() => E(29.4, 18.6, 7.6, '#e6edf6', '#b8d4f0')),
       mark: () => `${ink('M24.8 32l5.4 1.6M24.4 37.6l6 .6M71.2 32l-5.4 1.6M71.6 37.6l-6 .6M26 43l5 .6M70 43l-5 .6M36 17l2 4M60 17l-2 4', 1.6, '#2b3b66', 0.9)}${MUZ('#ffffff', 6.2, 47.4, 9.6)}`, nose: () => NOSE('#e48a9a'),
       crown: () => ink('M43.4 17.4h9.2M44.6 21h6.8M43.4 24.6h9.2M48 16.6v8.4', 1.4, '#f2b92a', 0.98) },
@@ -43,7 +43,7 @@ export const LEGENDES = {
     fx: () => dots([[22, 14, 1.1], [76, 20, 1], [90, 62, 1.2], [12, 70, 1]], '#ffffff', 0.95) },
   // Le lapin de jade : blanc-jade devant la lune, comme sur la lune des légendes
   lapin: {
-    theme: { face: '#eaf5ec', paw: '#c4e6d0', line: '#3a6a58', lid: DK,
+    theme: { iris: '#2fae78', face: '#eaf5ec', paw: '#c4e6d0', line: '#3a6a58', lid: DK,
       back: () => both(() => `${blot('M31 25c-5-9-6-19-3-22c4-1 8 8 9 21z', '#eaf5ec', 0.97)}${wash('M32 22c-3-6-3-13-2-15c2 0 4 6 5 14z', '#8fd8b4', 0.9, false)}${ink('M28 3.4c-1 3 0 9 3 16', 0.6, '#9ac8b0', 0.7)}`),
       nose: () => NOSE('#ee94a2'), mark: () => ink('M36 47c-5 0-9 1-12 3M60 47c5 0 9 1 12 3', 0.5, DK, 0.5),
       crown: () => `${blot('M48 16c-4-1-7-4-7-8c5 0 7 3 7 8z', '#4fb88a', 0.97)}${blot('M48 16c4-1 7-4 7-8c-5 0-7 3-7 8z', '#4fb88a', 0.97)}${dots([[48, 16.6, 2.2]], '#f2c13a', 1)}` },
@@ -52,7 +52,7 @@ export const LEGENDES = {
     fx: () => `${flower(16, 40, 2.4, '#f6c4d4')}${flower(82, 58, 2.2, '#f6c4d4')}` },
   // Le dragon impérial : écailles vermillon, bois d'or, perle de feu
   dragon: {
-    theme: { face: '#e8684c', paw: '#e8b838', line: '#7a2418', lid: DK,
+    theme: { iris: '#e8a020', face: '#e8684c', paw: '#e8b838', line: '#7a2418', lid: DK,
       back: () => `${ink('M33 18l-6-10l-5-4M28 8l-5 1M24 5l-4-2M63 18l6-10l5-4M68 8l5 1M72 5l4-2', 1.9, '#f2c13a', 0.98)}${both(() => E(23.6, 28, 6, '#c8402e', '#f6a08a'))}`,
       mark: () => `${MUZ('#f8c878', 6.4, 47, 10)}${[[38, 20], [48, 17], [58, 20], [33, 28], [63, 28]].map(([x, y]) => ink(`M${x - 2.4} ${y}q2.4 3 4.8 0`, 0.7, '#f2c13a', 0.9)).join('')}${ink('M37 47c-6 1-10 4-12 10M59 47c6 1 10 4 12 10M36 49c-6 2-9 6-10 12M60 49c6 2 9 6 10 12', 0.9, '#f2c13a', 0.95)}`,
       nose: () => `${NOSE('#8a2a18')}${nos(44.4)}`,
@@ -62,7 +62,7 @@ export const LEGENDES = {
     fx: () => `${dots([[82, 34, 5.2]], '#fff3b0', 1)}${ink('M82 28q3-5 0-9M78 30q-4-4-2-9M86 30q4-4 2-9', 1.2, '#f2602a', 0.95)}${ST(82, 34, 2.4, '#fff')}${stars([[16, 14, 2.4], [88, 80, 2]], '#fff3b0')}` },
   // Le serpent d'émeraude : écailles de perle et losanges d'émeraude
   serpent: {
-    theme: { face: '#e6f4ea', paw: '#b8e0c8', line: '#2a6a4a', lid: DK, back: () => '',
+    theme: { iris: '#1fa070', face: '#e6f4ea', paw: '#b8e0c8', line: '#2a6a4a', lid: DK, back: () => '',
       mark: () => `${[[48, 22], [38, 28], [58, 28], [30, 36], [66, 36]].map(([x, y]) => `${wash(`M${x} ${y - 3}l2.6 3l-2.6 3l-2.6-3z`, '#2fae78', 0.75, false)}`).join('')}${MUZ('#f6fcf8', 5.6, 47.6, 9)}`,
       nose: () => nos(43.6), front: () => ink('M48 47.4v5.6M48 53l-1.8 2.4M48 53l1.8 2.4', 0.8, '#d23a2a', 0.95),
       crown: () => `${blot('M48 14.6l3.6 5.6l-3.6 6.4l-3.6-6.4z', '#2fcf8a', 0.97)}${ink('M48 14.6l3.6 5.6l-3.6 6.4l-3.6-6.4z', 0.7, '#f2c13a', 0.95)}` },
@@ -71,7 +71,7 @@ export const LEGENDES = {
     fx: () => stars([[14, 20, 2.4], [84, 26, 2.6], [10, 60, 2], [88, 64, 2.2]], '#aef0d0') },
   // Le cheval céleste : robe blanche, crinière de feu doré, grandes ailes
   cheval: {
-    theme: { face: '#fcf8ef', paw: '#e8dcc8', line: '#7a5a3a', lid: DK,
+    theme: { iris: '#6a44b4', face: '#fcf8ef', paw: '#e8dcc8', line: '#7a5a3a', lid: DK,
       back: () => both(() => `${blot('M28 22l-3-13l9 8z', '#fcf8ef', 0.97)}${wash('M28.6 19l-1.8-7l5 4z', '#f2c4a8', 0.9, false)}`),
       mark: () => `${blot('M38 16c2-6 6-7 10-5c3-2 8-1 10 5c-6-2-14-2-20 0z', '#f2b838', 0.97)}${blot('M42 15c2-4 5-4 6-3c2-1 5 0 6 3c-4-1-8-1-12 0z', '#fbe08a', 0.95)}${MUZ('#f4e6d0', 6.4, 48.2, 8.6)}`, nose: () => nos(45),
       crown: () => `${ink('M36 21q12-6 24 0', 1.3, '#f2c13a', 0.98)}${ST(48, 19, 2.6, '#f2c13a')}` },
@@ -80,7 +80,7 @@ export const LEGENDES = {
     fx: () => stars([[10, 40, 2.4], [88, 38, 2.6], [48, 6, 2.2]], '#fff3b0') },
   // La chèvre des nuages : laine de nuage, cornes d'or, fleurs de pêcher
   chevre: {
-    theme: { face: '#fcf6ee', paw: '#e8dccc', line: '#9a6a5a', lid: DK,
+    theme: { iris: '#c89a2a', face: '#fcf6ee', paw: '#e8dccc', line: '#9a6a5a', lid: DK,
       back: () => `${dots([[33, 19, 6.4], [41, 14, 6.6], [50, 13, 6.8], [58, 15, 6.4], [64, 21, 5.6], [29, 25, 5]], '#fffdf8', 1)}${both(() => `${blot('M34 18c-8-1-13-7-12-14c4 5 8 7 13 8z', '#e8c050', 0.97)}${ink('M31 14q-5-1-8-5', 0.6, '#a8801c', 0.8)}${E(21.6, 29, 5.6, '#efe2d0', '#f4b8b4')}`)}`,
       mark: () => '', nose: () => NOSE('#ee9ca8'), front: () => blot('M44.4 54q3.6 9.6 7.2 0z', '#fffdf8', 0.97),
       crown: () => `${flower(37, 15, 2.6, '#f6a8c0')}${flower(59, 15, 2.6, '#f6a8c0')}` },
@@ -89,7 +89,7 @@ export const LEGENDES = {
     fx: () => `${flower(10, 46, 2.2, '#f6a8c0')}${flower(88, 22, 2.4, '#f6a8c0')}${flower(78, 52, 2, '#f6a8c0')}${flower(20, 82, 2, '#f6a8c0')}` },
   // Le roi des singes : couronne aux plumes de faisan, armure d'or, bâton qui grandit
   singe: {
-    theme: { face: '#f4d8b6', paw: '#e0a838', line: '#7a4a1a', lid: DK,
+    theme: { iris: '#e8a020', face: '#f4d8b6', paw: '#e0a838', line: '#7a4a1a', lid: DK,
       back: () => both(() => E(21.6, 36, 7.6, '#e0a838', '#f2c9a4')),
       mark: () => `${blot('M24 33c0-13 10-19 24-19s24 6 24 19c-4-5-9-8-14-8c-3 4-6 6-10 6s-7-2-10-6c-5 0-10 3-14 8z', '#e0a838', 0.97)}${MUZ('#faead4', 6, 47, 8.6)}`, nose: () => nos(43.6),
       crown: () => `${blot('M39 18c-9-2-14-10-12-18c6 3 12 9 12 18z', '#c4301f', 0.98)}${blot('M57 18c9-2 14-10 12-18c-6 3-12 9-12 18z', '#c4301f', 0.98)}${ink('M38 16c-5-3-8-8-9-13M58 16c5-3 8-8 9-13', 0.7, '#f2c13a', 0.95)}${ink('M31 22q17-7 34 0', 2.8, '#f2c13a', 0.98)}${dots([[48, 18.4, 2.4]], '#d8222a', 1)}${dots([[48, 18, 0.8]], '#fff', 0.9)}` },
@@ -98,7 +98,7 @@ export const LEGENDES = {
     fx: () => stars([[12, 30, 2.4], [86, 20, 2.6], [88, 60, 2.2]], '#ffe6a0') },
   // Le coq d'or : crête de flammes, queue de plumes de phénix
   coq: {
-    theme: { face: '#fbe8a0', paw: '#f0cf66', line: '#a8721a', lid: DK,
+    theme: { iris: '#d8601a', face: '#fbe8a0', paw: '#f0cf66', line: '#a8721a', lid: DK,
       back: () => `<g transform="translate(48 16) scale(.95)">${blot('M-11 2c-4-5-3-11 1-15c0 3 2 5 4 5c-1-4 1-9 6-12c0 4 2 7 4 8c2-3 4-5 7-6c-1 4 0 7 2 9c2-1 4-3 5-5c1 5-1 11-6 16z', '#e0302a', 0.98)}${blot('M-8 1c-3-4-2-9 1-12c0 2 1 4 3 4c0-3 1-6 4-9c0 3 2 5 3 6c2-2 3-4 5-4c-1 3 0 6 1 7c2-1 3-2 4-3c0 4-2 8-5 11z', '#f48a30', 0.98)}${blot('M-4 0c-2-3-1-6 1-8c1 2 2 3 3 3c0-2 1-4 3-5c0 2 1 4 2 5c1-1 2-2 3-2c0 3-1 5-3 7z', '#f8d048', 0.98)}</g>`,
       mark: () => ink('M28 38q3 2 6 1M62 39q3 1 6-1M40 25q3 2 6 0M50 25q3 2 6 0', 0.7, '#e0a82a', 0.8), nose: () => `${blot('M44 42q4-2.4 8 0q-1 5.4-4 7.4q-3-2-4-7.4z', '#f2992a', 0.97)}${ink('M44.6 44.6h6.8', 0.4, '#a85a16')}`,
       front: () => blot('M45.6 52.6q2.4 7 4.8 0z', '#d8222a', 0.97), crown: () => '' },
@@ -107,7 +107,7 @@ export const LEGENDES = {
     fx: () => stars([[14, 56, 2.2], [84, 62, 2.4], [48, 5, 2]], '#fff3b0') },
   // Le chien céleste : le chien qui avale la lune, pelage de nuit, étoile d'argent
   chien: {
-    theme: { face: '#4a4660', paw: '#34304a', line: '#14121e', lid: CLAIR, lidc: '#4a4660',
+    theme: { iris: '#8aa0e8', face: '#4a4660', paw: '#34304a', line: '#14121e', lid: CLAIR, lidc: '#4a4660',
       back: () => both(() => `${blot('M28 19c-9 0-12 12-9 25c3 2 8 0 10-7z', '#2a2840', 0.97)}${ST(23.4, 32, 2.6, '#e8ecf8')}`),
       mark: () => `${MUZ('#d8def2', 6.4, 47.6, 9.8)}${ink('M48 15q-3 3-1.6 6q2-1.6 3.2 0q2-3 -1.6-6', 0.8, '#e8ecf8', 0.95)}${dots([[34, 30, 1.2], [62, 30, 1.2]], '#e8ecf8', 0.95)}`,
       nose: () => `${blot('M43.6 41.8c2-1.6 6.8-1.6 8.8 0c.8 1.6-2 4-4.4 4s-5.2-2.4-4.4-4z', '#0e0c16', 0.98)}<ellipse cx="46.8" cy="42.2" rx="1" ry=".5" fill="#fff" opacity=".7"/>`,
