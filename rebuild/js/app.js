@@ -31,3 +31,6 @@ document.addEventListener('click', e => {
 
 hooks.render = render;
 render();
+
+// Hors ligne : le service worker garde l'app sur l'appareil
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
