@@ -31,7 +31,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 2.1 `data.js` : structure `WORDS` et `LESSONS` (id, hanzi, pinyin, sens, thème). **Test** : script Node vérifie ids uniques et champs obligatoires.
 - [x] 2.2 Saisir les 604 mots, 19 thèmes. **Test** : compte = 604, aucun pinyin vide.
 - [x] 2.3 Saisir les 16 unités × 4 parties. **Test** : chaque partie référence des mots existants.
-- [ ] 2.4 `pinyin.js` : `pinyinText`, `pinyinHTML`, couleurs des tons. **Test** : `ma1…ma5` → diacritiques et classes de ton exacts.
+- [x] 2.4 `pinyin.js` : `pinyinText`, `pinyinHTML`, couleurs des tons. **Test** : `ma1…ma5` → diacritiques et classes de ton exacts.
 - [ ] 2.5 `trad.js` : conversion en traditionnel, `showHz`. **Test** : 汉语 → 漢語 quand `trad` est activé.
 - [ ] 2.6 `hsk.js` / `hsk-plus.js` : vocabulaire HSK 1 à 6. **Test** : chaque niveau non vide, pas de doublon d'id.
 - [ ] 2.7 `exemples.js` : phrase d'exemple par mot HSK 3 et 4. **Test** : 262 et 588 entrées, chacune avec traductions en/es/de.

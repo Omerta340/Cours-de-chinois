@@ -1,11 +1,12 @@
 {
  "./": "e888c9a24d",
  "./index.html": "e888c9a24d",
- "./css/style.css": "d89db8ff71",
+ "./css/style.css": "5b5c3e23cb",
  "./fonts/fonts.css": "6d9df372ba",
  "./js/app.js": "8f0f50e884",
  "./js/core.js": "34d17ecbe7",
  "./js/data.js": "06ea5e462b",
+ "./js/pinyin.js": "ec17e0ab84",
  "./manifest.webmanifest": "0c1cb7f762",
  "./icons/icon-192.png": "07d882a43c",
  "./icons/icon-512.png": "d578546314",

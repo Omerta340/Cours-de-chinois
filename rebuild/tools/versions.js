@@ -8,7 +8,7 @@ const hash = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 10)
 // shortcut: ni art/ ni pack.json pour l'instant, à ajouter avec les phases qui les créent (illustrations, paquet voyage).
 const FILES = [
   './', './index.html', './css/style.css', './fonts/fonts.css',
-  './js/app.js', './js/core.js', './js/data.js',
+  './js/app.js', './js/core.js', './js/data.js', './js/pinyin.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 

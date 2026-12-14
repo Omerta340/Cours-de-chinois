@@ -1,0 +1,56 @@
+// Conversion du pinyin numéroté (ni3 hao3) en pinyin accentué (nǐ hǎo)
+// Convention des données : espace = entre syllabes d'un même mot, "|" = entre mots.
+
+const MARKS = {
+  a: ['ā', 'á', 'ǎ', 'à'],
+  e: ['ē', 'é', 'ě', 'è'],
+  i: ['ī', 'í', 'ǐ', 'ì'],
+  o: ['ō', 'ó', 'ǒ', 'ò'],
+  u: ['ū', 'ú', 'ǔ', 'ù'],
+  'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
+  n: ['n̄', 'ń', 'ň', 'ǹ'], // 嗯 ng4 : syllabe sans voyelle
+};
+
+function parseSyllable(raw) {
+  const m = raw.match(/^([a-zü:]+?)([1-5]?)([?!.,:]*)$/i);
+  if (!m) return { text: raw, tone: 0, punct: '' };
+  const base = m[1].toLowerCase().replace(/u:|v/g, 'ü');
+  const tone = m[2] ? Number(m[2]) : 5;
+  const cap = /^[A-Z]/.test(raw);
+  const res = (text) => ({ text: cap ? text[0].toUpperCase() + text.slice(1) : text, tone, punct: m[3], base });
+  if (tone === 5) return res(base);
+  // La marque va sur a, sinon e, sinon le o de ou, sinon la dernière voyelle
+  let idx = -1;
+  if (base.includes('a')) idx = base.indexOf('a');
+  else if (base.includes('e')) idx = base.indexOf('e');
+  else if (base.includes('ou')) idx = base.indexOf('o');
+  else {
+    for (let i = base.length - 1; i >= 0; i--) {
+      if ('iouü'.includes(base[i])) { idx = i; break; }
+    }
+  }
+  if (idx < 0 && base[0] === 'n') idx = 0;
+  if (idx < 0) return res(base);
+  return res(base.slice(0, idx) + MARKS[base[idx]][tone - 1] + base.slice(idx + 1));
+}
+
+// Retourne une liste de mots, chaque mot = liste de syllabes {text, tone, punct, base}
+function parsePinyin(p) {
+  return p.split('|').map(word => word.trim().split(/\s+/).filter(Boolean).map(parseSyllable));
+}
+
+function joinWord(sylls, html) {
+  return sylls.map((s, i) => {
+    const apos = i > 0 && /^[aeoāáǎàēéěèōóǒò]/i.test(s.text) ? "'" : '';
+    const t = apos + s.text;
+    return (html ? `<span class="t${s.tone}">${t}</span>` : t) + s.punct;
+  }).join('');
+}
+
+export function pinyinText(p) {
+  return parsePinyin(p).map(w => joinWord(w, false)).join(' ');
+}
+
+export function pinyinHTML(p) {
+  return `<span class="py">${parsePinyin(p).map(w => joinWord(w, true)).join(' ')}</span>`;
+}
