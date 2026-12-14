@@ -4441,3 +4441,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23e5b04a' stroke-width='5' stroke-linecap='round'/><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23fff6c8' stroke-width='1.2' stroke-linecap='round' opacity='.7'/><rect x='10' y='28' width='44' height='32' rx='7' fill='%23c8372d' stroke='%23e5b04a' stroke-width='2.5'/><rect x='13' y='31' width='38' height='26' rx='5' fill='none' stroke='%23e5b04a' stroke-width='.8' opacity='.6'/><circle cx='32' cy='44' r='8' fill='%23e5b04a'/><rect x='28' y='40' width='8' height='8' fill='%238f1f1a'/></svg>") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3));
 }
 .tr-sheet.locked .tr-stage::after { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+
+/* Cadenas chinois sur tout ce qui est verrouillé */
+:root { --cadenas: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23e5b04a' stroke-width='5' stroke-linecap='round'/><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23fff6c8' stroke-width='1.2' stroke-linecap='round' opacity='.7'/><rect x='10' y='28' width='44' height='32' rx='7' fill='%23c8372d' stroke='%23e5b04a' stroke-width='2.5'/><rect x='13' y='31' width='38' height='26' rx='5' fill='none' stroke='%23e5b04a' stroke-width='.8' opacity='.6'/><circle cx='32' cy='44' r='8' fill='%23e5b04a'/><rect x='28' y='40' width='8' height='8' fill='%238f1f1a'/></svg>"); }
+.fiche-tile.locked,.exam-row.locked,.story-row.locked,.bonus-part.locked,.rp-stop.locked,.unit.locked,.part-row.locked,.decor-chip.locked { position: relative; }
+.fiche-tile.locked::after,
+.exam-row.locked::after,
+.story-row.locked::after,
+.bonus-part.locked::after,
+.rp-stop.locked::after,
+.unit.locked::after,
+.part-row.locked::after,
+.decor-chip.locked::after, .game-tile.locked::before {
+  content: ""; position: absolute; top: 6px; right: 8px; left: auto; bottom: auto; width: 26px; height: 26px; z-index: 3; pointer-events: none;
+  background: var(--cadenas) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); opacity: 1; mask: none; -webkit-mask: none; border: 0; border-radius: 0; transform: none;
+}
