@@ -4290,3 +4290,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .hero.compact h2 { font-size: 20px; margin: 2px 0; }
 .hero.compact p:not(.eyebrow):not(.quick-diff) { display: none; }
 .hero.compact + .ac-sec { margin-top: 12px; }
+
+/* Examens sur smartphone : lignes larges, « Repasser » facile à toucher */
+.exam-row { min-height: 72px; }
+.exam-row + .retry, .exam-list .retry { min-height: 44px; display: inline-flex; align-items: center; }
+.brevet-tile { min-height: 92px; }
