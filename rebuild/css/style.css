@@ -74,3 +74,8 @@ body {
 .t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); } .t5 { color: var(--t5); }
 .py { font-weight: 600; letter-spacing: .01em; }
 .no-colors .py .t1, .no-colors .py .t2, .no-colors .py .t3, .no-colors .py .t4, .no-colors .py .t5 { color: inherit; }
+
+.gear { margin-left: auto; border: 0; background: none; color: inherit; font-size: 1.4rem; padding: 8px; }
+.langs { display: flex; flex-wrap: wrap; gap: 8px; }
+.langs button { border: 1px solid #e3d9c6; border-radius: 999px; background: none; color: inherit; font: inherit; padding: 8px 14px; }
+.langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
