@@ -1,3 +1,5 @@
+import { toTrad } from './trad.js';
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -59,3 +61,7 @@ export function closeSheet() {
   sheetHooks.forEach(f => f());
 }
 
+/* ---------- Affichage des caractères ---------- */
+
+// Caractères simplifiés ou traditionnels selon le réglage
+export const showHz = hanzi => (settings.trad ? toTrad(hanzi) : hanzi);
