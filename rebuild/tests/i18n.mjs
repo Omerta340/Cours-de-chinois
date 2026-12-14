@@ -16,15 +16,15 @@ assert.equal(fr.tx('{n} jour|{n} jours', { n: 0 }), '0 jour'); // en français, 
 assert.equal(fr.tx('{n} jour|{n} jours', { n: 1 }), '1 jour');
 assert.equal(fr.tx('{n} jour|{n} jours', { n: 2 }), '2 jours');
 
-// Autre langue sans dictionnaire (js/i18n/en.js n'existe pas encore) : repli sur le français
+// Autre langue : une clé absente du dictionnaire retombe sur le français (les traductions elles-mêmes : tests/i18n-dicos.mjs)
 mem.set('zhongwen_settings', JSON.stringify({ lang: 'en' }));
 const en = await import('../js/i18n.js?en');
 assert.equal(en.lang, 'en');
 assert.equal(en.isFr, false);
 assert.equal(en.tx('Clé absente'), 'Clé absente'); // clé absente → texte source
 assert.equal(en.tx('Fermer#bouton'), 'Fermer');
-assert.equal(en.tx('{n} jour|{n} jours', { n: 0 }), '0 jours'); // hors français, seul 1 est singulier
-assert.equal(en.tx('{n} jour|{n} jours', { n: 1 }), '1 jour');
+assert.equal(en.tx('{n} zorg|{n} zorgs', { n: 0 }), '0 zorgs'); // hors français, seul 1 est singulier
+assert.equal(en.tx('{n} zorg|{n} zorgs', { n: 1 }), '1 zorg');
 
 // Langue inconnue ou réglage illisible : français
 mem.set('zhongwen_settings', JSON.stringify({ lang: 'xx' }));
