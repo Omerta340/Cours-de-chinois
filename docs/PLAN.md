@@ -6,7 +6,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 
 ## Phase 0 — Socle
 
-- [ ] 0.1 Créer `index.html` minimal (en-tête, `<main id="view">`, `<nav class="tabbar">`, `#sheet`, `#toast`, `#xp-pop`, `#reward`, `<script type="module" src="js/app.js">`). **Test** : la page s'ouvre sans erreur console.
+- [x] 0.1 Créer `index.html` minimal (en-tête, `<main id="view">`, `<nav class="tabbar">`, `#sheet`, `#toast`, `#xp-pop`, `#reward`, `<script type="module" src="js/app.js">`). **Test** : la page s'ouvre sans erreur console.
 - [ ] 0.2 Créer `css/style.css` (variables de couleurs, mise en page mobile, zoom désactivé via `meta viewport`). **Test** : rendu correct à 375 px de large.
 - [ ] 0.3 Créer `fonts/fonts.css` avec polices locales (aucune requête externe). **Test** : onglet Réseau sans domaine tiers.
 - [ ] 0.4 Créer `manifest.webmanifest` + icônes 192/512 + `apple-touch-icon`. **Test** : Lighthouse/DevTools reconnaît la PWA installable.
