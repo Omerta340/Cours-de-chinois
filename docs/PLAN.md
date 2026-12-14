@@ -11,8 +11,8 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 0.3 Créer `fonts/fonts.css` avec polices locales (aucune requête externe). **Test** : onglet Réseau sans domaine tiers.
 - [x] 0.4 Créer `manifest.webmanifest` + icônes 192/512 + `apple-touch-icon`. **Test** : Lighthouse/DevTools reconnaît la PWA installable.
 - [x] 0.5 `core.js` : `$`, `esc`, `shuffle`, `pick`, `isHan`. **Test** : mini-tests Node (`esc('<')`, `shuffle` garde les éléments).
-- [ ] 0.6 `core.js` : `load/save` (`localStorage`, préfixe `zhongwen_`, JSON, repli si invalide) et `onSave`. **Test** : écrire, relire, valeur corrompue → défaut.
-- [ ] 0.7 `core.js` : `DEFAULT_SETTINGS`, `settings`, `saveSettings`, `applySettings`. **Test** : un réglage survit au rechargement.
+- [x] 0.6 `core.js` : `load/save` (`localStorage`, préfixe `zhongwen_`, JSON, repli si invalide) et `onSave`. **Test** : écrire, relire, valeur corrompue → défaut.
+- [x] 0.7 `core.js` : `DEFAULT_SETTINGS`, `settings`, `saveSettings`, `applySettings`. **Test** : un réglage survit au rechargement.
 - [ ] 0.8 `core.js` : `openSheet/closeSheet`, `toast`, `hooks.render/rerender`. **Test** : ouvrir/fermer la feuille, toast affiché puis masqué.
 - [ ] 0.9 `app.js` : routeur à cinq onglets (Accueil, Apprendre, Jouer, Explorer, Profil), démarrage sur Accueil, délégation `data-act`. **Test** : chaque onglet affiche son écran vide.
 - [ ] 0.10 `tests/logique.mjs` : faux navigateur (localStorage, document) et premier test de `load/save`. **Test** : `node tests/logique.mjs` passe.
