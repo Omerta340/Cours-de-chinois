@@ -132,17 +132,20 @@ function carteHTML(p) {
 // La série et les chiffres d'abord ; le pseudo à changer, ou l'inscription repliée, en dessous
 function moiHTML() {
   const p = profile();
+  const sec = title => `<h3 class="ac-sec">${title}</h3>`;
+  // La carte, l'accès rapide (badges, boutique, grades), puis la série et les chiffres, puis le compte
   return `
     ${p ? carteHTML(p) : ''}
-    ${streakCard()}
     ${actionChips()}
+    ${sec(tx('Mes progrès'))}
+    ${streakCard()}
     <div class="slim-list">
       <button class="slim-row" data-act="open-stats">${art('cible')}<span>${tx('<b>Mes statistiques</b> · activité, mots par thème, tons confondus')}</span>${icon('play')}</button>
       <button class="slim-row" data-act="share-progress">${art('photo')}<span>${tx('<b>Partager</b> · ma carte de progrès')}</span>${icon('play')}</button>
-      ${p || state.regOpen ? '' : `<button class="slim-row" data-act="reg-open">${art('rouleau')}<span>${tx('<b>Créez votre carte de lettré</b> · un pseudo et une image')}</span>${icon('play')}</button>`}
     </div>
+    ${p || state.regOpen ? '' : `${sec(tx('Mon compte'))}<div class="slim-list"><button class="slim-row" data-act="reg-open">${art('rouleau')}<span>${tx('<b>Créez votre carte de lettré</b> · un pseudo et une image')}</span>${icon('play')}</button></div>`}
     ${p ? `
-      <h3 class="section-title">${tx('Mon pseudo')}</h3>
+      ${sec(tx('Mon compte'))}
       <div class="carte-edit">
         <input class="text-input" id="profile-name" type="text" maxlength="24" value="${esc(p.name)}" aria-label="${tx('Pseudo')}">
         <button class="btn small" data-act="profile-rename">${tx('Renommer')}</button>

@@ -2545,4 +2545,5 @@ export default {
   "Caractères et sons": "Zeichen und Klänge",
   "Culture et vie pratique": "Kultur und Alltag",
   "Aventure et défis": "Abenteuer und Duelle",
+  "Mes progrès": "Mein Fortschritt",
 };

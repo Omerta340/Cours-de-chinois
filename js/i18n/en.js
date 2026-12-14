@@ -2545,4 +2545,5 @@ export default {
   "Caractères et sons": "Characters and sounds",
   "Culture et vie pratique": "Culture and daily life",
   "Aventure et défis": "Adventure and challenges",
+  "Mes progrès": "My progress",
 };

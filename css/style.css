@@ -4179,3 +4179,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .game-grid + .ac-sec, .hero + .ac-sec { margin-top: 20px; }
 .ac-sec + .game-grid { margin-top: 0; }
 .game-tile { min-height: 132px; }
+
+/* Profil sur smartphone : accès rapides plus faciles à toucher */
+.profile-actions .chip { min-height: 48px; }
+.carte-edit .text-input { min-height: 48px; }
+.carte-edit .btn { min-height: 48px; }
