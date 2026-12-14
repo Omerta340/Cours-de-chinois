@@ -33,7 +33,7 @@ Règle de fin d'étape : le **Test** passe, puis `node tools/versions.js` si un 
 - [x] 2.3 Saisir les 16 unités × 4 parties. **Test** : chaque partie référence des mots existants.
 - [x] 2.4 `pinyin.js` : `pinyinText`, `pinyinHTML`, couleurs des tons. **Test** : `ma1…ma5` → diacritiques et classes de ton exacts.
 - [x] 2.5 `trad.js` : conversion en traditionnel, `showHz`. **Test** : 汉语 → 漢語 quand `trad` est activé.
-- [ ] 2.6 `hsk.js` / `hsk-plus.js` : vocabulaire HSK 1 à 6. **Test** : chaque niveau non vide, pas de doublon d'id.
+- [x] 2.6 `hsk.js` / `hsk-plus.js` : vocabulaire HSK 1 à 6. **Test** : chaque niveau non vide, pas de doublon d'id.
 - [ ] 2.7 `exemples.js` : phrase d'exemple par mot HSK 3 et 4. **Test** : 262 et 588 entrées, chacune avec traductions en/es/de.
 - [ ] 2.8 `js/i18n.js` : `tx()` avec repli sur le français. **Test** : clé absente → texte source.
 - [ ] 2.9 Dictionnaires `en`, `es`, `de` (interface). **Test** : script compare les clés, aucune manquante.
