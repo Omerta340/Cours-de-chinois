@@ -1788,7 +1788,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 @keyframes gdTap { 40% { transform: scale(1.06); } }
 @keyframes gdGrow { from { transform: scale(.1); opacity: 0; } to { transform: none; opacity: 1; } }
 .gd-cloud { animation: gdDrift 40s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-@keyframes gdDrift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+@keyframes gdDrift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
 .gd-float { animation: gdFloat 5s ease-in-out infinite alternate; }
 @keyframes gdFloat { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
 .gd-sway { animation: gdSway 3.4s ease-in-out infinite alternate; transform-origin: 0 0; }
@@ -1800,11 +1800,13 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .gd-star { animation: gdTwinkle 3s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
 @keyframes gdTwinkle { from { opacity: .25; } to { opacity: 1; } }
 .gd-fly { animation: gdFly 4s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
-@keyframes gdFly { 0% { opacity: .1; transform: translate(0, 0); } 50% { opacity: 1; } 100% { opacity: .2; transform: translate(10px, -8px); } }
+@keyframes gdFly { 0% { opacity: .1; transform: translate(0, 0); } 25% { opacity: 1; transform: translate(9px, -7px); } 50% { opacity: .3; transform: translate(16px, 1px); } 75% { opacity: 1; transform: translate(6px, 9px); } 100% { opacity: .2; transform: translate(-6px, -3px); } }
 .gd-p { animation: gdFall var(--d, 9s) linear infinite; animation-delay: var(--delay, 0s); transform-box: fill-box; transform-origin: center; }
 @keyframes gdFall {
   0% { transform: translate(0, -10px) rotate(0); opacity: 0; }
   10% { opacity: 1; }
+  30% { transform: translate(calc(var(--dx, 20px) * .3 + 10px), 65px) rotate(100deg); }
+  60% { transform: translate(calc(var(--dx, 20px) * .6 - 8px), 145px) rotate(200deg); }
   100% { transform: translate(var(--dx, 20px), 250px) rotate(320deg); opacity: .9; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4758,3 +4760,24 @@ body { font-synthesis-weight: none; }
 .vg-heure { transform-box: fill-box; transform-origin: 0 0; animation: vgTour 720s linear infinite; }
 @keyframes vgTour { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .gd-cligne, .gd-nod, .gd-perch, .gd-peck, .gd-tail, .gd-fan, .gd-flap, .gd-swallows, .gd-halo, .gd-chute, .gd-shimmer, .gd-breathe, .gd-saut, .gd-crawl, .gd-bob-soft, .vg-idle, .vg-tete, .vg-min, .vg-heure { animation: none !important; } .gd-chute { opacity: 0; } }
+/* Jardin : météo, ciel vivant, réactions au toucher, pause hors de l'écran */
+.gd-pluie { animation: gdPluie var(--d, .9s) linear infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdPluie { to { transform: translate(-66px, 270px); } }
+.gd-onde { transform-box: fill-box; transform-origin: center; animation: gdOnde 2.4s ease-out infinite both; animation-delay: var(--delay, 0s); }
+@keyframes gdOnde { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
+.gd-brume { animation: gdBrume 22s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes gdBrume { from { transform: translateX(-40px); opacity: .7; } to { transform: translateX(40px); opacity: 1; } }
+.gd-filante { opacity: 0; animation: gdFilante var(--d, 12s) linear infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdFilante { 0%, 86% { opacity: 0; transform: translate(0, 0); } 88% { opacity: 1; } 95%, 100% { opacity: 0; transform: translate(-140px, 54px); } }
+.gd-reflet { opacity: 0; animation: gdReflet 3.2s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdReflet { 0%, 100% { opacity: 0; transform: translateX(0); } 50% { opacity: var(--o, .8); transform: translateX(3px); } }
+.gd-promene { animation: gdPromene 16s ease-in-out infinite alternate; }
+@keyframes gdPromene { 0% { transform: translate(-10px, 0); } 50% { transform: translate(3px, 1px); } 100% { transform: translate(12px, -1px); } }
+.gd-el.gd-envol { animation: gdEnvol .9s ease-in-out; transform-box: fill-box; }
+@keyframes gdEnvol { 35% { transform: translate(6px, -16px) rotate(-6deg); } 70% { transform: translate(-2px, -6px) rotate(3deg); } }
+.gd-el.gd-frisson { animation: gdFrisson .7s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes gdFrisson { 20% { transform: rotate(-3deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(1deg); } }
+.gd-gerbe { transform-box: fill-box; transform-origin: center; animation: gdGerbe 1.2s ease-out forwards; }
+@keyframes gdGerbe { 30% { transform: translate(calc(var(--dx) * .4), -12px) rotate(90deg); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+.garden-svg.gd-pause, .garden-svg.gd-pause * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .gd-filante, .gd-reflet, .gd-onde { opacity: 0 !important; } .gd-brume { opacity: .7; } }

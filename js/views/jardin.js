@@ -7,7 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
@@ -157,7 +157,8 @@ export function moment() {
   const m = new Date().getMonth();
   const time = q.get('jardin') || (h >= 6 && h < 8 ? 'aube' : h >= 8 && h < 17 ? 'jour' : h >= 17 && h < 20 ? 'soir' : 'nuit');
   const season = q.get('saison') || (m >= 2 && m <= 4 ? 'printemps' : m >= 5 && m <= 7 ? 'ete' : m >= 8 && m <= 10 ? 'automne' : 'hiver');
-  return { time, season };
+  const pluie = ((today() * 9301 + 49297) % 233280) % 6 === 0; // un jour sur six environ, le même toute la journée
+  return { time, season, weather: q.get('meteo') || (season !== 'hiver' && pluie ? 'pluie' : 'clair') };
 }
 /* ---------- Visiteurs : un animal de passage, attiré par un élément planté ---------- */
 
@@ -210,6 +211,26 @@ function mwPhrase(e) {
   return { zh: `一${m}${e.hz}`, py: `${py.endsWith('4') ? 'yi2' : 'yi4'} ${py}|${e.py}`, m, what };
 }
 const ANIMALS = new Set(['carpes', 'papillons', 'canards', 'grue', 'panda', 'pies', 'paon', 'dragon', 'phenix', 'grenouille', 'libellules', 'lapin', 'lucioles', 'cerf', 'tortue', 'cage']);
+
+const VOLENT = new Set(['grue', 'pies', 'phenix', 'dragon', 'papillons', 'libellules', 'lucioles']);
+const REACTIONS = ['gd-tap', 'gd-hop', 'gd-envol', 'gd-frisson'];
+const GERBE = { printemps: ['#ffc2d8', '#ff8fb8'], ete: ['#7cc46a', '#b4e07e'], automne: ['#f0a43a', '#e0502e'], hiver: ['#fff', '#dcebff'] };
+// Toucher : l'oiseau s'envole un instant, l'animal sautille, la plante frissonne et perd quelques pétales, l'eau fait des ronds
+function reagit(node, id) {
+  const anim = VOLENT.has(id) ? 'gd-envol' : ANIMALS.has(id) ? 'gd-hop' : plante(id) ? 'gd-frisson' : 'gd-tap';
+  node.classList.remove(...REACTIONS); void node.getBoundingClientRect(); node.classList.add(anim);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = node.getBBox(), cx = f2(b.x + b.width / 2);
+  let s = '';
+  if (anim === 'gd-frisson') for (let i = 0; i < 7; i++) s += `<ellipse class="gd-gerbe" cx="${cx}" cy="${f2(b.y + b.height * 0.35)}" rx="2" ry="1.2" fill="${GERBE[moment().season][i % 2]}" style="--dx:${f2((Math.random() - 0.5) * 50)}px;--dy:${f2(10 + Math.random() * 30)}px"/>`;
+  if (kindOf(id) === 'eau') for (let i = 0; i < 2; i++) s += `<ellipse class="gd-onde" cx="${cx}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" style="--delay:${i * 0.35}s;animation-iteration-count:1"/>`;
+  if (!s) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('pointer-events', 'none');
+  g.innerHTML = s;
+  node.appendChild(g);
+  setTimeout(() => g.remove(), 1400);
+}
 
 /* ---------- Arbre à vœux : un ruban par jour où l'objectif est atteint ---------- */
 
@@ -312,7 +333,7 @@ const BULLES = `<g class="gd-bulles" pointer-events="none" fill="none" stroke="#
 // Le rouleau. view : le jardin d'un ami ({ ids, pos, decor }), à regarder seulement
 function gardenSVG(band = false, view = null) {
   ensureDefs();
-  const { time, season } = moment();
+  const { time, season, weather } = moment();
   const lit = time === 'nuit' || time === 'soir';
   const ctx = { season, time, lit };
   const own = !view;
@@ -344,10 +365,10 @@ function gardenSVG(band = false, view = null) {
   <svg class="garden-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
     ${sky(time)}${item('arcenciel')}${far(season, dec)}${hills(season)}${flying}
     ${ground(season)}
-    <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
+    <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
     ${item('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(item).join('')}${deco ? deco.body : ''}
     ${overlay(time)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
-    ${band ? '' : `<g pointer-events="none">${particles(season, time)}</g>${own ? editGrid() : ''}`}
+    ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time)}${meteo(time, weather)}</g>${own ? editGrid() : ''}`}
   </svg>`;
 }
 
@@ -391,6 +412,21 @@ function scrollToZone(box, z, smooth = false) {
 }
 // Après l'affichage : on retrouve l'endroit où l'on s'était arrêté (l'étang la première fois)
 const lastLeft = {};
+// Rythmes décalés (arbres et animaux ne bougent plus tous ensemble) et pause hors de l'écran (fluidité, batterie)
+const DECALES = '.gd-wind, .gd-wind-hang, .gd-breathe, .gd-float, .gd-bob, .gd-bob-soft, .gd-sway, .gd-halo, .gd-shimmer, .gd-saut, .gd-tail, .gd-nod, .gd-peck, .gd-perch, .gd-fan, .gd-crawl, .gd-promene';
+const enVue = typeof IntersectionObserver === 'function' && new IntersectionObserver(es => es.forEach(({ target: svg, isIntersecting: vu }) => {
+  if (!svg.isConnected) { enVue.unobserve(svg); return; }
+  svg.classList.toggle('gd-pause', !vu);
+  if (vu) svg.unpauseAnimations?.(); else svg.pauseAnimations?.();
+}));
+function vivant(svg) {
+  if (!svg) return;
+  if (enVue) enVue.observe(svg);
+  if (svg.dataset.vivant) return;
+  svg.dataset.vivant = '1';
+  svg.querySelectorAll(DECALES).forEach(el => { if (!el.style.animationDelay && !el.style.getPropertyValue('--delay')) el.style.animationDelay = `-${(Math.random() * 8).toFixed(2)}s`; });
+}
+
 export function initGardenScroll(root = document) {
   root.querySelectorAll('[data-garden-scroll]').forEach(box => {
     if (box.dataset.ready) return;
@@ -399,6 +435,7 @@ export function initGardenScroll(root = document) {
     if (key === 'accueil') { if (box.dataset.keep) box.appendChild(bandSvg); else { bandSvg = box.firstElementChild; bandSig = nextSig; } }
     if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else if (!key.startsWith('village')) scrollToZone(box, 1); // le village et son marché de nuit partent du début
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
+    if (!key.startsWith('village')) vivant(box.querySelector('.garden-svg'));
     if (key === 'fiche') initDrag(box);
   });
 }
@@ -736,8 +773,7 @@ export const jardinActions = {
       speak(e.hz);
       if (box) box.innerHTML = `<span class="hz">${hz(e.hz, e.py)}</span> ${pinyinHTML(e.py)} · <b>${e.fr}</b> <small class="muted">· ${tx('touchez encore')}</small>`;
     }
-    const anim = ANIMALS.has(e.id) ? 'gd-hop' : 'gd-tap';
-    node.classList.remove('gd-tap', 'gd-hop'); void node.getBoundingClientRect(); node.classList.add(anim);
+    reagit(node, e.id);
   },
   'garden-card'(node) { postcard(node.closest('.garden')); },
   'garden-review'() { closeSheet(); state.tab = 'accueil'; startReview(); rerender(false); window.scrollTo(0, 0); },

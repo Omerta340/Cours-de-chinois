@@ -35,7 +35,7 @@ export const DEFS = `<defs>
   ${Object.entries(HILLS).map(([k, [a, b]]) => lin(`gv-col-${k}`, [[0, a], [1, b]])).join('')}
   ${rad('gv-soleil', [[0, '#fffbe6'], [0.35, '#fff2b0', 0.9], [1, '#ffe08a', 0]])}
   ${rad('gv-lune', [[0, '#ffffff', 0.9], [0.4, '#dfe8ff', 0.5], [1, '#dfe8ff', 0]])}
-  ${rad('gv-lueur', [[0, '#ffd27a', 0.9], [1, '#ffd27a', 0]])}
+  ${rad('gv-lueur', [[0, '#ffd27a', 0.9], [1, '#ffd27a', 0]])}${rad('gv-brume', [[0, '#fff', 0.9], [0.6, '#fff', 0.5], [1, '#fff', 0]])}
   ${lin('gv-mont-loin', [[0, '#9aa8ea'], [1, '#d6def6']])}
   ${lin('gv-mont-moy', [[0, '#6fb2d6'], [1, '#b6e0e6']])}
   ${lin('gv-mont-haut', [[0, '#7d93d8'], [0.6, '#a9bde8'], [1, '#d3e0f4']])}
@@ -231,6 +231,29 @@ export function particles(season, time) {
   const n = season === 'hiver' ? 70 : 32;
   for (let i = 0; i < n; i++) s += `<g transform="translate(${f(r() * W)} 0)"><g class="gd-p" style="--d:${f(7 + r() * 7)}s;--delay:-${f(r() * 12)}s;--dx:${f(r() * 60 - 20)}px">${shape()}</g></g>`;
   return s;
+}
+
+// Pluie certains jours (avec des ronds sur l'étang), brume à l'aube et sous la pluie, étoiles filantes les nuits claires
+export function meteo(time, weather) {
+  const r = rnd(weather.length * 13 + time.length);
+  let s = '';
+  if (weather === 'pluie') {
+    s += `<rect width="${W}" height="${H}" fill="#56657a" opacity=".2"/>`;
+    for (let i = 0; i < 70; i++) s += `<path class="gd-pluie" d="M${f(r() * (W + 60))} -18l-4 16" stroke="#dfeaf6" stroke-width=".9" stroke-linecap="round" opacity=".7" style="--d:${f(0.7 + r() * 0.4)}s;--delay:-${f(r() * 2)}s"/>`;
+    const [cx, cy, rx, ry] = EAUX[0];
+    for (let i = 0; i < 7; i++) s += `<ellipse class="gd-onde" cx="${f(cx + (r() - 0.5) * rx * 1.4)}" cy="${f(cy + (r() - 0.5) * ry)}" rx="6" ry="2" fill="none" stroke="#eef6ff" stroke-width=".7" style="--delay:-${f(r() * 2.4)}s"/>`;
+  }
+  if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume)" style="--delay:-${f(r() * 20)}s"/>`;
+  if (time === 'nuit' && weather !== 'pluie') for (const [x, y, d, delay] of [[1300, 20, 11, 2], [420, 14, 17, 9]]) s += `<path class="gd-filante" d="M${x} ${y}l26-10" stroke="#fff" stroke-width="1.2" stroke-linecap="round" style="--d:${d}s;--delay:-${delay}s"/>`;
+  return s;
+}
+
+// Reflets de lumière qui scintillent sur l'étang
+export function reflets(time) {
+  const r = rnd(time.length * 17), [cx, cy, rx, ry] = EAUX[0], nuit = time === 'nuit';
+  let s = '';
+  for (let i = 0; i < 9; i++) s += `<ellipse class="gd-reflet" cx="${f(cx + (r() - 0.5) * rx * 1.5)}" cy="${f(cy + (r() - 0.5) * ry * 1.2)}" rx="${f(4 + r() * 7)}" ry=".9" fill="${nuit ? '#cfdcff' : '#fff'}" style="--o:${nuit ? 0.45 : 0.8};--delay:-${f(r() * 3.2)}s"/>`;
+  return `<g pointer-events="none">${s}</g>`;
 }
 
 /* ---------- Bao, toujours là : il pêche au bord de l'étang (et dort la nuit) ---------- */
@@ -1028,6 +1051,7 @@ export const anchorOf = id => ANCRES[id] || [ITEMS[id].x, ITEMS[id].y];
 // Ce qui ne bouge pas : l'arc-en-ciel, les ponts, la cascade, les lucioles partout ; le service à thé suit sa table
 export const FIXES = new Set(['arcenciel', 'pont', 'zigzag', 'cascade', 'lucioles', 'the']);
 const EAU = new Set(['carpes', 'lotus', 'canards', 'barque']), RIVE = new Set(['grenouille', 'tortue', 'shuixie']), AIR = new Set(['papillons', 'libellules']);
+export const plante = id => MOUV[id] === 'wind'; // arbres et fleurs : ils frissonnent quand on les touche
 export const kindOf = id => (ITEMS[id].sky ? 'ciel' : EAU.has(id) ? 'eau' : RIVE.has(id) ? 'rive' : AIR.has(id) ? 'air' : 'terre');
 export function placeOk(id, x, y) {
   if (FIXES.has(id) || x < 8 || x > W - 8) return false;
@@ -1064,7 +1088,7 @@ export const ORDER = ['arcenciel', 'dragon', 'phenix', 'cerfvolant', 'grue', 'ko
 const MOUV = {
   arcenciel: 'shimmer', panda: 'breathe', lapin: 'saut', ecureuil: 'saut', herisson: 'crawl', chaton: 'breathe', renard: 'breathe', hibou: 'breathe',
   prunier: 'wind', pecher: 'wind', ginkgo: 'wind', osmanthe: 'wind', erable: 'wind', pin: 'wind', bonsai: 'wind',
-  chrysanthemes: 'wind', pivoines: 'wind', orchidee: 'wind', lotus: 'bob-soft', paon: 'breathe', cerf: 'breathe',
+  chrysanthemes: 'wind', pivoines: 'wind', orchidee: 'wind', lotus: 'bob-soft', paon: 'breathe', cerf: 'breathe', canards: 'promene',
 };
 // Pétales (printemps) et feuilles ou fleurs (automne) qui se détachent des arbres et tombent au pied
 const CHUTE = { prunier: ['printemps', '#ffc2d8', '#fff'], pecher: ['printemps', '#ff9cc0', '#ffd6e6'], osmanthe: ['automne', '#ffd257', '#ffb02e'], ginkgo: ['automne', '#ffd84a', '#f2c230'], erable: ['automne', '#e0502e', '#f08a3a'] };
