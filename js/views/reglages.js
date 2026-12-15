@@ -262,8 +262,12 @@ export const reglagesActions = {
     saveSettings();
     refresh();
   },
-  'set-lang'(el) {
+  async 'set-lang'(el) {
     if (el.dataset.lang === lang) return;
+    // Sans connexion, la nouvelle langue n'est peut-être pas sur le téléphone : on la charge avant de relancer
+    if (el.dataset.lang !== 'fr') {
+      try { await Promise.all(['', '-contenu', '-culture'].map(s => import(`../i18n/${el.dataset.lang}${s}.js`))); } catch { toast(tx('Connectez-vous pour changer de langue.')); return; }
+    }
     settings.lang = el.dataset.lang;
     saveSettings();
     location.reload(); // l'app redémarre dans la nouvelle langue

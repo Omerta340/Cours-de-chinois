@@ -2618,7 +2618,9 @@ export default {
   "Encore {n} mot(s) et l’entraînement s’ouvre.": "{n} palabra(s) más y se abre la práctica.",
   "{n} mots à retravailler": "{n} palabras para repasar",
   "Écouter mots et exemples": "Escuchar palabras y ejemplos",
-  "Proverbes de mon recueil": "Proverbios de mi colección",
   "Phrases d’exemple": "Frases de ejemplo",
   "Dernières recherches": "Búsquedas recientes",
+  "Proverbe": "Proverbio",
+  "Proverbes": "Proverbios",
+  "Connectez-vous pour changer de langue.": "Conéctate para cambiar el idioma.",
 };

@@ -2618,7 +2618,9 @@ export default {
   "Encore {n} mot(s) et l’entraînement s’ouvre.": "{n} more word(s) and practice opens.",
   "{n} mots à retravailler": "{n} words to work on",
   "Écouter mots et exemples": "Listen to words and examples",
-  "Proverbes de mon recueil": "Proverbs in my collection",
   "Phrases d’exemple": "Example sentences",
   "Dernières recherches": "Recent searches",
+  "Proverbe": "Proverb",
+  "Proverbes": "Proverbs",
+  "Connectez-vous pour changer de langue.": "Go online to change the language.",
 };

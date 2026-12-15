@@ -2618,7 +2618,9 @@ export default {
   "Encore {n} mot(s) et l’entraînement s’ouvre.": "Noch {n} Wort/Wörter, dann öffnet sich das Training.",
   "{n} mots à retravailler": "{n} Wörter zum Üben",
   "Écouter mots et exemples": "Wörter und Beispiele anhören",
-  "Proverbes de mon recueil": "Sprichwörter meiner Sammlung",
   "Phrases d’exemple": "Beispielsätze",
   "Dernières recherches": "Letzte Suchen",
+  "Proverbe": "Sprichwort",
+  "Proverbes": "Sprichwörter",
+  "Connectez-vous pour changer de langue.": "Geh online, um die Sprache zu ändern.",
 };
