@@ -9,7 +9,7 @@ import { profile, levelInfo } from '../game.js';
 import { myId, prettyId } from './amis.js';
 import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
 import { locale, tx } from '../i18n.js';
-import { mailOn, mailSession, sendCode, checkCode, signOut, uploadNow, fetchRemote, unpack } from '../mail.js';
+import { mailOn, mailSession, sendCode, checkCode, signOut, uploadNow, fetchRemote, unpack, adoptRemote } from '../mail.js';
 
 const ITER = 150000;
 const MIN = 8;
@@ -270,6 +270,12 @@ function mailInner() {
       <input class="text-input" id="mail-addr" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${tx('Votre adresse e-mail')}" aria-label="${tx('Votre adresse e-mail')}" value="${esc(mailAddr)}">
       <div class="row-center"><button class="btn" data-act="mail-send">${tx('Recevoir un code')}</button></div>`;
   }
+  if (m.err === 'conflit') return `
+    <p class="small ko-text"><b>${tx('Récupération par e-mail')}</b> : ${esc(m.email)}<br>${tx('en pause : un autre appareil a sauvegardé une progression plus récente')}</p>
+    <div class="acct-actions">
+      <button class="btn ghost" data-act="mail-restore">${tx('Récupérer celle de l’autre appareil')}</button>
+      <button class="link" data-act="mail-replace">${tx('La remplacer par celle-ci')}</button>
+    </div>`;
   const msg = m.err === 'session' ? tx('connexion expirée : reconnectez-vous') : m.err ? tx('pas de connexion pour l’instant, nouvel essai bientôt') : m.at ? `${tx('à jour')} · ${agoMin(m.at)}` : tx('première sauvegarde en cours…');
   return `
     <p class="small ${m.err ? 'ko-text' : ''}"><b>${tx('Récupération par e-mail')}</b> : ${esc(m.email)}<br><span class="muted">${msg}</span></p>
@@ -341,10 +347,11 @@ export const compteActions = {
       const row = await fetchRemote();
       // Une sauvegarde existe déjà pour cet e-mail : on propose de la reprendre ; sinon cet appareil devient la sauvegarde
       if (row && confirm(tx('Une sauvegarde existe pour cet e-mail ({qui}). OK : remplacer la progression de cet appareil par elle. Annuler : garder cet appareil et remplacer la sauvegarde en ligne.', { qui: mailWho(row) }))) {
+        adoptRemote(row);
         restore(await unpack(row.donnees), mailWho(row), true);
         return;
       }
-      await uploadNow();
+      await uploadNow({ replace: true });
       toast(tx('E-mail enregistré. Votre progression est sauvegardée.'));
     } catch (e) { mailErr(e); }
     redraw();
@@ -354,8 +361,15 @@ export const compteActions = {
     try {
       const row = await fetchRemote();
       if (!row) { toast(tx('Aucune sauvegarde pour cet e-mail.')); return; }
-      restore(await unpack(row.donnees), mailWho(row));
+      const obj = await unpack(row.donnees);
+      if (!confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: mailWho(row) }))) return;
+      adoptRemote(row);
+      restore(obj, mailWho(row), true);
     } catch (e) { mailErr(e); }
+  },
+  async 'mail-replace'() {
+    if (!confirm(tx('Remplacer la sauvegarde en ligne par la progression de cet appareil ? Celle de l’autre appareil sera perdue.'))) return;
+    await uploadNow({ replace: true }); redraw();
   },
   'mail-out'() { if (confirm(tx('Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.'))) { signOut(); mailStep = null; redraw(); } },
   'acct-mode'(el) { mode = el.dataset.mode || null; lastKey = null; redraw(); },

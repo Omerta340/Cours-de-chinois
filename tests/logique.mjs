@@ -73,6 +73,20 @@ await test('e-mail : la progression est empaquetée puis relue, sans les clés p
   mem.delete('zhongwen_mailSess'); mem.delete('zhongwen_cloud');
 });
 
+await test('e-mail : une sauvegarde faite ailleurs n’est pas écrasée sans demander', async () => {
+  const mail = await import('../js/mail.js');
+  let remote = '2026-01-02T00:00:00Z', writes = 0; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, o) => { if (o.method === 'GET') return new Response(JSON.stringify([{ maj: remote }])); writes++; remote = JSON.parse(o.body).maj; return new Response(''); };
+  put('mailSess', { access: 'a', exp: Date.now() + 3600000, uid: 'u', email: 'e', maj: '2026-01-01T00:00:00Z' });
+  await mail.uploadNow();
+  assert.equal(writes, 0, 'rien envoyé'); assert.equal(mail.mailSession().err, 'conflit');
+  await mail.uploadNow({ replace: true });
+  assert.equal(writes, 1); assert.equal(mail.mailSession().err, null);
+  await mail.uploadNow();
+  assert.equal(writes, 2, 'ensuite, ses propres envois passent');
+  mem.delete('zhongwen_mailSess'); globalThis.fetch = realFetch;
+});
+
 await test('village : les prix proposés se prononcent et la monnaie est juste', async () => {
   const v = await import('../js/views/village.js');
   const { zhPrice } = await import('../js/views/jeux.js');

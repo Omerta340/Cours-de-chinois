@@ -64,21 +64,32 @@ export async function unpack(text) {
 /* ---------- Serveur ---------- */
 
 let running = false, dirty = false, timer = null;
-export async function uploadNow() {
+// replace : écraser la sauvegarde même si un autre appareil en a fait une plus récente
+export async function uploadNow({ replace = false } = {}) {
   if (!mailSession() || running) return;
+  if (!replace && mailSession().err === 'conflit') return; // en attente du choix : Récupérer ou Remplacer
   running = true; dirty = false;
   try {
     const t = await token();
+    // Un autre appareil a sauvegardé depuis notre dernier envoi ou reprise : on ne l'écrase pas sans demander
+    const known = mailSession().maj;
+    if (!replace && known) {
+      const rows = await call('/rest/v1/sauvegardes_mail?select=maj', { token: t, method: 'GET' });
+      if (rows?.[0] && Date.parse(rows[0].maj) !== Date.parse(known)) throw new Error('conflit'); // « différent » et non « plus récent » : les horloges des appareils peuvent différer
+    }
     const donnees = await pack();
-    await call('/rest/v1/sauvegardes_mail?on_conflict=user_id', { token: t, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: mailSession().uid, donnees, maj: new Date().toISOString() } });
-    save('mailSess', { ...mailSession(), at: Date.now(), err: null });
+    const maj = new Date().toISOString();
+    await call('/rest/v1/sauvegardes_mail?on_conflict=user_id', { token: t, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: mailSession().uid, donnees, maj } });
+    save('mailSess', { ...mailSession(), at: Date.now(), err: null, maj });
   } catch (e) {
     dirty = true;
     if (mailSession()) save('mailSess', { ...mailSession(), err: e.message });
-    if (e.message !== 'session') timer = setTimeout(uploadNow, 90000);
+    if (e.message !== 'session' && e.message !== 'conflit') timer = setTimeout(uploadNow, 90000);
   }
   running = false;
 }
+// Avant de reprendre une sauvegarde : l'appareil retient sa date, ses prochains envois la remplacent sans conflit
+export const adoptRemote = row => save('mailSess', { ...mailSession(), maj: row.maj, err: null });
 export async function fetchRemote() {
   const rows = await call('/rest/v1/sauvegardes_mail?select=donnees,maj', { token: await token(), method: 'GET' });
   return rows?.[0] || null;
