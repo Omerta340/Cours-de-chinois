@@ -23,7 +23,7 @@
   --radius: 18px;
   --hz-font: "WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
   --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --title-font: "WenKai", "Lora", "Kaiti SC", "STKaiti", "Iowan Old Style", Georgia, serif;
+  --title-font: "Hoshiko Satsuki", "WenKai", "Lora", "Kaiti SC", "STKaiti", "Iowan Old Style", Georgia, serif;
   color-scheme: light dark;
 }
 :root[data-theme="light"] { color-scheme: light; }
