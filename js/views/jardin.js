@@ -11,6 +11,7 @@ import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passan
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
+import '../ambiance.js'; // sons d'ambiance du jardin et du village
 import { tx, dateText, DAY_LONG } from '../i18n.js';
 
 // Éléments du jardin : chacun se débloque par une condition, puis s'achète avec des pièces (bouton « Planter »,
@@ -366,7 +367,7 @@ function gardenSVG(band = false, view = null) {
   // Lueurs des lumières, posées au-dessus de la teinte du soir et de la nuit (elles suivent leur élément)
   const lights = lit ? ORDER.filter(id => hasIt(id) && ITEMS[id].lights).map(id => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return wrapT(placed(id, P).t, pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))).join('')); }).join('') : '';
   return `
-  <svg class="garden-svg" data-heure="${time}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
+  <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
     ${sky(time)}${item('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
     ${ground(season)}
     <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
@@ -439,7 +440,9 @@ export function initGardenScroll(root = document) {
     if (key === 'accueil') { if (box.dataset.keep) box.appendChild(bandSvg); else { bandSvg = box.firstElementChild; bandSig = nextSig; } }
     if (lastLeft[key] != null) box.scrollLeft = lastLeft[key]; else if (!key.startsWith('village')) scrollToZone(box, 1); // le village et son marché de nuit partent du début
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
-    if (!key.startsWith('village')) vivant(box.querySelector('.garden-svg'));
+    const svg = box.querySelector('.garden-svg');
+    if (!key.startsWith('village')) vivant(svg);
+    else if (enVue && svg) enVue.observe(svg); // le village aussi s'arrête hors de l'écran
     if (key === 'fiche') initDrag(box);
   });
 }

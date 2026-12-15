@@ -4832,3 +4832,8 @@ body { font-synthesis-weight: none; }
 @keyframes gdPoseVol { 0%, 16.9% { opacity: 1; } 17%, 66% { opacity: 0; } 66.1%, 100% { opacity: 1; } }
 @keyframes gdPoseSol { 0%, 16.9% { opacity: 0; } 17%, 66% { opacity: 1; } 66.1%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-marche, .vg-pied, .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }
+/* Réglage « Animations du jardin et du village » coupé : un décor calme */
+.calme .garden-svg, .calme .garden-svg * { animation: none !important; }
+.calme .vg-passe, .calme .gd-passe, .calme .gd-pose { display: none; }
+.calme .gd-onde, .calme .gd-reflet, .calme .gd-filante { opacity: 0 !important; }
+.calme .vg-parade { transform: translateX(700px); }

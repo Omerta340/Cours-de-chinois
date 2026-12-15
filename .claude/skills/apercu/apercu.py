@@ -31,7 +31,10 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
     localStorage.setItem('zhongwen_onboarded', 'true');
     if (lang) localStorage.setItem('zhongwen_settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('zhongwen_settings') || '{}'), lang }));
   }, C.langue);
-  const url = 'https://app.test/index.html' + (C.heure ? '?jardin=' + C.heure : '');
+  const q = [C.heure && 'jardin=' + C.heure, C.meteo && 'meteo=' + C.meteo].filter(Boolean).join('&');
+  const url = 'https://app.test/index.html' + (q ? '?' + q : '');
+  // --instant : toutes les animations arrêtées au même moment (images comparables, passants visibles)
+  const fige = () => C.instant == null ? null : page.evaluate(t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), C.instant * 1000);
   await page.goto(url); await page.waitForTimeout(1200);
   if (C.tout) await page.evaluate(async () => {
     const d = await import('./js/jardin-dessins.js'), g = {};
@@ -66,22 +69,33 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
     if (C.avant) { await page.evaluate(`(async () => { ${C.avant} })()`); await page.waitForTimeout(700); }
     const nom = e + (C.sombre ? '-sombre' : '') + (C.langue ? '-' + C.langue : '');
     const img = path.join(C.sortie, nom + '.png');
+    if (!C.texte) await fige();
     if (!C.texte) planche.push({ b: (await page.screenshot({ path: img, fullPage: C.plein })).toString('base64'), w: C.largeur });
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     let ligne = `${e} : ${C.texte ? 'texte' : img} (débordement ${ov})`;
     if (C.large && SVG[e]) {
-      const ok = await page.evaluate(sel => {
+      const LW = C.morceaux ? C.morceaux * 1000 : 1600; // --morceaux : le décor à 1000 px par morceau, lisible
+      const ok = await page.evaluate(([sel, LW]) => {
         const s = document.querySelector(sel); if (!s) return false;
         const c = s.cloneNode(true), [, , w, h] = c.getAttribute('viewBox').split(' ').map(Number);
-        c.id = 'apercu-large'; c.setAttribute('width', 1600); c.setAttribute('height', Math.round(1600 * h / w));
+        c.id = 'apercu-large'; c.setAttribute('width', LW); c.setAttribute('height', Math.round(LW * h / w));
+        c.style.cssText = `width:${LW}px;height:${Math.round(LW * h / w)}px;max-width:none`;
         const d = document.createElement('div'); d.className = 'garden'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#fff';
         d.append(c); document.body.append(d); return true;
-      }, SVG[e]);
+      }, [SVG[e], LW]);
       if (ok) {
         await page.waitForTimeout(500);
+        if (LW > C.largeur) await page.setViewportSize({ width: LW, height: Math.max(C.hauteur, 600) });
+        await fige();
         const big = path.join(C.sortie, nom + '-large.png');
-        planche.push({ b: (await page.locator('#apercu-large').screenshot({ path: big })).toString('base64'), w: 1600 });
+        planche.push({ b: (await page.locator('#apercu-large').screenshot({ path: big })).toString('base64'), w: LW });
         ligne += ` + ${big}`;
+        if (C.morceaux) {
+          const h = await page.evaluate(() => document.querySelector('#apercu-large').getBoundingClientRect().height);
+          for (let i = 0; i < C.morceaux; i++) await page.screenshot({ path: path.join(C.sortie, `${nom}-large-${i + 1}.png`), clip: { x: i * 1000, y: 0, width: 1000, height: h } });
+          ligne += ` (+ ${C.morceaux} morceaux : ${nom}-large-1.png…)`;
+        }
+        await page.setViewportSize({ width: C.largeur, height: C.hauteur });
       } else ligne += ' (décor introuvable)';
     }
     console.log(ligne);
@@ -120,11 +134,16 @@ p.add_argument('--avant')
 p.add_argument('--calme', action='store_true')
 p.add_argument('--plein', action='store_true')
 p.add_argument('--large', action='store_true')
+p.add_argument('--morceaux', type=int, help='avec --large : le décor coupé en N images de 1000 px')
+p.add_argument('--instant', type=float, help='secondes : fige toutes les animations à cet instant')
+p.add_argument('--meteo', choices=['pluie', 'clair'])
 p.add_argument('--texte', action='store_true')
 p.add_argument('--planche', action='store_true')
 a = p.parse_args()
 ecrans = [e.strip() for e in a.ecrans.split(',') if e.strip()]
 bad = [e for e in ecrans if e not in ECRANS]
+if a.morceaux and not a.large:
+    a.large = True
 if bad:
     sys.exit(f'Écran inconnu : {", ".join(bad)}. Choix : {", ".join(ECRANS)}')
 

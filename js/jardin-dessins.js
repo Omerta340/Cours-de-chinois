@@ -261,13 +261,14 @@ export function particles(season, time) {
 }
 
 // Pluie certains jours (avec des ronds sur l'étang), brume à l'aube et sous la pluie, étoiles filantes les nuits claires
-export function meteo(time, weather) {
+// eau : l'ellipse où tombent les ronds de pluie (l'étang ; au village, une flaque)
+export function meteo(time, weather, eau = EAUX[0]) {
   const r = rnd(weather.length * 13 + time.length);
   let s = '';
   if (weather === 'pluie') {
     s += `<rect width="${W}" height="${H}" fill="#56657a" opacity=".2"/>`;
     for (let i = 0; i < 70; i++) s += `<path class="gd-pluie" d="M${f(r() * (W + 60))} -18l-4 16" stroke="#dfeaf6" stroke-width=".9" stroke-linecap="round" opacity=".7" style="--d:${f(0.7 + r() * 0.4)}s;--delay:-${f(r() * 2)}s"/>`;
-    const [cx, cy, rx, ry] = EAUX[0];
+    const [cx, cy, rx, ry] = eau;
     for (let i = 0; i < 7; i++) s += `<ellipse class="gd-onde" cx="${f(cx + (r() - 0.5) * rx * 1.4)}" cy="${f(cy + (r() - 0.5) * ry)}" rx="6" ry="2" fill="none" stroke="#eef6ff" stroke-width=".7" style="--delay:-${f(r() * 2.4)}s"/>`;
   }
   if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume-r)" style="--delay:-${f(r() * 20)}s"/>`;

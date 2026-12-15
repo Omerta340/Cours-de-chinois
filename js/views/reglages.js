@@ -103,13 +103,14 @@ const CATS = [
   {
     id: 'son', seal: '音', ico: 'son', title: tx('Son'),
     sum: () => {
-      const on = [['human', tx('voix humaine')], ['sfx', tx('sons du jeu')], ['autoplay', tx('lecture auto')], ['haptics', tx('vibrations')]].filter(([k]) => settings[k] !== false).map(([, l]) => l);
+      const on = [['human', tx('voix humaine')], ['sfx', tx('sons du jeu')], ['autoplay', tx('lecture auto')], ['ambiance', tx('ambiance')], ['haptics', tx('vibrations')]].filter(([k]) => settings[k] !== false).map(([, l]) => l);
       return on.length ? on.join(' · ').replace(/^./, c => c.toUpperCase()) : tx('Tout est coupé');
     },
     rows: () => row(tx('Voix humaine'), tx('Plus de 500 mots prononcés par de vrais locuteurs natifs'), toggle('human', tx('Voix humaine')),
         `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} ${tx('Écouter « 谢谢 »')}</button>`)
       + row(tx('Sons du jeu'), tx('Petites mélodies sur les bonnes réponses, musiques de victoire chinoises (guzheng, flûte, gong) pour les réussites'), toggle('sfx', tx('Sons du jeu')))
       + row(tx('Lecture automatique'), tx('Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse'), toggle('autoplay', tx('Lecture automatique')))
+      + row(tx('Sons d’ambiance'), tx('Au jardin et au village : oiseaux, ruisseau, grillons la nuit, bruits de la rue, pluie'), toggle('ambiance', tx('Sons d’ambiance')))
       + row(tx('Vibrations'), tx('Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer'), toggle('haptics', tx('Vibrations'))),
   },
   {
@@ -145,6 +146,7 @@ const CATS = [
       + row(tx('Couleurs des tons'), `${tx('Colore le pinyin et les caractères :')} <span class="t1">${tx('1er')}</span> · <span class="t2">${tx('2e')}</span> · <span class="t3">${tx('3e')}</span> · <span class="t4">${tx('4e')}</span> · <span class="t5">${tx('neutre')}</span>`, toggle('colors', tx('Couleurs des tons')))
       + row(tx('Écriture'), tx('Simplifiée : Chine continentale · Traditionnelle : Taïwan, Hong Kong'), '',
         picks('trad', [false, true], v => `<span class="sz script" aria-hidden="true">${v ? '說話' : '说话'}</span><span>${v ? tx('Traditionnelle') : tx('Simplifiée')}</span>`, 'two'))
+      + row(tx('Animations du jardin et du village'), tx('Coupées : un décor calme, sans passants ni oiseaux de passage, et moins de batterie'), toggle('anims', tx('Animations du jardin et du village')))
       + row(tx('Couleurs de l’app'), tx('Débloquez de nouvelles couleurs dans la boutique'), `<button class="btn small ghost" data-act="settings-shop">${tx('Boutique')}</button>`),
   },
   {

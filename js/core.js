@@ -44,6 +44,7 @@ export const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').match
 export function applySettings() {
   const root = document.documentElement;
   root.classList.toggle('no-colors', !settings.colors);
+  root.classList.toggle('calme', settings.anims === false); // jardin et village sans animations
   if (settings.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = settings.theme;
   root.style.setProperty('--zoom', settings.zoom === 'auto' ? autoZoom() : settings.zoom || 1);
   root.style.setProperty('--hz-scale', settings.hzScale || 1);

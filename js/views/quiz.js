@@ -1,6 +1,6 @@
 import { baoFin } from '../bao-fin.js';
 import { WORDS, CORE, DIALOGUES, GRAMMAR, TONES } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load } from '../core.js';
+import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load, closeSheet } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity, logTone, isSeen } from '../store.js';
 import { noteError, clearError, errorKey, saveRun } from '../serie.js';
@@ -128,6 +128,9 @@ export function buildOrder(count = 8) {
 // Réponses bien distinctes en Facile (autres thèmes) et en Normal (aucun caractère en commun)
 const distinctFor = diff => (diff === 'facile' ? 'theme' : diff === 'normal' ? true : false);
 
+// Les mots ratés de la dernière partie, que Bao propose de revoir (une question par mot)
+let fautes = [];
+
 export function newSession(pool, mode, extra = {}) {
   const diff = extra.diff || 'normal';
   const questions = mode === 'ordre' ? buildOrder() : buildQuestions(pool, mode, 10, diff === 'facile' ? 3 : 4, { distinct: distinctFor(diff) });
@@ -191,7 +194,9 @@ function answer(s, ok, kind, item = null) {
 export function finish(s) {
   if (s.ended) return;
   s.ended = true;
-  baoFin(s.score / (scoredCount(s) || 1));
+  const rates = new Set(s.errors.map(w => w?.id));
+  fautes = s.duel ? [] : WORDS.filter(w => rates.has(w.id));
+  baoFin(s.score / (scoredCount(s) || 1), false, fautes.length > 0);
   const kind = s.serie?.kind;
   // Apprendre ne fatigue pas Bao : seul un duel entre amis lui coûte de l'énergie
   if (s.exam) { finishExam(s); if (kind) onSerieEnd(s); return; }
@@ -673,6 +678,17 @@ export const quizActions = {
     rerender(false);
     armTimer();
     setTimeout(() => speakCurrent(state.quiz.session), 250);
+  },
+  'quiz-fautes'() {
+    if (!fautes.length) return;
+    const s = newSession(fautes, 'hanzi-fr', { diff: 'facile' });
+    s.questions = shuffle(fautes).map(word => ({ ...makeChoice(word, CORE, 'hanzi-fr', 3, { distinct: 'theme' }), fresh: false }));
+    s.base = s.questions.length;
+    state.quiz.session = s;
+    state.tab = 'quiz';
+    closeSheet();
+    rerender(false);
+    window.scrollTo(0, 0);
   },
   'quiz-quit'() { clearTimeout(timerId); state.quiz.session = null; rerender(false); },
   'quiz-answer'(el) {

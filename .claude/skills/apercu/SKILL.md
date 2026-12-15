@@ -8,6 +8,7 @@ description: Capture un ou plusieurs écrans de l'app Zhōngwén (onglets, jardi
 ```bash
 python3 .claude/skills/apercu/apercu.py accueil,voyage --sortie <dossier>
 python3 .claude/skills/apercu/apercu.py jardin,village,yeshi --tout --heure nuit --large --sortie <dossier>
+python3 .claude/skills/apercu/apercu.py village --tout --morceaux 3 --instant 12 --meteo pluie --sortie <dossier>
 ```
 
 Écrans : `accueil`, `mots`, `quiz`, `jeux`, `explorer`, `profil`, `boutique`, `voyage`, `jardin`, `village`, `yeshi` (marché de nuit).
@@ -28,6 +29,9 @@ Options :
 | `--calme` | coupe les animations (images stables) |
 | `--plein` | capture toute la page, pas seulement l'écran |
 | `--large` | jardin, village, yeshi : aussi le décor entier en une image (`<écran>-large.png`) |
+| `--morceaux 3` | le décor entier coupé en 3 images lisibles de 1000 px (`<écran>-large-1.png`…) ; active `--large` |
+| `--instant 12` | fige toutes les animations à 12 s (passants, oiseaux, fumée visibles au même moment) |
+| `--meteo pluie` | météo du jardin et du village : `pluie` ou `clair` |
 | `--texte` | pas d'image : affiche le texte visible de l'écran (le moins cher) |
 | `--planche` | réunit toutes les images en une seule, à moitié de taille (`planche.png`) |
 

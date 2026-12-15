@@ -51,7 +51,9 @@ export function rueFond(bat, lit) {
 // Devant : passants, vélos, pousse-pousse et chat qui traversent ; pigeons qui se posent, vol d'oiseaux le jour
 const sansOmbre = s => s.replace(/^<ellipse[^>]*\/>/, '');
 const pieds = c => `<ellipse class="vg-pied" cx="-4" cy="0" rx="3" ry="1.5" fill="${c}"/><ellipse class="vg-pied" style="--p:-.6s" cx="4" cy="0" rx="3" ry="1.5" fill="${c}"/>`;
-const marcheur = (kind, apron) => `<g class="vg-marche">${keeper(kind, apron)}</g>${pieds('#5a3a2a')}`;
+// Les jours de pluie, les passants marchent sous un parapluie
+const parapluie = c => at(12, -40, `<path d="M0 0v22q0 3 -3 3" stroke="#4a3a2a" stroke-width="1.2" fill="none"/><path d="M-17 0c1 -12 33 -12 34 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0z" fill="${c}"/>`);
+const marcheur = (kind, apron, pluie = false) => `<g class="vg-marche">${keeper(kind, apron)}${pluie ? parapluie(apron) : ''}</g>${pieds('#5a3a2a')}`;
 const roue = (x, r) => `<g transform="translate(${x} -${r})"><circle r="${r}" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><g class="vg-roue"><path d="M-${r} 0H${r}M0 -${r}V${r}M-${f(r * .7)} -${f(r * .7)}L${f(r * .7)} ${f(r * .7)}M-${f(r * .7)} ${f(r * .7)}L${f(r * .7)} -${f(r * .7)}" stroke="#8a8a8a" stroke-width=".6"/></g></g>`;
 const velo = (kind, c) => `<ellipse cx="0" cy="1" rx="17" ry="2" fill="url(#gv-ombre)"/>${roue(-11, 7)}${roue(11, 7)}
   <path d="M-11 -7H-3L5 -17H-6L-3 -7M11 -7L6 -21M3 -21h6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>${at(-5, -17, sansOmbre(keeper(kind, c)), 0.7)}`;
@@ -64,20 +66,24 @@ const chat = `<ellipse cx="0" cy="1" rx="10" ry="1.6" fill="url(#gv-ombre)"/><pa
   <circle cx="8.6" cy="-10" r="4.2" fill="#f5a94a"/><path d="M5.6 -12.6l.4 -4l2.6 2.4zM9.4 -13.4l2.6 -3l.6 3.6z" fill="#f5a94a"/><circle cx="10.6" cy="-10.6" r=".8" fill="#2b2b2b"/><path d="M12.4 -9l.6 .4" stroke="#ff8fa8"/>`;
 const vol = '<path class="gd-flap" d="M-4 0q2 -2 4 0q2 -2 4 0" stroke="#4a4a5a" stroke-width="1.2" fill="none"/>';
 // (une fonction : les marchands sont définis plus bas) [dessin, y, échelle, durée (s), retard (s), vers la gauche]
-const PASSAGES = () => [
-  [marcheur('chien', '#4a8a5a'), 232, 0.8, 96, 10, false],
-  [marcheur('lapin', '#c0583a'), 233, 0.8, 104, 62, true],
+// L'ordre compte : chacun a sa phrase (PASSANTS dans views/village.js)
+const PASSAGES = pluie => [
+  [marcheur('chien', '#4a8a5a', pluie), 232, 0.8, 96, 10, false],
+  [marcheur('lapin', '#c0583a', pluie), 233, 0.8, 104, 62, true],
   [velo('canard', '#2f7fc1'), 235, 0.9, 34, 5, false],
-  [marcheur('cochon', '#7a5ac0'), 236, 0.9, 90, 40, true],
+  [marcheur('cochon', '#7a5ac0', pluie), 236, 0.9, 90, 40, true],
   [pousse('chevre', 'ours'), 238, 0.95, 70, 22, false],
   [velo('singe', '#d8342a'), 239, 0.95, 38, 24, true],
   [chat, 239, 1, 80, 52, false],
 ];
-export function rueVivante(time) {
-  const passe = ([g, y, k, d, delay, gauche]) => `<g class="vg-passe${gauche ? ' vg-gauche' : ''}" style="--d:${d}s;--delay:-${delay}s">${at(0, y, gauche ? `<g transform="scale(-1 1)">${g}</g>` : g, k)}</g>`;
-  const jour = time !== 'nuit';
-  return `<g pointer-events="none">${PASSAGES().map(passe).join('')}${jour ? passe([[0, 9, 20, 26, 33].map((x, i) => at(x, i % 2 * 6, vol, 1.2)).join(''), 46, 1, 44, 8, false]) : ''}
-    ${jour ? oiseauPose(470, 222, PIGEON, 1.4, 36, -4) + oiseauPose(1010, 224, PIGEON, 1.4, 43, -25) : ''}</g>`;
+// Les flaques des jours de pluie (la première reçoit les ronds de pluie)
+export const FLAQUES = [[560, 234, 34, 4], [1240, 236, 40, 4.4], [150, 233, 26, 3.4]];
+export function rueVivante(time, weather) {
+  const pluie = weather === 'pluie', jour = time !== 'nuit' && !pluie;
+  const passe = ([g, y, k, d, delay, gauche], i) => `<g class="vg-passe${gauche ? ' vg-gauche' : ''}" style="--d:${d}s;--delay:-${delay}s"${i == null ? ' pointer-events="none"' : ` data-act="village-passant" data-p="${i}" role="button"`}>${at(0, y, gauche ? `<g transform="scale(-1 1)">${g}</g>` : g, k)}</g>`;
+  const flaques = pluie ? FLAQUES.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#8fa6bd" opacity=".55"/><ellipse cx="${x - 4}" cy="${y - 0.6}" rx="${f(rx * 0.55)}" ry="${f(ry * 0.4)}" fill="#e4eef8" opacity=".4"/>`).join('') : '';
+  return `<g pointer-events="none">${flaques}</g>${PASSAGES(pluie).map(passe).join('')}${jour ? passe([[0, 9, 20, 26, 33].map((x, i) => at(x, i % 2 * 6, vol, 1.2)).join(''), 46, 1, 44, 8, false]) : ''}
+    ${jour ? oiseauPose(470, 222, PIGEON, 1.4, 36, -4) + oiseauPose(1010, 224, PIGEON, 1.4, 43, -25) : ''}`;
 }
 
 /* ---------- Une façade de boutique ---------- */

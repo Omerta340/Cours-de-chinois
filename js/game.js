@@ -1,7 +1,8 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
-import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay } from './store.js';
+import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
+import { baoFete } from './bao-fin.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
@@ -384,6 +385,7 @@ function checkBadges() {
   if (s >= 7) unlock('streak7');
   if (s >= 30) unlock('streak30');
   const m = WORDS.filter(isMastered).length;
+  feteMots(m);
   if (m >= 50) unlock('words50');
   if (m >= 150) unlock('words150');
   if (m >= 300) unlock('words300');
@@ -429,7 +431,26 @@ function checkGoal() {
     g.goalDay = today();
     persist();
     gain(50, 10, tx('Objectif du jour atteint !'));
+    feteSerie();
   }
+}
+
+// Bao fête la série du jour : le jour où l'ancien record (3 jours ou plus) tombe, sinon les paliers
+const PALIERS_SERIE = [3, 7, 14, 30, 50, 100, 150, 200, 365, 500, 1000];
+function feteSerie() {
+  const s = streak();
+  let debut = today(), best = 0, n = 0;
+  while (dayKept(debut - 1)) debut--;
+  for (let d = debut - 1000; d < debut; d++) { n = dayKept(d) ? n + (goalReached(d) ? 1 : 0) : 0; best = Math.max(best, n); }
+  if (best >= 3 && s === best + 1) baoFete('新纪录！', 'xin1 ji4 lu4', tx('Nouveau record : {n} jours d’affilée !', { n: s }));
+  else if (PALIERS_SERIE.includes(s)) baoFete('坚持就是胜利！', 'jian1 chi2 jiu4 shi4 sheng4 li4', tx('{n} jours d’affilée !', { n: s }));
+}
+// … et chaque palier de mots maîtrisés (ceux déjà passés avant cette fête ne comptent pas)
+const PALIERS_MOTS = [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
+function feteMots(m) {
+  const p = PALIERS_MOTS.filter(x => x <= m).pop() || 0;
+  if (g.motsPalier != null && p > g.motsPalier) baoFete('了不起！', 'liao3 bu qi3', tx('{n} mots appris !', { n: p }));
+  if (g.motsPalier !== p && (g.motsPalier == null || p > g.motsPalier)) { g.motsPalier = p; persist(); }
 }
 
 // Pièces gagnées sans XP (récolte du jardin…)
