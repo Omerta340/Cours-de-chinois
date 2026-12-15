@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
 Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
-  Read sans limit, ou cat/less/more/tail/sed affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
+  Read sans limit, ou cat/less/more/head/tail/sed affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
   Edit/Write d'un .js -> node --check, puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
   Fin de réponse -> rappel s'il reste du travail non publié
@@ -22,6 +22,7 @@ SECRETS = [
 JWT = re.compile(r'eyJ[A-Za-z0-9_-]+\.(eyJ[A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+')
 MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 MAIL_OK = re.compile(r'noreply|@example\.')
+PLAGE = re.compile(r'\s*(\d+)?\s*(?:,\s*(\d+|\$))?\s*p\s*$')
 PUBLIE = re.compile(r'\bgit\b[^;&|]*\b(?:commit|push)\b|publier\.py')
 
 
@@ -59,14 +60,24 @@ def lecture(e):
 
 
 def tout(seg):
-    """La commande affiche-t-elle tout le fichier ? sed -n / -i et tail court (10 lignes par défaut) : non."""
+    """La commande affiche-t-elle (presque) tout le fichier ? sed -i, sed -n sur une petite plage, head/tail courts : non."""
     cmd, args = seg[0], seg[1:]
+    court = lambda a: a[:1] == '-' and a[1:2] != '-'
     if cmd == 'sed':
-        return not any(a.startswith(('--in-place', '--quiet', '--silent')) or a[:1] == '-' and a[1:2] != '-' and ('n' in a or 'i' in a) for a in args)
-    if cmd == 'tail':  # shortcut: -c (octets) compté comme des lignes, à affiner si gênant
-        m = re.search(r'(?:^|\s)(?:-[nc]\s*|--(?:lines|bytes)[=\s]|-)(\+?\d+)\b', ' '.join(args))
+        if any(a.startswith('--in-place') or court(a) and 'i' in a for a in args):
+            return False
+        if not any(a.startswith(('--quiet', '--silent')) or court(a) and 'n' in a for a in args):
+            return True
+        for a in args:  # sed -n 'p', '1,$p', '1,900p'
+            if (m := PLAGE.match(a)):
+                debut, fin = m.groups()
+                if debut is None or fin == '$' or fin and int(fin) - int(debut) >= MAX_LIGNES:
+                    return True
+        return False
+    if cmd in ('head', 'tail'):  # shortcut: -c (octets) compté comme des lignes, à affiner si gênant
+        m = re.search(r'(?:^|\s)(?:-[nc]\s*|--(?:lines|bytes)[=\s]|-)([+-]?\d+)\b', ' '.join(args))
         n = m.group(1) if m else '10'
-        return n.startswith('+') or int(n) > MAX_LIGNES
+        return n[0] == ('+' if cmd == 'tail' else '-') or int(n.lstrip('+-')) > MAX_LIGNES
     return True
 
 
@@ -81,7 +92,7 @@ def chats(e):
                 seg.append(t)
                 continue
             sortie = any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
-            if seg and seg[0] in ('cat', 'less', 'more', 'tail', 'sed') and not sortie and tout(seg):
+            if seg and seg[0] in ('cat', 'less', 'more', 'head', 'tail', 'sed') and not sortie and tout(seg):
                 for a in seg[1:]:
                     for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
                         if (m := gros(f)):
@@ -166,6 +177,8 @@ def test():
         assert not (bash('cat gros.txt | head -5') or bash('cat gros.txt > copie') or bash('cat petit.txt') or bash("cat > f <<'EOF'\nl'été\nEOF"))
         assert all(bash(c + ' gros.txt') for c in ('less', 'more', 'tail -n +1', 'tail -500', 'tail --lines=900', "sed 's/x/y/'", "sed -E 's/x/y/'"))
         assert not any(bash(c + ' gros.txt') for c in ('tail', 'tail -20', 'tail -n 40', "sed -n '1,20p'", "sed -i 's/x/y/'", "sed -En '5p'"))
+        assert all(bash(c + ' gros.txt') for c in ('head -n 5000', 'head -500', 'head -n -5', "sed -n '1,$p'", 'sed -n p', "sed -n '1,900p'", "sed -n -e '1,$p'"))
+        assert not any(bash(c + ' gros.txt') for c in ('head', 'head -20', 'head -n 40', "sed -n '$p'", "sed -n '100,120p'"))
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
         assert r.returncode == 2 and 'Gros fichier' in r.stderr
