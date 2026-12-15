@@ -22,7 +22,10 @@
 
   --radius: 18px;
   --hz-font: "WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
-  --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Tout le texte en Hoshiko Satsuki ; les signes absents (€, ¥, « », …) passent en Inter. Le pinyin reste en Inter (--py-font) :
+     la police n'a pas les voyelles à ton (ā, ǎ…). Les caractères chinois restent en WenKai (.hz). */
+  --ui-font: "Hoshiko Satsuki", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --py-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --title-font: "Hoshiko Satsuki", "WenKai", "Lora", "Kaiti SC", "STKaiti", "Iowan Old Style", Georgia, serif;
   color-scheme: light dark;
 }
@@ -1295,7 +1298,8 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .hero p, .grammar p, .fiche-keys, .lesson-intro p { line-height: 1.6; }
 .section-sub, .muted.small { line-height: 1.5; }
 .hz, .hz-inline, .seal-chars, .tab-zh { font-weight: 400; }
-.py { font-family: var(--ui-font); font-weight: 600; }
+.py, .pyt, .drop-py, #zh-tip span { font-family: var(--py-font); }
+.py { font-weight: 600; }
 
 /* =========================================================
    Lecture, signalement, accueil guidé
@@ -2067,7 +2071,7 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 .ami-me, .ami-add { margin-bottom: 14px; }
 .ami-me-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
 .ami-me-name { font-size: 20px; }
-.ami-id { letter-spacing: 1px; font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
+.ami-id { letter-spacing: 1px; color: var(--ink); }
 .ami-steps { margin: 4px 0 10px; padding-left: 20px; line-height: 1.6; }
 .ami-input { width: 100%; resize: vertical; min-height: 76px; font-size: 15px; margin-bottom: 10px; }
 .amis-sort { margin: 6px 0 10px; }
@@ -2195,7 +2199,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .acct-ic { font-size: 34px; flex: none; }
 .acct-form { display: grid; gap: 8px; }
 .acct-form .text-input { margin: 0; width: 100%; }
-.acct-form textarea { resize: vertical; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
+.acct-form textarea { resize: vertical; font-size: 13px; }
 .acct-form .file-btn { justify-self: start; }
 .acct-actions { display: grid; gap: 8px; justify-items: start; }
 .acct-actions .btn { width: 100%; }
@@ -3163,7 +3167,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%); background-size: 260% 100%; background-position: 120% 0;
   animation: trGlint 3.6s ease-in-out infinite; mix-blend-mode: overlay;
 }
-.r-rare .tr-glint { display: none; }
+.r-rare .tr-glint { animation-duration: 5.4s; opacity: .8; }
 .tr-card.locked .tr-pic img { filter: brightness(0); opacity: .16; }
 .tr-card.locked { border-style: dashed; box-shadow: none; }
 .tr-q { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: color-mix(in srgb, var(--ink) 35%, transparent); font-style: normal; }
@@ -4628,3 +4632,92 @@ body { font-synthesis-weight: none; }
 .voy-phrase.speaking, .fiche-line.speaking { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
 
 .hard-card .btn { margin-top: 8px; }
+
+/* Voyage › Argent : bandeau d'objets porte-bonheur et convertisseur dans un cadre doré à pièces */
+.argent-hero {
+  position: relative; height: 118px; margin-bottom: 18px; border-radius: var(--radius); overflow: hidden;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 236, 170, .55), transparent 45%), radial-gradient(circle at 85% 75%, rgba(255, 214, 120, .45), transparent 50%), linear-gradient(135deg, #c23a2c, #8e1f16);
+  box-shadow: inset 0 0 0 2px #d9a536, inset 0 0 0 5px #c23a2c, inset 0 0 0 6px rgba(243, 217, 139, .7), var(--shadow);
+}
+.argent-art { position: absolute; display: grid; filter: drop-shadow(0 3px 4px rgba(60, 10, 0, .35)); animation: argentBob 3.4s ease-in-out infinite alternate; }
+.argent-art .art { width: 100%; height: 100%; }
+.argent-art.a1 { left: 7%; top: 16px; width: 74px; height: 74px; transform: rotate(-10deg); }
+.argent-art.a2 { left: 31%; top: 46px; width: 46px; height: 46px; animation: argentFlip 4s ease-in-out infinite; animation-delay: -.6s; }
+.argent-art.a3 { left: 43%; top: 14px; width: 80px; height: 80px; animation-delay: -1.2s; }
+.argent-art.a4 { right: 8%; top: 20px; width: 72px; height: 72px; transform: rotate(8deg); animation-delay: -2s; }
+.argent-art.a5 { right: 30%; top: 62px; width: 36px; height: 36px; animation: argentFlip 4.6s ease-in-out infinite; animation-delay: -2.4s; }
+@keyframes argentBob { from { translate: 0 -3px; } to { translate: 0 4px; } }
+@keyframes argentFlip { 0%, 60%, 100% { transform: rotateY(0); } 80% { transform: rotateY(180deg); } }
+.argent-cadre {
+  margin: 0 6px 14px; padding: 18px 18px 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, #f3d98b 22%, var(--surface)), var(--surface) 60%);
+  border: 2px solid #d9a536;
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5.5px color-mix(in srgb, #d9a536 70%, transparent), var(--shadow);
+}
+.argent-cadre::before { display: none; }
+.argent-coin { position: absolute; width: 30px; height: 30px; display: grid; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .25)); }
+.argent-coin .art { width: 100%; height: 100%; }
+.argent-coin.c1 { left: -12px; top: -12px; } .argent-coin.c2 { right: -12px; top: -12px; }
+.argent-coin.c3 { left: -12px; bottom: -12px; } .argent-coin.c4 { right: -12px; bottom: -12px; }
+.argent-cadre .eyebrow { text-align: center; }
+.argent-titre { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+.argent-titre .hz { font-size: 30px; color: #b8301c; letter-spacing: .08em; }
+.argent-titre .py { font-size: 14px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .argent-titre .hz { color: #f08a6e; } }
+:root[data-theme="dark"] .argent-titre .hz { color: #f08a6e; }
+@media (prefers-reduced-motion: reduce) { .argent-art { animation: none !important; } }
+
+/* Trésors vivants : les créatures bougent, les accessoires de Bao se balancent */
+.tr-card.own .tr-pic img { transform-origin: 50% 85%; }
+.tr-card.own .tr-mv-qinglong { animation: crWave 3.2s ease-in-out infinite; }
+.tr-card.own :is(.tr-mv-zhuque, .tr-mv-fenghuang) { animation: crFly 2.6s ease-in-out infinite; }
+.tr-card.own :is(.tr-mv-baihu, .tr-mv-qilin, .tr-mv-pixiu, .tr-mv-jiuweihu) { animation: crBreathe 3s ease-in-out infinite; }
+.tr-card.own :is(.tr-mv-yutu, .tr-mv-jinchan) { animation: crHop 3.4s ease-in-out infinite; }
+.tr-card.own .tr-mv-xuanwu { animation: crCrawl 5s ease-in-out infinite; }
+.tr-card.own.f-bao .tr-pic img { transform-origin: 50% 25%; animation: acSwing 3s ease-in-out infinite; }
+.tr-sheet.own .tr-big { transform-origin: 50% 85%; }
+.tr-sheet.own .tr-big.tr-mv-qinglong { animation: trFloat 3s ease-in-out infinite alternate, crWave 3.2s ease-in-out infinite; }
+.tr-sheet.own .tr-big:is(.tr-mv-zhuque, .tr-mv-fenghuang) { animation: trFloat 3s ease-in-out infinite alternate, crFly 2.6s ease-in-out infinite; }
+.tr-sheet.own .tr-big:is(.tr-mv-baihu, .tr-mv-qilin, .tr-mv-pixiu, .tr-mv-jiuweihu) { animation: trFloat 3s ease-in-out infinite alternate, crBreathe 3s ease-in-out infinite; }
+.tr-sheet.own .tr-big:is(.tr-mv-yutu, .tr-mv-jinchan) { animation: trFloat 3s ease-in-out infinite alternate, crHop 3.4s ease-in-out infinite; }
+.tr-sheet.own .tr-big.tr-mv-xuanwu { animation: trFloat 3s ease-in-out infinite alternate, crCrawl 5s ease-in-out infinite; }
+@keyframes crWave { 0%, 100% { rotate: -4deg; scale: 1.04 .96; translate: -2px 0; } 50% { rotate: 3deg; scale: .97 1.03; translate: 2px -3px; } }
+@keyframes crFly { 0%, 100% { translate: 0 2px; rotate: -3deg; } 50% { translate: 0 -6px; rotate: 3deg; } }
+@keyframes crBreathe { 0%, 100% { scale: 1; } 50% { scale: 1.02 1.05; } }
+@keyframes crHop { 0%, 70%, 100% { translate: 0 0; scale: 1; } 76% { translate: 0 1px; scale: 1.05 .94; } 84% { translate: 0 -10px; scale: .97 1.04; } 92% { translate: 0 0; scale: 1.03 .97; } }
+@keyframes crCrawl { 0%, 100% { translate: -3px 0; rotate: -2deg; } 50% { translate: 3px 0; rotate: 2deg; } }
+@keyframes acSwing { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+.bao-layer.dessus { transform-origin: 50% 32%; animation: acSway 3.8s ease-in-out infinite alternate; }
+.bao-layer.cou { transform-origin: 50% 50%; animation: acSway 2.8s ease-in-out infinite alternate; --sw: 4deg; }
+.bao-layer.dessous:is(.t-pijian, .t-zhulin) { transform-origin: 50% 100%; animation: acSway 4.4s ease-in-out infinite alternate; --sw: 1.5deg; }
+.bao-layer.dessous.t-yun { animation: acFloat 3s ease-in-out infinite alternate; }
+.bao-layer.dessous.t-lianhua { transform-origin: 50% 90%; animation: crBreathe 3.4s ease-in-out infinite; }
+@keyframes acSway { from { rotate: calc(-1 * var(--sw, 2deg)); } to { rotate: var(--sw, 2deg); } }
+@keyframes acFloat { from { translate: 0 -2px; } to { translate: 0 3px; } }
+
+/* Jardin vivant : ronds dans l'eau, lucioles, grenouille, vapeur du thé, vent, lanternes, dragon et phénix */
+.gd-ripple { transform-box: fill-box; transform-origin: center; animation: gdRipple 4.2s ease-out infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+@keyframes gdRipple { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+.gd-blink { animation: gdFly 4s ease-in-out infinite alternate, gdBlink 1.8s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdBlink { 0%, 100% { opacity: 1; } 50% { opacity: .08; } }
+.gd-jump { transform-box: fill-box; transform-origin: 50% 100%; animation: gdJump 5.5s ease-in-out infinite; }
+@keyframes gdJump { 0%, 76%, 100% { transform: none; } 80% { transform: scale(1.06, .9); } 86% { transform: translateY(-9px) scale(.96, 1.06); } 92% { transform: none; } 95% { transform: translateY(-2.5px); } }
+.gd-steam { animation: gdSteam 3s ease-in infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+@keyframes gdSteam { 0% { transform: translate(0, 2px); opacity: 0; } 35% { opacity: .8; } 100% { transform: translate(-1px, -7px); opacity: 0; } }
+.gd-wind { transform-box: fill-box; transform-origin: 50% 100%; animation: gdWind 4.6s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.gd-wind-hang { transform-box: fill-box; transform-origin: 50% 0; animation: gdWindHang 3.8s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes gdWind { from { transform: skewX(-2.5deg); } to { transform: skewX(2deg); } }
+@keyframes gdWindHang { from { transform: skewX(-5deg); } to { transform: skewX(4deg); } }
+.gd-glow { animation: gdGlow 2.4s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes gdGlow { from { opacity: .5; } to { opacity: 1; } }
+.gd-cross { animation: gdCross 60s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdCross {
+  0%, 60% { transform: none; opacity: 1; }
+  70% { transform: translate(-560px, -14px); opacity: 1; }
+  74% { transform: translate(-720px, -20px); opacity: 0; }
+  74.1% { transform: translate(720px, -20px); opacity: 0; }
+  78% { transform: translate(560px, -14px); opacity: 1; }
+  90%, 100% { transform: none; opacity: 1; }
+}
+.garden.edit .gd-cross { animation: none; }
+@media (prefers-reduced-motion: reduce) { .gd-ripple, .gd-blink, .gd-jump, .gd-steam, .gd-wind, .gd-wind-hang, .gd-glow, .gd-cross { animation: none !important; } .gd-steam, .gd-ripple { opacity: 0; } }

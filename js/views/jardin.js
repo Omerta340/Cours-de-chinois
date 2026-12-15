@@ -508,7 +508,8 @@ async function postcard(garden) {
   const kai = '"WenKai", "Kaiti SC", "STKaiti", serif';
   g.fillStyle = '#2a2620'; g.textBaseline = 'middle';
   g.font = `400 64px ${kai}`; g.fillText('我的花园', 70, 1260);
-  g.font = '500 44px system-ui, -apple-system, sans-serif'; g.fillStyle = '#5a5246';
+  await document.fonts?.load('44px "Hoshiko Satsuki"').catch(() => {});
+  g.font = '44px "Hoshiko Satsuki", Inter, sans-serif'; g.fillStyle = '#5a5246';
   g.fillText(`· ${tx('Mon jardin')} · ${dateText(Date.now(), DAY_LONG)}`, 350, 1262);
   // Le sceau rouge 园
   g.fillStyle = '#c23a2c'; g.beginPath(); g.roundRect?.(PW - 190, 1195, 130, 130, 14); g.fill();

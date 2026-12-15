@@ -47,7 +47,7 @@ export function viewTons() {
       ${s.ex.map(([h, from, to, fr]) => `
         <div class="sandhi-row">
           <span class="hz">${hz(h, to)}</span>
-          <span><s class="muted">${pinyinText(from)}</s> → ${pinyinHTML(to)}</span>
+          <span><s class="muted pyt">${pinyinText(from)}</s> → ${pinyinHTML(to)}</span>
           <span class="muted small">${fr}</span>
           ${sayBtn(h)}
         </div>`).join('')}

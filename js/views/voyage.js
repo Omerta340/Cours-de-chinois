@@ -89,19 +89,6 @@ function prepHTML() {
       <button class="btn ghost small" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
     </div>
 
-    <div class="card voy-money">
-      <p class="eyebrow">${tx('Convertisseur euro · yuan')}</p>
-      <div class="voy-money-row">
-        <label>€ <input class="text-input" id="money-eur" type="text" inputmode="decimal" value="1" aria-label="${tx('Euros')}"></label>
-        <span aria-hidden="true">=</span>
-        <label>¥ <input class="text-input" id="money-cny" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Yuans')}"></label>
-      </div>
-      <div class="voy-money-row">
-        <label class="small muted">${tx('Taux : 1 € =')} <input class="text-input" id="money-rate" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Taux de change')}"> ¥</label>
-      </div>
-      <p class="small muted">${tx('Taux approximatif, modifiable : vérifiez le taux du jour avant de partir.')}</p>
-    </div>
-
     ${santeCardHTML()}
     ${packHTML()}
 
@@ -224,6 +211,29 @@ function santeShowHTML() {
     </div>`;
 }
 
+/* ---------- Argent : le convertisseur, avec son décor ---------- */
+
+function moneyHTML() {
+  return `
+    <div class="argent-hero" aria-hidden="true">
+      ${['hongbao', 'piece', 'boulier', 'fudai', 'piece'].map((a, i) => `<span class="argent-art a${i + 1}">${art(a)}</span>`).join('')}
+    </div>
+    <div class="card voy-money argent-cadre">
+      ${['c1', 'c2', 'c3', 'c4'].map(c => `<i class="argent-coin ${c}" aria-hidden="true">${art('piece')}</i>`).join('')}
+      <p class="argent-titre"><span class="hz">人民币</span> ${pinyinHTML('ren2 min2 bi4')}</p>
+      <p class="eyebrow">${tx('Convertisseur euro · yuan')}</p>
+      <div class="voy-money-row">
+        <label>€ <input class="text-input" id="money-eur" type="text" inputmode="decimal" value="1" aria-label="${tx('Euros')}"></label>
+        <span aria-hidden="true">=</span>
+        <label>¥ <input class="text-input" id="money-cny" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Yuans')}"></label>
+      </div>
+      <div class="voy-money-row">
+        <label class="small muted">${tx('Taux : 1 € =')} <input class="text-input" id="money-rate" type="text" inputmode="decimal" value="${fmtMoney(data.taux)}" aria-label="${tx('Taux de change')}"> ¥</label>
+      </div>
+      <p class="small muted">${tx('Taux approximatif, modifiable : vérifiez le taux du jour avant de partir.')}</p>
+    </div>`;
+}
+
 /* ---------- Phrases de survie ---------- */
 
 function sitsHTML() {
@@ -316,11 +326,13 @@ export function viewVoyage() {
   const v = state.voyage;
   const seg = `<div class="seg voy-seg">
     <button class="${v.sec === 'prep' ? 'on' : ''}" data-act="voy-sec" data-sec="prep">${tx('Préparation')}</button>
+    <button class="${v.sec === 'argent' ? 'on' : ''}" data-act="voy-sec" data-sec="argent">${tx('Argent#monnaie')}</button>
     <button class="${v.sec === 'phrases' ? 'on' : ''}" data-act="voy-sec" data-sec="phrases">${tx('Phrases de survie')}</button>
   </div>`;
   let body;
   if (v.quiz) body = quizHTML(v.quiz);
   else if (v.sec === 'phrases') body = v.sit ? sitHTML(sitOf(v.sit)) : sitsHTML();
+  else if (v.sec === 'argent') body = moneyHTML();
   else body = prepHTML();
   return `${v.quiz ? '' : seg}${body}`;
 }

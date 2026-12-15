@@ -10,6 +10,10 @@ const f = n => +n.toFixed(2);
 const qb = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
 export const at = (x, y, body, k = 1, rot = 0) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ''}${k !== 1 ? ` scale(${k})` : ''}">${body}</g>`;
 const flip = body => `<g transform="scale(-1 1)">${body}</g>`;
+// Animations SMIL (balancement, ondulation) : rien quand l'iPhone demande de réduire les animations
+const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smil = (attr, values, dur) => (calme() ? '' : `<animate attributeName="${attr}" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
+const tourne = (values, dur) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
 /* ---------- Dégradés (posés une seule fois dans la page, voir jardin.js) ---------- */
@@ -172,6 +176,9 @@ function chemin(season) {
   return s;
 }
 
+// Ronds dans l'eau qui s'élargissent puis s'effacent (étang et bassin)
+const RONDS = [[520, 176, 0], [600, 210, 1.6], [700, 190, 3.1], [560, 220, 4.4], [660, 168, 5.6], [1430, 214, 2.4], [1490, 222, 4.8]]
+  .map(([x, y, d]) => `<ellipse class="gd-ripple" cx="${x}" cy="${y}" rx="7" ry="2" fill="none" stroke="#fff" stroke-width=".8" style="--delay:-${d}s"/>`).join('');
 export function ground(season) {
   const winter = season === 'hiver';
   const ripples = (() => {
@@ -189,7 +196,7 @@ export function ground(season) {
     ${azalee(484, 148, 1, 3, season)}${azalee(696, 146, 1.1, 8, season)}${azalee(730, 150, 0.8, 12, season)}${azalee(1150, 214, 1.1, 5, season)}${azalee(820, 226, 0.9, 7, season)}
     <path d="${POND}" fill="#d8c49a" transform="translate(0 2)"/>
     <path d="${POND}" fill="url(#gv-${winter ? 'glace' : 'eau'})"/>
-    <g clip-path="url(#gv-bassin)">${winter ? '<path d="M480 200l60-20M600 214l70-24M520 222l40-10" stroke="#fff" stroke-width="1.2" opacity=".7"/>' : ripples}
+    <g clip-path="url(#gv-bassin)">${winter ? '<path d="M480 200l60-20M600 214l70-24M520 222l40-10" stroke="#fff" stroke-width="1.2" opacity=".7"/>' : ripples + RONDS}
       <path d="${POND}" fill="none" stroke="#0e6c9b" stroke-width="6" opacity=".18"/></g>
     ${pierres([[452, 176, 7], [466, 160, 6], [496, 151, 7], [550, 146, 5], [636, 145, 5], [690, 149, 7], [730, 157, 6], [754, 175, 7], [756, 200, 6], [738, 220, 7], [700, 230, 6], [472, 220, 7], [452, 204, 6]])}
     ${roseaux(762, 182, 1, season)}${roseaux(458, 188, 0.9, season, true)}
@@ -212,7 +219,7 @@ export function particles(season, time) {
   let s = '';
   if (time === 'nuit') for (let i = 0; i < 50; i++) s += `<circle class="gd-star" cx="${f(r() * W)}" cy="${f(r() * 90)}" r="${f(0.5 + r() * 0.8)}" fill="#fff" style="--delay:-${f(r() * 4)}s"/>`;
   if (season === 'ete' && (time === 'nuit' || time === 'soir')) {
-    for (let i = 0; i < 24; i++) s += `<circle class="gd-fly" cx="${f(r() * W)}" cy="${f(150 + r() * 70)}" r="1.4" fill="#f7ef8a" style="--delay:-${f(r() * 5)}s"/>`;
+    for (let i = 0; i < 24; i++) s += `<circle class="gd-fly gd-blink" cx="${f(r() * W)}" cy="${f(150 + r() * 70)}" r="1.4" fill="#f7ef8a" style="--delay:-${f(r() * 5)}s"/>`;
     return s;
   }
   const shape = {
@@ -276,7 +283,8 @@ function bambou({ season }) {
   }
   s += leaves.join('');
   if (season === 'hiver') s += stalks.map(([x, h]) => `<ellipse cx="${x}" cy="${-h}" rx="4" ry="1.6" fill="#fff"/>`).join('');
-  return s;
+  const [ombre, tiges] = [s.slice(0, s.indexOf('/>') + 2), s.slice(s.indexOf('/>') + 2)];
+  return `${ombre}<g class="gd-wind">${tiges}</g>`;
 }
 function pandaPetit() {
   return `<ellipse cx="0" cy="1" rx="13" ry="2.6" fill="url(#gv-ombre)"/>
@@ -363,7 +371,7 @@ function pies() {
     ${bird(-4, -14, 1)}${flip(bird(-14, -24, 0.9))}`;
 }
 function lanterne({ lit }) {
-  return `<ellipse cx="0" cy="1" rx="10" ry="2.4" fill="url(#gv-ombre)"/>
+  return `${lit ? `<g class="gd-glow">${glow(0, -20, 14)}</g>` : ''}<ellipse cx="0" cy="1" rx="10" ry="2.4" fill="url(#gv-ombre)"/>
     <rect x="-7" y="-4" width="14" height="4" rx="1" fill="url(#gv-roche)"/><rect x="-2.4" y="-14" width="4.8" height="10" fill="url(#gv-roche)"/>
     <rect x="-6" y="-16" width="12" height="2.4" rx="1" fill="#8f9cab"/>
     <rect x="-5" y="-24" width="10" height="8" fill="url(#gv-roche)"/><rect x="-2.6" y="-22.4" width="5.2" height="5" rx="1" fill="${lit ? '#ffd27a' : '#4a5260'}"/>
@@ -383,7 +391,8 @@ function table() {
     <path d="M-6 -12.6l3 -1M2 -11l5 1" stroke="#8a96a5" stroke-width=".6"/>`;
 }
 function the() {
-  return `<ellipse cx="0" cy="0" rx="10" ry="1.8" fill="#000" opacity=".1"/>
+  const vapeur = (x, d) => `<path class="gd-steam" d="M${x} -10c-1.6 -2 1.6 -3 0 -5c-1.6 -2 1 -3 .4 -4.6" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" style="--delay:${d}s"/>`;
+  return `<ellipse cx="0" cy="0" rx="10" ry="1.8" fill="#000" opacity=".1"/>${vapeur(-2, 0)}${vapeur(-.6, -1.5)}${vapeur(7, -.8)}
     <ellipse cx="-2" cy="-4" rx="5" ry="4" fill="#fff"/><path d="M-6 -4.6h8" stroke="#2f62c9" stroke-width=".9"/><circle cx="-2" cy="-2.4" r="1" fill="#2f62c9"/>
     <path d="M3 -5l4 -2.4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M-7 -6c-2 0-2 3 0 3" stroke="#fff" stroke-width="1.2" fill="none"/>
     <ellipse cx="-2" cy="-8" rx="2.4" ry=".9" fill="#2f62c9"/><circle cx="-2" cy="-9" r=".9" fill="#2f62c9"/>
@@ -432,10 +441,10 @@ function grue() {
     <g class="gd-wing"><path d="M-7 -2c2-9 11-15 24-13c-4 4-9 9-13 13z" fill="#fff"/><path d="M-4 -5c4-4 9-7 14-8" stroke="#dbe6ee" stroke-width="1" fill="none"/><path d="M9 -13c4 -1 8 -1 9 -2c-1 3 -5 7 -9 9z" fill="#1d1d1d"/></g></g>`;
 }
 function cerfvolant({ thumb }) {
-  return `${thumb ? '' : '<path d="M0 6C10 60 50 120 70 178" stroke="#6b5b4b" stroke-width=".5" fill="none" opacity=".7"/>'}
+  return `<g>${thumb ? '' : '<path d="M0 6C10 60 50 120 70 178" stroke="#6b5b4b" stroke-width=".5" fill="none" opacity=".7"/>'}
     <g class="gd-sway"><path d="M0 -14l12 12l-12 8l-12 -8z" fill="#e8322c"/><path d="M0 -14l12 12l-12 8z" fill="#ff6a45"/>
     <path d="M0 -14v20M-12 -2h24" stroke="#ffd34d" stroke-width=".9"/><circle cx="0" cy="-3" r="3" fill="#ffd34d"/><circle cx="0" cy="-3" r="1.2" fill="#e8322c"/>
-    <path d="M0 6q-4 6 0 12q4 6 0 12" stroke="#ffd34d" stroke-width="1.2" fill="none"/>${[10, 18, 26].map(y => `<path d="M-2 ${y}l2 -2l2 2l-2 2z" fill="#2f9ae0"/>`).join('')}</g>`;
+    <path d="M0 6q-4 6 0 12q4 6 0 12" stroke="#ffd34d" stroke-width="1.2" fill="none"/>${[10, 18, 26].map(y => `<path d="M-2 ${y}l2 -2l2 2l-2 2z" fill="#2f9ae0"/>`).join('')}</g>${thumb ? '' : tourne('-4 70 178;3 70 178;-4 70 178', 8)}</g>`;
 }
 function saule({ season }) {
   const r = rnd(21);
@@ -452,12 +461,12 @@ function saule({ season }) {
   }
   const tufts = bare ? '' : [[22, 56, 14], [40, 44, 17], [62, 42, 16], [82, 54, 13], [50, 58, 15], [30, 66, 10], [74, 66, 10]]
     .map(([x, y, rr]) => `<ellipse cx="${x}" cy="${y}" rx="${rr}" ry="${f(rr * 0.62)}" fill="${greens[0][1]}"/><ellipse cx="${x - 3}" cy="${y - 3}" rx="${f(rr * 0.6)}" ry="${f(rr * 0.32)}" fill="${greens[1][0]}"/>`).join('');
-  return `<ellipse cx="40" cy="158" rx="24" ry="5" fill="url(#gv-ombre)"/>${back}
+  return `<ellipse cx="40" cy="158" rx="24" ry="5" fill="url(#gv-ombre)"/><g class="gd-wind-hang">${back}</g>
     <path d="M32 158c4-20 2-44 10-70c3-9 7-16 12-21l3 3c-5 6-8 12-10 19c-6 22-4 46-2 69z" fill="#7a4a2a"/>
     <path d="M36 150c2-14 2-30 6-50" stroke="#9c6a3e" stroke-width="1.4" fill="none" opacity=".7"/>
     <path d="M44 100c8-6 18-8 28-6M42 86c-8-6-18-8-26-4M50 72c6-8 14-12 24-12M48 70c-6-8-14-10-22-8" stroke="#7a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
     ${bare ? '<path d="M46 99c8-6 16-7 24-5M50 71c6-7 13-10 22-11" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>' : ''}
-    ${tufts}${front}`;
+    ${tufts}<g class="gd-wind-hang" style="--delay:-1.4s">${front}</g>`;
 }
 function pont() {
   const posts = [0.12, 0.27, 0.42, 0.58, 0.73, 0.88].map(t => {
@@ -534,13 +543,13 @@ function barque() {
     <path d="M12 -6c0-3 2-5 4-5c2 0 3 1 3 3l3 1l-3 .6c0 1-1 1-2 1z" fill="#2a2f3a"/><circle cx="17" cy="-9" r=".6" fill="#ffd34d"/></g>`;
 }
 function grenouille() {
-  return `${nenuphar(0, 3, 9, 90)}<ellipse cx="0" cy="1" rx="7" ry="1.8" fill="#1f6d39" opacity=".35"/>
+  return `${nenuphar(0, 3, 9, 90)}<ellipse cx="0" cy="1" rx="7" ry="1.8" fill="#1f6d39" opacity=".35"/><g class="gd-jump">
     <path d="M-7 0c-1-3 1-5 3-5M7 0c1-3-1-5-3-5" stroke="#3ea33c" stroke-width="2.4" stroke-linecap="round" fill="none"/>
     <ellipse cx="0" cy="-4" rx="6" ry="4.6" fill="#5cc43e"/><ellipse cx="0" cy="-2.6" rx="3.6" ry="2.6" fill="#d9f5a0"/>
     <circle cx="-3.2" cy="-8.2" r="2.4" fill="#5cc43e"/><circle cx="3.2" cy="-8.2" r="2.4" fill="#5cc43e"/>
     <circle cx="-3.2" cy="-8.4" r="1.5" fill="#fff"/><circle cx="3.2" cy="-8.4" r="1.5" fill="#fff"/><circle cx="-3" cy="-8.3" r=".8" fill="#111"/><circle cx="3" cy="-8.3" r=".8" fill="#111"/>
     <path d="M-2.4 -5.4q2.4 1.6 4.8 0" stroke="#2c7a2a" stroke-width=".6" fill="none"/>
-    <circle cx="-4.6" cy="-4" r=".9" fill="#ff8fb0" opacity=".7"/><circle cx="4.6" cy="-4" r=".9" fill="#ff8fb0" opacity=".7"/>`;
+    <circle cx="-4.6" cy="-4" r=".9" fill="#ff8fb0" opacity=".7"/><circle cx="4.6" cy="-4" r=".9" fill="#ff8fb0" opacity=".7"/></g>`;
 }
 function tortue() {
   return `<ellipse cx="0" cy="-1" rx="11" ry="5" fill="url(#gv-pierre)"/><ellipse cx="-2" cy="-3" rx="4" ry="1.4" fill="#fff" opacity=".5"/>
@@ -575,8 +584,8 @@ function lucioles({ lit, thumb }) {
   const n = thumb ? 6 : 16;
   for (let i = 0; i < n; i++) {
     const x = f(thumb ? r() * 36 - 18 : 420 + r() * 380), y = f(thumb ? r() * 20 - 14 : 140 + r() * 80), d = `--delay:-${f(r() * 5)}s`;
-    s += lit || thumb ? `<circle class="gd-fly" cx="${x}" cy="${y}" r="3.6" fill="url(#gv-lueur)" style="${d}"/><circle class="gd-fly" cx="${x}" cy="${y}" r="1.2" fill="#f7ef8a" style="${d}"/>`
-      : `<circle class="gd-fly" cx="${x}" cy="${y}" r="1" fill="#c9b64a" style="${d}"/>`;
+    s += lit || thumb ? `<circle class="gd-fly gd-blink" cx="${x}" cy="${y}" r="3.6" fill="url(#gv-lueur)" style="${d}"/><circle class="gd-fly gd-blink" cx="${x}" cy="${y}" r="1.2" fill="#f7ef8a" style="${d}"/>`
+      : `<circle class="gd-fly gd-blink" cx="${x}" cy="${y}" r="1" fill="#c9b64a" style="${d}"/>`;
   }
   return s;
 }
@@ -617,11 +626,11 @@ function lion(left) {
 }
 const lions = () => `${at(-36, 0, lion(true))}${at(36, 0, lion(false))}`;
 function lampions({ lit }) {
-  const l = (x, y) => `${lit ? glow(x, y, 11) : ''}<path d="M${x} ${y - 7}v-3" stroke="#7a3a2a" stroke-width=".8"/><ellipse cx="${x}" cy="${y}" rx="5" ry="6" fill="${lit ? '#ffb03a' : '#e8322c'}"/><ellipse cx="${x - 1.6}" cy="${y - 1}" rx="1.4" ry="3.6" fill="#fff" opacity=".25"/>
-    <path d="M${x - 3} ${y - 5.4}h6M${x - 3} ${y + 5.4}h6" stroke="#ffd34d" stroke-width="1.2"/><path d="M${x} ${y + 6}v5M${x - 1} ${y + 6}v4M${x + 1} ${y + 6}v4" stroke="#ffd34d" stroke-width=".7"/>`;
+  const l = (x, y, d) => `<g>${lit ? `<g class="gd-glow" style="--delay:-${d}s">${glow(x, y, 11)}</g>` : ''}<path d="M${x} ${y - 7}v-3" stroke="#7a3a2a" stroke-width=".8"/><ellipse cx="${x}" cy="${y}" rx="5" ry="6" fill="${lit ? '#ffb03a' : '#e8322c'}"/><ellipse cx="${x - 1.6}" cy="${y - 1}" rx="1.4" ry="3.6" fill="#fff" opacity=".25"/>
+    <path d="M${x - 3} ${y - 5.4}h6M${x - 3} ${y + 5.4}h6" stroke="#ffd34d" stroke-width="1.2"/><path d="M${x} ${y + 6}v5M${x - 1} ${y + 6}v4M${x + 1} ${y + 6}v4" stroke="#ffd34d" stroke-width=".7"/>${tourne(`-5 ${x} ${y - 10};5 ${x} ${y - 10};-5 ${x} ${y - 10}`, 2.6 + d)}</g>`;
   return `<ellipse cx="0" cy="1" rx="26" ry="2.6" fill="url(#gv-ombre)"/>
     <path d="M-24 0v-40M24 0v-40" stroke="url(#gv-bois)" stroke-width="2.6"/><circle cx="-24" cy="-41" r="1.8" fill="#ffd34d"/><circle cx="24" cy="-41" r="1.8" fill="#ffd34d"/>
-    <path d="M-24 -38q24 10 48 0" stroke="#7a3a2a" stroke-width=".8" fill="none"/>${l(-12, -26)}${l(0, -23)}${l(12, -26)}`;
+    <path d="M-24 -38q24 10 48 0" stroke="#7a3a2a" stroke-width=".8" fill="none"/>${l(-12, -26, 0)}${l(0, -23, .5)}${l(12, -26, .25)}`;
 }
 function paon() {
   const r = rnd(8);
@@ -643,24 +652,27 @@ function arcenciel({ time }) {
   const c = ['#ff5a5a', '#ffa53a', '#ffe14a', '#5ad16a', '#3ab0ff', '#7a6aff'];
   return `<g opacity="${time === 'nuit' ? 0.15 : 0.5}" fill="none">${c.map((col, i) => `<path d="M${-380 + i * 4} 0A${380 - i * 4} ${170 - i * 4} 0 0 1 ${380 - i * 4} 0" stroke="${col}" stroke-width="4.4"/>`).join('')}</g>`;
 }
-function dragon() {
+function dragon({ thumb } = {}) {
   const body = 'M-56 -6C-44 -22 -30 -22 -18 -8C-6 6 8 6 20 -8C32 -22 46 -22 58 -8';
+  // Ondulation : le corps passe d'une vague à la vague décalée (même tracé, points déplacés)
+  const vague = smil('d', `${body};M-56 -6C-44 6 -30 6 -18 -6C-6 -20 8 -20 20 -6C32 6 46 6 58 -8;${body}`, 3.2);
   const fins = [];
   for (let t = 0.08; t < 0.95; t += 0.075) fins.push(t);
-  return `<g class="gd-float"><path d="${body}" stroke="#c98a1a" stroke-width="11" fill="none" stroke-linecap="round"/>
-    <path d="${body}" stroke="url(#gv-or)" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <path d="${body}" stroke="#fff3c4" stroke-width="2.4" fill="none" stroke-dasharray="2 3" transform="translate(0 2.6)" opacity=".8"/>
-    <path d="${body}" stroke="#e8322c" stroke-width="2" fill="none" stroke-dasharray="3 2.4" transform="translate(0 -4.6)"/>
+  return `<g class="${thumb ? '' : 'gd-cross'}"><g class="gd-float"><path d="${body}" stroke="#c98a1a" stroke-width="11" fill="none" stroke-linecap="round">${vague}</path>
+    <path d="${body}" stroke="url(#gv-or)" stroke-width="9" fill="none" stroke-linecap="round">${vague}</path>
+    <path d="${body}" stroke="#fff3c4" stroke-width="2.4" fill="none" stroke-dasharray="2 3" transform="translate(0 2.6)" opacity=".8">${vague}</path>
+    <path d="${body}" stroke="#e8322c" stroke-width="2" fill="none" stroke-dasharray="3 2.4" transform="translate(0 -4.6)">${vague}</path>
     <path d="M58 -8l10 -6l-3 6l4 5z" fill="#e8322c"/>
-    <path d="M-20 -2l-3 6M18 -3l3 6M38 -14l-2 6" stroke="#c98a1a" stroke-width="2" stroke-linecap="round"/>
+    ${[['M-20 -2l-3 6', 7.9], ['M18 -3l3 6', 0], ['M38 -14l-2 6', 21]].map(([d, dy]) => `<path d="${d}" stroke="#c98a1a" stroke-width="2" stroke-linecap="round">${dy && !calme() ? `<animateTransform attributeName="transform" type="translate" values="0 0;0 ${dy};0 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>` : ''}</path>`).join('')}
+
     <path d="M-56 -6c-4-6-12-8-16-4c-2 2-2 6 2 8c4 2 10 2 14-4z" fill="url(#gv-or)"/>
     <path d="M-70 -2l-6 4l7 -1z" fill="#fff"/><path d="M-72 -6c-4 0-6 -2-8 -4M-71 -1c-4 2-8 2-10 6" stroke="#e8322c" stroke-width=".9" fill="none" stroke-linecap="round"/>
     <path d="M-62 -11l-4 -8M-58 -12l0 -8" stroke="#c98a1a" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M-56 -10c4-4 8-4 10-2" stroke="#e8322c" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <circle cx="-65" cy="-6" r="1.4" fill="#fff"/><circle cx="-65.4" cy="-6" r=".8" fill="#111"/></g>`;
+    <circle cx="-65" cy="-6" r="1.4" fill="#fff"/><circle cx="-65.4" cy="-6" r=".8" fill="#111"/></g></g>`;
 }
-function phenix() {
-  return `<g class="gd-float" style="animation-duration:6.5s">
+function phenix({ thumb } = {}) {
+  return `<g class="${thumb ? '' : 'gd-cross'}" style="--delay:-21s"><g class="gd-float" style="animation-duration:6.5s">
     <path d="M8 2c10 4 24 4 34 14M8 3c12 0 26 -2 36 4M6 4c8 6 18 12 22 22" stroke="#ff6a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
     <path d="M8 2c10 4 24 4 34 14M6 4c8 6 18 12 22 22" stroke="#ffd34d" stroke-width=".8" fill="none"/>
     <circle cx="42" cy="16" r="2.6" fill="#2bb0a0"/><circle cx="44" cy="7" r="2.4" fill="#2bb0a0"/><circle cx="28" cy="26" r="2.6" fill="#2bb0a0"/>
@@ -668,7 +680,7 @@ function phenix() {
     <path d="M-8 -2c-4-4-6-6-10-6" stroke="#e8322c" stroke-width="3" stroke-linecap="round" fill="none"/>
     <circle cx="-18" cy="-8" r="2.8" fill="#e8322c"/><path d="M-20.6 -8l-4 1.6l4 .6z" fill="#ffd34d"/><circle cx="-18.6" cy="-8.6" r=".7" fill="#111"/>
     <path d="M-17 -10.6c1-4 4-6 6-5M-18 -10.6c0-4 2-7 4-7" stroke="#ffd34d" stroke-width=".9" fill="none" stroke-linecap="round"/>
-    <g class="gd-wing"><path d="M-4 -3c2-10 12-16 24-14c-4 3-8 6-10 10c-4 2-8 4-14 4z" fill="#ff8a2a"/><path d="M4 -10c4-3 10-5 16-7c-3 4-6 7-10 9z" fill="#ffd34d"/></g></g>`;
+    <g class="gd-wing"><path d="M-4 -3c2-10 12-16 24-14c-4 3-8 6-10 10c-4 2-8 4-14 4z" fill="#ff8a2a"/><path d="M4 -10c4-3 10-5 16-7c-3 4-6 7-10 9z" fill="#ffd34d"/></g></g></g>`;
 }
 function kongming({ lit, thumb }) {
   const l = (x, y, k, d) => at(x, y, `<g class="gd-rise" style="--delay:${d}s">${lit ? '<circle cy="2" r="15" fill="url(#gv-lueur)"/>' : ''}

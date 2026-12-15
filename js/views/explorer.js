@@ -111,7 +111,7 @@ function media(to, e) {
   if (to === 'carte') return '<img src="art/carte/fond.webp" alt="" loading="lazy">';
   if (to === 'villes') {
     const c = CITIES.find(x => x[0] === cityNow());
-    return `<img src="${cityImg(c[0])}" alt="" loading="lazy"><span class="pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(pinyinText(c[2]))} · ${esc(c[3])}</i></span>`;
+    return `<img src="${cityImg(c[0])}" alt="" loading="lazy"><span class="pin-over"><span class="hz">${hz(c[1])}</span><i><span class="pyt">${esc(pinyinText(c[2]))}</span> · ${esc(c[3])}</i></span>`;
   }
   if (to === 'hsk') {
     return `<span class="pin-hsk-rows">${[1, 2, 3, 4, 5, 6].map(lv => {
@@ -208,8 +208,8 @@ function resultsHTML(raw, fuzzy = false) {
   const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
   const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
     `<span class="ex-res-img ex-res-art">${to === 'villes' || to === 'carte' || to === 'hsk' ? art(to === 'hsk' ? 'diplome' : 'carte') : art(e)}</span>`, esc(title), hzDesc(desc))).join(''))
-    + group(tx('Villes'), cities.map(c => row(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''))
-    + group(tx('Plats'), plats.map(p => row(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> ${esc(pinyinText(p.py))}`)).join(''))
+    + group(tx('Villes'), cities.map(c => row(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, `<span class="pyt">${esc(pinyinText(c[2]))}</span>`)).join(''))
+    + group(tx('Plats'), plats.map(p => row(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> <span class="pyt">${esc(pinyinText(p.py))}</span>`)).join(''))
     + group(tx('Mots'), ws.map(w => row(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''))
     + group(tx('Proverbes'), provs.map(i => row(`data-act="proverbe-voir" data-i="${i}"`, `<span class="ex-res-img ex-res-art">${art('rouleau')}</span>`, `<span class="hz">${hz(CHENGYU[i][0])}</span>`, esc(CHENGYU[i][2]))).join(''))
     + group(tx('Histoires'), stories.map(st => row(`data-act="search-story" data-id="${st.id}"`, `<span class="ex-res-img ex-res-art">${art('livre')}</span>`, esc(st.title), `<span class="hz">${hz(st.zh || st.lines[0][0])}</span>`)).join(''))
@@ -285,8 +285,8 @@ function openPins() {
       <p class="eyebrow">${tx('Jouer')}</p>
       <h2>${art('epingle')} ${tx('Mes épingles')}</h2>
       ${villes.length + plats.length + mots.length ? '' : `<p class="muted">${tx('Rien d’épinglé pour l’instant : touchez « Épingler » sur la fiche d’un mot, d’un plat ou d’une ville.')}</p>`}
-      ${board(tx('Villes'), villes.map(c => resRow(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''), villes.length)}
-      ${board(tx('Plats'), plats.map(p => resRow(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> ${esc(pinyinText(p.py))}`)).join(''), plats.length)}
+      ${board(tx('Villes'), villes.map(c => resRow(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, `<span class="pyt">${esc(pinyinText(c[2]))}</span>`)).join(''), villes.length)}
+      ${board(tx('Plats'), plats.map(p => resRow(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> <span class="pyt">${esc(pinyinText(p.py))}</span>`)).join(''), plats.length)}
       ${board(tx('Mots'), mots.map(w => resRow(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''), mots.length)}
     </div>`);
 }

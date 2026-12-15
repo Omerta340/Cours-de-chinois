@@ -39,7 +39,7 @@ export function viewLogique() {
           <div class="card radical">
             <div class="radical-head"><span class="hz">${r}</span><span>${fr}</span></div>
             <div class="radical-ex">${ex.map(([ch, py, m]) => `
-              <button data-act="char" data-ch="${ch}" data-py="${py}" data-fr="${esc(m)}" data-how="${esc(tx('Clé {r} : {sens}', { r, sens: fr }))}"><span class="hz">${hz(ch)}</span><small>${pinyinText(py)}</small><small class="muted">${m}</small></button>`).join('')}
+              <button data-act="char" data-ch="${ch}" data-py="${py}" data-fr="${esc(m)}" data-how="${esc(tx('Clé {r} : {sens}', { r, sens: fr }))}"><span class="hz">${hz(ch)}</span><small class="pyt">${pinyinText(py)}</small><small class="muted">${m}</small></button>`).join('')}
             </div>
           </div>`).join('')}
       </div>`;

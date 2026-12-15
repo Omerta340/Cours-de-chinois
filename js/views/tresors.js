@@ -10,7 +10,7 @@ import { start3d } from '../bao3d.js';
 
 start3d();
 
-const img = (id, cls = '') => `<img class="${cls}" src="art/tresors/${id}.webp" alt="" loading="lazy" decoding="async">`;
+const img = (id, cls = '') => `<img class="${cls} tr-mv-${id}" src="art/tresors/${id}.webp" alt="" loading="lazy" decoding="async">`;
 const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)} ${RARETES[it.rar].fr}</span>`;
 
 /* ---------- Bao et ses accessoires ---------- */
@@ -42,7 +42,7 @@ function wardrobeHTML() {
     const own = ownsTresor(it.id);
     const worn = t[it.couche] === it.id;
     return `
-      <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
+      <button class="tr-card f-${it.fam} r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
         aria-label="${esc(it.fr)} ${own ? (worn ? tx('(porté : toucher pour le retirer)') : tx('(toucher pour le mettre)')) : tx('(à découvrir)')}" ${own ? `aria-pressed="${worn}"` : ''}>
         <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
         <b>${esc(it.fr)}</b>
@@ -97,7 +97,7 @@ function cardHTML(it) {
   const fav = favTresor() === it.id;
   const worn = (it.fam === 'bao' && Object.values(baoTenue()).includes(it.id)) || (it.fam === 'skin' && mascotteArt() === `${it.animal}-legende`);
   return `
-    <button class="tr-card r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ` ${tx('(à découvrir)')}`}">
+    <button class="tr-card f-${it.fam} r-${it.rar} ${own ? 'own' : 'locked'}" data-act="tresor-open" data-id="${it.id}" aria-label="${esc(it.fr)}${own ? '' : ` ${tx('(à découvrir)')}`}">
       <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
       <b>${own ? esc(it.fr) : esc(it.fr)}</b>
       <small>${own ? `<span class="hz">${hz(it.hz)}</span>` : (it.how[0] === 'exploit' ? tx('Exploit') : tx('Trouvaille rare'))}</small>

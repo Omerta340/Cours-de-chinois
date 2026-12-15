@@ -2652,4 +2652,5 @@ export default {
   "Lien copié : collez-le dans Safari.": "Enlace copiado: pégalo en Safari.",
   "Écouter la phrase": "Escuchar la frase",
   "Ouvrir l’app": "Abrir la app",
+  "Argent#monnaie": "Dinero",
 };

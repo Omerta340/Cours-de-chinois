@@ -2652,4 +2652,5 @@ export default {
   "Lien copié : collez-le dans Safari.": "Link copied: paste it in Safari.",
   "Écouter la phrase": "Listen to the sentence",
   "Ouvrir l’app": "Open the app",
+  "Argent#monnaie": "Money",
 };
