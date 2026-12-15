@@ -1,5 +1,5 @@
 // Rappel quotidien : appelée chaque heure par pg_cron (docs/serveur-sauvegarde-duels.sql).
-// Envoie une notification à ceux dont c'est l'heure choisie et qui n'ont pas encore atteint l'objectif du jour.
+// Envoie une notification à ceux dont c'est l'heure et un des jours choisis et qui n'ont pas encore atteint l'objectif du jour.
 // Appelée aussi par l'app (bouton « Essayer ») avec { essai: endpoint } : une notification tout de suite, au plus une par minute.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import webpush from 'npm:web-push@3.6.7';
@@ -43,7 +43,8 @@ Deno.serve(async req => {
     const local = new Date(now - r.decalage * 60000); // heure locale de l'abonné, lue en UTC
     const day = local.toISOString().slice(0, 10);
     const midnight = Date.parse(day + 'T00:00:00Z') + r.decalage * 60000; // minuit local, en vrai temps
-    if (local.getUTCHours() !== r.heure || r.envoye === day || Date.parse(r.vu) >= midnight) continue;
+    // jours : un bit par jour de la semaine (1 = dimanche, 2 = lundi… 64 = samedi)
+    if (local.getUTCHours() !== r.heure || !((r.jours ?? 127) >> local.getUTCDay() & 1) || r.envoye === day || Date.parse(r.vu) >= midnight) continue;
     try {
       await send(r);
       await db.from('rappels').update({ envoye: day }).eq('endpoint', r.endpoint);

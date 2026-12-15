@@ -4,7 +4,7 @@
 import { CHENGYU, newTag, WORDS, LESSONS, STORIES, FEUILLETON } from '../data.js';
 import { allExamples } from '../exemples.js';
 import { newStories, lectureActions } from './lecture.js';
-import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save } from '../core.js';
+import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast } from '../core.js';
 import { startGame } from './jeux.js';
 import { today, isLessonDone, isMastered } from '../store.js';
 import { openZodiac } from './zodiaque.js';
@@ -168,22 +168,42 @@ const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 let index = null;
 const wordIndex = () => (index ||= [...new Map(WORDS.map(w => [w.hanzi, w])).values()].map(w => ({ w, py: norm(w.py), fr: norm(w.fr) })));
 
-function resultsHTML(raw) {
+// Distance entre deux mots (lettres changées, ajoutées, enlevées ou inversées), au plus k ; k + 1 au-delà
+export function near(a, b, k) {
+  if (Math.abs(a.length - b.length) > k) return k + 1;
+  let p2 = null, p = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i];
+    for (let j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) c[j] = Math.min(c[j], p2[j - 2] + 1);
+    }
+    if (Math.min(...c) > k) return k + 1;
+    [p2, p] = [p, c];
+  }
+  return Math.min(p[b.length], k + 1);
+}
+
+// Sans résultat exact, on cherche de nouveau en acceptant une faute de frappe (deux à partir de 6 lettres)
+function resultsHTML(raw, fuzzy = false) {
   const q = raw.trim(), n = norm(q), han = /\p{Script=Han}/u.test(q);
   if (!q || (!han && n.length < 2)) return `<p class="muted small center">${tx('Tapez au moins deux lettres.')}</p>`;
-  const hit = (h, py, fr) => (han ? h.includes(q) : norm(py).startsWith(n) || norm(fr).includes(n));
-  const tiles = ITEMS.filter(x => norm(x.it[2]).includes(n) || norm(x.it[3]).includes(n)).slice(0, 4);
+  const k = n.length >= 6 ? 2 : 1;
+  const hasPy = py => (fuzzy ? near(n, norm(py).slice(0, n.length), 1) <= 1 : norm(py).startsWith(n)); // pinyin : une faute au plus
+  const hasFr = fr => (fuzzy ? String(fr).toLowerCase().split(/[^\p{L}]+/u).some(t => t && near(n, norm(t), k) <= k) : norm(fr).includes(n));
+  const hit = (h, py, fr) => (han ? h.includes(q) : hasPy(py) || hasFr(fr));
+  const tiles = ITEMS.filter(x => hasFr(x.it[2]) || hasFr(x.it[3])).slice(0, 4);
   const cities = CITIES.filter(c => hit(c[1], c[2], c[3])).slice(0, 4);
   const plats = PLATS.filter(p => hit(p.hz, p.py, p.fr)).slice(0, 6);
   // Mots : ceux dont le pinyin commence par la recherche d'abord, puis ceux qui la contiennent dans leur sens
-  const ws = wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : x.py.startsWith(n) || x.fr.includes(n)))
+  const ws = wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : fuzzy ? hasPy(x.w.py) || hasFr(x.w.fr) : x.py.startsWith(n) || x.fr.includes(n)))
     .sort((a, b) => (a.py === n || a.fr === n ? 0 : 1) - (b.py === n || b.fr === n ? 0 : 1) || (a.w.lv ? 1 : 0) - (b.w.lv ? 1 : 0) || a.w.hanzi.length - b.w.hanzi.length)
     .slice(0, 30).map(x => x.w);
   // Proverbes : ceux du recueil d'abord ; phrases : il faut au moins 3 lettres
   const mine = new Set(proverbsCollected());
   const provs = CHENGYU.map((_, i) => i).filter(i => hit(CHENGYU[i][0], CHENGYU[i][1], CHENGYU[i][2])).sort((a, b) => mine.has(b) - mine.has(a)).slice(0, 4);
-  const stories = [...STORIES, ...FEUILLETON].filter(st => (han ? st.lines.some(l => l[0].includes(q)) || (st.zh || '').includes(q) : norm(st.title).includes(n) || st.lines.some(l => norm(l[2]).includes(n)))).slice(0, 4);
-  const exs = han || n.length >= 3 ? allExamples().filter(x => (han ? x.h.includes(q) : norm(x.fr).includes(n))).slice(0, 6) : [];
+  const stories = [...STORIES, ...FEUILLETON].filter(st => (han ? st.lines.some(l => l[0].includes(q)) || (st.zh || '').includes(q) : hasFr(st.title) || st.lines.some(l => hasFr(l[2])))).slice(0, 4);
+  const exs = han || n.length >= 3 ? allExamples().filter(x => (han ? x.h.includes(q) : hasFr(x.fr))).slice(0, 6) : [];
   const row = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
   const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
   const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
@@ -194,7 +214,9 @@ function resultsHTML(raw) {
     + group(tx('Proverbes'), provs.map(i => row(`data-act="proverbe-voir" data-i="${i}"`, `<span class="ex-res-img ex-res-art">${art('rouleau')}</span>`, `<span class="hz">${hz(CHENGYU[i][0])}</span>`, esc(CHENGYU[i][2]))).join(''))
     + group(tx('Histoires'), stories.map(st => row(`data-act="search-story" data-id="${st.id}"`, `<span class="ex-res-img ex-res-art">${art('livre')}</span>`, esc(st.title), `<span class="hz">${hz(st.zh || st.lines[0][0])}</span>`)).join(''))
     + group(tx('Phrases d’exemple'), exs.map(x => row(`data-act="say" data-say="${esc(x.h)}"`, `<span class="ex-res-img ex-res-art">${icon('sound')}</span>`, `<span class="hz">${hz(x.h, x.py)}</span>`, esc(x.fr))).join(''));
-  return out || `<p class="muted small center">${tx('Aucun résultat pour « {q} ».', { q: esc(q) })}</p>`;
+  if (out) return fuzzy ? `<p class="muted small">${tx('Pas de résultat exact pour « {q} ». Résultats proches :', { q: esc(q) })}</p>${out}` : out;
+  if (!fuzzy && !han && n.length >= 4) return resultsHTML(raw, true);
+  return `<p class="muted small center">${tx('Aucun résultat pour « {q} ».', { q: esc(q) })}</p>`;
 }
 
 // Dernières recherches (celles qui ont mené à un résultat touché), proposées quand le champ est vide
@@ -348,8 +370,10 @@ export const explorerActions = {
   'proverbe-recueil'() { openSheet(recueilHTML()); },
   'proverbe-voir'(el) {
     const i = Number(el.dataset.i);
-    openSheet(`<div class="sheet-body">${proverbCard(i)}<button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} ${tx('Retour au recueil')}</button></div>`);
+    const add = proverbsCollected().includes(i) ? '' : `<button class="btn wide" data-act="proverbe-ajout" data-i="${i}">${tx('Ajouter à mon recueil')}</button>`;
+    openSheet(`<div class="sheet-body">${proverbCard(i)}${add}<button class="btn ghost wide" data-act="proverbe-recueil">${art('rouleau')} ${tx('Voir mon recueil')}</button></div>`);
   },
+  'proverbe-ajout'(el) { collect(Number(el.dataset.i)); toast(tx('Ajouté à votre recueil.')); explorerActions['proverbe-voir'](el); },
   'proverbe-jeu'() {
     closeSheet();
     state.tab = 'jeux';

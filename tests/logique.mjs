@@ -69,6 +69,17 @@ await test('mots difficiles : deux erreurs de plus que de réussites, et le mot 
   store.review(w, false); assert.ok(!store.hardWords().includes(w), 'une erreur ne suffit pas');
   store.review(w, false); assert.ok(store.hardWords().includes(w), 'deux erreurs : difficile');
   store.review(w, true); assert.ok(!store.hardWords().includes(w), 'une bonne réponse le fait sortir');
+  // Un mot difficile revient vite et passe en tête des révisions
+  const v = WORDS[4];
+  for (let i = 0; i < 4; i++) store.review(v, false);
+  assert.equal(store.reviewQueue()[0], v, 'difficile : en tête des révisions');
+  store.review(v, true); store.review(v, true);
+  assert.ok(store.hardWords().includes(v), 'encore difficile');
+  assert.equal(store.dueWords().includes(v), false);
+  const { near } = await import('../js/views/explorer.js');
+  assert.equal(near('pekn', 'pekin', 1), 1, 'une lettre oubliée');
+  assert.equal(near('nihoa', 'nihao', 1), 1, 'deux lettres inversées');
+  assert.equal(near('canrad', 'chameau', 2), 3, 'trop loin');
 });
 
 await test('e-mail : la progression est empaquetée puis relue, sans les clés propres à l’appareil', async () => {

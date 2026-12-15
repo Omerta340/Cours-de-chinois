@@ -1,5 +1,5 @@
 // Écoute seule : une liste de mots ou de phrases lue à la suite, la ligne lue mise en avant.
-// Mode voiture : une pause après chaque phrase pour la répéter, et la lecture en boucle.
+// Mode voiture : une pause après chaque phrase pour la répéter, la lecture en boucle, et une minuterie qui l'arrête.
 import { icon, speakAll, settings, saveSettings } from './core.js';
 import { tx } from './i18n.js';
 
@@ -14,8 +14,15 @@ export const listenHTML = (id, label) => `
     <div class="listen-opts">
       <button class="chip ${settings.listenPause ? 'on' : ''}" data-act="listen-opt" data-k="listenPause" aria-pressed="${!!settings.listenPause}">${tx('Pause pour répéter')}</button>
       <button class="chip ${settings.listenLoop ? 'on' : ''}" data-act="listen-opt" data-k="listenLoop" aria-pressed="${!!settings.listenLoop}">${tx('En boucle')}</button>
+      <button class="chip ${settings.listenTimer ? 'on' : ''}" data-act="listen-timer">${timerLabel()}</button>
     </div>
   </div>`;
+
+// Minuterie : arrêt au bout de 10, 20 ou 30 minutes (un toucher passe à la durée suivante)
+const TIMERS = [0, 10, 20, 30];
+const timerLabel = () => (settings.listenTimer ? tx('Arrêt dans {n} min', { n: settings.listenTimer }) : tx('Minuterie'));
+let timer = null;
+const arm = el => { clearTimeout(timer); if (settings.listenTimer) timer = setTimeout(() => { if (playing === el) { speakAll([]); stop(); } }, settings.listenTimer * 60000); };
 
 // Le temps de répéter : environ ce qu'a duré la phrase, plus une marge
 export const repeatGap = text => 1200 + [...text].length * 450 / (settings.rate || 0.75);
@@ -24,6 +31,7 @@ let playing = null; // bouton de la lecture en cours
 function stop() {
   if (!playing) return;
   const el = playing; playing = null;
+  clearTimeout(timer);
   el.classList.remove('on'); el.querySelector('span').textContent = el.dataset.label;
   document.querySelectorAll('.speaking').forEach(r => r.classList.remove('speaking'));
 }
@@ -42,6 +50,13 @@ export const ecouteActions = {
       rows.forEach((r, k) => r.classList.toggle('speaking', k === src.row?.[i]));
       rows[src.row?.[i]]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, { gap: settings.listenPause ? repeatGap : null, loop: !!settings.listenLoop });
+    arm(el);
+  },
+  'listen-timer'(el) {
+    settings.listenTimer = TIMERS[(TIMERS.indexOf(settings.listenTimer || 0) + 1) % TIMERS.length]; saveSettings();
+    document.querySelectorAll('[data-act="listen-timer"]').forEach(b => { b.textContent = timerLabel(); b.classList.toggle('on', !!settings.listenTimer); });
+    // La minuterie repart de zéro sur la lecture en cours
+    if (playing) arm(playing);
   },
   'listen-opt'(el) {
     settings[el.dataset.k] = !settings[el.dataset.k]; saveSettings();

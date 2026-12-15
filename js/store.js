@@ -25,9 +25,10 @@ export function review(w, ok) {
   const t = today();
   if (!progress[w.id]) countNew();
   const e = progress[w.id] || { l: 0, d: t };
-  if (ok) { e.l = Math.min(e.l + 1, 6); e.d = t + INTERVALS[e.l]; } else { e.l = 0; e.d = t; }
   // x : erreurs « en cours » (une bonne réponse en efface une) ; à 2 et plus, le mot est difficile
   if (!ok) e.x = (e.x || 0) + 1; else if (e.x) e.x--;
+  // Un mot difficile revient vite : au plus l'intervalle du niveau 1, tant qu'il reste difficile
+  if (ok) { e.l = Math.min(e.l + 1, 6); e.d = t + INTERVALS[e.x >= 2 ? Math.min(e.l, 1) : e.l]; } else { e.l = 0; e.d = t; }
   progress[w.id] = e;
   save('progress', progress);
   logActivity(ok);
@@ -59,7 +60,9 @@ export const nextNewWords = () => {
 };
 
 export function reviewQueue() {
-  const due = dueWords().sort((a, b) => levelOf(a) - levelOf(b));
+  // Les mots difficiles d'abord, puis les moins bien connus
+  const hard = w => ((progress[w.id].x || 0) >= 2 ? 0 : 1);
+  const due = dueWords().sort((a, b) => hard(a) - hard(b) || levelOf(a) - levelOf(b));
   return [...due, ...nextNewWords()];
 }
 

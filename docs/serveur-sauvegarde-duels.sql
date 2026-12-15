@@ -255,6 +255,18 @@ $$;
 revoke all on function public.rappel_maj(text, int, text, boolean) from public;
 grant execute on function public.rappel_maj(text, int, text, boolean) to anon, authenticated;
 
+-- Jours du rappel : un bit par jour (1 = dimanche, 2 = lundi… 64 = samedi ; 127 = tous les jours)
+alter table public.rappels add column if not exists jours smallint not null default 127 check (jours between 1 and 127);
+drop function if exists public.rappel_inscrire(jsonb, int, int, text);
+create function public.rappel_inscrire(p_abo jsonb, p_heure int, p_decalage int, p_langue text, p_jours int default 127)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.rappels (endpoint, abo, heure, decalage, langue, jours)
+  values (p_abo->>'endpoint', p_abo, p_heure, p_decalage, p_langue, p_jours)
+  on conflict (endpoint) do update set abo = excluded.abo, heure = excluded.heure, decalage = excluded.decalage, langue = excluded.langue, jours = excluded.jours;
+$$;
+revoke all on function public.rappel_inscrire(jsonb, int, int, text, int) from public;
+grant execute on function public.rappel_inscrire(jsonb, int, int, text, int) to anon, authenticated;
+
 create extension if not exists pg_net schema extensions;
 create extension if not exists pg_cron;
 -- Chaque heure : la fonction envoie les rappels dont c'est l'heure (remplacer <projet> par l'identifiant du projet)

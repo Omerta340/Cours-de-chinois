@@ -2,10 +2,10 @@
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
-import { tx, LANGS, lang, lower } from '../i18n.js';
+import { tx, LANGS, lang, lower, locale } from '../i18n.js';
 import { compteHTML } from './profil.js';
 import { cloudActive } from './compte.js';
-import { rappelPossible, rappelHeure, rappelActiver, rappelCouper, rappelEssai } from '../rappel.js';
+import { rappelPossible, rappelHeure, rappelJours, rappelActiver, rappelCouper, rappelEssai } from '../rappel.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -227,10 +227,15 @@ export function openSettings(cat = null) { current = cat; openSheet(settingsHTML
 // Rappel quotidien : une notification à l'heure choisie, les jours où l'app n'a pas été ouverte
 function rappelRow() {
   if (!rappelPossible()) return row(tx('Rappel quotidien'), /iPhone|iPad/.test(navigator.userAgent) ? tx('Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.') : tx('Pas disponible sur ce navigateur.'));
-  const h = rappelHeure();
-  return row(tx('Rappel quotidien'), tx('Une notification avec un mot à revoir, si l’objectif du jour n’est pas encore atteint'), '', `<div class="seg compact">${[null, 9, 12, 18, 20].map(v =>
-    `<button class="${h === v ? 'on' : ''}" data-act="set-rappel" data-h="${v ?? ''}">${v === null ? tx('Non') : tx('{h} h', { h: v })}</button>`).join('')}</div>`
-    + (h === null ? '' : `<button class="link rappel-essai" data-act="rappel-essai">${tx('Essayer : recevoir le rappel maintenant')}</button>`));
+  const h = rappelHeure(), j = rappelJours();
+  // Le lundi d'abord ; 7 janvier 2024 = un dimanche
+  const day = (d, weekday) => new Intl.DateTimeFormat(locale, { weekday }).format(new Date(2024, 0, 7 + d));
+  return row(tx('Rappel quotidien'), tx('Une notification avec un mot à revoir, si l’objectif du jour n’est pas encore atteint'), '',
+    `<select class="voice-select rappel-h" data-input="rappel-h" aria-label="${tx('Heure du rappel')}">${[null, ...Array.from({ length: 24 }, (_, i) => i)].map(v =>
+      `<option value="${v ?? ''}" ${h === v ? 'selected' : ''}>${v === null ? tx('Non') : tx('{h} h', { h: v })}</option>`).join('')}</select>`
+    + (h === null ? '' : `<div class="seg compact rappel-jours" role="group" aria-label="${tx('Jours du rappel')}">${[1, 2, 3, 4, 5, 6, 0].map(d =>
+      `<button class="${j >> d & 1 ? 'on' : ''}" data-act="rappel-jour" data-d="${d}" aria-pressed="${!!(j >> d & 1)}" aria-label="${day(d, 'long')}">${day(d, 'narrow')}</button>`).join('')}</div>
+      <button class="link rappel-essai" data-act="rappel-essai">${tx('Essayer : recevoir le rappel maintenant')}</button>`));
 }
 
 // Redessine le panneau sans perdre la position de défilement
@@ -279,13 +284,22 @@ export const reglagesActions = {
   },
   async 'set-rappel'(el) {
     const h = el.dataset.h === '' ? null : Number(el.dataset.h);
+    const j = el.dataset.j ? Number(el.dataset.j) : rappelJours();
     try {
-      if (h === null) await rappelCouper(); else await rappelActiver(h);
-      toast(h === null ? tx('Rappel désactivé.') : tx('Rappel chaque jour à {h} h.', { h }));
+      if (h === null) await rappelCouper(); else await rappelActiver(h, j);
+      toast(h === null ? tx('Rappel désactivé.') : j === 127 ? tx('Rappel chaque jour à {h} h.', { h }) : tx('Rappel à {h} h les jours choisis.', { h }));
     } catch (e) {
       toast(e?.message === 'refus' ? tx('Notifications refusées : autorisez-les dans les réglages du téléphone.') : tx('Pas de connexion : réessayez dans un moment.'));
     }
     refresh();
+  },
+  // Un jour de plus ou de moins (il en reste toujours au moins un)
+  'rappel-jour'(el) {
+    const j = rappelJours() ^ (1 << Number(el.dataset.d));
+    if (!j) return;
+    const b = document.createElement('button');
+    b.dataset.h = rappelHeure(); b.dataset.j = j;
+    reglagesActions['set-rappel'](b);
   },
   'set-diff'(el) { save('diff', el.dataset.id); state.quiz.diff = el.dataset.id; refresh(); },
   'settings-shop'() { openShop('couleurs'); },
@@ -307,6 +321,7 @@ export const reglagesActions = {
 // Curseur de vitesse et choix de la voix
 export function onSettingInput(el) {
   if (el.dataset.input === 'voice') { setVoice(el.value); reglagesActions['voice-test'](); return; }
+  if (el.dataset.input === 'rappel-h') { const b = document.createElement('button'); b.dataset.h = el.value; reglagesActions['set-rappel'](b); return; }
   if (el.dataset.input !== 'rate') return;
   settings.rate = Number(el.value);
   document.getElementById('rate-label').textContent = `${Math.round(settings.rate * 100)} %`;

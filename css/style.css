@@ -2276,7 +2276,12 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
    ========================================================= */
 
 /* Bouton retour à la place du sceau (pages de la Bibliothèque) */
-.brand { display: grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.brand { display: grid; place-items: center; width: 36px; height: 36px; flex: none; position: relative; }
+.offline { position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--line); color: var(--muted); box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
+.offline[hidden] { display: none; }
+.offline .ic { width: 14px; height: 14px; }
+.rappel-jours button { min-width: 0; flex: 1; padding-inline: 0; }
 .back-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
 .back-btn:active { transform: scale(.94); }
 

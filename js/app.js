@@ -91,7 +91,7 @@ function render(keepScroll = true) {
   const back = LIB.includes(state.tab) ? 'lib' : state.tab === 'boutique' ? 'shop' : '';
   if (back !== brandBack) {
     brandBack = back;
-    $('.brand').innerHTML = back === 'lib'
+    $('.brand').firstElementChild.outerHTML = back === 'lib' // le premier seulement : le signe « hors ligne » reste
       ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="${tx('Retour à Explorer')}">${icon('back')}</button>`
       : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="${tx('Retour')}">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
@@ -157,6 +157,7 @@ const ACTIONS = {
   jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'say-slow'(el) { speak(el.dataset.say, 0.45); },
   'sheet-close'() { closeSheet(); },
+  'offline-info'() { toast(tx('Hors ligne : les leçons, les mots et les sons déjà sur le téléphone marchent. Amis, duels et sauvegarde reprennent avec le réseau.')); },
   ...accueilActions,
   ...tonsActions,
   ...motsActions,
@@ -226,7 +227,7 @@ document.addEventListener('input', e => {
   if (e.target.dataset.input === 'ex-search') onExploreSearch(e.target);
 });
 document.addEventListener('change', e => {
-  if (e.target.dataset.input === 'voice') onSettingInput(e.target);
+  if (e.target.dataset.input === 'voice' || e.target.dataset.input === 'rappel-h') onSettingInput(e.target);
   if (e.target.dataset.input === 'import') importBackup(e.target);
   if (e.target.dataset.input === 'acct-file') readKeyFile(e.target);
 });
@@ -294,6 +295,10 @@ state.tab = 'accueil';
 $('#coins-btn').setAttribute('aria-label', tx('Boutique'));
 $('.gear').setAttribute('aria-label', tx('Réglages'));
 $('.search-btn').setAttribute('aria-label', tx('Rechercher'));
+$('.offline').setAttribute('aria-label', tx('Hors ligne'));
+// Sans réseau : un petit nuage barré sur le logo (un toucher dit ce qui marche quand même)
+const onNet = () => { $('.offline').hidden = navigator.onLine; };
+addEventListener('online', onNet); addEventListener('offline', onNet); onNet();
 $('.tabbar').setAttribute('aria-label', tx('Navigation'));
 $('.sheet-x').setAttribute('aria-label', tx('Fermer'));
 render(false);

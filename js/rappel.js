@@ -10,15 +10,17 @@ import { lang, tx } from './i18n.js';
 // Sur iPhone, seulement dans l'app ajoutée à l'écran d'accueil (iOS 16.4 et plus)
 export const rappelPossible = () => !!(AMIS_SERVEUR.url && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 export const rappelHeure = () => load('rappel', null)?.heure ?? null;
+// Jours : un bit par jour (1 = dimanche, 2 = lundi… 64 = samedi), comme getDay()
+export const rappelJours = () => load('rappel', null)?.jours ?? 127;
 
 const bytes = b64 => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0));
 
-export async function rappelActiver(heure) {
+export async function rappelActiver(heure, jours = rappelJours()) {
   if ((await Notification.requestPermission()) !== 'granted') throw new Error('refus');
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(RAPPEL_CLE) }));
-  await rpc('rappel_inscrire', { p_abo: sub.toJSON(), p_heure: heure, p_decalage: new Date().getTimezoneOffset(), p_langue: lang });
-  save('rappel', { heure, endpoint: sub.endpoint });
+  await rpc('rappel_inscrire', { p_abo: sub.toJSON(), p_heure: heure, p_decalage: new Date().getTimezoneOffset(), p_langue: lang, p_jours: jours });
+  save('rappel', { heure, jours, endpoint: sub.endpoint });
 }
 
 export async function rappelCouper() {
