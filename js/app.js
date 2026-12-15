@@ -46,7 +46,7 @@ import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIc
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
 import { epinglesActions, noteResume, resumeData } from './epingles.js';
 import { saisonActions, applyTermeColor } from './views/saison.js';
-import { tx, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
+import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
@@ -323,12 +323,14 @@ initChartTips();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Mise à jour : on vérifie à chaque retour dans l'app ; quand une nouvelle version est prête (téléchargée en entier),
   // un bandeau propose de relancer, sans interrompre ce qu'on fait. Sinon, elle s'ouvre au prochain lancement.
-  const hadController = !!navigator.serviceWorker.controller;
+  const was = navigator.serviceWorker.controller?.scriptURL;
+  const langOf = u => new URL(u).searchParams.get('lang');
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || $('.update-bar')) return;
+    // Après un changement de langue, le nouveau service worker n'est pas une nouvelle version de l'app
+    if (!was || $('.update-bar') || (langOf(was) && langOf(was) !== langOf(navigator.serviceWorker.controller.scriptURL))) return;
     document.body.insertAdjacentHTML('beforeend', `<button class="update-bar" data-act="app-reload">${tx('Nouvelle version de l’app prête')} · <b>${tx('Relancer')}</b></button>`);
   });
-  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+  navigator.serviceWorker.register(`./sw.js?lang=${lang}`, { updateViaCache: 'none' }).then(reg => {
     reg.update();
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
   }).catch(() => {});

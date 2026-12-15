@@ -1,15 +1,18 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-1c6bdf7a30';
+const CACHE = 'zhongwen-26b54fcb51';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
+// Langue de l'app (sw.js?lang=en) : seuls ses dictionnaires sont copiés, pas ceux des autres langues (environ 1 Mo chacune)
+const LANG = new URL(location).searchParams.get('lang');
+const otherLang = f => LANG && /\/i18n\/(en|es|de)(-contenu|-culture)?\.js$/.test(f) && !f.includes(`/i18n/${LANG}`);
 
 // Les fichiers de l'app et les illustrations, avec leur empreinte : versions.json (fait par node tools/versions.js).
 // Un fichier dont l'empreinte n'a pas changé est recopié depuis la version d'avant au lieu d'être retéléchargé :
 // une mise à jour ne télécharge que ce qui a changé, au lieu de toute l'app (plus de 10 Mo).
 async function previous() {
   for (const k of await caches.keys()) {
-    if (k === CACHE || k === PACK) continue;
+    if (k === PACK) continue; // le cache en cours compte aussi : changer de langue ne retélécharge que la nouvelle
     const old = await caches.open(k), v = await old.match('./versions.json');
     if (v) return { old, prev: await v.json() };
   }
@@ -23,7 +26,9 @@ self.addEventListener('install', e => {
     const fresh = async u => { const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw new Error(u); return r; };
     const list = await fresh('./versions.json'), next = await list.clone().json();
     const { old, prev } = await previous();
-    await Promise.all(Object.entries(next).map(async ([f, h]) => c.put(f, (prev[f] === h && await old.match(f)) || await fresh(f))));
+    const files = Object.entries(next).filter(([f]) => !otherLang(f));
+    await Promise.all(files.map(async ([f, h]) => c.put(f, (prev[f] === h && await old.match(f)) || await fresh(f))));
+    await Promise.all(Object.keys(next).filter(otherLang).map(f => c.delete(f)));
     await c.put('./versions.json', list); // en dernier : une installation interrompue ne sert jamais de « version d'avant »
     await self.skipWaiting();
   })());
