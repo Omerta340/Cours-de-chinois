@@ -4607,3 +4607,5 @@ body { font-synthesis-weight: none; }
 .gsearch .ex-res { width: 100%; }
 .topbar .search-btn, .topbar .search-btn + .gear { width: 36px; height: 36px; }
 .topbar .search-btn + .gear { margin-left: 4px; }
+
+.rappel-essai { display: block; margin-top: 8px; font-size: 14px; }

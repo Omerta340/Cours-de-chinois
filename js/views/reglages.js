@@ -5,7 +5,7 @@ import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, curren
 import { tx, LANGS, lang, lower } from '../i18n.js';
 import { compteHTML } from './profil.js';
 import { cloudActive } from './compte.js';
-import { rappelPossible, rappelHeure, rappelActiver, rappelCouper } from '../rappel.js';
+import { rappelPossible, rappelHeure, rappelActiver, rappelCouper, rappelEssai } from '../rappel.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -228,8 +228,9 @@ export function openSettings(cat = null) { current = cat; openSheet(settingsHTML
 function rappelRow() {
   if (!rappelPossible()) return row(tx('Rappel quotidien'), /iPhone|iPad/.test(navigator.userAgent) ? tx('Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.') : tx('Pas disponible sur ce navigateur.'));
   const h = rappelHeure();
-  return row(tx('Rappel quotidien'), tx('Une notification si vous n’avez pas encore ouvert l’app ce jour-là'), '', `<div class="seg compact">${[null, 9, 12, 18, 20].map(v =>
-    `<button class="${h === v ? 'on' : ''}" data-act="set-rappel" data-h="${v ?? ''}">${v === null ? tx('Non') : tx('{h} h', { h: v })}</button>`).join('')}</div>`);
+  return row(tx('Rappel quotidien'), tx('Une notification avec un mot à revoir, si l’objectif du jour n’est pas encore atteint'), '', `<div class="seg compact">${[null, 9, 12, 18, 20].map(v =>
+    `<button class="${h === v ? 'on' : ''}" data-act="set-rappel" data-h="${v ?? ''}">${v === null ? tx('Non') : tx('{h} h', { h: v })}</button>`).join('')}</div>`
+    + (h === null ? '' : `<button class="link rappel-essai" data-act="rappel-essai">${tx('Essayer : recevoir le rappel maintenant')}</button>`));
 }
 
 // Redessine le panneau sans perdre la position de défilement
@@ -266,6 +267,11 @@ export const reglagesActions = {
     settings.lang = el.dataset.lang;
     saveSettings();
     location.reload(); // l'app redémarre dans la nouvelle langue
+  },
+  async 'rappel-essai'() {
+    try { await rappelEssai(); toast(tx('Envoyé : la notification arrive dans quelques secondes.')); } catch (e) {
+      toast(e?.message === 'attendre' ? tx('Attendez une minute entre deux essais.') : e?.message === 'envoi' ? tx('Le téléphone a refusé la notification : choisissez de nouveau une heure.') : tx('Pas de connexion : réessayez dans un moment.'));
+    }
   },
   async 'set-rappel'(el) {
     const h = el.dataset.h === '' ? null : Number(el.dataset.h);

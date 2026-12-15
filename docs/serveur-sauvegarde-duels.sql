@@ -238,6 +238,23 @@ $$;
 revoke all on function public.rappel_inscrire(jsonb, int, int, text), public.rappel_vu(text, int), public.rappel_retirer(text) from public;
 grant execute on function public.rappel_inscrire(jsonb, int, int, text), public.rappel_vu(text, int), public.rappel_retirer(text) to anon, authenticated;
 
+-- Texte du rappel (mot à revoir) et essai depuis l'app ; « vu » = objectif du jour atteint
+alter table public.rappels add column if not exists texte text check (length(texte) <= 300), add column if not exists essai timestamptz;
+alter table public.rappels alter column vu set default '-infinity';
+create or replace function public.rappel_inscrire(p_abo jsonb, p_heure int, p_decalage int, p_langue text)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.rappels (endpoint, abo, heure, decalage, langue)
+  values (p_abo->>'endpoint', p_abo, p_heure, p_decalage, p_langue)
+  on conflict (endpoint) do update set abo = excluded.abo, heure = excluded.heure, decalage = excluded.decalage, langue = excluded.langue;
+$$;
+create or replace function public.rappel_maj(p_endpoint text, p_decalage int, p_texte text, p_fait boolean)
+returns void language sql security definer set search_path = '' as $$
+  update public.rappels set decalage = p_decalage, texte = left(p_texte, 300), vu = case when p_fait then now() else vu end
+  where endpoint = p_endpoint;
+$$;
+revoke all on function public.rappel_maj(text, int, text, boolean) from public;
+grant execute on function public.rappel_maj(text, int, text, boolean) to anon, authenticated;
+
 create extension if not exists pg_net schema extensions;
 create extension if not exists pg_cron;
 -- Chaque heure : la fonction envoie les rappels dont c'est l'heure (remplacer <projet> par l'identifiant du projet)
