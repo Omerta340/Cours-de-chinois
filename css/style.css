@@ -4547,3 +4547,18 @@ body { font-synthesis-weight: none; }
   border-radius: 999px; font-size: 13.5px; background: color-mix(in srgb, var(--surface) 80%, transparent);
   border: 1px solid var(--line); color: var(--ink);
 }
+
+/* Accueil épuré : le test de niveau, le proverbe et l'annonce de fête deviennent de simples lignes */
+.placement { padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; box-shadow: none; }
+.placement::before, .placement::after { display: none; }
+.placement p { margin: 0; flex: 1 1 200px; font-size: 14px; }
+.placement .row-center { margin: 0; gap: 8px; }
+.placement .btn.small { min-height: 34px; padding: 0 14px; }
+
+.proverb-row.line {
+  background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: none; padding: 10px 14px;
+}
+.proverb-row.line::before, .proverb-row.line::after { display: none; }
+
+.fete-soon { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; font-size: 13.5px; }
