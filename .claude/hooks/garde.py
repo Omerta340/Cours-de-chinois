@@ -182,7 +182,7 @@ def bavard(e):
         if c == 'git':
             mots.insert(1, '--no-pager')
         p = subprocess.Popen(mots, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        minuteur = threading.Timer(10, p.kill)
+        minuteur = threading.Timer(2, p.kill)  # commande lente : coupée, mesure sur ce qui est sorti
         minuteur.start()
         out = p.stdout.read(MAX_SORTIE_OCTETS + 1)
         p.kill(), minuteur.cancel(), p.wait()
