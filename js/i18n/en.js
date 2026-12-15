@@ -2590,4 +2590,6 @@ export default {
   "Caractères, grammaire et calligraphie": "Characters, grammar and calligraphy",
   "Lire et réviser": "Read and review",
   "Histoires et fiches des unités": "Stories and unit sheets",
+  "Taille des caractères chinois": "Chinese character size",
+  "Seulement les caractères, sans tout agrandir": "Only the characters, without enlarging everything",
 };

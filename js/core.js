@@ -31,6 +31,7 @@ export function applySettings() {
   root.classList.toggle('no-colors', !settings.colors);
   if (settings.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = settings.theme;
   root.style.setProperty('--zoom', settings.zoom || 1);
+  root.style.setProperty('--hz-scale', settings.hzScale || 1);
 }
 
 /* ---------- Rendu (branché par app.js) ---------- */

@@ -4585,3 +4585,7 @@ body { font-synthesis-weight: none; }
   :root:not([data-theme="light"]) .proverb-row.line { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); box-shadow: none; }
 }
 :root[data-theme="dark"] .proverb-row.line { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); box-shadow: none; }
+
+/* Réglage « Taille des caractères chinois » : agrandit chaque bloc de caractères (une seule fois, pas les blocs imbriqués) */
+.hz { zoom: var(--hz-scale, 1); }
+.hz .hz, .sz .hz, .tabbar .hz, .topbar .hz { zoom: 1; }
