@@ -4513,3 +4513,37 @@ body { font-synthesis-weight: none; }
 /* Titres de sections : rouge laqué + sceau */
 .section-title, .ac-sec { color: var(--accent); }
 .ac-sec::before { content: ""; width: 9px; height: 9px; flex: none; border-radius: 2px; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* Navigation épurée : barre du bas posée à plat, onglet actif discret ; barre du haut fine ; sélecteurs et retours plus légers */
+.tabbar {
+  left: 0; right: 0; bottom: 0; max-width: none; margin: 0; border-radius: 0; border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  box-shadow: none;
+}
+.tabbar button { min-height: 50px; max-width: 110px; padding: 0; gap: 2px; }
+.tabbar .tab-ic, .tabbar button.on .tab-ic {
+  width: 52px; height: 30px; margin: 0; border-radius: 15px; transform: none; box-shadow: none; color: inherit;
+  background: transparent;
+}
+.tabbar button.on .tab-ic { background: var(--accent-soft); color: var(--accent); }
+.tabbar button:active .tab-ic { transform: scale(.94); }
+.tab-fr { font-size: 11px; font-weight: 600; letter-spacing: .01em; }
+.tabbar button.on { color: var(--accent); }
+.tabbar .tab-zh { display: none; }
+
+.topbar { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: 8px; }
+.topbar::after { height: 1px; background: color-mix(in srgb, var(--line) 90%, transparent); left: 0; right: 0; }
+.topbar h1 { font-size: 20px; text-shadow: none; }
+.topbar h1 .hz-inline { opacity: .55; }
+
+.seg { background: color-mix(in srgb, var(--line) 38%, transparent); padding: 3px; border-radius: 12px; }
+.seg button { border-radius: 9px; font-size: 13.5px; }
+.seg button.on { box-shadow: 0 1px 2px rgba(0,0,0,.1); color: var(--ink); }
+
+.map-back {
+  display: inline-flex; align-items: center; gap: 2px; margin: 0 0 6px; padding: 5px 12px 5px 8px;
+  border-radius: 999px; font-size: 13.5px; background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--line); color: var(--ink);
+}
