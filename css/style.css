@@ -3314,12 +3314,10 @@ button.mascot-panda:active { transform: scale(.94); }
 .tr-card.locked .tr-pic::before, .tr-card.locked .tr-pic::after,
 .tr-sheet.locked .tr-stage::before, .tr-sheet.locked .tr-stage::after {
   content: ""; position: absolute; inset: -14%; z-index: 5; pointer-events: none;
-  background: url("../art/voiles/voile-1.webp") center / 100% 100% no-repeat;
   animation: veilDrift 7s ease-in-out infinite alternate;
 }
 .coll-item.locked .avatar-medal::after, .coll-item.locked .swatch::after, .garden-item.locked .gi-pic::after,
 .tr-card.locked .tr-pic::after, .tr-sheet.locked .tr-stage::after {
-  background-image: url("../art/voiles/voile-2.webp"); animation-duration: 9s; animation-direction: alternate-reverse;
 }
 /* La fiche d'un trésor à découvrir : le voile ne dépasse pas trop */
 .tr-sheet.locked .tr-stage::before, .tr-sheet.locked .tr-stage::after { inset: 2% 6%; }
