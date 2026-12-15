@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Capture des écrans de l'app dans Chromium (Playwright de Node, déjà installé) et liste les erreurs.
+Usage : python3 .claude/skills/apercu/apercu.py accueil,jardin [--sortie DOSSIER] [options]  (voir SKILL.md)"""
+import argparse, json, os, subprocess, sys, tempfile
+
+ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
+TABS = ['accueil', 'mots', 'quiz', 'jeux', 'explorer', 'profil', 'boutique', 'voyage']
+ECRANS = TABS + ['jardin', 'village', 'yeshi']
+
+# Le navigateur se pilote en JavaScript : Playwright n'existe ici que pour Node.
+JS = r"""
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const C = JSON.parse(process.argv[1]);
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2', mp3: 'audio/mpeg', webmanifest: 'application/manifest+json' };
+const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] svg', yeshi: '[data-garden-scroll="village-yeshi"] svg' };
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: C.largeur, height: C.hauteur }, serviceWorkers: 'block', colorScheme: C.sombre ? 'dark' : 'light', reducedMotion: C.calme ? 'reduce' : 'no-preference' });
+  await ctx.route('https://app.test/**', r => {
+    const f = path.join(C.root, decodeURIComponent(new URL(r.request().url()).pathname));
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
+    r.fulfill({ status: 200, contentType: TYPES[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
+  });
+  await ctx.route(u => !u.href.startsWith('https://app.test/'), r => r.abort());
+  const page = await ctx.newPage();
+  if (C.date) await page.clock.install({ time: new Date(C.date) });
+  const errs = new Set();
+  page.on('pageerror', e => errs.add(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !m.text().includes('navigator.vibrate')) errs.add(m.text()); });
+  await page.addInitScript(lang => {
+    localStorage.setItem('zhongwen_onboarded', 'true');
+    if (lang) localStorage.setItem('zhongwen_settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('zhongwen_settings') || '{}'), lang }));
+  }, C.langue);
+  const url = 'https://app.test/index.html' + (C.heure ? '?jardin=' + C.heure : '');
+  await page.goto(url); await page.waitForTimeout(1200);
+  if (C.tout) await page.evaluate(async () => {
+    const d = await import('./js/jardin-dessins.js'), g = {};
+    for (const k of Object.keys(d.ITEMS)) g[k] = 20000;
+    localStorage.setItem('zhongwen_garden', JSON.stringify(g));
+    const v = {};
+    for (const k of ['chaguan', 'mianguan', 'shuiguo', 'jiaozi', 'naicha', 'shudian', 'youju', 'yaodian', 'yinhang', 'jiudian', 'simiao', 'huochezhan', 'jiulou']) v[k] = 20000;
+    localStorage.setItem('zhongwen_village', JSON.stringify(v));
+  });
+  fs.mkdirSync(C.sortie, { recursive: true });
+  for (const e of C.ecrans) {
+    await page.goto(url); await page.waitForTimeout(1200);
+    await page.evaluate(async ([e, sec]) => {
+      if (e === 'jardin') return (await import('./js/views/jardin.js')).openGarden();
+      if (e === 'village' || e === 'yeshi') {
+        (await import('./js/views/village.js')).openVillage();
+        if (e === 'yeshi') document.querySelector('[data-act="village-zone"][data-z="yeshi"]')?.click();
+        return;
+      }
+      const c = await import('./js/core.js');
+      if (sec) c.state.voyage = { sec, sit: null, quiz: null };
+      c.state.tab = e; c.rerender(false); scrollTo(0, 0);
+    }, [e, C.voyage]);
+    await page.waitForTimeout(900);
+    // Badges, trophées et trésors gagnés (avec --tout surtout) : on ferme leurs fenêtres une à une
+    const OUVERT = '#reward.open [data-act="reward-close"], .tr-reveal.open [data-tr-close]';
+    for (let i = 0; i < 30 && await page.evaluate(s => document.querySelector(s) !== null, OUVERT); i++) {
+      await page.evaluate(s => document.querySelector(s)?.click(), OUVERT); await page.waitForTimeout(500);
+    }
+    await page.evaluate(() => document.querySelectorAll('.fx-layer').forEach(n => n.remove())); // confettis
+    if (C.avant) { await page.evaluate(`(async () => { ${C.avant} })()`); await page.waitForTimeout(700); }
+    const nom = e + (C.sombre ? '-sombre' : '') + (C.langue ? '-' + C.langue : '');
+    const img = path.join(C.sortie, nom + '.png');
+    await page.screenshot({ path: img, fullPage: C.plein });
+    const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    let ligne = `${e} : ${img} (débordement ${ov})`;
+    if (C.large && SVG[e]) {
+      const ok = await page.evaluate(sel => {
+        const s = document.querySelector(sel); if (!s) return false;
+        const c = s.cloneNode(true), [, , w, h] = c.getAttribute('viewBox').split(' ').map(Number);
+        c.id = 'apercu-large'; c.setAttribute('width', 1600); c.setAttribute('height', Math.round(1600 * h / w));
+        const d = document.createElement('div'); d.className = 'garden'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#fff';
+        d.append(c); document.body.append(d); return true;
+      }, SVG[e]);
+      if (ok) {
+        await page.waitForTimeout(500);
+        const big = path.join(C.sortie, nom + '-large.png');
+        await page.locator('#apercu-large').screenshot({ path: big });
+        ligne += ` + ${big}`;
+      } else ligne += ' (décor introuvable)';
+    }
+    console.log(ligne);
+  }
+  console.log(errs.size ? 'erreurs :\n- ' + [...errs].join('\n- ') : 'erreurs : aucune');
+  await b.close();
+  process.exit(errs.size ? 1 : 0);
+})().catch(e => { console.error('ÉCHEC :', e.message.split('\n')[0]); process.exit(2); });
+"""
+
+p = argparse.ArgumentParser(description='Capture des écrans de l’app.')
+p.add_argument('ecrans', help='liste séparée par des virgules : ' + ','.join(ECRANS))
+p.add_argument('--sortie', default=os.path.join(tempfile.gettempdir(), 'apercu'))
+p.add_argument('--largeur', type=int, default=390)
+p.add_argument('--hauteur', type=int, default=844)
+p.add_argument('--sombre', action='store_true')
+p.add_argument('--langue', choices=['en', 'es', 'de'])
+p.add_argument('--heure', choices=['jour', 'soir', 'nuit', 'aube'])
+p.add_argument('--date')
+p.add_argument('--tout', action='store_true')
+p.add_argument('--voyage')
+p.add_argument('--avant')
+p.add_argument('--calme', action='store_true')
+p.add_argument('--plein', action='store_true')
+p.add_argument('--large', action='store_true')
+a = p.parse_args()
+ecrans = [e.strip() for e in a.ecrans.split(',') if e.strip()]
+bad = [e for e in ecrans if e not in ECRANS]
+if bad:
+    sys.exit(f'Écran inconnu : {", ".join(bad)}. Choix : {", ".join(ECRANS)}')
+
+conf = {**vars(a), 'ecrans': ecrans, 'root': ROOT, 'sortie': os.path.abspath(a.sortie)}
+npm_root = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
+env = {**os.environ, 'NODE_PATH': npm_root}
+sys.exit(subprocess.run(['node', '-e', JS, json.dumps(conf)], env=env, cwd=ROOT).returncode)
