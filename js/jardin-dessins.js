@@ -29,13 +29,27 @@ const GROUND = {
   automne: ['#e3d27a', '#c4b453', '#9a8f3c'], hiver: ['#ffffff', '#eaf2f9', '#cfdeec'],
 };
 const HILLS = { printemps: ['#8ad66c', '#56ad4f'], ete: ['#6cc552', '#3f9a45'], automne: ['#e8b85e', '#bd8a3e'], hiver: ['#f6fafd', '#d2dfeb'] };
+const VOILE = { aube: '#f6dde8', jour: '#e4f2fb', soir: '#ffd9b8', nuit: '#3a4a7a' }; // l'air qui pâlit le lointain
+// Matières : grain du papier, herbe, vaguelettes, tuiles, veines du bois (motifs répétés, très légers)
+const MOTIFS = (() => {
+  let x = 7;
+  const r = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  let grain = '';
+  for (let i = 0; i < 70; i++) grain += `<circle cx="${(r() * 90).toFixed(1)}" cy="${(r() * 90).toFixed(1)}" r="${(0.3 + r() * 0.6).toFixed(2)}" fill="${i % 2 ? '#3b2a1a' : '#fff'}" opacity="${(i % 2 ? 0.05 + r() * 0.06 : 0.07 + r() * 0.08).toFixed(2)}"/>`;
+  const motif = (id, w, h, body) => `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern>`;
+  return motif('gv-m-grain', 90, 90, grain)
+    + motif('gv-m-herbe', 26, 16, '<path d="M3 16l1-5M8 16l-1-6M14 9l1-5M19 9l-1-4M23 16l1-5" stroke="#1d5a2a" stroke-opacity=".2" stroke-width=".7" stroke-linecap="round" fill="none"/>')
+    + motif('gv-m-vagues', 40, 12, '<path d="M0 6q5-2.4 10 0t10 0t10 0t10 0" stroke="#fff" stroke-opacity=".28" stroke-width=".6" fill="none"/>')
+    + motif('gv-m-tuiles', 4, 6, '<path d="M0 0v6" stroke="#000" stroke-opacity=".2" stroke-width=".7"/><path d="M0 6q2-1.6 4 0" stroke="#fff" stroke-opacity=".2" stroke-width=".5" fill="none"/>')
+    + motif('gv-m-bois', 30, 5, '<path d="M0 1.5h11q3 .8 6 0h13M0 4h30" stroke="#3a1a10" stroke-opacity=".18" stroke-width=".45" fill="none"/>');
+})();
 export const DEFS = `<defs>
   ${Object.entries(SKY).map(([k, [a, b, c]]) => lin(`gv-ciel-${k}`, [[0, a], [0.55, b], [1, c]])).join('')}
   ${Object.entries(GROUND).map(([k, [a, b, c]]) => lin(`gv-sol-${k}`, [[0, a], [0.5, b], [1, c]])).join('')}
   ${Object.entries(HILLS).map(([k, [a, b]]) => lin(`gv-col-${k}`, [[0, a], [1, b]])).join('')}
   ${rad('gv-soleil', [[0, '#fffbe6'], [0.35, '#fff2b0', 0.9], [1, '#ffe08a', 0]])}
   ${rad('gv-lune', [[0, '#ffffff', 0.9], [0.4, '#dfe8ff', 0.5], [1, '#dfe8ff', 0]])}
-  ${rad('gv-lueur', [[0, '#ffd27a', 0.9], [1, '#ffd27a', 0]])}${rad('gv-brume', [[0, '#fff', 0.9], [0.6, '#fff', 0.5], [1, '#fff', 0]])}
+  ${rad('gv-lueur', [[0, '#ffd27a', 0.9], [1, '#ffd27a', 0]])}${rad('gv-brume-r', [[0, '#fff', 0.9], [0.6, '#fff', 0.5], [1, '#fff', 0]])}
   ${lin('gv-mont-loin', [[0, '#9aa8ea'], [1, '#d6def6']])}
   ${lin('gv-mont-moy', [[0, '#6fb2d6'], [1, '#b6e0e6']])}
   ${lin('gv-mont-haut', [[0, '#7d93d8'], [0.6, '#a9bde8'], [1, '#d3e0f4']])}
@@ -57,6 +71,11 @@ export const DEFS = `<defs>
   ${lin('gv-pin', [[0, '#4cb878'], [1, '#22764a']])}
   ${rad('gv-ombre', [[0, '#1d4b2a', 0.35], [1, '#1d4b2a', 0]])}
   ${rad('gv-ombre-eau', [[0, '#0b4f7a', 0.35], [1, '#0b4f7a', 0]])}
+  ${Object.entries(VOILE).map(([k, c]) => lin(`gv-air-${k}`, [[0, c, 0], [0.65, c, 0.55], [1, c, 0]])).join('')}
+  ${rad('gv-contrejour-soir', [[0, '#ffc46b', 0.5], [0.45, '#ff9a4a', 0.16], [1, '#ff9a4a', 0]])}
+  ${rad('gv-contrejour-aube', [[0, '#ffd6e0', 0.42], [1, '#ffd6e0', 0]])}
+  ${lin('gv-volume', [[0, '#fff', 0.14], [0.45, '#fff', 0], [0.8, '#000', 0], [1, '#1a1208', 0.18]])}
+  ${MOTIFS}
 </defs>`;
 
 /* ---------- Le fond : ciel, montagnes, collines, sol, étang ---------- */
@@ -190,7 +209,7 @@ export function ground(season) {
     }
     return s;
   })();
-  return `<path d="M0 130C150 121 300 124 450 124C650 121 850 123 1000 125C1080 126 1150 128 1200 128C1300 128 1450 126 1600 127V240H0Z" fill="url(#gv-sol-${season})"/>
+  return `<path d="M0 130C150 121 300 124 450 124C650 121 850 123 1000 125C1080 126 1150 128 1200 128C1300 128 1450 126 1600 127V240H0Z" fill="url(#gv-sol-${season})"/>${winter ? '' : '<path d="M0 130C150 121 300 124 450 124C650 121 850 123 1000 125C1080 126 1150 128 1200 128C1300 128 1450 126 1600 127V240H0Z" fill="url(#gv-m-herbe)"/>'}
     ${haie(70, 140, 80, season)}${haie(250, 138, 64, season)}${haie(850, 142, 96, season)}${haie(1170, 146, 60, season)}
     ${grassMarks(season)}${chemin(season)}
     ${azalee(484, 148, 1, 3, season)}${azalee(696, 146, 1.1, 8, season)}${azalee(730, 150, 0.8, 12, season)}${azalee(1150, 214, 1.1, 5, season)}${azalee(820, 226, 0.9, 7, season)}
@@ -208,6 +227,14 @@ export function ground(season) {
 }
 
 // Calques par-dessus la scène : teinte de l'heure, puis lueurs
+// Lumière : contre-jour doré le soir (rosé à l'aube) depuis le soleil, haut éclairé et bas plus sombre (volume)
+export function lumiere(time) {
+  const cj = time === 'soir' ? '<circle cx="1110" cy="96" r="560" fill="url(#gv-contrejour-soir)"/>' : time === 'aube' ? '<circle cx="120" cy="92" r="480" fill="url(#gv-contrejour-aube)"/>' : '';
+  return `<g pointer-events="none">${cj}${time === 'nuit' ? '' : `<rect width="${W}" height="${H}" fill="url(#gv-volume)"/>`}</g>`;
+}
+// Profondeur : un voile d'air sur le lointain ; grain du papier aquarelle par-dessus tout
+export const brumeLoin = (time, o = 1) => `<rect y="20" width="${W}" height="130" fill="url(#gv-air-${time})" opacity="${o}" pointer-events="none"/>`;
+export const grain = w => `<rect width="${w}" height="${H}" fill="url(#gv-m-grain)" pointer-events="none"/>`;
 export function overlay(time) {
   return { nuit: `<rect width="${W}" height="${H}" fill="#0d1640" opacity=".42" pointer-events="none"/>`, soir: `<rect width="${W}" height="${H}" fill="#ff7a3a" opacity=".1" pointer-events="none"/>`, aube: `<rect width="${W}" height="${H}" fill="#ff9aa0" opacity=".07" pointer-events="none"/>` }[time] || '';
 }
@@ -243,7 +270,7 @@ export function meteo(time, weather) {
     const [cx, cy, rx, ry] = EAUX[0];
     for (let i = 0; i < 7; i++) s += `<ellipse class="gd-onde" cx="${f(cx + (r() - 0.5) * rx * 1.4)}" cy="${f(cy + (r() - 0.5) * ry)}" rx="6" ry="2" fill="none" stroke="#eef6ff" stroke-width=".7" style="--delay:-${f(r() * 2.4)}s"/>`;
   }
-  if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume)" style="--delay:-${f(r() * 20)}s"/>`;
+  if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume-r)" style="--delay:-${f(r() * 20)}s"/>`;
   if (time === 'nuit' && weather !== 'pluie') for (const [x, y, d, delay] of [[1300, 20, 11, 2], [420, 14, 17, 9]]) s += `<path class="gd-filante" d="M${x} ${y}l26-10" stroke="#fff" stroke-width="1.2" stroke-linecap="round" style="--d:${d}s;--delay:-${delay}s"/>`;
   return s;
 }
@@ -496,7 +523,7 @@ function pont() {
     const x = qb(120, 190, 262, t), y = qb(152, 94, 152, t);
     return `<path d="M${f(x)} ${f(y)}v-8" stroke="#c7302a" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y - 8.5)}" r="1.4" fill="#ffd34d"/>`;
   }).join('');
-  return `<path d="M118 154Q190 92 264 154L256 157Q190 110 126 157Z" fill="url(#gv-rouge)"/>
+  return `<path d="M118 154Q190 92 264 154L256 157Q190 110 126 157Z" fill="url(#gv-rouge)"/><path d="M118 154Q190 92 264 154L256 157Q190 110 126 157Z" fill="url(#gv-m-bois)"/>
     <path d="M127 157Q190 112 255 157" fill="none" stroke="#9b2420" stroke-width="2.4"/>
     <path d="M120 146Q190 84 262 146" fill="none" stroke="#e8432f" stroke-width="2"/>${posts}
     <path d="M121 152.5Q190 92 262 152.5" fill="none" stroke="#ffb199" stroke-width=".8" opacity=".8"/>`;
@@ -772,7 +799,10 @@ function zigzag() {
     ${pts.map(([x, y]) => `<path d="M${x} ${y - 1}v-6" stroke="#d5372b" stroke-width="1.6"/><circle cx="${x}" cy="${y - 7.4}" r="1.1" fill="#ffd34d"/>`).join('')}
     <polyline points="${pts.map(([x, y]) => `${x} ${y - 5}`).join(' ')}" fill="none" stroke="#e8432f" stroke-width="1.2" stroke-linejoin="round"/>`;
 }
-export const toit = (w, h, c1, c2, snow) => `<path d="M${-w} 0C${-w * 0.7} -2 ${-w * 0.4} ${-h * 0.6} 0 ${-h}C${w * 0.4} ${-h * 0.6} ${w * 0.7} -2 ${w} 0C${w + 3} -1 ${w + 4} -4 ${w + 5} -6C${w * 0.6} 3 ${-w * 0.6} 3 ${-w - 5} -6C${-w - 4} -4 ${-w - 3} -1 ${-w} 0Z" fill="${c1}"/><path d="M${-w * 0.8} -2C${-w * 0.4} ${-h * 0.55} ${w * 0.4} ${-h * 0.55} ${w * 0.8} -2" stroke="${c2}" stroke-width="1.2" fill="none" opacity=".7"/>${snow ? `<path d="M${-w * 0.7} ${f(-h * 0.25)}C${-w * 0.35} ${-h * 0.7} ${w * 0.35} ${-h * 0.7} ${w * 0.7} ${f(-h * 0.25)}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ''}`;
+export const toit = (w, h, c1, c2, snow) => {
+  const d = `M${-w} 0C${-w * 0.7} -2 ${-w * 0.4} ${-h * 0.6} 0 ${-h}C${w * 0.4} ${-h * 0.6} ${w * 0.7} -2 ${w} 0C${w + 3} -1 ${w + 4} -4 ${w + 5} -6C${w * 0.6} 3 ${-w * 0.6} 3 ${-w - 5} -6C${-w - 4} -4 ${-w - 3} -1 ${-w} 0Z`;
+  return `<path d="${d}" fill="${c1}"/><path d="${d}" fill="url(#gv-m-tuiles)"/><path d="M${-w * 0.8} -2C${-w * 0.4} ${-h * 0.55} ${w * 0.4} ${-h * 0.55} ${w * 0.8} -2" stroke="${c2}" stroke-width="1.2" fill="none" opacity=".7"/>${snow ? `<path d="M${-w * 0.7} ${f(-h * 0.25)}C${-w * 0.35} ${-h * 0.7} ${w * 0.35} ${-h * 0.7} ${w * 0.7} ${f(-h * 0.25)}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : ''}`;
+};
 function shuixie({ lit, season }) {
   return `<path d="M-22 0v7M-8 0v7M8 0v7M22 0v7" stroke="#8a5a3a" stroke-width="2"/><ellipse cx="0" cy="8" rx="28" ry="2.4" fill="#0e6c9b" opacity=".2"/>
     <rect x="-27" y="-4" width="54" height="5" rx="1" fill="#c98a4a"/><rect x="-27" y="-4" width="54" height="1.6" fill="#e8b878"/>

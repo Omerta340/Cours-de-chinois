@@ -4795,3 +4795,9 @@ body { font-synthesis-weight: none; }
 @keyframes baoFinOut { to { transform: translateY(150%); opacity: 0; } }
 @keyframes baoFinSaute { 50% { transform: translateY(-12px); } }
 @media (prefers-reduced-motion: reduce) { .bao-fin, .bao-fin.part, .bao-fin-fig { animation: none !important; } }
+/* Ombres qui suivent le soleil : longues vers la droite à l'aube, courtes le jour, longues vers la gauche le soir, pâles la nuit */
+.garden-svg ellipse[fill^="url(#gv-ombre"] { transform-box: fill-box; transform-origin: center; }
+.garden-svg[data-heure="aube"] ellipse[fill^="url(#gv-ombre"] { transform: translateX(28%) scaleX(1.6); }
+.garden-svg[data-heure="jour"] ellipse[fill^="url(#gv-ombre"] { transform: scaleX(.9); }
+.garden-svg[data-heure="soir"] ellipse[fill^="url(#gv-ombre"] { transform: translateX(-30%) scaleX(1.7); }
+.garden-svg[data-heure="nuit"] ellipse[fill^="url(#gv-ombre"] { opacity: .5; }
