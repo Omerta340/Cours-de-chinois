@@ -611,7 +611,7 @@ const activeSession = () => (state.tab === 'apprendre' && state.run) || state.qu
 
 // Mini-jeux : une page de l'onglet Jouer (ex-Explorer)
 export function viewMiniJeux() {
-  return (state.game ? '' : `<button class="map-back" data-act="tab" data-tab="explorer">‹ ${tx('Jouer')}</button>` + energyLineHTML(true)) + viewJeux();
+  return (state.game ? '' : energyLineHTML(true)) /* le retour est la flèche de la barre du haut */ + viewJeux();
 }
 
 export function viewQuiz() {

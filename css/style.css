@@ -4562,3 +4562,28 @@ body { font-synthesis-weight: none; }
 .proverb-row.line::before, .proverb-row.line::after { display: none; }
 
 .fete-soon { background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; font-size: 13.5px; }
+
+/* Passe épurée, tous écrans : plus de liseré multicolore sur les cartes, ombres légères, listes groupées */
+.card::before { display: none; }
+.card { box-shadow: 0 1px 3px rgba(0,0,0,.06); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+
+/* Réglages : une seule liste, lignes séparées par un trait */
+.set-menu { gap: 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, transparent); }
+.set-menu .set-entry { border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 12px 14px; }
+.set-menu .set-entry + .set-entry { border-top: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+.set-entry .set-seal { width: 28px; height: 28px; font-size: 16px; }
+.set-entry .set-text b { font-size: 16px; }
+
+/* Trophées : coupes plus petites, fond uni */
+.troph { box-shadow: none; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.troph.t3 { background: var(--surface); }
+.troph-cup, .troph-cup svg.cup { width: 48px; height: 48px; }
+.troph-sum-item svg.cup { width: 34px; height: 34px; }
+
+/* Feuilles « Mon monde », « Mots et tons »… : lignes pleine largeur */
+.sheet-list .ex-res { width: 100%; margin-bottom: 8px; box-shadow: none; border: 1px solid var(--line); }
+/* Proverbe en sombre : même ligne fine que le reste, sans parchemin brun */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .proverb-row.line { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); box-shadow: none; }
+}
+:root[data-theme="dark"] .proverb-row.line { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); box-shadow: none; }
