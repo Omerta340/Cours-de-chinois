@@ -1,4 +1,5 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
+import { baoFin } from '../bao-fin.js';
 import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, isNew, newTag } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
@@ -235,6 +236,7 @@ export const lectureActions = {
     countAnswer(el.dataset.c === st.quiz[qi][1]);
     const all = st.quiz.every((_, i) => q.answers[i] !== undefined);
     const perfect = st.quiz.every(([, good], i) => q.answers[i] === good);
+    if (all && !q.bao) { q.bao = true; baoFin(st.quiz.filter(([, good], i) => q.answers[i] === good).length / st.quiz.length); }
     rerender();
     if (!all || !perfect) return;
     // Le défi du jour compte à chaque lecture réussie ; la récompense, une seule fois par histoire

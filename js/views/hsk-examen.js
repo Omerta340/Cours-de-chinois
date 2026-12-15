@@ -1,5 +1,6 @@
 // Examens blancs HSK 1 à 6 : une partie écoute et une partie lecture, chronométrées, notées sur 200 (réussi à 120),
 // comme l'examen officiel. Les mots viennent des listes HSK (js/hsk.js), les phrases des exemples des mots (js/exemples.js).
+import { baoFin } from '../bao-fin.js';
 import { WORDS } from '../data.js';
 import { themeWords } from './mots.js';
 import { isMastered } from '../store.js';
@@ -140,6 +141,7 @@ function finish(x) {
   x.end = true;
   clearInterval(clock); clock = null;
   x.score = hskScore(x);
+  baoFin(x.score.total / 200);
   const prev = results[x.lv];
   x.first = x.score.pass && !prev?.pass;
   results[x.lv] = { best: Math.max(prev?.best || 0, x.score.total), pass: !!prev?.pass || x.score.pass };

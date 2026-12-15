@@ -1,4 +1,5 @@
 // Jeu de rôle « Une journée en Chine » : on choisit ses répliques, les personnages répondent à voix haute.
+import { baoFin } from '../bao-fin.js';
 import { SCENES } from '../scenes.js';
 import { isNew, newTag } from '../data.js';
 import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender, art, glide } from '../core.js';
@@ -144,6 +145,7 @@ function scrollToEnd() {
 function finishScene(sc) {
   const r = state.rp;
   const stars = r.mistakes === 0 ? 3 : r.mistakes <= 2 ? 2 : 1;
+  baoFin(stars / 3);
   const first = !results[sc.id];
   if (!results[sc.id] || stars > results[sc.id]) { results[sc.id] = stars; save('scenes', results); }
   if (r.pro && !pros[sc.id]) { pros[sc.id] = true; save('scenesPro', pros); }

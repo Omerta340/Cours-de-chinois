@@ -1,5 +1,6 @@
 // Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes),
 // Dictée, Comprendre les prix, et trois jeux de cuisine (Lire un menu, Quiz des saveurs, D'où vient ce plat ?).
+import { baoFin } from '../bao-fin.js';
 import { WORDS, DRILL, TONES, CHENGYU, newTag } from '../data.js';
 import { newScenes } from './role.js';
 import { PLATS, REGIONS, SAVEURS } from '../cuisine.js';
@@ -168,6 +169,7 @@ function flipCard(i) {
       if (g.found.size === g.cards.length / 2) {
         g.end = Math.round((Date.now() - g.start) / 1000);
         g.newBest = setBest('paires', g.end, true);
+        baoFin(g.end <= 45 ? 1 : g.end <= 90 ? 0.8 : 0.6, g.newBest);
         reward('game', { id: 'paires', xp: Math.max(20, 70 - g.end) });
       }
     } else {
@@ -257,6 +259,7 @@ function loseLife(msg) {
   if (g.lives <= 0) {
     g.end = true;
     g.newBest = setBest('pluie', g.score);
+    baoFin(g.score ? null : 0, g.newBest);
     if (g.score) reward('game', { id: 'pluie', xp: 10 + g.score * 4 });
     rerender();
     return;
@@ -333,6 +336,7 @@ function raceClock() {
   if (Date.now() - g.start >= RACE_TIME * 1000) {
     g.end = true;
     g.newBest = setBest('course', g.score);
+    baoFin(g.score ? null : 0, g.newBest);
     if (g.score) reward('game', { id: 'course', xp: 10 + g.score * 3 });
     rerender();
     return;
@@ -888,6 +892,7 @@ export const jeuxActions = {
     if (g.pos >= g.list.length) {
       g.end = true;
       g.newBest = setBest('assembleur', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       reward('game', { id: 'assembleur', xp: 10 + g.score * 6 });
     } else newTray();
     rerender(false);
@@ -915,6 +920,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest('dictee', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'dictee', xp: 10 + g.score * 6 });
     }
     rerender(false);
@@ -940,6 +946,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest('sons', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'sons', xp: 10 + g.score * 4 });
     }
     rerender(false);
@@ -964,6 +971,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest('clavier', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'clavier', xp: 10 + g.score * 6 });
     }
     rerender(false);
@@ -990,6 +998,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest(g.id, g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: g.id, xp: 10 + g.score * 5 });
     }
     rerender(false);
@@ -1013,6 +1022,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest('prix', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'prix', xp: 10 + g.score * 5 });
     }
     rerender(false);
@@ -1025,6 +1035,7 @@ export const jeuxActions = {
     else {
       g.end = true;
       g.newBest = setBest('proverbes', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'proverbes', xp: 10 + g.score * 5 });
     }
     rerender(false);

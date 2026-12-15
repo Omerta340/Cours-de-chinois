@@ -1,3 +1,4 @@
+import { baoFin } from '../bao-fin.js';
 import { WORDS, CORE, DIALOGUES, GRAMMAR, TONES } from '../data.js';
 import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
@@ -190,6 +191,7 @@ function answer(s, ok, kind, item = null) {
 export function finish(s) {
   if (s.ended) return;
   s.ended = true;
+  baoFin(s.score / (scoredCount(s) || 1));
   const kind = s.serie?.kind;
   // Apprendre ne fatigue pas Bao : seul un duel entre amis lui coûte de l'énergie
   if (s.exam) { finishExam(s); if (kind) onSerieEnd(s); return; }
