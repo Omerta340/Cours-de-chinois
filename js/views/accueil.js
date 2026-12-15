@@ -18,6 +18,7 @@ import { proverbRowHTML } from './explorer.js';
 import { gardenBandHTML } from './jardin.js';
 import { storyRowHTML } from './lecture.js';
 import { termeRowHTML, motRowHTML } from './saison.js';
+import { hardRowHTML } from './mots.js';
 import { resumeHTML } from '../epingles.js';
 import { tx } from '../i18n.js';
 
@@ -37,7 +38,7 @@ export function viewAccueil() {
   return `${installBanner()}${mascotHTML()}`
     + sec(tx('À faire'), `${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}`)
     + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}`)
-    + sec(tx('À découvrir'), `<div class="slim-list">${examRowHTML()}${storyRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
+    + sec(tx('À découvrir'), `<div class="slim-list">${examRowHTML()}${storyRowHTML()}${hardRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
     + resumeHTML();
 }
 

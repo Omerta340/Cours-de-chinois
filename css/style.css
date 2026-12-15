@@ -4616,3 +4616,5 @@ body { font-synthesis-weight: none; }
 .listen-opts { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
 .listen-opts .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .voy-phrase.speaking, .fiche-line.speaking { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+
+.hard-card .btn { margin-top: 8px; }

@@ -1,6 +1,7 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
 import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
-import { levelOf, isMastered, isSeen, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
+import { levelOf, isMastered, isSeen, review, reviewQueue, dueWords, nextNewWords, hardWords } from '../store.js';
+import { newSession } from './quiz.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice } from '../speech.js';
 import { speakResultHTML, micLevel } from './record.js';
@@ -32,8 +33,8 @@ function exampleHTML(w, cls = '') {
 const hskLv = id => (/^hsk[1-6]$/.test(id) ? Number(id[3]) : 0);
 const levelCache = {};
 const levelWords = lv => (levelCache[lv] ||= [...new Map(WORDS.filter(w => hskOf(w.hanzi) === lv).map(w => [w.hanzi, w])).values()]);
-export const themeWords = id => (id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : hskLv(id) ? levelWords(hskLv(id)) : WORDS.filter(w => w.theme === id));
-const themeOf = id => (id === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : hskLv(id) ? { id, name: `HSK ${hskLv(id)}` } : THEMES.find(x => x.id === id));
+export const themeWords = id => (id === 'difficiles' ? hardWords() : id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : hskLv(id) ? levelWords(hskLv(id)) : WORDS.filter(w => w.theme === id));
+const themeOf = id => (id === 'difficiles' ? { id, name: tx('Mes mots difficiles') } : id === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : hskLv(id) ? { id, name: `HSK ${hskLv(id)}` } : THEMES.find(x => x.id === id));
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
@@ -56,7 +57,7 @@ function themeSheetHTML(current, act) {
     return `<button class="theme-tile ${t.id === current ? 'on' : ''}" data-act="${act}" data-id="${t.id}">
       ${themeSeal(t.id, 'tt-icon')}
       <b>${name}</b>
-      <span class="tt-bar"><i style="width:${Math.round((m / ws.length) * 100)}%"></i></span>
+      <span class="tt-bar"><i style="width:${ws.length ? Math.round((m / ws.length) * 100) : 0}%"></i></span>
       <small>${tx('{m}/{n} maîtrisés', { m, n: ws.length })}</small>
     </button>`;
   };
@@ -65,7 +66,7 @@ function themeSheetHTML(current, act) {
   return `
     <div class="sheet-list">
       <h2>${tx('Choisir un thème')}</h2>
-      <div class="theme-grid">${[{ id: 'all', name: tx('Tous'), icon: 'etoile' }, ...THEMES.filter(t => !t.lv)].map(t => tile(t)).join('')}</div>
+      <div class="theme-grid">${[{ id: 'all', name: tx('Tous'), icon: 'etoile' }, { id: 'difficiles', name: tx('Mes mots difficiles') }, ...THEMES.filter(t => !t.lv)].map(t => tile(t)).join('')}</div>
       ${levels.map(lv => {
         const ts = THEMES.filter(t => t.lv === lv), ws = WORDS.filter(w => w.lv === lv);
         return `<details class="coll-more" ${ts.some(t => t.id === current) ? 'open' : ''}>
@@ -99,12 +100,18 @@ listenSource('vocab', () => {
 // Révisions du jour : les mots de la série, à écouter avant ou après
 listenSource('revisions', () => ({ texts: (state.cards?.queue || []).map(w => w.hanzi) }));
 
+// Ligne de l'Accueil, dès 4 mots difficiles
+export function hardRowHTML() {
+  const n = hardWords().length;
+  return n >= 4 ? `<button class="slim-row" data-act="hard-open">${art('cible')}<span><b>${tx('Mes mots difficiles')}</b> · ${tx('{n} mots à retravailler', { n })}</span>${icon('play')}</button>` : '';
+}
+
 export function viewMots() {
   if (state.cards?.source === 'review') return flashcardHTML();
   if (state.vocabMode !== 'cartes') state.vocabMode = 'liste';
   const words = themeWords(state.vocabTheme);
   const mastered = words.filter(isMastered).length;
-  const pct = Math.round((mastered / words.length) * 100);
+  const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;
   const seg = `
     <div class="subnav"><div class="seg">
       <button class="${state.vocabMode === 'liste' ? 'on' : ''}" data-act="vmode" data-mode="liste">${tx('Liste')}</button>
@@ -118,9 +125,19 @@ export function viewMots() {
   // Les longues listes (HSK 5 et 6 : des milliers de mots) s'affichent par tranches de 200
   const shown = state.vocabMore || 200;
   const more = words.length > shown ? `<button class="btn ghost wide" data-act="vocab-more">${tx('Afficher {n} mots de plus', { n: Math.min(200, words.length - shown) })}</button>` : '';
-  const listen = listenHTML('vocab', tx('Écoute seule : mots et exemples à la suite'));
+  const listen = listenHTML('vocab', tx('Écouter mots et exemples'));
   const body = state.vocabMode === 'liste' ? listen + wordList(words.slice(0, shown)) + more : flashcardHTML();
+  if (state.vocabTheme === 'difficiles') return `${seg}${themePicker(state.vocabTheme, 'theme')}${hardHTML(words)}${words.length ? body : ''}`;
   return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
+}
+
+// Mes mots difficiles : explication, et une série d'exercices rien qu'avec eux
+function hardHTML(words) {
+  if (!words.length) return `<div class="card center"><p class="muted">${tx('Aucun mot difficile pour l’instant. Un mot que vous ratez souvent apparaîtra ici, jusqu’à ce que vous le sachiez de nouveau.')}</p></div>`;
+  return `<div class="card hard-card">
+      <p class="small muted">${tx('Les mots que vous ratez le plus en ce moment. Chaque bonne réponse les fait reculer dans la liste.')}</p>
+      ${words.length >= 4 ? `<button class="btn wide" data-act="hard-quiz">${icon('play')} ${tx('S’entraîner sur ces {n} mots', { n: words.length })}</button>` : `<p class="small muted">${tx('Encore {n} mot(s) et l’entraînement s’ouvre.', { n: 4 - words.length })}</p>`}
+    </div>`;
 }
 
 // Thème hors série : ses 3 parties d'exercices
@@ -296,6 +313,13 @@ let speaking = false;
 
 export const motsActions = {
   theme(el) { state.vocabTheme = el.dataset.id; state.vocabMore = 0; closeSheet(); rerender(false); },
+  // Depuis l'Accueil : la liste « Mes mots difficiles »
+  'hard-open'() { state.tab = 'mots'; state.vocabTheme = 'difficiles'; state.vocabMode = 'liste'; state.cards = null; rerender(false); window.scrollTo(0, 0); },
+  'hard-quiz'() {
+    state.quiz.session = newSession(hardWords(), 'hanzi-fr', { diff: state.quiz.diff || 'normal' });
+    state.tab = 'quiz';
+    rerender(false);
+  },
   'vocab-more'() { state.vocabMore = (state.vocabMore || 200) + 200; rerender(); },
   'theme-sheet'(el) { openSheet(themeSheetHTML(el.dataset.current, el.dataset.target)); },
   vmode(el) { state.vocabMode = el.dataset.mode; save('vocabMode', el.dataset.mode); if (state.cards?.source === 'review') state.cards = null; rerender(); },

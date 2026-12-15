@@ -63,6 +63,14 @@ await test('sauvegarde : chiffrée puis relue, les données reviennent à l’id
   await assert.rejects(compte.openKey(blob, 'mauvais-mot'), 'un mauvais mot de passe ne l’ouvre pas');
 });
 
+await test('mots difficiles : deux erreurs de plus que de réussites, et le mot sort quand on le sait', async () => {
+  const { WORDS } = await import('../js/data.js');
+  const w = WORDS[3];
+  store.review(w, false); assert.ok(!store.hardWords().includes(w), 'une erreur ne suffit pas');
+  store.review(w, false); assert.ok(store.hardWords().includes(w), 'deux erreurs : difficile');
+  store.review(w, true); assert.ok(!store.hardWords().includes(w), 'une bonne réponse le fait sortir');
+});
+
 await test('e-mail : la progression est empaquetée puis relue, sans les clés propres à l’appareil', async () => {
   const mail = await import('../js/mail.js');
   mem.set('zhongwen_mailSess', '{"x":1}'); mem.set('zhongwen_cloud', '{"key":"secret"}');

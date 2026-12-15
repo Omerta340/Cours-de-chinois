@@ -26,6 +26,8 @@ export function review(w, ok) {
   if (!progress[w.id]) countNew();
   const e = progress[w.id] || { l: 0, d: t };
   if (ok) { e.l = Math.min(e.l + 1, 6); e.d = t + INTERVALS[e.l]; } else { e.l = 0; e.d = t; }
+  // x : erreurs « en cours » (une bonne réponse en efface une) ; à 2 et plus, le mot est difficile
+  if (!ok) e.x = (e.x || 0) + 1; else if (e.x) e.x--;
   progress[w.id] = e;
   save('progress', progress);
   logActivity(ok);
@@ -38,6 +40,9 @@ export function addToReview(w) {
   save('progress', progress);
   return true;
 }
+
+// Mes mots difficiles : les plus souvent ratés en ce moment, les pires d'abord
+export const hardWords = (n = 40) => WORDS.filter(w => (progress[w.id]?.x || 0) >= 2).sort((a, b) => progress[b.id].x - progress[a.id].x).slice(0, n);
 
 export const dueWords = () => WORDS.filter(w => progress[w.id] && progress[w.id].d <= today());
 
