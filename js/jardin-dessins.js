@@ -275,6 +275,16 @@ export function meteo(time, weather) {
   return s;
 }
 
+// De passage : un animal qui traverse le devant de la scène (de droite à gauche), puis disparaît un long moment
+export const passant = (id, ctx) => `<g class="gd-passe" pointer-events="none">${at(0, 238, `<g class="gd-trot">${drawItem(id, { ...ctx, thumb: true })}</g>`, 1.3)}</g>`;
+// Un oiseau (tourné vers la droite) arrive en volant, se pose, picore, puis repart ; c : [corps, tête et ailes, ventre]
+const oiseau = (c, vol) => `<path d="M-4 -5l-6 -2l1 4z" fill="${c[1]}"/><ellipse cx="0" cy="-5" rx="5" ry="3.6" fill="${c[0]}"/><ellipse cx="1" cy="-3.6" rx="3.4" ry="2" fill="${c[2]}"/>
+  <circle cx="4.4" cy="-8" r="2.8" fill="${c[1]}"/><path d="M7 -8.4l2.2 .8l-2.2 .7z" fill="#e8a030"/><circle cx="5.2" cy="-8.6" r=".6" fill="#111"/>
+  ${vol ? `<path class="gd-flap" d="M-3 -7l1 -7l5 6z" fill="${c[1]}"/>` : `<path d="M-3 -6q3 -2 6 0" stroke="${c[1]}" stroke-width="1.2" fill="none"/>`}`;
+export const MOINEAU = ['#b07a4a', '#7a4a2a', '#efe0c8'], PIGEON = ['#a9b8c8', '#6f7f94', '#dde4ec'];
+export const oiseauPose = (x, y, c, k, d, delay) => `<g class="gd-pose" style="--d:${d}s;--delay:${delay}s" pointer-events="none">${at(x, y, `
+  <g class="gd-pose-vol">${oiseau(c, true)}</g><g class="gd-pose-sol"><ellipse cx="0" cy=".4" rx="5" ry="1.2" fill="url(#gv-ombre)"/><path d="M-.6 -1.6v1.8M1.4 -1.6v1.8" stroke="#c08030" stroke-width=".7"/><g class="gd-peck">${oiseau(c)}</g></g>`, k)}</g>`;
+
 // Reflets de lumière qui scintillent sur l'étang
 export function reflets(time) {
   const r = rnd(time.length * 17), [cx, cy, rx, ry] = EAUX[0], nuit = time === 'nuit';

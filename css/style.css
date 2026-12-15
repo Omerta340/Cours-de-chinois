@@ -4801,3 +4801,34 @@ body { font-synthesis-weight: none; }
 .garden-svg[data-heure="jour"] ellipse[fill^="url(#gv-ombre"] { transform: scaleX(.9); }
 .garden-svg[data-heure="soir"] ellipse[fill^="url(#gv-ombre"] { transform: translateX(-30%) scaleX(1.7); }
 .garden-svg[data-heure="nuit"] ellipse[fill^="url(#gv-ombre"] { opacity: .5; }
+/* De passage : passants, vélos, pousse-pousse, chat, animal du jardin ; oiseaux qui se posent puis repartent ; fumée, drapeaux */
+.vg-passe { animation: vgPasse var(--d, 90s) linear infinite; animation-delay: var(--delay, 0s); }
+.vg-passe.vg-gauche { animation-direction: reverse; }
+@keyframes vgPasse { from { transform: translateX(-70px); } to { transform: translateX(1810px); } }
+.vg-marche { animation: vgMarche .3s ease-in-out infinite alternate; }
+@keyframes vgMarche { to { transform: translateY(-1.2px); } }
+.vg-pied { animation: vgPied .6s ease-in-out infinite alternate; animation-delay: var(--p, 0s); }
+@keyframes vgPied { to { transform: translateY(-2.2px); } }
+.vg-roue { transform-box: fill-box; transform-origin: center; animation: vgTour .8s linear infinite; }
+.vg-fumee { transform-box: fill-box; transform-origin: center; opacity: 0; animation: vgFumee 6s ease-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes vgFumee { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(12px, -46px) scale(2.4); opacity: 0; } }
+.vg-drapeau { transform-box: fill-box; transform-origin: 0 50%; animation: vgDrapeau 1.4s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes vgDrapeau { from { transform: skewY(-7deg); } to { transform: skewY(6deg) scaleX(.88); } }
+.gd-passe { animation: gdPasse 90s linear infinite; animation-delay: -20s; }
+@keyframes gdPasse { 0% { transform: translateX(1660px); } 40%, 100% { transform: translateX(-80px); } }
+.gd-trot { animation: gdTrot .36s ease-in-out infinite alternate; }
+@keyframes gdTrot { to { transform: translateY(-2px); } }
+.gd-pose { opacity: 0; animation: gdPose var(--d, 36s) linear infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdPose {
+  0% { transform: translate(-320px, -160px); opacity: 0; }
+  2% { opacity: 1; }
+  14% { transform: translate(-18px, -12px); animation-timing-function: ease-out; }
+  17%, 66% { transform: translate(0, 0); opacity: 1; }
+  80% { transform: translate(320px, -170px); opacity: 1; }
+  82%, 100% { transform: translate(320px, -170px); opacity: 0; }
+}
+.gd-pose-vol, .gd-pose-sol { animation: gdPoseVol var(--d, 36s) linear infinite; animation-delay: var(--delay, 0s); }
+.gd-pose-sol { animation-name: gdPoseSol; }
+@keyframes gdPoseVol { 0%, 16.9% { opacity: 1; } 17%, 66% { opacity: 0; } 66.1%, 100% { opacity: 1; } }
+@keyframes gdPoseSol { 0%, 16.9% { opacity: 0; } 17%, 66% { opacity: 1; } 66.1%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-marche, .vg-pied, .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }

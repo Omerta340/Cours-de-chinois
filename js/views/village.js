@@ -14,7 +14,7 @@ import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
 import { currentFete } from '../fetes.js';
 import { W, H, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, grain } from '../jardin-dessins.js';
-import { SLOT, VW, BASE, KEEPER_Y, street, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
+import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -166,7 +166,7 @@ function streetSVG() {
   const glows = ctx.lit ? `<g pointer-events="none">${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].map(lueur).join('')}</g>` : '';
   const wide = s => `<g transform="scale(${VW / W} 1)">${s}</g>`; // décor du jardin (largeur W) étiré à la rue
   return `<svg class="garden-svg" data-heure="${time}" viewBox="0 0 ${VW} ${H}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    <rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${parts}${fx.front}${wide(overlay(time) + lumiere(time))}${glows}${grain(VW)}</svg>`;
+    <rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}${parts}${rueVivante(time)}${fx.front}${wide(overlay(time) + lumiere(time))}${glows}${grain(VW)}</svg>`;
 }
 
 const lueur = (g, i) => `<g class="gd-glow" style="--delay:-${(i * 0.37).toFixed(2)}s">${g}</g>`; // lueurs qui vacillent, décalées

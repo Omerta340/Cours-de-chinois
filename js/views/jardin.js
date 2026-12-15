@@ -7,7 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
@@ -357,6 +357,10 @@ function gardenSVG(band = false, view = null) {
   if (own) ground2.push([VOEUX.y, `<g class="gd-el" data-act="garden-wish" role="button" aria-label="${tx('Arbre à vœux')}">${at(VOEUX.x, VOEUX.y, voeux(goalDays(), season))}</g>`]);
   if (v) ground2.push([ITEMS[v.id].y + 0.2, `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>`]);
   ground2.push([222.2, bao(time)]);
+  // De passage : un animal sauvage (un autre que le visiteur), et deux moineaux le jour
+  const sauvages = ['renard', 'herisson', 'ecureuil'].filter(id => id !== v?.id);
+  ground2.push([239, passant(sauvages[today() % sauvages.length], ctx)]);
+  if (time !== 'nuit') ground2.push([239.5, oiseauPose(420, 238, MOINEAU, 1.4, 34, -6) + oiseauPose(1180, 238, MOINEAU, 1.4, 41, -27)]);
   const land = ground2.sort((a, b) => a[0] - b[0]).map(([, svg]) => svg).join('');
   const dec = decorLayer(own ? curDecor() : DECORS[view.decor] ? view.decor : 'lettre', season, time);
   // Lueurs des lumières, posées au-dessus de la teinte du soir et de la nuit (elles suivent leur élément)

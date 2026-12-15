@@ -1,6 +1,6 @@
 // Le village (小镇), dessiné dans le style vif du jardin : une rue de 13 boutiques au pied des montagnes.
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
-import { W, at, toit, tourne } from './jardin-dessins.js';
+import { W, at, toit, tourne, oiseauPose, PIGEON } from './jardin-dessins.js';
 
 const f = n => +n.toFixed(2);
 const HZ = 'style="font-family:var(--hz-font)"';
@@ -26,6 +26,58 @@ export function street(season) {
   for (let x = 13; x < VW; x += 26) s += `<path d="M${x} ${BASE + 11}l-5 29" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
   s += `<path d="M0 ${BASE + 26}H${VW}" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
   return s;
+}
+
+/* ---------- La rue vivante ---------- */
+
+// Derrière les façades : fumée des cuisines, drapeaux sur les toits, linge entre deux maisons
+// bat[i] : l'id de la boutique n° i si elle est construite, sinon false
+export function rueFond(bat, lit) {
+  const top = i => BASE - shopSize(bat[i]).h;
+  const puff = (x, y) => [0, 2, 4].map(d => `<circle class="vg-fumee" style="--delay:-${d + x % 3}s" cx="${x}" cy="${y}" r="6" fill="${lit ? '#8f93a3' : '#cfcac2'}"/>`).join('');
+  const flag = (x, y, d) => at(x, y, `<path d="M0 6V-36" stroke="#6a4a2a" stroke-width="1.6"/><circle cy="-37" r="1.8" fill="#e8b84a"/>
+    <g class="vg-drapeau" style="--delay:-${d}s"><path d="M.8 -35c7 -3 14 3 21 0v13c-7 3-14 -3-21 0z" fill="#d8342a"/><path d="M9 -28.5l2.4 -3l2.4 3l-2.4 3z" fill="#ffd257"/></g>`);
+  const hang = (x, c, d) => at(x, 0, `<g class="gd-wind-hang" style="--delay:-${d}s">${c}</g>`);
+  const linge = (l, r) => `<path d="M${l - 8} 138H${r + 8}" stroke="#8a6a3a" stroke-width="1.2"/>${at(0, 138,
+    hang(l + 9, '<path d="M-5 0h10l3 4l-2 1.4l-1 -1v9h-10v-9l-1 1l-2 -1.4z" fill="#5a9ad8"/>', 0.4)
+    + hang(r - 9, '<path d="M-4 0h8v12h-3l-1 -7l-1 7h-3z" fill="#3a4a7a"/>', 1.9))}`;
+  let s = '';
+  for (const i of [0, 1, 3, 11]) if (bat[i]) s += puff(SLOT(i) + shopSize(bat[i]).w * 0.28, top(i) + 10);
+  for (const i of [6, 8, 10]) if (bat[i]) s += flag(SLOT(i), top(i), i % 4);
+  for (const i of [2, 5]) if (bat[i] && bat[i + 1]) s += linge(SLOT(i) + shopSize(bat[i]).w / 2, SLOT(i + 1) - shopSize(bat[i + 1]).w / 2);
+  return s;
+}
+
+// Devant : passants, vélos, pousse-pousse et chat qui traversent ; pigeons qui se posent, vol d'oiseaux le jour
+const sansOmbre = s => s.replace(/^<ellipse[^>]*\/>/, '');
+const pieds = c => `<ellipse class="vg-pied" cx="-4" cy="0" rx="3" ry="1.5" fill="${c}"/><ellipse class="vg-pied" style="--p:-.6s" cx="4" cy="0" rx="3" ry="1.5" fill="${c}"/>`;
+const marcheur = (kind, apron) => `<g class="vg-marche">${keeper(kind, apron)}</g>${pieds('#5a3a2a')}`;
+const roue = (x, r) => `<g transform="translate(${x} -${r})"><circle r="${r}" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><g class="vg-roue"><path d="M-${r} 0H${r}M0 -${r}V${r}M-${f(r * .7)} -${f(r * .7)}L${f(r * .7)} ${f(r * .7)}M-${f(r * .7)} ${f(r * .7)}L${f(r * .7)} -${f(r * .7)}" stroke="#8a8a8a" stroke-width=".6"/></g></g>`;
+const velo = (kind, c) => `<ellipse cx="0" cy="1" rx="17" ry="2" fill="url(#gv-ombre)"/>${roue(-11, 7)}${roue(11, 7)}
+  <path d="M-11 -7H-3L5 -17H-6L-3 -7M11 -7L6 -21M3 -21h6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>${at(-5, -17, sansOmbre(keeper(kind, c)), 0.7)}`;
+const pousse = (kind, tireur) => `<ellipse cx="2" cy="1" rx="34" ry="2.4" fill="url(#gv-ombre)"/><path d="M2 -14L30 -10" stroke="#6a4a2a" stroke-width="1.6"/>
+  <path d="M-22 -14c-2 -22 8 -34 22 -30c-10 4 -14 14 -12 30z" fill="#3a2a2a"/>${at(-6, -12, sansOmbre(keeper(kind, '#d86a8a')), 0.72)}<path d="M-18 -10h22v-6h-22z" fill="#b8322a"/>${roue(-6, 11)}
+  ${at(36, 0, marcheur(tireur, '#f4efe6'), 0.88)}`;
+const chat = `<ellipse cx="0" cy="1" rx="10" ry="1.6" fill="url(#gv-ombre)"/><path class="gd-tail" d="M-8 -6c-5 -2 -6 -8 -3 -11" stroke="#f0a040" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path class="vg-pied" d="M-6 -4v4M5 -4v4" stroke="#e0903a" stroke-width="2" stroke-linecap="round"/><path class="vg-pied" style="--p:-.6s" d="M-3 -4v4M8 -4v4" stroke="#f5a94a" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-6" rx="9" ry="4.2" fill="#f5a94a"/><path d="M-3 -9.6v3M0 -10v3M3 -9.6v3" stroke="#d9822a" stroke-width="1"/>
+  <circle cx="8.6" cy="-10" r="4.2" fill="#f5a94a"/><path d="M5.6 -12.6l.4 -4l2.6 2.4zM9.4 -13.4l2.6 -3l.6 3.6z" fill="#f5a94a"/><circle cx="10.6" cy="-10.6" r=".8" fill="#2b2b2b"/><path d="M12.4 -9l.6 .4" stroke="#ff8fa8"/>`;
+const vol = '<path class="gd-flap" d="M-4 0q2 -2 4 0q2 -2 4 0" stroke="#4a4a5a" stroke-width="1.2" fill="none"/>';
+// (une fonction : les marchands sont définis plus bas) [dessin, y, échelle, durée (s), retard (s), vers la gauche]
+const PASSAGES = () => [
+  [marcheur('chien', '#4a8a5a'), 232, 0.8, 96, 10, false],
+  [marcheur('lapin', '#c0583a'), 233, 0.8, 104, 62, true],
+  [velo('canard', '#2f7fc1'), 235, 0.9, 34, 5, false],
+  [marcheur('cochon', '#7a5ac0'), 236, 0.9, 90, 40, true],
+  [pousse('chevre', 'ours'), 238, 0.95, 70, 22, false],
+  [velo('singe', '#d8342a'), 239, 0.95, 38, 24, true],
+  [chat, 239, 1, 80, 52, false],
+];
+export function rueVivante(time) {
+  const passe = ([g, y, k, d, delay, gauche]) => `<g class="vg-passe${gauche ? ' vg-gauche' : ''}" style="--d:${d}s;--delay:-${delay}s">${at(0, y, gauche ? `<g transform="scale(-1 1)">${g}</g>` : g, k)}</g>`;
+  const jour = time !== 'nuit';
+  return `<g pointer-events="none">${PASSAGES().map(passe).join('')}${jour ? passe([[0, 9, 20, 26, 33].map((x, i) => at(x, i % 2 * 6, vol, 1.2)).join(''), 46, 1, 44, 8, false]) : ''}
+    ${jour ? oiseauPose(470, 222, PIGEON, 1.4, 36, -4) + oiseauPose(1010, 224, PIGEON, 1.4, 43, -25) : ''}</g>`;
 }
 
 /* ---------- Une façade de boutique ---------- */
