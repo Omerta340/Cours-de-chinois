@@ -6,7 +6,7 @@ JSON sur la sortie standard = entrée modifiée, contexte ajouté ou message pou
   Read d'une image de plus de 1000 px -> copie réduite
   Grep -> 40 résultats au plus ; mode contenu bloqué (skill lire, qui coupe les longues lignes)
   git diff/log/show, grep -r, rg, find, ls -R qui afficheraient plus de 200 lignes ou 20 Ko -> bloqué
-  Edit/Write d'un .js -> node --check, puis textes sans traduction
+  Edit/Write d'un .js -> node --check (en module dans js/), puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
   Fin de réponse -> rappel s'il reste du travail non publié ; alerte si la conversation dépasse 150 000 jetons
   Début de session -> derniers changements
@@ -206,7 +206,11 @@ def code(e):
     f = os.path.realpath(e.get('tool_input', {}).get('file_path', ''))
     if not f.endswith(('.js', '.mjs')) or not os.path.isfile(f):
         return None
-    r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+    app = f.startswith(os.path.join(ROOT, 'js') + os.sep)
+    # les fichiers de l'app sont des modules : vérifiés comme tels (doublons de const, import mal placé…)
+    with open(f, 'rb') as src:
+        r = subprocess.run(['node', '--input-type=module', '--check'] if app else ['node', '--check', f],
+                           stdin=src if app else None, capture_output=True, text=True)
     if r.returncode:
         return 'Erreur de syntaxe :\n' + '\n'.join(r.stderr.strip().splitlines()[:6])
     if not f.startswith(os.path.join(ROOT, 'js') + os.sep) or os.sep + 'i18n' + os.sep in f:
