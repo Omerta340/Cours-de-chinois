@@ -2594,4 +2594,12 @@ export default {
   "Seulement les caractères, sans tout agrandir": "Only the characters, without enlarging everything",
   "Écoute seule : mots et exemples à la suite": "Listen only: words and examples in a row",
   "Arrêter l’écoute": "Stop listening",
+  "Rappel quotidien": "Daily reminder",
+  "Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.": "On iPhone: add the app to your Home Screen (Share › Add to Home Screen), then open it from its icon.",
+  "Pas disponible sur ce navigateur.": "Not available in this browser.",
+  "Une notification si vous n’avez pas encore ouvert l’app ce jour-là": "A notification if you haven’t opened the app yet that day",
+  "{h} h": "{h}:00",
+  "Rappel désactivé.": "Reminder turned off.",
+  "Rappel chaque jour à {h} h.": "Reminder every day at {h}:00.",
+  "Notifications refusées : autorisez-les dans les réglages du téléphone.": "Notifications blocked: allow them in your phone settings.",
 };

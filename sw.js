@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-2e201add87';
+const CACHE = 'zhongwen-66e07f1145';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
@@ -82,4 +82,14 @@ self.addEventListener('fetch', e => {
       return c ? ranged(e.request, c) : Response.error();
     }
   })());
+});
+
+// Rappel quotidien (envoyé par le serveur, voir js/rappel.js)
+self.addEventListener('push', e => {
+  const d = (() => { try { return e.data.json(); } catch { return {}; } })();
+  e.waitUntil(self.registration.showNotification(d.title || 'Zhōngwén', { body: d.body || '', icon: './icons/icon-192.png', badge: './icons/icon-192.png', tag: 'rappel' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => (list[0] ? list[0].focus() : self.clients.openWindow('./'))));
 });

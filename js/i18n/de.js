@@ -2594,4 +2594,12 @@ export default {
   "Seulement les caractères, sans tout agrandir": "Nur die Zeichen, ohne alles zu vergrößern",
   "Écoute seule : mots et exemples à la suite": "Nur zuhören: Wörter und Beispiele nacheinander",
   "Arrêter l’écoute": "Zuhören beenden",
+  "Rappel quotidien": "Tägliche Erinnerung",
+  "Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.": "Auf dem iPhone: Füge die App zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne sie über ihr Symbol.",
+  "Pas disponible sur ce navigateur.": "In diesem Browser nicht verfügbar.",
+  "Une notification si vous n’avez pas encore ouvert l’app ce jour-là": "Eine Benachrichtigung, wenn du die App an diesem Tag noch nicht geöffnet hast",
+  "{h} h": "{h} Uhr",
+  "Rappel désactivé.": "Erinnerung ausgeschaltet.",
+  "Rappel chaque jour à {h} h.": "Erinnerung täglich um {h} Uhr.",
+  "Notifications refusées : autorisez-les dans les réglages du téléphone.": "Benachrichtigungen blockiert: Erlaube sie in den Einstellungen des Telefons.",
 };

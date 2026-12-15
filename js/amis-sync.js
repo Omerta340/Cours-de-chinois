@@ -17,7 +17,7 @@ export function secret() {
   return s;
 }
 
-async function rpc(name, body, keepalive = false) {
+export async function rpc(name, body, keepalive = false) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {

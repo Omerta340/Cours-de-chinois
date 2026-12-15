@@ -40,7 +40,7 @@ async function token() {
 
 /* ---------- La progression, en un seul texte ---------- */
 
-const SKIP = new Set(['cloud', 'mailSess', 'amisSync', 'amiPublished', 'duels', 'duelsNoms']); // propres à l'appareil ou recopiés du serveur
+const SKIP = new Set(['cloud', 'mailSess', 'rappel', 'amisSync', 'amiPublished', 'duels', 'duelsNoms']); // propres à l'appareil ou recopiés du serveur
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 const stream = async (bytes, tr) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(tr)).arrayBuffer());
 

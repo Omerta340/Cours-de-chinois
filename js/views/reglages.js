@@ -5,6 +5,7 @@ import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, curren
 import { tx, LANGS, lang, lower } from '../i18n.js';
 import { compteHTML } from './profil.js';
 import { cloudActive } from './compte.js';
+import { rappelPossible, rappelHeure, rappelActiver, rappelCouper } from '../rappel.js';
 
 const choice = (key, values, fmt = v => v) => `
   <div class="seg compact">${values.map(v =>
@@ -156,6 +157,7 @@ const CATS = [
       const diff = load('diff', 'normal');
       return row(tx('Objectif du jour'), tx('Réponses par jour pour prolonger votre série'), '', choice('goal', [10, 20, 30, 50], v => `${v}`))
         + row(tx('Nouveaux mots par jour'), tx('Ajoutés aux révisions du jour'), '', choice('newPerDay', [5, 10, 15, 20], v => `${v}`))
+        + rappelRow()
         + row(tx('Difficulté de l’entraînement'), tx('Onglet S’exercer › Entraînement'), '', `<div class="seg compact">${DIFFICULTIES.map(d =>
           `<button class="${diff === d.id ? 'on' : ''}" data-act="set-diff" data-id="${d.id}">${d.name}</button>`).join('')}</div>`);
     },
@@ -222,6 +224,14 @@ function settingsHTML() {
 // Ouvre les réglages sur le sommaire, ou directement sur une catégorie
 export function openSettings(cat = null) { current = cat; openSheet(settingsHTML()); }
 
+// Rappel quotidien : une notification à l'heure choisie, les jours où l'app n'a pas été ouverte
+function rappelRow() {
+  if (!rappelPossible()) return row(tx('Rappel quotidien'), /iPhone|iPad/.test(navigator.userAgent) ? tx('Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.') : tx('Pas disponible sur ce navigateur.'));
+  const h = rappelHeure();
+  return row(tx('Rappel quotidien'), tx('Une notification si vous n’avez pas encore ouvert l’app ce jour-là'), '', `<div class="seg compact">${[null, 9, 12, 18, 20].map(v =>
+    `<button class="${h === v ? 'on' : ''}" data-act="set-rappel" data-h="${v ?? ''}">${v === null ? tx('Non') : tx('{h} h', { h: v })}</button>`).join('')}</div>`);
+}
+
 // Redessine le panneau sans perdre la position de défilement
 function refresh() {
   const y = $('.sheet-panel').scrollTop;
@@ -256,6 +266,16 @@ export const reglagesActions = {
     settings.lang = el.dataset.lang;
     saveSettings();
     location.reload(); // l'app redémarre dans la nouvelle langue
+  },
+  async 'set-rappel'(el) {
+    const h = el.dataset.h === '' ? null : Number(el.dataset.h);
+    try {
+      if (h === null) await rappelCouper(); else await rappelActiver(h);
+      toast(h === null ? tx('Rappel désactivé.') : tx('Rappel chaque jour à {h} h.', { h }));
+    } catch (e) {
+      toast(e?.message === 'refus' ? tx('Notifications refusées : autorisez-les dans les réglages du téléphone.') : tx('Pas de connexion : réessayez dans un moment.'));
+    }
+    refresh();
   },
   'set-diff'(el) { save('diff', el.dataset.id); state.quiz.diff = el.dataset.id; refresh(); },
   'settings-shop'() { openShop('couleurs'); },

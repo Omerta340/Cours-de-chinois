@@ -199,3 +199,51 @@ grant select, insert, update on public.sauvegardes_mail to authenticated;
 create policy sm_lire on public.sauvegardes_mail for select to authenticated using ((select auth.uid()) = user_id);
 create policy sm_creer on public.sauvegardes_mail for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy sm_maj on public.sauvegardes_mail for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- ============================================================================
+-- Rappel quotidien par notification (js/rappel.js, supabase/functions/rappel-quotidien)
+-- Prérequis : déployer la fonction rappel-quotidien (sans vérification JWT : elle vérifie elle-même l'en-tête x-cle),
+-- puis remplir rappel_config avec vapid_public (la même que RAPPEL_CLE dans js/config.js), vapid_private et cron (texte au hasard).
+-- ============================================================================
+create table if not exists public.rappels (
+  endpoint text primary key check (length(endpoint) < 1000 and endpoint like 'https://%'),
+  abo jsonb not null check (pg_column_size(abo) < 4000),
+  heure smallint not null check (heure between 0 and 23),
+  decalage smallint not null check (decalage between -840 and 840),
+  langue text not null default 'fr' check (langue in ('fr','en','es','de')),
+  vu timestamptz not null default now(),
+  envoye date
+);
+alter table public.rappels enable row level security;
+revoke all on public.rappels from anon, authenticated;
+
+create table if not exists public.rappel_config (nom text primary key, valeur text not null);
+alter table public.rappel_config enable row level security;
+revoke all on public.rappel_config from anon, authenticated;
+
+create or replace function public.rappel_inscrire(p_abo jsonb, p_heure int, p_decalage int, p_langue text)
+returns void language sql security definer set search_path = '' as $$
+  insert into public.rappels (endpoint, abo, heure, decalage, langue, vu)
+  values (p_abo->>'endpoint', p_abo, p_heure, p_decalage, p_langue, now())
+  on conflict (endpoint) do update set abo = excluded.abo, heure = excluded.heure, decalage = excluded.decalage, langue = excluded.langue, vu = now();
+$$;
+create or replace function public.rappel_vu(p_endpoint text, p_decalage int)
+returns void language sql security definer set search_path = '' as $$
+  update public.rappels set vu = now(), decalage = p_decalage where endpoint = p_endpoint;
+$$;
+create or replace function public.rappel_retirer(p_endpoint text)
+returns void language sql security definer set search_path = '' as $$
+  delete from public.rappels where endpoint = p_endpoint;
+$$;
+revoke all on function public.rappel_inscrire(jsonb, int, int, text), public.rappel_vu(text, int), public.rappel_retirer(text) from public;
+grant execute on function public.rappel_inscrire(jsonb, int, int, text), public.rappel_vu(text, int), public.rappel_retirer(text) to anon, authenticated;
+
+create extension if not exists pg_net schema extensions;
+create extension if not exists pg_cron;
+-- Chaque heure : la fonction envoie les rappels dont c'est l'heure (remplacer <projet> par l'identifiant du projet)
+select cron.schedule('rappel-quotidien', '0 * * * *', $$
+  select net.http_post(
+    url := 'https://<projet>.supabase.co/functions/v1/rappel-quotidien',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cle', (select valeur from public.rappel_config where nom = 'cron')),
+    body := '{}'::jsonb);
+$$);

@@ -2594,4 +2594,12 @@ export default {
   "Seulement les caractères, sans tout agrandir": "Solo los caracteres, sin agrandar todo",
   "Écoute seule : mots et exemples à la suite": "Solo escuchar: palabras y ejemplos seguidos",
   "Arrêter l’écoute": "Detener la escucha",
+  "Rappel quotidien": "Recordatorio diario",
+  "Sur iPhone : ajoutez l’app à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-la depuis son icône.": "En iPhone: añade la app a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y ábrela desde su icono.",
+  "Pas disponible sur ce navigateur.": "No disponible en este navegador.",
+  "Une notification si vous n’avez pas encore ouvert l’app ce jour-là": "Una notificación si aún no has abierto la app ese día",
+  "{h} h": "{h} h",
+  "Rappel désactivé.": "Recordatorio desactivado.",
+  "Rappel chaque jour à {h} h.": "Recordatorio cada día a las {h} h.",
+  "Notifications refusées : autorisez-les dans les réglages du téléphone.": "Notificaciones bloqueadas: permítelas en los ajustes del teléfono.",
 };

@@ -37,6 +37,7 @@ import { amisActions, readFriendLink, syncFriends, publishMine } from './views/a
 import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile, initCloud } from './views/compte.js';
 import { initMail } from './mail.js';
+import { initRappel } from './rappel.js';
 import { semaineActions, trackWeek } from './views/semaine.js';
 import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
@@ -313,6 +314,7 @@ document.addEventListener('visibilitychange', () => {
 refreshUnlocks();
 initCloud(); // sauvegarde en ligne automatique
 initMail(); // sauvegarde liée à l'e-mail
+initRappel(); // rappel quotidien : l'app a été ouverte aujourd'hui
 setTimeout(flushReveals, 1800); // trésors découverts (exploits déjà accomplis, trouvailles en attente)
 setTimeout(() => import('./horsligne.js').then(m => m.syncPack()).catch(() => {}), 6000); // sons et tracés du voyage changés depuis : retéléchargés seuls
 initChartTips();

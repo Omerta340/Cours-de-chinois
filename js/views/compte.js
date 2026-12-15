@@ -320,10 +320,11 @@ export async function readKeyFile(input) {
 function restore(obj, who, asked = false) {
   if (!asked && !confirm(tx('Remplacer la progression de cet appareil par celle de {qui} ?', { qui: who }))) return;
   running = true; clearTimeout(timer); // plus aucun envoi : il partirait avec la clé de l'ancien compte
-  const mailKeep = localStorage.getItem('zhongwen_mailSess');
+  // Propres à cet appareil : la session e-mail et l'abonnement au rappel restent ceux d'ici
+  const keep = ['zhongwen_mailSess', 'zhongwen_rappel'].map(k => [k, localStorage.getItem(k)]);
   Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
   Object.entries(obj.data).forEach(([k, v]) => { if (k.startsWith('zhongwen_')) localStorage.setItem(k, v); });
-  if (mailKeep) localStorage.setItem('zhongwen_mailSess', mailKeep);
+  keep.forEach(([k, v]) => (v ? localStorage.setItem(k, v) : localStorage.removeItem(k)));
   location.reload();
 }
 
