@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
 Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
-  Read sans limit sur un gros fichier -> bloqué (utiliser le skill lire)
+  Read sans limit, ou cat affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
   Edit/Write d'un .js -> node --check, puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
   Fin de réponse -> rappel s'il reste du travail non publié
   garde.py test   auto-vérification"""
-import base64, json, os, re, subprocess, sys, tempfile
+import base64, glob, json, os, re, shlex, subprocess, sys, tempfile
 
 ROOT = os.path.realpath(os.environ.get('CLAUDE_PROJECT_DIR') or os.path.join(os.path.dirname(__file__), '..', '..'))
 MAX_LIGNES, MAX_OCTETS = 400, 40_000
@@ -43,16 +43,44 @@ def secrets(texte):
     return sorted(set(t))
 
 
-def lecture(e):
-    ti = e.get('tool_input', {})
-    f = ti.get('file_path', '')
-    if ti.get('limit') or not os.path.isfile(f) or f.lower().endswith(IMAGES):
+def gros(f):
+    if not os.path.isfile(f) or f.lower().endswith(IMAGES):
         return None
     with open(f, 'rb') as h:
         lignes = sum(1 for _ in h)
     taille = os.path.getsize(f)
     if lignes > MAX_LIGNES or taille > MAX_OCTETS:
         return f'Gros fichier ({lignes} lignes, {taille // 1000} Ko) : utilise le skill lire (plan, voir, cherche) ou Read avec offset et limit.'
+
+
+def lecture(e):
+    ti = e.get('tool_input', {})
+    return None if ti.get('limit') else gros(ti.get('file_path', ''))
+
+
+def chats(e):
+    """cat d'un gros fichier affiché en entier ; permis s'il part dans un tube (| head) ou un fichier (>)."""
+    try:
+        lx = shlex.shlex(e.get('tool_input', {}).get('command', '').replace('\n', ' ; '), posix=True, punctuation_chars=True)
+        lx.whitespace_split = True
+        seg, cwd = [], e.get('cwd') or ROOT
+        for t in list(lx) + [';']:
+            if t not in (';', '&&', '||', '&', '(', ')'):
+                seg.append(t)
+                continue
+            sortie = any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
+            if seg[:1] == ['cat'] and not sortie:
+                for a in seg[1:]:
+                    for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
+                        if (m := gros(f)):
+                            return 'cat : ' + m
+            seg = []
+    except Exception:  # commande illisible (heredoc, guillemets) : on laisse passer
+        return None
+
+
+def commande(e):
+    return chats(e) or envoi(e)
 
 
 def code(e):
@@ -101,7 +129,7 @@ def publication(e):
                 'Travail fini : lance le skill publier. Sinon (question en attente), ignore ce rappel.')
 
 
-ACTIONS = {('PreToolUse', 'Read'): lecture, ('PreToolUse', 'Bash'): envoi, ('PostToolUse', 'Edit'): code,
+ACTIONS = {('PreToolUse', 'Read'): lecture, ('PreToolUse', 'Bash'): commande, ('PostToolUse', 'Edit'): code,
            ('PostToolUse', 'Write'): code, ('PostToolUse', 'MultiEdit'): code, ('Stop', None): publication}
 
 
@@ -121,6 +149,9 @@ def test():
         assert lecture({'tool_input': {'file_path': gros}}) and not lecture({'tool_input': {'file_path': gros, 'limit': 50}})
         assert not lecture({'tool_input': {'file_path': petit}})
         assert 'syntaxe' in code({'tool_input': {'file_path': faux}})
+        bash = lambda c: commande({'tool_input': {'command': c}, 'cwd': d})
+        assert bash('cat gros.txt') and bash('cd /tmp && cat -n ' + gros) and bash('cat gros.txt 2>/dev/null') and bash('cat g*.txt')
+        assert not (bash('cat gros.txt | head -5') or bash('cat gros.txt > copie') or bash('cat petit.txt') or bash("cat > f <<'EOF'\nl'été\nEOF"))
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
         assert r.returncode == 2 and 'Gros fichier' in r.stderr
@@ -139,7 +170,7 @@ if __name__ == '__main__':
     try:
         msg = action(e) if action else None
     except Exception as err:  # la vérification des secrets bloque si elle plante ; les autres laissent passer
-        msg = f'Vérification des secrets impossible : {err}' if action is envoi else None
+        msg = f'Vérification des secrets impossible : {err}' if action is commande else None
     if msg:
         print(msg, file=sys.stderr)
         sys.exit(2)
