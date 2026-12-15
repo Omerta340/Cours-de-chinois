@@ -2584,4 +2584,10 @@ export default {
   "Histoire, mythologie et superstitions": "History, mythology and superstitions",
   "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>My pins</b> · saved words, dishes and cities",
   "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>My passport</b> · a stamp for each city reached",
+  "Mots et tons": "Words and tones",
+  "Vocabulaire, règles et sons": "Vocabulary, rules and sounds",
+  "Écrire et construire": "Write and build",
+  "Caractères, grammaire et calligraphie": "Characters, grammar and calligraphy",
+  "Lire et réviser": "Read and review",
+  "Histoires et fiches des unités": "Stories and unit sheets",
 };

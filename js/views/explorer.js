@@ -21,13 +21,9 @@ const CATS = [
     ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')],
   ] },
   { id: 'lib', title: tx('Bibliothèque'), items: [
-    ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
-    ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
-    ['caracteres', 'caractere', tx('Caractères'), tx('Construction et clés')],
-    ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')],
-    ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
-    ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
-    ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
+    ['mots-tons', 'livre', tx('Mots et tons'), tx('Vocabulaire, règles et sons')],
+    ['caracteres', 'caractere', tx('Écrire et construire'), tx('Caractères, grammaire et calligraphie')],
+    ['lire', 'histoires', tx('Lire et réviser'), tx('Histoires et fiches des unités')],
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
     ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux, jeu de rôle et duels')],
@@ -45,6 +41,8 @@ const CATS = [
 ];
 // Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
 const HUBS = {
+  'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')]]],
+  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
   monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
   legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
 };
@@ -55,7 +53,9 @@ const GROUPS = [
   { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
   { id: 'culture', title: tx('Culture'), cats: ['culture'] },
 ];
-const ITEMS = [...CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id }))), ...Object.values(HUBS).flatMap(([, its]) => its.map(it => ({ it, cat: 'monde' })))];
+const ITEMS = [...CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id }))), ...Object.values(HUBS).flatMap(([, its]) => its.map(it => ({ it, cat: 'monde' }))),
+  // onglets de « Écrire et construire », trouvables par la recherche
+  { it: ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')], cat: 'lib' }, { it: ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')], cat: 'lib' }];
 const itemOf = to => ITEMS.find(x => x.it[0] === to);
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
@@ -269,6 +269,8 @@ const openHub = id => {
 const SHEETS = {
   monde: () => openHub('monde'),
   legendes: () => openHub('legendes'),
+  'mots-tons': () => openHub('mots-tons'),
+  lire: () => openHub('lire'),
   epingles: openPins,
   passeport: openPassport,
   zodiaque: openZodiac,
@@ -321,7 +323,7 @@ export const explorerActions = {
   'ex-cat'(el) { state.exCat = el.dataset.id; save('exGroupe', state.exCat); rerender(); window.scrollTo(0, 0); },
   explore(el) {
     const to = el.dataset.to;
-    if (to !== 'monde' && to !== 'legendes' && $('#sheet')?.classList.contains('open')) closeSheet(); // venu d'une tuile regroupée
+    if (!HUBS[to] && $('#sheet')?.classList.contains('open')) closeSheet(); // venu d'une tuile regroupée
     if (SHEETS[to]) { SHEETS[to](); return; }
     ROUTES[to]?.();
     rerender(false);

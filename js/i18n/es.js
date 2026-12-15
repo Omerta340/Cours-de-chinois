@@ -2584,4 +2584,10 @@ export default {
   "Histoire, mythologie et superstitions": "Historia, mitología y supersticiones",
   "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>Mis chinchetas</b> · palabras, platos y ciudades guardados",
   "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>Mi pasaporte</b> · un sello por ciudad alcanzada",
+  "Mots et tons": "Palabras y tonos",
+  "Vocabulaire, règles et sons": "Vocabulario, reglas y sonidos",
+  "Écrire et construire": "Escribir y construir",
+  "Caractères, grammaire et calligraphie": "Caracteres, gramática y caligrafía",
+  "Lire et réviser": "Leer y repasar",
+  "Histoires et fiches des unités": "Historias y fichas de unidades",
 };

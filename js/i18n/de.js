@@ -2584,4 +2584,10 @@ export default {
   "Histoire, mythologie et superstitions": "Geschichte, Mythologie und Aberglaube",
   "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>Meine Pins</b> · gemerkte Wörter, Gerichte und Städte",
   "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>Mein Reisepass</b> · ein Stempel pro erreichter Stadt",
+  "Mots et tons": "Wörter und Töne",
+  "Vocabulaire, règles et sons": "Vokabeln, Regeln und Klänge",
+  "Écrire et construire": "Schreiben und aufbauen",
+  "Caractères, grammaire et calligraphie": "Zeichen, Grammatik und Kalligrafie",
+  "Lire et réviser": "Lesen und wiederholen",
+  "Histoires et fiches des unités": "Geschichten und Einheitenblätter",
 };
