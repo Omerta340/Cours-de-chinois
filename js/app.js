@@ -213,6 +213,8 @@ document.addEventListener('click', e => {
   if (!fn) return;
   e.stopPropagation();
   noteResume(el);
+  // Recherche de l'en-tête : la fiche se ferme ; une page s'ouvre dans l'onglet Explorer (mot et ville restent des fiches)
+  if (el.closest('#gs-results')) { closeSheet(); if (el.dataset.act !== 'word' && el.dataset.act !== 'city-open') state.tab = 'explorer'; }
   fn(el);
 });
 
@@ -289,6 +291,7 @@ state.tab = 'accueil';
 // Les libellés fixes de la page, dans la langue choisie
 $('#coins-btn').setAttribute('aria-label', tx('Boutique'));
 $('.gear').setAttribute('aria-label', tx('Réglages'));
+$('.search-btn').setAttribute('aria-label', tx('Rechercher'));
 $('.tabbar').setAttribute('aria-label', tx('Navigation'));
 $('.sheet-x').setAttribute('aria-label', tx('Fermer'));
 render(false);

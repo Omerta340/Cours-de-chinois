@@ -190,6 +190,7 @@ function resultsHTML(raw) {
 
 // À chaque lettre : seuls les résultats changent (le champ garde le clavier)
 export function onExploreSearch(el) {
+  if (el.closest('#sheet')) { $('#gs-results').innerHTML = el.value ? resultsHTML(el.value) : ''; return; } // recherche de l'en-tête
   state.exQ = el.value;
   const res = document.getElementById('ex-results'), pins = document.getElementById('ex-pins');
   if (!res || !pins) return;
@@ -303,6 +304,11 @@ function recueilHTML() {
 }
 
 export const explorerActions = {
+  // Loupe de l'en-tête : la même recherche qu'Explorer, depuis n'importe quel écran
+  'search-open'() {
+    openSheet(`<div class="gsearch"><label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label><div id="gs-results"></div></div>`);
+    $('.gsearch input').focus();
+  },
   'proverbe-open'() {
     collect(todayIndex());
     openSheet(`<div class="sheet-body">${proverbCard()}${recueilButtons()}</div>`);

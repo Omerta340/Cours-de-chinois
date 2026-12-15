@@ -44,6 +44,11 @@ for (const g of await page.$$eval('.ex-chip', els => els.map(e => e.dataset.id))
     }
   }
 }
+// Loupe de l'en-tête : chercher depuis l'Accueil, puis ouvrir chaque sorte de résultat
+for (const [q, act] of [['canard', 'cui-open'], ['bei', 'word'], ['pekin', 'city-open']]) {
+  await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type(q); await wait(300);
+  await click(`#gs-results .ex-res[data-act="${act}"]`, `résultat ${act} pour « ${q} »`);
+}
 await b.close();
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }
 console.log(`Navigation : ${clicks} touches, aucune erreur.`);

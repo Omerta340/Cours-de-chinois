@@ -1559,6 +1559,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 :root[data-fete] .topbar::before {
   content: ""; position: absolute; right: 64px; top: calc(6px + env(safe-area-inset-top)); width: 54px; height: 24px;
   background: var(--fete-deco, none) center / 24px 24px space; animation: bob 3s ease-in-out infinite;
+  pointer-events: none; /* décor : ne bloque pas les boutons dessous */
 }
 
 /* Carte du voyage */
@@ -4595,3 +4596,14 @@ body { font-synthesis-weight: none; }
 .listen-all svg { width: 18px; height: 18px; }
 .listen-all.on { border-color: var(--accent); color: var(--accent); }
 .word-list > li.speaking { background: var(--accent-soft); border-radius: 12px; }
+
+/* Loupe de l'en-tête (recherche globale) */
+.topbar .search-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); background: var(--surface); box-shadow: var(--shadow); flex: none; margin-left: auto; }
+.topbar .search-btn .ic { width: 20px; height: 20px; }
+.topbar .search-btn + .gear { margin-left: 6px; }
+.topbar .search-btn:active { transform: scale(.95); }
+.gsearch { padding-top: 6px; }
+.gsearch .ex-search { margin-right: 44px; }
+.gsearch .ex-res { width: 100%; }
+.topbar .search-btn, .topbar .search-btn + .gear { width: 36px; height: 36px; }
+.topbar .search-btn + .gear { margin-left: 4px; }
