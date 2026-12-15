@@ -42,6 +42,7 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
     localStorage.setItem('zhongwen_village', JSON.stringify(v));
   });
   fs.mkdirSync(C.sortie, { recursive: true });
+  const planche = [];
   for (const e of C.ecrans) {
     await page.goto(url); await page.waitForTimeout(1200);
     await page.evaluate(async ([e, sec]) => {
@@ -65,9 +66,9 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
     if (C.avant) { await page.evaluate(`(async () => { ${C.avant} })()`); await page.waitForTimeout(700); }
     const nom = e + (C.sombre ? '-sombre' : '') + (C.langue ? '-' + C.langue : '');
     const img = path.join(C.sortie, nom + '.png');
-    await page.screenshot({ path: img, fullPage: C.plein });
+    if (!C.texte) planche.push({ b: (await page.screenshot({ path: img, fullPage: C.plein })).toString('base64'), w: C.largeur });
     const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    let ligne = `${e} : ${img} (débordement ${ov})`;
+    let ligne = `${e} : ${C.texte ? 'texte' : img} (débordement ${ov})`;
     if (C.large && SVG[e]) {
       const ok = await page.evaluate(sel => {
         const s = document.querySelector(sel); if (!s) return false;
@@ -79,11 +80,24 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
       if (ok) {
         await page.waitForTimeout(500);
         const big = path.join(C.sortie, nom + '-large.png');
-        await page.locator('#apercu-large').screenshot({ path: big });
+        planche.push({ b: (await page.locator('#apercu-large').screenshot({ path: big })).toString('base64'), w: 1600 });
         ligne += ` + ${big}`;
       } else ligne += ' (décor introuvable)';
     }
     console.log(ligne);
+    // Texte visible (fiche ouverte, sinon la vue) : bien moins cher qu'une image pour vérifier un contenu
+    if (C.texte) console.log((await page.evaluate(() => (document.querySelector('#sheet.open #sheet-content') || document.querySelector('#view')).innerText))
+      .split('\n').map(l => l.trim()).filter(Boolean).join(' | ').slice(0, 1500));
+  }
+  // Une seule image pour tout voir, à moitié de taille : une lecture au lieu de plusieurs
+  if (C.planche && planche.length) {
+    const p2 = await ctx.newPage();
+    await p2.setViewportSize({ width: 1600, height: 400 });
+    await p2.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;background:#fff">${planche.map(x => `<img src="data:image/png;base64,${x.b}" width="${x.w / 2}">`).join('')}</body>`);
+    await p2.waitForTimeout(300);
+    const pl = path.join(C.sortie, 'planche.png');
+    await p2.screenshot({ path: pl, fullPage: true });
+    console.log('planche :', pl);
   }
   console.log(errs.size ? 'erreurs :\n- ' + [...errs].join('\n- ') : 'erreurs : aucune');
   await b.close();
@@ -106,6 +120,8 @@ p.add_argument('--avant')
 p.add_argument('--calme', action='store_true')
 p.add_argument('--plein', action='store_true')
 p.add_argument('--large', action='store_true')
+p.add_argument('--texte', action='store_true')
+p.add_argument('--planche', action='store_true')
 a = p.parse_args()
 ecrans = [e.strip() for e in a.ecrans.split(',') if e.strip()]
 bad = [e for e in ecrans if e not in ECRANS]

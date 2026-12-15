@@ -28,6 +28,12 @@ Options :
 | `--calme` | coupe les animations (images stables) |
 | `--plein` | capture toute la page, pas seulement l'écran |
 | `--large` | jardin, village, yeshi : aussi le décor entier en une image (`<écran>-large.png`) |
+| `--texte` | pas d'image : affiche le texte visible de l'écran (le moins cher) |
+| `--planche` | réunit toutes les images en une seule, à moitié de taille (`planche.png`) |
 
 Sortie : une ligne par écran (image et débordement horizontal en pixels, 0 = bon), puis les erreurs.
-Ne regarder que les images utiles : chaque image lue coûte des tokens.
+Pour dépenser le moins :
+
+1. Vérifier un contenu (textes, boutons, traductions) : `--texte`, sans regarder d'image.
+2. Vérifier un rendu : `--planche`, puis lire seulement `planche.png` (une image au lieu de plusieurs).
+3. Lire une image seule seulement pour un détail.
