@@ -1,5 +1,5 @@
 // Calligraphie au pinceau (书法) : tracer au doigt avec un effet d'encre, la note du maître, et des rouleaux à garder.
-import { $, esc, icon, hz, showHz, sayBtn, pinyinHTML, load, save, toast, openSheet, closeSheet, state, rerender, art } from '../core.js';
+import { $, esc, icon, hz, showHz, sayBtn, pinyinHTML, load, save, toast, openSheet, closeSheet, state, rerender, art, glide } from '../core.js';
 import { today } from '../store.js';
 import { reward, profile, levelInfo, gradeOf, registerFact } from '../game.js';
 import { writerHTML, mountWriter, animate } from '../writer.js';
@@ -472,7 +472,7 @@ export const pinceauActions = {
     const sig = C.strokes.length * 100000 + C.strokes.reduce((n, s) => n + s.pts.length, 0);
     const score = C.result.score;
     if (C.judgedAt !== sig && score) { C.judgedAt = sig; setTimeout(() => reward('trace', { perfect: score >= 88, shenpin: score >= 88 }), 500); }
-    setTimeout(() => box?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80);
+    setTimeout(() => box?.scrollIntoView({ behavior: glide(), block: 'nearest' }), 80);
   },
   'calli-keep'() {
     if (!paper || !C.result) return;

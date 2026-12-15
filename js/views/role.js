@@ -1,7 +1,7 @@
 // Jeu de rôle « Une journée en Chine » : on choisit ses répliques, les personnages répondent à voix haute.
 import { SCENES } from '../scenes.js';
 import { isNew, newTag } from '../data.js';
-import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender, art } from '../core.js';
+import { esc, icon, hz, showHz, sayBtn, pinyinHTML, speak, speakThen, settings, load, save, state, rerender, art, glide } from '../core.js';
 import { reward, registerFact, countAnswer } from '../game.js';
 import { sfx } from '../fx.js';
 import { tx } from '../i18n.js';
@@ -137,7 +137,7 @@ function npcSays(sc, nodeId) {
 function scrollToEnd() {
   setTimeout(() => {
     const target = document.querySelector('.rp-end') || document.querySelector('.rp-choices');
-    target?.scrollIntoView({ behavior: 'smooth', block: target.classList.contains('rp-end') ? 'start' : 'end' });
+    target?.scrollIntoView({ behavior: glide(), block: target.classList.contains('rp-end') ? 'start' : 'end' });
   }, 60);
 }
 

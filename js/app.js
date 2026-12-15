@@ -1,5 +1,5 @@
 // Point d'entrée : onglets, rendu et actions.
-import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings, settings, art } from './core.js';
+import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings, settings, art, glide } from './core.js';
 import { streak, todayCount } from './store.js';
 import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
@@ -39,7 +39,7 @@ import { compteActions, readKeyFile, initCloud } from './views/compte.js';
 import { initMail } from './mail.js';
 import { initRappel } from './rappel.js';
 import { ecouteActions } from './ecoute.js';
-import { semaineActions, trackWeek } from './views/semaine.js';
+import { semaineActions, trackWeek, trackMonth } from './views/semaine.js';
 import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
@@ -77,6 +77,21 @@ const NAV = [
 ];
 const navOf = tab => (LIB.includes(tab) || tab === 'jeux' ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
+// Le titre tient toujours en entier : le chinois s'efface d'abord, puis les lettres rapetissent un peu.
+// Refait quand la police des titres arrive (elle se charge après le premier affichage) et quand l'écran tourne.
+function fitTitle() {
+  const t = $('#title'), bar = t.parentElement;
+  const over = () => t.scrollWidth > t.clientWidth;
+  bar.classList.remove('title-row'); t.classList.remove('tight'); t.style.fontSize = '';
+  if (!over()) return;
+  t.classList.add('tight');
+  for (let s = parseFloat(getComputedStyle(t).fontSize); over() && s > 15; s--) t.style.fontSize = `${s - 1}px`;
+  // Toujours trop long (petit iPhone, texte agrandi) : le titre passe en entier sur sa propre ligne
+  if (over()) { t.classList.remove('tight'); t.style.fontSize = ''; bar.classList.add('title-row'); }
+}
+document.fonts?.addEventListener('loadingdone', fitTitle);
+addEventListener('resize', fitTitle);
+
 let brandBack = null;
 function render(keepScroll = true) {
   const y = window.scrollY;
@@ -105,8 +120,7 @@ function render(keepScroll = true) {
   const boost = boostLeft();
   $('#coins-btn').innerHTML = `${coinIcon()}<b id="coins-n">${coins()}</b>${boost ? '<i class="boost-badge">×2</i>' : ''}`;
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
-  title.classList.remove('tight');
-  if (title.scrollWidth > title.clientWidth) title.classList.add('tight');
+  fitTitle();
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
   const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : null);
   $('#view').innerHTML = page ? page() : view();
@@ -148,13 +162,13 @@ const ACTIONS = {
     if (target === state.tab) {
       mainScreen();
       render(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: glide() });
       return;
     }
     goTo(target);
   },
   say(el) { speak(el.dataset.say); },
-  jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: glide(), block: 'start' }); },
   'say-slow'(el) { speak(el.dataset.say, 0.45); },
   'sheet-close'() { closeSheet(); },
   'offline-info'() { toast(tx('Hors ligne : les leçons, les mots et les sons déjà sur le téléphone marchent. Amis, duels et sauvegarde reprennent avec le réseau.')); },
@@ -289,7 +303,7 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
     <span class="tab-ic">${icon(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
-trackWeek();
+trackWeek(); trackMonth();
 state.tab = 'accueil';
 // Les libellés fixes de la page, dans la langue choisie
 $('#coins-btn').setAttribute('aria-label', tx('Boutique'));
@@ -314,7 +328,7 @@ setTimeout(async () => { await syncFriends(); syncDuels(); }, 2500);
 // Au repos après le lancement : les formats de date sont préparés, le Profil et les statistiques s'ouvrent ensuite plus vite
 (window.requestIdleCallback || (f => setTimeout(f, 3000)))(() => [DAY_LONG, DAY_SHORT, DAY_WEEKDAY].forEach(o => dayText(0, o)));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); }
+  if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); trackMonth(); }
   else publishMine({ keepalive: true }).catch(() => {});
 });
 refreshUnlocks();

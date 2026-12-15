@@ -90,7 +90,7 @@ function previewHTML() {
 }
 
 const THEMES = { auto: tx('Auto'), light: tx('Clair'), dark: tx('Sombre') };
-const SIZES = { 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
+const SIZES = { auto: tx('Comme l’iPhone'), 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
 
 /* ---------- Les sept catégories : chacune a sa page ---------- */
 
@@ -137,10 +137,10 @@ const CATS = [
   },
   {
     id: 'affichage', seal: '观', ico: 'palette', title: tx('Affichage'),
-    sum: () => `${THEMES[settings.theme] || tx('Auto')} · ${{ 1.1: tx('grand texte'), 1.2: tx('très grand texte') }[settings.zoom] || tx('texte normal')} · ${settings.trad ? tx('traditionnel') : tx('simplifié')}`,
+    sum: () => `${THEMES[settings.theme] || tx('Auto')} · ${{ auto: tx('texte comme l’iPhone'), 1.1: tx('grand texte'), 1.2: tx('très grand texte') }[settings.zoom] || tx('texte normal')} · ${settings.trad ? tx('traditionnel') : tx('simplifié')}`,
     rows: () => `<div class="set-row">${previewHTML()}</div>`
       + row(tx('Apparence'), '', '', picks('theme', ['auto', 'light', 'dark'], v => `<span class="sw sw-${v}" aria-hidden="true"><i></i></span><span>${THEMES[v]}</span>`, 'three'))
-      + row(tx('Taille du texte'), '', '', picks('zoom', [1, 1.1, 1.2], v => `<span class="sz" style="--k:${v}" aria-hidden="true">${hz('字')}</span><span>${SIZES[v]}</span>`, 'three'))
+      + row(tx('Taille du texte'), tx('« Comme l’iPhone » suit la taille choisie dans Réglages › Luminosité et affichage › Taille du texte'), '', picks('zoom', ['auto', 1, 1.1, 1.2], v => `<span class="sz" style="--k:${v === 'auto' ? 1 : v}" aria-hidden="true">${hz('字')}</span><span>${SIZES[v]}</span>`, 'two'))
       + row(tx('Taille des caractères chinois'), tx('Seulement les caractères, sans tout agrandir'), '', picks('hzScale', [1, 1.15, 1.3], v => `<span class="sz" style="--k:${v}" aria-hidden="true">${hz('汉')}</span><span>${SIZES[v === 1 ? 1 : v === 1.15 ? 1.1 : 1.2]}</span>`, 'three'))
       + row(tx('Couleurs des tons'), `${tx('Colore le pinyin et les caractères :')} <span class="t1">${tx('1er')}</span> · <span class="t2">${tx('2e')}</span> · <span class="t3">${tx('3e')}</span> · <span class="t4">${tx('4e')}</span> · <span class="t5">${tx('neutre')}</span>`, toggle('colors', tx('Couleurs des tons')))
       + row(tx('Écriture'), tx('Simplifiée : Chine continentale · Traditionnelle : Taïwan, Hong Kong'), '',

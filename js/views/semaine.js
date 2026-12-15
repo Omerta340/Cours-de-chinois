@@ -3,7 +3,7 @@
 // la semaine suivante, la différence donne le bilan. Les jours actifs viennent du journal d'activité.
 import { WORDS } from '../data.js';
 import { load, save, hz, icon, art, openSheet, closeSheet, state, rerender } from '../core.js';
-import { today, isSeen, isMastered, activityOn, goalReached, dueWords } from '../store.js';
+import { today, isSeen, isMastered, activityOn, goalReached, dueWords, hardWords, streak } from '../store.js';
 import { xp, brevetCount } from '../game.js';
 import { UNITS, partsDone, unitsDone, errorCount } from '../serie.js';
 import { serieActions } from './serie.js';
@@ -115,7 +115,75 @@ function sheetHTML(b, prev) {
     </div>`;
 }
 
+/* ---------- Bilan du mois : même principe, carte sur l'Accueil les 7 premiers jours du mois ---------- */
+
+const ymd = d => new Date(d * 86400000);
+const firstOfMonth = d => d - ymd(d).getUTCDate() + 1;
+const hardIds = () => hardWords(1e6).map(w => w.id);
+
+export function trackMonth() {
+  const month = firstOfMonth(today());
+  const cur = load('mois', null);
+  if (cur?.month === month) return;
+  const now = totalsNow();
+  const from = cur ? cur.month : firstOfMonth(month - 1);
+  const act = activityBetween(from, month - 1);
+  const diff = cur ? Object.fromEntries(Object.keys(now).map(k => [k, Math.max(0, now[k] - (cur.start[k] || 0))])) : null;
+  const still = new Set(hardIds());
+  const beaten = cur?.hard ? cur.hard.filter(id => !still.has(id)).length : null;
+  if (act.n > 0) save('bilanMois', { from, to: month - 1, ...act, diff, beaten, streak: streak(), read: false });
+  save('mois', { month, start: now, hard: [...still] });
+}
+
+const monthName = b => dateFr(b.from, { month: 'long', year: 'numeric' });
+const monthBilan = () => {
+  const b = load('bilanMois', null);
+  return b && b.to === firstOfMonth(today()) - 1 ? b : null;
+};
+
+export function monthCardHTML() {
+  const b = monthBilan();
+  if (!b || b.read || ymd(today()).getUTCDate() > 7) return '';
+  return `
+    <button class="card next-lesson week-card month-card" data-act="mois-open">
+      <span class="lesson-seal"><span class="hz">${hz('月')}</span></span>
+      <span class="lesson-meta"><small>${tx('Votre mois')} · ${monthName(b)}</small><b>${tx('{n} jour actif|{n} jours actifs', { n: b.days.filter(Boolean).length })}${b.diff ? ` · ${tx('{n} mot appris|{n} mots appris', { n: b.diff.seen })}` : ''}</b></span>
+      <span class="go">${icon('play')}</span>
+    </button>`;
+}
+
+function monthSheetHTML(b) {
+  const active = b.days.filter(Boolean).length;
+  const pct = b.n ? Math.round((b.ok / b.n) * 100) : 0;
+  const d = b.diff;
+  const line = (label, value) => `<div class="wk-row"><span>${label}</span><b>${value}</b></div>`;
+  return `
+    <div class="sheet-list week-sheet">
+      <h2>${tx('Votre mois')} <span class="hz-inline">${hz('一个月')}</span></h2>
+      <p class="small muted">${monthName(b).replace(/^./, c => c.toUpperCase())}</p>
+      <div class="wk-grid">
+        ${line(tx('Jours d’entraînement'), `${active} / ${b.days.length}`)}
+        ${line(tx('Série en fin de mois'), tx('{n} jour|{n} jours', { n: b.streak }))}
+        ${d ? line(tx('Mots appris'), d.seen) : ''}
+        ${d ? line(tx('Mots maîtrisés'), d.mastered) : ''}
+        ${b.beaten !== null ? line(tx('Mots difficiles vaincus'), b.beaten) : ''}
+        ${d ? line(tx('XP gagnés'), d.xp) : ''}
+        ${line(tx('Réponses'), b.n)}
+        ${b.n ? line(tx('Réponses justes'), `${pct} %`) : ''}
+      </div>
+      ${d ? '' : `<p class="small muted">${tx('Dès le mois prochain, le bilan comptera aussi les mots appris et les mots difficiles vaincus.')}</p>`}
+      <button class="btn wide" data-act="share-progress">${art('photo')} ${tx('Partager ma carte de progrès')}</button>
+    </div>`;
+}
+
 export const semaineActions = {
+  'mois-open'() {
+    const b = load('bilanMois', null);
+    if (!b) return;
+    openSheet(monthSheetHTML(b));
+    save('bilanMois', { ...b, read: true });
+    document.querySelector('.month-card')?.remove();
+  },
   'semaine-open'() {
     const all = load('bilans', []);
     const b = all[0];

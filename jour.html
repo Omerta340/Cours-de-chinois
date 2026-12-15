@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mot du jour</title>
+  <meta name="theme-color" content="#f6f1e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mot du jour">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="jour.webmanifest">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .jour { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 480px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+    .jour .ex { padding: 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .jour .ex .hz { font-size: 1.4rem; }
+    .jour a.btn { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <!-- Raccourci « Mot du jour » pour l'écran d'accueil de l'iPhone. Il a son propre stockage (iOS sépare chaque raccourci),
+       donc il ne voit pas la progression : le mot vient de la liste de base, un par jour. -->
+  <main class="jour" id="jour"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module">
+    import { WORDS } from './js/data.js';
+    import { hz, esc, pinyinHTML, speak, applySettings, icon, settings } from './js/core.js';
+    import { exampleOf } from './js/exemples.js';
+    import { tx } from './js/i18n.js';
+    applySettings();
+    const d = new Date();
+    const day = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+    const pool = WORDS.filter(w => !w.lv || w.lv <= 1);
+    const w = pool[day % pool.length];
+    const ex = exampleOf(w.hanzi);
+    document.getElementById('jour').innerHTML = `
+      <p class="eyebrow">${tx('Mot du jour')} · ${d.toLocaleDateString(document.documentElement.lang, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+      <div class="mot-jour-card" style="--c:#c23b22"><div class="hz giant">${hz(w.hanzi, w.py)}</div><div class="py-big">${pinyinHTML(w.py)}</div><div class="fr-big">${esc(w.fr)}</div></div>
+      <button class="btn" data-say="${esc(w.hanzi)}">${icon('sound')} ${tx('Écouter')}</button>
+      ${ex ? `<div class="ex"><div class="hz">${hz(ex.h, ex.py)}</div><div class="small">${pinyinHTML(ex.py)}</div><p class="small muted">${esc(ex.fr)}</p>
+        <button class="btn ghost small" data-say="${esc(ex.h)}">${icon('sound')} ${tx('Écouter la phrase')}</button></div>` : ''}
+      <a class="btn ghost" href="./">${tx('Ouvrir l’app')}</a>`;
+    // Le même service worker que l'app : la page marche hors ligne
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register(`./sw.js?lang=${settings.lang}`).catch(() => {});
+    addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say); });
+  </script>
+</body>
+</html>

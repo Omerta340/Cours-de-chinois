@@ -23,14 +23,29 @@ export function save(key, value) {
 
 /* ---------- Réglages ---------- */
 
-export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 1, autoplay: true, sfx: true, haptics: true, lang: 'fr' };
+export const DEFAULT_SETTINGS = { rate: 0.75, colors: true, trad: false, goal: 20, newPerDay: 10, human: true, voice: '', theme: 'auto', zoom: 'auto', autoplay: true, sfx: true, haptics: true, lang: 'fr' };
 export const settings = { ...DEFAULT_SETTINGS, ...load('settings', {}) };
 export function saveSettings() { save('settings', settings); applySettings(); }
+// Taille « Auto » : suit la taille du texte choisie dans les réglages de l'iPhone (17 px de base),
+// sans que l'écran devienne plus étroit que 320 px (la plus petite largeur prévue)
+function autoZoom() {
+  if (!CSS.supports('font', '-apple-system-body')) return 1;
+  const s = document.createElement('span');
+  s.style.font = '-apple-system-body';
+  document.documentElement.append(s);
+  const px = parseFloat(getComputedStyle(s).fontSize);
+  s.remove();
+  return Math.round(Math.min(Math.max(px / 17, 0.9), 1.3, Math.max(1, innerWidth / 320)) * 100) / 100;
+}
+// Au retour dans l'app : la taille du texte de l'iPhone a pu changer entre-temps
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && settings.zoom === 'auto') applySettings(); });
+// Défilement doux, sauf si l'iPhone demande moins d'animations
+export const glide = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 export function applySettings() {
   const root = document.documentElement;
   root.classList.toggle('no-colors', !settings.colors);
   if (settings.theme === 'auto') delete root.dataset.theme; else root.dataset.theme = settings.theme;
-  root.style.setProperty('--zoom', settings.zoom || 1);
+  root.style.setProperty('--zoom', settings.zoom === 'auto' ? autoZoom() : settings.zoom || 1);
   root.style.setProperty('--hz-scale', settings.hzScale || 1);
 }
 
@@ -233,7 +248,7 @@ export { art, artURL } from './art.js';
 /* ---------- Sceaux des thèmes ---------- */
 
 export const THEME_SEALS = {
-  all: '全', difficiles: '难', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
+  all: '全', difficiles: '难', mesmots: '我', salut: '礼', gens: '人', famille: '家', nombres: '数', temps: '时', manger: '食', lieux: '地', verbes: '动',
   mots: '问', objets: '物', corps: '身', couleurs: '色', transports: '行', loisirs: '乐', travail: '学',
   achats: '买', ville: '城', nature: '天', emotions: '心', cuisine: '菜',
   'h3-vie': '居', 'h3-ecole': '校', 'h3-voyage': '季', 'h3-gens': '友', 'h3-temps': '序', 'h3-liens': '连',

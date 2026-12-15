@@ -1,6 +1,6 @@
 // Écoute seule : une liste de mots ou de phrases lue à la suite, la ligne lue mise en avant.
 // Mode voiture : une pause après chaque phrase pour la répéter, la lecture en boucle, et une minuterie qui l'arrête.
-import { icon, speakAll, settings, saveSettings } from './core.js';
+import { icon, speakAll, settings, saveSettings, glide } from './core.js';
 import { tx } from './i18n.js';
 
 // Chaque écran déclare ce qu'il fait écouter : { texts, row: index de la ligne affichée pour chaque texte, rows: sélecteur des lignes }
@@ -48,7 +48,7 @@ export const ecouteActions = {
     speakAll(src.texts, i => {
       if (i < 0) return playing === el && stop();
       rows.forEach((r, k) => r.classList.toggle('speaking', k === src.row?.[i]));
-      rows[src.row?.[i]]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      rows[src.row?.[i]]?.scrollIntoView({ block: 'nearest', behavior: glide() });
     }, { gap: settings.listenPause ? repeatGap : null, loop: !!settings.listenLoop });
     arm(el);
   },

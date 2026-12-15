@@ -1,6 +1,6 @@
 // Partager : défier un ami sur un mini-jeu, et une jolie carte de progrès en image.
 import { WORDS } from '../data.js';
-import { esc, toast, openSheet, closeSheet, showHz, state, rerender, art, artURL } from '../core.js';
+import { esc, toast, openSheet, closeSheet, showHz, state, rerender, art, artURL, load } from '../core.js';
 import { isMastered, streak } from '../store.js';
 import { profile, avatarOf, levelInfo, gradeOf, brevetCount, badgeCount } from '../game.js';
 import { GAMES } from './jeux.js';
@@ -91,6 +91,10 @@ async function drawCard() {
   x.fillStyle = '#f8e3b0'; x.font = '78px WenKai, serif'; x.fillText(showHz(gr.hz), W / 2, sy + 90);
   x.fillStyle = '#2b2118'; x.font = '600 44px Inter, sans-serif';
   x.fillText(`${gr.fr} · ${tx('niveau {n}', { n: lv })}`, W / 2, 900);
+  // Le plus haut examen blanc HSK réussi
+  const exams = load('hskExam', {});
+  const hsk = [6, 5, 4, 3, 2, 1].find(l => exams[l]?.pass);
+  if (hsk) { x.fillStyle = '#b8301c'; x.font = '600 36px Inter, sans-serif'; x.fillText(tx('Examen blanc HSK {n} réussi', { n: hsk }), W / 2, 960); }
   // chiffres
   const stats = [[streak(), tx('jours de série')], [WORDS.filter(isMastered).length, tx('mots maîtrisés')], [brevetCount(), tx('brevets')], [badgeCount(), tx('badges')]];
   stats.forEach(([n, label], i) => {

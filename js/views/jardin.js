@@ -1,6 +1,6 @@
 // Le jardin du lettré (文人园林) : un jardin chinois qui grandit avec les progrès,
 // change avec l'heure (aube, jour, soir, nuit) et les saisons. Chaque élément se touche pour entendre son nom.
-import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art, rerender, icon, state, closeSheet, shareImage } from '../core.js';
+import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art, rerender, icon, state, closeSheet, shareImage, glide } from '../core.js';
 import { today, goalReached, isLessonDone, dueWords } from '../store.js';
 import { startReview } from './mots.js';
 import { LESSONS } from '../data.js';
@@ -754,6 +754,6 @@ export const jardinActions = {
     while (ids.length < 5 && ids.length < mine.length) { const id = mine[Math.floor(Math.random() * mine.length)]; if (!ids.includes(id)) ids.push(id); }
     quest = { ids, i: 0, miss: 0 };
     const box = btn.closest('.garden')?.querySelector('.garden-caption');
-    if (box) { questAsk(box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (box) { questAsk(box); box.scrollIntoView({ block: 'nearest', behavior: glide() }); }
   },
 };

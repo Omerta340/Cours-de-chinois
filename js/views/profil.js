@@ -473,7 +473,7 @@ export const profilActions = {
   'reg-open'() { showRegister(); },
   'open-stats'() { openSheet(`<div class="sheet-list stats-sheet">${statsHTML()}</div>`); },
   // La série et l'objectif du jour, depuis le compteur en haut de l'écran
-  'streak-open'() { openSheet(`<div class="sheet-list streak-sheet">${streakCard()}</div>`); },
+  'streak-open'() { openSheet(`<div class="sheet-list streak-sheet">${streakCard()}<button class="btn ghost wide" data-act="share-progress">${art('photo')} ${tx('Partager ma carte de progrès')}</button></div>`); },
   'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
   'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
   'coll-tab'(el) { collTab = el.dataset.id; rerender(); },

@@ -11,7 +11,7 @@ import { nextCardHTML, placementCardHTML, erreursCardHTML } from './serie.js';
 import { unitsDone } from '../serie.js';
 import { wishRowHTML, boostRowHTML } from './boutique.js';
 import { cloudActive } from './compte.js';
-import { weekCardHTML } from './semaine.js';
+import { weekCardHTML, monthCardHTML } from './semaine.js';
 import { duelCardsHTML } from './duels.js';
 import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
@@ -37,7 +37,7 @@ export function viewAccueil() {
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
   return `${installBanner()}${mascotHTML()}`
     + sec(tx('À faire'), `${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}`)
-    + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${duelCardsHTML()}${challengesCard()}`)
+    + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${monthCardHTML()}${duelCardsHTML()}${challengesCard()}`)
     + sec(tx('À découvrir'), `<div class="slim-list">${examRowHTML()}${storyRowHTML()}${hardRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
     + resumeHTML();
 }

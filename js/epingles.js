@@ -1,6 +1,6 @@
 // Mes épingles : les mots, plats et villes qu'on garde de côté (bouton sur leur fiche), retrouvés dans Explorer.
 // Et « Reprendre » : la dernière chose ouverte dans Explorer, à rouvrir d'un geste depuis l'Accueil.
-import { esc, load, save, icon } from './core.js';
+import { esc, load, save, icon, state, rerender } from './core.js';
 import { tx } from './i18n.js';
 
 const KINDS = ['mots', 'plats', 'villes'];
@@ -46,6 +46,7 @@ export const epinglesActions = {
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', on);
     el.querySelector('span').textContent = pinLabel(on);
+    if (k === 'mots' && state.tab === 'mots' && state.vocabTheme === 'mesmots') rerender(false);
   },
   'resume-off'(el) { save('resume', null); el.closest('.resume-pill')?.remove(); },
 };

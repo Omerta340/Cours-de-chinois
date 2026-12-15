@@ -473,7 +473,8 @@ section { margin-top: 26px; }
   .hz.huge { font-size: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  /* « Réduire les animations » de l'iPhone : rien ne bouge, les éléments s'affichent directement à leur place finale */
+  *, *::before, *::after { transition: none !important; animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 }
 
 /* ---------- Accueil : révisions et parcours ---------- */
@@ -1039,6 +1040,9 @@ body::before {
 .topbar h1 .hz-inline { font-size: 16px; }
 /* Écran étroit : le chinois du titre s'efface si la place manque */
 .topbar h1.tight .hz-inline { display: none; }
+.topbar.title-row { flex-wrap: wrap; row-gap: 6px; }
+.topbar.title-row h1 { order: 1; flex-basis: 100%; }
+.topbar.title-row .day-btn { margin-left: auto; }
 .topbar .gear { width: 36px; height: 36px; }
 .learn-seg button { min-height: 34px; }
 .seg button { min-height: 38px; }

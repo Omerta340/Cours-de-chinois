@@ -1,7 +1,7 @@
 // Le temps chinois sur l'Accueil : les 24 termes solaires (节气) et leur couleur, qui teinte la barre du haut,
 // et le mot du jour, à garder en fond d'écran.
 import { WORDS } from '../data.js';
-import { esc, hz, icon, art, openSheet, pinyinHTML, pinyinText, sayBtn, showHz, shareImage } from '../core.js';
+import { esc, hz, icon, art, openSheet, pinyinHTML, pinyinText, sayBtn, showHz, shareImage, toast } from '../core.js';
 import { today, isSeen } from '../store.js';
 import { tx } from '../i18n.js';
 
@@ -91,6 +91,8 @@ function openMot() {
       <div class="row-center">${sayBtn(w.hanzi)}<button class="btn" data-act="mot-fond">${icon('brush')} ${tx('Fond d’écran')}</button>
         <button class="btn ghost" data-act="word" data-id="${esc(w.id)}">${tx('Sa fiche')}</button></div>
       <p class="small muted">${tx('Une image aux dimensions de l’iPhone : enregistrez-la, puis Réglages › Fond d’écran. Le mot change chaque jour.')}</p>
+      <button class="btn ghost wide" data-act="mot-raccourci">${icon('pin')} ${tx('Sur l’écran d’accueil')}</button>
+      <p class="small muted">${tx('Copiez le lien, collez-le dans Safari, puis Partager › Sur l’écran d’accueil : une icône « Mot du jour » s’ouvre directement sur un mot de base, avec sa phrase et sa voix.')}</p>
     </div>`);
 }
 
@@ -134,4 +136,8 @@ export const saisonActions = {
   'terme-open'() { openTermes(); },
   'mot-jour'() { openMot(); },
   'mot-fond'() { wallpaper(); },
+  async 'mot-raccourci'() {
+    const url = new URL('jour.html', location.href).href;
+    try { await navigator.clipboard.writeText(url); toast(tx('Lien copié : collez-le dans Safari.')); } catch { toast(url); }
+  },
 };
