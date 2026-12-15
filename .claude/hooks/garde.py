@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
 Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
-  Read sans limit, ou cat affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
+  Read sans limit, ou cat/less/more/tail/sed affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
   Edit/Write d'un .js -> node --check, puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
   Fin de réponse -> rappel s'il reste du travail non publié
@@ -58,8 +58,20 @@ def lecture(e):
     return None if ti.get('limit') else gros(ti.get('file_path', ''))
 
 
+def tout(seg):
+    """La commande affiche-t-elle tout le fichier ? sed -n / -i et tail court (10 lignes par défaut) : non."""
+    cmd, args = seg[0], seg[1:]
+    if cmd == 'sed':
+        return not any(a.startswith(('--in-place', '--quiet', '--silent')) or a[:1] == '-' and a[1:2] != '-' and ('n' in a or 'i' in a) for a in args)
+    if cmd == 'tail':  # shortcut: -c (octets) compté comme des lignes, à affiner si gênant
+        m = re.search(r'(?:^|\s)(?:-[nc]\s*|--(?:lines|bytes)[=\s]|-)(\+?\d+)\b', ' '.join(args))
+        n = m.group(1) if m else '10'
+        return n.startswith('+') or int(n) > MAX_LIGNES
+    return True
+
+
 def chats(e):
-    """cat d'un gros fichier affiché en entier ; permis s'il part dans un tube (| head) ou un fichier (>)."""
+    """cat, less, more, tail, sed d'un gros fichier affiché en entier ; permis s'il part dans un tube (| head) ou un fichier (>)."""
     try:
         lx = shlex.shlex(e.get('tool_input', {}).get('command', '').replace('\n', ' ; '), posix=True, punctuation_chars=True)
         lx.whitespace_split = True
@@ -69,11 +81,11 @@ def chats(e):
                 seg.append(t)
                 continue
             sortie = any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
-            if seg[:1] == ['cat'] and not sortie:
+            if seg and seg[0] in ('cat', 'less', 'more', 'tail', 'sed') and not sortie and tout(seg):
                 for a in seg[1:]:
                     for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
                         if (m := gros(f)):
-                            return 'cat : ' + m
+                            return seg[0] + ' : ' + m
             seg = []
     except Exception:  # commande illisible (heredoc, guillemets) : on laisse passer
         return None
@@ -152,6 +164,8 @@ def test():
         bash = lambda c: commande({'tool_input': {'command': c}, 'cwd': d})
         assert bash('cat gros.txt') and bash('cd /tmp && cat -n ' + gros) and bash('cat gros.txt 2>/dev/null') and bash('cat g*.txt')
         assert not (bash('cat gros.txt | head -5') or bash('cat gros.txt > copie') or bash('cat petit.txt') or bash("cat > f <<'EOF'\nl'été\nEOF"))
+        assert all(bash(c + ' gros.txt') for c in ('less', 'more', 'tail -n +1', 'tail -500', 'tail --lines=900', "sed 's/x/y/'", "sed -E 's/x/y/'"))
+        assert not any(bash(c + ' gros.txt') for c in ('tail', 'tail -20', 'tail -n 40', "sed -n '1,20p'", "sed -i 's/x/y/'", "sed -En '5p'"))
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
         assert r.returncode == 2 and 'Gros fichier' in r.stderr
