@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
+Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
+  Read sans limit sur un gros fichier -> bloqué (utiliser le skill lire)
+  Edit/Write d'un .js -> node --check, puis textes sans traduction
+  Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
+  Fin de réponse -> rappel s'il reste du travail non publié
+  garde.py test   auto-vérification"""
+import base64, json, os, re, subprocess, sys, tempfile
+
+ROOT = os.path.realpath(os.environ.get('CLAUDE_PROJECT_DIR') or os.path.join(os.path.dirname(__file__), '..', '..'))
+MAX_LIGNES, MAX_OCTETS = 400, 40_000
+IMAGES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.ipynb')
+SECRETS = [
+    ('jeton Supabase', re.compile(r'\bsbp_[a-f0-9]{40}\b')),
+    ('clé secrète Supabase', re.compile(r'\bsb_secret_[A-Za-z0-9_-]{10,}')),
+    ('clé Brevo', re.compile(r'\bx(?:smtp|key)sib-[a-f0-9]{20,}')),
+    ('clé privée', re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----')),
+    ('clé VAPID privée ?', re.compile(r'''['"][A-Za-z0-9_-]{43}['"]''')),
+    ('mot de passe ou secret', re.compile(r'''\b\w*(?:secret|password|passwd|mot_de_passe)\w*\s*[:=]\s*['"][^'"\s]{12,}['"]''', re.I)),
+]
+JWT = re.compile(r'eyJ[A-Za-z0-9_-]+\.(eyJ[A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+')
+MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
+MAIL_OK = re.compile(r'noreply|@example\.')
+PUBLIE = re.compile(r'\bgit\b[^;&|]*\b(?:commit|push)\b|publier\.py')
+
+
+def git(*a):
+    return subprocess.run(['git', *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+
+
+def role(p):
+    try:
+        return json.loads(base64.urlsafe_b64decode(p + '=' * (-len(p) % 4))).get('role')
+    except Exception:
+        return None
+
+
+def secrets(texte):
+    t = [nom for nom, rx in SECRETS if rx.search(texte)]
+    t += ['clé service_role' for p in JWT.findall(texte) if role(p) == 'service_role']
+    t += ['e-mail ' + m[:2] + '…@' + m.split('@')[1] for m in MAIL.findall(texte) if not MAIL_OK.search(m)]
+    return sorted(set(t))
+
+
+def lecture(e):
+    ti = e.get('tool_input', {})
+    f = ti.get('file_path', '')
+    if ti.get('limit') or not os.path.isfile(f) or f.lower().endswith(IMAGES):
+        return None
+    with open(f, 'rb') as h:
+        lignes = sum(1 for _ in h)
+    taille = os.path.getsize(f)
+    if lignes > MAX_LIGNES or taille > MAX_OCTETS:
+        return f'Gros fichier ({lignes} lignes, {taille // 1000} Ko) : utilise le skill lire (plan, voir, cherche) ou Read avec offset et limit.'
+
+
+def code(e):
+    f = os.path.realpath(e.get('tool_input', {}).get('file_path', ''))
+    if not f.endswith(('.js', '.mjs')) or not os.path.isfile(f):
+        return None
+    r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
+    if r.returncode:
+        return 'Erreur de syntaxe :\n' + '\n'.join(r.stderr.strip().splitlines()[:6])
+    if not f.startswith(os.path.join(ROOT, 'js') + os.sep) or os.sep + 'i18n' + os.sep in f:
+        return None
+    r = subprocess.run([sys.executable, os.path.join(ROOT, '.claude/skills/traduire/traduire.py'), 'manque', f],
+                       capture_output=True, text=True, cwd=ROOT)
+    l = r.stdout.strip().splitlines()
+    if l and not l[-1].startswith('0 '):
+        return 'Sans traduction (skill traduire) :\n' + '\n'.join(l[:-1][:6] + l[-1:])
+
+
+def envoi(e):
+    cmd = e.get('tool_input', {}).get('command', '')
+    if not PUBLIE.search(cmd):
+        return None
+    textes, f = {'(commande)': cmd}, None
+    base = 'origin/main' if git('rev-parse', '--verify', '-q', 'origin/main') else 'HEAD'
+    for l in git('diff', '--unified=0', '--no-color', base).splitlines():
+        if l.startswith('+++ '):
+            f = l[4:].removeprefix('b/')
+        elif l.startswith('+') and f:
+            textes[f] = textes.get(f, '') + l[1:] + '\n'
+    for f in filter(None, git('ls-files', '--others', '--exclude-standard', '-z').split('\0')):
+        p = os.path.join(ROOT, f)
+        if os.path.getsize(p) < 2_000_000:
+            textes[f] = open(p, encoding='utf-8', errors='ignore').read()
+    trouve = [f'{f} : {", ".join(s)}' for f, t in textes.items() if (s := secrets(t))]
+    if trouve:
+        return 'Envoi bloqué, secret possible :\n' + '\n'.join(trouve[:10]) + '\nRetire-le (ou corrige le motif dans .claude/hooks/garde.py si fausse alerte).'
+
+
+def publication(e):
+    if e.get('stop_hook_active'):
+        return None
+    fichiers = len(git('status', '--porcelain').splitlines())
+    commits = git('rev-list', '--count', 'origin/main..HEAD') or '0'
+    if fichiers or commits != '0':
+        return (f'Pas publié : {fichiers} fichier(s) modifié(s), {commits} commit(s) absent(s) de main. '
+                'Travail fini : lance le skill publier. Sinon (question en attente), ignore ce rappel.')
+
+
+ACTIONS = {('PreToolUse', 'Read'): lecture, ('PreToolUse', 'Bash'): envoi, ('PostToolUse', 'Edit'): code,
+           ('PostToolUse', 'Write'): code, ('PostToolUse', 'MultiEdit'): code, ('Stop', None): publication}
+
+
+def test():
+    jwt = lambda r: 'eyJhbGciOiJIUzI1NiJ9.' + base64.urlsafe_b64encode(json.dumps({'role': r}).encode()).decode().rstrip('=') + '.sig'
+    assert secrets('sbp_' + 'a1' * 20) == ['jeton Supabase']
+    assert secrets('const k = "' + 'A' * 43 + '";') == ['clé VAPID privée ?']
+    assert secrets('CRON_SECRET = "' + 'x9' * 8 + '"') == ['mot de passe ou secret']
+    assert secrets('mail: ab.cd' + '@' + 'gmail.com') == ['e-mail ab…@gmail.com']
+    assert secrets(jwt('service_role')) == ['clé service_role'] and not secrets(jwt('anon'))
+    assert not secrets('  "keep a secret": "garder un secret",\nCo-Authored-By: Claude <noreply@anthropic.com>')
+    assert not secrets(open(__file__, encoding='utf-8').read()), 'le script se bloquerait lui-même'
+    assert not envoi({'tool_input': {'command': 'ls'}}) and PUBLIE.search('python3 .claude/skills/publier/publier.py "x"')
+    with tempfile.TemporaryDirectory() as d:
+        gros, petit, faux = (os.path.join(d, n) for n in ('gros.txt', 'petit.txt', 'faux.js'))
+        open(gros, 'w').write('x\n' * (MAX_LIGNES + 1)); open(petit, 'w').write('x\n'); open(faux, 'w').write('const = ;')
+        assert lecture({'tool_input': {'file_path': gros}}) and not lecture({'tool_input': {'file_path': gros, 'limit': 50}})
+        assert not lecture({'tool_input': {'file_path': petit}})
+        assert 'syntaxe' in code({'tool_input': {'file_path': faux}})
+        r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
+                           input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
+        assert r.returncode == 2 and 'Gros fichier' in r.stderr
+    print('test ok')
+
+
+if __name__ == '__main__':
+    if sys.argv[1:] == ['test']:
+        sys.exit(test())
+    try:
+        e = json.load(sys.stdin)
+    except ValueError:
+        sys.exit()
+    ev = e.get('hook_event_name')
+    action = ACTIONS.get((ev, None if ev == 'Stop' else e.get('tool_name')))
+    try:
+        msg = action(e) if action else None
+    except Exception as err:  # la vérification des secrets bloque si elle plante ; les autres laissent passer
+        msg = f'Vérification des secrets impossible : {err}' if action is envoi else None
+    if msg:
+        print(msg, file=sys.stderr)
+        sys.exit(2)
