@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
 Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
-  Read sans limit, ou cat/less/more/head/tail/sed affiché en entier, sur un gros fichier -> bloqué (utiliser le skill lire)
+  Read sans limit, ou cat/less/more/head/tail/sed qui affiche plus de 400 lignes ou 40 Ko d'un fichier -> bloqué (utiliser le skill lire)
   Edit/Write d'un .js -> node --check, puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
   Fin de réponse -> rappel s'il reste du travail non publié
@@ -22,7 +22,7 @@ SECRETS = [
 JWT = re.compile(r'eyJ[A-Za-z0-9_-]+\.(eyJ[A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+')
 MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 MAIL_OK = re.compile(r'noreply|@example\.')
-PLAGE = re.compile(r'\s*(\d+)?\s*(?:,\s*(\d+|\$))?\s*p\s*$')
+PLAGE = re.compile(r'\s*(?:\d+\s*~\s*(\d+)|(\d+)?\s*(?:,\s*(\+?\d+|\$))?)\s*p\s*$')
 PUBLIE = re.compile(r'\bgit\b[^;&|]*\b(?:commit|push)\b|publier\.py')
 
 
@@ -44,41 +44,57 @@ def secrets(texte):
     return sorted(set(t))
 
 
-def gros(f):
+def compte(f):
     if not os.path.isfile(f) or f.lower().endswith(IMAGES):
         return None
     with open(f, 'rb') as h:
-        lignes = sum(1 for _ in h)
-    taille = os.path.getsize(f)
-    if lignes > MAX_LIGNES or taille > MAX_OCTETS:
-        return f'Gros fichier ({lignes} lignes, {taille // 1000} Ko) : utilise le skill lire (plan, voir, cherche) ou Read avec offset et limit.'
+        return sum(1 for _ in h), os.path.getsize(f)
+
+
+def trop(f, part=lambda lignes, octets: 1):
+    """Message si la part affichée du fichier dépasse MAX_LIGNES lignes ou MAX_OCTETS octets."""
+    c = compte(f)
+    if c and c[1] and (p := part(*c)) and (c[0] * p > MAX_LIGNES or c[1] * p > MAX_OCTETS):
+        return f'Gros fichier ({c[0]} lignes, {c[1] // 1000} Ko) : utilise le skill lire (plan, voir, cherche) ou Read avec offset et limit.'
 
 
 def lecture(e):
     ti = e.get('tool_input', {})
-    return None if ti.get('limit') else gros(ti.get('file_path', ''))
+    return None if ti.get('limit') else trop(ti.get('file_path', ''))
 
 
-def tout(seg):
-    """La commande affiche-t-elle (presque) tout le fichier ? sed -i, sed -n sur une petite plage, head/tail courts : non."""
+def affiche(seg, lignes, octets):
+    """Part du fichier (0 à 1) que la commande affiche."""
     cmd, args = seg[0], seg[1:]
     court = lambda a: a[:1] == '-' and a[1:2] != '-'
     if cmd == 'sed':
         if any(a.startswith('--in-place') or court(a) and 'i' in a for a in args):
-            return False
+            return 0
         if not any(a.startswith(('--quiet', '--silent')) or court(a) and 'n' in a for a in args):
-            return True
-        for a in args:  # sed -n 'p', '1,$p', '1,900p'
-            if (m := PLAGE.match(a)):
-                debut, fin = m.groups()
-                if debut is None or fin == '$' or fin and int(fin) - int(debut) >= MAX_LIGNES:
-                    return True
-        return False
-    if cmd in ('head', 'tail'):  # shortcut: -c (octets) compté comme des lignes, à affiner si gênant
-        m = re.search(r'(?:^|\s)(?:-[nc]\s*|--(?:lines|bytes)[=\s]|-)([+-]?\d+)\b', ' '.join(args))
-        n = m.group(1) if m else '10'
-        return n[0] == ('+' if cmd == 'tail' else '-') or int(n.lstrip('+-')) > MAX_LIGNES
-    return True
+            return 1
+        p = 0
+        for s in (s for a in args for s in re.split(r'[;\n]', a)):  # sed -n 'p', '1,$p', '10,+900p', '1~1p'
+            if (m := PLAGE.match(s)):
+                pas, debut, fin = m.groups()
+                if pas:
+                    p += 1 / int(pas) if int(pas) else 1 / lignes
+                elif not debut:
+                    p += 1
+                else:
+                    d = int(debut)
+                    f = lignes if fin == '$' else d + int(fin) if fin and fin[0] == '+' else int(fin) if fin else d
+                    p += max(0, min(f, lignes) - d + 1) / lignes
+        return min(p, 1)
+    if cmd in ('head', 'tail'):
+        m = re.search(r'(?:^|\s)(?:(-c\s*|--bytes[=\s])|-n\s*|--lines[=\s]|-)([+-]?)(\d+)([kKmMgG]?)', ' '.join(args))
+        en_octets, signe, n, unite = m.groups() if m else (None, '', '10', '')
+        total, n = (octets if en_octets else lignes), int(n) * 1024 ** ' KMG'.index(unite.upper() or ' ')
+        if cmd == 'tail' and signe == '+':  # tail -n +N : de N à la fin
+            n = total - n + 1
+        elif cmd == 'head' and signe == '-':  # head -n -N : tout sauf les N derniers
+            n = total - n
+        return max(0, min(n, total)) / total
+    return 1
 
 
 def chats(e):
@@ -92,10 +108,10 @@ def chats(e):
                 seg.append(t)
                 continue
             sortie = any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
-            if seg and seg[0] in ('cat', 'less', 'more', 'head', 'tail', 'sed') and not sortie and tout(seg):
+            if seg and seg[0] in ('cat', 'less', 'more', 'head', 'tail', 'sed') and not sortie:
                 for a in seg[1:]:
                     for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
-                        if (m := gros(f)):
+                        if (m := trop(f, lambda l, o: affiche(seg, l, o))):
                             return seg[0] + ' : ' + m
             seg = []
     except Exception:  # commande illisible (heredoc, guillemets) : on laisse passer
@@ -167,8 +183,9 @@ def test():
     assert not secrets(open(__file__, encoding='utf-8').read()), 'le script se bloquerait lui-même'
     assert not envoi({'tool_input': {'command': 'ls'}}) and PUBLIE.search('python3 .claude/skills/publier/publier.py "x"')
     with tempfile.TemporaryDirectory() as d:
-        gros, petit, faux = (os.path.join(d, n) for n in ('gros.txt', 'petit.txt', 'faux.js'))
-        open(gros, 'w').write('x\n' * (MAX_LIGNES + 1)); open(petit, 'w').write('x\n'); open(faux, 'w').write('const = ;')
+        gros, petit, faux, long_ = (os.path.join(d, n) for n in ('gros.txt', 'petit.txt', 'faux.js', 'long.txt'))
+        open(gros, 'w').write('x\n' * 2000); open(petit, 'w').write('x\n'); open(faux, 'w').write('const = ;')
+        open(long_, 'w').write(('y' * 30000 + '\n') * 3)
         assert lecture({'tool_input': {'file_path': gros}}) and not lecture({'tool_input': {'file_path': gros, 'limit': 50}})
         assert not lecture({'tool_input': {'file_path': petit}})
         assert 'syntaxe' in code({'tool_input': {'file_path': faux}})
@@ -179,6 +196,9 @@ def test():
         assert not any(bash(c + ' gros.txt') for c in ('tail', 'tail -20', 'tail -n 40', "sed -n '1,20p'", "sed -i 's/x/y/'", "sed -En '5p'"))
         assert all(bash(c + ' gros.txt') for c in ('head -n 5000', 'head -500', 'head -n -5', "sed -n '1,$p'", 'sed -n p', "sed -n '1,900p'", "sed -n -e '1,$p'"))
         assert not any(bash(c + ' gros.txt') for c in ('head', 'head -20', 'head -n 40', "sed -n '$p'", "sed -n '100,120p'"))
+        assert all(bash(c + ' gros.txt') for c in ('head -c 50000', 'head -c 1M', 'head -c -10', 'tail -c +1', "sed -n '1~1p'", "sed -n '1~2p'", "sed -n '10,+900p'"))
+        assert not any(bash(c + ' gros.txt') for c in ('head -c 100', "sed -n '0~100p'", "sed -n '1p;$p'"))
+        assert bash('head -2 long.txt') and not bash('head -c 100 long.txt')
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
         assert r.returncode == 2 and 'Gros fichier' in r.stderr
