@@ -29,7 +29,7 @@ import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
 import { jardinActions, initGardenScroll } from './views/jardin.js';
 import { villageActions } from './views/village.js';
-import { viewExplorer, explorerActions, onExploreSearch } from './views/explorer.js';
+import { viewExplorer, explorerActions, onExploreSearch, searchPicked } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { viewRecits, recitsActions } from './views/recits.js';
 import { tresorsActions, flushReveals } from './views/tresors.js';
@@ -216,8 +216,7 @@ document.addEventListener('click', e => {
   if (!fn) return;
   e.stopPropagation();
   noteResume(el);
-  // Recherche de l'en-tête : la fiche se ferme ; une page s'ouvre dans l'onglet Explorer (mot et ville restent des fiches)
-  if (el.closest('#gs-results')) { closeSheet(); if (el.dataset.act !== 'word' && el.dataset.act !== 'city-open') state.tab = 'explorer'; }
+  searchPicked(el);
   fn(el);
 });
 

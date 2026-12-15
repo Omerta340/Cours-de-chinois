@@ -1,8 +1,9 @@
 // « Explorer » : une mosaïque d'images (à la façon de Pinterest) : les niveaux HSK, la Bibliothèque (pour relire),
 // mon monde (jardin, village, signe), le voyage et les villes, la culture et l'histoire. En haut, une recherche
 // (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
-import { CHENGYU, newTag, WORDS, LESSONS } from '../data.js';
-import { newStories } from './lecture.js';
+import { CHENGYU, newTag, WORDS, LESSONS, STORIES, FEUILLETON } from '../data.js';
+import { allExamples } from '../exemples.js';
+import { newStories, lectureActions } from './lecture.js';
 import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save } from '../core.js';
 import { startGame } from './jeux.js';
 import { today, isLessonDone, isMastered } from '../store.js';
@@ -178,19 +179,45 @@ function resultsHTML(raw) {
   const ws = wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : x.py.startsWith(n) || x.fr.includes(n)))
     .sort((a, b) => (a.py === n || a.fr === n ? 0 : 1) - (b.py === n || b.fr === n ? 0 : 1) || (a.w.lv ? 1 : 0) - (b.w.lv ? 1 : 0) || a.w.hanzi.length - b.w.hanzi.length)
     .slice(0, 30).map(x => x.w);
+  // Proverbes : seulement ceux du recueil (un nouveau se découvre chaque jour) ; phrases : il faut au moins 3 lettres
+  const provs = [...new Set([...proverbsCollected(), todayIndex()])].filter(i => hit(CHENGYU[i][0], CHENGYU[i][1], CHENGYU[i][2])).slice(0, 4);
+  const stories = [...STORIES, ...FEUILLETON].filter(st => (han ? st.lines.some(l => l[0].includes(q)) || (st.zh || '').includes(q) : norm(st.title).includes(n) || st.lines.some(l => norm(l[2]).includes(n)))).slice(0, 4);
+  const exs = han || n.length >= 3 ? allExamples().filter(x => (han ? x.h.includes(q) : norm(x.fr).includes(n))).slice(0, 6) : [];
   const row = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
   const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
   const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
     `<span class="ex-res-img ex-res-art">${to === 'villes' || to === 'carte' || to === 'hsk' ? art(to === 'hsk' ? 'diplome' : 'carte') : art(e)}</span>`, esc(title), hzDesc(desc))).join(''))
     + group(tx('Villes'), cities.map(c => row(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, esc(pinyinText(c[2])))).join(''))
     + group(tx('Plats'), plats.map(p => row(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> ${esc(pinyinText(p.py))}`)).join(''))
-    + group(tx('Mots'), ws.map(w => row(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''));
+    + group(tx('Mots'), ws.map(w => row(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''))
+    + group(tx('Proverbes de mon recueil'), provs.map(i => row(`data-act="proverbe-voir" data-i="${i}"`, `<span class="ex-res-img ex-res-art">${art('rouleau')}</span>`, `<span class="hz">${hz(CHENGYU[i][0])}</span>`, esc(CHENGYU[i][2]))).join(''))
+    + group(tx('Histoires'), stories.map(st => row(`data-act="search-story" data-id="${st.id}"`, `<span class="ex-res-img ex-res-art">${art('livre')}</span>`, esc(st.title), `<span class="hz">${hz(st.zh || st.lines[0][0])}</span>`)).join(''))
+    + group(tx('Phrases d’exemple'), exs.map(x => row(`data-act="say" data-say="${esc(x.h)}"`, `<span class="ex-res-img ex-res-art">${icon('sound')}</span>`, `<span class="hz">${hz(x.h, x.py)}</span>`, esc(x.fr))).join(''));
   return out || `<p class="muted small center">${tx('Aucun résultat pour « {q} ».', { q: esc(q) })}</p>`;
+}
+
+// Dernières recherches (celles qui ont mené à un résultat touché), proposées quand le champ est vide
+const recentHTML = () => {
+  const r = load('recherches', []);
+  return r.length ? `<h3 class="ex-res-h">${tx('Dernières recherches')}</h3><div class="recent-q">${r.map(q => `<button class="chip" data-act="search-again" data-q="${esc(q)}">${icon('search')} ${esc(q)}</button>`).join('')}
+    <button class="link small" data-act="search-forget">${tx('Effacer')}</button></div>` : '';
+};
+// Un résultat touché (recherche d'Explorer ou de l'en-tête) : la recherche est retenue ; la fiche de l'en-tête se ferme
+// et la page s'ouvre dans l'onglet Explorer (un mot et une ville restent des fiches ; une phrase se lit sur place)
+export function searchPicked(el) {
+  const box = el.closest('#gs-results, #ex-results');
+  if (!box) return;
+  const q = (box.id === 'gs-results' ? $('.gsearch input') : $('#explorer [data-input="ex-search"]'))?.value.trim();
+  if (q) save('recherches', [q, ...load('recherches', []).filter(x => x !== q)].slice(0, 6));
+  const act = el.dataset.act;
+  if (box.id !== 'gs-results' || ['say', 'search-again', 'search-forget'].includes(act)) return;
+  closeSheet();
+  if (act !== 'word' && act !== 'city-open') state.tab = 'explorer';
 }
 
 // À chaque lettre : seuls les résultats changent (le champ garde le clavier)
 export function onExploreSearch(el) {
-  if (el.closest('#sheet')) { $('#gs-results').innerHTML = el.value ? resultsHTML(el.value) : ''; return; } // recherche de l'en-tête
+  if (el.closest('#sheet')) { $('#gs-results').innerHTML = el.value ? resultsHTML(el.value) : recentHTML(); return; } // recherche de l'en-tête
   state.exQ = el.value;
   const res = document.getElementById('ex-results'), pins = document.getElementById('ex-pins');
   if (!res || !pins) return;
@@ -306,9 +333,13 @@ function recueilHTML() {
 export const explorerActions = {
   // Loupe de l'en-tête : la même recherche qu'Explorer, depuis n'importe quel écran
   'search-open'() {
-    openSheet(`<div class="gsearch"><label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label><div id="gs-results"></div></div>`);
+    openSheet(`<div class="gsearch"><label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label><div id="gs-results">${recentHTML()}</div></div>`);
     $('.gsearch input').focus();
   },
+  'search-again'(el) { const i = $('.gsearch input'); if (i) { i.value = el.dataset.q; onExploreSearch(i); } },
+  'search-forget'() { save('recherches', []); $('#gs-results').innerHTML = ''; },
+  // Une histoire trouvée : elle s'ouvre dans l'onglet Histoires
+  'search-story'(el) { const tab = state.tab; state.tab = 'histoires'; lectureActions['story-open'](el); if (state.story !== el.dataset.id) { state.tab = tab; rerender(false); } },
   'proverbe-open'() {
     collect(todayIndex());
     openSheet(`<div class="sheet-body">${proverbCard()}${recueilButtons()}</div>`);

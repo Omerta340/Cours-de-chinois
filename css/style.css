@@ -3745,6 +3745,7 @@ button.mascot-panda:active { transform: scale(.94); }
 /* Résultats de la recherche */
 #ex-results { display: grid; gap: 6px; margin-bottom: 14px; }
 .ex-res-h { margin: 10px 2px 2px; font-family: var(--title-font); font-size: 15px; }
+.recent-q { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .ex-res { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 16px; text-align: left; background: var(--surface); box-shadow: var(--shadow); }
 .ex-res-img { width: 46px; height: 46px; flex: none; border-radius: 12px; object-fit: cover; background: var(--surface-2) center / cover no-repeat; display: grid; place-items: center; }
 .ex-res-art { font-size: 34px; }
