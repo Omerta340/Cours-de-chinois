@@ -4721,3 +4721,40 @@ body { font-synthesis-weight: none; }
 }
 .garden.edit .gd-cross { animation: none; }
 @media (prefers-reduced-motion: reduce) { .gd-ripple, .gd-blink, .gd-jump, .gd-steam, .gd-wind, .gd-wind-hang, .gd-glow, .gd-cross { animation: none !important; } .gd-steam, .gd-ripple { opacity: 0; } }
+/* Jardin et village : yeux, têtes, queues, oiseaux, pétales, marchands */
+.gd-cligne { transform-box: fill-box; transform-origin: center; animation: gdCligne 4.6s infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdCligne { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.gd-nod { transform-box: fill-box; transform-origin: 70% 100%; animation: gdNod 6s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdNod { 0%, 50%, 100% { transform: rotate(0); } 60%, 84% { transform: rotate(-20deg); } 70% { transform: rotate(-16deg); } }
+.gd-perch { animation: gdPerch 3.2s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdPerch { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-2.5px); } 90% { transform: translateY(.6px); } }
+.gd-peck { transform-box: fill-box; transform-origin: 50% 100%; animation: gdPeck 2.8s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdPeck { 0%, 60%, 100% { transform: rotate(0); } 67%, 79% { transform: rotate(16deg); } 73% { transform: rotate(7deg); } }
+.gd-tail { transform-box: fill-box; transform-origin: 0 100%; animation: gdTail 1.8s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes gdTail { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.gd-fan { transform-box: fill-box; transform-origin: 50% 85%; animation: gdFan 4s ease-in-out infinite alternate; }
+@keyframes gdFan { from { transform: scale(.9); } to { transform: scale(1.04); } }
+.gd-flap { transform-box: fill-box; transform-origin: 50% 100%; animation: gdFlapS .45s ease-in-out infinite alternate; }
+@keyframes gdFlapS { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+.gd-swallows { animation: gdSwallows 16s ease-in-out infinite alternate; }
+@keyframes gdSwallows { 0% { transform: translate(0, 0); } 35% { transform: translate(-70px, 10px); } 70% { transform: translate(-130px, -6px); } 100% { transform: translate(-190px, 4px); } }
+.gd-halo { transform-box: fill-box; transform-origin: center; animation: gdHalo 5s ease-in-out infinite alternate; }
+@keyframes gdHalo { from { transform: scale(.92); opacity: .75; } to { transform: scale(1.08); opacity: 1; } }
+.gd-chute { transform-box: fill-box; transform-origin: center; animation: gdChute var(--d, 7s) linear infinite; animation-delay: var(--delay, 0s); opacity: 0; }
+@keyframes gdChute { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 12%, 85% { opacity: 1; } 100% { transform: translate(var(--dx, 0), var(--fy, 40px)) rotate(300deg); opacity: 0; } }
+.gd-shimmer { animation: gdShimmer 6s ease-in-out infinite alternate; }
+@keyframes gdShimmer { from { opacity: .6; } to { opacity: 1; } }
+.gd-breathe, .vg-idle { transform-box: fill-box; transform-origin: 50% 100%; animation: gdBreathe 3.2s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes gdBreathe { from { transform: scale(1, 1); } to { transform: scale(1.02, 1.045); } }
+.gd-saut { transform-box: fill-box; transform-origin: 50% 100%; animation: gdSaut 7s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes gdSaut { 0%, 80%, 100% { transform: translateY(0) scale(1, 1); } 83% { transform: translateY(0) scale(1.08, .9); } 88% { transform: translateY(-7px) scale(.95, 1.06); } 93% { transform: translateY(0) scale(1.06, .92); } 96% { transform: translateY(0) scale(1, 1); } }
+.gd-crawl { animation: gdCrawl 9s ease-in-out infinite alternate; }
+@keyframes gdCrawl { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+.gd-bob-soft { animation: gdBobSoft 3.6s ease-in-out infinite alternate; }
+@keyframes gdBobSoft { from { transform: translateY(-1px); } to { transform: translateY(1.2px); } }
+.vg-tete { transform-box: fill-box; transform-origin: 50% 100%; animation: vgTete 5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes vgTete { 0%, 40%, 100% { transform: rotate(0); } 50%, 62% { transform: rotate(-7deg); } 75%, 87% { transform: rotate(6deg); } }
+.vg-min { transform-box: fill-box; transform-origin: 50% 100%; animation: vgTour 60s linear infinite; }
+.vg-heure { transform-box: fill-box; transform-origin: 0 0; animation: vgTour 720s linear infinite; }
+@keyframes vgTour { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gd-cligne, .gd-nod, .gd-perch, .gd-peck, .gd-tail, .gd-fan, .gd-flap, .gd-swallows, .gd-halo, .gd-chute, .gd-shimmer, .gd-breathe, .gd-saut, .gd-crawl, .gd-bob-soft, .vg-idle, .vg-tete, .vg-min, .vg-heure { animation: none !important; } .gd-chute { opacity: 0; } }
