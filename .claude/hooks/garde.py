@@ -1,16 +1,24 @@
 #!/usr/bin/env python3
 """Garde-fous lancés tout seuls par Claude Code (hooks de .claude/settings.json).
-Lit l'événement JSON sur l'entrée standard ; code 2 = message renvoyé à Claude (bloque l'outil avant son lancement).
-  Read sans limit, ou cat/less/more/head/tail/sed qui affiche plus de 400 lignes ou 40 Ko d'un fichier -> bloqué (utiliser le skill lire)
+Lit l'événement JSON sur l'entrée standard. Code 2 = message renvoyé à Claude (bloque l'outil avant son lancement) ;
+JSON sur la sortie standard = entrée modifiée, contexte ajouté ou message pour l'utilisateur.
+  Read sans limit, ou cat/less/more/head/tail/sed qui affiche plus de 400 lignes ou 40 Ko d'un fichier -> bloqué (skill lire)
+  Read d'une image de plus de 1000 px -> copie réduite
+  Grep -> 40 résultats au plus ; mode contenu bloqué (skill lire, qui coupe les longues lignes)
+  git diff/log/show, grep -r, rg, find, ls -R qui afficheraient plus de 200 lignes ou 20 Ko -> bloqué
   Edit/Write d'un .js -> node --check, puis textes sans traduction
   Bash avec git commit/push ou publier.py -> bloqué si secret ou e-mail dans ce qui part
-  Fin de réponse -> rappel s'il reste du travail non publié
+  Fin de réponse -> rappel s'il reste du travail non publié ; alerte si la conversation dépasse 150 000 jetons
+  Début de session -> derniers changements
   garde.py test   auto-vérification"""
-import base64, glob, json, os, re, shlex, subprocess, sys, tempfile
+import base64, glob, hashlib, json, os, re, shlex, subprocess, sys, tempfile, threading
 
 ROOT = os.path.realpath(os.environ.get('CLAUDE_PROJECT_DIR') or os.path.join(os.path.dirname(__file__), '..', '..'))
-MAX_LIGNES, MAX_OCTETS = 400, 40_000
-IMAGES = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf', '.ipynb')
+MAX_LIGNES, MAX_OCTETS = 400, 40_000                 # fichier affiché
+MAX_SORTIE_LIGNES, MAX_SORTIE_OCTETS = 200, 20_000   # sortie d'une commande
+MAX_IMAGE, MAX_GREP, MAX_JETONS = 1000, 40, 150_000  # après un /compact, la conversation fait déjà ~100 000 jetons
+PHOTOS = ('.png', '.jpg', '.jpeg', '.gif', '.webp')
+IMAGES = PHOTOS + ('.pdf', '.ipynb')
 SECRETS = [
     ('jeton Supabase', re.compile(r'\bsbp_[a-f0-9]{40}\b')),
     ('clé secrète Supabase', re.compile(r'\bsb_secret_[A-Za-z0-9_-]{10,}')),
@@ -24,6 +32,7 @@ MAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}')
 MAIL_OK = re.compile(r'noreply|@example\.')
 PLAGE = re.compile(r'\s*(?:\d+\s*~\s*(\d+)|(\d+)?\s*(?:,\s*(\+?\d+|\$))?)\s*p\s*$')
 PUBLIE = re.compile(r'\bgit\b[^;&|]*\b(?:commit|push)\b|publier\.py')
+DANGER = re.compile(r'^-(?:delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$|^--(?:pre|output)\b')  # options qui écrivent ou lancent
 
 
 def git(*a):
@@ -58,9 +67,43 @@ def trop(f, part=lambda lignes, octets: 1):
         return f'Gros fichier ({c[0]} lignes, {c[1] // 1000} Ko) : utilise le skill lire (plan, voir, cherche) ou Read avec offset et limit.'
 
 
+def reduite(f):
+    """Copie réduite (côté le plus long : MAX_IMAGE px) d'une image trop grande, sinon None."""
+    from PIL import Image
+    with Image.open(f) as im:
+        if max(im.size) <= MAX_IMAGE:
+            return None
+        petite = im.convert('RGBA')
+    petite.thumbnail((MAX_IMAGE, MAX_IMAGE))
+    dest = os.path.join(tempfile.gettempdir(), 'claude-reduit', hashlib.md5(f'{f}:{os.path.getmtime(f)}'.encode()).hexdigest()[:12] + '.png')
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    petite.save(dest)
+    return dest
+
+
+def permis(e, **change):
+    return {'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'allow',
+                                   'updatedInput': {**e.get('tool_input', {}), **change}}}
+
+
 def lecture(e):
     ti = e.get('tool_input', {})
-    return None if ti.get('limit') else trop(ti.get('file_path', ''))
+    f = ti.get('file_path', '')
+    if f.lower().endswith(PHOTOS):
+        try:
+            petite = reduite(f)
+        except Exception:  # image illisible : Read dira pourquoi
+            return None
+        return petite and permis(e, file_path=petite)
+    return None if ti.get('limit') else trop(f)
+
+
+def recherche(e):
+    ti = e.get('tool_input', {})
+    if ti.get('output_mode') == 'content':
+        return 'Grep en mode contenu : utilise le skill lire (cherche MOTIF [chemins]), qui coupe les lignes trop longues.'
+    if not ti.get('head_limit') or ti['head_limit'] > MAX_GREP:
+        return permis(e, head_limit=MAX_GREP)
 
 
 def affiche(seg, lignes, octets):
@@ -97,29 +140,66 @@ def affiche(seg, lignes, octets):
     return 1
 
 
-def chats(e):
-    """cat, less, more, tail, sed d'un gros fichier affiché en entier ; permis s'il part dans un tube (| head) ou un fichier (>)."""
-    try:
-        lx = shlex.shlex(e.get('tool_input', {}).get('command', '').replace('\n', ' ; '), posix=True, punctuation_chars=True)
-        lx.whitespace_split = True
-        seg, cwd = [], e.get('cwd') or ROOT
-        for t in list(lx) + [';']:
-            if t not in (';', '&&', '||', '&', '(', ')'):
-                seg.append(t)
-                continue
-            sortie = any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
-            if seg and seg[0] in ('cat', 'less', 'more', 'head', 'tail', 'sed') and not sortie:
-                for a in seg[1:]:
-                    for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
-                        if (m := trop(f, lambda l, o: affiche(seg, l, o))):
-                            return seg[0] + ' : ' + m
+def segments(e):
+    """Chaque commande (ou tube) de la ligne Bash : (mots, dossier, sortie envoyée dans un tube ou un fichier)."""
+    lx = shlex.shlex(e.get('tool_input', {}).get('command', '').replace('\n', ' ; '), posix=True, punctuation_chars=True)
+    lx.whitespace_split = True
+    seg, cwd = [], e.get('cwd') or ROOT
+    for t in list(lx) + [';']:
+        if t not in (';', '&&', '||', '&', '(', ')'):
+            seg.append(t)
+        elif seg[:1] == ['cd'] and len(seg) == 2:
+            cwd, seg = os.path.join(cwd, os.path.expanduser(seg[1])), []
+        elif seg:
+            yield seg, cwd, any(x in ('|', '|&') or x in ('>', '>>') and (i == 0 or seg[i - 1] != '2') for i, x in enumerate(seg))
             seg = []
-    except Exception:  # commande illisible (heredoc, guillemets) : on laisse passer
-        return None
+
+
+def chats(e):
+    """cat, less, more, head, tail, sed d'un gros fichier ; permis s'il part dans un tube (| head) ou un fichier (>)."""
+    for seg, cwd, sortie in segments(e):
+        if seg[0] in ('cat', 'less', 'more', 'head', 'tail', 'sed') and not sortie:
+            for a in seg[1:]:
+                for f in ([] if a.startswith('-') else glob.glob(os.path.join(cwd, a))):
+                    if (m := trop(f, lambda l, o: affiche(seg, l, o))):
+                        return seg[0] + ' : ' + m
+
+
+def bavard(e):
+    """git diff/log/show, grep -r, rg, find, ls -R : lancés une fois ici pour mesurer leur sortie (ils ne modifient rien)."""
+    for seg, cwd, sortie in segments(e):
+        c, args = seg[0], seg[1:]
+        options = [a for a in args if a[:1] == '-' and a[1:2] != '-']
+        recursif = lambda lettres: any(set(o) & set(lettres) for o in options) or '--recursive' in args
+        if c == 'git':
+            sous = next((a for i, a in enumerate(args) if a[:1] != '-' and (i == 0 or args[i - 1] not in ('-C', '-c'))), '')
+            utile = sous in ('diff', 'log', 'show')
+        else:
+            utile = c in ('rg', 'find') or c in ('grep', 'egrep', 'fgrep') and recursif('rR') or c == 'ls' and recursif('R')
+        if sortie or not utile or any(DANGER.search(a) for a in args):
+            continue
+        mots = [x for a in seg for x in (sorted(glob.glob(os.path.join(cwd, a))) or [a] if c != 'find' and re.search(r'[*?[]', a) else [a])]
+        if c == 'git':
+            mots.insert(1, '--no-pager')
+        p = subprocess.Popen(mots, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        minuteur = threading.Timer(10, p.kill)
+        minuteur.start()
+        out = p.stdout.read(MAX_SORTIE_OCTETS + 1)
+        p.kill(), minuteur.cancel(), p.wait()
+        n = out.count(b'\n')
+        if n > MAX_SORTIE_LIGNES or len(out) > MAX_SORTIE_OCTETS:
+            return (f'{" ".join(seg[:2])} : sortie trop longue (au moins {n} lignes, {len(out) // 1000} Ko). '
+                    'Résume-la : | head -40, --stat, -n 10, -l, ou le skill lire (cherche).')
 
 
 def commande(e):
-    return chats(e) or envoi(e)
+    for verif in (chats, bavard):
+        try:
+            if (m := verif(e)):
+                return m
+        except Exception:  # commande illisible (heredoc, guillemets) ou introuvable : on laisse passer
+            pass
+    return envoi(e)
 
 
 def code(e):
@@ -168,8 +248,42 @@ def publication(e):
                 'Travail fini : lance le skill publier. Sinon (question en attente), ignore ce rappel.')
 
 
-ACTIONS = {('PreToolUse', 'Read'): lecture, ('PreToolUse', 'Bash'): commande, ('PostToolUse', 'Edit'): code,
-           ('PostToolUse', 'Write'): code, ('PostToolUse', 'MultiEdit'): code, ('Stop', None): publication}
+def contexte(chemin):
+    """Jetons de la conversation au dernier message de Claude, lus dans le journal de la session."""
+    with open(chemin, 'rb') as h:
+        h.seek(max(0, h.seek(0, 2) - 3_000_000))
+        lignes = h.read().decode('utf-8', 'ignore').splitlines()
+    for l in reversed(lignes):
+        if '"usage"' in l:
+            try:
+                d = json.loads(l)
+                u = d['message']['usage']
+            except (ValueError, KeyError, TypeError):
+                continue
+            if d.get('type') == 'assistant' and not d.get('isSidechain'):
+                return u.get('input_tokens', 0) + u.get('cache_read_input_tokens', 0) + u.get('cache_creation_input_tokens', 0)
+    return 0
+
+
+def fin(e):
+    if (m := publication(e)):
+        return m
+    jetons = contexte(e.get('transcript_path') or '')
+    if jetons > MAX_JETONS:
+        return {'systemMessage': f'Conversation longue (~{jetons // 1000} 000 jetons) : chaque message coûte cher. '
+                                 'Tape /compact, ou ouvre une nouvelle session pour un nouveau sujet.'}
+
+
+def reprise(e):
+    n = len(git('status', '--porcelain').splitlines())
+    texte = (f'Reprise (branche {git("branch", "--show-current")}). Derniers changements :\n'
+             + git('log', '-8', '--format=- %s (%cr)') + (f'\nNon publié : {n} fichier(s) modifié(s).' if n else ''))
+    return {'hookSpecificOutput': {'hookEventName': 'SessionStart', 'additionalContext': texte}}
+
+
+ACTIONS = {('PreToolUse', 'Read'): lecture, ('PreToolUse', 'Grep'): recherche, ('PreToolUse', 'Bash'): commande,
+           ('PostToolUse', 'Edit'): code, ('PostToolUse', 'Write'): code, ('PostToolUse', 'MultiEdit'): code,
+           ('Stop', None): fin, ('SessionStart', None): reprise}
 
 
 def test():
@@ -182,6 +296,10 @@ def test():
     assert not secrets('  "keep a secret": "garder un secret",\nCo-Authored-By: Claude <noreply@anthropic.com>')
     assert not secrets(open(__file__, encoding='utf-8').read()), 'le script se bloquerait lui-même'
     assert not envoi({'tool_input': {'command': 'ls'}}) and PUBLIE.search('python3 .claude/skills/publier/publier.py "x"')
+    assert isinstance(recherche({'tool_input': {'pattern': 'x', 'output_mode': 'content'}}), str)
+    assert recherche({'tool_input': {'pattern': 'x'}})['hookSpecificOutput']['updatedInput'] == {'pattern': 'x', 'head_limit': MAX_GREP}
+    assert not recherche({'tool_input': {'pattern': 'x', 'head_limit': 10}})
+    assert 'Reprise' in reprise({})['hookSpecificOutput']['additionalContext']
     with tempfile.TemporaryDirectory() as d:
         gros, petit, faux, long_ = (os.path.join(d, n) for n in ('gros.txt', 'petit.txt', 'faux.js', 'long.txt'))
         open(gros, 'w').write('x\n' * 2000); open(petit, 'w').write('x\n'); open(faux, 'w').write('const = ;')
@@ -189,8 +307,9 @@ def test():
         assert lecture({'tool_input': {'file_path': gros}}) and not lecture({'tool_input': {'file_path': gros, 'limit': 50}})
         assert not lecture({'tool_input': {'file_path': petit}})
         assert 'syntaxe' in code({'tool_input': {'file_path': faux}})
-        bash = lambda c: commande({'tool_input': {'command': c}, 'cwd': d})
+        bash = lambda c, ici=d: commande({'tool_input': {'command': c}, 'cwd': ici})
         assert bash('cat gros.txt') and bash('cd /tmp && cat -n ' + gros) and bash('cat gros.txt 2>/dev/null') and bash('cat g*.txt')
+        assert bash(f'cd {d} && cat gros.txt', ROOT)
         assert not (bash('cat gros.txt | head -5') or bash('cat gros.txt > copie') or bash('cat petit.txt') or bash("cat > f <<'EOF'\nl'été\nEOF"))
         assert all(bash(c + ' gros.txt') for c in ('less', 'more', 'tail -n +1', 'tail -500', 'tail --lines=900', "sed 's/x/y/'", "sed -E 's/x/y/'"))
         assert not any(bash(c + ' gros.txt') for c in ('tail', 'tail -20', 'tail -n 40', "sed -n '1,20p'", "sed -i 's/x/y/'", "sed -En '5p'"))
@@ -199,9 +318,30 @@ def test():
         assert all(bash(c + ' gros.txt') for c in ('head -c 50000', 'head -c 1M', 'head -c -10', 'tail -c +1', "sed -n '1~1p'", "sed -n '1~2p'", "sed -n '10,+900p'"))
         assert not any(bash(c + ' gros.txt') for c in ('head -c 100', "sed -n '0~100p'", "sed -n '1p;$p'"))
         assert bash('head -2 long.txt') and not bash('head -c 100 long.txt')
+        os.mkdir(os.path.join(d, 'bcp'))
+        for i in range(250):
+            open(os.path.join(d, 'bcp', f'{i}.txt'), 'w').write('x\n')
+        assert bash('ls -R') and bash('ls -lR bcp') and bash('find .') and bash('grep -rn x .') and bash('rg x')
+        assert not (bash('ls bcp') or bash('find . -name gros.txt') or bash('grep -r x petit.txt') or bash('grep -rn x . | head -5')
+                    or bash('find . -name rien -delete'))
+        assert bash('git log -p', ROOT) and not (bash('git log -3 --oneline', ROOT) or bash('git -C . show --stat', ROOT))
+        journal = os.path.join(d, 'journal.jsonl')
+        open(journal, 'w').write('\n'.join(json.dumps(x) for x in (
+            {'type': 'assistant', 'message': {'usage': {'input_tokens': 1, 'cache_read_input_tokens': 159_000, 'cache_creation_input_tokens': 999}}},
+            {'type': 'assistant', 'isSidechain': True, 'message': {'usage': {'input_tokens': 5}}})))
+        assert contexte(journal) == 160_000
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'tool_input': {'file_path': gros}}))
         assert r.returncode == 2 and 'Gros fichier' in r.stderr
+        try:
+            from PIL import Image
+        except ImportError:
+            print('PIL absent : réduction des images non testée')
+        else:
+            grande, carre = os.path.join(d, 'grande.png'), os.path.join(d, 'carre.png')
+            Image.new('RGB', (2400, 600)).save(grande); Image.new('RGB', (300, 300)).save(carre)
+            sortie = lecture({'tool_input': {'file_path': grande}})['hookSpecificOutput']['updatedInput']['file_path']
+            assert Image.open(sortie).size == (1000, 250) and not lecture({'tool_input': {'file_path': carre}})
     print('test ok')
 
 
@@ -212,12 +352,14 @@ if __name__ == '__main__':
         e = json.load(sys.stdin)
     except ValueError:
         sys.exit()
-    ev = e.get('hook_event_name')
-    action = ACTIONS.get((ev, None if ev == 'Stop' else e.get('tool_name')))
+    ev = e.get('hook_event_name') or ''
+    action = ACTIONS.get((ev, e.get('tool_name') if ev.endswith('ToolUse') else None))
     try:
         msg = action(e) if action else None
     except Exception as err:  # la vérification des secrets bloque si elle plante ; les autres laissent passer
         msg = f'Vérification des secrets impossible : {err}' if action is commande else None
-    if msg:
+    if isinstance(msg, dict):
+        print(json.dumps(msg, ensure_ascii=False))
+    elif msg:
         print(msg, file=sys.stderr)
         sys.exit(2)
