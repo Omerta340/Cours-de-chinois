@@ -2577,4 +2577,11 @@ export default {
   "E-mail enregistré. Votre progression est sauvegardée.": "Email saved. Your progress is backed up.",
   "Aucune sauvegarde pour cet e-mail.": "No backup for this email.",
   "Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.": "Remove the email from this device? The online backup stays available with your email.",
+  "Jardin, village et signe chinois": "Garden, village and Chinese sign",
+  "Liste, adresse, phrases de survie": "List, address, survival phrases",
+  "Carte et villes de Chine": "Map and cities of China",
+  "16 villes, lieux et plats": "16 cities, places and dishes",
+  "Histoire, mythologie et superstitions": "History, mythology and superstitions",
+  "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>My pins</b> · saved words, dishes and cities",
+  "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>My passport</b> · a stamp for each city reached",
 };

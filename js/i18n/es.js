@@ -2577,4 +2577,11 @@ export default {
   "E-mail enregistré. Votre progression est sauvegardée.": "Correo guardado. Tu progreso está guardado.",
   "Aucune sauvegarde pour cet e-mail.": "Ninguna copia para este correo.",
   "Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.": "¿Quitar el correo de este dispositivo? La copia en línea sigue disponible con tu correo.",
+  "Jardin, village et signe chinois": "Jardín, aldea y signo chino",
+  "Liste, adresse, phrases de survie": "Lista, dirección, frases de supervivencia",
+  "Carte et villes de Chine": "Mapa y ciudades de China",
+  "16 villes, lieux et plats": "16 ciudades, lugares y platos",
+  "Histoire, mythologie et superstitions": "Historia, mitología y supersticiones",
+  "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>Mis chinchetas</b> · palabras, platos y ciudades guardados",
+  "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>Mi pasaporte</b> · un sello por ciudad alcanzada",
 };

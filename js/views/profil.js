@@ -142,6 +142,8 @@ function moiHTML() {
     <div class="slim-list">
       <button class="slim-row" data-act="open-stats">${art('cible')}<span>${tx('<b>Mes statistiques</b> · activité, mots par thème, tons confondus')}</span>${icon('play')}</button>
       <button class="slim-row" data-act="share-progress">${art('photo')}<span>${tx('<b>Partager</b> · ma carte de progrès')}</span>${icon('play')}</button>
+      <button class="slim-row" data-act="explore" data-to="epingles">${art('epingle')}<span>${tx('<b>Mes épingles</b> · mots, plats et villes gardés')}</span>${icon('play')}</button>
+      <button class="slim-row" data-act="explore" data-to="passeport">${art('carte')}<span>${tx('<b>Mon passeport</b> · un tampon par ville atteinte')}</span>${icon('play')}</button>
     </div>
     ${p || state.regOpen ? '' : `${sec(tx('Mon compte'))}<div class="slim-list"><button class="slim-row" data-act="reg-open">${art('rouleau')}<span>${tx('<b>Créez votre carte de lettré</b> · un pseudo et une image')}</span>${icon('play')}</button></div>`}
     ${p ? `

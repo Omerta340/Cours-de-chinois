@@ -2577,4 +2577,11 @@ export default {
   "E-mail enregistré. Votre progression est sauvegardée.": "E-Mail gespeichert. Dein Fortschritt ist gesichert.",
   "Aucune sauvegarde pour cet e-mail.": "Keine Sicherung für diese E-Mail.",
   "Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.": "E-Mail von diesem Gerät entfernen? Die Online-Sicherung bleibt mit deiner E-Mail verfügbar.",
+  "Jardin, village et signe chinois": "Garten, Dorf und chinesisches Zeichen",
+  "Liste, adresse, phrases de survie": "Liste, Adresse, Überlebenssätze",
+  "Carte et villes de Chine": "Karte und Städte Chinas",
+  "16 villes, lieux et plats": "16 Städte, Orte und Gerichte",
+  "Histoire, mythologie et superstitions": "Geschichte, Mythologie und Aberglaube",
+  "<b>Mes épingles</b> · mots, plats et villes gardés": "<b>Meine Pins</b> · gemerkte Wörter, Gerichte und Städte",
+  "<b>Mon passeport</b> · un tampon par ville atteinte": "<b>Mein Reisepass</b> · ein Stempel pro erreichter Stadt",
 };

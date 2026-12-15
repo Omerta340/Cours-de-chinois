@@ -3,7 +3,7 @@
 // (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
 import { CHENGYU, newTag, WORDS, LESSONS } from '../data.js';
 import { newStories } from './lecture.js';
-import { esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save } from '../core.js';
+import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save } from '../core.js';
 import { startGame } from './jeux.js';
 import { today, isLessonDone, isMastered } from '../store.js';
 import { openZodiac } from './zodiaque.js';
@@ -19,7 +19,6 @@ import { pinsOf, resumeHTML } from '../epingles.js';
 const CATS = [
   { id: 'hsk', title: tx('Examens et HSK'), items: [
     ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')],
-    ['hsk', null, tx('Les niveaux HSK'), tx('6 niveaux, leurs mots, un examen blanc chacun')],
   ] },
   { id: 'lib', title: tx('Bibliothèque'), items: [
     ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
@@ -32,36 +31,31 @@ const CATS = [
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
     ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux, jeu de rôle et duels')],
-    ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
-    ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
-    ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
-    ['epingles', 'epingle', tx('Mes épingles'), tx('Mots, plats et villes gardés')],
+    ['monde', 'jardin', tx('Mon monde'), tx('Jardin, village et signe chinois')],
   ] },
   { id: 'voyage', title: tx('Voyage'), items: [
-    ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, départ')],
-    ['phrases', 'avion', tx('Phrases de survie'), tx('À dire ou à montrer')],
-    ['villes', null, tx('Villes de Chine'), tx('16 villes et leur histoire')],
-    ['carte', null, tx('Carte de Chine'), tx('Villes, lieux et plats')],
-    ['passeport', 'carte', tx('Mon passeport'), tx('Un tampon par ville atteinte')],
+    ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, phrases de survie')],
+    ['carte', null, tx('Carte et villes de Chine'), tx('16 villes, lieux et plats')],
   ] },
   { id: 'culture', title: tx('Culture'), items: [
     ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
     ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
-    ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
-  ] },
-  { id: 'histoire', title: tx('Histoire et légendes'), items: [
-    ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
-    ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
+    ['legendes', 'qin', tx('Histoire et légendes'), tx('Histoire, mythologie et superstitions')],
   ] },
 ];
+// Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
+const HUBS = {
+  monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
+  legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
+};
 // Quatre grands groupes, rangés par usage ; chacun garde ses rubriques (titres de section et couleurs)
 const GROUPS = [
   { id: 'apprendre', title: tx('Apprendre'), cats: ['lib', 'hsk'] },
   { id: 'monde', title: tx('Mon monde'), cats: ['monde'] },
   { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
-  { id: 'culture', title: tx('Culture'), cats: ['culture', 'histoire'] },
+  { id: 'culture', title: tx('Culture'), cats: ['culture'] },
 ];
-const ITEMS = CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id })));
+const ITEMS = [...CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id }))), ...Object.values(HUBS).flatMap(([, its]) => its.map(it => ({ it, cat: 'monde' })))];
 const itemOf = to => ITEMS.find(x => x.it[0] === to);
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
@@ -268,7 +262,13 @@ function openPassport() {
     </div>`);
 }
 
+const openHub = id => {
+  const [title, items] = HUBS[id];
+  openSheet(`<div class="sheet-list"><h2>${title}</h2>${items.map(([to, e, t, d]) => resRow(`data-act="explore" data-to="${to}"`, `<span class="ex-res-img">${art(e)}</span>`, esc(t), esc(d))).join('')}</div>`);
+};
 const SHEETS = {
+  monde: () => openHub('monde'),
+  legendes: () => openHub('legendes'),
   epingles: openPins,
   passeport: openPassport,
   zodiaque: openZodiac,
@@ -321,6 +321,7 @@ export const explorerActions = {
   'ex-cat'(el) { state.exCat = el.dataset.id; save('exGroupe', state.exCat); rerender(); window.scrollTo(0, 0); },
   explore(el) {
     const to = el.dataset.to;
+    if (to !== 'monde' && to !== 'legendes' && $('#sheet')?.classList.contains('open')) closeSheet(); // venu d'une tuile regroupée
     if (SHEETS[to]) { SHEETS[to](); return; }
     ROUTES[to]?.();
     rerender(false);
