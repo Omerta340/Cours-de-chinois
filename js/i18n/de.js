@@ -2592,4 +2592,6 @@ export default {
   "Histoires et fiches des unités": "Geschichten und Einheitenblätter",
   "Taille des caractères chinois": "Größe der chinesischen Zeichen",
   "Seulement les caractères, sans tout agrandir": "Nur die Zeichen, ohne alles zu vergrößern",
+  "Écoute seule : mots et exemples à la suite": "Nur zuhören: Wörter und Beispiele nacheinander",
+  "Arrêter l’écoute": "Zuhören beenden",
 };

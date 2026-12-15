@@ -2592,4 +2592,6 @@ export default {
   "Histoires et fiches des unités": "Historias y fichas de unidades",
   "Taille des caractères chinois": "Tamaño de los caracteres chinos",
   "Seulement les caractères, sans tout agrandir": "Solo los caracteres, sin agrandar todo",
+  "Écoute seule : mots et exemples à la suite": "Solo escuchar: palabras y ejemplos seguidos",
+  "Arrêter l’écoute": "Detener la escucha",
 };

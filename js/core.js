@@ -155,6 +155,7 @@ export function speakThen(text, cb) {
 // Lit plusieurs phrases à la suite (enregistrement s'il existe, sinon voix de l'appareil)
 export function speakAll(texts, onLine) {
   const id = ++chain;
+  if (!texts.length) { player.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } // liste vide : arrête net la lecture en cours
   const next = i => {
     if (id !== chain) return;
     if (i >= texts.length) { if (onLine) onLine(-1); return; }

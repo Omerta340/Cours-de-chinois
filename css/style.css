@@ -4589,3 +4589,9 @@ body { font-synthesis-weight: none; }
 /* Réglage « Taille des caractères chinois » : agrandit chaque bloc de caractères (une seule fois, pas les blocs imbriqués) */
 .hz { zoom: var(--hz-scale, 1); }
 .hz .hz, .sz .hz, .tabbar .hz, .topbar .hz { zoom: 1; }
+
+/* Écoute seule (Vocabulaire) : bouton et ligne en cours de lecture */
+.listen-all { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.listen-all svg { width: 18px; height: 18px; }
+.listen-all.on { border-color: var(--accent); color: var(--accent); }
+.word-list > li.speaking { background: var(--accent-soft); border-radius: 12px; }
