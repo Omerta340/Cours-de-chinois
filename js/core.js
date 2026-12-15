@@ -153,19 +153,22 @@ export function speakThen(text, cb) {
 }
 
 // Lit plusieurs phrases à la suite (enregistrement s'il existe, sinon voix de l'appareil)
-export function speakAll(texts, onLine) {
+// gap(texte) : silence après chaque phrase (pour la répéter) ; loop : recommence au début
+export function speakAll(texts, onLine, { gap = null, loop = false } = {}) {
   const id = ++chain;
   if (!texts.length) { player.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } // liste vide : arrête net la lecture en cours
+  const after = (i, base) => setTimeout(() => next(i + 1), gap ? Math.max(base, gap(texts[i])) : base);
   const next = i => {
     if (id !== chain) return;
+    if (i >= texts.length && loop && texts.length) i = 0;
     if (i >= texts.length) { if (onLine) onLine(-1); return; }
     if (onLine) onLine(i);
-    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => setTimeout(() => next(i + 1), 250)); return; }
-    if (!('speechSynthesis' in window)) { next(i + 1); return; }
+    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => after(i, 250)); return; }
+    if (!('speechSynthesis' in window)) { if (loop) { if (onLine) onLine(-1); return; } next(i + 1); return; } // sans voix : pas de boucle sans fin
     player.pause();
     speechSynthesis.cancel();
     const u = utter(texts[i], settings.rate);
-    u.onend = () => setTimeout(() => next(i + 1), 150);
+    u.onend = () => after(i, 150);
     u.onerror = () => { if (id === chain) chain++; };
     speechSynthesis.speak(u);
   };

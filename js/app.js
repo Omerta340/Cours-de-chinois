@@ -38,6 +38,7 @@ import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile, initCloud } from './views/compte.js';
 import { initMail } from './mail.js';
 import { initRappel } from './rappel.js';
+import { ecouteActions } from './ecoute.js';
 import { semaineActions, trackWeek } from './views/semaine.js';
 import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
@@ -191,6 +192,7 @@ const ACTIONS = {
   ...boutiqueActions,
   ...epinglesActions,
   ...saisonActions,
+  ...ecouteActions,
   'reward-close'() { closeReward(); flushReveals(); },
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },

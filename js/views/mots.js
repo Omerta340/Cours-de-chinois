@@ -1,5 +1,5 @@
 import { THEMES, WORDS, CHAR_TYPES, RADICALS } from '../data.js';
-import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, speakAll, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
+import { themeSeal, $, esc, shuffle, icon, sayBtn, speak, autoSpeak, toast, hz, showHz, isHan, pinyinHTML, state, rerender, openSheet, closeSheet, save, art } from '../core.js';
 import { levelOf, isMastered, isSeen, review, reviewQueue, dueWords, nextNewWords } from '../store.js';
 import { writerHTML, mountWriter, animate, practice } from '../writer.js';
 import { canPractiseSpeaking, canAnalyse, speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice } from '../speech.js';
@@ -8,6 +8,7 @@ import { reward } from '../game.js';
 import { reportLink } from './report.js';
 import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
+import { listenHTML, listenSource } from '../ecoute.js';
 import { pinBtn } from '../epingles.js';
 import { hskOf } from '../hsk.js';
 import { exampleOf } from '../exemples.js';
@@ -85,6 +86,19 @@ export function themeChips(current, act) {
   }).join('')}</div>`;
 }
 
+// Écoute seule : chaque mot du thème puis sa phrase d'exemple
+listenSource('vocab', () => {
+  const texts = [], row = [];
+  themeWords(state.vocabTheme).slice(0, state.vocabMore || 200).forEach((w, i) => {
+    texts.push(w.hanzi); row.push(i);
+    const e = exampleOf(w.hanzi);
+    if (e) { texts.push(e.h); row.push(i); }
+  });
+  return { texts, row, rows: '.word-list > li' };
+});
+// Révisions du jour : les mots de la série, à écouter avant ou après
+listenSource('revisions', () => ({ texts: (state.cards?.queue || []).map(w => w.hanzi) }));
+
 export function viewMots() {
   if (state.cards?.source === 'review') return flashcardHTML();
   if (state.vocabMode !== 'cartes') state.vocabMode = 'liste';
@@ -104,7 +118,7 @@ export function viewMots() {
   // Les longues listes (HSK 5 et 6 : des milliers de mots) s'affichent par tranches de 200
   const shown = state.vocabMore || 200;
   const more = words.length > shown ? `<button class="btn ghost wide" data-act="vocab-more">${tx('Afficher {n} mots de plus', { n: Math.min(200, words.length - shown) })}</button>` : '';
-  const listen = `<button class="btn ghost wide listen-all" data-act="vocab-listen">${icon('sound')}<span>${tx('Écoute seule : mots et exemples à la suite')}</span></button>`;
+  const listen = listenHTML('vocab', tx('Écoute seule : mots et exemples à la suite'));
   const body = state.vocabMode === 'liste' ? listen + wordList(words.slice(0, shown)) + more : flashcardHTML();
   return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
 }
@@ -163,7 +177,8 @@ export function flashcardHTML() {
       <div class="bar"><i style="width:${c.queue.length ? (c.pos / c.queue.length) * 100 : 100}%"></i></div>
       <span class="small">${Math.min(c.pos + 1, c.queue.length)}/${c.queue.length}</span>
     </div>
-    <p class="eyebrow center">${tx('Révisions du jour')}</p>` : '';
+    <p class="eyebrow center">${tx('Révisions du jour')}</p>
+    ${c.queue.length ? listenHTML('revisions', tx('Écouter les mots du jour')) : ''}` : '';
 
   if (c.pos >= c.queue.length) {
     return `${top}
@@ -281,22 +296,6 @@ let speaking = false;
 
 export const motsActions = {
   theme(el) { state.vocabTheme = el.dataset.id; state.vocabMore = 0; closeSheet(); rerender(false); },
-  // Écoute seule : chaque mot puis sa phrase d'exemple, la ligne lue mise en avant ; toucher encore arrête
-  'vocab-listen'(el) {
-    const label = el.querySelector('span');
-    const off = () => { el.classList.remove('on'); label.textContent = tx('Écoute seule : mots et exemples à la suite'); document.querySelectorAll('.word-list > li.speaking').forEach(r => r.classList.remove('speaking')); };
-    if (el.classList.contains('on')) { speakAll([]); off(); return; }
-    const words = themeWords(state.vocabTheme).slice(0, state.vocabMore || 200);
-    const texts = [], row = [];
-    words.forEach((w, i) => { texts.push(w.hanzi); row.push(i); const e = exampleOf(w.hanzi); if (e) { texts.push(e.h); row.push(i); } });
-    const rows = document.querySelectorAll('.word-list > li');
-    el.classList.add('on'); label.textContent = tx('Arrêter l’écoute');
-    speakAll(texts, i => {
-      if (i < 0) return off();
-      rows.forEach((r, k) => r.classList.toggle('speaking', k === row[i]));
-      rows[row[i]]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-  },
   'vocab-more'() { state.vocabMore = (state.vocabMore || 200) + 200; rerender(); },
   'theme-sheet'(el) { openSheet(themeSheetHTML(el.dataset.current, el.dataset.target)); },
   vmode(el) { state.vocabMode = el.dataset.mode; save('vocabMode', el.dataset.mode); if (state.cards?.source === 'review') state.cards = null; rerender(); },

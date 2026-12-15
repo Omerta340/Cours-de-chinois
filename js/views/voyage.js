@@ -9,6 +9,10 @@ import { packStatus, downloadPack, packRunning } from '../horsligne.js';
 import { SANTE_TITRE, SANTE_INTRO, ALLERGIES, MALADIES, TRAITEMENTS, ENCEINTE, GROUPES,
   phraseAllergie, phraseMaladie, phraseTraitement, phraseSang } from '../sante.js';
 import { tx } from '../i18n.js';
+import { listenHTML, listenSource } from '../ecoute.js';
+
+// Écoute seule : les phrases d'une situation, l'une après l'autre
+listenSource('voyage', id => { const s = SITUATIONS.find(x => x.id === id); return { texts: (s?.phrases || []).map(p => p[0]), row: (s?.phrases || []).map((_, i) => i), rows: '.voy-phrase' }; });
 
 const data = { date: '', hotel: '', check: {}, known: {}, taux: 8, ...load('voyage', {}) };
 const SANTE0 = { allergies: [], maladies: [], traitements: [], enceinte: false, sang: '', rh: '', autre: '', contact: '', assurance: '' };
@@ -246,6 +250,7 @@ function sitHTML(s) {
       <button class="link" data-act="voy-sec" data-sec="phrases">${icon('back')} ${tx('Toutes les situations')}</button>
       <h3>${art(s.art)} ${esc(s.title)} <span class="hz-inline">${hz(s.zh)}</span></h3>
       <button class="btn wide" data-act="voy-quiz" data-id="${s.id}">${icon('play')} ${tx('S’entraîner sur ces phrases')}</button>
+      ${listenHTML(`voyage:${s.id}`, tx('Écouter toutes les phrases'))}
     </div>
     <div class="voy-phrases">${s.phrases.map(([h, py, fr], i) => {
       const known = !!data.known[`${s.id}-${i}`];

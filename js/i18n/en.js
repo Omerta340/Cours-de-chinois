@@ -2607,4 +2607,9 @@ export default {
   "Envoyé : la notification arrive dans quelques secondes.": "Sent: the notification will arrive in a few seconds.",
   "Attendez une minute entre deux essais.": "Wait a minute between two tries.",
   "Le téléphone a refusé la notification : choisissez de nouveau une heure.": "The phone refused the notification: choose a time again.",
+  "Pause pour répéter": "Pause to repeat",
+  "En boucle": "Loop",
+  "Écouter les mots du jour": "Listen to today’s words",
+  "Écouter tout le dialogue": "Listen to the whole dialogue",
+  "Écouter toutes les phrases": "Listen to all the phrases",
 };

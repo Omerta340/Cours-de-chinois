@@ -2607,4 +2607,9 @@ export default {
   "Envoyé : la notification arrive dans quelques secondes.": "Enviado: la notificación llegará en unos segundos.",
   "Attendez une minute entre deux essais.": "Espera un minuto entre dos pruebas.",
   "Le téléphone a refusé la notification : choisissez de nouveau une heure.": "El teléfono rechazó la notificación: elige de nuevo una hora.",
+  "Pause pour répéter": "Pausa para repetir",
+  "En boucle": "En bucle",
+  "Écouter les mots du jour": "Escuchar las palabras del día",
+  "Écouter tout le dialogue": "Escuchar todo el diálogo",
+  "Écouter toutes les phrases": "Escuchar todas las frases",
 };
