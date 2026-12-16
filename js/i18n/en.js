@@ -2698,4 +2698,8 @@ export default {
   "Plan du jardin : glissez pour vous déplacer": "Garden map: drag to move around",
   "Touchez un élément pour le voir dans le jardin.": "Tap an item to see it in the garden.",
   "Voir dans le jardin : {nom}": "See in the garden: {nom}",
+  "Plan du village : glissez pour vous déplacer": "Village map: drag to move around",
+  "Touchez un étal pour le voir dans le marché.": "Tap a stall to see it in the market.",
+  "Touchez une boutique pour la voir dans la rue.": "Tap a shop to see it in the street.",
+  "Voir dans le village : {nom}": "See in the village: {nom}",
 };

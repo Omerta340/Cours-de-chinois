@@ -448,9 +448,11 @@ function gardenScrollHTML(count, where = 'fiche', haut = '', view = null) {
 // La mini-carte : le jardin en entier, un point par élément posé, le nom des zones, et le cadre de ce qu'on regarde
 function carteHTML(view = null) {
   const { time, season } = moment();
-  return `<div class="garden-carte" role="slider" tabindex="0" aria-label="${tx('Plan du jardin : glissez pour vous déplacer')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${carteFond(season, time)}
-    <div class="gc-pts" aria-hidden="true">${pointsCarte(view)}</div>${ZONE_NAMES.map(([zh, fr], i) => `<span class="gc-zone" aria-hidden="true" style="left:${f2((ZONE_CENTERS[i] / W) * 100)}%"><span class="hz">${zh}</span> ${fr}</span>`).join('')}<span class="gc-cadre" aria-hidden="true"></span></div>`;
+  return carteBox(carteFond(season, time), pointsCarte(view), tx('Plan du jardin : glissez pour vous déplacer'), `${ZONE_NAMES.map(([zh, fr], i) => `<span class="gc-zone" aria-hidden="true" style="left:${f2((ZONE_CENTERS[i] / W) * 100)}%"><span class="hz">${zh}</span> ${fr}</span>`).join('')}`);
 }
+// La mini-carte (jardin ou village) : le fond en à-plats, des points, et le cadre de ce qu'on voit
+export const carteBox = (fond, pts, label, zones = '') => `<div class="garden-carte" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">${fond}
+    <div class="gc-pts" aria-hidden="true">${pts}</div>${zones}<span class="gc-cadre" aria-hidden="true"></span></div>`;
 function pointsCarte(view = null) {
   const P = view ? view.pos : pos;
   const ks = view ? GARDEN.flatMap(e => (view.ids.includes(e.id) ? [e.id] : []).concat((view.copies || []).filter(k => baseOf(k) === e.id))) : posePart();
@@ -553,7 +555,7 @@ export function initGardenScroll(root = document) {
     if (!key.startsWith('village')) vivant(svg);
     else if (svg) { enVue?.observe(svg); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran
     if (key === 'fiche') initDrag(box);
-    if (key === 'fiche' || key === 'ami') initCarte(box.closest('.garden'));
+    if (key !== 'accueil') initCarte(box.closest('.garden'));
   });
 }
 
@@ -591,6 +593,13 @@ function briller(svg, n, r) {
   const haut = n.closest('.gd-mv') || n;
   haut.parentNode.insertBefore(g, haut);
   setTimeout(() => g.remove(), 3600);
+}
+// Depuis une liste : on remonte à la scène, la vue se centre sur l'élément n, et il brille
+export function montrer(n) {
+  const box = n.closest('[data-garden-scroll]'), r = n.getBoundingClientRect(), b = box.getBoundingClientRect();
+  n.closest('.sheet-panel')?.scrollTo({ top: 0, behavior: glide() });
+  box.scrollTo({ left: box.scrollLeft + r.left + r.width / 2 - (b.left + b.width / 2), behavior: glide() });
+  briller(box.querySelector('svg'), n, r);
 }
 // Les cases vertes et rouges, sous l'élément qu'on porte
 function cases(svg, id) {
@@ -992,14 +1001,11 @@ export const jardinActions = {
     const id = el.dataset.id, g = el.closest('.garden-sheet')?.querySelector('.garden.big'), box = g?.querySelector('[data-garden-scroll]'), svg = box?.querySelector('svg');
     const e = GARDEN.find(x => x.id === id);
     if (!svg || !e) return;
-    el.closest('.sheet-panel')?.scrollTo({ top: 0, behavior: glide() });
     const cap = g.querySelector('.garden-caption'), els = [...svg.querySelectorAll(`.gd-el[data-id="${id}"]`)];
     if (cap) cap.dataset.last = '';
-    if (!els.length) { if (cap) cap.innerHTML = `${nameOf(id)} · ${tx('En réserve')}`; return; }
+    if (!els.length) { el.closest('.sheet-panel')?.scrollTo({ top: 0, behavior: glide() }); if (cap) cap.innerHTML = `${nameOf(id)} · ${tx('En réserve')}`; return; }
     voir = { id, i: voir.id === id ? (voir.i + 1) % els.length : 0 };
-    const n = els[voir.i], r = n.getBoundingClientRect(), b = box.getBoundingClientRect();
-    box.scrollTo({ left: box.scrollLeft + r.left + r.width / 2 - (b.left + b.width / 2), behavior: glide() });
-    briller(svg, n, r);
+    montrer(els[voir.i]);
     if (cap) cap.innerHTML = `${art('doigt')} ${nameOf(id)}${els.length > 1 ? ` · ${voir.i + 1} / ${els.length}` : ''}`;
     speak(e.hz);
   },

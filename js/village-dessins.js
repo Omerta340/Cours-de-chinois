@@ -1,6 +1,6 @@
 // Le village (小镇), dessiné dans le style vif du jardin : une rue de 13 boutiques au pied des montagnes.
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
-import { W, at, toit, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
+import { W, H, Y0, Y1, LOIN, at, toit, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
 
 const f = n => +n.toFixed(2);
 const HZ = 'style="font-family:var(--hz-font)"';
@@ -27,6 +27,41 @@ export function street(season) {
   s += `<path d="M0 ${BASE + 26}H${VW}" stroke="${snow ? '#d4dee8' : '#c4b08c'}" stroke-width=".8"/>`;
   return s;
 }
+
+/* ---------- Devant la rue (la scène agrandie) : la chaussée qui vient vers nous, la bordure, le trottoir d'en face ---------- */
+
+const POTS = [90, 520, 950, 1380], REVERBERES = [300, 740, 1170, 1600];
+// lumieres : les lanternes des réverbères, pour leur lueur (posée par-dessus la teinte du soir)
+export function rueAvant(season, w, lit) {
+  const snow = season === 'hiver', joint = snow ? '#d4dee8' : '#c4b08c';
+  let s = `<rect y="238" width="${w}" height="64" fill="${snow ? '#e9eff5' : '#d6c6a8'}"/>`;
+  // Pavés : des rangs de plus en plus larges à mesure qu'ils approchent
+  [[238, 252, 30], [252, 268, 36], [268, 286, 44], [286, 302, 52]].forEach(([a, b, pas], r) => {
+    s += `<path d="M0 ${b}H${w}" stroke="${joint}" stroke-width="${f(0.8 + r * 0.25)}"/>`;
+    for (let x = (r % 2) * pas / 2; x < w; x += pas) s += `<path d="M${f(x)} ${a}l-${f(2 + r)} ${b - a}" stroke="${joint}" stroke-width="${f(0.8 + r * 0.25)}"/>`;
+  });
+  // Bordure de granit, puis le trottoir de notre côté, en grandes dalles
+  s += `<rect y="302" width="${w}" height="9" fill="#c9ccd0"/><rect y="302" width="${w}" height="2.4" fill="${snow ? '#fff' : '#e4e7ea'}"/>`;
+  for (let x = 40; x < w; x += 70) s += `<path d="M${x} 302v9" stroke="#a9adb3" stroke-width="1"/>`;
+  s += `<rect y="311" width="${w}" height="${Y1 - 311}" fill="${snow ? '#f2f6fa' : '#b9ad94'}"/><path d="M0 334H${w}" stroke="${snow ? '#dbe4ec' : '#a39678'}" stroke-width="1.4"/>`;
+  for (let x = 0; x < w; x += 90) s += `<path d="M${x + 45} 311v23M${x} 334v${Y1 - 334}" stroke="${snow ? '#dbe4ec' : '#a39678'}" stroke-width="1.4"/>`;
+  // Grands pots vernissés avec un bambou nain, et réverbères en bois à lanterne rouge
+  const feuille = snow ? '#e8f0f6' : '#4fa64a', feuille2 = snow ? '#fff' : '#7ccf5c';
+  s += POTS.filter(x => x < w).map((x, i) => at(x, 352, `<ellipse cx="0" cy="2" rx="26" ry="4" fill="url(#gv-ombre)"/>
+    <g class="gd-wind" style="--delay:-${i * 1.3}s">${[-10, -2, 7].map((dx, j) => `<path d="M${dx} -30q${-dx * 0.2} -24 ${dx * 0.6} -${40 + j * 8}" stroke="#6aa84a" stroke-width="2" fill="none"/>${[0, 1, 2].map(k => `<path d="M${f(dx + dx * 0.3 * k / 2)} -${44 + k * 9 + j * 3}l${j % 2 ? 12 : -12} -3l${j % 2 ? -10 : 10} 4z" fill="${k % 2 ? feuille2 : feuille}"/>`).join('')}`).join('')}</g>
+    <path d="M-20 -34h40l-5 34h-30z" fill="#2f6f9a"/><path d="M-21 -36h42v5h-42z" fill="#3f86b8"/><path d="M-12 -22q12 6 24 0" stroke="#e7f2fa" stroke-width="1.6" fill="none" opacity=".8"/>`)).join('');
+  const lumieres = [];
+  s += REVERBERES.filter(x => x < w).map(x => { lumieres.push([x + 12, 278]); return at(x, 356, `<ellipse cx="0" cy="2" rx="12" ry="2.6" fill="url(#gv-ombre)"/><rect x="-3" y="-82" width="6" height="82" fill="#6e4020"/><path d="M-3 -80h18" stroke="#6e4020" stroke-width="3"/>
+    <g class="gd-wind-hang"><path d="M12 -80v4" stroke="#3a2a1a" stroke-width="1"/><ellipse cx="12" cy="-68" rx="8" ry="9" fill="${lit ? '#ff5a3a' : '#d8342a'}"/><path d="M6 -76h12M6 -60h12" stroke="#e8b84a" stroke-width="2"/></g>
+    ${snow ? '<path d="M-4 -82h22v-2h-22z" fill="#fff"/>' : ''}`); }).join('');
+  return { body: `<g class="vg-avant">${s}</g>`, lumieres };
+}
+
+// La mini-carte de la rue (ou du marché de nuit) : à-plats, sans rien qui bouge
+export const rueCarteFond = (season, time, w) => `<svg viewBox="0 ${Y0} ${w} ${Y1 - Y0}" preserveAspectRatio="none" aria-hidden="true">
+  <rect y="${Y0}" width="${w}" height="${1 - Y0}" fill="url(#gv-zenith-${time})"/><rect width="${w}" height="${H}" fill="url(#gv-ciel-${time})"/>
+  <path d="${LOIN}" fill="url(#gv-mont-loin)" transform="scale(${f(w / W)} 1)"/><rect y="150" width="${w}" height="48" fill="#f7f1e6"/><rect y="150" width="${w}" height="6" fill="#56627a"/>
+  <rect y="196" width="${w}" height="106" fill="${season === 'hiver' ? '#e9eff5' : '#d6c6a8'}"/><rect y="302" width="${w}" height="9" fill="#c9ccd0"/><rect y="311" width="${w}" height="${Y1 - 311}" fill="${season === 'hiver' ? '#f2f6fa' : '#b9ad94'}"/>${time === 'nuit' ? `<rect y="${Y0}" width="${w}" height="${Y1 - Y0}" fill="#0d1640" opacity=".42"/>` : ''}</svg>`;
 
 /* ---------- La rue vivante ---------- */
 

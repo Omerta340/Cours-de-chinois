@@ -2698,4 +2698,8 @@ export default {
   "Plan du jardin : glissez pour vous déplacer": "Plano del jardín: desliza para moverte",
   "Touchez un élément pour le voir dans le jardin.": "Toca un elemento para verlo en el jardín.",
   "Voir dans le jardin : {nom}": "Ver en el jardín: {nom}",
+  "Plan du village : glissez pour vous déplacer": "Plano del pueblo: desliza para moverte",
+  "Touchez un étal pour le voir dans le marché.": "Toca un puesto para verlo en el mercado.",
+  "Touchez une boutique pour la voir dans la rue.": "Toca una tienda para verla en la calle.",
+  "Voir dans le village : {nom}": "Ver en el pueblo: {nom}",
 };

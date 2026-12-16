@@ -6,15 +6,15 @@
 import { esc, hz, sayBtn, pinyinHTML, speak, speakAll, openSheet, closeSheet, load, save, toast, art } from '../core.js';
 import { today } from '../store.js';
 import { earnCoins, spendCoins, coins, coinIcon } from '../game.js';
-import { gardenReady, gardenProgress, gardenHint, moment, ensureDefs, initGardenScroll } from './jardin.js';
+import { gardenReady, gardenProgress, gardenHint, moment, ensureDefs, initGardenScroll, carteBox, montrer } from './jardin.js';
 import { roleActions } from './role.js';
 import { SCENES } from '../scenes.js';
 import { PLATS } from '../cuisine.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
 import { currentFete } from '../fetes.js';
-import { W, H, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, grain, meteo, particles, feuillesSol } from '../jardin-dessins.js';
-import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
+import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, grain, meteo, particles, feuillesSol } from '../jardin-dessins.js';
+import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -162,11 +162,13 @@ function streetSVG() {
     }
     return `<g class="gd-el" data-act="village-lot" data-id="${s.id}" role="button" aria-label="${esc(`${s.hz} ${s.fr}`)}">${at(x, BASE + 4, lot(s.hz, gardenReady(s)))}</g>`;
   }).join('');
+  const avant = rueAvant(season, VW, ctx.lit);
+  lights.push(...avant.lumieres);
   // Lueurs des lanternes, posées au-dessus de la teinte du soir et de la nuit
   const glows = ctx.lit ? `<g pointer-events="none">${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].map(lueur).join('')}</g>` : '';
   const wide = s => `<g transform="scale(${VW / W} 1)">${s}</g>`; // décor du jardin (largeur W) étiré à la rue
-  return `<svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" viewBox="0 0 ${VW} ${H}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    <rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 238)}${fx.front}${wide(overlay(time) + lumiere(time))}${glows}<g pointer-events="none">${season === 'hiver' && weather !== 'pluie' ? wide(particles('hiver', 'jour')) : ''}${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]]))}</g>${grain(VW)}</svg>`;
+  return `<svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" viewBox="0 ${Y0} ${VW} ${Y1 - Y0}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
+    ${wide(cielHaut(time))}<rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${avant.body}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 296)}${fx.front}${wide(overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0))}${glows}<g pointer-events="none">${season === 'hiver' && weather !== 'pluie' ? wide(particles('hiver', 'jour', Y0, Y1 - Y0)) : ''}${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]], Y0, Y1 - Y0))}</g>${grain(VW, Y0, Y1 - Y0)}</svg>`;
 }
 
 const lueur = (g, i) => `<g class="gd-glow" style="--delay:-${(i * 0.37).toFixed(2)}s">${g}</g>`; // lueurs qui vacillent, décalées
@@ -179,9 +181,10 @@ function nightSVG() {
   const ctx = { season, time: 'nuit', lit: true };
   const lamps = feteDecor('nouvelan');
   const parts = NIGHT.map((s, i) => `<g class="gd-el" data-act="village-tap" data-id="${s.id}" role="button" aria-label="${esc(`${s.hz} ${s.fr}`)}">${at(NSLOT(i), NY, shopArt(s.id, ctx), NK)}</g>`).join('');
-  const glows = [...NIGHT.flatMap((s, i) => shopLights(s.id).map(([x, y]) => glow(NSLOT(i) + x * NK, NY + y * NK, 14))), ...lamps.glows.map(([x, y, r]) => glow(x, y, r))].map(lueur).join('');
-  return `<svg class="garden-svg" data-heure="nuit" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le marché de nuit')}">
-    ${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${parts}${overlay('nuit')}${lumiere('nuit')}<g pointer-events="none">${glows}</g>${grain(W)}</svg>`;
+  const avant = rueAvant(season, W, true);
+  const glows = [...NIGHT.flatMap((s, i) => shopLights(s.id).map(([x, y]) => glow(NSLOT(i) + x * NK, NY + y * NK, 14))), ...lamps.glows.map(([x, y, r]) => glow(x, y, r)), ...avant.lumieres.map(([x, y]) => glow(x, y, 11))].map(lueur).join('');
+  return `<svg class="garden-svg" data-heure="nuit" viewBox="0 ${Y0} ${W} ${Y1 - Y0}" role="img" aria-label="${tx('Le marché de nuit')}">
+    ${cielHaut('nuit')}${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${avant.body}${parts}${overlay('nuit', Y0, Y1 - Y0)}${lumiere('nuit', Y0, Y1 - Y0)}<g pointer-events="none">${glows}</g>${grain(W, Y0, Y1 - Y0)}</svg>`;
 }
 
 // Petit tableau d'une boutique (ou de son terrain) pour sa carte
@@ -192,16 +195,18 @@ function thumbHTML(s) {
   return `<svg class="gi-art vg-thumb" viewBox="${box}" aria-hidden="true">${body}</svg>`;
 }
 
+// Toucher la carte (hors de ses boutons) : la vue va à la boutique dans la scène
+const voirAttr = s => `data-act="village-voir" data-id="${s.id}" role="button" tabindex="0" aria-label="${esc(tx('Voir dans le village : {nom}', { nom: s.fr }))}"`;
 function shopCardHTML(s) {
   const names = `<div class="gi-pic">${thumbHTML(s)}</div>
     <div class="gi-zh"><span class="hz">${hz(s.hz, s.py)}</span></div><div class="gi-py">${pinyinHTML(s.py)}</div><b class="gi-fr">${s.fr}</b>`;
-  if (isOpen(s)) return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(s.hz)}<button class="btn small" data-act="village-enter" data-id="${s.id}">${tx('Entrer')}</button></div></div>`;
+  if (isOpen(s)) return `<div class="garden-item gi-voir" ${voirAttr(s)}>${names}<div class="gi-foot">${sayBtn(s.hz)}<button class="btn small" data-act="village-enter" data-id="${s.id}">${tx('Entrer')}</button></div></div>`;
   if (gardenReady(s)) {
-    return `<div class="garden-item ready">${names}
+    return `<div class="garden-item ready gi-voir" ${voirAttr(s)}>${names}
       <button class="btn small gi-buy ${coins() < s.price ? 'short' : ''}" data-act="village-build" data-id="${s.id}">${tx('Construire')} · ${coinIcon()} ${s.price}</button></div>`;
   }
   const n = s.need[1], cur = gardenProgress(s);
-  return `<div class="garden-item locked">${names}
+  return `<div class="garden-item locked gi-voir" ${voirAttr(s)}>${names}
     <small class="gi-hint">${tx('Pour la débloquer : {cond}', { cond: gardenHint(s) })}</small>
     <div class="gi-prog"><span class="bar"><i style="width:${Math.round((cur / n) * 100)}%"></i></span><small>${cur} / ${n}</small></div>
     <small class="gi-price">${coinIcon()} ${s.price}</small></div>`;
@@ -214,17 +219,18 @@ function streetHTML(rent) {
   const night = zone === 'yeshi' && nightOpen();
   const fete = currentFete();
   return `
-    <div class="sheet-list garden-sheet village-sheet">
-      <p class="eyebrow">${tx('小镇 · Mon village')}</p>
-      <h2>${tx('Mon village')} <span class="muted small">${mine.length} / ${SHOPS.length}</span></h2>
+    <div class="sheet-list garden-sheet village-sheet plein">
+      <div class="garden big plein">
+        <div class="garden-haut"><div class="garden-title"><h2>${tx('Mon village')} <span class="muted small">${mine.length} / ${SHOPS.length}</span></h2></div>
+          <div class="garden-caption" aria-live="polite">${night ? tx('Touchez un étal pour entendre son nom') : mine.length ? tx('Touchez une boutique pour entendre son nom') : tx('Touchez un terrain pour voir ce qu’il faut pour bâtir')}</div></div>
+        <div class="garden-scroll" data-garden-scroll="${night ? 'village-yeshi' : 'village'}">${night ? nightSVG() : streetSVG()}</div>
+        <div class="garden-bas">${carteVillage(night)}
+          ${nightOpen() ? `<div class="vg-zones">${[['rue', `小镇 · ${tx('La rue')}`], ['yeshi', `夜市 · ${tx('Le marché de nuit')}`]].map(([z, label]) => `<button class="btn small ${zone === z ? '' : 'ghost'}" data-act="village-zone" data-z="${z}">${label}</button>`).join('')}</div>` : ''}</div>
+      </div>
       ${rent ? `<div class="garden-harvest">${coinIcon()}<span><b>${tx('Loyers du jour : +{n} pièces', { n: rent })}</b><br><small>${tx('Chaque boutique vous rapporte 2 pièces par jour (20 au plus), quand vous passez au village.')}</small></span></div>` : ''}
       ${fete ? `<p class="small">${art(fete.e)} ${tx('Le village est décoré pour la fête : {fete}.', { fete: `${hz(fete.hz)} ${esc(fete.fr)}` })}</p>` : ''}
       <details class="coll-more garden-how"><summary>${tx('Comment ça marche ?')}</summary><p class="small muted">${tx('Chaque boutique se débloque en progressant, puis se construit avec des pièces. Entrez : le marchand vous dit le nom et le prix de chaque article en chinois.')}</p></details>
-      ${nightOpen() ? `<div class="vg-zones">${[['rue', `小镇 · ${tx('La rue')}`], ['yeshi', `夜市 · ${tx('Le marché de nuit')}`]].map(([z, label]) => `<button class="btn small ${zone === z ? '' : 'ghost'}" data-act="village-zone" data-z="${z}">${label}</button>`).join('')}</div>` : ''}
-      <div class="garden big">
-        <div class="garden-scroll" data-garden-scroll="${night ? 'village-yeshi' : 'village'}">${night ? nightSVG() : streetSVG()}</div>
-        <div class="garden-caption" aria-live="polite">${night ? tx('Touchez un étal pour entendre son nom') : mine.length ? tx('Touchez une boutique pour entendre son nom') : tx('Touchez un terrain pour voir ce qu’il faut pour bâtir')}</div>
-      </div>
+      <p class="small muted">${night ? tx('Touchez un étal pour le voir dans le marché.') : tx('Touchez une boutique pour la voir dans la rue.')}</p>
       ${night ? `<h3 class="section-title">${tx('Les étals')} <span class="muted small">${NIGHT.length}</span></h3>
         <div class="garden-list">${NIGHT.map(shopCardHTML).join('')}</div>` : `${mine.length ? missionsHTML() : ''}
       ${nightOpen() ? '' : `<p class="small muted vg-teaser">夜市 · ${tx('Le marché de nuit ouvre quand 12 boutiques sont construites ({n} / 12).', { n: mine.length })}</p>`}
@@ -235,6 +241,14 @@ function streetHTML(rent) {
       ${locked.length ? `<details class="coll-more" ${mine.length ? '' : 'open'}><summary>${tx('À débloquer')} <small>${locked.length}</small></summary>
         <div class="garden-list">${locked.map(shopCardHTML).join('')}</div></details>` : ''}`}
     </div>`;
+}
+
+const pt = (x, w, y, vide) => `<i${vide ? ' class="vide"' : ''} style="left:${((x / w) * 100).toFixed(2)}%;top:${(((y - Y0) / (Y1 - Y0)) * 100).toFixed(2)}%"></i>`;
+function carteVillage(night) {
+  const { time, season } = moment();
+  return carteBox(night ? rueCarteFond(season, 'nuit', W) : rueCarteFond(season, time, VW),
+    night ? NIGHT.map((s, i) => pt(NSLOT(i), W, NY - 30)).join('') : SHOPS.map((s, i) => pt(SLOT(i), VW, BASE - 28, !has(s.id))).join(''),
+    tx('Plan du village : glissez pour vous déplacer'));
 }
 
 /* ---------- L'intérieur d'une boutique ---------- */
@@ -410,6 +424,15 @@ export const villageActions = {
     inside = el.dataset.id;
     openVillage();
     speak(currentFete()?.wish || '欢迎光临！'); // en période de fête, le marchand souhaite la fête
+  },
+  // Depuis la liste : la vue va à la boutique (ou au terrain), elle brille et dit son nom
+  'village-voir'(el) {
+    const n = el.closest('.garden-sheet')?.querySelector(`.garden.big .gd-el[data-id="${el.dataset.id}"]`);
+    if (!n) return;
+    const cap = n.closest('.garden')?.querySelector('.garden-caption');
+    if (cap) cap.dataset.last = '';
+    montrer(n);
+    villageActions[n.dataset.act](n);
   },
   // 1er toucher : le nom de la boutique ; toucher encore : on entre
   'village-tap'(node) {
