@@ -54,11 +54,12 @@ const pieds = c => `<ellipse class="vg-pied" cx="-4" cy="0" rx="3" ry="1.5" fill
 // Les jours de pluie, les passants marchent sous un parapluie
 const parapluie = c => at(12, -40, `<path d="M0 0v22q0 3 -3 3" stroke="#4a3a2a" stroke-width="1.2" fill="none"/><path d="M-17 0c1 -12 33 -12 34 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0z" fill="${c}"/>`);
 const marcheur = (kind, apron, pluie = false) => `<g class="vg-marche">${keeper(kind, apron)}${pluie ? parapluie(apron) : ''}</g>${pieds('#5a3a2a')}`;
-const roue = (x, r) => `<g transform="translate(${x} -${r})"><circle r="${r}" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><g class="vg-roue"><path d="M-${r} 0H${r}M0 -${r}V${r}M-${f(r * .7)} -${f(r * .7)}L${f(r * .7)} ${f(r * .7)}M-${f(r * .7)} ${f(r * .7)}L${f(r * .7)} -${f(r * .7)}" stroke="#8a8a8a" stroke-width=".6"/></g></g>`;
-const velo = (kind, c) => `<ellipse cx="0" cy="1" rx="17" ry="2" fill="url(#gv-ombre)"/>${roue(-11, 7)}${roue(11, 7)}
+// tour : durée d'un tour de roue (s), accordée à la vitesse du véhicule pour que la roue ne glisse pas
+const roue = (x, r, tour) => `<g transform="translate(${x} -${r})"><circle r="${r}" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><g class="vg-roue" style="animation-duration:${tour}s"><path d="M-${r} 0H${r}M0 -${r}V${r}M-${f(r * .7)} -${f(r * .7)}L${f(r * .7)} ${f(r * .7)}M-${f(r * .7)} ${f(r * .7)}L${f(r * .7)} -${f(r * .7)}" stroke="#8a8a8a" stroke-width=".6"/></g></g>`;
+const velo = (kind, c, tour) => `<ellipse cx="0" cy="1" rx="17" ry="2" fill="url(#gv-ombre)"/>${roue(-11, 7, tour)}${roue(11, 7, tour)}
   <path d="M-11 -7H-3L5 -17H-6L-3 -7M11 -7L6 -21M3 -21h6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>${at(-5, -17, sansOmbre(keeper(kind, c)), 0.7)}`;
 const pousse = (kind, tireur) => `<ellipse cx="2" cy="1" rx="34" ry="2.4" fill="url(#gv-ombre)"/><path d="M2 -14L30 -10" stroke="#6a4a2a" stroke-width="1.6"/>
-  <path d="M-22 -14c-2 -22 8 -34 22 -30c-10 4 -14 14 -12 30z" fill="#3a2a2a"/>${at(-6, -12, sansOmbre(keeper(kind, '#d86a8a')), 0.72)}<path d="M-18 -10h22v-6h-22z" fill="#b8322a"/>${roue(-6, 11)}
+  <path d="M-22 -14c-2 -22 8 -34 22 -30c-10 4 -14 14 -12 30z" fill="#3a2a2a"/>${at(-6, -12, sansOmbre(keeper(kind, '#d86a8a')), 0.72)}<path d="M-18 -10h22v-6h-22z" fill="#b8322a"/>${roue(-6, 11, 2.44)}
   ${at(36, 0, marcheur(tireur, '#f4efe6'), 0.88)}`;
 const chat = `<ellipse cx="0" cy="1" rx="10" ry="1.6" fill="url(#gv-ombre)"/><path class="gd-tail" d="M-8 -6c-5 -2 -6 -8 -3 -11" stroke="#f0a040" stroke-width="2.2" fill="none" stroke-linecap="round"/>
   <path class="vg-pied" d="M-6 -4v4M5 -4v4" stroke="#e0903a" stroke-width="2" stroke-linecap="round"/><path class="vg-pied" style="--p:-.6s" d="M-3 -4v4M8 -4v4" stroke="#f5a94a" stroke-width="2" stroke-linecap="round"/>
@@ -70,10 +71,10 @@ const vol = '<path class="gd-flap" d="M-4 0q2 -2 4 0q2 -2 4 0" stroke="#4a4a5a" 
 const PASSAGES = pluie => [
   [marcheur('chien', '#4a8a5a', pluie), 232, 0.8, 96, 10, false],
   [marcheur('lapin', '#c0583a', pluie), 233, 0.8, 104, 62, true],
-  [velo('canard', '#2f7fc1'), 235, 0.9, 34, 5, false],
+  [velo('canard', '#2f7fc1', 0.72), 235, 0.9, 34, 5, false],
   [marcheur('cochon', '#7a5ac0', pluie), 236, 0.9, 90, 40, true],
   [pousse('chevre', 'ours'), 238, 0.95, 70, 22, false],
-  [velo('singe', '#d8342a'), 239, 0.95, 38, 24, true],
+  [velo('singe', '#d8342a', 0.84), 239, 0.95, 38, 24, true],
   [chat, 239, 1, 80, 52, false],
 ];
 // Les flaques des jours de pluie (la première reçoit les ronds de pluie)

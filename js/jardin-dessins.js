@@ -86,7 +86,7 @@ const BASSIN = 'M1376 213C1376 197 1410 192 1452 192C1500 192 1530 199 1530 213C
 export const POND_CLIP = `<clipPath id="gv-bassin"><path d="${POND}${BASSIN.replace('M', ' M')}"/></clipPath>`;
 const RUISSEAU = 'M1462 128C1454 146 1474 160 1454 176C1444 184 1434 190 1428 196L1470 196C1476 188 1482 180 1486 170C1494 156 1472 146 1472 128Z';
 
-const nuage = (x, y, k, night) => at(x, y, `<g class="gd-cloud" style="--delay:-${f(x / 30)}s"><g fill="#fff" opacity="${night ? 0.16 : 0.95}"><circle cx="-12" cy="0" r="7"/><circle cx="-3" cy="-5" r="9"/><circle cx="8" cy="-3" r="8"/><circle cx="16" cy="1" r="5.5"/><rect x="-19" y="0" width="40" height="6" rx="3"/></g>
+const nuage = (x, y, k, night) => at(x, y, `<g class="gd-cloud" style="--a:${f(-(x + 70) / k)}px;--b:${f((W + 200 - x) / k)}px;--delay:-${f(300 * (x + 70) / (W + 270))}s"><g fill="#fff" opacity="${night ? 0.16 : 0.95}"><circle cx="-12" cy="0" r="7"/><circle cx="-3" cy="-5" r="9"/><circle cx="8" cy="-3" r="8"/><circle cx="16" cy="1" r="5.5"/><rect x="-19" y="0" width="40" height="6" rx="3"/></g>
   <path d="M-19 4h40" stroke="${night ? '#5a6e9a' : '#d6ecfa'}" stroke-width="3" stroke-linecap="round" opacity="${night ? 0.3 : 1}"/></g>`, k);
 const hirondelle = (x, y, k) => at(x, y, '<path class="gd-flap" d="M-5 0q2.5-2.4 5 0q2.5-2.4 5 0" fill="none" stroke="#2c3b5a" stroke-width="1.1" stroke-linecap="round"/>', k);
 
@@ -137,8 +137,9 @@ const arbreRond = (x, y, r, season, dark = false) => {
 const haie = (x, y, w, season) => {
   const c = { printemps: ['#3f9a4c', '#6cc455'], ete: ['#2f8a45', '#4fae4c'], automne: ['#b8702e', '#e0a040'], hiver: ['#cfdbe6', '#ffffff'] }[season];
   let s = `<ellipse cx="${x}" cy="${y + 2}" rx="${w * 0.55}" ry="3" fill="url(#gv-ombre)"/>`;
+  s += `<g class="gd-buisson" style="--delay:-${f(x / 90)}s">`;
   for (let i = 0; i < w / 8; i++) { const cx = x - w / 2 + 4 + i * 8; s += `<circle cx="${cx}" cy="${y - 5}" r="7" fill="${c[0]}"/><circle cx="${cx - 2}" cy="${y - 8}" r="3.6" fill="${c[1]}"/>`; }
-  return s;
+  return s + '</g>';
 };
 export function hills(season) {
   const line = 'M0 125C40 108 80 104 120 112C160 120 190 106 230 104C270 102 300 114 340 110C370 107 390 104 420 108C460 112 500 104 540 110C580 116 600 106 640 104C680 102 710 114 740 110C770 107 790 104 820 108C860 112 900 118 940 114C980 110 1020 104 1060 106C1100 108 1150 114 1200 110C1250 106 1300 112 1350 114C1400 116 1450 106 1500 108C1540 110 1570 114 1600 112';
@@ -156,7 +157,7 @@ function grassMarks(season) {
   for (let i = 0; i < 200; i++) {
     const x = r() * W, y = 128 + r() * 108;
     if (((x - 604) / 162) ** 2 + ((y - 190) / 50) ** 2 < 1 || ((x - 1452) / 80) ** 2 + ((y - 213) / 24) ** 2 < 1 || (x > 1420 && x < 1490 && y < 196)) continue;
-    t += `<path d="M${f(x)} ${f(y)}l1.2 -3.4l1.2 3.4l1.2 -2.6" fill="none" stroke="${r() < 0.5 ? c1 : c2}" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`;
+    t += `<path${y > 196 ? ` class="gd-herbe" style="--delay:${f(x / W * 7 - 7)}s"` : ''} d="M${f(x)} ${f(y)}l1.2 -3.4l1.2 3.4l1.2 -2.6" fill="none" stroke="${r() < 0.5 ? c1 : c2}" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`;
   }
   return t;
 }
@@ -164,7 +165,7 @@ function azalee(x, y, k, seed, season) {
   const r = rnd(seed);
   const bloom = season === 'printemps' || season === 'ete';
   const leaf = season === 'hiver' ? '#9fb3a5' : season === 'automne' ? '#b2652e' : '#3f9a4c';
-  let s = `<ellipse cx="0" cy="2" rx="16" ry="4" fill="url(#gv-ombre)"/><path d="M-15 2c0-10 8-15 15-15s15 5 15 15z" fill="${leaf}"/>`;
+  let s = `<ellipse cx="0" cy="2" rx="16" ry="4" fill="url(#gv-ombre)"/><g class="gd-buisson" style="--delay:-${seed}s"><path d="M-15 2c0-10 8-15 15-15s15 5 15 15z" fill="${leaf}"/>`;
   for (let i = 0; i < 16; i++) {
     const a = r() * Math.PI, d = 4 + r() * 9;
     const cx = f(Math.cos(a) * d * 1.1), cy = f(-Math.sin(a) * d * 0.9 - 2), rr = f(2.1 + r() * 1.2), c = r() < 0.5;
@@ -172,7 +173,7 @@ function azalee(x, y, k, seed, season) {
     else if (season === 'automne') s += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${c ? '#e0602e' : '#f0a43a'}"/>`;
   }
   if (season === 'hiver') s += '<path d="M-13 -4c4-8 9-10 13-10s10 3 13 10c-5-3-9-4-13-4s-8 1-13 4z" fill="#fff"/>';
-  return at(x, y, s, k);
+  return at(x, y, s + '</g>', k);
 }
 function roseaux(x, y, k, season, flipIt = false) {
   const g = season === 'hiver' ? ['#c8b98a', '#a89a6a'] : season === 'automne' ? ['#c9a24a', '#a8862e'] : ['#3fa34d', '#5cbf55'];
@@ -180,7 +181,7 @@ function roseaux(x, y, k, season, flipIt = false) {
   let s = blades.map(([dx, h, b], i) => `<path d="M${dx} 0q${f(b * 0.3)} ${f(h * 0.5)} ${b} ${h}q${f(-b * 0.2)} ${f(-h * 0.45)} ${f(-b * 0.85 + 1.6)} ${-h}z" fill="${g[i % 2]}"/>`).join('');
   s += `<path d="M-1 0v-36" stroke="#4d8f3a" stroke-width="1"/><rect x="-2.6" y="-41" width="3.2" height="9" rx="1.6" fill="#8b5a2b"/>
     <path d="M4 0v-30" stroke="#4d8f3a" stroke-width="1"/><rect x="2.4" y="-35" width="3.2" height="8" rx="1.6" fill="#9b6530"/>`;
-  return at(x, y, flipIt ? flip(s) : s, k);
+  return at(x, y, `<g class="gd-roseau" style="--delay:-${f(x / 300)}s">${flipIt ? flip(s) : s}</g>`, k);
 }
 const pierres = pts => pts.map(([x, y, r]) => `<ellipse cx="${x}" cy="${f(y + r * 0.35)}" rx="${f(r * 1.3)}" ry="${f(r * 0.55)}" fill="#3a6d4a" opacity=".25"/><ellipse cx="${x}" cy="${y}" rx="${f(r * 1.2)}" ry="${f(r * 0.7)}" fill="url(#gv-pierre)"/><ellipse cx="${f(x - r * 0.35)}" cy="${f(y - r * 0.25)}" rx="${f(r * 0.45)}" ry="${f(r * 0.2)}" fill="#fff" opacity=".6"/>`).join('');
 // Petit chemin de dalles qui relie les trois zones
@@ -285,6 +286,22 @@ const oiseau = (c, vol) => `<path d="M-4 -5l-6 -2l1 4z" fill="${c[1]}"/><ellipse
 export const MOINEAU = ['#b07a4a', '#7a4a2a', '#efe0c8'], PIGEON = ['#a9b8c8', '#6f7f94', '#dde4ec'];
 export const oiseauPose = (x, y, c, k, d, delay) => `<g class="gd-pose" style="--d:${d}s;--delay:${delay}s" pointer-events="none">${at(x, y, `
   <g class="gd-pose-vol">${oiseau(c, true)}</g><g class="gd-pose-sol"><ellipse cx="0" cy=".4" rx="5" ry="1.2" fill="url(#gv-ombre)"/><path d="M-.6 -1.6v1.8M1.4 -1.6v1.8" stroke="#c08030" stroke-width=".7"/><g class="gd-peck">${oiseau(c)}</g></g>`, k)}</g>`;
+
+// Le soleil (ou la lune) brille sur l'eau : une traînée de paillettes qui s'élargit vers nous, du côté de l'astre
+const ASTRE = { jour: [690, '#fffbe6', 'gv-soleil'], soir: [700, '#ffe08a', 'gv-soleil'], aube: [508, '#ffe2d4', 'gv-soleil'], nuit: [695, '#f0f4ff', 'gv-lune'] };
+export function scintille(time, weather) {
+  if (weather === 'pluie') return '';
+  const [px, c, halo] = ASTRE[time], r = rnd(time.length * 31);
+  let s = '';
+  for (const [gx, top, bas, n] of [[px, 152, 232, 36], [1404, 196, 232, 10]]) {
+    s += `<ellipse cx="${gx}" cy="${(top + bas) / 2}" rx="${n > 10 ? 26 : 14}" ry="${(bas - top) / 2}" fill="url(#${halo})" opacity="${time === 'nuit' ? 0.3 : 0.4}"/>`;
+    for (let i = 0; i < n; i++) {
+      const y = top + r() * (bas - top), large = 5 + (y - top) * 0.3;
+      s += `<rect class="gd-paillette" x="${f(gx + (r() + r() - 1) * large)}" y="${f(y)}" width="${f(4 + r() * 8)}" height="${f(1 + r() * 0.7)}" rx=".5" fill="${c}" style="--d:${f(0.8 + r() * 1.6)}s;--delay:-${f(r() * 3)}s;--o:${f(0.6 + r() * 0.4)}"/>`;
+    }
+  }
+  return `<g pointer-events="none">${s}</g>`;
+}
 
 // Reflets de lumière qui scintillent sur l'étang
 export function reflets(time) {
@@ -1129,7 +1146,7 @@ export const ORDER = ['arcenciel', 'dragon', 'phenix', 'cerfvolant', 'grue', 'ko
 const MOUV = {
   arcenciel: 'shimmer', panda: 'breathe', lapin: 'saut', ecureuil: 'saut', herisson: 'crawl', chaton: 'breathe', renard: 'breathe', hibou: 'breathe',
   prunier: 'wind', pecher: 'wind', ginkgo: 'wind', osmanthe: 'wind', erable: 'wind', pin: 'wind', bonsai: 'wind',
-  chrysanthemes: 'wind', pivoines: 'wind', orchidee: 'wind', lotus: 'bob-soft', paon: 'breathe', cerf: 'breathe', canards: 'promene',
+  chrysanthemes: 'wind', pivoines: 'wind', orchidee: 'wind', cerisier: 'wind', narcisses: 'wind', camelia: 'wind', lotus: 'bob-soft', paon: 'breathe', cerf: 'breathe', canards: 'promene',
 };
 // Pétales (printemps) et feuilles ou fleurs (automne) qui se détachent des arbres et tombent au pied
 const CHUTE = { prunier: ['printemps', '#ffc2d8', '#fff'], pecher: ['printemps', '#ff9cc0', '#ffd6e6'], osmanthe: ['automne', '#ffd257', '#ffb02e'], ginkgo: ['automne', '#ffd84a', '#f2c230'], erable: ['automne', '#e0502e', '#f08a3a'] };

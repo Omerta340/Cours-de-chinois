@@ -7,7 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
@@ -370,7 +370,7 @@ function gardenSVG(band = false, view = null) {
   <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
     ${sky(time)}${item('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
     ${ground(season)}
-    <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
+    <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${scintille(time, weather)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
     ${item('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(item).join('')}${deco ? deco.body : ''}
     ${overlay(time)}${lumiere(time)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time)}${meteo(time, weather)}</g>${own ? editGrid() : ''}`}${grain(W)}
