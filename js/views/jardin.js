@@ -7,7 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid } from '../jardin-dessins.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
@@ -214,23 +214,25 @@ function mwPhrase(e) {
 const ANIMALS = new Set(['carpes', 'papillons', 'canards', 'grue', 'panda', 'pies', 'paon', 'dragon', 'phenix', 'grenouille', 'libellules', 'lapin', 'lucioles', 'cerf', 'tortue', 'cage']);
 
 const VOLENT = new Set(['grue', 'pies', 'phenix', 'dragon', 'papillons', 'libellules', 'lucioles']);
-const REACTIONS = ['gd-tap', 'gd-hop', 'gd-envol', 'gd-frisson'];
+const REACTIONS = ['gd-tap', 'gd-hop', 'gd-envol', 'gd-frisson', 'gd-plonge'];
 const GERBE = { printemps: ['#ffc2d8', '#ff8fb8'], ete: ['#7cc46a', '#b4e07e'], automne: ['#f0a43a', '#e0502e'], hiver: ['#fff', '#dcebff'] };
 // Toucher : l'oiseau s'envole un instant, l'animal sautille, la plante frissonne et perd quelques pétales, l'eau fait des ronds
 function reagit(node, id) {
-  const anim = VOLENT.has(id) ? 'gd-envol' : ANIMALS.has(id) ? 'gd-hop' : plante(id) ? 'gd-frisson' : 'gd-tap';
+  const anim = id === 'grenouille' ? 'gd-plonge' : VOLENT.has(id) ? 'gd-envol' : ANIMALS.has(id) ? 'gd-hop' : plante(id) ? 'gd-frisson' : 'gd-tap';
   node.classList.remove(...REACTIONS); void node.getBoundingClientRect(); node.classList.add(anim);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const b = node.getBBox(), cx = f2(b.x + b.width / 2);
   let s = '';
   if (anim === 'gd-frisson') for (let i = 0; i < 7; i++) s += `<ellipse class="gd-gerbe" cx="${cx}" cy="${f2(b.y + b.height * 0.35)}" rx="2" ry="1.2" fill="${GERBE[moment().season][i % 2]}" style="--dx:${f2((Math.random() - 0.5) * 50)}px;--dy:${f2(10 + Math.random() * 30)}px"/>`;
-  if (kindOf(id) === 'eau') for (let i = 0; i < 2; i++) s += `<ellipse class="gd-onde" cx="${cx}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" style="--delay:${i * 0.35}s;animation-iteration-count:1"/>`;
+  // Ronds là où elle entre dans l'eau, puis là où elle remonte (cachés tant qu'ils n'ont pas commencé)
+  if (anim === 'gd-plonge') for (const [dx, t] of [[16, 1.05], [16, 1.4], [0, 2.75]]) s += `<ellipse class="gd-onde" cx="${f2(cx + dx)}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" opacity="0" style="--delay:${t}s;animation-iteration-count:1;animation-fill-mode:forwards"/>`;
+  else if (kindOf(id) === 'eau') for (let i = 0; i < 2; i++) s += `<ellipse class="gd-onde" cx="${cx}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" style="--delay:${i * 0.35}s;animation-iteration-count:1"/>`;
   if (!s) return;
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('pointer-events', 'none');
   g.innerHTML = s;
   node.appendChild(g);
-  setTimeout(() => g.remove(), 1400);
+  setTimeout(() => { g.remove(); if (anim === 'gd-plonge') node.classList.remove(anim); }, anim === 'gd-plonge' ? 5300 : 1400);
 }
 
 /* ---------- Arbre à vœux : un ruban par jour où l'objectif est atteint ---------- */
@@ -361,6 +363,8 @@ function gardenSVG(band = false, view = null) {
   // De passage : un animal sauvage (un autre que le visiteur), et deux moineaux le jour
   const sauvages = ['renard', 'herisson', 'ecureuil'].filter(id => id !== v?.id);
   ground2.push([239, passant(sauvages[today() % sauvages.length], ctx)]);
+  // Une libellule et un papillon (s'ils sont au jardin) se posent sur le roseau et l'azalée de l'étang
+  if (time !== 'nuit' && weather !== 'pluie' && season !== 'hiver') ground2.push([182.1, seposent(hasIt('libellules'), hasIt('papillons'))]);
   if (time !== 'nuit') ground2.push([239.5, oiseauPose(420, 238, MOINEAU, 1.4, 34, -6) + oiseauPose(1180, 238, MOINEAU, 1.4, 41, -27)]);
   const land = ground2.sort((a, b) => a[0] - b[0]).map(([, svg]) => svg).join('');
   const dec = decorLayer(own ? curDecor() : DECORS[view.decor] ? view.decor : 'lettre', season, time);
@@ -371,7 +375,8 @@ function gardenSVG(band = false, view = null) {
     ${sky(time)}${item('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
     ${ground(season)}
     <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${scintille(time, weather)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
-    ${item('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(item).join('')}${deco ? deco.body : ''}
+    ${hasIt('carpes') && season !== 'hiver' ? wrapT(placed('carpes', P).t, sautCarpe()) : ''}${vapeurs(season, time, weather)}
+    ${item('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(item).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, 239)}
     ${overlay(time)}${lumiere(time)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time)}${meteo(time, weather)}</g>${own ? editGrid() : ''}`}${grain(W)}
   </svg>`;

@@ -11,9 +11,11 @@ const qb = (a, b, c, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t *
 export const at = (x, y, body, k = 1, rot = 0) => `<g transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ''}${k !== 1 ? ` scale(${k})` : ''}">${body}</g>`;
 const flip = body => `<g transform="scale(-1 1)">${body}</g>`;
 // Animations SMIL (balancement, ondulation) : rien quand l'iPhone demande de réduire les animations
-const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches || (typeof document === 'object' && document.documentElement.classList.contains('calme'));
 const smil = (attr, values, dur) => (calme() ? '' : `<animate attributeName="${attr}" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
 export const tourne = (values, dur) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
+// Rafale calée sur le linge du village (gdWindHang, 8 s) : calme, coup de vent, retour
+export const vent = (x, y, a) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${[0, .6, .3, 1, .45, .8, .2, -.25, 0].map(k => `${f(-k * a)} ${x} ${y}`).join(';')}" keyTimes="0;.14;.24;.4;.52;.64;.78;.9;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(8).fill('.45 0 .55 1').join(';')}"/>`);
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
 /* ---------- Dégradés (posés une seule fois dans la page, voir jardin.js) ---------- */
@@ -86,9 +88,33 @@ const BASSIN = 'M1376 213C1376 197 1410 192 1452 192C1500 192 1530 199 1530 213C
 export const POND_CLIP = `<clipPath id="gv-bassin"><path d="${POND}${BASSIN.replace('M', ' M')}"/></clipPath>`;
 const RUISSEAU = 'M1462 128C1454 146 1474 160 1454 176C1444 184 1434 190 1428 196L1470 196C1476 188 1482 180 1486 170C1494 156 1472 146 1472 128Z';
 
-const nuage = (x, y, k, night) => at(x, y, `<g class="gd-cloud" style="--a:${f(-(x + 70) / k)}px;--b:${f((W + 200 - x) / k)}px;--delay:-${f(300 * (x + 70) / (W + 270))}s"><g fill="#fff" opacity="${night ? 0.16 : 0.95}"><circle cx="-12" cy="0" r="7"/><circle cx="-3" cy="-5" r="9"/><circle cx="8" cy="-3" r="8"/><circle cx="16" cy="1" r="5.5"/><rect x="-19" y="0" width="40" height="6" rx="3"/></g>
+const glisse = (x, k) => `--a:${f(-(x + 70) / k)}px;--b:${f((W + 200 - x) / k)}px;--delay:-${f(300 * (x + 70) / (W + 270))}s`;
+const nuage = (x, y, k, night) => at(x, y, `<g class="gd-cloud" style="${glisse(x, k)}"><g fill="#fff" opacity="${night ? 0.16 : 0.95}"><circle cx="-12" cy="0" r="7"/><circle cx="-3" cy="-5" r="9"/><circle cx="8" cy="-3" r="8"/><circle cx="16" cy="1" r="5.5"/><rect x="-19" y="0" width="40" height="6" rx="3"/></g>
   <path d="M-19 4h40" stroke="${night ? '#5a6e9a' : '#d6ecfa'}" stroke-width="3" stroke-linecap="round" opacity="${night ? 0.3 : 1}"/></g>`, k);
 const hirondelle = (x, y, k) => at(x, y, '<path class="gd-flap" d="M-5 0q2.5-2.4 5 0q2.5-2.4 5 0" fill="none" stroke="#2c3b5a" stroke-width="1.1" stroke-linecap="round"/>', k);
+
+const NUAGES = [[80, 32, 1], [250, 20, 0.8], [470, 34, 0.9], [690, 22, 0.75], [880, 52, 0.7], [1150, 30, 0.85], [1330, 22, 0.8], [1560, 40, 0.9]];
+// L'ombre d'un nuage sur deux glisse au sol, au même pas que lui (le remplissage est sur le groupe : les règles d'ombre ne la touchent pas)
+export const ombresNuages = (time, weather) => time !== 'jour' || weather === 'pluie' ? '' : `<g fill="url(#gv-ombre)" pointer-events="none">${NUAGES.filter((_, i) => i % 2 === 0).map(([x, , k], i) => at(x, 158 + i * 21, `<g class="gd-cloud" style="${glisse(x, k)}"><ellipse rx="72" ry="14"/></g>`, k)).join('')}</g>`;
+
+// Feuilles mortes que le vent fait tourbillonner au ras du sol (automne)
+export function feuillesSol(season, w, y0, y1) {
+  if (season !== 'automne') return '';
+  const r = rnd(w);
+  let s = '';
+  for (let i = 0; i < 9; i++) s += `<g transform="translate(${f(r() * w * 0.85)} ${f(y0 + r() * (y1 - y0))})"><path class="gd-tourbillon" d="M0-3.6q3.6 2.4 0 7.2q-3.6-4.8 0-7.2z" fill="${['#f0a43a', '#e0502e', '#c9782a'][i % 3]}" style="--d:${f(9 + r() * 6)}s;--delay:-${f(r() * 15)}s;--dx:${f(70 + r() * 90)}px"/></g>`;
+  return `<g pointer-events="none">${s}</g>`;
+}
+
+// Brume de chaleur au ras du sol (été, plein jour) ; vapeur qui monte de l'étang à l'aube
+export function vapeurs(season, time, weather) {
+  if (weather === 'pluie') return '';
+  const r = rnd(7);
+  let s = '';
+  if (season === 'ete' && time === 'jour') for (let i = 0; i < 14; i++) s += `<path class="gd-chaleur" d="M${f(40 + r() * 1520)} ${f(206 + r() * 30)}q2-4 0-8t0-8t0-8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" style="--d:${f(2.6 + r() * 1.6)}s;--delay:-${f(r() * 4)}s"/>`;
+  if (time === 'aube' && season !== 'hiver') for (let i = 0; i < 7; i++) s += `<ellipse class="gd-vapeur" cx="${f(490 + r() * 240)}" cy="${f(176 + r() * 40)}" rx="${f(26 + r() * 20)}" ry="${f(5 + r() * 3)}" fill="url(#gv-brume-r)" style="--d:${f(9 + r() * 5)}s;--delay:-${f(r() * 12)}s"/>`;
+  return s && `<g pointer-events="none">${s}</g>`;
+}
 
 export function sky(time) {
   const night = time === 'nuit';
@@ -98,7 +124,7 @@ export function sky(time) {
     : time === 'aube' ? `<circle class="gd-halo" cx="120" cy="92" r="40" fill="url(#gv-soleil)"/><circle cx="120" cy="92" r="12" fill="#fff0c8"/>`
     : `<circle class="gd-halo" cx="1060" cy="36" r="34" fill="url(#gv-soleil)"/><circle cx="1060" cy="36" r="11" fill="#fff8d8"/>`;
   return `<rect width="${W}" height="${H}" fill="url(#gv-ciel-${time})"/>${astre}
-    ${nuage(80, 32, 1, night)}${nuage(250, 20, 0.8, night)}${nuage(470, 34, 0.9, night)}${nuage(690, 22, 0.75, night)}${nuage(880, 52, 0.7, night)}${nuage(1150, 30, 0.85, night)}${nuage(1330, 22, 0.8, night)}${nuage(1560, 40, 0.9, night)}
+    ${NUAGES.map(([x, y, k]) => nuage(x, y, k, night)).join('')}
     ${night ? '' : `<g class="gd-swallows">${hirondelle(638, 42, 1)}${hirondelle(652, 50, 0.8)}${hirondelle(626, 54, 0.7)}</g>`}`;
 }
 
@@ -574,6 +600,24 @@ function carpes({ thumb }) {
   return swim(18, 'M560 206a44 12 0 1 0 88 0a44 12 0 1 0 -88 0', 0) + swim(23, 'M690 214a40 9 0 1 1 -80 0a40 9 0 1 1 80 0', 1)
     + swim(15, 'M610 196a30 8 0 1 0 60 0a30 8 0 1 0 -60 0', 2) + swim(26, 'M520 220a36 7 0 1 1 72 0a36 7 0 1 1 -72 0', 3);
 }
+// Une carpe saute hors de l'étang toutes les 14 s : arc, puis ronds et gouttes là où elle sort et où elle retombe
+export function sautCarpe() {
+  if (calme()) return '';
+  const d = 14, a = 0.82, b = 0.875, y = 206;
+  const anim = (attr, values, kt) => `<animate attributeName="${attr}" values="${values}" keyTimes="${kt}" dur="${d}s" repeatCount="indefinite"/>`;
+  const rond = (x, t) => `<ellipse cx="${x}" cy="${y}" rx="2" ry=".8" fill="none" stroke="#eef6ff" stroke-width=".8" opacity="0">${anim('rx', '2;2;22;22', `0;${t};${f(t + 0.09)};1`)}${anim('ry', '.8;.8;5;5', `0;${t};${f(t + 0.09)};1`)}${anim('opacity', '0;0;.9;0;0', `0;${t};${f(t + 0.004)};${f(t + 0.09)};1`)}</ellipse>`;
+  const goutte = (x, dx, h, t) => `<circle r="1" fill="#eef6ff" opacity="0"><animateMotion path="M${x} ${y}q${dx / 2} ${-h * 2} ${dx} 0" keyPoints="0;0;1;1" keyTimes="0;${t};${f(t + 0.045)};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/>${anim('opacity', '0;0;1;1;0;0', `0;${t};${f(t + 0.003)};${f(t + 0.035)};${f(t + 0.045)};1`)}</circle>`;
+  const eclabousse = (x, t) => rond(x, t) + rond(x, f(t + 0.025)) + [[-9, 6], [-4, 10], [4, 9], [10, 5]].map(([dx, h]) => goutte(x, dx, h, t)).join('');
+  return `<g pointer-events="none">${eclabousse(586, a)}${eclabousse(616, b)}<g opacity="0">${carpe(0, 0.9, KOI[1])}<animateMotion path="M584 ${y + 2}Q601 140 618 ${y + 2}" rotate="auto" keyPoints="0;0;1;1" keyTimes="0;${a};${b};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/>${anim('opacity', '0;0;1;1;0;0', `0;${a};${f(a + 0.002)};${f(b - 0.002)};${b};1`)}</g></g>`;
+}
+// Un insecte posé en (x, y) s'envole, fait une boucle et revient se poser : posé de 0 à t, en vol de t à 1 (sur d secondes)
+const sePose = (x, y, vol, pose, boucle, d, t) => calme() ? at(x, y, pose) : `<g pointer-events="none">
+  <g opacity="0">${vol}<animate attributeName="opacity" values="0;1" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
+  <g>${pose}<animate attributeName="opacity" values="1;0" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
+  <animateMotion path="M${x} ${y}${boucle}" keyPoints="0;0;1" keyTimes="0;${t};1" calcMode="spline" keySplines="0 0 1 1;.45 0 .55 1" dur="${d}s" repeatCount="indefinite"/></g>`;
+// Une libellule se pose sur la massette du roseau, un papillon sur l'azalée du bord de l'étang (ailes qui battent lentement)
+export const seposent = (lib, pap) => (lib ? sePose(763, 139, at(0, 0, libellule(), 1, -6), at(0, 0, libellule().replace('class="gd-flutter"', ''), 1, -6), 'C723 109 653 159 693 179S773 114 763 139', 13, 0.45) : '')
+  + (pap ? sePose(698, 130, papillon('#ffcc33', '#ff8a1f'), papillon('#ffcc33', '#ff8a1f').replace('class="gd-flutter"', 'class="gd-flutter" style="animation-duration:1.7s"'), 'C738 80 808 120 778 90S668 70 698 130', 16, 0.4) : '');
 function nenuphar(x, y, r, rot, autumn) {
   const ry = r * 0.42, a1 = (rot - 12) * Math.PI / 180, a2 = (rot + 12) * Math.PI / 180;
   const p = `M${x} ${y}L${f(x + r * Math.cos(a2))} ${f(y + ry * Math.sin(a2))}A${r} ${f(ry)} 0 1 1 ${f(x + r * Math.cos(a1))} ${f(y + ry * Math.sin(a1))}Z`;
@@ -581,15 +625,22 @@ function nenuphar(x, y, r, rot, autumn) {
     <path d="M${x} ${y}l${f(-r * 0.7)} ${f(-ry * 0.4)}M${x} ${y}l${f(-r * 0.2)} ${f(ry * 0.8)}M${x} ${y}l${f(r * 0.6)} ${f(ry * 0.6)}" stroke="${autumn ? '#8a7a2a' : '#2c8a46'}" stroke-width=".6" opacity=".7"/>
     <ellipse cx="${f(x - r * 0.35)}" cy="${f(y - ry * 0.35)}" rx="${f(r * 0.35)}" ry="${f(ry * 0.25)}" fill="#c8f59a" opacity="${autumn ? 0.2 : 0.55}"/>`;
 }
-function fleurLotus(x, y, k) {
-  const petal = (rot, s = 1) => `<path d="M0 0C-4 -4 -3.4 -10 0 -13C3.4 -10 4 -4 0 0Z" fill="url(#gv-lotus)" transform="rotate(${rot}) scale(${s})"/>`;
-  return at(x, y, `${petal(-62, 0.8)}${petal(62, 0.8)}${petal(-35, 0.95)}${petal(35, 0.95)}${petal(-14)}${petal(14)}${petal(0, 1.05)}<ellipse cx="0" cy="-2" rx="3" ry="1.4" fill="#ffd34d"/>`, k);
+// etat : ouvert, ferme (bouton), eclot (s'ouvre lentement) ou referme (se ferme lentement)
+function fleurLotus(x, y, k, etat = 'ouvert') {
+  if (calme()) etat = { eclot: 'ouvert', referme: 'ferme' }[etat] || etat;
+  const bouge = etat === 'eclot' || etat === 'referme', lent = (attr, a, b, type = '') => `<animate${type ? 'Transform' : ''} attributeName="${attr}"${type} values="${a};${b}" dur="7s" begin="1s" fill="freeze" calcMode="spline" keySplines=".4 0 .2 1"/>`;
+  const petal = (rot, s = 1) => {
+    const ferme = f(rot * 0.16), [a, b] = etat === 'eclot' ? [ferme, rot] : [rot, ferme];
+    return `<g transform="scale(${s})"><path d="M0 0C-4 -4 -3.4 -10 0 -13C3.4 -10 4 -4 0 0Z" fill="url(#gv-lotus)" transform="rotate(${etat === 'ouvert' ? rot : etat === 'ferme' ? ferme : a})">${bouge ? lent('transform', a, b, ' type="rotate"') : ''}</path></g>`;
+  };
+  const coeur = etat === 'ferme' ? '' : `<ellipse cx="0" cy="-2" rx="3" ry="1.4" fill="#ffd34d"${etat === 'ouvert' ? '/>' : `>${lent('opacity', etat === 'eclot' ? 0 : 1, etat === 'eclot' ? 1 : 0)}</ellipse>`}`;
+  return at(x, y, `${petal(-62, 0.8)}${petal(62, 0.8)}${petal(-35, 0.95)}${petal(35, 0.95)}${petal(-14)}${petal(14)}${petal(0, 1.05)}${coeur}`, k);
 }
-function lotus({ season }) {
+function lotus({ season, time }) {
   if (season === 'hiver') return '<path d="M690 196l-3 -10M712 208l2 -9M674 212l-2 -8" stroke="#8a6a3a" stroke-width="1.2" stroke-linecap="round"/><circle cx="687" cy="185" r="2.4" fill="#8a6a3a"/>';
   const aut = season === 'automne';
   return `${nenuphar(690, 198, 11, 30, aut)}${nenuphar(712, 210, 9, 200, aut)}${nenuphar(670, 214, 8, 120, aut)}${nenuphar(718, 186, 7, -40, aut)}${nenuphar(550, 176, 7, 10, aut)}
-    ${bloom(season) ? `${fleurLotus(692, 196, 1.15)}${fleurLotus(718, 184, 0.85)}${fleurLotus(673, 212, 0.75)}` : '<circle cx="692" cy="190" r="3" fill="#7a8a3a"/><path d="M692 193v6" stroke="#6a7a2a" stroke-width="1.2"/>'}`;
+    ${bloom(season) ? (e => `${fleurLotus(692, 196, 1.15, e)}${fleurLotus(718, 184, 0.85, e)}${fleurLotus(673, 212, 0.75, e)}`)({ aube: 'eclot', soir: 'referme', nuit: 'ferme' }[time]) : '<circle cx="692" cy="190" r="3" fill="#7a8a3a"/><path d="M692 193v6" stroke="#6a7a2a" stroke-width="1.2"/>'}`;
 }
 function canard(male) {
   const corps = male

@@ -4854,3 +4854,14 @@ body { font-synthesis-weight: none; }
 .gd-paillette { transform-box: fill-box; transform-origin: center; opacity: 0; animation: gdPaillette var(--d, 1.4s) ease-in-out infinite; animation-delay: var(--delay, 0s); }
 @keyframes gdPaillette { 0%, 100% { opacity: 0; transform: scaleX(.3); } 50% { opacity: var(--o, 1); transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .gd-cloud, .gd-herbe, .gd-roseau, .gd-buisson, .gd-paillette { animation: none !important; } .gd-paillette { opacity: .5; } }
+/* La grenouille touchée saute dans l'étang, reste sous l'eau, puis remonte sur son nénuphar */
+.gd-el.gd-plonge .gd-jump { animation: gdPlonge 3.2s ease-in-out; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes gdPlonge { 0%, 100% { transform: none; opacity: 1; } 9% { transform: translate(0, 1px) scale(1.12, .82); } 20% { transform: translate(7px, -11px) rotate(30deg); } 31% { transform: translate(15px, 2px) rotate(75deg) scale(.9); opacity: 1; } 35% { transform: translate(16px, 7px) rotate(85deg) scale(.6); opacity: 0; } 80% { transform: translate(0, 6px) scale(.6); opacity: 0; } 88% { transform: translate(0, -3px) scale(1.05, .95); opacity: 1; } }
+/* Feuilles mortes qui roulent au sol, brume de chaleur, vapeur de l'étang à l'aube (invisibles à l'arrêt) */
+.gd-tourbillon, .gd-chaleur, .gd-vapeur { opacity: 0; transform-box: fill-box; transform-origin: center; animation-delay: var(--delay, 0s); animation-iteration-count: infinite; }
+.gd-tourbillon { animation-name: gdTourbillon; animation-duration: var(--d, 12s); animation-timing-function: ease-in-out; }
+@keyframes gdTourbillon { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 8% { opacity: .95; } 25% { transform: translate(calc(var(--dx) * .25), -2px) rotate(160deg); } 38% { transform: translate(calc(var(--dx) * .45), -9px) rotate(330deg); } 50% { transform: translate(calc(var(--dx) * .55), 0) rotate(380deg); } 75% { transform: translate(calc(var(--dx) * .8), -3px) rotate(520deg); } 92% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), 0) rotate(560deg); } }
+.gd-chaleur { animation-name: gdChaleur; animation-duration: var(--d, 3s); animation-timing-function: linear; }
+@keyframes gdChaleur { 0% { opacity: 0; transform: translateY(0) scaleX(1); } 35% { opacity: .22; transform: translateY(-5px) scaleX(-1); } 70% { opacity: .14; transform: translateY(-10px) scaleX(1); } 100% { opacity: 0; transform: translateY(-15px) scaleX(-1); } }
+.gd-vapeur { animation-name: gdVapeur; animation-duration: var(--d, 11s); animation-timing-function: ease-in-out; }
+@keyframes gdVapeur { 0% { opacity: 0; transform: translate(0, 0) scale(.8); } 40% { opacity: .55; } 100% { opacity: 0; transform: translate(10px, -16px) scale(1.5, 1.8); } }

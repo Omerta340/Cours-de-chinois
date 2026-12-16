@@ -34,7 +34,7 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
   const q = [C.heure && 'jardin=' + C.heure, C.meteo && 'meteo=' + C.meteo].filter(Boolean).join('&');
   const url = 'https://app.test/index.html' + (q ? '?' + q : '');
   // --instant : toutes les animations arrêtées au même moment (images comparables, passants visibles)
-  const fige = () => C.instant == null ? null : page.evaluate(t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }), C.instant * 1000);
+  const fige = () => C.instant == null ? null : page.evaluate(t => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; }); document.querySelectorAll('svg').forEach(s => { s.pauseAnimations?.(); s.setCurrentTime?.(t / 1000); }); }, C.instant * 1000);
   await page.goto(url); await page.waitForTimeout(1200);
   if (C.tout) await page.evaluate(async () => {
     const d = await import('./js/jardin-dessins.js'), g = {};
