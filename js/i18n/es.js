@@ -2695,4 +2695,7 @@ export default {
   "rangé dans la réserve": "guardado en la reserva",
   "touchez un élément pour le poser dans le jardin": "toca un elemento para colocarlo en el jardín",
   "{n} élément vous attend dans la réserve : touchez « Aménager » pour le poser.|{n} éléments vous attendent dans la réserve : touchez « Aménager » pour les poser.": "{n} elemento te espera en la reserva: toca «Organizar» para colocarlo.|{n} elementos te esperan en la reserva: toca «Organizar» para colocarlos.",
+  "Plan du jardin : glissez pour vous déplacer": "Plano del jardín: desliza para moverte",
+  "Touchez un élément pour le voir dans le jardin.": "Toca un elemento para verlo en el jardín.",
+  "Voir dans le jardin : {nom}": "Ver en el jardín: {nom}",
 };

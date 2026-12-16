@@ -1771,9 +1771,6 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .visitor-unknown .gi-art { filter: brightness(0); opacity: .3; }
 .garden-name { min-width: 0; overflow: hidden; display: flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
 .garden-alert .dot { width: 8px; height: 8px; border-radius: 50%; background: #e0453a; margin-right: 6px; display: inline-block; }
-.garden-zones { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
-.garden-zones .chip { flex: 1; min-width: 0; flex-direction: column; gap: 0; padding: 4px 4px; border-radius: 12px; line-height: 1.2; font-size: 11.5px; }
-.garden-zones .chip .hz { font-size: 14px; }
 .garden-caption b { color: var(--ink); }
 .garden-caption {
   padding: 6px 8px 0; text-align: center;
@@ -3777,7 +3774,6 @@ button.mascot-panda:active { transform: scale(.94); }
 .next-photo { position: relative; flex: 0 0 calc(100% + 32px); height: 132px; margin: 0 -16px 2px; background: var(--surface-2) center / cover no-repeat; }
 /* Jardin : rouleau et cellules en cartes arrondies, l'image bord à bord */
 .garden.big .garden-scroll { border-radius: 22px; box-shadow: var(--shadow); }
-.garden-zones .chip { border-radius: 16px; }
 .garden-item { border-radius: 20px; overflow: hidden; }
 .gi-pic { width: calc(100% + 20px); height: 96px; margin: -10px -10px 8px; border-radius: 0; }
 .gi-art { height: 80px; }
@@ -4885,3 +4881,43 @@ body { font-synthesis-weight: none; }
 @keyframes gdFuit { 0% { transform: translate(0, 0); } 100% { transform: translate(70px, -80px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gd-brouillard { animation: none !important; } .gd-grain, .gd-koi-repas { display: none; } }
 .calme .gd-grain, .calme .gd-koi-repas { display: none; }
+
+/* ---------- Jardin en plein écran : le jardin remplit le premier écran de la fiche ---------- */
+.sheet-panel:has(.garden-sheet.plein) { inset: 0; max-height: none; max-width: none; border-radius: 0; border: 0; padding: 0 0 calc(24px + env(safe-area-inset-bottom)); }
+.sheet-panel:has(.garden-sheet.plein)::before { display: none; }
+.sheet-panel:has(.garden-sheet.plein) .sheet-x { top: calc(10px + env(safe-area-inset-top)); z-index: 3; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.garden-sheet.plein > :not(.garden) { margin-left: 20px; margin-right: 20px; }
+/* Un peu moins haut que l'écran : le haut de la suite (récolte, décor, éléments) dépasse en bas, on devine qu'elle est là */
+.garden.big.plein { position: relative; margin: 0 0 14px; display: flex; flex-direction: column; height: calc((100vh - 34px) / var(--zoom, 1)); height: calc((100dvh - 34px) / var(--zoom, 1)); }
+.garden.big.plein.ami { height: calc(100vh / var(--zoom, 1)); height: calc(100dvh / var(--zoom, 1)); }
+.garden.plein .garden-scroll { flex: 1; min-height: 0; border-radius: 0; box-shadow: none; }
+.garden.big.plein .garden-scroll .garden-svg { height: 100%; border-radius: 0; box-shadow: none; }
+.garden.plein.edit .garden-scroll { box-shadow: none; outline: 3px solid var(--accent); outline-offset: -3px; }
+/* Titre et légende par-dessus le ciel */
+.garden-haut { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: calc(10px + env(safe-area-inset-top)) 60px 0 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+.garden-haut > * { pointer-events: auto; max-width: 100%; border-radius: 16px; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.garden-haut .garden-title { margin: 0; padding: 4px 4px 4px 12px; gap: 8px; }
+.garden-haut .garden-title h2 { font-size: 19px; margin: 0; }
+.garden-haut .garden-caption { padding: 6px 12px; min-height: 0; text-align: left; color: var(--ink); }
+.garden-haut .garden-caption:empty { display: none; }
+.garden-bas { padding: 8px 12px 0; }
+/* La mini-carte : tout le jardin, un point par élément, le cadre de ce qu'on regarde */
+.garden-carte { position: relative; height: 46px; border-radius: 12px; overflow: hidden; touch-action: none; cursor: pointer; box-shadow: 0 0 0 1px var(--line); }
+.garden-carte:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.garden-carte > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gc-pts i { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(20, 30, 50, .55); }
+.gc-zone { position: absolute; top: 2px; transform: translateX(-50%); font-size: 10px; font-weight: 600; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7); white-space: nowrap; pointer-events: none; }
+.gc-zone .hz { font-size: 11px; }
+.gc-cadre { position: absolute; top: 1px; bottom: 1px; border: 2px solid #fff; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 0 0 999px rgba(10, 20, 40, .22); pointer-events: none; }
+.gi-voir { cursor: pointer; }
+/* Aller à un élément : il brille un instant */
+.gd-repere-halo { animation: gdRepere 1.1s ease-in-out 3 alternate; }
+@keyframes gdRepere { from { opacity: .35; } to { opacity: 1; } }
+.gd-repere-rond { opacity: 0; transform-box: fill-box; transform-origin: center; animation: gdRond 1.2s ease-out 3; }
+@keyframes gdRond { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .gd-repere-rond { opacity: .8; } }
+.calme .gd-repere-rond { opacity: .8; }
+.garden-bas .garden-tools { flex-wrap: nowrap; gap: 4px; }
+.garden-bas .garden-tools .btn { padding: 6px 7px; font-size: 11.5px; gap: 4px; white-space: nowrap; min-width: 0; }
+.garden-bas .garden-tools .btn .hz { font-size: 12px; }
+@media (max-width: 380px) { .garden-bas .garden-tools .btn { font-size: 10.5px; padding: 6px 6px; } .garden-bas .garden-tools .btn .hz { font-size: 11px; } }

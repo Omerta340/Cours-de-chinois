@@ -2695,4 +2695,7 @@ export default {
   "rangé dans la réserve": "in den Vorrat geräumt",
   "touchez un élément pour le poser dans le jardin": "tippe auf etwas, um es in den Garten zu stellen",
   "{n} élément vous attend dans la réserve : touchez « Aménager » pour le poser.|{n} éléments vous attendent dans la réserve : touchez « Aménager » pour les poser.": "{n} Element wartet im Vorrat: Tippe auf „Gestalten“, um es hinzustellen.|{n} Elemente warten im Vorrat: Tippe auf „Gestalten“, um sie hinzustellen.",
+  "Plan du jardin : glissez pour vous déplacer": "Gartenplan: zum Bewegen ziehen",
+  "Touchez un élément pour le voir dans le jardin.": "Tippe auf etwas, um es im Garten zu sehen.",
+  "Voir dans le jardin : {nom}": "Im Garten ansehen: {nom}",
 };

@@ -2695,4 +2695,7 @@ export default {
   "rangé dans la réserve": "put away in storage",
   "touchez un élément pour le poser dans le jardin": "tap an item to place it in the garden",
   "{n} élément vous attend dans la réserve : touchez « Aménager » pour le poser.|{n} éléments vous attendent dans la réserve : touchez « Aménager » pour les poser.": "{n} item is waiting in storage: tap “Arrange” to place it.|{n} items are waiting in storage: tap “Arrange” to place them.",
+  "Plan du jardin : glissez pour vous déplacer": "Garden map: drag to move around",
+  "Touchez un élément pour le voir dans le jardin.": "Tap an item to see it in the garden.",
+  "Voir dans le jardin : {nom}": "See in the garden: {nom}",
 };
