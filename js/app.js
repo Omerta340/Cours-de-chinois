@@ -232,7 +232,7 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   noteResume(el);
   searchPicked(el);
-  fn(el);
+  fn(el, e);
 });
 
 document.addEventListener('input', e => {

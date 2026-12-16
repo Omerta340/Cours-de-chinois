@@ -14,8 +14,8 @@ const flip = body => `<g transform="scale(-1 1)">${body}</g>`;
 const calme = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches || (typeof document === 'object' && document.documentElement.classList.contains('calme'));
 const smil = (attr, values, dur) => (calme() ? '' : `<animate attributeName="${attr}" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
 export const tourne = (values, dur) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${values}" dur="${dur}s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(values.split(';').length - 1).fill('.45 0 .55 1').join(';')}"/>`);
-// Rafale calée sur le linge du village (gdWindHang, 8 s) : calme, coup de vent, retour
-export const vent = (x, y, a) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${[0, .6, .3, 1, .45, .8, .2, -.25, 0].map(k => `${f(-k * a)} ${x} ${y}`).join(';')}" keyTimes="0;.14;.24;.4;.52;.64;.78;.9;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(8).fill('.45 0 .55 1').join(';')}"/>`);
+// Le coup de vent du décor (12 s, comme le linge et les arbres) : calme, il se lève, souffle, retombe
+export const vent = (x, y, a) => (calme() ? '' : `<animateTransform attributeName="transform" type="rotate" values="${[0, 0.15, 0.55, 1, 0.6, 0.85, 0.3, -0.25, 0, 0].map(k => `${f(-k * a)} ${x} ${y}`).join(';')}" keyTimes="0;.2;.32;.42;.5;.58;.68;.78;.88;1" dur="12s" repeatCount="indefinite" calcMode="spline" keySplines="${Array(9).fill('.45 0 .55 1').join(';')}"/>`);
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
 /* ---------- Dégradés (posés une seule fois dans la page, voir jardin.js) ---------- */
@@ -106,12 +106,16 @@ export function feuillesSol(season, w, y0, y1) {
   return `<g pointer-events="none">${s}</g>`;
 }
 
-// Brume de chaleur au ras du sol (été, plein jour) ; vapeur qui monte de l'étang à l'aube
+// Brume de chaleur au ras du sol (été, plein jour) ; rosée, brouillard d'automne ; vapeur qui monte de l'étang à l'aube
 export function vapeurs(season, time, weather) {
   if (weather === 'pluie') return '';
   const r = rnd(7);
   let s = '';
   if (season === 'ete' && time === 'jour') for (let i = 0; i < 14; i++) s += `<path class="gd-chaleur" d="M${f(40 + r() * 1520)} ${f(206 + r() * 30)}q2-4 0-8t0-8t0-8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" style="--d:${f(2.6 + r() * 1.6)}s;--delay:-${f(r() * 4)}s"/>`;
+  // Rosée (givre l'hiver) qui brille sur l'herbe à l'aube
+  if (time === 'aube') for (let i = 0; i < 46; i++) { const y = 140 + r() * 96; s += `<rect class="gd-paillette" x="${f(r() * W)}" y="${f(y)}" width="${f(1.6 + r() * 2)}" height="1.1" rx=".5" fill="#fff" style="--d:${f(1.2 + r() * 2)}s;--delay:-${f(r() * 3)}s;--o:${f(0.7 + r() * 0.3)}"/>`; }
+  // Brouillard d'automne qui traîne au ras du sol, le matin et le soir
+  if (season === 'automne' && (time === 'aube' || time === 'soir')) for (let i = 0; i < 6; i++) s += `<ellipse class="gd-brouillard" cx="${f(r() * W)}" cy="${f(168 + r() * 60)}" rx="${f(160 + r() * 120)}" ry="${f(9 + r() * 6)}" fill="url(#gv-brume-r)" style="--d:${f(26 + r() * 14)}s;--delay:-${f(r() * 30)}s"/>`;
   if (time === 'aube' && season !== 'hiver') for (let i = 0; i < 7; i++) s += `<ellipse class="gd-vapeur" cx="${f(490 + r() * 240)}" cy="${f(176 + r() * 40)}" rx="${f(26 + r() * 20)}" ry="${f(5 + r() * 3)}" fill="url(#gv-brume-r)" style="--d:${f(9 + r() * 5)}s;--delay:-${f(r() * 12)}s"/>`;
   return s && `<g pointer-events="none">${s}</g>`;
 }
@@ -608,16 +612,29 @@ export function sautCarpe() {
   const rond = (x, t) => `<ellipse cx="${x}" cy="${y}" rx="2" ry=".8" fill="none" stroke="#eef6ff" stroke-width=".8" opacity="0">${anim('rx', '2;2;22;22', `0;${t};${f(t + 0.09)};1`)}${anim('ry', '.8;.8;5;5', `0;${t};${f(t + 0.09)};1`)}${anim('opacity', '0;0;.9;0;0', `0;${t};${f(t + 0.004)};${f(t + 0.09)};1`)}</ellipse>`;
   const goutte = (x, dx, h, t) => `<circle r="1" fill="#eef6ff" opacity="0"><animateMotion path="M${x} ${y}q${dx / 2} ${-h * 2} ${dx} 0" keyPoints="0;0;1;1" keyTimes="0;${t};${f(t + 0.045)};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/>${anim('opacity', '0;0;1;1;0;0', `0;${t};${f(t + 0.003)};${f(t + 0.035)};${f(t + 0.045)};1`)}</circle>`;
   const eclabousse = (x, t) => rond(x, t) + rond(x, f(t + 0.025)) + [[-9, 6], [-4, 10], [4, 9], [10, 5]].map(([dx, h]) => goutte(x, dx, h, t)).join('');
-  return `<g pointer-events="none">${eclabousse(586, a)}${eclabousse(616, b)}<g opacity="0">${carpe(0, 0.9, KOI[1])}<animateMotion path="M584 ${y + 2}Q601 140 618 ${y + 2}" rotate="auto" keyPoints="0;0;1;1" keyTimes="0;${a};${b};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/>${anim('opacity', '0;0;1;1;0;0', `0;${a};${f(a + 0.002)};${f(b - 0.002)};${b};1`)}</g></g>`;
+  return `<g class="gd-saut-carpe" pointer-events="none">${eclabousse(586, a)}${eclabousse(616, b)}<g opacity="0">${carpe(0, 0.9, KOI[1])}<animateMotion path="M584 ${y + 2}Q601 140 618 ${y + 2}" rotate="auto" keyPoints="0;0;1;1" keyTimes="0;${a};${b};1" calcMode="linear" dur="${d}s" repeatCount="indefinite"/>${anim('opacity', '0;0;1;1;0;0', `0;${a};${f(a + 0.002)};${f(b - 0.002)};${b};1`)}</g></g>`;
+}
+// On nourrit les carpes : des grains tombent en (x, y), trois carpes accourent, gobent, puis repartent (5,6 s)
+export function repasCarpes(x, y) {
+  const r = Math.random, onde = (cx, cy, d, rx = 3) => `<ellipse class="gd-onde" cx="${f(cx)}" cy="${f(cy)}" rx="${rx}" ry="${f(rx * 0.3)}" fill="none" stroke="#eef6ff" stroke-width=".6" opacity="0" style="--delay:${d}s;animation-iteration-count:1;animation-fill-mode:forwards"/>`;
+  let s = '';
+  for (let i = 0; i < 6; i++) { const gx = x + (r() - 0.5) * 12, gy = y + (r() - 0.5) * 4; s += `<circle class="gd-grain" cx="${f(gx)}" cy="${f(gy)}" r=".9" fill="#c98a4a" style="--delay:${f(i * 0.06)}s"/>${onde(gx, gy, f(0.3 + i * 0.06))}`; }
+  for (let i = 0; i < 3; i++) {
+    const a = (r() < 0.5 ? 0 : 180) + (r() - 0.5) * 50;
+    s += `<g transform="translate(${f(x + (i - 1) * 5)} ${f(y + (i - 1) * 1.6)}) rotate(${f(a)})"><g class="gd-koi-repas" style="--d:-${f(45 + r() * 20)}px;--delay:${f(i * 0.25)}s">${carpe(0, 0.85, KOI[(i + 1) % KOI.length])}</g></g>`;
+  }
+  for (const d of [2, 2.5, 3.1]) s += onde(x + (r() - 0.5) * 8, y, d, 2.4);
+  return s;
 }
 // Un insecte posé en (x, y) s'envole, fait une boucle et revient se poser : posé de 0 à t, en vol de t à 1 (sur d secondes)
-const sePose = (x, y, vol, pose, boucle, d, t) => calme() ? at(x, y, pose) : `<g pointer-events="none">
-  <g opacity="0">${vol}<animate attributeName="opacity" values="0;1" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
-  <g>${pose}<animate attributeName="opacity" values="1;0" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
+// Posé, on peut le toucher : il s'envole (garden-pose)
+const sePose = (id, x, y, vol, pose, boucle, d, t) => calme() ? at(x, y, pose) : `<g class="gd-insecte" data-act="garden-pose" data-id="${id}" data-d="${d}" data-t="${t}" pointer-events="none">
+  <g class="gd-ins-vol" opacity="0">${vol}<animate attributeName="opacity" values="0;1" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
+  <g class="gd-ins-pose"><circle r="10" fill="transparent" pointer-events="all"/>${pose}<animate attributeName="opacity" values="1;0" keyTimes="0;${t}" calcMode="discrete" dur="${d}s" repeatCount="indefinite"/></g>
   <animateMotion path="M${x} ${y}${boucle}" keyPoints="0;0;1" keyTimes="0;${t};1" calcMode="spline" keySplines="0 0 1 1;.45 0 .55 1" dur="${d}s" repeatCount="indefinite"/></g>`;
 // Une libellule se pose sur la massette du roseau, un papillon sur l'azalée du bord de l'étang (ailes qui battent lentement)
-export const seposent = (lib, pap) => (lib ? sePose(763, 139, at(0, 0, libellule(), 1, -6), at(0, 0, libellule().replace('class="gd-flutter"', ''), 1, -6), 'C723 109 653 159 693 179S773 114 763 139', 13, 0.45) : '')
-  + (pap ? sePose(698, 130, papillon('#ffcc33', '#ff8a1f'), papillon('#ffcc33', '#ff8a1f').replace('class="gd-flutter"', 'class="gd-flutter" style="animation-duration:1.7s"'), 'C738 80 808 120 778 90S668 70 698 130', 16, 0.4) : '');
+export const seposent = (lib, pap) => (lib ? sePose('libellules', 763, 139, at(0, 0, libellule(), 1, -6), at(0, 0, libellule().replace('class="gd-flutter"', ''), 1, -6), 'C723 109 653 159 693 179S773 114 763 139', 13, 0.45) : '')
+  + (pap ? sePose('papillons', 698, 130, papillon('#ffcc33', '#ff8a1f'), papillon('#ffcc33', '#ff8a1f').replace('class="gd-flutter"', 'class="gd-flutter" style="animation-duration:1.7s"'), 'C738 80 808 120 778 90S668 70 698 130', 16, 0.4) : '');
 function nenuphar(x, y, r, rot, autumn) {
   const ry = r * 0.42, a1 = (rot - 12) * Math.PI / 180, a2 = (rot + 12) * Math.PI / 180;
   const p = `M${x} ${y}L${f(x + r * Math.cos(a2))} ${f(y + ry * Math.sin(a2))}A${r} ${f(ry)} 0 1 1 ${f(x + r * Math.cos(a1))} ${f(y + ry * Math.sin(a1))}Z`;
@@ -1151,7 +1168,7 @@ export const ITEMS = {
 };
 /* ---------- Aménager : chaque élément se déplace, mais reste où il a sa place ---------- */
 // L'eau, à peu près : l'étang et le bassin du ruisseau (ellipses), et le ruisseau qui descend des pics
-const EAUX = [[604, 190, 156, 44], [1453, 213, 77, 21]];
+export const EAUX = [[604, 190, 156, 44], [1453, 213, 77, 21]];
 export const inWater = (x, y, m = 1) => EAUX.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= m);
 const inStream = (x, y) => x > 1428 && x < 1488 && y > 120 && y < 196;
 // Le point d'appui des éléments dessinés à leur place dans le rouleau (les autres : leur x, y)
@@ -1176,11 +1193,22 @@ export function placeOk(id, x, y) {
 export const depth = y => 0.6 + (Math.min(H, Math.max(110, y)) - 120) / 240;
 // Le quadrillage montré pendant qu'on aménage : lignes de fuite, l'eau en pointillés, la limite du ciel
 export function editGrid() {
-  const fuite = Array.from({ length: 17 }, (_, i) => { const xb = i * 100; return `M${f(800 + (xb - 800) * 0.661)} 118L${xb} 240`; }).join('');
+  const fuite = Array.from({ length: 33 }, (_, i) => { const xb = i * 50; return `M${f(800 + (xb - 800) * 0.661)} 118L${xb} 240`; }).join('');
   const rangs = [124, 134, 148, 166, 190, 220].map(y => `M0 ${y}H${W}`).join('');
   return `<g class="gd-grid" pointer-events="none"><path d="${fuite}${rangs}" stroke="#fff" stroke-width=".8" opacity=".45" fill="none"/>
     ${EAUX.map(([cx, cy, rx, ry]) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2fb2ff" stroke-width="1.4" stroke-dasharray="5 4"/>`).join('')}
     <path d="M0 110H${W}" stroke="#fff" stroke-width="1" stroke-dasharray="3 5" opacity=".7"/></g>`;
+}
+// Pendant qu'on porte un élément : les cases du quadrillage où il peut aller en vert, les autres en rouge
+export function casesSVG(id) {
+  const ciel = kindOf(id) === 'ciel', rows = ciel ? [14, 40, 66, 92, 110] : [118, 124, 134, 148, 166, 190, 220, 240];
+  const xAt = (xb, y) => (ciel ? xb : 800 + (xb - 800) * (0.661 + 0.339 * (y - 118) / 122)); // lignes de fuite du quadrillage
+  const d = { ok: '', ko: '' };
+  for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < W / 50; i++) {
+    const [a, b] = [rows[r], rows[r + 1]], pts = [[xAt(i * 50, a), a], [xAt(i * 50 + 50, a), a], [xAt(i * 50 + 50, b), b], [xAt(i * 50, b), b]];
+    d[placeOk(id, pts.reduce((t, [x]) => t + x, 0) / 4, (a + b) / 2) ? 'ok' : 'ko'] += `M${pts.map(([x, y]) => `${f(x)} ${y}`).join('L')}Z`;
+  }
+  return `<g class="gd-cases" pointer-events="none"><path d="${d.ok}" fill="#3fd07a" opacity=".34"/><path d="${d.ko}" fill="#ff4a3a" opacity=".18"/></g>`;
 }
 
 // Petite bulle « ? » au-dessus d'un visiteur pas encore rencontré

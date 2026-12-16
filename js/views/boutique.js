@@ -5,7 +5,7 @@ import {
   equipAvatar, equipSkin, equipFrame, currentSkin, currentFrame, applySkin, itemCount, boostLeft, haggleOf, setHaggle,
   promoOfDay, wish, setWish, feedBao, countAnswer, gradeOf, levelInfo, spendCoins,
 } from '../game.js';
-import { GARDEN, gardenOwned, gardenReady, plantGarden, gardenHint } from './jardin.js';
+import { GARDEN, gardenOwned, gardenReady, plantGarden, gardenHint, gardenCopies, gardenCopiable, buyGardenCopy, gardenInReserve } from './jardin.js';
 import { SNACKS, energy, MAX_ENERGY } from '../energie.js';
 import { $, esc, icon, hz, art, pinyinHTML, sayBtn, speak, autoSpeak, shuffle, state, rerender, openSheet, closeSheet, toast, hooks } from '../core.js';
 import { energyLineHTML } from './extras.js';
@@ -124,7 +124,7 @@ function tileHTML(kind, it) {
   const on = owned && ((kind === 'avatar' && profile()?.avatar === it.id) || (kind === 'skin' && currentSkin() === it.id) || (kind === 'frame' && currentFrame() === it.id));
   let status;
   if (on) status = `<span class="tag">${tx('Utilisé')}</span>`;
-  else if (owned) status = `<span class="tag own">${kind === 'garden' ? tx('Planté') : tx('À vous')}</span>`;
+  else if (owned) status = `<span class="tag own">${kind === 'garden' ? `${tx('Planté')}${gardenCopies(it.id) > 1 ? ` ×${gardenCopies(it.id)}` : ''}` : tx('À vous')}</span>`;
   else if (kind === 'objet' && it.max && itemCount(it.id) >= it.max) status = `<span class="tag own">${itemCount(it.id)} / ${it.max}</span>`;
   else status = priceTag(kind, it);
   const promo = isPromo(kind, it.id);
@@ -247,7 +247,12 @@ function itemSheetHTML(kind, id) {
   const isWish = wish()?.kind === kind && wish()?.id === id;
   let actions;
   if (owned && kind === 'garden') {
-    actions = `<p class="small ok-text">${tx('Il pousse déjà dans votre jardin.')}</p><button class="btn" data-act="garden-open">${art('jardin')} ${tx('Voir mon jardin')}</button>`;
+    // On peut en planter d'autres (sauf ce qui a une seule place possible), jusqu'à MAX_EX
+    const n = gardenCopies(id);
+    actions = `<p class="small ok-text">${n > 1 ? tx('Vous en avez {n}.', { n }) : tx('Il pousse déjà dans votre jardin.')}</p>
+      ${gardenCopiable(id) ? `<button class="btn wide" data-act="shop-buy" data-kind="garden" data-id="${id}" ${coins() < p ? 'disabled' : ''}>${tx('En planter un de plus')} · ${coinIcon()} ${p}</button>
+        ${coins() < p ? `<p class="small muted center">${tx('Il vous manque {n} pièces.', { n: p - coins() })}</p>` : ''}` : ''}
+      <button class="btn ghost" data-act="garden-open">${art('jardin')} ${tx('Voir mon jardin')}</button>`;
   } else if (owned) {
     actions = on ? `<span class="tag">${tx('Utilisé')}</span>` : `<button class="btn" data-act="shop-equip" data-kind="${kind}" data-id="${id}">${icon('check')} ${tx('Utiliser')}</button>`;
   } else if (kind === 'garden' && !gardenReady(it)) {
@@ -361,8 +366,8 @@ function celebrate(kind, it) {
       ${bubble(LINES.thanks)}
       ${kind === 'avatar' || kind === 'frame' ? miniCarte(kind, it) : previewHTML(kind, it, 'big')}
       <h2>${tx('{nom} est à vous !', { nom: esc(it.fr) })}</h2>
-      <p class="small muted">${kind === 'garden' ? tx('Désormais dans votre jardin du lettré, pour toujours.') : kind === 'skin' ? tx('L’app porte maintenant cette couleur.') : kind === 'avatar' ? tx('C’est maintenant votre image de profil.') : kind === 'frame' ? tx('Votre image porte maintenant ce cadre.') : kind === 'objet' && it.id === 'lanterne' ? tx('Vous avez {n} lanterne : votre série est protégée.|Vous avez {n} lanternes : votre série est protégée.', { n: itemCount('lanterne') }) : tx('Encens allumé : XP × 2 pendant 30 minutes.')}</p>
-      ${kind === 'garden' ? `<button class="btn" data-act="garden-open">${art('jardin')} ${tx('Voir mon jardin')}</button>` : `<button class="btn" data-act="sheet-close">${tx('Merci !')}</button>`}
+      <p class="small muted">${kind === 'garden' ? (gardenInReserve(it.id) ? tx('Il vous attend dans la réserve du jardin : posez-le où vous voulez.') : tx('Désormais dans votre jardin du lettré, pour toujours.')) : kind === 'skin' ? tx('L’app porte maintenant cette couleur.') : kind === 'avatar' ? tx('C’est maintenant votre image de profil.') : kind === 'frame' ? tx('Votre image porte maintenant ce cadre.') : kind === 'objet' && it.id === 'lanterne' ? tx('Vous avez {n} lanterne : votre série est protégée.|Vous avez {n} lanternes : votre série est protégée.', { n: itemCount('lanterne') }) : tx('Encens allumé : XP × 2 pendant 30 minutes.')}</p>
+      ${kind === 'garden' ? `<button class="btn" data-act="garden-open"${gardenInReserve(it.id) ? ' data-edit="1"' : ''}>${art('jardin')} ${gardenInReserve(it.id) ? tx('Le poser dans mon jardin') : tx('Voir mon jardin')}</button>` : `<button class="btn" data-act="sheet-close">${tx('Merci !')}</button>`}
     </div>`);
   autoSpeak(LINES.thanks[0]);
 }
@@ -405,8 +410,9 @@ export const boutiqueActions = {
       closeSheet(); rerender(); return;
     }
     if (kind === 'garden') {
-      if (!gardenReady(it) || gardenOwned(id) || !spendCoins(p)) return;
-      plantGarden(id);
+      const encore = gardenOwned(id);
+      if ((encore ? !gardenCopiable(id) : !gardenReady(it)) || !spendCoins(p)) return;
+      if (encore) buyGardenCopy(id); else plantGarden(id);
       if (haggleOf(key) > 0) setHaggle(key, -1);
       rerender();
       celebrate(kind, it);

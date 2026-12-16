@@ -7,11 +7,11 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
+import { W, H, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
-import '../ambiance.js'; // sons d'ambiance du jardin et du village
+import { plongeon, grains } from '../ambiance.js'; // sons d'ambiance du jardin et du village
 import { tx, dateText, DAY_LONG } from '../i18n.js';
 
 // Éléments du jardin : chacun se débloque par une condition, puis s'achète avec des pièces (bouton « Planter »,
@@ -109,6 +109,19 @@ const HINTS = {
 export const gardenHint = e => HINTS[e.need[0]](e.need[1]);
 
 const planted = load('garden', {}); // { élément: jour où il est apparu }
+// Exemplaires achetés en plus ({ élément: [jour d'achat du 2e, du 3e] }) et exemplaires rangés dans la réserve ('lanterne', 'lanterne~2'…)
+const copies = load('gardenCopies', {});
+let reserve = load('gardenReserve', []);
+export const MAX_EX = 3; // exemplaires au plus d'un même élément
+const baseOf = k => k.split('~')[0];
+const keysOf = id => (planted[id] ? [id, ...(copies[id] || []).map((_, i) => `${id}~${i + 2}`)] : []);
+// Les exemplaires posés dans le jardin (le service à thé suit sa table)
+const posees = id => keysOf(id).filter(k => !reserve.includes(k) && !(k === 'the' && reserve.includes('table')));
+const posePart = () => GARDEN.flatMap(e => posees(e.id));
+export const gardenCopies = id => keysOf(id).length;
+export const gardenCopiable = id => !!planted[id] && !FIXES.has(id) && keysOf(id).length < MAX_EX;
+export const gardenInReserve = id => reserve.some(k => baseOf(k) === id);
+const saveReserve = () => save('gardenReserve', reserve);
 let fresh = new Set();
 const gardenCount = () => GARDEN.filter(e => planted[e.id]).length;
 registerFact('garden', gardenCount);
@@ -143,12 +156,22 @@ export function plantGarden(id) {
   announced.add(id);
   save('garden', planted);
   save('gardenAnnounced', [...announced]);
-  fresh.add(id);
+  if (FIXES.has(id)) fresh.add(id);
+  else { reserve.push(id); saveReserve(); }
   checkAccords();
   if (gardenCount() === GARDEN.length) setTimeout(() => earnBadge('jardin'), 1400);
   return true;
 }
 const has = id => !!planted[id];
+// Un exemplaire de plus, rangé dans la réserve
+export function buyGardenCopy(id) {
+  if (!gardenCopiable(id)) return false;
+  (copies[id] ||= []).push(today());
+  save('gardenCopies', copies);
+  reserve.push(`${id}~${copies[id].length + 1}`);
+  saveReserve();
+  return true;
+}
 
 /* ---------- Heure et saison ---------- */
 
@@ -175,7 +198,7 @@ const VISITORS = [
   { id: 'renard', hz: '狐狸', py: 'hu2 li5', fr: tx('Renard'), need: 'portelune', zh: '狐狸很聪明。', zpy: 'hu2 li5|hen3|cong1 ming5', sfr: tx('Le renard est très malin.') },
 ];
 const met = load('gardenVisitors', {}); // { visiteur: jour de la rencontre }
-const visitorOk = ({ time, season }) => v => has(v.need) && (!v.when || v.when.includes(time)) && (!v.seasons || v.seasons.includes(season));
+const visitorOk = ({ time, season }) => v => posees(v.need).length > 0 && (!v.when || v.when.includes(time)) && (!v.seasons || v.seasons.includes(season));
 // Le visiteur de ce moment (jour + heure) : gardé tel quel jusqu'au moment suivant ; ceux pas encore rencontrés passent d'abord
 function visitorNow(m) {
   const key = `${today()}|${m.time}`;
@@ -225,6 +248,7 @@ function reagit(node, id) {
   let s = '';
   if (anim === 'gd-frisson') for (let i = 0; i < 7; i++) s += `<ellipse class="gd-gerbe" cx="${cx}" cy="${f2(b.y + b.height * 0.35)}" rx="2" ry="1.2" fill="${GERBE[moment().season][i % 2]}" style="--dx:${f2((Math.random() - 0.5) * 50)}px;--dy:${f2(10 + Math.random() * 30)}px"/>`;
   // Ronds là où elle entre dans l'eau, puis là où elle remonte (cachés tant qu'ils n'ont pas commencé)
+  if (anim === 'gd-plonge') plongeon();
   if (anim === 'gd-plonge') for (const [dx, t] of [[16, 1.05], [16, 1.4], [0, 2.75]]) s += `<ellipse class="gd-onde" cx="${f2(cx + dx)}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" opacity="0" style="--delay:${t}s;animation-iteration-count:1;animation-fill-mode:forwards"/>`;
   else if (kindOf(id) === 'eau') for (let i = 0; i < 2; i++) s += `<ellipse class="gd-onde" cx="${cx}" cy="${f2(b.y + b.height * 0.85)}" rx="8" ry="2.4" fill="none" stroke="#eef6ff" stroke-width=".8" style="--delay:${i * 0.35}s;animation-iteration-count:1"/>`;
   if (!s) return;
@@ -320,18 +344,23 @@ const curDecor = () => (decorOk(decor) ? decor : 'lettre');
 const f2 = n => +n.toFixed(1);
 // Où l'on a déplacé les éléments (mode « Aménager ») : { élément: [x, y] du point d'appui }
 let pos = load('gardenPos', {});
-// La place d'un élément : sa profondeur (pour l'ordre de dessin) et la transformation qui l'y amène, à l'échelle de la perspective
-function placed(id, P = pos) {
-  const key = id === 'the' ? 'table' : id;
-  const [ox, oy] = anchorOf(key);
-  const p = P[key];
-  if (!p) return { y: oy + (id === 'the' ? 0.1 : 0), t: '' };
-  const [nx, ny] = p, s = kindOf(key) === 'ciel' ? 1 : f2(depth(ny) / depth(oy));
-  return { y: ny + (id === 'the' ? 0.1 : 0), t: `translate(${f2(nx)} ${f2(ny)}) scale(${s}) translate(${-ox} ${-oy})` };
+// Une plante pousse : 80 % de sa taille le jour où on l'achète, adulte au bout d'un mois
+const dayOf = k => { const [id, n] = k.split('~'); return n ? copies[id]?.[n - 2] : planted[id]; };
+const pousse = k => (plante(baseOf(k)) && dayOf(k) ? Math.min(1, 0.8 + 0.2 * Math.max(0, today() - dayOf(k)) / 30) : 1);
+// Ce qui amène un exemplaire en (x, y), à l'échelle de la perspective et de sa pousse
+const moveT = (k, x, y, g = pousse(k)) => { const id = baseOf(k), [ox, oy] = anchorOf(id); const s = +((kindOf(id) === 'ciel' ? 1 : depth(y) / depth(oy)) * g).toFixed(2); return `translate(${f2(x)} ${f2(y)}) scale(${s}) translate(${-ox} ${-oy})`; };
+// La place d'un exemplaire : sa profondeur (pour l'ordre de dessin) et sa transformation (chez un ami : sans la pousse)
+function placed(k, P = pos) {
+  const key = k === 'the' ? 'table' : k, [ox, oy] = anchorOf(baseOf(key)), g = P === pos ? pousse(key) : 1;
+  const [nx, ny] = P[key] || [ox, oy];
+  return { y: ny + (k === 'the' ? 0.1 : 0), t: P[key] || g !== 1 ? moveT(key, nx, ny, g) : '' };
 }
 const wrapT = (t, body) => (t ? `<g transform="${t}">${body}</g>` : body);
 
 // Des mots à réviser : les carpes font des bulles à la surface de l'étang
+// Flaques sur la terre les jours de pluie : [x, y, rx, ry]
+const FLAQUES_J = [[300, 230, 26, 3.6], [905, 222, 30, 4], [1250, 230, 24, 3.4]];
+let rendus = 0; // chaque dessin a ses propres id (la bande de l'Accueil et la fiche peuvent être là ensemble)
 const BULLES = `<g class="gd-bulles" pointer-events="none" fill="none" stroke="#e8f6ff" stroke-width=".8">${[[588, 200, 2.2, 0], [622, 206, 1.6, 1.4], [604, 194, 1.9, 2.6], [640, 212, 1.4, 0.7]].map(([x, y, r, d]) => `<circle class="gd-bulle" cx="${x}" cy="${y}" r="${r}" style="--delay:${d}s"/>`).join('')}</g>`;
 // Le rouleau. view : le jardin d'un ami ({ ids, pos, decor }), à regarder seulement
 function gardenSVG(band = false, view = null) {
@@ -339,24 +368,35 @@ function gardenSVG(band = false, view = null) {
   const { time, season, weather } = moment();
   const lit = time === 'nuit' || time === 'soir';
   const ctx = { season, time, lit };
-  const own = !view;
-  const hasIt = own ? has : id => view.ids.includes(id);
+  const own = !view, uid = ++rendus, idDe = k => `gd-k${uid}-${k.replace('~', '-')}`;
+  // Les exemplaires posés dans le jardin (chez un ami : ceux qu'il a posés)
+  const keys = own ? posees : id => (view.ids.includes(id) ? [id] : []).concat((view.copies || []).filter(k => baseOf(k) === id));
+  const hasIt = id => keys(id).length > 0;
   const P = own ? pos : view.pos;
-  // Chaque élément planté, dans son enveloppe déplaçable (le toucher dit son nom)
-  const item = id => {
-    if (!hasIt(id)) return '';
-    const body = `<g class="gd-el ${own && fresh.has(id) ? 'gd-new' : ''}" data-act="garden-tap" data-id="${id}" role="button" aria-label="${esc(label(id))}">${drawItem(id, ctx)}</g>`;
+  // Chaque exemplaire, dans son enveloppe déplaçable (le toucher dit son nom)
+  const item = k => {
+    const id = baseOf(k);
+    const body = `<g class="gd-el ${own && fresh.has(k) ? 'gd-new' : ''}" data-act="garden-tap" data-id="${id}" role="button" aria-label="${esc(label(id))}">${drawItem(id, ctx)}</g>`;
     if (FIXES.has(id) && id !== 'the') return body;
-    const { t } = placed(id, P);
-    return `<g class="gd-mv" data-mv="${id === 'the' ? 'table' : id}"${t ? ` transform="${t}"` : ''}>${body}</g>`;
+    const { t } = placed(k, P);
+    return `<g class="gd-mv" id="${idDe(k)}" data-mv="${k === 'the' ? 'table' : k}"${t ? ` transform="${t}"` : ''}>${body}</g>`;
   };
-  const flying = ORDER.filter(id => ITEMS[id].sky && id !== 'arcenciel' && id !== 'kongming').map(item).join('');
+  // Reflets dans l'eau de ce qui se tient au bord : chaque élément retourné autour de son pied (le pont a le sien)
+  const bord = ORDER.filter(id => !FIXES.has(id) && ['terre', 'rive'].includes(kindOf(id))).flatMap(id => keys(id)).map(k => [k, ...(P[k] || anchorOf(baseOf(k)))]);
+  const refletsDe = test => bord.filter(([, x, y]) => test(x, y)).map(([k, , y]) => `<use href="#${idDe(k)}" transform="translate(0 ${f2(2 * y)}) scale(1 -1)"/>`).join('');
+  const refletsEtang = refletsDe((x, y) => EAUX.some(([cx, cy, rx, ry]) => Math.abs(x - cx) < rx * 0.9 && y > cy - ry - 26 && y < cy + ry * 0.5));
+  const flaques = weather !== 'pluie' ? '' : `<g pointer-events="none" aria-hidden="true">${FLAQUES_J.map(([x, y, rx, ry], i) => `<clipPath id="gd-fl${uid}-${i}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/></clipPath>
+    <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#bcd2e4" opacity=".8"/><g clip-path="url(#gd-fl${uid}-${i})" opacity=".45">${refletsDe((kx, ky) => Math.abs(kx - x) < rx + 30 && ky > y - 40 && ky < y + 2)}</g>
+    ${[-9, 8].map((dx, j) => `<ellipse class="gd-onde" cx="${x + dx}" cy="${y}" rx="4" ry="1.2" fill="none" stroke="#fff" stroke-width=".6" style="--delay:-${f2(i * 0.7 + j * 1.3)}s"/>`).join('')}<ellipse cx="${x - 5}" cy="${y - 1}" rx="${f2(rx * 0.5)}" ry="${f2(ry * 0.35)}" fill="#fff" opacity=".35"/>`).join('')}</g>`;
+  const items = id => keys(id).map(item).join('');
+  const surCarpes = body => keys('carpes').map(k => wrapT(placed(k, P).t, body)).join('');
+  const flying = ORDER.filter(id => ITEMS[id].sky && id !== 'arcenciel' && id !== 'kongming').map(items).join('');
   // Au sol : du fond vers l'avant selon la profondeur ; la cascade d'abord, ce qui vole à la fin
   const fete = currentFete();
   const deco = fete && feteDecor(fete.id);
   const v = own ? visitorNow({ time, season }) : null;
   const ground2 = ORDER.filter(id => !ITEMS[id].sky && !ITEMS[id].water && id !== 'lucioles' && id !== 'cascade' && kindOf(id) !== 'air')
-    .map(id => [placed(id, P).y, item(id)]);
+    .flatMap(id => keys(id).map(k => [placed(k, P).y, item(k)]));
   if (own) ground2.push([VOEUX.y, `<g class="gd-el" data-act="garden-wish" role="button" aria-label="${tx('Arbre à vœux')}">${at(VOEUX.x, VOEUX.y, voeux(goalDays(), season))}</g>`]);
   if (v) ground2.push([ITEMS[v.id].y + 0.2, `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>`]);
   ground2.push([222.2, bao(time)]);
@@ -369,15 +409,15 @@ function gardenSVG(band = false, view = null) {
   const land = ground2.sort((a, b) => a[0] - b[0]).map(([, svg]) => svg).join('');
   const dec = decorLayer(own ? curDecor() : DECORS[view.decor] ? view.decor : 'lettre', season, time);
   // Lueurs des lumières, posées au-dessus de la teinte du soir et de la nuit (elles suivent leur élément)
-  const lights = lit ? ORDER.filter(id => hasIt(id) && ITEMS[id].lights).map(id => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return wrapT(placed(id, P).t, pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))).join('')); }).join('') : '';
+  const lights = lit ? ORDER.filter(id => ITEMS[id].lights).flatMap(id => keys(id).map(key => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return wrapT(placed(key, P).t, pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))).join('')); })).join('') : '';
   return `
-  <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
-    ${sky(time)}${item('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
+  <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" data-saison="${season}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
+    ${sky(time)}${items('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
     ${ground(season)}
-    <g clip-path="url(#gv-bassin)">${hasIt('pont') ? pontReflet() : ''}${reflets(time)}${scintille(time, weather)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${item('carpes')}${own && hasIt('carpes') && dueWords().length ? wrapT(placed('carpes').t, BULLES) : ''}</g>
-    ${hasIt('carpes') && season !== 'hiver' ? wrapT(placed('carpes', P).t, sautCarpe()) : ''}${vapeurs(season, time, weather)}
-    ${item('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(item).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, 239)}
-    ${overlay(time)}${lumiere(time)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${item('kongming')}${item('lucioles')}
+    <g clip-path="url(#gv-bassin)"${own && hasIt('carpes') && season !== 'hiver' ? ' data-act="garden-nourrir"' : ''}>${hasIt('pont') ? pontReflet() : ''}${reflets(time)}<g opacity=".5" pointer-events="none" aria-hidden="true">${refletsEtang}</g>${scintille(time, weather)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${items('carpes')}${own && dueWords().length ? surCarpes(BULLES) : ''}</g>
+    ${season !== 'hiver' ? surCarpes(sautCarpe()) : ''}${vapeurs(season, time, weather)}${flaques}
+    ${items('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, 239)}
+    ${overlay(time)}${lumiere(time)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time)}${meteo(time, weather)}</g>${own ? editGrid() : ''}`}${grain(W)}
   </svg>`;
 }
@@ -386,7 +426,7 @@ function gardenSVG(band = false, view = null) {
 const ZONE_NAMES = [['竹林', tx('Bosquet')], ['池塘', tx('Étang')], ['亭子', tx('Pavillon')], ['小溪', tx('Ruisseau')]];
 // La bande de l'Accueil garde son dessin (2 500 nœuds) tant que rien n'a changé : l'Accueil se réaffiche sans le refaire
 let bandSvg = null, bandSig = '', nextSig = '';
-const bandSignature = () => { const m = moment(), v = visitorNow(m); return JSON.stringify([planted, pos, m, curDecor(), currentFete()?.id, v?.id, v && met[v.id], goalDays(), [...fresh], today(), dueWords().length > 0]); };
+const bandSignature = () => { const m = moment(), v = visitorNow(m); return JSON.stringify([planted, pos, copies, reserve, m, curDecor(), currentFete()?.id, v?.id, v && met[v.id], goalDays(), [...fresh], today(), dueWords().length > 0]); };
 function gardenScrollHTML(count, where = 'fiche') {
   const band = where !== 'fiche';
   if (band) nextSig = bandSignature();
@@ -397,7 +437,23 @@ function gardenScrollHTML(count, where = 'fiche') {
       <div class="garden-tools">${count >= 5 ? `<button class="btn small ghost garden-quest-btn" data-act="garden-quest"><span class="hz">找一找</span> ${tx('Cherche dans le jardin')}</button>` : ''}
         ${count ? `<button class="btn small ghost" data-act="garden-edit">${icon('move')} ${tx('Aménager')}</button><button class="btn small ghost" data-act="garden-card"><span class="hz">明信片</span> ${tx('Carte postale')}</button>` : ''}</div>
       <div class="garden-tools garden-edit-bar" hidden><button class="btn small ghost" data-act="garden-reset">${tx('Tout remettre')}</button><button class="btn small" data-act="garden-edit">${icon('check')} ${tx('Terminé')}</button></div>` : ''}
-    <div class="garden-caption" aria-live="polite">${newVisitor() ? `${art('doigt')} ${tx('Un visiteur est dans le jardin : touchez-le !')}` : count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div></div>`;
+    <div class="garden-caption" aria-live="polite">${newVisitor() ? `${art('doigt')} ${tx('Un visiteur est dans le jardin : touchez-le !')}` : reserve.length && !band ? `${art('doigt')} ${tx('{n} élément vous attend dans la réserve : touchez « Aménager » pour le poser.|{n} éléments vous attendent dans la réserve : touchez « Aménager » pour les poser.', { n: reserve.length })}` : count ? `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}` : `${art('pousse')} ${tx('Votre jardin attend sa première plante')}`}</div>${band ? '' : `<div class="garden-reserve" hidden>${reserveHTML()}</div>`}</div>`;
+}
+// La réserve : ce qu'on a acheté ou rangé, à poser dans le jardin d'un toucher
+function reserveHTML() {
+  const ids = GARDEN.filter(e => gardenInReserve(e.id)), { season } = moment();
+  if (!ids.length) return `<p class="small muted">${tx('Réserve vide. Touchez un élément du jardin pour pouvoir le ranger.')}</p>`;
+  return `<p class="small"><b>${tx('Réserve')}</b> · ${tx('touchez un élément pour le poser dans le jardin')}</p>
+    <div class="garden-reserve-list">${ids.map(e => { const n = reserve.filter(k => baseOf(k) === e.id).length; return `<button class="gr-item" data-act="garden-sortir" data-id="${e.id}">${thumbHTML(e, season)}<small>${e.fr}${n > 1 ? ` ×${n}` : ''}</small></button>`; }).join('')}</div>`;
+}
+// Une place libre et permise pour ce qui sort de la réserve, au plus près du milieu de ce qu'on regarde
+function spotFor(id, cx) {
+  const ys = { ciel: [60, 40, 85], air: [175, 150, 200], eau: [195, 180, 210] }[kindOf(id)] || [205, 190, 220, 175, 160];
+  const pris = posePart().map(k => pos[k === 'the' ? 'table' : k] || anchorOf(baseOf(k)));
+  for (const loin of [26, 0]) for (let d = 0; d < W; d += 12) for (const x of [cx + d, cx - d]) for (const y of ys) {
+    if (placeOk(id, x, y) && pris.every(([a, b]) => Math.hypot(a - x, (b - y) * 2) >= loin)) return [f2(x), f2(y)];
+  }
+  return anchorOf(id);
 }
 const newVisitor = () => { const v = visitorNow(moment()); return v && !met[v.id]; };
 // Choix du décor : le jardin d'origine, puis une ville par unité finie (cadenas sur les autres)
@@ -423,17 +479,24 @@ function scrollToZone(box, z, smooth = false) {
 // Après l'affichage : on retrouve l'endroit où l'on s'était arrêté (l'étang la première fois)
 const lastLeft = {};
 // Rythmes décalés (arbres et animaux ne bougent plus tous ensemble) et pause hors de l'écran (fluidité, batterie)
-const DECALES = '.gd-wind, .gd-wind-hang, .gd-breathe, .gd-float, .gd-bob, .gd-bob-soft, .gd-sway, .gd-halo, .gd-shimmer, .gd-saut, .gd-tail, .gd-nod, .gd-peck, .gd-perch, .gd-fan, .gd-crawl, .gd-promene';
+const DECALES = '.gd-breathe, .gd-float, .gd-bob, .gd-bob-soft, .gd-sway, .gd-halo, .gd-shimmer, .gd-saut, .gd-tail, .gd-nod, .gd-peck, .gd-perch, .gd-fan, .gd-crawl, .gd-promene';
 const enVue = typeof IntersectionObserver === 'function' && new IntersectionObserver(es => es.forEach(({ target: svg, isIntersecting: vu }) => {
   if (!svg.isConnected) { enVue.unobserve(svg); return; }
   svg.classList.toggle('gd-pause', !vu);
   if (vu) svg.unpauseAnimations?.(); else svg.pauseAnimations?.();
 }));
+// Le coup de vent (12 s, le même pour tout le décor) traverse de gauche à droite en 1,5 s : chacun le reçoit à son tour
+const VENT = '.gd-wind, .gd-wind-hang, .gd-herbe, .gd-roseau, .gd-buisson';
+function ventEnVague(svg) {
+  const box = svg.getBoundingClientRect();
+  if (box.width) svg.querySelectorAll(VENT).forEach(el => { const b = el.getBoundingClientRect(); el.style.animationDelay = `-${(1.5 * (1 - (b.left + b.width / 2 - box.left) / box.width)).toFixed(2)}s`; });
+}
 function vivant(svg) {
   if (!svg) return;
   if (enVue) enVue.observe(svg);
   if (svg.dataset.vivant) return;
   svg.dataset.vivant = '1';
+  ventEnVague(svg);
   svg.querySelectorAll(DECALES).forEach(el => { if (!el.style.animationDelay && !el.style.getPropertyValue('--delay')) el.style.animationDelay = `-${(Math.random() * 8).toFixed(2)}s`; });
 }
 
@@ -447,7 +510,7 @@ export function initGardenScroll(root = document) {
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
     const svg = box.querySelector('.garden-svg');
     if (!key.startsWith('village')) vivant(svg);
-    else if (enVue && svg) enVue.observe(svg); // le village aussi s'arrête hors de l'écran
+    else if (svg) { enVue?.observe(svg); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran
     if (key === 'fiche') initDrag(box);
   });
 }
@@ -469,8 +532,14 @@ function redraw(garden) {
   const left = box.scrollLeft;
   box.innerHTML = gardenSVG();
   box.scrollLeft = left;
+  vivant(box.querySelector('.garden-svg'));
 }
-const moveT = (id, x, y) => { const [ox, oy] = anchorOf(id); const s = kindOf(id) === 'ciel' ? 1 : f2(depth(y) / depth(oy)); return `translate(${f2(x)} ${f2(y)}) scale(${s}) translate(${-ox} ${-oy})`; };
+// Les cases vertes et rouges, sous l'élément qu'on porte
+function cases(svg, id) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = casesSVG(id);
+  svg.insertBefore(g, svg.querySelector('.gd-drag'));
+}
 function initDrag(box) {
   let drag = null, pan = null, raf = 0;
   const garden = () => box.closest('.garden');
@@ -481,9 +550,9 @@ function initDrag(box) {
     const [px, py] = svgPoint(drag.e);
     drag.x = Math.max(0, Math.min(W, px + drag.dx));
     drag.y = Math.max(0, Math.min(H, py + drag.dy));
-    const ok = placeOk(drag.id, drag.x, drag.y);
+    const id = baseOf(drag.id), ok = placeOk(id, drag.x, drag.y);
     drag.gs.forEach(g => { g.setAttribute('transform', moveT(drag.id, drag.x, drag.y)); g.classList.toggle('gd-bad', !ok); });
-    if (ok !== drag.ok) { drag.ok = ok; caption(ok ? nameOf(drag.id) : `<span class="ko-text">${RULES[kindOf(drag.id)](nameOf(drag.id))}</span>`); }
+    if (ok !== drag.ok) { drag.ok = ok; caption(ok ? nameOf(id) : `<span class="ko-text">${RULES[kindOf(id)](nameOf(id))}</span>`); }
   }
   // Près d'un bord, le rouleau défile tout seul
   function edge() {
@@ -502,10 +571,11 @@ function initDrag(box) {
     const g = e.target.closest('.gd-mv');
     if (!g) { pan = { x: e.clientX, left: box.scrollLeft }; return; }
     const id = g.dataset.mv, svg = box.querySelector('svg');
-    const [px, py] = svgPoint(e), [cx, cy] = pos[id] || anchorOf(id);
+    const [px, py] = svgPoint(e), [cx, cy] = pos[id] || anchorOf(baseOf(id));
     drag = { id, e, dx: cx - px, dy: cy - py, x: cx, y: cy, x0: cx, y0: cy, ok: true, gs: [...svg.querySelectorAll(`[data-mv="${id}"]`)] };
     drag.gs.forEach(n => { svg.appendChild(n); n.classList.add('gd-drag'); }); // au-dessus de tout pendant qu'on le porte
-    caption(nameOf(id));
+    cases(svg, baseOf(id));
+    caption(nameOf(baseOf(id)));
   });
   box.addEventListener('pointermove', e => {
     if (pan) { box.scrollLeft = pan.left - (e.clientX - pan.x); return; }
@@ -517,11 +587,12 @@ function initDrag(box) {
   const end = e => {
     pan = null;
     if (!drag) return;
-    const { id, x, y, x0, y0 } = drag;
+    const { id: k, x, y, x0, y0 } = drag, id = baseOf(k);
     drag = null;
     cancelAnimationFrame(raf); raf = 0;
-    if (e.type === 'pointercancel' || Math.hypot(x - x0, y - y0) < 2) { redraw(garden()); caption(`${nameOf(id)} · <small class="muted">${tx('glissez pour le déplacer')}</small>`); return; }
-    if (placeOk(id, x, y)) { pos[id] = [f2(x), f2(y)]; save('gardenPos', pos); sfx('ok'); caption(`${nameOf(id)} · ${tx('a trouvé sa nouvelle place')}`); }
+    // Toucher sans glisser : le nom, et de quoi le ranger dans la réserve
+    if (e.type === 'pointercancel' || Math.hypot(x - x0, y - y0) < 2) { redraw(garden()); caption(`${nameOf(id)} · <small class="muted">${tx('glissez pour le déplacer')}</small> <button class="btn small ghost" data-act="garden-ranger" data-k="${k}">${tx('Ranger')}</button>`); return; }
+    if (placeOk(id, x, y)) { pos[k] = [f2(x), f2(y)]; save('gardenPos', pos); sfx('ok'); caption(`${nameOf(id)} · ${tx('a trouvé sa nouvelle place')}`); }
     else { sfx('ko'); caption(`<span class="ko-text">${RULES[kindOf(id)](nameOf(id))}</span> ${tx('Retour à sa place.')}`); }
     redraw(garden());
   };
@@ -625,7 +696,7 @@ function itemHTML(e, f, season) {
     <div class="gi-zh"><span class="hz">${hz(e.hz, e.py)}</span></div>
     <div class="gi-py">${pinyinHTML(e.py)}</div>
     <b class="gi-fr">${e.fr}</b>`;
-  if (has(e.id)) return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(e.hz)}<span class="tag own">${tx('Planté')}</span></div></div>`;
+  if (has(e.id)) { const n = keysOf(e.id).length; return `<div class="garden-item">${names}<div class="gi-foot">${sayBtn(e.hz)}<span class="tag own">${posees(e.id).length ? tx('Planté') : tx('En réserve')}${n > 1 ? ` ×${n}` : ''}</span></div></div>`; }
   if (gardenReady(e, f)) {
     return `<div class="garden-item ready">${names}
       <button class="btn small gi-buy" data-act="shop-item" data-kind="garden" data-id="${e.id}">${tx('Planter')} · ${coinIcon()} ${e.price}</button></div>`;
@@ -640,7 +711,7 @@ function itemHTML(e, f, season) {
 
 // Sections repliables : celles qu'on a ouvertes le restent quand le jardin se redessine
 const openSecs = new Set();
-export function openGarden() {
+export function openGarden(edit = false) {
   quest = null;
   const f = refresh();
   checkAccords();
@@ -674,21 +745,27 @@ export function openGarden() {
       <button class="btn small ghost" data-act="shop-open" data-rayon="jardin">${coinIcon()} ${tx('Rayon jardin de la boutique')}</button>
     </div>`);
   initGardenScroll();
+  const b = edit && document.querySelector('#sheet .garden.big [data-act="garden-edit"]');
+  if (b) jardinActions['garden-edit'](b);
   fresh = new Set();
 }
 
 /* ---------- Le jardin d'un ami (reçu avec sa carte d'ami) ---------- */
 
 // Ce qu'on envoie : éléments plantés, décor, places (arrondies pour rester petit)
-export const gardenShare = () => ({ i: GARDEN.filter(e => planted[e.id]).map(e => e.id), d: curDecor(), p: Object.fromEntries(Object.entries(pos).map(([k, [x, y]]) => [k, [Math.round(x), Math.round(y)]])) });
+export const gardenShare = () => { const ks = posePart(); return { i: ks.filter(k => k === baseOf(k)), c: ks.filter(k => k !== baseOf(k)), d: curDecor(), p: Object.fromEntries(ks.filter(k => pos[k]).map(k => [k, pos[k].map(Math.round)])) }; };
+// Une clé d'exemplaire reçue : un élément connu, puis rien ou ~2 à ~MAX_EX
+const cleOk = k => { const [id, n, x] = k.split('~'); return x === undefined && Object.hasOwn(ITEMS, id) && (n === undefined || (/^\d$/.test(n) && n >= 2 && n <= MAX_EX)); };
 // Ce qu'on reçoit vient d'une autre personne : seulement des éléments connus, à des places permises
 export function cleanGardenView(o) {
   if (!o || typeof o !== 'object' || !Array.isArray(o.i)) return null;
   const pos2 = {};
   for (const [id, v] of Object.entries(o.p && typeof o.p === 'object' ? o.p : {})) {
-    if (Object.hasOwn(ITEMS, id) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && placeOk(id, v[0], v[1])) pos2[id] = [v[0], v[1]];
+    if (cleOk(id) && Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && placeOk(baseOf(id), v[0], v[1])) pos2[id] = [v[0], v[1]];
   }
-  return { ids: GARDEN.map(e => e.id).filter(id => o.i.includes(id)), decor: Object.hasOwn(DECORS, o.d) ? o.d : 'lettre', pos: pos2 };
+  const ids = GARDEN.map(e => e.id).filter(id => o.i.includes(id));
+  const extra = Array.isArray(o.c) ? o.c.filter(k => typeof k === 'string' && k !== baseOf(k) && cleOk(k) && pos2[k] && GARDEN.some(e => e.id === baseOf(k))).slice(0, 90) : [];
+  return { ids, copies: extra, decor: Object.hasOwn(DECORS, o.d) ? o.d : 'lettre', pos: pos2 };
 }
 export function openFriendGarden(c) {
   if (!c?.jd) return;
@@ -708,7 +785,59 @@ const musicIcon = () => `<svg viewBox="0 0 24 24" width="16" height="16" fill="n
 
 export const jardinActions = {
   'garden-sec'(el) { const d = el.parentElement, id = el.dataset.id; if (d.open) openSecs.delete(id); else openSecs.add(id); },
-  'garden-open'() { openGarden(); },
+  'garden-open'(el) { openGarden(el?.dataset?.edit === '1'); },
+  'garden-nourrir'(node, e) {
+    if (!e || node.closest('.garden.edit') || node.querySelector('.gd-repas')) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(node.getScreenCTM().inverse());
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'gd-repas');
+    g.setAttribute('pointer-events', 'none');
+    g.innerHTML = repasCarpes(p.x, p.y);
+    node.appendChild(g);
+    grains();
+    setTimeout(() => g.remove(), 6500);
+    const box = node.closest('.garden')?.querySelector('.garden-caption');
+    if (box) box.innerHTML = `<span class="hz">${hz('喂鱼', 'wei4 yu2')}</span> ${pinyinHTML('wei4 yu2')} · ${tx('nourrir les poissons')}`;
+    speak('喂鱼');
+  },
+  'garden-pose'(node) {
+    // Posé seulement (de 0 à t du cycle de d secondes) : il s'envole, et revient au cours de son prochain tour
+    const svg = node.ownerSVGElement, d = +node.dataset.d, t = +node.dataset.t;
+    if (!svg?.getCurrentTime || node.classList.contains('gd-fuit')) return;
+    const p = svg.getCurrentTime() % d;
+    if (p >= t * d) return;
+    node.classList.add('gd-fuit');
+    setTimeout(() => node.classList.remove('gd-fuit'), (t * d + ((1 - t) * d) / 2 - p) * 1000);
+    const e = GARDEN.find(x => x.id === node.dataset.id), box = node.closest('.garden')?.querySelector('.garden-caption');
+    if (!e) return;
+    speak(e.hz);
+    if (box) box.innerHTML = `<span class="hz">${hz(e.hz, e.py)}</span> ${pinyinHTML(e.py)} · <b>${e.fr}</b>`;
+  },
+  'garden-sortir'(btn) {
+    const g = btn.closest('.garden'), id = btn.dataset.id, k = reserve.find(x => baseOf(x) === id);
+    const box = g?.querySelector('[data-garden-scroll]');
+    if (!box || !k) return;
+    const u = box.querySelector('svg').getBoundingClientRect().width / W;
+    reserve = reserve.filter(x => x !== k);
+    saveReserve();
+    if (!FIXES.has(id)) { pos[k] = spotFor(id, (box.scrollLeft + box.clientWidth / 2) / u); save('gardenPos', pos); }
+    fresh.add(k);
+    sfx('ok');
+    redraw(g);
+    g.querySelector('.garden-reserve').innerHTML = reserveHTML();
+    box.scrollTo({ left: (pos[k] || anchorOf(id))[0] * u - box.clientWidth / 2, behavior: glide() });
+    g.querySelector('.garden-caption').innerHTML = `${nameOf(id)} · ${tx('glissez-le où vous voulez')}`;
+  },
+  'garden-ranger'(btn) {
+    const k = btn.dataset.k, g = btn.closest('.garden');
+    if (!g || !planted[baseOf(k)] || FIXES.has(baseOf(k)) || reserve.includes(k)) return;
+    reserve.push(k);
+    saveReserve();
+    sfx('ok');
+    redraw(g);
+    g.querySelector('.garden-reserve').innerHTML = reserveHTML();
+    g.querySelector('.garden-caption').innerHTML = `${nameOf(baseOf(k))} · ${tx('rangé dans la réserve')}`;
+  },
   'garden-music'(el) {
     const on = gardenMusicToggle();
     el.classList.toggle('on', on);
@@ -734,16 +863,21 @@ export const jardinActions = {
     quest = null;
     const on = g.classList.toggle('edit');
     g.querySelector('.garden-edit-bar').hidden = !on;
+    g.querySelector('.garden-reserve').hidden = !on;
     g.querySelector('.garden-tools').hidden = on;
     const box = g.querySelector('.garden-caption');
     box.dataset.last = '';
     box.innerHTML = on ? tx('Glissez un élément pour le déplacer : plus il descend, plus il est proche et grand. Glissez le fond pour faire défiler.') : `${art('doigt')} ${tx('Touchez un élément pour entendre son nom')}`;
   },
   'garden-reset'(btn) {
+    // Les exemplaires en plus n'ont pas de place d'origine : ils retournent dans la réserve
+    reserve.push(...posePart().filter(k => k !== baseOf(k)));
+    saveReserve();
     pos = {};
     save('gardenPos', pos);
     const g = btn.closest('.garden');
     redraw(g);
+    g.querySelector('.garden-reserve').innerHTML = reserveHTML();
     g.querySelector('.garden-caption').innerHTML = tx('Chaque élément est revenu à sa place d’origine.');
   },
   'garden-zone'(btn) { scrollToZone(btn.closest('.garden')?.querySelector('[data-garden-scroll]'), +btn.dataset.z, true); },
@@ -798,7 +932,7 @@ export const jardinActions = {
     node.classList.remove('gd-tap'); void node.getBoundingClientRect(); node.classList.add('gd-tap');
   },
   'garden-quest'(btn) {
-    const mine = GARDEN.filter(e => has(e.id)).map(e => e.id);
+    const mine = GARDEN.filter(e => posees(e.id).length).map(e => e.id);
     const ids = [];
     while (ids.length < 5 && ids.length < mine.length) { const id = mine[Math.floor(Math.random() * mine.length)]; if (!ids.includes(id)) ids.push(id); }
     quest = { ids, i: 0, miss: 0 };
