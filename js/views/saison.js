@@ -103,7 +103,6 @@ async function wallpaper() {
   const W = 1179, H = 2556;
   const shown = showHz(w.hanzi);
   await document.fonts?.load(`400 100px WenKai`, shown + th).catch(() => {});
-  await document.fonts?.load('64px "Hoshiko Satsuki"').catch(() => {});
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const g = cv.getContext('2d');
@@ -119,7 +118,7 @@ async function wallpaper() {
   g.font = '600 92px system-ui, -apple-system, sans-serif';
   g.fillStyle = '#3a3f4a';
   g.fillText(pinyinText(w.py), W / 2, 1180 + size * 0.35 + 170);
-  g.font = '64px "Hoshiko Satsuki", Inter, sans-serif';
+  g.font = '600 64px system-ui, -apple-system, "Helvetica Neue", sans-serif';
   g.fillStyle = '#5a5f6a';
   g.fillText(w.fr.length > 34 ? `${w.fr.slice(0, 33)}…` : w.fr, W / 2, 1180 + size * 0.35 + 270);
   // En bas : le terme solaire, comme un sceau

@@ -345,7 +345,7 @@ async function drawScroll(s) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
-  try { await document.fonts.load('40px WenKai', showHz(s.ch) + chineseDate(s.day) + '神妙能习品作'); await document.fonts.load('30px "Hoshiko Satsuki"'); } catch { /* polices système */ }
+  try { await document.fonts.load('40px WenKai', showHz(s.ch) + chineseDate(s.day) + '神妙能习品作'); } catch { /* polices système */ }
   // mur
   const wall = x.createLinearGradient(0, 0, 0, H);
   wall.addColorStop(0, '#efe6d3'); wall.addColorStop(1, '#ded0b4');
@@ -388,12 +388,12 @@ async function drawScroll(s) {
   x.restore();
   // légende
   const fr = charInfo(s.ch)[2];
-  x.fillStyle = '#5b4a36'; x.font = '30px "Hoshiko Satsuki", Inter, sans-serif';
+  x.fillStyle = '#5b4a36'; x.font = '600 30px system-ui, -apple-system, "Helvetica Neue", sans-serif';
   x.fillText(`${fr}`, 380, 740);
-  x.font = '22px "Hoshiko Satsuki", Inter, sans-serif';
+  x.font = '600 22px system-ui, -apple-system, "Helvetica Neue", sans-serif';
   x.fillText(`${s.score} / 100 · ${g.fr}`, 380, 780);
   const name = profile()?.name;
-  if (name) { x.font = '22px "Hoshiko Satsuki", Inter, sans-serif'; x.fillText(tx('par {nom}', { nom: name }), 380, 1010); }
+  if (name) { x.font = '600 22px system-ui, -apple-system, "Helvetica Neue", sans-serif'; x.fillText(tx('par {nom}', { nom: name }), 380, 1010); }
   // baguettes de bois
   const rod = (y) => {
     const gr = x.createLinearGradient(0, y - 12, 0, y + 12);

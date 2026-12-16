@@ -22,9 +22,9 @@
 
   --radius: 18px;
   --hz-font: "WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", serif;
-  /* Tout le texte en Hoshiko Satsuki ; les signes absents (€, ¥, « », …) passent en Inter. Le pinyin reste en Inter (--py-font) :
-     la police n'a pas les voyelles à ton (ā, ǎ…). Les caractères chinois restent en WenKai (.hz). */
-  --ui-font: "Hoshiko Satsuki", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Les titres en Hoshiko Satsuki (--title-font) ; le texte courant dans la police de base, en gras (body). Le pinyin reste en Inter (--py-font) :
+     Hoshiko n'a pas les voyelles à ton (ā, ǎ…). Les caractères chinois restent en WenKai (.hz). */
+  --ui-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --py-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --title-font: "Hoshiko Satsuki", "WenKai", "Lora", "Kaiti SC", "STKaiti", "Iowan Old Style", Georgia, serif;
   color-scheme: light dark;
@@ -81,7 +81,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.5 var(--ui-font);
+  font: 600 16px/1.5 var(--ui-font);
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   padding-bottom: calc(100px + env(safe-area-inset-bottom));
@@ -1290,6 +1290,7 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
    Typographie
    ========================================================= */
 body { font-size: 16px; line-height: 1.55; font-feature-settings: "cv11", "ss01"; }
+b, strong { font-weight: 800; } /* le texte courant est déjà en gras : le gras ressort encore */
 h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2, .reward-card h3, .settings h2, .sheet-list h2, .lesson-head h2 {
   font-family: var(--title-font); font-weight: 600; letter-spacing: -.005em;
 }

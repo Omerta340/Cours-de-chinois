@@ -89,12 +89,12 @@ async function drawCard() {
   const sw = 200, sx = W / 2 - sw / 2, sy = 710;
   x.beginPath(); x.roundRect ? x.roundRect(sx, sy, sw, 120, 18) : x.rect(sx, sy, sw, 120); x.fill();
   x.fillStyle = '#f8e3b0'; x.font = '78px WenKai, serif'; x.fillText(showHz(gr.hz), W / 2, sy + 90);
-  x.fillStyle = '#2b2118'; x.font = '44px "Hoshiko Satsuki", Inter, sans-serif';
+  x.fillStyle = '#2b2118'; x.font = '600 44px system-ui, -apple-system, "Helvetica Neue", sans-serif';
   x.fillText(`${gr.fr} · ${tx('niveau {n}', { n: lv })}`, W / 2, 900);
   // Le plus haut examen blanc HSK réussi
   const exams = load('hskExam', {});
   const hsk = [6, 5, 4, 3, 2, 1].find(l => exams[l]?.pass);
-  if (hsk) { x.fillStyle = '#b8301c'; x.font = '36px "Hoshiko Satsuki", Inter, sans-serif'; x.fillText(tx('Examen blanc HSK {n} réussi', { n: hsk }), W / 2, 960); }
+  if (hsk) { x.fillStyle = '#b8301c'; x.font = '600 36px system-ui, -apple-system, "Helvetica Neue", sans-serif'; x.fillText(tx('Examen blanc HSK {n} réussi', { n: hsk }), W / 2, 960); }
   // chiffres
   const stats = [[streak(), tx('jours de série')], [WORDS.filter(isMastered).length, tx('mots maîtrisés')], [brevetCount(), tx('brevets')], [badgeCount(), tx('badges')]];
   stats.forEach(([n, label], i) => {
@@ -102,7 +102,7 @@ async function drawCard() {
     x.fillStyle = 'rgba(201,139,28,.15)';
     x.beginPath(); x.roundRect ? x.roundRect(cx - 105, cy, 210, 170, 24) : x.rect(cx - 105, cy, 210, 170); x.fill();
     x.fillStyle = '#b8301c'; x.font = '72px "Hoshiko Satsuki", Inter, sans-serif'; x.fillText(String(n), cx, cy + 90);
-    x.fillStyle = '#5b4a36'; x.font = '26px "Hoshiko Satsuki", Inter, sans-serif'; x.fillText(label, cx, cy + 140);
+    x.fillStyle = '#5b4a36'; x.font = '600 26px system-ui, -apple-system, "Helvetica Neue", sans-serif'; x.fillText(label, cx, cy + 140);
   });
   x.fillStyle = '#8a4b22'; x.font = '46px WenKai, serif'; x.fillText(showHz('加油！学中文'), W / 2, 1270);
   return new Promise(res => c.toBlob(res, 'image/png'));
