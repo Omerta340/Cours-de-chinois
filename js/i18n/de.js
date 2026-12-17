@@ -2746,4 +2746,12 @@ export default {
   "Écouter un extrait": "Hörprobe anhören",
   "Choisir la musique": "Musik auswählen",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Sanfte Musik, sehr leise in den Lektionen, lauter im Garten und im Dorf",
+  "Aube sur les rizières": "Morgengrauen über den Reisfeldern",
+  "Forêt de bambous": "Bambuswald",
+  "La maison de thé": "Das Teehaus",
+  "Les grandes steppes": "Die weiten Steppen",
+  "Marché du matin": "Morgenmarkt",
+  "Méditation au monastère": "Meditation im Kloster",
+  "Neige sur le lac": "Schnee auf dem See",
+  "Village au bord de l’eau": "Dorf am Wasser",
 };

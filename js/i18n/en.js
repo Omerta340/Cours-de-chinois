@@ -2746,4 +2746,12 @@ export default {
   "Écouter un extrait": "Listen to a sample",
   "Choisir la musique": "Choose the music",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Gentle music, very quiet during lessons, louder in the garden and the village",
+  "Aube sur les rizières": "Dawn over the rice fields",
+  "Forêt de bambous": "Bamboo forest",
+  "La maison de thé": "The teahouse",
+  "Les grandes steppes": "The great steppes",
+  "Marché du matin": "Morning market",
+  "Méditation au monastère": "Meditation at the monastery",
+  "Neige sur le lac": "Snow on the lake",
+  "Village au bord de l’eau": "Village by the water",
 };

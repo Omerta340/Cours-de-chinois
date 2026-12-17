@@ -2746,4 +2746,12 @@ export default {
   "Écouter un extrait": "Escuchar un fragmento",
   "Choisir la musique": "Elegir la música",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Música suave, muy baja durante las lecciones, más presente en el jardín y el pueblo",
+  "Aube sur les rizières": "Amanecer sobre los arrozales",
+  "Forêt de bambous": "Bosque de bambú",
+  "La maison de thé": "La casa de té",
+  "Les grandes steppes": "Las grandes estepas",
+  "Marché du matin": "Mercado de la mañana",
+  "Méditation au monastère": "Meditación en el monasterio",
+  "Neige sur le lac": "Nieve sobre el lago",
+  "Village au bord de l’eau": "Aldea junto al agua",
 };

@@ -203,6 +203,14 @@ export const MUSIQUES = [
   { id: 'cloches', hz: '钟', py: 'zhong1', fr: tx('Le temple des nuages'), price: 0, unlock: { type: 'level', need: 10 } },
   { id: 'erhu', hz: '胡', py: 'hu2', fr: tx('Le vieux pont'), price: 0, unlock: { type: 'words', need: 150 } },
   { id: 'xun', hz: '埙', py: 'xun1', fr: tx('Vent des dunes'), price: 0, unlock: { type: 'garden', need: 12 } },
+  { id: 'xiao', hz: '箫', py: 'xiao1', fr: tx('Forêt de bambous'), price: 350 },
+  { id: 'sheng', hz: '笙', py: 'sheng1', fr: tx('Aube sur les rizières'), price: 400 },
+  { id: 'yangqin', hz: '扬', py: 'yang2', fr: tx('Marché du matin'), price: 450 },
+  { id: 'ruan', hz: '阮', py: 'ruan3', fr: tx('La maison de thé'), price: 500 },
+  { id: 'hulusi', hz: '葫', py: 'hu2', fr: tx('Village au bord de l’eau'), price: 0, unlock: { type: 'lessons', need: 10 } },
+  { id: 'qing', hz: '磬', py: 'qing4', fr: tx('Méditation au monastère'), price: 0, unlock: { type: 'streak', need: 21 } },
+  { id: 'matouqin', hz: '马', py: 'ma3', fr: tx('Les grandes steppes'), price: 0, unlock: { type: 'level', need: 20 } },
+  { id: 'xue', hz: '雪', py: 'xue3', fr: tx('Neige sur le lac'), price: 0, unlock: { type: 'words', need: 300 } },
 ];
 
 // Objets utiles (boutique)
