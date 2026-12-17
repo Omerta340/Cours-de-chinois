@@ -14,6 +14,15 @@ export function start3d() {
   // Gyroscope : sur iPhone, seulement si l'autorisation est déjà donnée (aucune demande ici)
   addEventListener('deviceorientation', e => { if (e.gamma != null && !tx && !ty) { tx = Math.max(-1, Math.min(1, e.gamma / 30)); ty = Math.max(-1, Math.min(1, (e.beta - 45) / 40)); } }, { passive: true });
   const tick = t => {
+    // L'ombre au sol suit les sauts de Bao : plus il monte, plus elle rétrécit et pâlit
+    if (!document.hidden && !reduit()) for (const c of document.querySelectorAll('.bao-cel')) {
+      const p = c.querySelector(':scope > .panda'), o = c.querySelector(':scope > .bao-ombre');
+      if (!p || !o || !p.getAnimations().length) continue;
+      const tr = getComputedStyle(p).transform, h = p.offsetHeight || 1;
+      const haut = tr === 'none' ? 0 : Math.max(0, -new DOMMatrixReadOnly(tr).m42) / h;
+      o.style.setProperty('--os', Math.max(0.45, 1 - haut * 1.6).toFixed(3));
+      o.style.setProperty('--oo', Math.max(0.25, 1 - haut * 2).toFixed(3));
+    }
     const figs = document.querySelectorAll('.bao-3d');
     if (figs.length && !document.hidden && !reduit()) {
       cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;

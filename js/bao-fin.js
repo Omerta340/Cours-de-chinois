@@ -79,7 +79,7 @@ export function baoCel(el, cat, o = {}) {
   el.className = el.className.replace(/\b(cel|sec)-\S+/g, '').trim();
   el.classList.add('bao-cel', sid ? 'cel-secret' : `cel-${cat}`, ...(sid ? [`sec-${sid}`] : []));
   import('./views/tresors.js').then(({ baoFigure }) => {
-    el.innerHTML = `<span class="panda">${baoFigure(`bao-${g.pose}`, g.pose, o.tenue)}</span>${g.p()}${o.bulle || (sid && !o.rejoue) ? bulle(dit, sid ? tx('Geste secret !') : '') : ''}`;
+    el.innerHTML = `<span class="bao-ombre" aria-hidden="true"></span><span class="panda">${baoFigure(`bao-${g.pose}`, g.pose, o.tenue)}</span>${g.p()}${o.bulle || (sid && !o.rejoue) ? bulle(dit, sid ? tx('Geste secret !') : '') : ''}`;
     if (o.neuf && !sid) el.querySelector(`.bao-layer.t-${o.neuf}`)?.classList.add('cel-neuf');
   });
   // Ses sons suivent son geste ; il parle après (tant que la fête est à l'écran)
@@ -94,7 +94,7 @@ export function albumHTML(fig, date) {
     const g = SECRETS[e.s] || CEL[e.c];
     if (!g) return '';
     const [zh, , fr] = g.dit();
-    return `<button class="album-photo" data-act="album-rejouer" data-i="${i}" aria-label="${tx('Revoir la fête')} : ${zh} ${fr} (${date(e.d)})"><span class="album-cadre"><span class="bao-cel album-bao"><span class="panda">${fig(`bao-${g.pose}`, g.pose)}</span></span></span>
+    return `<button class="album-photo" data-act="album-rejouer" data-i="${i}" aria-label="${tx('Revoir la fête')} : ${zh} ${fr} (${date(e.d)})"><span class="album-cadre"><span class="bao-cel album-bao"><span class="bao-ombre" aria-hidden="true"></span><span class="panda">${fig(`bao-${g.pose}`, g.pose)}</span></span></span>
       <span class="hz">${hz(zh)}</span><small>${fr}</small><em>${e.s ? tx('Geste secret !') : NOMS[e.c]()} · ${date(e.d)}</em></button>`;
   }).join('');
   const secrets = Object.keys(SECRETS).map(id => `<span class="album-secret ${vus.includes(id) ? 'vu' : ''}">${vus.includes(id) ? hz(SECRETS[id].ch) : '?'}</span>`).join('');
