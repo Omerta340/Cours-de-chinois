@@ -2746,4 +2746,9 @@ export default {
   "Écouter un extrait": "Listen to a sample",
   "Choisir la musique": "Choose the music",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Gentle music, very quiet during lessons, louder in the garden and the village",
+  "Accès aux mouvements refusé.": "Motion access denied.",
+  "Autoriser les mouvements du téléphone": "Allow phone motion",
+  "C’est prêt : penchez le téléphone !": "All set: tilt your phone!",
+  "Effet 4D": "4D effect",
+  "Penchez le téléphone : le décor bouge en profondeur, les cartes, trophées et badges pivotent et brillent. Touchez-les pour les faire tourner.": "Tilt your phone: the scenery moves in depth, and cards, trophies and badges turn and shine. Touch them to spin them.",
 };

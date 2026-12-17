@@ -2746,4 +2746,9 @@ export default {
   "Écouter un extrait": "Escuchar un fragmento",
   "Choisir la musique": "Elegir la música",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Música suave, muy baja durante las lecciones, más presente en el jardín y el pueblo",
+  "Accès aux mouvements refusé.": "Acceso al movimiento denegado.",
+  "Autoriser les mouvements du téléphone": "Permitir el movimiento del teléfono",
+  "C’est prêt : penchez le téléphone !": "¡Listo! Inclina el teléfono.",
+  "Effet 4D": "Efecto 4D",
+  "Penchez le téléphone : le décor bouge en profondeur, les cartes, trophées et badges pivotent et brillent. Touchez-les pour les faire tourner.": "Inclina el teléfono: el decorado se mueve en profundidad, y las tarjetas, trofeos e insignias giran y brillan. Tócalos para hacerlos girar.",
 };

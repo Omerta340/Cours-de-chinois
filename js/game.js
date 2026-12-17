@@ -3,7 +3,7 @@ import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
 import { baoFete, baoCel } from './bao-fin.js';
-import { sfx, buzz, confetti, firecrackers, dragonFlight, victory, danseLion, scene } from './fx.js';
+import { sfx, buzz, confetti, firecrackers, dragonFlight, victory, danseLion, scene, secousse, rafale } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
 import { PLATS } from './cuisine.js';
@@ -458,7 +458,7 @@ function feteSerie() {
   if (best >= 3 && s === best + 1) baoFete('新纪录！', 'xin1 ji4 lu4', tx('Nouveau record : {n} jours d’affilée !', { n: s }), 'serie');
   else if (PALIERS_SERIE.includes(s)) baoFete('坚持就是胜利！', 'jian1 chi2 jiu4 shi4 sheng4 li4', tx('{n} jours d’affilée !', { n: s }), 'serie');
   // Les grandes séries (30, 100, 365 jours…) : Bao danse sous le costume du lion
-  if (s >= 30 && PALIERS_SERIE.includes(s)) danseLion();
+  if (s >= 30 && PALIERS_SERIE.includes(s)) { danseLion(); secousse(); }
 }
 // … et chaque palier de mots maîtrisés (ceux déjà passés avant cette fête ne comptent pas)
 const PALIERS_MOTS = [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
@@ -655,8 +655,8 @@ function flush() {
   // Bao fête la récompense à sa façon (niveau : il salue ; trophée : il brandit la coupe ; badge : il frappe le sceau)
   baoCel(box.querySelector('.reward-bao'), { level: 'niveau', trophy: 'trophee' }[item.type] || 'badge', { bulle: true });
   // Célébration : lanternes qui montent (et dragon pour un nouveau grade), pétales de prunier pour l'or, tache d'encre du sceau (css)
-  if (item.type === 'level') { victory('grande'); scene('lanternes'); if (item.newGrade) dragonFlight(); }
-  else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); scene('petales'); }
+  if (item.type === 'level') { victory('grande'); scene('lanternes'); secousse(item.newGrade ? 2 : 1); rafale(); if (item.newGrade) dragonFlight(); }
+  else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); scene('petales'); secousse(); }
   else { victory('petite'); if (item.type === 'trophy') confetti({ count: 50 }); }
   buzz([20, 60, 40]);
 }

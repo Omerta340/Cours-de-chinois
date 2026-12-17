@@ -5077,3 +5077,45 @@ body { font-synthesis-weight: none; }
 .gd-balade { animation: gdBalade 70s linear -35s infinite; }
 @keyframes gdBalade { from { transform: translateX(1640px); } to { transform: translateX(-60px); } }
 @media (prefers-reduced-motion: reduce) { .gd-balade { animation: none; transform: translateX(560px); } .cg-trait { animation: none; stroke-dashoffset: 0; } .cel-sceau::before { animation: none; opacity: .82; } .reward-stage .grade-seal { animation: none !important; } .vivant-dit { animation: none; } }
+
+/* ---------- 4D : le décor en profondeur (--px, --py : l'inclinaison, mise par js/bao3d.js) ---------- */
+.decor-mountains { translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 6px); scale: 1.08; }
+.garden-svg .px-loin { transform: translate(calc(var(--px, 0) * 9px), calc(var(--py, 0) * 5px)); }
+.garden-svg .px-mi { transform: translate(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 2px)); }
+.garden-svg .px-pres { transform: translate(calc(var(--px, 0) * -7px), calc(var(--py, 0) * -3px)); }
+/* Objets en relief : même liste que RELIEF dans js/bao3d.js. Ils pivotent (--rlx, --rly) ; un reflet suit la lumière (--rgx, --rgy) */
+:is(.carte, .flash, .troph, .badge-grid .badge, .tr-card) {
+  transform: perspective(700px) rotateX(var(--rlx, 0deg)) rotateY(var(--rly, 0deg));
+  transition: transform .25s ease-out, box-shadow .2s, background-color .2s, border-color .2s;
+}
+.reward.open .reward-card { transform: perspective(700px) rotateX(var(--rlx, 0deg)) rotateY(var(--rly, 0deg)); }
+.badge-grid .badge:active, .tr-card:active { transform: perspective(700px) rotateX(var(--rlx, 0deg)) rotateY(var(--rly, 0deg)) scale(.97); }
+:is(.flash, .troph, .badge-grid .badge) { position: relative; }
+:is(.carte, .flash, .reward-card, .troph, .badge-grid .badge, .tr-card)::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--rgx, 30%) var(--rgy, 20%), rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 52%);
+}
+.flash::before { border-radius: 24px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.carte, .flash, .reward-card, .troph, .badge-grid .badge, .tr-card)::before { opacity: .45; } }
+:root[data-theme="dark"] :is(.carte, .flash, .reward-card, .troph, .badge-grid .badge, .tr-card)::before { opacity: .45; }
+/* Aux grands moments : l'écran tremble, une rafale de feuilles et de pétales traverse tout */
+.fx-secousse { animation: fxSecousse .6s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes fxSecousse {
+  10%, 90% { translate: -1px 0; } 20%, 80% { translate: 3px 1px; }
+  30%, 50%, 70% { translate: calc(var(--f, 1) * -6px) -1px; } 40%, 60% { translate: calc(var(--f, 1) * 6px) 1px; }
+}
+.fx-rafale { position: fixed; inset: 0; z-index: 92; pointer-events: none; overflow: hidden; }
+.fx-rafale i, .fx-rafale b { position: absolute; left: -60px; top: var(--y); opacity: 0; animation: fxRafale var(--t) cubic-bezier(.45, .05, .55, .95) var(--d) both; }
+.fx-rafale i { width: calc(15px * var(--s)); height: calc(9px * var(--s)); border-radius: 80% 10% 80% 10%; background: var(--c); }
+.fx-rafale b { width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent); --r: 0deg; }
+@keyframes fxRafale {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  12% { opacity: .95; }
+  50% { transform: translate(55vw, var(--w)) rotate(calc(var(--r) * .5)); }
+  88% { opacity: .9; }
+  100% { opacity: 0; transform: translate(calc(100vw + 120px), calc(var(--w) * -.6)) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.carte, .flash, .troph, .badge-grid .badge, .tr-card), .reward.open .reward-card { transform: none; }
+  .fx-secousse { animation: none; }
+}

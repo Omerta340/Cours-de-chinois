@@ -2746,4 +2746,9 @@ export default {
   "Écouter un extrait": "Hörprobe anhören",
   "Choisir la musique": "Musik auswählen",
   "Une musique douce, très bas pendant les leçons, plus présente au jardin et au village": "Sanfte Musik, sehr leise in den Lektionen, lauter im Garten und im Dorf",
+  "Accès aux mouvements refusé.": "Zugriff auf Bewegungen verweigert.",
+  "Autoriser les mouvements du téléphone": "Handy-Bewegungen erlauben",
+  "C’est prêt : penchez le téléphone !": "Fertig: Neig dein Handy!",
+  "Effet 4D": "4D-Effekt",
+  "Penchez le téléphone : le décor bouge en profondeur, les cartes, trophées et badges pivotent et brillent. Touchez-les pour les faire tourner.": "Neig dein Handy: Die Kulisse bewegt sich in die Tiefe, Karten, Trophäen und Abzeichen drehen sich und glänzen. Berühre sie, um sie zu drehen.",
 };
