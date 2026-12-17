@@ -29,7 +29,7 @@ function image(now) {
   prec = now;
   const v = vent(t);
   cx.clearRect(0, 0, W, H);
-  parts = parts.filter(p => (p.debut > t ? true : (bouge(p, dt, v, t), vivant(p) && (dessine(p, t), true))));
+  parts = parts.filter(p => (p.debut > t ? true : (bouge(p, dt, v, t), vivant(p) && (dessine(p, t, cx), true))));
   if (parts.length) requestAnimationFrame(image);
   else { cv.remove(); cv = cx = null; }
 }
@@ -46,7 +46,7 @@ function bouge(p, dt, v, t) {
     const rx = p.vx - v * p.z, sp = Math.hypot(rx, p.vy);
     p.vx += (-c * sp * rx + Math.cos(p.flip) * 60) * dt;
     p.vy += (G - c * sp * p.vy) * dt;
-  } else if (p.k === 'petale') {
+  } else if (p.k === 'petale' || p.k === 'feuille') {
     // Il tombe lentement, se balance et suit le vent
     p.vx += ((v * 1.4 + Math.sin(p.flip * 0.5) * 50) * p.z - p.vx) * 2 * dt;
     p.vy += (p.chute * p.z - p.vy) * 1.5 * dt;
@@ -65,7 +65,7 @@ function bouge(p, dt, v, t) {
 // Assombrit une couleur #rrggbb (le revers du papier, à l'ombre)
 const ombre = (hex, k) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(',')})`;
 
-function dessine(p, t) {
+function dessine(p, t, cx) {
   const a = Math.min(1, p.age / 0.15, (p.vie - p.age) / 0.6);
   cx.save();
   cx.translate(p.x, p.y);
@@ -93,6 +93,20 @@ function dessine(p, t) {
     cx.lineTo(s * 0.12, -s * 0.62);
     cx.bezierCurveTo(s * 0.7, -s * 0.75, s * 0.9, s * 0.2, 0, s * 0.55);
     cx.fill();
+  } else if (p.k === 'feuille') {
+    // Une feuille de ginkgo (银杏) : un éventail sur sa tige, qui montre son revers en tournant
+    const f = Math.cos(p.flip), s = p.w;
+    cx.rotate(p.rot);
+    cx.scale(Math.max(0.12, Math.abs(f)), 1);
+    cx.globalAlpha = a * (0.5 + 0.5 * Math.min(1, p.z));
+    cx.fillStyle = f > 0 ? p.col : ombre(p.col, 0.72);
+    cx.beginPath();
+    cx.moveTo(0, s * 0.5);
+    cx.lineTo(-s * 0.62, -s * 0.28); cx.quadraticCurveTo(-s * 0.3, -s * 0.62, -s * 0.04, -s * 0.42);
+    cx.lineTo(0, -s * 0.3); cx.lineTo(s * 0.04, -s * 0.42);
+    cx.quadraticCurveTo(s * 0.3, -s * 0.62, s * 0.62, -s * 0.28); cx.closePath(); cx.fill();
+    cx.strokeStyle = ombre(p.col, 0.55); cx.lineWidth = Math.max(0.5, s * 0.06);
+    cx.beginPath(); cx.moveTo(0, s * 0.5); cx.lineTo(0, s * 0.85); cx.stroke();
   } else if (p.k === 'lanterne') {
     const s = p.w, fl = 0.82 + 0.18 * Math.sin(t * 13 + p.flip * 3) * Math.sin(t * 7.3 + p.rot);
     cx.rotate(Math.sin(p.flip) * 0.08);
@@ -188,4 +202,86 @@ export function petards(n = 7) {
     }
     for (let i = 0; i < 2; i++) parts.push(base({ k: 'fumee', x: x + rnd(-8, 8), y: y + rnd(-8, 8), vx: rnd(-20, 20), vy: rnd(-30, -10), w: rnd(14, 22), vie: rnd(1.6, 2.4), debut: d + 0.05 }));
   }
+}
+
+/* ---------- La météo du jardin et du village, en continu ---------- */
+
+// Un flocon doux, dessiné une fois puis réutilisé (les flocons proches sont plus grands et plus flous)
+let sprite = null;
+function flocon() {
+  if (sprite) return sprite;
+  sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 32;
+  const g = sprite.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  return sprite;
+}
+const DENSITE = { neige: 2600, pluie: 2200, petales: 15000, feuilles: 17000 };
+// Un élément de météo : au départ n'importe où, ensuite en haut (ou du côté d'où vient le vent)
+function naitre(kind, w, h, partout, v = 0) {
+  const z = 0.35 + 1.35 * Math.random() ** 1.6;
+  const x = !partout && Math.abs(v) > 25 && Math.random() < 0.3 ? (v > 0 ? -12 : w + 12) : rnd(-20, w + 20);
+  const y = partout ? rnd(-10, h) : x < 0 || x > w ? rnd(0, h * 0.7) : rnd(-30, -8);
+  if (kind === 'petales') return base({ k: 'petale', x, y, vx: 0, vy: 40, z, w: rnd(6, 10) * z, chute: rnd(40, 70), vflip: rnd(1.4, 3), vrot: rnd(-1, 1),
+    col: pick(['#f4a7b9', '#f7bccb', '#ee93ab']), coeur: pick(['#e27993', '#d9637f']), vie: 1e9, age: 1 });
+  if (kind === 'feuilles') return base({ k: 'feuille', x, y, vx: 0, vy: 50, z, w: rnd(9, 14) * z, chute: rnd(50, 85), vflip: rnd(2, 4.5), vrot: rnd(-2, 2),
+    col: pick(['#e8a530', '#f0c24a', '#d9612c', '#c8452a']), vie: 1e9, age: 1 });
+  return { x, y, z, ph: rnd(0, 6.3), wob: rnd(0.6, 1.6), vy: kind === 'pluie' ? 650 + 320 * z : 16 + 30 * z };
+}
+
+// Pose un canevas sur la scène (la boîte qui défile) ; il s'arrête tout seul quand la scène est fermée
+export function meteoVivante(box, kind) {
+  const parent = box?.parentElement;
+  if (!kind || !DENSITE[kind] || !parent || reduit() || parent.querySelector(':scope > .meteo-canevas')) return;
+  const c = document.createElement('canvas'), g = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  c.className = 'meteo-canevas';
+  c.setAttribute('aria-hidden', 'true');
+  parent.appendChild(c);
+  let w = 0, h = 0, elems = [];
+  const place = () => {
+    w = box.clientWidth; h = box.clientHeight;
+    Object.assign(c.style, { left: `${box.offsetLeft}px`, top: `${box.offsetTop}px`, width: `${w}px`, height: `${h}px` });
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round((w * h) / DENSITE[kind]);
+    elems = elems.slice(0, n);
+    while (elems.length < n) elems.push(naitre(kind, w, h, true));
+  };
+  place();
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
+  ro?.observe(box);
+  const debut = performance.now();
+  let prec = debut;
+  const image = now => {
+    // Arrêt quand la scène disparaît ou que sa feuille est refermée (le contenu y reste)
+    if (!box.isConnected || !c.isConnected || box.closest('#sheet:not(.open)')) { ro?.disconnect(); c.remove(); return; }
+    const dt = Math.min(1 / 30, (now - prec) / 1000), t = (now - debut) / 1000, v = vent(t);
+    prec = now;
+    g.clearRect(0, 0, w, h);
+    if (!document.documentElement.classList.contains('calme')) {
+      if (kind === 'pluie') g.beginPath();
+      for (let i = 0; i < elems.length; i++) {
+        const p = elems[i];
+        if (kind === 'neige') {
+          // Le flocon descend en oscillant, poussé par le vent (les proches, plus vite)
+          p.x += (v * 0.55 + Math.sin(t * p.wob + p.ph) * 14) * p.z * dt; p.y += p.vy * dt;
+          const r = 0.8 + 1.7 * p.z ** 1.5, s = r * (p.z > 1.2 ? 3.4 : 2.4);
+          g.globalAlpha = Math.min(0.95, 0.35 + 0.4 * p.z);
+          g.drawImage(flocon(), p.x - s / 2, p.y - s / 2, s, s);
+        } else if (kind === 'pluie') {
+          // Un trait penché par le vent, plus long et plus net de près
+          const vx = v * 3.2 * p.z;
+          p.x += vx * dt; p.y += p.vy * dt;
+          const l = (10 + 12 * p.z) / p.vy;
+          g.moveTo(p.x, p.y); g.lineTo(p.x - vx * l, p.y - p.vy * l);
+        } else { bouge(p, dt, v, t); dessine(p, t, g); }
+        if (p.y > h + 24 || p.x < -40 || p.x > w + 40) elems[i] = naitre(kind, w, h, false, v);
+      }
+      if (kind === 'pluie') { g.globalAlpha = 0.55; g.strokeStyle = '#e4eef8'; g.lineWidth = 1; g.lineCap = 'round'; g.stroke(); }
+      g.globalAlpha = 1;
+    }
+    requestAnimationFrame(image);
+  };
+  requestAnimationFrame(image);
 }

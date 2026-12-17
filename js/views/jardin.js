@@ -7,6 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
+import { meteoVivante } from '../particules.js';
 import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
@@ -545,6 +546,8 @@ function vivant(svg) {
   svg.querySelectorAll(DECALES).forEach(el => { if (!el.style.animationDelay && !el.style.getPropertyValue('--delay')) el.style.animationDelay = `-${(Math.random() * 8).toFixed(2)}s`; });
 }
 
+// Ce qui tombe sur la scène : la pluie, sinon selon la saison (rien l'été)
+const quelTemps = svg => (svg.dataset.meteo === 'pluie' ? 'pluie' : { hiver: 'neige', printemps: 'petales', automne: 'feuilles' }[svg.dataset.saison]);
 export function initGardenScroll(root = document) {
   root.querySelectorAll('[data-garden-scroll]').forEach(box => {
     if (box.dataset.ready) return;
@@ -558,6 +561,7 @@ export function initGardenScroll(root = document) {
     else if (svg) { enVue?.observe(svg); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran
     if (key === 'fiche') initDrag(box);
     if (key !== 'accueil') initCarte(box.closest('.garden'));
+    if (key !== 'accueil' && svg) meteoVivante(box, quelTemps(svg));
   });
 }
 

@@ -330,14 +330,7 @@ export function particles(season, time, y0 = 0, h = H) {
     for (let i = 0; i < 24; i++) s += `<circle class="gd-fly gd-blink" cx="${f(r() * W)}" cy="${f(150 + r() * 70)}" r="1.4" fill="#f7ef8a" style="--delay:-${f(r() * 5)}s"/>`;
     return s;
   }
-  const shape = {
-    printemps: () => `<ellipse rx="2.2" ry="1.3" fill="${r() < 0.5 ? '#ffc2d8' : '#ff8fb8'}" opacity=".9"/>`,
-    automne: () => `<path d="M0-3q3 2 0 6q-3-4 0-6z" fill="${r() < 0.5 ? '#f0a43a' : '#e0502e'}" opacity=".9"/>`,
-    hiver: () => `<circle r="${f(1 + r() * 1.2)}" fill="#fff"/>`,
-  }[season];
-  if (!shape) return s;
-  const n = season === 'hiver' ? 70 : 32;
-  for (let b = y0; b < y0 + h; b += H) for (let i = 0; i < n; i++) s += `<g transform="translate(${f(r() * W)} ${b})"><g class="gd-p" style="--d:${f(7 + r() * 7)}s;--delay:-${f(r() * 12)}s;--dx:${f(r() * 60 - 20)}px">${shape()}</g></g>`;
+  // Neige, pétales et feuilles qui tombent : sur un canevas posé sur la scène (meteoVivante, js/particules.js)
   return s;
 }
 
@@ -348,7 +341,6 @@ export function meteo(time, weather, eau = EAUX[0], y0 = 0, h = H) {
   let s = '';
   if (weather === 'pluie') {
     s += `<rect y="${y0}" width="${W}" height="${h}" fill="#56657a" opacity=".2"/>`;
-    for (let b = y0; b < y0 + h; b += H) for (let i = 0; i < 70; i++) s += `<path class="gd-pluie" d="M${f(r() * (W + 60))} ${b - 18}l-4 16" stroke="#dfeaf6" stroke-width=".9" stroke-linecap="round" opacity=".7" style="--d:${f(0.7 + r() * 0.4)}s;--delay:-${f(r() * 2)}s"/>`;
     const [cx, cy, rx, ry] = eau;
     for (let i = 0; i < 7; i++) s += `<ellipse class="gd-onde" cx="${f(cx + (r() - 0.5) * rx * 1.4)}" cy="${f(cy + (r() - 0.5) * ry)}" rx="6" ry="2" fill="none" stroke="#eef6ff" stroke-width=".7" style="--delay:-${f(r() * 2.4)}s"/>`;
   }
