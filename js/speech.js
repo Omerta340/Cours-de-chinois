@@ -3,7 +3,7 @@
 // - sinon, l'analyse de la mélodie de la voix (elle vérifie les tons, sans connexion).
 import { WORDS } from './data.js';
 import { segment, pinyinText, tonesOf } from './pinyin.js';
-import { load, save } from './core.js';
+import { load, save, musiqueBas } from './core.js';
 import { canAnalyse, recordVoice, stopVoice, analyseTones } from './tons-voix.js';
 import { tx } from './i18n.js';
 
@@ -62,8 +62,9 @@ export function listen(target, targetPy) {
     };
     r.onerror = e => { if (done) return; done = true; clearTimeout(timer); reject(new Error(e.error || 'error')); };
     r.onend = () => { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, heard: '' }); };
+    musiqueBas(10000, 0);
     try { r.start(); } catch (err) { done = true; clearTimeout(timer); reject(err); }
-  });
+  }).finally(() => musiqueBas(0));
 }
 
 /* ---------- Écoute et note d'un mot ---------- */

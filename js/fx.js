@@ -11,7 +11,8 @@ function ctx() {
     if (!A) return null;
     ac = new A();
   }
-  if (ac.state === 'suspended') ac.resume();
+  // « interrupted » : sur iPhone, après le micro ou un appel
+  if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume();
   return ac;
 }
 export const audioCtx = ctx;

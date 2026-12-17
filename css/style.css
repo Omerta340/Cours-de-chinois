@@ -2607,7 +2607,13 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 }
 .garden-seal .hz * { color: inherit !important; }
 .garden-seal.big { min-width: 96px; height: 96px; font-size: 36px; border-radius: 22px; margin: 0 auto; }
+.music-seal { background: linear-gradient(160deg, #8d9cc4, #4a5a8c); }
+.shop-tile.locked .music-seal { filter: grayscale(.7); opacity: .7; }
 .shop-seg button { font-size: 12px; padding-left: 2px; padding-right: 2px; }
+/* Sept rayons : sur un petit écran, la barre défile au lieu de déborder */
+.shop-seg { overflow-x: auto; scrollbar-width: none; }
+.shop-seg::-webkit-scrollbar { display: none; }
+.shop-seg button { flex: 1 0 auto; }
 
 /* Amis : mise à jour automatique et progrès */
 .sync-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 2px 0; color: var(--muted); }

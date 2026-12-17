@@ -192,6 +192,19 @@ export const FRAMES = [
 ];
 export const frameOf = id => FRAMES.find(f => f.id === id);
 
+// Musiques d'ambiance : le guzheng est offert, quatre s'achètent, quatre se gagnent par un exploit
+export const MUSIQUES = [
+  { id: 'guzheng', hz: '筝', py: 'zheng1', fr: tx('Le jardin du lettré'), price: 0 },
+  { id: 'dizi', hz: '笛', py: 'di2', fr: tx('Brume sur la montagne'), price: 150 },
+  { id: 'pluie', hz: '雨', py: 'yu3', fr: tx('Pluie sur les tuiles'), price: 200 },
+  { id: 'lanternes', hz: '灯', py: 'deng1', fr: tx('Nuit des lanternes'), price: 250 },
+  { id: 'pipa', hz: '琶', py: 'pa5', fr: tx('Pétales au vent'), price: 300 },
+  { id: 'guqin', hz: '琴', py: 'qin2', fr: tx('Clair de lune'), price: 0, unlock: { type: 'streak', need: 7 } },
+  { id: 'cloches', hz: '钟', py: 'zhong1', fr: tx('Le temple des nuages'), price: 0, unlock: { type: 'level', need: 10 } },
+  { id: 'erhu', hz: '胡', py: 'hu2', fr: tx('Le vieux pont'), price: 0, unlock: { type: 'words', need: 150 } },
+  { id: 'xun', hz: '埙', py: 'xun1', fr: tx('Vent des dunes'), price: 0, unlock: { type: 'garden', need: 12 } },
+];
+
 // Objets utiles (boutique)
 export const OBJETS = [
   { id: 'lanterne', art: 'lanterne', hz: '灯笼', py: 'deng1 long5', fr: tx('Lanterne de série'), price: 50, max: 2,
@@ -688,9 +701,12 @@ export function openBadges() {
 export const ownsFrame = id => (g.frames || []).includes(id);
 export const currentFrame = () => (g.frame && ownsFrame(g.frame) ? g.frame : '');
 export function equipFrame(id) { g.frame = id && ownsFrame(id) ? id : null; persist(); }
+export const ownsMusique = id => id === 'guzheng' || (g.musiques || []).includes(id);
+export const currentMusique = () => (g.musique && ownsMusique(g.musique) ? g.musique : 'guzheng');
+export function equipMusique(id) { g.musique = ownsMusique(id) ? id : null; persist(); }
 export const itemCount = id => (g.items || {})[id] || 0;
 export const boostLeft = () => Math.max(0, (g.boostUntil || 0) - Date.now());
-const ownsOf = { avatar: id => ownsAvatar(id), skin: id => ownsSkin(id), frame: id => ownsFrame(id) };
+const ownsOf = { avatar: id => ownsAvatar(id), skin: id => ownsSkin(id), frame: id => ownsFrame(id), musique: id => ownsMusique(id) };
 export const owns = (kind, id) => !!ownsOf[kind]?.(id);
 
 // Achat d'un article au prix donné (promo ou marchandage compris) ; renvoie false si impossible
@@ -699,6 +715,7 @@ export function purchase(kind, id, price) {
   if (kind === 'avatar') { if (ownsAvatar(id)) return false; g.avatars.push(id); if (g.profile) g.profile.avatar = id; }
   else if (kind === 'skin') { if (ownsSkin(id)) return false; g.skins.push(id); g.skin = id; }
   else if (kind === 'frame') { if (ownsFrame(id)) return false; g.frames = [...(g.frames || []), id]; g.frame = id; }
+  else if (kind === 'musique') { if (ownsMusique(id) || MUSIQUES.find(m => m.id === id)?.unlock) return false; g.musiques = [...(g.musiques || []), id]; g.musique = id; }
   else if (kind === 'objet' && id === 'lanterne') { if (itemCount('lanterne') >= 2) return false; g.items = { ...g.items, lanterne: itemCount('lanterne') + 1 }; }
   else if (kind === 'objet' && id === 'encens') g.boostUntil = Math.min(Math.max(Date.now(), g.boostUntil || 0) + 30 * 60000, Date.now() + 2 * 3600000);
   else return false;
@@ -924,6 +941,9 @@ function progressUnlocks() {
   });
   FRAMES.forEach(fr => {
     if (metUnlock(fr.unlock, f) && !ownsFrame(fr.id)) { g.frames = [...(g.frames || []), fr.id]; toast(tx('Cadre prestigieux débloqué : {nom}', { nom: fr.fr })); }
+  });
+  MUSIQUES.forEach(m => {
+    if (metUnlock(m.unlock, f) && !ownsMusique(m.id)) { g.musiques = [...(g.musiques || []), m.id]; toast(tx('Musique débloquée : {nom}', { nom: m.fr })); }
   });
   persist();
 }

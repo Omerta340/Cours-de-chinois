@@ -103,13 +103,15 @@ const CATS = [
   {
     id: 'son', seal: '音', ico: 'son', title: tx('Son'),
     sum: () => {
-      const on = [['human', tx('voix humaine')], ['sfx', tx('sons du jeu')], ['autoplay', tx('lecture auto')], ['ambiance', tx('ambiance')], ['haptics', tx('vibrations')]].filter(([k]) => settings[k] !== false).map(([, l]) => l);
+      const on = [['human', tx('voix humaine')], ['sfx', tx('sons du jeu')], ['autoplay', tx('lecture auto')], ['musique', tx('musique')], ['ambiance', tx('ambiance')], ['haptics', tx('vibrations')]].filter(([k]) => settings[k] !== false).map(([, l]) => l);
       return on.length ? on.join(' · ').replace(/^./, c => c.toUpperCase()) : tx('Tout est coupé');
     },
     rows: () => row(tx('Voix humaine'), tx('Plus de 500 mots prononcés par de vrais locuteurs natifs'), toggle('human', tx('Voix humaine')),
         `<button class="btn small ghost" data-act="say" data-say="谢谢">${icon('sound')} ${tx('Écouter « 谢谢 »')}</button>`)
       + row(tx('Sons du jeu'), tx('Petites mélodies sur les bonnes réponses, musiques de victoire chinoises (guzheng, flûte, gong) pour les réussites'), toggle('sfx', tx('Sons du jeu')))
       + row(tx('Lecture automatique'), tx('Prononcer le mot en retournant une carte, en ouvrant une fiche ou après une réponse'), toggle('autoplay', tx('Lecture automatique')))
+      + row(tx('Musique d’ambiance'), tx('Une musique douce, très bas pendant les leçons, plus présente au jardin et au village'), toggle('musique', tx('Musique d’ambiance')),
+        `<button class="btn small ghost" data-act="shop-open" data-rayon="musiques">${art('musique')} ${tx('Choisir la musique')}</button>`)
       + row(tx('Sons d’ambiance'), tx('Au jardin et au village : oiseaux, ruisseau, grillons la nuit, bruits de la rue, pluie'), toggle('ambiance', tx('Sons d’ambiance')))
       + row(tx('Vibrations'), tx('Sur Android uniquement : l’iPhone ne permet pas aux sites de vibrer'), toggle('haptics', tx('Vibrations'))),
   },

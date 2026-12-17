@@ -1,4 +1,5 @@
 import { tx } from './i18n.js';
+import { musiqueBas } from './core.js';
 // Analyse de la mélodie de la voix : vérifie les tons d'un mot prononcé, sans connexion.
 // 1. On enregistre la voix (le micro s'arrête seul après un silence).
 // 2. On suit la hauteur de la voix (méthode YIN), 100 fois par seconde.
@@ -16,6 +17,7 @@ export const isRecordingVoice = () => !!current;
 // Renvoie { samples, rate }. À appeler pendant un appui (iOS n'ouvre le son qu'à ce moment-là).
 // onLevel(0..1) : le volume de la voix pendant l'enregistrement (pour l'animer à l'écran)
 export function recordVoice(maxMs = 4000, onLevel = null) {
+  musiqueBas(maxMs + 2000, 0);
   const ctx = new Ctx();
   ctx.resume?.();
   return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
@@ -32,6 +34,7 @@ export function recordVoice(maxMs = 4000, onLevel = null) {
         current = null;
         try { src.disconnect(); proc.disconnect(); } catch { /* déjà débranché */ }
         stream.getTracks().forEach(t => t.stop());
+        musiqueBas(0);
         ctx.close?.();
         const all = new Float32Array(chunks.reduce((a, c) => a + c.length, 0));
         let o = 0;

@@ -1,10 +1,12 @@
-// Musique du jardin : une mélodie tendre et lente au guzheng (古筝), composée pour l'app, sur la gamme pentatonique de ré,
+// La musique d'ambiance offerte (les autres sont dans js/musiques.js) : une mélodie tendre et lente au guzheng (古筝), composée pour l'app, sur la gamme pentatonique de ré,
 // posée sur une nappe douce (quinte tenue). Dans le jardin, un fond de nature tourne à part : ruisseau qui murmure et fait
 // des bulles, feuillage dans le vent, et selon l'heure des oiseaux (dont le coucou, 布谷) ou des grillons.
 // Tout est synthétisé par l'app (cordes pincées « Karplus-Strong »), une seule fois, puis joué en boucle. Aucun fichier.
-import { load, save, sheetHooks } from './core.js';
+import { load, save, sheetHooks, settings } from './core.js';
 import { audioCtx } from './fx.js';
 import { rnd, pluck, bend, add, roomEcho } from './cordes.js';
+import { COMPOSE, nappe } from './musiques.js';
+import { currentMusique } from './game.js';
 
 const BPM = 56;
 const BEAT = 60 / BPM;
@@ -71,17 +73,7 @@ async function compose(ac) {
   });
   // La nappe : la quinte de chaque mesure, tenue, qui monte et s'éteint lentement (comme un orgue à bouche, 笙, très loin)
   for (let bar = 0; bar < BASS.length; bar++) {
-    for (const [dm, pan] of [[12, -0.3], [19, 0.3]]) {
-      const f = hzOf(N[BASS[bar]] + dm), len = Math.round(sr * (4 * BEAT + 2.4)), s = new Float32Array(len), att = sr * 1.6, fin = sr * 2.4;
-      // Un point qui tourne (sans Math.sin à chaque échantillon) ; le léger vibrato est remis à jour tous les 128 échantillons
-      let re = 1, im = 0, cr = 1, ci = 0;
-      for (let k = 0; k < len; k++) {
-        if (k % 128 === 0) { const w = 2 * Math.PI * f * (1 + 0.002 * Math.sin(k / sr * 2 * Math.PI * 4.3)) / sr, n = Math.hypot(re, im); cr = Math.cos(w); ci = Math.sin(w); re /= n; im /= n; }
-        const nr = re * cr - im * ci; im = re * ci + im * cr; re = nr;
-        s[k] = (im + 0.24 * re * im) * Math.min(1, k / att, (len - k) / fin);
-      }
-      add(mix, s, Math.round(bar * 4 * BEAT * sr), 0.022, pan);
-    }
+    for (const [dm, pan] of [[12, -0.3], [19, 0.3]]) add(mix, nappe(sr, hzOf(N[BASS[bar]] + dm), 4 * BEAT + 2.4), Math.round(bar * 4 * BEAT * sr), 0.022, pan);
     await yieldNow();
   }
   // Fondu aux bords pour que la boucle s'enchaîne sans clic
@@ -151,13 +143,17 @@ async function composeNature(ac, cle) {
   return buf;
 }
 
-let loopBuf = null, composing = null, src = null, master = null, wanted = false;
+// La musique choisie joue dans toute l'app : pleine au jardin et au village, très bas ailleurs, et coupée par le réglage.
+// Pendant la voix (mot prononcé) elle baisse, pendant le micro elle se tait.
+const NIVEAU = { jardin: 0.5, extrait: 0.5, app: 0.2 };
+let joue = null, extrait = null, bas = 1, basFin = 0, basT = 0;
+const bufs = {};
 let natSrc = null, natGain = null, natCle = '';
 const natBufs = {};
 // Le fond de nature suit le jardin ouvert (son heure, sa pluie) ; au village, il n'y en a pas
 function natureCle() {
   const svg = document.querySelector('#sheet.open .garden-sheet .garden-svg');
-  if (!master || !svg || svg.closest('.village-sheet')) return '';
+  if (!joue || !svg || svg.closest('.village-sheet')) return '';
   return svg.dataset.meteo === 'pluie' ? 'pluie' : svg.dataset.heure === 'nuit' ? 'nuit' : 'jour';
 }
 async function nature() {
@@ -172,75 +168,96 @@ async function nature() {
   }
   if (!cle) return;
   const buf = await (natBufs[cle] ||= composeNature(ac, cle));
-  if (natCle !== cle || !master || natSrc) return;
+  if (natCle !== cle || !joue || natSrc) return;
   natGain = ac.createGain();
   natGain.gain.setValueAtTime(0, ac.currentTime);
   natGain.gain.linearRampToValueAtTime(1, ac.currentTime + 4);
   natSrc = ac.createBufferSource();
   natSrc.buffer = buf;
   natSrc.loop = true;
-  natSrc.connect(natGain).connect(master);
+  natSrc.connect(natGain).connect(joue.master);
   natSrc.start();
 }
 export const musicOn = () => load('jardinMusique', true) !== false;
 
-async function play() {
+// Ce qui doit jouer maintenant : [lieu, musique] (rien si l'app est cachée ou la musique coupée)
+function voulu() {
+  if (extrait && !document.querySelector('#sheet.open .item-sheet')) extrait = null;
+  const l = document.hidden ? '' : extrait ? 'extrait' : document.querySelector('#sheet.open .garden-sheet') ? (musicOn() ? 'jardin' : '') : settings.musique !== false ? 'app' : '';
+  return [l, l && (l === 'extrait' ? extrait : currentMusique())];
+}
+function niveau(l, tau = 0.6) {
   const ac = audioCtx();
-  if (!ac || !wanted || src) return;
-  if (!loopBuf) {
-    composing ||= compose(ac);
-    loopBuf = await composing;
-  }
-  if (!wanted || src) return;
-  master = ac.createGain();
+  if (!joue || !ac || !l) return;
+  joue.master.gain.setTargetAtTime(NIVEAU[l] * (Date.now() < basFin ? bas : 1), ac.currentTime, tau);
+}
+function demarrer(ac, id, buf) {
+  const master = ac.createGain();
   master.gain.setValueAtTime(0, ac.currentTime);
-  master.gain.linearRampToValueAtTime(0.5, ac.currentTime + 3);
-  // Les aigus des cordes adoucis, et un peu plus d'écho : le son est plus feutré
+  // Les aigus adoucis, et un peu d'écho : le son est plus feutré
   const dry = ac.createGain(), wet = ac.createGain(), echo = roomEcho(ac), doux = ac.createBiquadFilter();
   dry.gain.value = 0.8; wet.gain.value = 0.38;
   doux.type = 'lowpass'; doux.frequency.value = 3600; doux.Q.value = 0.5;
-  src = ac.createBufferSource();
-  src.buffer = loopBuf;
+  const src = ac.createBufferSource();
+  src.buffer = buf;
   src.loop = true;
   src.connect(doux);
   doux.connect(dry).connect(master);
   doux.connect(echo).connect(wet).connect(master);
   master.connect(ac.destination);
   src.start();
+  joue = { id, src, master };
+}
+function arreter(fade = 1.2) {
+  const ac = audioCtx();
+  if (!joue || !ac) return;
+  const { src, master } = joue, n = natSrc;
+  joue = null; natSrc = natGain = null; natCle = '';
+  master.gain.cancelScheduledValues(ac.currentTime);
+  master.gain.setValueAtTime(master.gain.value, ac.currentTime);
+  master.gain.linearRampToValueAtTime(0, ac.currentTime + fade);
+  setTimeout(() => { [src, n].forEach(x => { try { x?.stop(); } catch { /* déjà arrêtée */ } }); master.disconnect(); }, fade * 1000 + 100);
+}
+
+export async function musiqueCheck() {
+  const ac = audioCtx();
+  if (!ac) return;
+  const [l, id] = voulu();
+  if (joue && joue.id !== id) arreter();
+  if (!id) return;
+  if (!joue) {
+    // Composée une seule fois (une à deux secondes), puis gardée tant qu'elle est choisie (chacune pèse ~25 Mo)
+    const buf = await (bufs[id] ||= (COMPOSE[id] || compose)(ac));
+    if (joue || voulu()[1] !== id) return;
+    demarrer(ac, id, buf);
+    niveau(voulu()[0], 1);
+  } else niveau(l);
+  for (const k in bufs) if (k !== id && k !== currentMusique()) delete bufs[k];
   nature();
 }
 
-function stop(fade = 1.2) {
-  wanted = false;
-  const ac = audioCtx();
-  if (!src || !ac) return;
-  const s = src, m = master, n = natSrc;
-  src = null; master = null; natSrc = natGain = null; natCle = '';
-  m.gain.cancelScheduledValues(ac.currentTime);
-  m.gain.setValueAtTime(m.gain.value, ac.currentTime);
-  m.gain.linearRampToValueAtTime(0, ac.currentTime + fade);
-  setTimeout(() => { [s, n].forEach(x => { try { x?.stop(); } catch { /* déjà arrêtée */ } }); m.disconnect(); }, fade * 1000 + 100);
-}
-
-// À l'ouverture du jardin (appelé pendant le toucher, ce qui autorise le son sur iPhone)
-export function gardenMusicStart() {
-  if (!musicOn()) return;
-  wanted = true;
-  play();
-}
-export function gardenMusicStop() { stop(); }
 export function gardenMusicToggle() {
   const on = !musicOn();
   save('jardinMusique', on);
-  if (on) gardenMusicStart(); else stop(0.6);
+  musiqueCheck();
   return on;
 }
-// Le jardin se ferme ou l'app passe en arrière-plan : la musique s'éteint doucement
-export function gardenMusicCheck() {
-  const open = !!document.querySelector('#sheet.open .garden-sheet');
-  if (!open || document.hidden) stop();
-  else if (musicOn() && !src && !wanted) { wanted = true; play(); }
-  else nature();
+// Un extrait écouté depuis la boutique (il s'arrête quand la fiche se ferme) ; renvoie true s'il joue
+export function musiqueExtrait(id) {
+  extrait = extrait === id ? null : id;
+  musiqueCheck();
+  return !!extrait;
 }
-document.addEventListener('visibilitychange', gardenMusicCheck);
-sheetHooks.push(gardenMusicCheck);
+export const extraitJoue = id => extrait === id;
+
+// La voix ou le micro : detail = { ms, niveau } (ms = 0 : on remonte tout de suite)
+document.addEventListener('zw-voix', e => {
+  bas = e.detail.niveau; basFin = Date.now() + e.detail.ms;
+  clearTimeout(basT);
+  niveau(voulu()[0], 0.15);
+  if (e.detail.ms) basT = setTimeout(() => niveau(voulu()[0]), e.detail.ms);
+});
+document.addEventListener('visibilitychange', musiqueCheck);
+sheetHooks.push(musiqueCheck);
+// Un réglage, un achat, un autre écran : on revérifie juste après le toucher (qui autorise aussi le son sur iPhone)
+document.addEventListener('click', () => setTimeout(musiqueCheck, 0), true);

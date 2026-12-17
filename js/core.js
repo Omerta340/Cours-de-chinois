@@ -82,7 +82,12 @@ function recordingOf(text) {
 }
 export const hasRecording = text => !!recordingOf(text);
 
+// La musique d'ambiance baisse (niveau) pendant ms ; elle écoute cet évènement (js/musique.js)
+export const musiqueBas = (ms, niveau = 0.3) => document.dispatchEvent(new CustomEvent('zw-voix', { detail: { ms, niveau } }));
+const baisser = text => musiqueBas(1500 + 350 * [...String(text)].length);
+
 function playRecording(text, slow, onEnd) {
+  baisser(text);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   player.pause();
   player.muted = false;
@@ -137,6 +142,7 @@ function speakTTS(text, rate) {
   }
   player.pause();
   speechSynthesis.cancel();
+  baisser(text);
   speechSynthesis.speak(utter(text, rate));
 }
 
