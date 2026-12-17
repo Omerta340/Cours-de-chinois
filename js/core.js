@@ -84,10 +84,9 @@ export const hasRecording = text => !!recordingOf(text);
 
 // La musique d'ambiance baisse (niveau) pendant ms ; elle écoute cet évènement (js/musique.js)
 export const musiqueBas = (ms, niveau = 0.3) => document.dispatchEvent(new CustomEvent('zw-voix', { detail: { ms, niveau } }));
-const baisser = text => musiqueBas(1500 + 350 * [...String(text)].length);
 
 function playRecording(text, slow, onEnd) {
-  baisser(text);
+  musiqueBas(1500 + 350 * [...String(text)].length);
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   player.pause();
   player.muted = false;
@@ -124,11 +123,19 @@ if ('speechSynthesis' in window) {
 export const currentVoice = () => { if (!zhVoice) pickVoice(); return zhVoice; };
 export function setVoice(uri) { settings.voice = uri; saveSettings(); pickVoice(); }
 
+let derniere = null;
 function utter(text, rate) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'zh-CN';
   if (zhVoice) u.voice = zhVoice;
   u.rate = rate;
+  // La musique baisse jusqu'à la fin de la phrase, et une seconde après (pas de va-et-vient entre deux phrases) ;
+  // la durée estimée sert de sécurité si la fin n'est jamais signalée
+  derniere = u;
+  musiqueBas(2000 + 800 * [...text].length / rate);
+  const fin = () => { if (derniere === u) musiqueBas(1000); };
+  u.addEventListener('end', fin);
+  u.addEventListener('error', fin);
   return u;
 }
 
@@ -142,7 +149,6 @@ function speakTTS(text, rate) {
   }
   player.pause();
   speechSynthesis.cancel();
-  baisser(text);
   speechSynthesis.speak(utter(text, rate));
 }
 

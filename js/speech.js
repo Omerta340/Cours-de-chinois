@@ -116,6 +116,7 @@ export function playMyVoice(onEnd) {
   src.buffer = buf;
   src.connect(voiceCtx.destination);
   src.onended = () => onEnd?.();
+  musiqueBas(part.length / rate * 1000 + 800);
   src.start();
 }
 
