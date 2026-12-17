@@ -36,9 +36,8 @@ function tone(freq, start, dur, { type = 'sine', gain = 0.18, slide = 0 } = {}) 
   o.stop(t + dur + 0.05);
 }
 
-// Souffle filtré (frottement, coup de vent) : bruit blanc passé dans un filtre qui glisse de f1 à f2 ;
-// pan [de, à] : le son traverse de gauche (−1) à droite (1)
-function swish(start, dur, f1, f2, gain = 0.1, pan = null) {
+// Souffle filtré (frottement, coup de vent) : bruit blanc passé dans un filtre qui glisse de f1 à f2
+function swish(start, dur, f1, f2, gain = 0.1) {
   const a = ctx();
   if (!a) return;
   const t = a.currentTime + start;
@@ -49,13 +48,7 @@ function swish(start, dur, f1, f2, gain = 0.1, pan = null) {
   src.buffer = buf; f.type = 'bandpass'; f.Q.value = 1.4;
   f.frequency.setValueAtTime(f1, t); f.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.value = gain;
-  let out = src.connect(f).connect(g);
-  if (pan && a.createStereoPanner) {
-    const p = a.createStereoPanner();
-    p.pan.setValueAtTime(pan[0], t); p.pan.linearRampToValueAtTime(pan[1], t + dur);
-    out = out.connect(p);
-  }
-  out.connect(a.destination);
+  src.connect(f).connect(g).connect(a.destination);
   src.start(t);
 }
 
@@ -123,8 +116,6 @@ const SOUNDS = {
   pop() { tone(880, 0, 0.07, { gain: 0.14, slide: 0.45 }); tone(1480, 0.05, 0.14, { type: 'triangle', gain: 0.06 }); },
   magie() { PENTA.concat(PENTA.map(f => f * 2)).forEach((f, i) => tone(f, i * 0.045, 0.3, { type: 'triangle', gain: 0.05 })); swish(0, 0.5, 1500, 6000, 0.05); },
   // Bao vivant à l'Accueil : il éternue au printemps, grelotte en hiver
-  rafale() { swish(0, 1.9, 260, 1300, 0.13, [-1, 1]); swish(0.25, 1.5, 2600, 900, 0.05, [-0.9, 1]); },
-  envol() { swish(0, 2.3, 300, 900, 0.1, [-1, 1]); swish(0.6, 1.4, 1800, 700, 0.05, [-0.5, 1]); },
   atchoum() { swish(0, 0.25, 800, 1600, 0.06); swish(0.32, 0.18, 3000, 900, 0.16); },
   brr() { for (let i = 0; i < 6; i++) tone(170 + (i % 2) * 14, i * 0.06, 0.07, { type: 'triangle', gain: 0.06 }); },
   'pose-ame'() { tone(330, 0, 0.9, { type: 'sine', gain: 0.08, slide: 2 }); tone(495, 0.1, 0.8, { type: 'sine', gain: 0.04, slide: 2 }); },
@@ -202,7 +193,6 @@ export function dragonFlight() {
   d.className = 'fx-dragon';
   d.innerHTML = `<img src="icons/logo.svg" alt=""><span>${art('dragon')}</span>`;
   document.body.appendChild(d);
-  sfx('envol');
   setTimeout(() => d.remove(), 2600);
 }
 
@@ -247,29 +237,4 @@ export function splash() {
   if (!el) return;
   setTimeout(() => el.classList.add('hide'), reduced() ? 100 : 900);
   setTimeout(() => el.remove(), 1500);
-}
-
-// 4D aux grands moments : l'écran tremble (force 1 à 2), et une rafale de feuilles et de pétales traverse tout l'écran
-export function secousse(force = 1) {
-  if (reduced()) return;
-  for (const el of document.querySelectorAll('#view, #sheet.open .sheet-panel, #reward.open .reward-card')) {
-    el.style.setProperty('--f', force);
-    el.classList.remove('fx-secousse');
-    void el.offsetWidth; // relance l'animation si elle tourne déjà
-    el.classList.add('fx-secousse');
-    setTimeout(() => el.classList.remove('fx-secousse'), 700);
-  }
-}
-export function rafale() {
-  if (reduced()) return;
-  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
-  const COULEURS = ['#7fae5a', '#a7cd8b', '#f4a7b9', '#e27993', '#e7b84a', '#fff3f6'];
-  const layer = document.createElement('div');
-  layer.className = 'fx-rafale';
-  layer.innerHTML = Array.from({ length: 26 }, (_, i) =>
-    `<i style="--y:${r(5, 90)}%;--d:${r(0, 0.9)}s;--t:${r(1.4, 2.4)}s;--s:${r(0.6, 1.4)};--w:${r(-90, 90)}px;--r:${r(-540, 540)}deg;--c:${COULEURS[i % COULEURS.length]}"></i>`).join('')
-    + Array.from({ length: 6 }, () => `<b style="--y:${r(10, 85)}%;--d:${r(0, 0.6)}s;--t:${r(0.9, 1.3)}s;--w:${r(-20, 20)}px"></b>`).join('');
-  document.body.appendChild(layer);
-  sfx('rafale');
-  setTimeout(() => layer.remove(), 4000);
 }

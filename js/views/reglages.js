@@ -1,7 +1,6 @@
 // Réglages : un sommaire (profil + six catégories), chaque catégorie sur sa propre page.
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
 import { reportCount } from './report.js';
-import { inclinaisonAutorisable, inclinaisonOk, autoriserInclinaison } from '../bao3d.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 import { tx, LANGS, lang, lower, locale } from '../i18n.js';
 import { compteHTML } from './profil.js';
@@ -149,8 +148,6 @@ const CATS = [
       + row(tx('Couleurs des tons'), `${tx('Colore le pinyin et les caractères :')} <span class="t1">${tx('1er')}</span> · <span class="t2">${tx('2e')}</span> · <span class="t3">${tx('3e')}</span> · <span class="t4">${tx('4e')}</span> · <span class="t5">${tx('neutre')}</span>`, toggle('colors', tx('Couleurs des tons')))
       + row(tx('Écriture'), tx('Simplifiée : Chine continentale · Traditionnelle : Taïwan, Hong Kong'), '',
         picks('trad', [false, true], v => `<span class="sz script" aria-hidden="true">${v ? '說話' : '说话'}</span><span>${v ? tx('Traditionnelle') : tx('Simplifiée')}</span>`, 'two'))
-      + row(tx('Effet 4D'), tx('Penchez le téléphone : le décor bouge en profondeur, les cartes, trophées et badges pivotent et brillent. Touchez-les pour les faire tourner.'), toggle('incliner', tx('Effet 4D')),
-        settings.incliner !== false && inclinaisonAutorisable && !inclinaisonOk() ? `<button class="btn small ghost" data-act="incliner-autoriser">${tx('Autoriser les mouvements du téléphone')}</button>` : '')
       + row(tx('Animations du jardin et du village'), tx('Coupées : un décor calme, sans passants ni oiseaux de passage, et moins de batterie'), toggle('anims', tx('Animations du jardin et du village')))
       + row(tx('Couleurs de l’app'), tx('Débloquez de nouvelles couleurs dans la boutique'), `<button class="btn small ghost" data-act="settings-shop">${tx('Boutique')}</button>`),
   },
@@ -263,10 +260,6 @@ export const reglagesActions = {
   settings(el) { openSettings(el?.dataset?.cat || null); },
   'set-open'(el) { current = el.dataset.cat; openSheet(settingsHTML()); $('.sheet-panel').scrollTop = 0; },
   'set-back'() { current = null; openSheet(settingsHTML()); $('.sheet-panel').scrollTop = 0; },
-  async 'incliner-autoriser'() {
-    toast(await autoriserInclinaison() ? tx('C’est prêt : penchez le téléphone !') : tx('Accès aux mouvements refusé.'));
-    refresh();
-  },
   'voice-test'() { speakDevice('你好，我是你的中文老师。今天我们一起学习汉语吧！'); },
   set(el) {
     settings[el.dataset.key] = parse(el.dataset.value);

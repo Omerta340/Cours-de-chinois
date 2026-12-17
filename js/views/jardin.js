@@ -414,8 +414,8 @@ function gardenSVG(band = false, view = null) {
   const lights = lit ? ORDER.filter(id => ITEMS[id].lights).flatMap(id => keys(id).map(key => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return wrapT(placed(key, P).t, pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))).join('')); })).join('') : '';
   return `
   <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" data-saison="${season}" viewBox="${band ? `0 0 ${W} ${H}` : `0 ${Y0} ${W} ${Y1 - Y0}`}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
-    ${band ? '' : cielHaut(time)}${sky(time)}${items('arcenciel')}<g class="px-loin">${far(season, dec)}${brumeLoin(time)}</g><g class="px-mi">${hills(season)}${brumeLoin(time, 0.45)}</g>${flying}
-    ${ground(season)}${band ? '' : `<g class="px-pres">${premierPlan(season)}</g>`}
+    ${band ? '' : cielHaut(time)}${sky(time)}${items('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
+    ${ground(season)}${band ? '' : premierPlan(season)}
     <g clip-path="url(#gv-bassin)"${own && hasIt('carpes') && season !== 'hiver' ? ' data-act="garden-nourrir"' : ''}>${hasIt('pont') ? pontReflet() : ''}${reflets(time)}<g opacity=".5" pointer-events="none" aria-hidden="true">${refletsEtang}</g>${scintille(time, weather)}${season === 'hiver' ? '' : '<rect x="440" y="130" width="1100" height="110" fill="url(#gv-m-vagues)"/>'}${items('carpes')}${own && dueWords().length ? surCarpes(BULLES) : ''}</g>
     ${season !== 'hiver' ? surCarpes(sautCarpe()) : ''}${vapeurs(season, time, weather)}${flaques}
     ${items('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, band ? 239 : Y1 - 12)}
