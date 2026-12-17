@@ -1,6 +1,7 @@
 // Effets : sons de jeu (synthétisés), vibrations, confettis et pétards, dragon volant, écran de démarrage.
 import { settings, art } from './core.js';
 import { playVictory, prepareVictories } from './victoire.js';
+import { confettis, petales, lanternes, petards } from './particules.js';
 
 /* ---------- Sons ---------- */
 
@@ -160,29 +161,13 @@ export function buzz(pattern = 12) {
 
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function confetti({ count = 70, y = 0.35 } = {}) {
-  if (reduced()) return;
-  const layer = document.createElement('div');
-  layer.className = 'fx-layer';
-  const colors = ['#c23b22', '#e5b04a', '#f6d88c', '#d13b2f', '#ffffff'];
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('i');
-    const angle = Math.random() * Math.PI * 2;
-    const dist = 120 + Math.random() * 260;
-    p.style.cssText = `--x:${Math.cos(angle) * dist}px; --y:${Math.sin(angle) * dist - 120}px; --r:${Math.random() * 720 - 360}deg;
-      top:${y * 100}%; background:${colors[i % colors.length]}; animation-delay:${Math.random() * 0.15}s;
-      width:${5 + Math.random() * 6}px; height:${8 + Math.random() * 8}px;`;
-    layer.appendChild(p);
-  }
-  document.body.appendChild(layer);
-  setTimeout(() => layer.remove(), 2200);
-}
+export const confetti = confettis;
 
-// Guirlande de pétards rouges qui explose, avec la grande musique de victoire
 export function firecrackers(level = 'grande') {
   victory(level);
   buzz([20, 40, 20, 40, 20]);
   confetti({ count: 90, y: 0.3 });
+  petards();
 }
 
 /* ---------- Dragon qui traverse l'écran ---------- */
@@ -219,16 +204,7 @@ export function danseLion() {
 
 /* ---------- Effets de scène : pétales de prunier (trophée d'or), lanternes qui montent (niveau) ---------- */
 
-export function scene(kind) {
-  if (reduced()) return;
-  const layer = document.createElement('div');
-  layer.className = `fx-scene fx-${kind}`;
-  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
-  layer.innerHTML = Array.from({ length: kind === 'petales' ? 30 : 11 }, (_, i) =>
-    `<i style="left:${r(2, 96)}%;--d:${r(0, 2.4)}s;--t:${r(3.4, 5.2)}s;--s:${r(0.6, 1.3)};--x:${r(-50, 50)}px;--r:${r(-300, 300)}deg">${kind === 'lanternes' ? art('lanterne') : ''}</i>`).join('');
-  document.body.appendChild(layer);
-  setTimeout(() => layer.remove(), 8000);
-}
+export function scene(kind) { if (kind === 'petales') petales(); else lanternes(); }
 
 /* ---------- Écran de démarrage ---------- */
 
