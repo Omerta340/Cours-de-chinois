@@ -7,6 +7,7 @@ import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount,
 import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
 import { start3d } from '../bao3d.js';
+import { baoCel } from '../bao-fin.js';
 
 start3d();
 
@@ -184,7 +185,7 @@ export function flushReveals() {
     el.innerHTML = `
       <div class="tr-reveal-box">
         <p class="tr-reveal-kicker">${why === 'mascotte' ? tx('Nouvelle mascotte !') : why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
-        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete mv m-${it.id}">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}</div>
+        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete mv m-${it.id}">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}<span class="tr-bao" aria-hidden="true"></span></div>
         ${rarTag(it)}
         <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
         <div class="py-big">${pinyinHTML(it.py)}</div>
@@ -194,6 +195,9 @@ export function flushReveals() {
         <button class="btn ${it.mascotte ? 'ghost' : ''} wide" data-tr-close>${queue.length ? tx('Suivant') : it.mascotte ? tx('Plus tard') : tx('Magnifique !')}</button>
         ${it.mascotte ? '' : `<button class="link" data-tr-see="${it.id}">${tx('Voir ma vitrine')}</button>`}
       </div>`;
+    // Bao réagit à sa façon : trésor, créature, accessoire (qu'il essaie aussitôt), skin ou nouvelle mascotte
+    const cat = it.mascotte ? 'mascotte' : { creature: 'creature', bao: 'accessoire', skin: 'skin' }[it.fam] || 'tresor';
+    baoCel(el.querySelector('.tr-bao'), cat, cat === 'accessoire' && it.couche ? { ...baoTenue(), [it.couche]: it.id } : undefined, cat === 'accessoire' && it.id);
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('open'));
     const close = goSee => {
@@ -202,6 +206,7 @@ export function flushReveals() {
       showing = false;
       if (goSee) { openVitrine(); return; }
       if (queue.length) setTimeout(show, 350);
+      else rerender(); // sur l'Accueil, Bao rejoue la fête
     };
     el.querySelector('[data-tr-close]').addEventListener('click', () => close(false));
     el.querySelector('[data-tr-see]')?.addEventListener('click', () => { queue.length = 0; close(true); });

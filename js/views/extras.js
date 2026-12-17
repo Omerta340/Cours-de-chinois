@@ -9,6 +9,7 @@ import { artURL } from '../art.js';
 import { sfx, confetti } from '../fx.js';
 import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES, mascotteChoisie } from '../tresors.js';
 import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
+import { prendreFete } from '../bao-fin.js';
 import { tx, lower } from '../i18n.js';
 
 /* ---------- Mascotte : Bao le panda (宝宝) ---------- */
@@ -47,14 +48,16 @@ let dernierePose = null;
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
-  const pose = poseDeBao(st, m.mood);
+  // Après une récompense, Bao la rejoue ici avec le geste de sa catégorie
+  const fete = prendreFete();
+  const pose = fete?.pose || poseDeBao(st, m.mood);
   // Un son quand Bao change de pose tout seul (pas au premier affichage)
   const change = dernierePose && dernierePose !== pose;
   if (change) sfx(`pose-${pose}`);
   dernierePose = pose;
   return `
     <div class="mascot s-${st.id}">
-      <button class="mascot-panda" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
+      <button class="mascot-panda${fete ? ` cel-${fete.cat}` : ''}" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${fete ? ' anim-cel' : change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
     </div>`;
 }

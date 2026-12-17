@@ -2,7 +2,7 @@
 import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
-import { baoFete } from './bao-fin.js';
+import { baoFete, baoCel } from './bao-fin.js';
 import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
@@ -442,14 +442,14 @@ function feteSerie() {
   let debut = today(), best = 0, n = 0;
   while (dayKept(debut - 1)) debut--;
   for (let d = debut - 1000; d < debut; d++) { n = dayKept(d) ? n + (goalReached(d) ? 1 : 0) : 0; best = Math.max(best, n); }
-  if (best >= 3 && s === best + 1) baoFete('新纪录！', 'xin1 ji4 lu4', tx('Nouveau record : {n} jours d’affilée !', { n: s }));
-  else if (PALIERS_SERIE.includes(s)) baoFete('坚持就是胜利！', 'jian1 chi2 jiu4 shi4 sheng4 li4', tx('{n} jours d’affilée !', { n: s }));
+  if (best >= 3 && s === best + 1) baoFete('新纪录！', 'xin1 ji4 lu4', tx('Nouveau record : {n} jours d’affilée !', { n: s }), 'serie');
+  else if (PALIERS_SERIE.includes(s)) baoFete('坚持就是胜利！', 'jian1 chi2 jiu4 shi4 sheng4 li4', tx('{n} jours d’affilée !', { n: s }), 'serie');
 }
 // … et chaque palier de mots maîtrisés (ceux déjà passés avant cette fête ne comptent pas)
 const PALIERS_MOTS = [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
 function feteMots(m) {
   const p = PALIERS_MOTS.filter(x => x <= m).pop() || 0;
-  if (g.motsPalier != null && p > g.motsPalier) baoFete('了不起！', 'liao3 bu qi3', tx('{n} mots appris !', { n: p }));
+  if (g.motsPalier != null && p > g.motsPalier) baoFete('了不起！', 'liao3 bu qi3', tx('{n} mots appris !', { n: p }), 'mots');
   if (g.motsPalier !== p && (g.motsPalier == null || p > g.motsPalier)) { g.motsPalier = p; persist(); }
 }
 
@@ -595,7 +595,7 @@ function flush() {
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
         <p class="eyebrow">${tx('Niveau supérieur')}</p>
-        <div class="reward-level">${item.lv}</div>
+        <div class="reward-stage"><div class="reward-bao" aria-hidden="true"></div><div class="reward-level">${item.lv}</div></div>
         ${gr ? `
           <p class="small muted">${tx('Nouveau grade impérial')}</p>
           ${sealHTML(gr.hz, 'big')}
@@ -612,7 +612,7 @@ function flush() {
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
         <p class="eyebrow">${[null, tx('Trophée bronze'), tx('Trophée argent'), tx('Trophée or')][item.tier]}</p>
-        <div class="reward-cup"><span class="troph-cup">${trophyCup(item.tier)}<span class="troph-ic">${art(tr.art)}</span></span></div>
+        <div class="reward-stage"><div class="reward-bao" aria-hidden="true"></div><div class="reward-cup"><span class="troph-cup">${trophyCup(item.tier)}<span class="troph-ic">${art(tr.art)}</span></span></div></div>
         <h3>${esc(tr.fr)} <span class="hz-inline">${hz(tr.zh)}</span></h3>
         <p class="small muted">${esc(cap(tr.desc(tr.need[item.tier - 1])))}</p>
         <p class="reward-coins">${coinIcon()} ${tx('+{n} pièces', { n: won })}</p>
@@ -624,7 +624,7 @@ function flush() {
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
         <p class="eyebrow">${tx('Badge débloqué')}</p>
-        ${sealHTML(b[1], 'big round')}
+        <div class="reward-stage tampon"><div class="reward-bao" aria-hidden="true"></div>${sealHTML(b[1], 'big round')}</div>
         <h3>${b[2]}</h3>
         <p class="small muted">${b[3]}</p>
         <p class="reward-coins">${coinIcon()} ${tx('+50 pièces')}</p>
@@ -633,6 +633,8 @@ function flush() {
   }
   box.innerHTML = html;
   box.classList.add('open');
+  // Bao fête la récompense à sa façon (niveau : il salue ; trophée : il brandit la coupe ; badge : il frappe le sceau)
+  baoCel(box.querySelector('.reward-bao'), { level: 'niveau', trophy: 'trophee' }[item.type] || 'badge');
   // Célébration : gong + dragon pour un nouveau grade, carillon pour un badge
   if (item.type === 'level') { victory('grande'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
   else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); confetti({ count: 80 }); }

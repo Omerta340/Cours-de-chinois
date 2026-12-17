@@ -4925,3 +4925,64 @@ body { font-synthesis-weight: none; }
 .garden-bas .garden-tools .btn { padding: 6px 7px; font-size: 11.5px; gap: 4px; white-space: nowrap; min-width: 0; }
 .garden-bas .garden-tools .btn .hz { font-size: 12px; }
 @media (max-width: 380px) { .garden-bas .garden-tools .btn { font-size: 10.5px; padding: 6px 6px; } .garden-bas .garden-tools .btn .hz { font-size: 11px; } }
+
+/* ---------- Bao fête une récompense : un geste par catégorie (js/bao-fin.js) ---------- */
+.bao-cel { position: relative; display: inline-block; line-height: 0; }
+.bao-cel .panda { display: inline-block; transform-origin: 50% 100%; }
+.bao-cel svg.art { width: 1em; height: 1em; }
+.cel-p { position: absolute; z-index: 1; font-size: .28em; line-height: 1; font-style: normal; font-weight: 800; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; }
+.cel-p svg.art { width: 1em; height: 1em; }
+.cel-p.hz { color: #c8102e; text-shadow: 0 1px 0 #fff, 0 0 6px rgba(255, 255, 255, .8); }
+.cel-p.or { color: #d99a1b; font-size: .38em; }
+.cel-p.exclam { color: #e8322c; font-size: .42em; text-shadow: 0 2px 0 #fff; }
+.reward-stage { display: flex; align-items: flex-end; justify-content: center; gap: 4px; margin: 2px 0 4px; }
+.reward-bao { font-size: 84px; margin-left: -18px; }
+.tr-reveal-stage .tr-bao { position: absolute; left: -44px; bottom: -12px; z-index: 3; font-size: 92px; }
+/* Série : la danse du feu, trois bonds de plus en plus hauts */
+.cel-serie .panda { animation: celSerie 1.9s cubic-bezier(.3, .7, .4, 1) .35s both; }
+@keyframes celSerie { 0%, 100% { transform: none; } 8% { transform: scale(1.1, .88); } 18% { transform: translateY(-10%) scale(.96, 1.05); } 27% { transform: scale(1.08, .9); } 37% { transform: translateY(-17%) scale(.95, 1.06); } 46% { transform: scale(1.1, .88); } 62% { transform: translateY(-28%) rotate(-10deg) scale(.94, 1.08); } 76% { transform: scale(1.1, .88); } 86% { transform: translateY(-4%); } }
+.cel-serie .cel-p { animation: celFlamme .32s ease-in-out calc(.35s + var(--d)) 12 alternate both, celFin .4s 4.2s forwards; }
+@keyframes celFlamme { from { opacity: .4; transform: translate(-50%, -50%) scale(.75, .6); } to { opacity: 1; transform: translate(-50%, -62%) scale(1, 1.15); } }
+@keyframes celFin { to { opacity: 0; } }
+/* Mots : il lit, les caractères s'envolent du livre */
+.cel-mots .panda { animation: poseEtude .9s ease-in-out .35s 3; }
+.cel-mots .cel-p, .cel-niveau .cel-p { animation: celEnvol 2.2s ease-out calc(.35s + var(--d)) both; }
+@keyframes celEnvol { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1.25) rotate(8deg); } }
+/* Niveau : deux saluts (鞠躬), un bond, et 升 « monter » s'élève */
+.cel-niveau .panda { animation: celSalue 2s ease-in-out .35s both; }
+@keyframes celSalue { 0%, 28%, 56%, 100% { transform: none; } 15%, 43% { transform: perspective(300px) rotateX(30deg) scale(1.03, .94); } 70% { transform: translateY(-18%) scale(.95, 1.06); } 82% { transform: scale(1.06, .94); } }
+/* Trophée : il s'accroupit, saute et brandit la coupe, qui saute avec lui */
+.cel-trophee .panda { animation: celCoupe 1.6s cubic-bezier(.3, .7, .4, 1) .35s both; }
+@keyframes celCoupe { 0%, 100% { transform: none; } 14% { transform: scale(1.12, .84); } 34% { transform: translateY(-32%) scale(.94, 1.08); } 50% { transform: translateY(-32%) rotate(-8deg); } 64% { transform: translateY(-30%) rotate(6deg); } 80% { transform: scale(1.1, .88); } 90% { transform: translateY(-5%); } }
+.reward-stage:has(.cel-trophee) .reward-cup { animation: celLeve 1.6s cubic-bezier(.3, .7, .4, 1) .35s both; }
+@keyframes celLeve { 0%, 100% { transform: none; } 14% { transform: translateY(4%); } 34%, 64% { transform: translateY(-16%) rotate(5deg); } 80% { transform: none; } }
+.cel-trophee .cel-p, .cel-accessoire .cel-p { animation: celEtoile .45s ease-out calc(.35s + var(--d)) 4 alternate both; }
+@keyframes celEtoile { from { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-40deg); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(20deg); } }
+/* Badge : un coup de poing, et le sceau s'imprime d'un coup sec */
+.cel-badge .panda { animation: celPoing 1s cubic-bezier(.2, .8, .3, 1) .35s both; }
+@keyframes celPoing { 0%, 100% { transform: none; } 30% { transform: translateX(-12%) scale(.9, 1.08); } 45% { transform: translateX(16%) scale(1.1, .92); } 60% { transform: translateX(10%); } }
+.reward-stage.tampon .grade-seal { animation: celTampon .45s cubic-bezier(.5, 0, .7, 1) .72s both; }
+@keyframes celTampon { 0% { opacity: 0; transform: scale(2.4) rotate(-12deg); } 70% { opacity: 1; transform: scale(.92) rotate(2deg); } 85% { transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+/* Trésor : il s'approche, curieux, puis sursaute */
+.cel-tresor .panda { animation: celCurieux 2s ease-in-out .35s both; }
+@keyframes celCurieux { 0%, 100% { transform: none; } 20%, 40% { transform: rotate(7deg) translateX(6%); } 30% { transform: rotate(9deg) translateX(8%); } 52% { transform: translateY(-20%) scale(.94, 1.08); } 64% { transform: scale(1.08, .92); } 76% { transform: translateY(-6%); } }
+.cel-tresor .cel-p, .cel-creature .cel-p, .cel-skin .cel-p { animation: celSurgit .45s cubic-bezier(.2, 1.6, .4, 1) calc(.35s + var(--d)) both, celFin .4s calc(2s + var(--d)) forwards; }
+@keyframes celSurgit { from { opacity: 0; transform: translate(-50%, -50%) scale(0); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+/* Créature : il recule, surpris (哇 !), puis s'évente */
+.cel-creature .panda { animation: celRecule 2.2s ease-in-out .35s both; }
+@keyframes celRecule { 0%, 100% { transform: none; } 12% { transform: translate(-14%, -14%) rotate(-12deg); } 24% { transform: translateX(-14%) scale(1.06, .94); } 36%, 60% { transform: translateX(-14%) rotate(-3deg); } 48%, 72% { transform: translateX(-14%) rotate(3deg); } 86% { transform: translateX(-4%); } }
+/* Accessoire : il tourne sur lui-même, l'accessoire lui tombe dessus */
+.cel-accessoire .panda { animation: celTourne 1.4s ease-in-out .35s both; }
+@keyframes celTourne { 0%, 50%, 100% { transform: none; } 25%, 75% { transform: scaleX(-1) translateY(-6%); } }
+.cel-accessoire .cel-neuf { animation: celTombe .7s cubic-bezier(.5, 0, .5, 1.4) 1.8s both; }
+@keyframes celTombe { from { opacity: 0; translate: 0 -70%; } 60% { opacity: 1; } to { opacity: 1; translate: none; } }
+/* Skin : il tourne et change de couleurs */
+.cel-skin .panda { animation: celPeau 1.8s ease-in-out .35s both; }
+@keyframes celPeau { 0%, 100% { transform: none; filter: none; } 25% { transform: scaleX(-1) translateY(-8%); filter: hue-rotate(90deg) brightness(1.15); } 50% { transform: translateY(-12%); filter: hue-rotate(200deg) saturate(1.4); } 75% { transform: scaleX(-1) translateY(-6%); filter: hue-rotate(300deg) brightness(1.15); } }
+/* Nouvelle mascotte : il lui fait signe, un cœur bat */
+.cel-mascotte .panda { animation: poseSalut .9s ease-in-out .5s 3; }
+.cel-mascotte .cel-p { animation: celCoeur .5s ease-in-out calc(.35s + var(--d)) 6 alternate both; }
+@keyframes celCoeur { from { opacity: 0; transform: translate(-50%, -30%) scale(.6); } to { opacity: 1; transform: translate(-50%, -70%) scale(1.1); } }
+/* Le petit Bao du bas de l'écran garde son geste, sans sauter en plus */
+.bao-fin .bao-fin-fig.bao-cel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .bao-cel .panda, .mascot-panda .panda.anim-cel, .cel-neuf, .reward-stage > * { animation: none !important; } .cel-p { display: none; } }
