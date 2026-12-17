@@ -22,6 +22,9 @@ export function start3d() {
         f.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
         f.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
         f.style.setProperty('--up', `${up.toFixed(4)}em`);
+        // Le regard (calque .bao-yeux de l'Accueil) suit le doigt, et flâne un peu tout seul
+        f.style.setProperty('--gx', (cx + Math.sin(t / 3100) * 0.35).toFixed(2));
+        f.style.setProperty('--gy', (cy + Math.sin(t / 4300) * 0.25).toFixed(2));
       }
     }
     requestAnimationFrame(tick);

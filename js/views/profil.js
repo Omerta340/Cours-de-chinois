@@ -15,6 +15,7 @@ import { GARDEN } from './jardin.js';
 import { TRESORS, tresorCount, favTresor, tresorOf } from '../tresors.js';
 import { vitrineHTML, setVitrineOpener, baoFigure } from './tresors.js';
 import { poseDeBao } from './extras.js';
+import { albumHTML, rejouerPhoto } from '../bao-fin.js';
 import { stageOf } from '../energie.js';
 import { FETES } from '../fetes.js';
 import { accountSectionHTML, openLinkSheet } from './compte.js';
@@ -342,6 +343,7 @@ function collectionHTML(p) {
     ['jardin', tx('Jardin'), GARDEN.filter(e => planted[e.id]).length, GARDEN.length],
     ['fetes', tx('Fêtes'), ownedFetes, FETES.length],
     ['cadres', tx('Cadres'), FRAMES.filter(f => ownsFrame(f.id)).length, FRAMES.length],
+    ['album', tx('Album de Bao'), load('baoAlbum', []).length, 0],
   ];
   let body = '';
   if (collTab === 'tresors') {
@@ -374,6 +376,8 @@ function collectionHTML(p) {
   } else if (collTab === 'badges') {
     const badge = ([id, ch, name, cond]) => `<div class="badge ${hasBadge(id) ? 'got' : ''}">${sealHTML(ch, 'round')}<b>${name}</b><small>${cond}</small></div>`;
     body = ownedFirst(BADGES, ([id]) => hasBadge(id), badge, badge, 'badge-grid');
+  } else if (collTab === 'album') {
+    body = albumHTML(baoFigure, dayToDate);
   } else if (collTab === 'jardin') {
     body = `${ownedFirst(GARDEN, e => planted[e.id],
       e => `<div class="coll-row"><span class="hz">${hz(e.hz, e.py)}</span><span><b>${esc(e.fr)}</b><br><small>${pinyinHTML(e.py)}</small></span></div>`,
@@ -389,7 +393,7 @@ function collectionHTML(p) {
   return `
     <div class="coll" id="collection">
       <div class="coll-tabs" role="tablist">${tabs.map(([id, label, n, total]) => `
-        <button class="${collTab === id ? 'on' : ''}" role="tab" aria-selected="${collTab === id}" data-act="coll-tab" data-id="${id}">${label}<small>${n}/${total}</small></button>`).join('')}</div>
+        <button class="${collTab === id ? 'on' : ''}" role="tab" aria-selected="${collTab === id}" data-act="coll-tab" data-id="${id}">${label}<small>${total ? `${n}/${total}` : n}</small></button>`).join('')}</div>
       <div class="coll-body">${body}</div>
     </div>`;
 }
@@ -477,6 +481,7 @@ export const profilActions = {
   'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
   'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
   'coll-tab'(el) { collTab = el.dataset.id; rerender(); },
+  'album-rejouer'(el) { rejouerPhoto(el); },
   'coll-skin'(el) { equipSkin(el.dataset.id); rerender(); },
   'coll-fetes'() { evenementsActions['ev-open']({ dataset: {} }); },
   'acct-open-link'() { openLinkSheet(); },

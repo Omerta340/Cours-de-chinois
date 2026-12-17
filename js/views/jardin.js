@@ -7,7 +7,7 @@ import { LESSONS } from '../data.js';
 import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
-import { W, H, Y0, Y1, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
+import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, grain, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
@@ -399,7 +399,9 @@ function gardenSVG(band = false, view = null) {
     .flatMap(id => keys(id).map(k => [placed(k, P).y, item(k)]));
   if (own) ground2.push([VOEUX.y, `<g class="gd-el" data-act="garden-wish" role="button" aria-label="${tx('Arbre à vœux')}">${at(VOEUX.x, VOEUX.y, voeux(goalDays(), season))}</g>`]);
   if (v) ground2.push([ITEMS[v.id].y + 0.2, `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>`]);
-  ground2.push([222.2, bao(time)]);
+  // Le jour d'une fête, Bao se promène dans le jardin avec ce qu'il a gagné (au lieu de pêcher)
+  const prom = own && time !== 'nuit' ? load('baoPromenade', null) : null;
+  ground2.push(prom?.d === today() ? [250, baoPromene(prom.img)] : [222.2, bao(time)]);
   // De passage : un animal sauvage (un autre que le visiteur), et deux moineaux le jour
   const sauvages = ['renard', 'herisson', 'ecureuil'].filter(id => id !== v?.id);
   ground2.push([239, passant(sauvages[today() % sauvages.length], ctx)]);

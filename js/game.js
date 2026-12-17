@@ -3,7 +3,7 @@ import { WORDS, LESSONS, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
 import { baoFete, baoCel } from './bao-fin.js';
-import { sfx, buzz, confetti, firecrackers, dragonFlight, victory } from './fx.js';
+import { sfx, buzz, confetti, firecrackers, dragonFlight, victory, danseLion, scene } from './fx.js';
 import { SITUATIONS } from './voyage.js';
 import { SCENES } from './scenes.js';
 import { PLATS } from './cuisine.js';
@@ -444,12 +444,18 @@ function feteSerie() {
   for (let d = debut - 1000; d < debut; d++) { n = dayKept(d) ? n + (goalReached(d) ? 1 : 0) : 0; best = Math.max(best, n); }
   if (best >= 3 && s === best + 1) baoFete('新纪录！', 'xin1 ji4 lu4', tx('Nouveau record : {n} jours d’affilée !', { n: s }), 'serie');
   else if (PALIERS_SERIE.includes(s)) baoFete('坚持就是胜利！', 'jian1 chi2 jiu4 shi4 sheng4 li4', tx('{n} jours d’affilée !', { n: s }), 'serie');
+  // Les grandes séries (30, 100, 365 jours…) : Bao danse sous le costume du lion
+  if (s >= 30 && PALIERS_SERIE.includes(s)) danseLion();
 }
 // … et chaque palier de mots maîtrisés (ceux déjà passés avant cette fête ne comptent pas)
 const PALIERS_MOTS = [10, 25, 50, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
 function feteMots(m) {
   const p = PALIERS_MOTS.filter(x => x <= m).pop() || 0;
-  if (g.motsPalier != null && p > g.motsPalier) baoFete('了不起！', 'liao3 bu qi3', tx('{n} mots appris !', { n: p }), 'mots');
+  if (g.motsPalier != null && p > g.motsPalier) {
+    // Bao calligraphie un caractère déjà appris
+    const chars = [...WORDS.filter(isMastered).map(w => w.hanzi).join('')].filter(c => /\p{Script=Han}/u.test(c));
+    baoFete('了不起！', 'liao3 bu qi3', tx('{n} mots appris !', { n: p }), 'mots', chars[Math.floor(Math.random() * chars.length)] || '学');
+  }
   if (g.motsPalier !== p && (g.motsPalier == null || p > g.motsPalier)) { g.motsPalier = p; persist(); }
 }
 
@@ -624,7 +630,7 @@ function flush() {
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
         <p class="eyebrow">${tx('Badge débloqué')}</p>
-        <div class="reward-stage tampon"><div class="reward-bao" aria-hidden="true"></div>${sealHTML(b[1], 'big round')}</div>
+        <div class="reward-stage tampon"><div class="reward-bao" aria-hidden="true"></div><span class="cel-sceau">${sealHTML(b[1], 'big round')}</span></div>
         <h3>${b[2]}</h3>
         <p class="small muted">${b[3]}</p>
         <p class="reward-coins">${coinIcon()} ${tx('+50 pièces')}</p>
@@ -634,11 +640,11 @@ function flush() {
   box.innerHTML = html;
   box.classList.add('open');
   // Bao fête la récompense à sa façon (niveau : il salue ; trophée : il brandit la coupe ; badge : il frappe le sceau)
-  baoCel(box.querySelector('.reward-bao'), { level: 'niveau', trophy: 'trophee' }[item.type] || 'badge');
-  // Célébration : gong + dragon pour un nouveau grade, carillon pour un badge
-  if (item.type === 'level') { victory('grande'); confetti({ count: 80 }); if (item.newGrade) dragonFlight(); }
-  else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); confetti({ count: 80 }); }
-  else { victory('petite'); confetti({ count: 50 }); }
+  baoCel(box.querySelector('.reward-bao'), { level: 'niveau', trophy: 'trophee' }[item.type] || 'badge', { bulle: true });
+  // Célébration : lanternes qui montent (et dragon pour un nouveau grade), pétales de prunier pour l'or, tache d'encre du sceau (css)
+  if (item.type === 'level') { victory('grande'); scene('lanternes'); if (item.newGrade) dragonFlight(); }
+  else if (item.type === 'trophy' && item.tier === 3) { victory('grande'); scene('petales'); }
+  else { victory('petite'); if (item.type === 'trophy') confetti({ count: 50 }); }
   buzz([20, 60, 40]);
 }
 

@@ -358,6 +358,9 @@ export function meteo(time, weather, eau = EAUX[0], y0 = 0, h = H) {
 }
 
 // De passage : un animal qui traverse le devant de la scène (de droite à gauche), puis disparaît un long moment
+// Bao se promène avec l'objet de sa dernière fête, qui flotte au-dessus de sa tête (js/bao-fin.js)
+export const baoPromene = img => `<g class="gd-balade" pointer-events="none">${at(0, 250, `<ellipse cx="0" cy="0" rx="13" ry="3" fill="url(#gv-ombre)"/><g class="gd-trot">
+  <image href="${artURL('bao-fete')}" x="-22" y="-42" width="44" height="44"/><g class="gd-bob-soft"><image href="${img}" x="-8" y="-52" width="16" height="16"/></g></g>`, 1.25)}</g>`;
 export const passant = (id, ctx) => `<g class="gd-passe" pointer-events="none">${at(0, 238, `<g class="gd-trot">${drawItem(id, { ...ctx, thumb: true })}</g>`, 1.3)}</g>`;
 // Un oiseau (tourné vers la droite) arrive en volant, se pose, picore, puis repart ; c : [corps, tête et ailes, ventre]
 const oiseau = (c, vol) => `<path d="M-4 -5l-6 -2l1 4z" fill="${c[1]}"/><ellipse cx="0" cy="-5" rx="5" ry="3.6" fill="${c[0]}"/><ellipse cx="1" cy="-3.6" rx="3.4" ry="2" fill="${c[2]}"/>
@@ -1152,6 +1155,7 @@ function renard() {
 }
 
 import { PLUS, PLUS_ORDER } from './jardin-plus.js';
+import { artURL } from './art.js';
 export const ITEMS = {
   ...PLUS,
   arcenciel: { x: 820, y: 190, draw: arcenciel, box: [-382, -172, 764, 176], sky: true },

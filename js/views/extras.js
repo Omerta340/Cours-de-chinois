@@ -1,13 +1,13 @@
 // Accueil vivant : la mascotte Bao, le coffre du jour, les fêtes chinoises.
 import { LESSONS } from '../data.js';
-import { $, esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, toast, art } from '../core.js';
-import { streak, todayCount, isLessonDone, dueWords } from '../store.js';
+import { $, esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, toast, art, load } from '../core.js';
+import { streak, todayCount, isLessonDone, dueWords, today } from '../store.js';
 import { profile, chestReady, openChest, avatarHTML, coinIcon, coins, feedBao } from '../game.js';
 import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, durationText } from '../energie.js';
 import { currentFete } from '../fetes.js';
 import { artURL } from '../art.js';
-import { sfx, confetti } from '../fx.js';
-import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES, mascotteChoisie } from '../tresors.js';
+import { sfx, confetti, reduced } from '../fx.js';
+import { rollTrouvaille, baoPoseChoisie, groupeDePose, POSES_GROUPES, mascotteChoisie, baoTenue } from '../tresors.js';
 import { baoFigure, flushReveals, openWardrobe } from './tresors.js';
 import { prendreFete } from '../bao-fin.js';
 import { tx, lower } from '../i18n.js';
@@ -45,6 +45,48 @@ export function poseDeBao(st, mood) {
   return (g && baoPoseChoisie(g)) || (st.id === 'forme' && POSE_HUMEUR[mood]) || (g && g !== 'forme' && POSES_GROUPES[g][new Date().getHours() % POSES_GROUPES[g].length][0]) || st.id;
 }
 let dernierePose = null;
+
+// Bao vivant : un calque sur ses yeux (mêmes mesures que js/bao-encre.js). Yeux ouverts : l'iris suit le doigt (--gx, --gy,
+// js/bao3d.js) ; avec ses paupières il cligne. Fête et étude : seulement les paupières (ses yeux y sont dessinés autrement).
+const OEIL = (x, i) => `<clipPath id="bao-oeil-${i}"><ellipse cx="${x}" cy="38" rx="3.7" ry="4.1"/></clipPath><ellipse cx="${x}" cy="38" rx="3.8" ry="4.2" fill="#fbf7ee"/>
+  <g clip-path="url(#bao-oeil-${i})"><g class="iris"><ellipse cx="${x + 0.15}" cy="38.35" rx="3.1" ry="3.5" fill="#5e3416"/><ellipse cx="${x + 0.15}" cy="38.9" rx="2" ry="2.2" fill="#120d0b"/>
+  <ellipse cx="${x + 0.2}" cy="40.2" rx="2.2" ry="1" fill="#8a5a2e" opacity=".55"/><circle cx="${x + 1.2}" cy="37" r="1.45" fill="#fff"/><circle cx="${x - 1}" cy="39.7" r=".6" fill="#fff" opacity=".9"/></g></g>`;
+const PAUPIERES = '<ellipse class="paupiere" cx="38.6" cy="38" rx="4.4" ry="4.8" fill="#2b2624"/><ellipse class="paupiere" cx="57.4" cy="38" rx="4.4" ry="4.8" fill="#2b2624"/>';
+function yeuxBao(pose) {
+  const suit = ['forme', 'kungfu', 'pense'].includes(pose);
+  if (!suit && !['fete', 'etude'].includes(pose)) return '';
+  const yeux = `${suit ? OEIL(38.6, 0) + OEIL(57.4, 1) : ''}${PAUPIERES}`;
+  return `<svg class="bao-yeux" viewBox="0 0 96 96" aria-hidden="true">${pose === 'pense' ? `<g transform="rotate(5 48 46)">${yeux}</g>` : yeux}</svg>`;
+}
+// De temps en temps il cligne ; toutes les ~25 s, selon l'heure et la saison : il bâille le soir, éternue au printemps, grelotte en hiver
+let vivant = false, tours = 0;
+function baoVivant() {
+  if (vivant) return;
+  vivant = true;
+  const tour = () => {
+    setTimeout(tour, 3000 + Math.random() * 4000);
+    const p = document.querySelector('.mascot-panda .panda'), fig = p?.querySelector('.bao-fig');
+    if (!fig || document.hidden || reduced() || document.querySelector('.sheet.open, #reward.open, .tr-reveal.open, .bao-fin')) return;
+    const y = fig.querySelector('.bao-yeux');
+    if (y) { y.classList.add('cligne'); setTimeout(() => y.classList.remove('cligne'), 260); }
+    if (++tours % 5 || !['forme', 'kungfu', 'pense', 'fete', 'etude', 'salut'].includes(p.dataset.pose)) return;
+    const d = new Date(), h = d.getHours(), m = d.getMonth();
+    const geste = (cls, dit, son, ms, fin) => {
+      fig.classList.add(cls);
+      p.insertAdjacentHTML('afterend', `<i class="vivant-dit" aria-hidden="true">${dit}</i>`);
+      sfx(son);
+      setTimeout(() => { fig.classList.remove(cls); p.parentElement?.querySelector('.vivant-dit')?.remove(); fin?.(); }, ms);
+    };
+    if (h >= 20 && h < 23) {
+      const img = fig.querySelector('.bao-3d > svg.art image'), avant = img?.getAttribute('href');
+      if (!img) return;
+      img.setAttribute('href', artURL('bao-bailleur'));
+      geste('anim-baille', '好困…', 'pose-bailleur', 2600, () => img.setAttribute('href', avant));
+    } else if (m >= 2 && m <= 4) geste('anim-eternue', '阿嚏！', 'atchoum', 1600);
+    else if (m === 11 || m <= 1) geste('anim-grelotte', '好冷！', 'brr', 1800);
+  };
+  setTimeout(tour, 2500);
+}
 export function mascotHTML() {
   const m = mascotMessage();
   const st = stageOf();
@@ -55,9 +97,13 @@ export function mascotHTML() {
   const change = dernierePose && dernierePose !== pose;
   if (change) sfx(`pose-${pose}`);
   dernierePose = pose;
+  baoVivant();
+  // Un accessoire gagné aujourd'hui : il le garde sur lui toute la journée
+  const neuf = load('baoNeuf', null);
+  const tenue = neuf?.d === today() ? { ...baoTenue(), [neuf.c]: neuf.id } : undefined;
   return `
     <div class="mascot s-${st.id}">
-      <button class="mascot-panda${fete ? ` cel-${fete.cat}` : ''}" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${fete ? ' anim-cel' : change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}">${baoFigure(`bao-${pose}`, pose)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
+      <button class="mascot-panda${fete ? ` cel-${fete.cat}` : ''}" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${fete ? ' anim-cel' : change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}" data-pose="${pose}">${baoFigure(`bao-${pose}`, pose, tenue, undefined, mascotteChoisie() === 'bao' ? yeuxBao(pose) : '')}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
     </div>`;
 }

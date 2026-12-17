@@ -1,6 +1,7 @@
 // Vitrine des trésors (Profil › Collection), fiche d'un trésor, révélation animée d'une découverte,
 // trésor exposé sur la carte de lettré et accessoires portés par Bao.
 import { esc, hz, sayBtn, pinyinHTML, openSheet, closeSheet, rerender, art, save } from '../core.js';
+import { today } from '../store.js';
 import { sfx, confetti } from '../fx.js';
 import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount, favTresor, setFavTresor, baoTenue, toggleBaoTenue, POSES_GROUPES, groupeDePose, baoPoseChoisie, setBaoPose, ANIMAUX, takeNewMascottes, mascotteChoisie, setMascotte, skinPossede, skinPorte, setSkin, mascotteArt,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
@@ -18,7 +19,8 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 
 // Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
 const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)', affale: 'rotate(16 48 46) translate(2 5)', eventail: 'rotate(6 48 46) translate(0 2)', ame: 'rotate(9 48 46) translate(0 2)' };
-export function baoFigure(artId, pose, tenue = baoTenue(), mascotte) {
+// yeux : un calque qui recouvre ses yeux (Accueil : il cligne et suit le doigt du regard)
+export function baoFigure(artId, pose, tenue = baoTenue(), mascotte, yeux = '') {
   const t = tenue;
   const layer = (id, l) => {
     const s = `art/tresors/porte-${id}-${l}.webp`;
@@ -27,7 +29,7 @@ export function baoFigure(artId, pose, tenue = baoTenue(), mascotte) {
   };
   // Les couches sont empilées en profondeur : en bougeant, Bao tourne un peu et le décor se décale (js/bao3d.js)
   const L = c => (t[c] ? layer(t[c], c) : '');
-  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId, '', '', mascotte)}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId, '', '', mascotte)}${yeux}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
 }
 
 /* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
@@ -197,7 +199,11 @@ export function flushReveals() {
       </div>`;
     // Bao réagit à sa façon : trésor, créature, accessoire (qu'il essaie aussitôt), skin ou nouvelle mascotte
     const cat = it.mascotte ? 'mascotte' : { creature: 'creature', bao: 'accessoire', skin: 'skin' }[it.fam] || 'tresor';
-    baoCel(el.querySelector('.tr-bao'), cat, cat === 'accessoire' && it.couche ? { ...baoTenue(), [it.couche]: it.id } : undefined, cat === 'accessoire' && it.id);
+    // Un nouvel accessoire : il le garde sur lui à l'Accueil toute la journée
+    const acc = cat === 'accessoire' && it.couche;
+    if (acc) save('baoNeuf', { d: today(), c: it.couche, id: it.id });
+    baoCel(el.querySelector('.tr-bao'), cat, { tenue: acc ? { ...baoTenue(), [it.couche]: it.id } : undefined, neuf: acc && it.id, bulle: true,
+      obj: it.mascotte ? `art/mascotte/${it.id}-forme.webp` : `art/tresors/${it.id}.webp` });
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add('open'));
     const close = goSee => {
@@ -229,11 +235,12 @@ export const tresorsActions = {
   },
   'tresor-porter'(el) {
     toggleBaoTenue(el.dataset.id);
+    save('baoNeuf', null);
     openTresor(el.dataset.id);
     rerender();
   },
   'tresor-close'() { closeSheet(); },
-  'bao-porter'(el) { toggleBaoTenue(el.dataset.id); refreshWardrobe(); rerender(); },
+  'bao-porter'(el) { toggleBaoTenue(el.dataset.id); save('baoNeuf', null); refreshWardrobe(); rerender(); },
   'bao-pose'(el) {
     const { id, g } = el.dataset;
     setBaoPose(id, g);

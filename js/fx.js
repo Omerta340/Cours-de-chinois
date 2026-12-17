@@ -104,6 +104,19 @@ const SOUNDS = {
   'cri-coq'() { tone(700, 0, 0.13, { type: 'triangle', gain: 0.1, slide: 1.3 }); tone(900, 0.15, 0.13, { type: 'triangle', gain: 0.1, slide: 1.3 }); tone(1100, 0.3, 0.15, { type: 'triangle', gain: 0.1, slide: 1.2 }); tone(950, 0.47, 0.6, { type: 'triangle', gain: 0.1, slide: 0.55 }); },
   'cri-chien'() { [0, 0.24].forEach(t => { tone(320, t, 0.13, { type: 'sawtooth', gain: 0.13, slide: 0.6 }); swish(t, 0.1, 900, 300, 0.1); }); },
   'cri-cochon'() { tone(220, 0, 0.13, { type: 'sawtooth', gain: 0.1, slide: 1.5 }); tone(190, 0.14, 0.22, { type: 'sawtooth', gain: 0.1, slide: 0.65 }); swish(0, 0.3, 500, 900, 0.07); },
+  // Les fêtes de Bao (js/bao-fin.js) : tambour de la danse du lion, cymbale, sceau, clochette, pinceau…
+  tambour() { tone(92, 0, 0.34, { gain: 0.34, slide: 0.55 }); swish(0, 0.07, 500, 160, 0.16); },
+  cymbale() { swish(0, 0.9, 7500, 4200, 0.09); swish(0, 0.25, 3200, 6000, 0.06); },
+  tampon() { tone(130, 0, 0.14, { gain: 0.26, slide: 0.6 }); swish(0, 0.06, 900, 260, 0.14); },
+  clochette() { [[1568, 0.08], [3763, 0.025], [2093, 0.05]].forEach(([f, g], i) => tone(f, i * 0.12, 1.3, { gain: g })); },
+  pinceau() { swish(0, 0.3, 2600, 1100, 0.07); },
+  hop() { tone(380, 0, 0.16, { type: 'triangle', gain: 0.1, slide: 2.2 }); },
+  wa() { tone(330, 0, 0.34, { type: 'triangle', gain: 0.12, slide: 1.9 }); tone(660, 0.02, 0.3, { gain: 0.04, slide: 1.9 }); },
+  pop() { tone(880, 0, 0.07, { gain: 0.14, slide: 0.45 }); tone(1480, 0.05, 0.14, { type: 'triangle', gain: 0.06 }); },
+  magie() { PENTA.concat(PENTA.map(f => f * 2)).forEach((f, i) => tone(f, i * 0.045, 0.3, { type: 'triangle', gain: 0.05 })); swish(0, 0.5, 1500, 6000, 0.05); },
+  // Bao vivant à l'Accueil : il éternue au printemps, grelotte en hiver
+  atchoum() { swish(0, 0.25, 800, 1600, 0.06); swish(0.32, 0.18, 3000, 900, 0.16); },
+  brr() { for (let i = 0; i < 6; i++) tone(170 + (i % 2) * 14, i * 0.06, 0.07, { type: 'triangle', gain: 0.06 }); },
   'pose-ame'() { tone(330, 0, 0.9, { type: 'sine', gain: 0.08, slide: 2 }); tone(495, 0.1, 0.8, { type: 'sine', gain: 0.04, slide: 2 }); },
   firecracker() {
     const a = ctx();
@@ -144,7 +157,7 @@ export function buzz(pattern = 12) {
 
 /* ---------- Confettis et pétards ---------- */
 
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function confetti({ count = 70, y = 0.35 } = {}) {
   if (reduced()) return;
@@ -180,6 +193,40 @@ export function dragonFlight() {
   d.innerHTML = `<img src="icons/logo.svg" alt=""><span>${art('dragon')}</span>`;
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 2600);
+}
+
+/* ---------- Danse du lion (舞狮) : Bao traverse l'écran sous le costume, au son du tambour ---------- */
+
+// Le corps du lion : un dos rouge à écailles d'or et franges, quatre pattes de panda en pantalon orange
+const PATTE = (x, cls) => `<g class="${cls}"><rect x="${x}" y="60" width="13" height="16" rx="3" fill="#f08a24"/><rect x="${x + 1}" y="74" width="11" height="16" rx="4" fill="#2b2624"/><ellipse cx="${x + 6.5}" cy="90" rx="8" ry="4" fill="#2b2624"/></g>`;
+const LION_CORPS = `<svg viewBox="0 0 190 100" aria-hidden="true">${PATTE(22, 'pas-a')}${PATTE(46, 'pas-b')}${PATTE(116, 'pas-b')}${PATTE(140, 'pas-a')}
+  <path d="M6 66Q4 30 50 24Q100 14 150 24Q186 32 188 62L190 70Q98 80 4 72Z" fill="#d8262c"/>
+  <path d="M14 46q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0M10 60q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0" fill="none" stroke="#f6c84c" stroke-width="2.4" opacity=".9"/>
+  <path d="M20 30Q95 6 176 34" fill="none" stroke="#fff6e0" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 5"/>
+  <path d="M4 72Q98 80 190 70" fill="none" stroke="#f6c84c" stroke-width="9" stroke-dasharray="3 3"/>
+  <path d="M8 56q-12-6-6-20q4 8 10 8" fill="#fff6e0" stroke="#f6c84c" stroke-width="2"/></svg>`;
+export function danseLion() {
+  // « Dong, dong, qiang ! » trois fois
+  [0, 0.42, 0.84, 1.7, 2.12, 2.54, 3.4, 3.82, 4.24].forEach((t, i) => setTimeout(() => sfx(i % 3 === 2 ? 'cymbale' : 'tambour'), 300 + t * 1000));
+  if (reduced()) return;
+  const d = document.createElement('div');
+  d.className = 'fx-lion';
+  d.innerHTML = `<span class="fx-lion-corps">${LION_CORPS}</span><span class="fx-lion-tete">${art('lion')}${art('lion')}</span>`;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 6400);
+}
+
+/* ---------- Effets de scène : pétales de prunier (trophée d'or), lanternes qui montent (niveau) ---------- */
+
+export function scene(kind) {
+  if (reduced()) return;
+  const layer = document.createElement('div');
+  layer.className = `fx-scene fx-${kind}`;
+  const r = (a, b) => (a + Math.random() * (b - a)).toFixed(2);
+  layer.innerHTML = Array.from({ length: kind === 'petales' ? 30 : 11 }, (_, i) =>
+    `<i style="left:${r(2, 96)}%;--d:${r(0, 2.4)}s;--t:${r(3.4, 5.2)}s;--s:${r(0.6, 1.3)};--x:${r(-50, 50)}px;--r:${r(-300, 300)}deg">${kind === 'lanternes' ? art('lanterne') : ''}</i>`).join('');
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 8000);
 }
 
 /* ---------- Écran de démarrage ---------- */
