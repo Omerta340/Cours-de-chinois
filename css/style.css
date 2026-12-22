@@ -4793,6 +4793,18 @@ body { font-synthesis-weight: none; }
 .dg-pas > :last-child { opacity: 0; animation-direction: reverse; }
 @keyframes dgPas { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gd-tete, .gd-oeil, .dg-onde, .dg-pas > * { animation: none !important; } }
+/* Aide (Réglages) : un problème par ligne, qui s'ouvre sur ses étapes */
+.settings .aide-titre { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.aide-q { border-top: 1px solid var(--line); }
+.aide-q:first-child { border-top: 0; }
+.aide-q summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 10px 16px; cursor: pointer; list-style: none; }
+.aide-q summary::-webkit-details-marker { display: none; }
+.aide-q summary svg { flex: none; width: 16px; height: 16px; color: var(--muted); transition: transform .2s; }
+.aide-q[open] summary svg { transform: rotate(90deg); }
+.aide-q ol { margin: 0; padding: 0 16px 14px 36px; display: grid; gap: 8px; }
+.aide-q > p { margin: 0; padding: 0 16px 14px; }
+.aide-btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.aide-btns .btn { min-height: 44px; }
 /* La mascotte se promène au village : elle marche (20 unités par seconde), s'arrête 7 s devant une boutique, repart, et revient.
    Ses dessins qui attendent leur tour sont rangés hors de la vue : la pause des habitants hors de l'écran (.gd-pause) les arrête */
 .vg-mascotte { transform: translateX(150px); animation: vgmChemin 174s linear infinite; cursor: pointer; }

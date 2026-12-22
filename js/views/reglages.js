@@ -1,9 +1,10 @@
-// Réglages : un sommaire (profil + six catégories), chaque catégorie sur sa propre page.
+// Réglages : un sommaire (profil + une tuile par catégorie), chaque catégorie sur sa propre page.
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 import { tx, LANGS, lang, lower, locale } from '../i18n.js';
 import { compteHTML } from './profil.js';
+import { aidePage } from './aide.js';
 import { cloudActive } from './compte.js';
 import { rappelPossible, rappelHeure, rappelJours, rappelActiver, rappelCouper, rappelEssai } from '../rappel.js';
 
@@ -92,7 +93,7 @@ function previewHTML() {
 const THEMES = { auto: tx('Auto'), light: tx('Clair'), dark: tx('Sombre') };
 const SIZES = { auto: tx('Comme l’iPhone'), 1: tx('Normale'), 1.1: tx('Grande'), 1.2: tx('Très grande') };
 
-/* ---------- Les sept catégories : chacune a sa page ---------- */
+/* ---------- Les catégories : chacune a sa page ---------- */
 
 const CATS = [
   {
@@ -177,6 +178,11 @@ const CATS = [
     sum: () => `${tx('erreurs signalées')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
     rows: () => row(`${tx('Erreurs signalées')} <span class="set-val">${reportCount()}</span>`, tx('La liste des erreurs que vous avez notées, à partager'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
       + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
+  },
+  {
+    id: 'aide', seal: '助', ico: 'question', title: tx('Aide'),
+    sum: () => tx('Un problème ? Son, micro, compte, rappel, lenteur…'),
+    page: aidePage,
   },
   {
     id: 'apropos', seal: '关', ico: 'rouleau', title: tx('À propos'),
