@@ -13,8 +13,9 @@ import { PLATS } from '../cuisine.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
 import { currentFete } from '../fetes.js';
+import { baoTenue, mascotteChoisie } from '../tresors.js';
 import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, meteo, feuillesSol } from '../jardin-dessins.js';
-import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
+import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, mascotteRue, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -168,7 +169,7 @@ function streetSVG() {
   const glows = ctx.lit ? `<g pointer-events="none">${SHOPS.map((s, i) => (has(s.id) ? clarte(SLOT(i), BASE + 12, 50, 16) + clarte(SLOT(i), BASE - 28, 24, 30) : '')).join('')}${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].map(lueur).join('')}</g>` : '';
   const wide = s => `<g transform="scale(${VW / W} 1)">${s}</g>`; // décor du jardin (largeur W) étiré à la rue
   return `<svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" data-saison="${season}" viewBox="0 ${Y0} ${VW} ${Y1 - Y0}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    ${wide(cielHaut(time))}<rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${avant.body}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 296)}${fx.front}${wide(overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0))}${glows}<g pointer-events="none">${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]], Y0, Y1 - Y0))}</g></svg>`;
+    ${wide(cielHaut(time))}<rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${avant.body}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 296)}${fx.front}${mascotteRue(baoTenue(), time, weather === 'pluie', 246)}${wide(overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0))}${glows}<g pointer-events="none">${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]], Y0, Y1 - Y0))}</g></svg>`;
 }
 
 const lueur = (g, i) => `<g class="gd-glow" style="--delay:-${(i * 0.37).toFixed(2)}s">${g}</g>`; // lueurs qui vacillent, décalées
@@ -186,7 +187,7 @@ function nightSVG() {
   const avant = rueAvant(season, W, true);
   const glows = [...NIGHT.flatMap((s, i) => shopLights(s.id).map(([x, y]) => glow(NSLOT(i) + x * NK, NY + y * NK, 14))), ...lamps.glows.map(([x, y, r]) => glow(x, y, r)), ...avant.lumieres.map(([x, y]) => glow(x, y, 11))].map(lueur).join('');
   return `<svg class="garden-svg" data-heure="nuit" viewBox="0 ${Y0} ${W} ${Y1 - Y0}" role="img" aria-label="${tx('Le marché de nuit')}">
-    ${cielHaut('nuit')}${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${avant.body}${overlay('nuit', Y0, Y1 - Y0)}${lumiere('nuit', Y0, Y1 - Y0)}<g pointer-events="none">${NIGHT.map((_, i) => clarte(NSLOT(i), NY + 8, 150, 46) + clarte(NSLOT(i), NY - 74, 120, 84)).join('')}</g>${parts}<g pointer-events="none">${glows}</g></svg>`;
+    ${cielHaut('nuit')}${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${avant.body}${overlay('nuit', Y0, Y1 - Y0)}${lumiere('nuit', Y0, Y1 - Y0)}<g pointer-events="none">${NIGHT.map((_, i) => clarte(NSLOT(i), NY + 8, 150, 46) + clarte(NSLOT(i), NY - 74, 120, 84)).join('')}</g>${parts}${mascotteRue(baoTenue(), 'nuit', false, NY + 38)}<g pointer-events="none">${glows}</g></svg>`;
 }
 
 // Petit tableau d'une boutique (ou de son terrain) pour sa carte
@@ -412,10 +413,27 @@ const PASSANTS = pluie => [
   ['喵～', 'miao1', tx('Miaou !')],
 ];
 
+// Ce que dit la mascotte en promenade : une phrase différente à chaque toucher
+let dit = 0;
+const MASCOTTE_DIT = () => [
+  ...(moment().weather === 'pluie' && zone === 'rue' ? [['我们一起打伞吧！', 'wo3 men5 yi4 qi3 da3 san3 ba5', tx('Partageons mon parapluie !')]] : []),
+  ...(moment().time === 'nuit' || zone === 'yeshi' ? [['晚上的灯笼真漂亮！', 'wan3 shang5 de5 deng1 long5 zhen1 piao4 liang5', tx('Comme les lanternes sont belles le soir !')]] : []),
+  ['我们去逛街吧！', 'wo3 men5 qu4 guang4 jie1 ba5', tx('Allons faire les boutiques !')],
+  ['好香啊！我饿了。', 'hao3 xiang1 a5!|wo3 e4 le5.', tx('Que ça sent bon ! J’ai faim.')],
+  ['这条街真热闹！', 'zhe4 tiao2 jie1 zhen1 re4 nao5', tx('Cette rue est vraiment animée !')],
+  ['你想买什么？', 'ni3 xiang3 mai3 shen2 me5', tx('Qu’est-ce que tu veux acheter ?')],
+  ['我最喜欢这里！', 'wo3 zui4 xi3 huan5 zhe4 li3', tx('C’est ici que je préfère être !')],
+];
+
 function caption(node, html) {
   const box = node.closest('.garden')?.querySelector('.garden-caption');
   if (box) box.innerHTML = html;
   return box;
+}
+
+function phrase(node, [h, py, fr]) {
+  const b = caption(node, `<span class="hz">${hz(h, py)}</span> ${pinyinHTML(py)} · <b>${fr}</b>`);
+  if (b) b.dataset.last = '';
 }
 
 export const villageActions = {
@@ -448,11 +466,18 @@ export const villageActions = {
     node.classList.remove('gd-tap'); void node.getBBox(); node.classList.add('gd-tap');
   },
   'village-passant'(node) {
-    const [h, py, fr] = PASSANTS(moment().weather === 'pluie')[+node.dataset.p] || [];
-    if (!h) return;
-    speak(h);
-    const b = caption(node, `<span class="hz">${hz(h, py)}</span> ${pinyinHTML(py)} · <b>${fr}</b>`);
-    if (b) b.dataset.last = '';
+    const p = PASSANTS(moment().weather === 'pluie')[+node.dataset.p];
+    if (!p) return;
+    speak(p[0]);
+    phrase(node, p);
+  },
+  // La mascotte : son cri, un petit saut, puis sa phrase
+  'village-mascotte'(node) {
+    const L = MASCOTTE_DIT(), p = L[dit++ % L.length];
+    sfx(`cri-${mascotteChoisie()}`);
+    setTimeout(() => speak(p[0]), 700);
+    phrase(node, p);
+    node.classList.remove('saute'); void node.getBBox(); node.classList.add('saute');
   },
   'village-lot'(node) {
     const s = shopOf(node.dataset.id);

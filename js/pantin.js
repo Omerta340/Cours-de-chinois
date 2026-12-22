@@ -74,6 +74,8 @@ const peche = (yeux, ...t) => assis({ bras: [mous[0]], tete: tete(yeux, ...t), d
 const pas = [['p-pas', 37, 80, 0, 'jambe-g'], ['p-pas m2', 59, 80, 0, 'jambe-d']];
 const JARDIN = {
   marche: debout({ jambes: pas, bras: bras2, tete: tete(ouverts(0, -1.2, 0), 'haut', 'joie') }),
+  averse: debout({ jambes: pas, bras: [bras2[0]], tete: tete(ouverts(0, 1.4, 0), 'haut', 'sourire'), devant: [['p-mains', 64, 55, 0, '@parapluie', 'baton-d']] }), // au village, un jour de pluie
+  abri: debout({ bras: [['p-pend', 31, 53, 0, 'pendant-g']], tete: tete(fermes('rieurs'), 'haut', 'rire'), devant: [['p-mains', 64, 55, 0, '@parapluie', 'baton-d']] }),
   peche: peche(ouverts(0, 1.3, 0.8), 'haut', 'sourire', [0, 0, 3]),
   nuit: [...peche(fermes('clos'), 'calme', 'dodo', [0, 1.4, 8]), ...zz([79, 17, 1], [87, 7, 0.75], [93, -1, 0.55])],
 };

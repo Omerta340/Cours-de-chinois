@@ -2785,4 +2785,11 @@ export default {
   "Votre voix reste plate : laissez-la tomber d’un coup, comme un ordre.": "Su voz se queda plana: déjela caer de golpe, como una orden.",
   "Votre voix monte : partez du plus haut et laissez-la tomber.": "Su voz sube: empiece desde lo más alto y déjela caer.",
   "Vous partez trop bas : attaquez haut, puis tombez d’un coup sec.": "Empieza demasiado bajo: ataque arriba y caiga de golpe.",
+  "Partageons mon parapluie !": "¡Compartamos mi paraguas!",
+  "Comme les lanternes sont belles le soir !": "¡Qué bonitos son los farolillos por la noche!",
+  "Allons faire les boutiques !": "¡Vamos de tiendas!",
+  "Que ça sent bon ! J’ai faim.": "¡Qué bien huele! Tengo hambre.",
+  "Cette rue est vraiment animée !": "¡Qué animada está esta calle!",
+  "Qu’est-ce que tu veux acheter ?": "¿Qué quieres comprar?",
+  "C’est ici que je préfère être !": "¡Este es mi lugar favorito!",
 };

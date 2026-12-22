@@ -2785,4 +2785,11 @@ export default {
   "Votre voix reste plate : laissez-la tomber d’un coup, comme un ordre.": "Deine Stimme bleibt flach: Lass sie auf einmal fallen, wie bei einem Befehl.",
   "Votre voix monte : partez du plus haut et laissez-la tomber.": "Deine Stimme steigt: Beginne ganz oben und lass sie fallen.",
   "Vous partez trop bas : attaquez haut, puis tombez d’un coup sec.": "Du beginnst zu tief: Setz hoch an und fall dann schlagartig.",
+  "Partageons mon parapluie !": "Teilen wir uns meinen Schirm!",
+  "Comme les lanternes sont belles le soir !": "Wie schön die Laternen am Abend sind!",
+  "Allons faire les boutiques !": "Lass uns bummeln gehen!",
+  "Que ça sent bon ! J’ai faim.": "Das riecht aber gut! Ich habe Hunger.",
+  "Cette rue est vraiment animée !": "Auf dieser Straße ist richtig was los!",
+  "Qu’est-ce que tu veux acheter ?": "Was möchtest du kaufen?",
+  "C’est ici que je préfère être !": "Hier bin ich am liebsten!",
 };

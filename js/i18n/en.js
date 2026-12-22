@@ -2785,4 +2785,11 @@ export default {
   "Votre voix reste plate : laissez-la tomber d’un coup, comme un ordre.": "Your voice stays flat: let it drop sharply, like an order.",
   "Votre voix monte : partez du plus haut et laissez-la tomber.": "Your voice rises: start at the very top and let it fall.",
   "Vous partez trop bas : attaquez haut, puis tombez d’un coup sec.": "You start too low: attack high, then drop sharply.",
+  "Partageons mon parapluie !": "Let’s share my umbrella!",
+  "Comme les lanternes sont belles le soir !": "The lanterns are so beautiful in the evening!",
+  "Allons faire les boutiques !": "Let’s go shopping!",
+  "Que ça sent bon ! J’ai faim.": "It smells so good! I’m hungry.",
+  "Cette rue est vraiment animée !": "This street is so lively!",
+  "Qu’est-ce que tu veux acheter ?": "What do you want to buy?",
+  "C’est ici que je préfère être !": "This is my favorite place!",
 };

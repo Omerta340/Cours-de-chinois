@@ -3,6 +3,7 @@
 import { W, H, Y0, Y1, LOIN, at, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
 import { hd, image, piece, neige, bete, bouge, onde } from './hd.js';
 import { pantinSVG, OBJETS } from './pantin.js';
+import { mascotteSVG } from './art.js';
 
 const f = n => +n.toFixed(2);
 const HZ = 'style="font-family:var(--hz-font)"';
@@ -99,11 +100,21 @@ const PASSAGES = pluie => [
   [velo('singe', '#d8342a', 0.84), 239, 0.95, 38, 24, true],
   [chat, 239, 1, 80, 52, false],
 ];
+// La mascotte choisie se promène, avec ses accessoires (tenue : { couche: id }) : elle marche, s'arrête, dit un mot, repart, et fait demi-tour au bout.
+// Trois dessins superposés, montrés tour à tour (css/style.css, .vg-mascotte)
+const bulle = (h, l = h.length * 9 + 10) => `<g transform="translate(26 -58)"><path d="M${f(-l / 2 + 6)} -7H${f(l / 2 - 6)}a6 6 0 0 1 0 14H-10l-7 5l1.4 -5H${f(-l / 2 + 6)}a6 6 0 0 1 0 -14z" fill="#fffdf6" stroke="#c8102e" stroke-width=".9"/><text y="3.2" text-anchor="middle" font-size="9" font-weight="700" fill="#7a1a12" ${HZ}>${h}</text></g>`;
+export function mascotteRue(tenue, time, pluie, y) {
+  const places = Object.fromEntries(Object.entries(tenue).filter(([, id]) => id).map(([l, id]) => [l, `<image href="art/tresors/porte-${id}-${l}.webp" width="96" height="96"/>`]));
+  if (pluie) places.parapluie = habit('parapluie', '#c0583a');
+  const dans = (cls, pose, mot) => `<g class="vgm ${cls}"><g class="vg-gens">${mascotteSVG(pose, -29, -55, 58, places)}</g>${mot ? bulle(mot) : ''}</g>`;
+  return `<g class="vg-mascotte" data-act="village-mascotte" role="button">${at(0, y, `<ellipse cx="0" cy="1" rx="16" ry="3" fill="url(#gv-ombre)"/><rect x="-22" y="-56" width="44" height="60" fill="transparent"/>
+    ${dans('marche', pluie ? 'averse' : 'marche')}${dans('halte', pluie ? 'abri' : 'salut', '你好！')}${pluie ? dans('halte2', 'abri', '好大的雨！') : time === 'nuit' ? dans('halte2', 'fete', '真漂亮！') : dans('halte2', 'etude', '真好看！')}`)}</g>`;
+}
 // Les flaques des jours de pluie (la première reçoit les ronds de pluie)
 export const FLAQUES = [[560, 234, 34, 4], [1240, 236, 40, 4.4], [150, 233, 26, 3.4]];
 export function rueVivante(time, weather) {
   const pluie = weather === 'pluie', jour = time !== 'nuit' && !pluie;
-  const passe = ([g, y, k, d, delay, gauche], i) => `<g class="vg-passe${gauche ? ' vg-gauche' : ''}" style="--d:${d}s;--delay:-${delay}s"${i == null ? ' pointer-events="none"' : ` data-act="village-passant" data-p="${i}" role="button"`}>${at(0, y, gauche ? `<g transform="scale(-1 1)">${g}</g>` : g, k)}</g>`;
+  const passe = ([g, y, k, d, delay, gauche], i) => `<g class="vg-passe${gauche ? ' vg-gauche' : ''}" style="--d:${d}s;--delay:-${delay}s"${i == null ? ' pointer-events="none"' : ` data-act="village-passant" data-p="${i}" role="button"`}>${at(0, y, `${i == null ? '' : '<rect x="-22" y="-46" width="44" height="50" fill="transparent"/>'}${gauche ? `<g transform="scale(-1 1)">${g}</g>` : g}`, k)}</g>`; // le rectangle : où toucher (les pièces des mascottes ne se touchent pas)
   const flaque = ([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
   // Flaques : reflet des boutiques (#vg-boutiques, retourné au pied des façades) et des passants (retournés à leurs pieds)
   const flaques = pluie ? `<clipPath id="vg-flaques">${FLAQUES.map(flaque).join('')}</clipPath><g fill="#8fa6bd" opacity=".55">${FLAQUES.map(flaque).join('')}</g>
