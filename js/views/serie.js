@@ -1,5 +1,5 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
-import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
+import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES, ROUTE } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
@@ -330,7 +330,7 @@ export function nextCardHTML() {
     <button class="card next-lesson ${c ? 'photo' : ''}" data-act="part-start" data-id="${n.u.id}" data-p="${n.p}">
       ${c ? `<span class="next-photo" style="background-image:url(${cityImg(c[0])})"><span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(c[3])}</i></span></span>` : ''}
       <span class="lesson-seal next-seal"><span class="hz">${hz(n.u.zh[0])}</span></span>
-      <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: UNITS.length })}</small>
+      <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: n.u.hsk ? UNITS.length : ROUTE.length })}</small>
         <b>${esc(n.u.title)} — ${n.p === 3 ? tx('Brevet') : tx('Partie {n}', { n: n.p + 1 })}</b>${dots(n.u)}</span>
       <span class="go">${icon('play')}</span>
     </button>`;
@@ -340,7 +340,7 @@ export function placementCardHTML() {
   if (!placementOffered() || currentRun()) return '';
   return `
     <div class="card placement">
-      <p>${tx('<b>Vous connaissez déjà un peu le chinois ?</b><br>')}<span class="small muted">${tx('Un test de 2 minutes valide directement les unités que vous maîtrisez.')}</span></p>
+      <p>${tx('<b>Vous connaissez déjà un peu le chinois ?</b><br>')}<span class="small muted">${tx('Un test de quelques minutes valide directement les unités que vous maîtrisez.')}</span></p>
       <div class="row-center">
         <button class="btn small" data-act="serie-placement">${tx('Faire le test')}</button>
         <button class="btn small ghost" data-act="placement-skip">${tx('Non merci')}</button>
@@ -396,7 +396,7 @@ function unitHTML(u, next) {
 }
 
 // Les unités encore verrouillées : une liste compacte, une ligne par unité (un appui dit comment l'ouvrir)
-function lockedListHTML(units) {
+function lockedListHTML(units, suite = '') {
   if (!units.length) return '';
   return `
     <div class="card units-locked">
@@ -405,25 +405,29 @@ function lockedListHTML(units) {
         <li><button class="locked-row" data-act="unit-toggle" data-id="${u.id}" aria-label="${tx('Unité {n}', { n: unitIndex(u) + 1 })} : ${esc(u.title)}, ${tx('verrouillée')}">
           <span class="lr-n">${unitIndex(u) + 1}</span><span class="lr-t">${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></span>${icon('lock')}
         </button></li>`).join('')}
-      </ol>
+      </ol>${suite}
     </div>`;
 }
 
 export function viewApprendre() {
   const run = currentRun() || (state.run?.ended ? state.run : null);
   if (run && state.runOpen) return runHTML(run);
-  const done = unitsDone();
   const next = nextStep();
+  // D'abord la route (16 unités), puis HSK 3 : le compteur suit l'étape en cours
+  const apres = UNITS.filter(u => u.hsk), hsk = unitOpen(apres[0]), etape = hsk ? apres : ROUTE;
+  const done = etape.filter(u => isLessonDone(u.id)).length;
+  const liste = (us, suite) => `<div class="units">${us.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(us.filter(u => !unitOpen(u)), suite)}</div>`;
   return `
     <div class="serie-head">
-      <div class="serie-count"><b>${done} / ${UNITS.length}</b><small>${tx('unités')}</small></div>
-      <div class="bar"><i style="width:${(done / UNITS.length) * 100}%"></i></div>
+      <div class="serie-count"><b>${done} / ${etape.length}</b><small>${hsk ? tx('unités HSK 3') : tx('unités')}</small></div>
+      <div class="bar"><i style="width:${(done / etape.length) * 100}%"></i></div>
       <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
     ${energyLineHTML()}
     ${(h => (h.trim() ? `<h3 class="ac-sec">${tx('À faire')}</h3>${h}` : ''))(`${nextCardHTML()}${placementCardHTML()}${erreursCardHTML()}`)}
+    ${hsk ? `<h3 class="ac-sec">HSK 3</h3>${liste(apres)}` : ''}
     <h3 class="ac-sec">${tx('Le parcours')}</h3>
-    <div class="units">${UNITS.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(UNITS.filter(u => !unitOpen(u)))}</div>`;
+    ${liste(ROUTE, `<p class="small muted center">${tx('Ensuite : {n} unités HSK 3.', { n: apres.length })}</p>`)}`;
 }
 
 /* ---------- Actions ---------- */

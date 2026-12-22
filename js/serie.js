@@ -1,7 +1,7 @@
-// La série : 16 unités (une par leçon), chacune en 4 parties.
+// La série : 16 unités sur la route, puis 10 unités HSK 3, chacune en 4 parties.
 // Parties 1 à 3 : exercices mélangés sur 4 ou 5 mots. Partie 4 : le brevet de l'unité.
 // Tout est enregistré après chaque réponse : on reprend exactement où on s'était arrêté.
-import { LESSONS, WORDS, DIALOGUES, GRAMMAR, THEMES } from './data.js';
+import { LESSONS, ROUTE, WORDS, DIALOGUES, GRAMMAR, THEMES } from './data.js';
 import { load, save } from './core.js';
 import { segment } from './pinyin.js';
 import { isLessonDone, completeLesson } from './store.js';
@@ -17,7 +17,10 @@ export const brevetIdOf = u => (u.kind === 'tones' ? 'b-tons' : `b-${u.theme}`);
 
 // Les 15 premiers mots du thème, répartis en 3 parties (les autres arrivent ensuite dans les révisions)
 export const UNIT_SIZE = 15;
-export const unitWords = u => (u.theme ? WORDS.filter(w => w.theme === u.theme).slice(0, UNIT_SIZE) : []);
+export const unitWords = u => {
+  const ws = u.theme ? WORDS.filter(w => w.theme === u.theme) : [];
+  return u.mots ? u.mots.split(' ').map(h => ws.find(w => w.hanzi === h)) : ws.slice(0, UNIT_SIZE);
+};
 export function partWords(u, p) {
   const ws = unitWords(u);
   const cut = i => Math.round((ws.length * i) / 3);
@@ -144,7 +147,7 @@ export function nextStep() {
 
 /* ---------- Thèmes hors série : 3 parties d'exercices chacun (depuis la Bibliothèque) ---------- */
 
-export const BONUS = THEMES.filter(t => !t.extra && !LESSONS.some(l => l.theme === t.id));
+export const BONUS = THEMES.filter(t => !t.extra && !ROUTE.some(l => l.theme === t.id));
 export const bonusOf = id => BONUS.find(t => t.id === id);
 export function bonusWords(t, p) {
   const ws = WORDS.filter(w => w.theme === t.id);

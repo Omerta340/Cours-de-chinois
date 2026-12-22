@@ -1,7 +1,7 @@
 // « Explorer » : une mosaïque d'images (à la façon de Pinterest) : les niveaux HSK, la Bibliothèque (pour relire),
 // mon monde (jardin, village, signe), le voyage et les villes, la culture et l'histoire. En haut, une recherche
 // (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
-import { CHENGYU, newTag, WORDS, LESSONS, STORIES, FEUILLETON } from '../data.js';
+import { CHENGYU, newTag, WORDS, ROUTE, STORIES, FEUILLETON } from '../data.js';
 import { allExamples, chargeExemples } from '../exemples-charge.js';
 import { newStories, lectureActions } from './lecture.js';
 import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast } from '../core.js';
@@ -105,7 +105,7 @@ function proverbCard(i = todayIndex()) {
 /* ---------- Onglet Explorer ---------- */
 
 // La ville où l'on en est sur la route de la série (la prochaine à atteindre, ou la dernière)
-const cityNow = () => (LESSONS.find(l => !isLessonDone(l.id)) || LESSONS[LESSONS.length - 1]).id;
+const cityNow = () => (ROUTE.find(l => !isLessonDone(l.id)) || ROUTE[ROUTE.length - 1]).id;
 
 function media(to, e) {
   if (to === 'carte') return '<img src="art/carte/fond.webp" alt="" loading="lazy">';
@@ -125,8 +125,8 @@ function media(to, e) {
     if (pics.length) return `<span class="pin-board n${pics.length}">${pics.join('')}</span>`;
   }
   if (to === 'passeport') {
-    const n = LESSONS.filter(l => isLessonDone(l.id)).length;
-    return `<span class="pin-pass"><span class="pass-cover"><span class="hz">${hz('护照')}</span><i aria-hidden="true">${hz('中')}</i><small>${n} / ${LESSONS.length}</small></span></span>`;
+    const n = ROUTE.filter(l => isLessonDone(l.id)).length;
+    return `<span class="pin-pass"><span class="pass-cover"><span class="hz">${hz('护照')}</span><i aria-hidden="true">${hz('中')}</i><small>${n} / ${ROUTE.length}</small></span></span>`;
   }
   return `<span class="pin-art">${art(e)}</span>`;
 }
@@ -298,14 +298,14 @@ const dayDate = d => new Date(d * 86400000).toLocaleDateString(document.document
 function openPassport() {
   const stamps = load('passeport', {});
   let added = false;
-  LESSONS.forEach(l => { if (isLessonDone(l.id) && !stamps[l.id]) { stamps[l.id] = today(); added = true; } });
+  ROUTE.forEach(l => { if (isLessonDone(l.id) && !stamps[l.id]) { stamps[l.id] = today(); added = true; } });
   if (added) save('passeport', stamps);
-  const n = LESSONS.filter(l => isLessonDone(l.id)).length;
+  const n = ROUTE.filter(l => isLessonDone(l.id)).length;
   openSheet(`
     <div class="sheet-body passport-sheet">
-      <div class="pass-head"><span class="hz">${hz('护照')}</span><div><h2>${tx('Mon passeport')}</h2><p class="small muted">${tx('{n} tampon sur {t}|{n} tampons sur {t}', { n, t: LESSONS.length })}</p></div></div>
+      <div class="pass-head"><span class="hz">${hz('护照')}</span><div><h2>${tx('Mon passeport')}</h2><p class="small muted">${tx('{n} tampon sur {t}|{n} tampons sur {t}', { n, t: ROUTE.length })}</p></div></div>
       <p class="small muted">${tx('Chaque ville atteinte dans la série reçoit son tampon, à la date de votre arrivée.')}</p>
-      <div class="pass-pages">${LESSONS.map((l, i) => {
+      <div class="pass-pages">${ROUTE.map((l, i) => {
         const c = CITIES.find(x => x[0] === l.id);
         const done = isLessonDone(l.id);
         return `<button class="pass-page ${done ? 'done' : ''}" data-act="city-open" data-id="${l.id}" aria-label="${esc(c[3])}">

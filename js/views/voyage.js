@@ -114,7 +114,7 @@ function packHTML() {
   return `
     <div class="card voy-pack">
       <p class="eyebrow">${tx('Hors ligne pour le voyage')}</p>
-      <p class="small">${tx('En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 25 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.')}</p>
+      <p class="small">${tx('En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 130 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.')}</p>
       <div class="bar voy-pack-bar"><i id="voy-pack-fill" style="width:0%"></i></div>
       <p class="small muted" id="voy-pack-state" aria-live="polite">${tx('Vérification…')}</p>
       <button class="btn wide" id="voy-pack-btn" data-act="voy-pack">${tx('Tout télécharger')}</button>

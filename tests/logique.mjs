@@ -288,5 +288,26 @@ await test('chaque musique a sa partition, et chaque voix dure exactement la bou
   assert.deepEqual(fautes(), []);
 });
 
+await test('série HSK 3 : 15 mots par unité, deux phrases par partie, pinyin et voix de chaque réplique', async () => {
+  const { LESSONS, ROUTE, DIALOGUES } = await import('../js/data.js'), { unitWords, partSentences } = await import('../js/serie.js');
+  const { HAS_VOIX } = await import('../js/audio-index.js'), { CITIES } = await import('../js/views/carte.js');
+  assert.deepEqual(ROUTE.map(l => l.id), CITIES.map(c => c[0])); // une ville par unité de la route
+  for (const u of LESSONS.filter(l => l.hsk)) {
+    assert.equal(new Set(unitWords(u).map(w => w.id)).size, 15, u.id);
+    partSentences(u).forEach((p, i) => assert.ok(p.phrase && p.ordre, `${u.id}, partie ${i + 1}`));
+    for (const [, h, py] of DIALOGUES[u.dialogue].lines) {
+      assert.equal((py.match(/[a-z]+[1-5]/gi) || []).join(' ').replace(/(?<=[a-z]{2})r([1-5])/g, '$1 er').split(' ').length, h.match(/\p{Script=Han}/gu).length, h);
+      assert.ok(HAS_VOIX.has(h), h);
+    }
+  }
+});
+
+await test('téléchargement du voyage : le poids annoncé est le vrai (à 10 % près)', async () => {
+  const fs = await import('node:fs'), dir = new URL('../', import.meta.url);
+  const mo = ['audio', 'voix', 'strokes'].reduce((t, d) => t + fs.readdirSync(new URL(d, dir)).reduce((n, f) => n + fs.statSync(new URL(`${d}/${encodeURIComponent(f)}`, dir)).size, 0), 0) / 1e6;
+  const dit = Number(fs.readFileSync(new URL('js/views/voyage.js', dir), 'utf8').match(/environ (\d+) Mo/)[1]);
+  assert.ok(Math.abs(dit - mo) < mo * 0.1, `${dit} annoncés, ${Math.round(mo)} réels`);
+});
+
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
 process.exit(failed ? 1 : 0);

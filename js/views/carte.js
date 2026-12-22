@@ -1,5 +1,5 @@
 // Carte de la série : chaque unité est une ville de Chine, avec une anecdote culturelle.
-import { LESSONS } from '../data.js';
+import { ROUTE } from '../data.js';
 import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender, load, art, glide } from '../core.js';
 import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
@@ -84,10 +84,10 @@ const DESSINS = [
 ];
 
 export function mapHTML() {
-  const next = LESSONS.find(l => !isLessonDone(l.id));
-  const pts = LESSONS.map(l => cityOf(l.id));
+  const next = ROUTE.find(l => !isLessonDone(l.id));
+  const pts = ROUTE.map(l => cityOf(l.id));
   const path = pts.map(([, , , , x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
-  const doneCount = LESSONS.filter(l => isLessonDone(l.id)).length;
+  const doneCount = ROUTE.filter(l => isLessonDone(l.id)).length;
   const donePath = pts.slice(0, Math.max(1, doneCount + (next ? 1 : 0))).map(([, , , , x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
   const caps = TEMPS[epoch].caps.map(([id]) => id);
   return `
@@ -105,7 +105,7 @@ export function mapHTML() {
       ${LIEUX.map(l => `
         <button class="map-lieu" style="left:${l.x}%;top:${l.y}%" data-act="lieu-open" data-id="${l.id}" aria-label="${esc(l.fr)}"><span class="hz">${hz(l.seal)}</span></button>`).join('')}
       ${pts.map((c, i) => {
-        const l = LESSONS[i];
+        const l = ROUTE[i];
         const done = isLessonDone(l.id);
         const isNext = next && l.id === next.id;
         return `<button class="city ${done ? 'done' : ''} ${isNext ? 'next' : ''} ${!done && !isNext ? 'locked' : ''} ${caps.includes(l.id) ? 'capital' : ''}" data-cap="${l.id}" style="left:${c[4]}%; top:${c[5]}%"
@@ -117,7 +117,7 @@ export function mapHTML() {
       <span class="map-compass" aria-hidden="true">北<br>↑</span>
     </div>
     <div class="city-strip">${pts.map((c, i) => {
-      const l = LESSONS[i], done = isLessonDone(l.id);
+      const l = ROUTE[i], done = isLessonDone(l.id);
       return `<button class="city-pin ${done ? 'done' : ''}" data-act="city-open" data-id="${l.id}">
         <img src="${cityImg(l.id)}" alt="" width="900" height="550" loading="lazy">
         <span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${i + 1} · ${esc(c[3])}${done ? ' ✓' : ''}</i></span></button>`;
@@ -212,10 +212,10 @@ const backToMap = `<button class="map-back" data-act="map-back">‹ ${tx('La car
 function citySheet(id) {
   const c = cityOf(id);
   const v = VILLES[id];
-  const l = LESSONS.find(x => x.id === id);
-  const i = LESSONS.indexOf(l);
+  const l = ROUTE.find(x => x.id === id);
+  const i = ROUTE.indexOf(l);
   const done = isLessonDone(id);
-  const next = LESSONS.find(x => !isLessonDone(x.id));
+  const next = ROUTE.find(x => !isLessonDone(x.id));
   const open = done || (next && next.id === id);
   const capOf = TEMPS.filter(t => t.caps.some(([cid]) => cid === id)).map(t => HISTOIRE.find(h => h.id === t.id));
   openSheet(`

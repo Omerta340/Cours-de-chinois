@@ -1,5 +1,5 @@
 // Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
-import { WORDS, LESSONS, STORIES } from './data.js';
+import { WORDS, LESSONS, ROUTE, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
 import { baoFete, baoCel } from './bao-fin.js';
@@ -39,7 +39,7 @@ export const difficultyOf = id => DIFFICULTIES.find(d => d.id === id) || DIFFICU
 export const BADGES = [
   ['first', '始', tx('Premier pas'), tx('Donner une première bonne réponse')],
   ['lesson', '课', tx('Premier cours'), tx('Terminer une unité de la série')],
-  ['allLessons', '全', tx('Lettré accompli'), tx('Terminer toutes les unités')],
+  ['allLessons', '全', tx('Lettré accompli'), tx('Terminer les 16 unités de la route')],
   ['streak3', '三', tx('Trois jours'), tx('Série de 3 jours')],
   ['streak7', '周', tx('Une semaine'), tx('Série de 7 jours')],
   ['streak30', '月', tx('Un mois'), tx('Série de 30 jours')],
@@ -400,7 +400,7 @@ function checkBadges() {
   const c = g.counts;
   if (c.correct >= 1) unlock('first');
   if (LESSONS.some(l => isLessonDone(l.id))) unlock('lesson');
-  if (LESSONS.every(l => isLessonDone(l.id))) unlock('allLessons');
+  if (ROUTE.every(l => isLessonDone(l.id))) unlock('allLessons');
   const s = streak();
   if (s >= 3) unlock('streak3');
   if (s >= 7) unlock('streak7');
@@ -1005,11 +1005,11 @@ const GARDEN_SIZE = 68; // éléments du jardin (js/views/jardin.js)
 export const TROPHIES = [
   { id: 'mots', fr: tx('Vocabulaire'), zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: tx('mots maîtrisés'), desc: n => tx('{n} mots maîtrisés', { n }) },
   { id: 'serie', fr: tx('Assiduité'), zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: tx('jours de suite'), desc: n => tx('une série de {n} jours', { n }) },
-  { id: 'lecons', fr: tx('Série#cours'), zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, LESSONS.length], unit: tx('unités'), desc: n => (n === LESSONS.length ? tx('toutes les unités') : tx('{n} unités terminées', { n })) },
+  { id: 'lecons', fr: tx('Série#cours'), zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, ROUTE.length], unit: tx('unités'), desc: n => tx('{n} unités terminées', { n }) },
   { id: 'reponses', fr: tx('Bonnes réponses'), zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: tx('bonnes réponses'), desc: n => tx('{n} bonnes réponses', { n }) },
   { id: 'tons', fr: tx('Oreille musicale'), zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: tx('tons reconnus'), desc: n => tx('{n} tons reconnus', { n }) },
   { id: 'pinceau', fr: tx('Calligraphe'), zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: tx('caractères tracés'), desc: n => tx('{n} caractères tracés', { n }) },
-  { id: 'brevets', fr: tx('Diplômé'), zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: tx('brevets'), desc: n => (n === 17 ? tx('tous les brevets') : tx('{n} brevets obtenus', { n })) },
+  { id: 'brevets', fr: tx('Diplômé'), zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: tx('brevets'), desc: n => tx('{n} brevets obtenus', { n }) },
   { id: 'examens', fr: tx('Examens impériaux'), zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: tx('examens'), one: tx('examen'), desc: n => (n === 4 ? tx('les 4 examens impériaux') : tx('{n} examen impérial réussi|{n} examens impériaux réussis', { n })) },
   { id: 'jeux', fr: tx('Joueur'), zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: tx('parties'), desc: n => tx('{n} parties de mini-jeux', { n }) },
   { id: 'scenes', fr: tx('Comédien'), zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: tx('scènes'), desc: n => (n === SCENES.length ? tx('toute « Une journée en Chine »') : tx('{n} scènes du jeu de rôle', { n })) },

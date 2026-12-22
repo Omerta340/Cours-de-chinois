@@ -1,5 +1,6 @@
 // Réglages : un sommaire (profil + une tuile par catégorie), chaque catégorie sur sa propre page.
 import { $, esc, settings, saveSettings, openSheet, closeSheet, icon, hz, toast, rerender, load, save, state, chineseVoices, currentVoice, setVoice, speakDevice, art, sayBtn, pinyinHTML } from '../core.js';
+import { WORDS, LESSONS, STORIES, FEUILLETON } from '../data.js';
 import { reportCount } from './report.js';
 import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, currentFrame } from '../game.js';
 import { tx, LANGS, lang, lower, locale } from '../i18n.js';
@@ -186,8 +187,8 @@ const CATS = [
   },
   {
     id: 'apropos', seal: '关', ico: 'rouleau', title: tx('À propos'),
-    sum: () => tx('Version, installation sur l’iPhone, crédits'),
-    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin depuis le français · 604 mots, 16 unités, 8 histoires, 7 mini-jeux · version du 2 décembre (voyage hors ligne, carte santé, dictée)')}</small></div></div>`
+    sum: () => tx('Installation sur l’iPhone, crédits'),
+    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin · {m} mots, {u} unités, {h} histoires', { m: WORDS.length.toLocaleString(locale), u: LESSONS.length, h: STORIES.length + FEUILLETON.length })}</small></div></div>`
       + row(tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), '')
       + row(tx('Crédits'), tx('Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).'), ''),
   },

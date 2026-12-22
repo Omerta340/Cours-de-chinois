@@ -1,5 +1,5 @@
 // Brevets (un par unité de la série, plus la grammaire) et examens impériaux, avec diplôme.
-import { WORDS, CORE, DRILL, LESSONS } from '../data.js';
+import { WORDS, CORE, DRILL, LESSONS, ROUTE } from '../data.js';
 import { unitWords } from '../serie.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state, rerender, speak, save, art } from '../core.js';
@@ -17,13 +17,13 @@ export const BREVETS = [
 ];
 
 // Les examens portent sur les mots appris dans la série (les unités 2 à 16 ont chacune un thème)
-const firstThemes = n => LESSONS.filter(l => l.theme).slice(0, n).map(l => l.theme);
-const ALL = LESSONS.filter(l => l.theme).length;
+const firstThemes = n => ROUTE.filter(l => l.theme).slice(0, n).map(l => l.theme);
+const ALL = ROUTE.filter(l => l.theme).length;
 export const EXAMS = [
   { id: 'exam-district', hz: '童试', py: 'tong2 shi4', fr: tx('Examen du district'), themes: firstThemes(5), count: 20, desc: tx('Unités 2 à 6 · 20 questions') },
   { id: 'exam-province', hz: '乡试', py: 'xiang1 shi4', fr: tx('Examen provincial'), themes: firstThemes(10), count: 25, desc: tx('Unités 2 à 11 · 25 questions') },
-  { id: 'exam-capitale', hz: '会试', py: 'hui4 shi4', fr: tx('Examen de la capitale'), themes: firstThemes(ALL), count: 30, desc: tx('Toutes les unités · 30 questions') },
-  { id: 'exam-palais', hz: '殿试', py: 'dian4 shi4', fr: tx('Examen du palais'), themes: firstThemes(ALL), count: 30, order: 10, desc: tx('Toutes les unités et des phrases · 30 questions') },
+  { id: 'exam-capitale', hz: '会试', py: 'hui4 shi4', fr: tx('Examen de la capitale'), themes: firstThemes(ALL), count: 30, desc: tx('Unités 2 à 16 · 30 questions') },
+  { id: 'exam-palais', hz: '殿试', py: 'dian4 shi4', fr: tx('Examen du palais'), themes: firstThemes(ALL), count: 30, order: 10, desc: tx('Unités 2 à 16 et des phrases · 30 questions') },
 ];
 // Seuils de réussite : brevets 70 %, examens impériaux 75 %
 const passOf = s => (s.exam.kind === 'exam' ? 0.75 : 0.7);

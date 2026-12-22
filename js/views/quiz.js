@@ -101,7 +101,7 @@ export function makeChoice(word, pool, mode, nOpts = 4, opts = {}) {
 // Phrases des dialogues et de la grammaire, découpées en mots
 export function sentencePool() {
   const all = [
-    ...Object.values(DIALOGUES).flatMap(d => d.lines.map(([, h, py, fr]) => ({ h, py, fr }))),
+    ...Object.values(DIALOGUES).filter(d => !d.hsk).flatMap(d => d.lines.map(([, h, py, fr]) => ({ h, py, fr }))),
     ...GRAMMAR.flatMap(g => g.ex.map(([h, py, fr]) => ({ h, py, fr }))),
   ];
   return all
