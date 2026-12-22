@@ -5,6 +5,7 @@ import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
+import { coursActions } from './views/cours.js';
 import { viewApprendre, serieActions } from './views/serie.js';
 import { viewQuiz, viewMiniJeux, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
@@ -99,6 +100,7 @@ function render(keepScroll = true) {
   let [label, zh, view] = VIEWS[state.tab];
   // La page « Caractères » porte le nom de la rubrique ouverte
   if (state.tab === 'logique') [label, zh] = { grammaire: [tx('Grammaire'), '语法'], pinceau: [tx('Calligraphie'), '书法'] }[state.logicSec] || [label, zh];
+  if (state.tab === 'histoires' && state.lectSec === 'dialogues') [label, zh] = [tx('Dialogues'), '对话'];
   const nav = navOf(state.tab);
   const title = $('#title');
   title.innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
@@ -176,6 +178,7 @@ const ACTIONS = {
   ...tonsActions,
   ...motsActions,
   ...logiqueActions,
+  ...coursActions,
   ...serieActions,
   ...quizActions,
   ...reglagesActions,

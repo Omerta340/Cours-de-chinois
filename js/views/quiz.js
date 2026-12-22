@@ -1,6 +1,6 @@
 import { baoFin } from '../bao-fin.js';
 import { WORDS, CORE, DIALOGUES, GRAMMAR, TONES } from '../data.js';
-import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load, closeSheet } from '../core.js';
+import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load, save, closeSheet } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity, logTone, isSeen } from '../store.js';
 import { noteError, clearError, errorKey, saveRun } from '../serie.js';
@@ -18,6 +18,7 @@ import { newScenes } from './role.js';
 import { onDuelEnd, duelSessionOpts } from './duels.js';
 import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';
+import { GRAM_OPTS } from './cours.js';
 import { tx, isFr } from '../i18n.js';
 
 const KEYS = {
@@ -143,7 +144,7 @@ export function newSession(pool, mode, extra = {}) {
 
 const noPinyin = s => s.diff === 'difficile' || s.diff === 'expert';
 // Hanzi avec leurs caractères affichés (simplifiés ou traditionnels) dans un texte français
-const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);
+export const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);
 // Le pinyin s'affiche en Facile et Normal, pour un mot jamais vu, ou après un indice
 const showPy = (s, item) => !noPinyin(s) || !!item?.fresh || !!item?.showPy;
 // Indices : dans tous les exercices, sauf en Expert et aux examens impériaux
@@ -197,6 +198,8 @@ export function finish(s) {
   const rates = new Set(s.errors.map(w => w?.id));
   fautes = s.duel ? [] : WORDS.filter(w => rates.has(w.id));
   baoFin(s.score / (scoredCount(s) || 1), false, fautes.length > 0);
+  // Grammaire : le meilleur résultat de chaque niveau est gardé
+  if (s.gram) { const g = load('gram', {}); save('gram', { ...g, [s.gram]: Math.max(g[s.gram] || 0, Math.round((s.score / scoredCount(s)) * 100)) }); }
   const kind = s.serie?.kind;
   // Apprendre ne fatigue pas Bao : seul un duel entre amis lui coûte de l'énergie
   if (s.exam) { finishExam(s); if (kind) onSerieEnd(s); return; }
@@ -353,6 +356,23 @@ function phraseHTML(s, q, onQuit) {
     ${answered ? '' : hintBarHTML(s, q, canHint, { act: 'phrase-hint' })}
     <div class="opts text">${opts}</div>
     ${answered ? `${hintNote(q)}${nextBtn(s)}` : ''}`;
+}
+
+// Grammaire : compléter la phrase, ou reconnaître la phrase juste ; la règle s'affiche après la réponse
+function choixHTML(s, q, onQuit) {
+  const answered = q.picked !== null;
+  const opts = q.options.map(([h, py], i) => `<button class="opt ${answered && h === q.good ? 'right' : answered && i === q.picked ? 'wrong' : ''}" data-act="phrase-pick" data-i="${i}" ${answered ? 'disabled' : ''}>
+    <span class="hz">${hz(h)}</span>${py && !noPinyin(s) ? `<small class="opt-py">${pinyinHTML(py)}</small>` : ''}</button>`).join('');
+  return `${topBar(s, onQuit)}
+    <p class="eyebrow center">${q.trou ? tx('Complétez la phrase') : tx('Quelle phrase est juste ?')}</p>
+    <div class="card prompt small-prompt">
+      ${q.trou ? `<span class="hz big">${hz(answered ? q.h : q.trou)}</span>` : ''}
+      ${answered ? `<span>${pinyinHTML(q.py)}</span>` : ''}
+      <span class="${q.trou ? 'muted' : 'fr-big'}">${esc(q.fr)}</span>
+      ${answered ? sayBtn(q.h) : ''}
+    </div>
+    <div class="opts ${q.trou ? '' : 'gram-phrases'}">${opts}</div>
+    ${answered ? `<div class="quiz-fb ${q.options[q.picked][0] === q.good ? 'ok' : 'ko'} column gram-regle"><b>${hzText(q.regle.title)}</b><small>${hzText(q.regle.f)}</small><p>${hzText(q.regle.text)}</p></div>${nextBtn(s)}` : ''}`;
 }
 
 // Tracer un caractère au doigt, en trois temps (comme les écoliers chinois) :
@@ -564,6 +584,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   if (mode === 'tonintro') return tonIntroHTML(s, item, onQuit);
   if (mode === 'drill') return drillItemHTML(s, item, onQuit);
   if (mode === 'phrase') return phraseHTML(s, item, onQuit);
+  if (mode === 'choix') return choixHTML(s, item, onQuit);
   if (mode === 'tracer') return tracerHTML(s, item, onQuit);
 
   const w = item.word;
@@ -626,7 +647,7 @@ export function viewQuiz() {
   q.diff = load('diff', 'facile');
   if (!state.quizSec || state.quizSec === 'brevets') state.quizSec = load('quizSec', 'entrainement');
   if (!['entrainement', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
-  if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : {});
+  if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : q.session.gram ? GRAM_OPTS : {});
   const sub = `<div class="subnav"><div class="seg">
     <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">${tx('Entraînement')}</button>
     <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
@@ -851,7 +872,7 @@ export const quizActions = {
     const q = s?.questions[s.pos];
     if (!q || q.picked !== null) return;
     q.picked = Number(el.dataset.i);
-    const ok = q.options[q.picked] === q.fr;
+    const ok = q.mode === 'choix' ? q.options[q.picked][0] === q.good : q.options[q.picked] === q.fr;
     logActivity(ok);
     trackError(q, ok);
     answer(s, ok, 'quiz', q);

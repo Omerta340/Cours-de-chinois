@@ -362,6 +362,23 @@ section { margin-top: 26px; }
   padding: 10px 12px; margin-top: 8px; border-radius: 14px; background: var(--surface-2);
 }
 .sentence .hz { font-size: 24px; }
+/* Grammaire par niveau HSK */
+.niv-seg { margin: 14px 0; }
+.niv-seg button { padding: 0; font-size: 13px; white-space: nowrap; }
+.gram > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.gram > summary::-webkit-details-marker { display: none; }
+.gram > summary::after { content: "▸"; margin-left: auto; color: var(--muted); transition: transform .2s; }
+.gram[open] > summary::after { transform: rotate(90deg); }
+.gram[open] > summary { margin-bottom: 10px; }
+.gram .step { flex: none; }
+.gram-t { display: grid; gap: 2px; min-width: 0; }
+.gram-t small, .gram-regle small { color: var(--accent); font-size: 13.5px; }
+.gram-err { display: grid; gap: 4px; margin-top: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); font-size: 14px; }
+.gram-err .hz { font-size: 20px; }
+.gram-regle { text-align: left; align-items: flex-start; }
+.gram-regle p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.55; }
+.opts.gram-phrases { grid-template-columns: 1fr; }
+.opts.gram-phrases .hz { font-size: 22px; }
 
 .explain { list-style: none; padding: 0; margin: 6px 0 0; text-align: left; }
 .explain li { display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
@@ -1323,8 +1340,10 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .story-line { padding: 8px 0 10px; border-bottom: 1px dashed #dcc9a2; }
 .story-line:last-child { border-bottom: 0; }
 .story-line.speaking { background: rgba(201, 139, 28, .12); border-radius: 8px; }
+.story-qui { display: inline-block; margin-bottom: 2px; font-weight: 700; font-size: 12.5px; color: var(--accent); }
+.story-qui.qui-A { color: color-mix(in srgb, #2f8f8a 75%, var(--ink)); }
 .story-zh { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 0; margin: 0; }
-.sw { display: inline-flex; align-items: flex-end; white-space: nowrap; }
+.story-mot { display: inline-flex; align-items: flex-end; white-space: nowrap; }
 .story-word { display: inline-flex; flex-direction: column; align-items: center; padding: 2px 3px; border-radius: 8px; color: inherit; line-height: 1.15; }
 .story-word:active, .story-word:hover { background: rgba(201, 139, 28, .18); }
 .story-word .hz { font-size: 27px; }

@@ -43,7 +43,7 @@ const CATS = [
 // Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
 const HUBS = {
   'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')]]],
-  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
+  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
   monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
   legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
 };
@@ -258,7 +258,8 @@ const ROUTES = {
   caracteres() { go('logique'); state.logicSec = 'construction'; },
   grammaire() { go('logique'); state.logicSec = 'grammaire'; },
   pinceau() { go('logique'); state.logicSec = 'pinceau'; },
-  histoires() { go('histoires'); state.story = null; },
+  histoires() { go('histoires'); state.story = null; state.lectSec = ''; },
+  dialogues() { go('histoires'); state.story = null; state.lectSec = 'dialogues'; },
   fiches() { go('fiches'); state.fiche = null; },
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },

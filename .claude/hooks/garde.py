@@ -53,8 +53,24 @@ def secrets(texte):
     return sorted(set(t))
 
 
+def sans_son(b):
+    """MP3 : pareil pour les trames de son (MPEG 1 ou 2, couche III). Les étiquettes ID3 et tout ajout sont contrôlés."""
+    i = 10 + sum((x & 127) << 7 * (3 - k) for k, x in enumerate(b[6:10])) if b[:3] == b'ID3' else 0
+    reste = b[:i]
+    while i + 4 <= len(b) and b[i] == 0xFF and b[i + 1] & 0xE6 == 0xE2:
+        v1, d, f = b[i + 1] & 24 == 24, b[i + 2] >> 4, b[i + 2] >> 2 & 3
+        if not 0 < d < 15 or f == 3:
+            break
+        kbps = (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)[d - 1] if v1 else (8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)[d - 1]
+        hz = (44100, 48000, 32000)[f] // (1 if v1 else 2 if b[i + 1] & 24 == 16 else 4)
+        i += (144 if v1 else 72) * kbps * 1000 // hz + (b[i + 2] >> 1 & 1)
+    return reste + b'\n' + b[i:]
+
+
 def sans_pixels(b):
     """WebP : les octets des pixels imitent des e-mails par hasard. On les retire, tout le reste (EXIF, XMP, ajouts) est contrôlé."""
+    if b[:3] == b'ID3' or b[:1] == b'\xff':
+        return sans_son(b)
     if b[:4] != b'RIFF' or b[8:12] != b'WEBP':
         return b
     reste, i = b'', 12
@@ -315,6 +331,9 @@ def test():
     photo = lambda *blocs: sans_pixels(b'RIFF\0\0\0\0WEBP' + b''.join(blocs)).decode('utf-8', 'ignore')
     assert not secrets(photo(bloc(b'VP8 ', mail))), 'des pixels ne sont pas un e-mail'
     assert secrets(photo(bloc(b'VP8 ', b'xyz'), bloc(b'EXIF', mail))) and secrets(photo(bloc(b'ALPH', b'x')) + mail.decode())
+    trame = b'\xff\xf3\x64\xc4' + b'\0' * 9 + mail + b'\0' * (131 - len(mail))  # MPEG 2, 48 kbit/s, 24 kHz : 144 octets
+    son = lambda *x: sans_pixels(b''.join(x)).decode('utf-8', 'ignore')
+    assert not secrets(son(trame, trame)) and secrets(son(b'ID3\4\0\0\0\0\0' + bytes([len(mail)]) + mail, trame)) and secrets(son(trame, b'TAG' + mail)), 'son ignoré, étiquettes contrôlées'
     assert secrets(jwt('service_role')) == ['clé service_role'] and not secrets(jwt('anon'))
     assert not secrets('  "keep a secret": "garder un secret",\nCo-Authored-By: Claude <noreply@anthropic.com>')
     assert not secrets(open(__file__, encoding='utf-8').read()), 'le script se bloquerait lui-même'

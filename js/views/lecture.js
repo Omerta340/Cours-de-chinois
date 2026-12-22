@@ -1,12 +1,13 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
 import { baoFin } from '../bao-fin.js';
-import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, isNew, newTag } from '../data.js';
+import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, SPEAKERS, isNew, newTag } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone, today } from '../store.js';
 import { reward, sealHTML, countAnswer, progressChallenge } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
+import { dialogueById, viewDialogues } from './cours.js';
 import { tx } from '../i18n.js';
 
 const done = load('stories', {});
@@ -16,10 +17,11 @@ const opts = Object.fromEntries(Object.entries(OPT_KEYS).map(([k, key]) => [k, l
 
 const byHanzi = h => WORDS.find(w => w.hanzi === h);
 const ALL = [...STORIES, ...FEUILLETON];
-const storyById = id => ALL.find(s => s.id === id);
+const storyById = id => ALL.find(s => s.id === id) || dialogueById(id);
 const unitsDone = () => LESSONS.filter(l => isLessonDone(l.id)).length;
 // Un chapitre du feuilleton s'ouvre à chaque unité terminée ; une histoire, après son unité
-const unlocked = st => (st.chap ? unitsDone() >= st.chap : isLessonDone(st.lesson));
+// Les dialogues par niveau HSK sont tous ouverts
+const unlocked = st => !!st.hsk || (st.chap ? unitsDone() >= st.chap : isLessonDone(st.lesson));
 // Une histoire récente, débloquée et pas encore lue (étiquette « Nouveau » sur la tuile Histoires)
 export const newStories = () => STORIES.some(st => isNew(st.id) && unlocked(st) && !done[st.id]);
 
@@ -46,7 +48,17 @@ export function storyRowHTML() {
 
 function listHTML() {
   const open = STORIES.filter(unlocked).length;
-  return `
+  const dial = state.lectSec === 'dialogues';
+  const seg = `<div class="subnav"><div class="seg">${[['', tx('Histoires')], ['dialogues', tx('Dialogues')]].map(([id, l]) =>
+    `<button class="${dial === !!id ? 'on' : ''}" data-act="lect-sec" data-id="${id}">${l}</button>`).join('')}</div></div>`;
+  if (dial) return `${seg}
+    <section class="hero">
+      <p class="eyebrow">${tx('对话 · Dialogues')}</p>
+      <h2>${tx('Léa et Wang Ming discutent')}</h2>
+      <p>${tx('Deux dialogues par niveau HSK, lus à deux voix. Touchez un mot pour voir son sens.')}</p>
+    </section>
+    ${viewDialogues(done)}`;
+  return `${seg}
     <section class="hero">
       <p class="eyebrow">${tx('故事 · Lecture')}</p>
       <h2>${tx('Lire de vraies histoires')}</h2>
@@ -118,12 +130,13 @@ function groups(h, py) {
 
 function readerHTML(st) {
   const quiz = state.storyQuiz || (state.storyQuiz = { id: st.id, answers: {} });
-  const lines = st.lines.map(([h, py, fr], i) => (opts.ear ? `
+  const lines = st.lines.map(([h, py, fr, qui], i) => (opts.ear ? `
     <div class="story-line" data-line="${i}">
       <button class="story-ear" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Phrase {n}', { n: i + 1 })}</button>
     </div>` : `
     <div class="story-line" data-line="${i}">
-      <p class="story-zh">${groups(h, py).map((g, j, a) => `<span class="sw">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}" data-prev="${esc(a[j - 1]?.w.hz || '')}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
+      ${qui ? `<small class="story-qui qui-${qui}">${SPEAKERS[qui].name}</small>` : ''}
+      <p class="story-zh">${groups(h, py).map((g, j, a) => `<span class="story-mot">${g.before ? `<span class="hz story-punct">${esc(g.before)}</span>` : ''}<button class="story-word" data-act="story-word" data-hz="${esc(g.w.hz)}" data-py="${esc(g.w.py)}" data-prev="${esc(a[j - 1]?.w.hz || '')}">${opts.py ? `<small>${esc(g.w.py)}</small>` : ''}<span class="hz">${hz(g.w.hz)}</span></button>${g.after ? `<span class="hz story-punct">${esc(g.after)}</span>` : ''}</span>`).join('')}</p>
       <div class="story-tools">${sayBtn(h)}${reportLink(`histoire:${st.id}:${i}`, h, true)}</div>
       ${opts.fr ? `<p class="story-fr">${esc(fr)}</p>` : ''}
     </div>`)).join('');
@@ -146,7 +159,7 @@ function readerHTML(st) {
   return `
     <div class="lesson-head">
       <button class="ghost-x" data-act="story-close" aria-label="${tx('Retour')}">${icon('back')}</button>
-      <div><small class="muted">${st.chap ? tx('Le voyage de Xiaoming · chapitre {n}', { n: st.chap }) : tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
+      <div><small class="muted">${st.hsk ? `HSK ${st.hsk} · ${tx('Dialogue')}` : st.chap ? tx('Le voyage de Xiaoming · chapitre {n}', { n: st.chap }) : tx('Lecture')}</small><h2>${st.title} <span class="hz-inline">${hz(st.zh)}</span></h2></div>
     </div>
     <div class="story-bar">
       ${opts.ear ? '' : `<button class="chip ${opts.py ? 'on' : ''}" data-act="story-opt" data-k="py">${tx('Pinyin')}</button>
@@ -154,13 +167,13 @@ function readerHTML(st) {
       <button class="chip ${opts.ear ? 'on' : ''}" data-act="story-opt" data-k="ear" aria-pressed="${opts.ear}">${tx('Écoute seule')}</button>
       <button class="chip" data-act="story-play">${icon('play')} ${tx('Tout écouter')}</button>
     </div>
-    ${opts.ear ? `<p class="muted small">${tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
+    ${opts.ear ? `<p class="muted small">${st.hsk ? tx('Le texte est caché : écoutez le dialogue, puis répondez aux questions.') : tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
     ${st.img ? `<img class="feuil-img" src="art/recits/${st.img}.webp" alt="" decoding="async">` : ''}
     <div class="story-paper">${lines}</div>
     <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>
     ${st.quiz.every((_, i) => quiz.answers[i] !== undefined) ? (st.quiz.every(([, g], i) => quiz.answers[i] === g)
-      ? `<p class="pass center">${art('lanterne')} ${opts.ear ? tx('Bravo, histoire comprise à l’oreille !') : tx('Bravo, histoire comprise !')}</p>`
+      ? `<p class="pass center">${art('lanterne')} ${st.hsk ? tx('Bravo, dialogue compris !') : opts.ear ? tx('Bravo, histoire comprise à l’oreille !') : tx('Bravo, histoire comprise !')}</p>`
       : `<div class="row-center"><button class="btn small" data-act="story-retry">${tx('Réessayer')}</button></div>`) : ''}`;
 }
 
@@ -212,6 +225,7 @@ export const lectureActions = {
     rerender(false);
     window.scrollTo(0, 0);
   },
+  'lect-sec'(el) { state.lectSec = el.dataset.id; rerender(false); },
   'story-retry'() { state.storyQuiz = null; rerender(); },
   'story-close'() { state.story = null; rerender(false); },
   'story-opt'(el) {

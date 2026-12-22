@@ -1,6 +1,7 @@
-import { CHAR_TYPES, RADICALS, GRAMMAR } from '../data.js';
-import { esc, sayBtn, hz, showHz, pinyinHTML, pinyinText, state, rerender, save } from '../core.js';
+import { CHAR_TYPES, RADICALS } from '../data.js';
+import { esc, hz, showHz, pinyinHTML, pinyinText, state, rerender, save } from '../core.js';
 import { viewPinceau } from './pinceau.js';
+import { viewGrammaire } from './cours.js';
 import { tx } from '../i18n.js';
 
 export function viewLogique() {
@@ -46,24 +47,7 @@ export function viewLogique() {
   } else if (state.logicSec === 'pinceau') {
     body = viewPinceau();
   } else {
-    body = `
-      <section class="hero">
-        <p class="eyebrow">${tx('La logique de la phrase')}</p>
-        <h2>${tx('Une grammaire étonnamment simple')}</h2>
-        <p>${tx('Ni conjugaison, ni accord, ni genre : l’ordre des mots fait presque tout.')}</p>
-      </section>
-      <div class="stack">
-        ${GRAMMAR.map((g, i) => `
-          <div class="card grammar">
-            <h4><span class="step">${i + 1}</span>${g.title}</h4>
-            <p>${g.text}</p>
-            ${g.ex.map(([h, py, fr]) => `
-              <div class="sentence">
-                <div><span class="hz">${hz(h, py)}</span><br>${pinyinHTML(py)}<br><span class="muted small">${fr}</span></div>
-                ${sayBtn(h)}
-              </div>`).join('')}
-          </div>`).join('')}
-      </div>`;
+    body = viewGrammaire();
   }
   return seg + body;
 }

@@ -214,7 +214,7 @@ export function clearError(key) {
 // Clé d'une question : le mot (vrai mot du vocabulaire) ou la phrase
 export function errorKey(q) {
   if (q.word && WMAP.has(q.word.id)) return q.word.id;
-  if (q.h) return `s:${q.h}`;
+  if (q.h && !q.cours) return `s:${q.h}`; // les phrases des cours par niveau ne sont pas dans « Mes erreurs »
   return null;
 }
 

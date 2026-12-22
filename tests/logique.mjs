@@ -225,6 +225,26 @@ await test('village : chaque marchand, passant et client a sa planche, son tabli
   for (const i of images) assert.ok(index.includes(i) && fs.existsSync(`art/${i}`), i);
 });
 
+await test('cours par niveau : pinyin, exercices, voix et traductions de chaque phrase', async () => {
+  const fs = await import('node:fs'), { GRAMMAIRE, DIALOGUES_HSK } = await import('../js/cours.js'), { segment } = await import('../js/pinyin.js'), { HAS_VOIX, HAS_AUDIO } = await import('../js/audio-index.js');
+  const pts = Object.values(GRAMMAIRE).flat(), textes = [], han = t => [...t].filter(c => /\p{Script=Han}/u.test(c)).join('');
+  const phrases = [...pts.flatMap(g => g.ex), ...DIALOGUES_HSK.flatMap(d => d.lines)];
+  assert.ok(pts.length >= 60 && DIALOGUES_HSK.length === 12);
+  for (const [h, py, fr] of phrases) {
+    assert.equal(segment(h, py).map(w => w.hz).join(''), han(h), `pinyin de ${h}`);
+    assert.ok(HAS_VOIX.has(h) || HAS_AUDIO.has(h), `voix de ${h}`);
+    textes.push(fr);
+  }
+  for (const g of pts) {
+    const [i, trou, mots] = g.trou, [k, faux] = g.faux;
+    assert.equal(trou.replaceAll('＿', mots[0][0]), g.ex[i][0], g.title);
+    assert.equal(new Set(mots.map(m => m[0])).size, 3); assert.ok(faux && faux !== g.ex[k][0], g.title);
+    textes.push(g.title, g.text);
+  }
+  for (const d of DIALOGUES_HSK) { assert.ok(d.lines.length >= 10); textes.push(d.title, ...d.quiz.flatMap(([q, bon, mauvais]) => { assert.equal(new Set([bon, ...mauvais]).size, 3); return [q, bon, ...mauvais]; })); }
+  for (const l of ['en', 'es', 'de']) { const dico = (await import(`../js/i18n/${l}-cours.js`)).default; assert.deepEqual(textes.filter(t => !dico[t]), [], l); }
+});
+
 await test('chaque mascotte a son cri', async () => {
   const fx = (await import('node:fs')).readFileSync('js/fx.js', 'utf8');
   const { ANIMAUX } = await import('../js/tresors.js');
