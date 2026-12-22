@@ -29,12 +29,10 @@ const CATS = [
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
     ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux, jeu de rôle et duels')],
-    ['parler', 'panda', tx('Parler avec Bao'), tx('Une conversation libre en chinois')],
     ['monde', 'jardin', tx('Mon monde'), tx('Jardin, village et signe chinois')],
   ] },
   { id: 'voyage', title: tx('Voyage'), items: [
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, phrases de survie')],
-    ['oeil', 'photo', tx('L’œil de Bao'), tx('Un menu ou un panneau traduit en photo')],
     ['carte', null, tx('Carte et villes de Chine'), tx('16 villes, lieux et plats')],
   ] },
   { id: 'culture', title: tx('Culture'), items: [
@@ -252,9 +250,9 @@ export function onExploreSearch(el) {
   res.innerHTML = el.value ? resultsHTML(el.value) : '';
 }
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.bao = null; };
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; };
 // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.tab = 'explorer'; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.bao = null; state[key] = value; state.pageTab = 'explorer'; };
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -268,10 +266,8 @@ const ROUTES = {
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   hsk() { page('hskp', true); },
-  parler() { page('bao', 'parler'); },
-  oeil() { page('bao', 'oeil'); },
   minijeux() { go('jeux'); state.game = null; state.quiz.session = null; },
-  examens() { page('examp', true); },
+  examens() { state.tab = 'explorer'; page('examp', true); },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
   histoire() { page('hist', { sec: 'histoire', id: null }); },

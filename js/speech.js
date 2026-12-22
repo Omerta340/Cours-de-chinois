@@ -63,7 +63,7 @@ export function listen(target, targetPy) {
       const alts = [...e.results[0]].map(a => clean(a.transcript));
       const goal = clean(target);
       const ok = alts.some(a => a === goal || a.includes(goal) || samePronunciation(a, goal, targetPy));
-      resolve({ ok, heard: alts[0] || '', brut: e.results[0][0].transcript });
+      resolve({ ok, heard: alts[0] || '' });
     };
     r.onerror = e => { if (done) return; done = true; clearTimeout(timer); reject(new Error(e.error || 'error')); };
     r.onend = () => { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, heard: '' }); };

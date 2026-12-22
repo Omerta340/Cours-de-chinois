@@ -38,21 +38,6 @@ async function token() {
   return mailSession().access;
 }
 
-/* ---------- Bao en ligne (supabase/functions/bao) ---------- */
-
-// Renvoie la réponse de Bao, ou { erreur: 'session' | 'limite' | 'refus' | 'ia' | 'reseau' }
-export async function demandeBao(body) {
-  try {
-    const res = await fetch(`${S.url.replace(/\/+$/, '')}/functions/v1/bao`, {
-      method: 'POST', signal: AbortSignal.timeout(130000), body: JSON.stringify(body),
-      headers: { apikey: S.cle, 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
-    });
-    const r = await res.json();
-    if (r.erreur === 'session') signOut();
-    return res.ok || r.erreur ? r : { erreur: 'ia' };
-  } catch (e) { return { erreur: e.message === 'session' ? 'session' : 'reseau' }; }
-}
-
 /* ---------- La progression, en un seul texte ---------- */
 
 const SKIP = new Set(['cloud', 'mailSess', 'rappel', 'amisSync', 'amiPublished', 'duels', 'duelsNoms']); // propres à l'appareil ou recopiés du serveur
