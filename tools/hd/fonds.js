@@ -28,7 +28,7 @@ export function nuage(boules, seed, e = 7) {
 
 /* ---------- Montagnes au lavis ---------- */
 // d : la silhouette (chemin SVG) ; cs : de l'ombre à la lumière ; brume : couleur du pied ; h : hauteur sur laquelle elle se dissout
-function montagne(g, d, { cs, brume, h = 60, seed = 1, neige = 0, plis = 13, relief = 1, fin = 0.12, arbres = null, pics = 8 }) {
+export function montagne(g, d, { cs, brume, h = 60, seed = 1, neige = 0, plis = 13, relief = 1, fin = 0.12, arbres = null, pics = 8 }) {
   const n = bruit(seed), w = bruit(seed + 40), m = masqueDe(g.cadre, g.e, c => { c.fillStyle = '#000'; c.fill(new Path2D(d)); });
   const [x0, y0, W, H] = g.cadre, N = g.canvas.width, brut = new Float32Array(N).fill(1e4), top = new Float32Array(N).fill(1e4), pente = new Float32Array(N);
   for (let i = 0; i < N; i++) { const x = x0 + (i + 0.5) / g.e; for (let y = y0; y < y0 + H; y += 1 / g.e) if (m(x, y) > 0.5) { brut[i] = y; break; } }

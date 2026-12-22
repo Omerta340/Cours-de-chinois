@@ -560,10 +560,10 @@ export const DECOR_BRANCH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 
   ${petal(60, 120, 20)}${petal(92, 140, -30)}${petal(150, 112, 40, PINK2)}${petal(30, 140, 10)}${petal(120, 160, -10, PINK2)}
   ${lanternInk(118, 92)}${lanternInk(78, 102, 0.8)}</svg>`;
 
-export const DECOR_MOUNTAINS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice">${DEFS}
-  ${wash('M0 92L40 58l26 18l48-46l44 40l30-22l52 38l40-30l50 34l30-14l40 22V130H0z', INDIGO2, 0.45)}
-  ${wash('M0 130V104l50-26l36 20l44-30l52 40l34-16l60 30l48-26l76 36v-2z', PINK2, 0.6)}
-  ${wash('M0 130v-14l70-18l46 16l60-14l70 18l64-10l90 22z', CRIMSON, 0.35)}</svg>`;
+// (morceaux « data-peint » : voir tools/hd/villes.js)
+export const DECOR_MOUNTAINS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130">${[
+    ['M0 130V92L40 58l26 18l48-46l44 40l30-22l52 38l40-30l50 34l30-14l40 22V130z', '#8fa0c4', 74], ['M0 130V104l50-26l36 20l44-30l52 40l34-16l60 30l48-26l76 36v-2z', '#d9a0b4', 52], ['M0 130v-14l70-18l46 16l60-14l70 18l64-10l90 22z', '#b8607a', 40],
+  ].map(([d, c, h]) => `<g data-peint="mont" data-o='${JSON.stringify({ d, c, h, pics: 6 })}'/>`).join('')}</svg>`;
 
 // Grain du papier (motif répété)
 export const PAPER_GRAIN = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="p" x="0" y="0"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .55 -.18"/></filter><rect width="160" height="160" filter="url(#p)"/></svg>`;
