@@ -950,7 +950,8 @@ body::before {
 .fiche-all > span:nth-child(2) { flex: 1; }
 .fiche-all .ic { color: var(--accent); }
 .fiche-all:disabled { opacity: .5; }
-.fiche-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fiche-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fiche-title { hyphens: auto; overflow-wrap: anywhere; } /* longs mots allemands */
 .fiche-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px;
   border-radius: 6px; color: #3b2a12; min-height: 132px;

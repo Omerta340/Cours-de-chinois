@@ -288,12 +288,12 @@ await test('chaque musique a sa partition, et chaque voix dure exactement la bou
   assert.deepEqual(fautes(), []);
 });
 
-await test('série HSK 3 à 5 : 15 mots par unité, deux phrases par partie, pinyin et voix de chaque réplique', async () => {
+await test('série HSK 3 à 6 : 15 mots par unité, deux phrases par partie, pinyin et voix de chaque réplique', async () => {
   const { LESSONS, ROUTE, DIALOGUES, THEMES } = await import('../js/data.js'), { unitWords, partSentences } = await import('../js/serie.js');
   const { HAS_VOIX } = await import('../js/audio-index.js'), { CITIES } = await import('../js/views/carte.js');
   assert.deepEqual(ROUTE.map(l => l.id), CITIES.map(c => c[0])); // une ville par unité de la route
-  // Chaque liste HSK 4 et 5 est rattachée à une unité : ses mots arrivent ensuite dans les révisions
-  assert.deepEqual(LESSONS.filter(l => l.hsk > 3).flatMap(l => [l.theme, ...(l.plus || [])]).sort(), THEMES.map(t => t.id).filter(id => /^h[45]-/.test(id)).sort());
+  // Chaque liste HSK 4 à 6 est rattachée à une unité : ses mots arrivent ensuite dans les révisions
+  assert.deepEqual(LESSONS.filter(l => l.hsk > 3).flatMap(l => [l.theme, ...(l.plus || [])]).sort(), THEMES.map(t => t.id).filter(id => /^h[456]-/.test(id)).sort());
   for (const u of LESSONS.filter(l => l.hsk)) {
     assert.equal(new Set(unitWords(u).map(w => w.id)).size, 15, u.id);
     partSentences(u).forEach((p, i) => assert.ok(p.phrase && p.ordre, `${u.id}, partie ${i + 1}`));

@@ -413,7 +413,7 @@ export function viewApprendre() {
   const run = currentRun() || (state.run?.ended ? state.run : null);
   if (run && state.runOpen) return runHTML(run);
   const next = nextStep();
-  // D'abord la route (16 unités), puis HSK 3 à 5 : le compteur suit l'étape en cours
+  // D'abord la route (16 unités), puis HSK 3 à 6 : le compteur suit l'étape en cours
   const vues = ETAPES.filter(e => unitOpen(e[0])).reverse(), [etape] = vues, hsk = etape[0].hsk;
   const done = etape.filter(u => isLessonDone(u.id)).length;
   const listeHTML = e => {
