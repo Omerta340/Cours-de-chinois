@@ -1527,6 +1527,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 
 /* Confettis et dragon */
 .meteo-canevas { position: absolute; z-index: 1; pointer-events: none; }
+.rep-canevas { position: fixed; left: 0; top: 0; z-index: 89; pointer-events: none; } /* trait doré ou goutte d'encre sur la réponse (js/reponse.js) */
 .fx-canevas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
 .fx-dragon { position: fixed; z-index: 91; top: 28%; left: -140px; pointer-events: none; animation: dragonFly 2.5s ease-in-out forwards; font-size: 0; }
 .fx-dragon img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }

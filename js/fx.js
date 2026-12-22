@@ -2,6 +2,7 @@
 import { settings, art } from './core.js';
 import { playVictory, prepareVictories } from './victoire.js';
 import { confettis, petales, lanternes, petards } from './particules.js';
+import { reponse } from './reponse.js';
 
 /* ---------- Sons ---------- */
 
@@ -140,6 +141,7 @@ const SOUNDS = {
 };
 
 export function sfx(name) {
+  if (name === 'ok' || name === 'ko') requestAnimationFrame(() => reponse(name)); // la page montre la réponse dans la foulée
   if (settings.sfx === false) return;
   try { SOUNDS[name]?.(); } catch { /* audio indisponible */ }
 }
