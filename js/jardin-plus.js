@@ -1,5 +1,7 @@
 // Éléments de jardin supplémentaires (dessinés en couleurs vives, comme ceux de jardin-dessins.js).
 // Chaque dessin est centré sur son point d'ancrage : le pied de l'élément, au sol.
+import { piece, neige } from './hd.js';
+
 const ombre = (rx = 10) => `<ellipse cx="0" cy="1" rx="${rx}" ry="2" fill="url(#gv-ombre)"/>`;
 const yeux = (x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="#1a1a1a"/><circle cx="${x + 0.3}" cy="${y - 0.3}" r=".3" fill="#fff"/>`;
 
@@ -66,14 +68,7 @@ function hirondelles() {
   const o = (x, y, k, r) => `<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><path d="M0 0C-5 -5 -11 -3 -15 2C-9 0 -5 1 0 3C5 1 9 0 15 2C11 -3 5 -5 0 0z" fill="#26324a"/><path d="M0 1C-1 5 -4 9 -8 11M0 1C1 5 4 9 8 11" stroke="#26324a" stroke-width="1.4" fill="none"/><circle cx="0" cy="1" r="2.6" fill="#f4f0e6"/></g>`;
   return `<g class="gd-bob">${o(0, 0, 1, -6)}${o(24, 14, .8, 4)}${o(-22, 18, .7, -2)}</g>`;
 }
-function cerisier() {
-  const f = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2dc"/>`;
-  return `${ombre(18)}<path d="M-3 0C-2 -12 -5 -22 -9 -34M3 0C2 -12 4 -20 9 -30M-1 -18C4 -26 6 -34 4 -44" stroke="#6e4020" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-    <g>${f(-16, -40, 11)}${f(0, -50, 13)}${f(16, -40, 11)}${f(-6, -34, 10)}${f(10, -32, 9)}</g>
-    <g fill="#fff0f6" opacity=".9"><circle cx="-8" cy="-46" r="4"/><circle cx="8" cy="-52" r="4"/><circle cx="14" cy="-38" r="3.4"/><circle cx="-18" cy="-38" r="3.4"/></g>
-    <g fill="#ff9cc2"><circle cx="-12" cy="-30" r="1.4"/><circle cx="12" cy="-28" r="1.4"/><circle cx="2" cy="-40" r="1.4"/></g>
-    <path d="M-8 4l2 -1M6 3l3 -1M-2 5l2 0" stroke="#ffc2dc" stroke-width="2" stroke-linecap="round"/>`;
-}
+const cerisier = ({ season }) => `${ombre(18)}${piece('cerisier', `-${season}`)}`;
 function narcisses() {
   const t = (x, h, k) => `<path d="M${x} 0C${x} -${h * .4} ${x + k} -${h * .7} ${x + k} -${h}" stroke="#4cb878" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${x} -2C${x - 6} -${h * .5} ${x - 8} -${h * .8} ${x - 7} -${h + 2}" stroke="#7fd68a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     <g transform="translate(${x + k} -${h + 4})"><g fill="#fff" stroke="#dfe9e0" stroke-width=".4">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-4" rx="2.8" ry="4" transform="rotate(${a})"/>`).join('')}</g><circle r="2.6" fill="#ffd84a"/><circle r="1.2" fill="#ff9a2a"/></g>`;
@@ -93,14 +88,7 @@ function puits() {
     <path d="M-17 -34q17 -10 34 0q-17 -4 -34 0z" fill="url(#gv-tuile)"/><path d="M-3 -33v12" stroke="#6e4020" stroke-width="1"/>
     <path d="M-5 -21h4v5h-4z" fill="#a8703f"/><path d="M-12 -34h24" stroke="#6e4020" stroke-width="2"/>`;
 }
-function paifang() {
-  return `${ombre(22)}<path d="M-20 0V-34M20 0V-34M0 0V-40" stroke="#c7302a" stroke-width="4" stroke-linecap="round"/>
-    <path d="M-24 -34h48" stroke="#a8261f" stroke-width="3.4"/><path d="M-20 -26h40" stroke="#ffe07a" stroke-width="1.4"/>
-    <path d="M-26 -36q26 -10 52 0q-4 -1 -6 -2l-4 -3q-16 -4 -32 0l-4 3q-3 1 -6 2z" fill="url(#gv-tuile)"/>
-    <path d="M-8 -44q8 -9 16 0q-8 -2 -16 0z" fill="url(#gv-tuile)"/><rect x="-8" y="-40" width="16" height="6" fill="#e2503a"/>
-    <text y="-35.2" text-anchor="middle" font-size="5.2" fill="#ffe07a" font-family="serif">福</text>
-    <path d="M-23 -36l-2 3M23 -36l2 3" stroke="#155c57" stroke-width="1.4" stroke-linecap="round"/>`;
-}
+const paifang = ({ season }) => `${piece('bati-paifang', neige(season))}<text y="-40" text-anchor="middle" font-size="6" fill="#ffe07a" font-family="serif">福</text>`;
 function crapaud() {
   return `${ombre(11)}<ellipse cx="0" cy="-7" rx="11" ry="7.4" fill="url(#gv-or)"/>
     <path d="M-10 -3q-3 3 -6 3h-3M10 -3q3 3 6 3h3" stroke="#d99a22" stroke-width="3" fill="none" stroke-linecap="round"/>

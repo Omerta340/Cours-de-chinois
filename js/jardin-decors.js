@@ -2,6 +2,7 @@
 // Même jardin, mêmes plantes : seuls les montagnes du fond et deux monuments changent
 // (l'un derrière l'étang, l'autre derrière le bosquet). Dessinés comme le reste du rouleau, en SVG.
 import { at, toit, LOIN, loin } from './jardin-dessins.js';
+import { hd } from './hd.js';
 
 const f = n => +n.toFixed(1);
 function rnd(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
@@ -479,9 +480,9 @@ export function decorLayer(id, season, time) {
   const r = rnd(id.length * 7 + 3);
   const rue = (xs, from) => (d.rue ? xs.map((x, i) => at(x, B, d.rue(ctx, i + from, r), f(0.85 + r() * 0.3))).join('') : '');
   return {
-    range: d.range ? d.range(season) : null,
-    marks: `${d.mur ? d.mur(ctx) : ''}${rue(ARRIERE, 0)}${(d.ciel || []).map(([x, y, k]) => mouette(x, y, k)).join('')}${a.svg}${b.svg}`,
-    front: rue(AVANT, ARRIERE.length),
+    range: d.range ? hd(d.range(season)) : null,
+    marks: hd(`${d.mur ? d.mur(ctx) : ''}${rue(ARRIERE, 0)}${(d.ciel || []).map(([x, y, k]) => mouette(x, y, k)).join('')}${a.svg}${b.svg}`),
+    front: hd(rue(AVANT, ARRIERE.length)),
     glows: [...a.glows, ...b.glows],
   };
 }

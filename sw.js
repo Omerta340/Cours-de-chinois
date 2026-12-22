@@ -1,5 +1,5 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-40faa74caa';
+const CACHE = 'zhongwen-bc46b83a50';
 // Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
 const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
@@ -23,11 +23,12 @@ self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // Toujours la version du serveur (jamais une copie intermédiaire du navigateur)
-    const fresh = async u => { const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw new Error(u); return r; };
+    const fresh = async (u, encore = 1) => { try { const r = await fetch(u, { cache: 'reload' }); if (!r.ok) throw new Error(u); return r; } catch (e) { if (!encore) throw e; return fresh(u, 0); } };
     const list = await fresh('./versions.json'), next = await list.clone().json();
     const { old, prev } = await previous();
     const files = Object.entries(next).filter(([f]) => !otherLang(f));
-    await Promise.all(files.map(async ([f, h]) => c.put(f, (prev[f] === h && await old.match(f)) || await fresh(f))));
+    // Seize à la fois (plus de 2 000 fichiers), avec un second essai
+    await Promise.all(Array.from({ length: 16 }, async () => { for (let e; (e = files.pop());) { const [f, h] = e; await c.put(f, (prev[f] === h && await old.match(f)) || await fresh(f)); } }));
     await Promise.all(Object.keys(next).filter(otherLang).map(f => c.delete(f)));
     await c.put('./versions.json', list); // en dernier : une installation interrompue ne sert jamais de « version d'avant »
     await self.skipWaiting();

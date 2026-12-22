@@ -13,7 +13,7 @@ import { PLATS } from '../cuisine.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
 import { currentFete } from '../fetes.js';
-import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, grain, meteo, feuillesSol } from '../jardin-dessins.js';
+import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, meteo, feuillesSol } from '../jardin-dessins.js';
 import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
 import { tx } from '../i18n.js';
 
@@ -129,7 +129,7 @@ function rentOfDay() {
 }
 
 const fmtPrice = v => `${Math.floor(v)}${v % 1 ? ',5' : ''} ¥`;
-const keeperOf = s => (s.k ? keeper(s.k[0], s.k[1], s.k[2] || '') : ''); // les étals dessinent leur marchand
+export const keeperOf = s => (s.k ? keeper(s.k[0], s.k[1], s.k[2] || '') : ''); // les étals dessinent leur marchand
 
 /* ---------- La rue ---------- */
 
@@ -165,13 +165,15 @@ function streetSVG() {
   const avant = rueAvant(season, VW, ctx.lit);
   lights.push(...avant.lumieres);
   // Lueurs des lanternes, posées au-dessus de la teinte du soir et de la nuit
-  const glows = ctx.lit ? `<g pointer-events="none">${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].map(lueur).join('')}</g>` : '';
+  const glows = ctx.lit ? `<g pointer-events="none">${SHOPS.map((s, i) => (has(s.id) ? clarte(SLOT(i), BASE + 12, 50, 16) + clarte(SLOT(i), BASE - 28, 24, 30) : '')).join('')}${[...lights.map(([x, y]) => glow(x, y, 11)), ...fx.glows.map(([x, y, r]) => glow(x * VW / W, y, r))].map(lueur).join('')}</g>` : '';
   const wide = s => `<g transform="scale(${VW / W} 1)">${s}</g>`; // décor du jardin (largeur W) étiré à la rue
   return `<svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" data-saison="${season}" viewBox="0 ${Y0} ${VW} ${Y1 - Y0}" role="img" aria-label="${tx('Mon village : {n} boutiques sur {total}', { n: count(), total: SHOPS.length })}">
-    ${wide(cielHaut(time))}<rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${avant.body}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 296)}${fx.front}${wide(overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0))}${glows}<g pointer-events="none">${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]], Y0, Y1 - Y0))}</g>${grain(VW, Y0, Y1 - Y0)}</svg>`;
+    ${wide(cielHaut(time))}<rect width="${VW}" height="${H}" fill="url(#gv-ciel-${time})"/>${sky(time)}${wide(far(season) + brumeLoin(time) + hills(season) + brumeLoin(time, 0.45) + fx.sky)}${street(season)}${avant.body}${rueFond(SHOPS.map(s => has(s.id) && s.id), ctx.lit)}<g id="vg-boutiques">${parts}</g>${rueVivante(time, weather)}${feuillesSol(season, VW, 226, 296)}${fx.front}${wide(overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0))}${glows}<g pointer-events="none">${wide(meteo(time, weather, [FLAQUES[0][0] * W / VW, FLAQUES[0][1], FLAQUES[0][2] * W / VW, FLAQUES[0][3]], Y0, Y1 - Y0))}</g></svg>`;
 }
 
 const lueur = (g, i) => `<g class="gd-glow" style="--delay:-${(i * 0.37).toFixed(2)}s">${g}</g>`; // lueurs qui vacillent, décalées
+
+const clarte = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#gv-lueur)" opacity=".85"/>`; // la lumière chaude d'une maison sur les pavés et le mur
 
 // Le marché de nuit : toujours la nuit, des lampions au-dessus des étals
 const NSLOT = i => 140 + i * 264, NK = 1.4, NY = BASE + 24; // étals agrandis, posés sur la chaussée
@@ -184,7 +186,7 @@ function nightSVG() {
   const avant = rueAvant(season, W, true);
   const glows = [...NIGHT.flatMap((s, i) => shopLights(s.id).map(([x, y]) => glow(NSLOT(i) + x * NK, NY + y * NK, 14))), ...lamps.glows.map(([x, y, r]) => glow(x, y, r)), ...avant.lumieres.map(([x, y]) => glow(x, y, 11))].map(lueur).join('');
   return `<svg class="garden-svg" data-heure="nuit" viewBox="0 ${Y0} ${W} ${Y1 - Y0}" role="img" aria-label="${tx('Le marché de nuit')}">
-    ${cielHaut('nuit')}${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${avant.body}${parts}${overlay('nuit', Y0, Y1 - Y0)}${lumiere('nuit', Y0, Y1 - Y0)}<g pointer-events="none">${glows}</g>${grain(W, Y0, Y1 - Y0)}</svg>`;
+    ${cielHaut('nuit')}${sky('nuit')}${far(season)}${brumeLoin('nuit')}${hills(season)}${lamps.body}${street(season)}${avant.body}${overlay('nuit', Y0, Y1 - Y0)}${lumiere('nuit', Y0, Y1 - Y0)}<g pointer-events="none">${NIGHT.map((_, i) => clarte(NSLOT(i), NY + 8, 150, 46) + clarte(NSLOT(i), NY - 74, 120, 84)).join('')}</g>${parts}<g pointer-events="none">${glows}</g></svg>`;
 }
 
 // Petit tableau d'une boutique (ou de son terrain) pour sa carte

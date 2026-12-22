@@ -53,6 +53,19 @@ def secrets(texte):
     return sorted(set(t))
 
 
+def sans_pixels(b):
+    """WebP : les octets des pixels imitent des e-mails par hasard. On les retire, tout le reste (EXIF, XMP, ajouts) est contrôlé."""
+    if b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+        return b
+    reste, i = b'', 12
+    while i + 8 <= len(b):
+        fin = i + 8 + int.from_bytes(b[i + 4:i + 8], 'little')
+        if b[i:i + 4] not in (b'VP8 ', b'VP8L', b'ALPH'):
+            reste += b[i:fin] + b'\n'
+        i = fin + fin % 2
+    return reste + b[i:]
+
+
 def compte(f):
     if not os.path.isfile(f) or f.lower().endswith(IMAGES):
         return None
@@ -236,7 +249,8 @@ def envoi(e):
     for f in filter(None, git('ls-files', '--others', '--exclude-standard', '-z').split('\0')):
         p = os.path.join(ROOT, f)
         if os.path.getsize(p) < 2_000_000:
-            textes[f] = open(p, encoding='utf-8', errors='ignore').read()
+            with open(p, 'rb') as h:
+                textes[f] = sans_pixels(h.read()).decode('utf-8', 'ignore')
     trouve = [f'{f} : {", ".join(s)}' for f, t in textes.items() if (s := secrets(t))]
     if trouve:
         return 'Envoi bloqué, secret possible :\n' + '\n'.join(trouve[:10]) + '\nRetire-le (ou corrige le motif dans .claude/hooks/garde.py si fausse alerte).'
@@ -296,6 +310,11 @@ def test():
     assert secrets('const k = "' + 'A' * 43 + '";') == ['clé VAPID privée ?']
     assert secrets('CRON_SECRET = "' + 'x9' * 8 + '"') == ['mot de passe ou secret']
     assert secrets('mail: ab.cd' + '@' + 'gmail.com') == ['e-mail ab…@gmail.com']
+    bloc = lambda nom, x: nom + len(x).to_bytes(4, 'little') + x + b'\0' * (len(x) % 2)
+    mail = b'ab.cd' + b'@' + b'gmail.com'
+    photo = lambda *blocs: sans_pixels(b'RIFF\0\0\0\0WEBP' + b''.join(blocs)).decode('utf-8', 'ignore')
+    assert not secrets(photo(bloc(b'VP8 ', mail))), 'des pixels ne sont pas un e-mail'
+    assert secrets(photo(bloc(b'VP8 ', b'xyz'), bloc(b'EXIF', mail))) and secrets(photo(bloc(b'ALPH', b'x')) + mail.decode())
     assert secrets(jwt('service_role')) == ['clé service_role'] and not secrets(jwt('anon'))
     assert not secrets('  "keep a secret": "garder un secret",\nCo-Authored-By: Claude <noreply@anthropic.com>')
     assert not secrets(open(__file__, encoding='utf-8').read()), 'le script se bloquerait lui-même'

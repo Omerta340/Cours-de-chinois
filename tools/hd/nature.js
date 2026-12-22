@@ -1,0 +1,153 @@
+// Le sol du jardin (herbe, eau, pierres, chemin) et les plantes. Coordonnées du dessin (js/jardin-dessins.js).
+import { alea, borne, lisse, bruit, fbm, cretes, mele, rampe, toile, pixels, calque2, masqueDe, brin, feuille, branche, feuillage, pierre } from './peintre.js';
+import { FEUILLES } from './fonds.js';
+import { CADRES } from '../../js/hd.js';
+
+const W = 1600, prof = y => 0.6 + (Math.min(360, Math.max(110, y)) - 120) / 240;
+const HERBE = {
+  printemps: ['#3a7a38', '#5c9c40', '#88bd4c', '#b5d766', '#e4f0a0'], ete: ['#2a5f30', '#477f38', '#6fa342', '#a0c452', '#d8e088'],
+  automne: ['#6e5a24', '#97802f', '#bfa445', '#dcc76a', '#f3e6a4'], hiver: ['#b4c6da', '#d3dfec', '#e9f0f7', '#f7fafd', '#ffffff'],
+};
+const FLEURS = { printemps: ['#ff8fb8', '#ffffff', '#ffd84a', '#c9a0ff'], ete: ['#ffd84a', '#ffffff', '#ff8a5a', '#a98cff'], automne: ['#ffb347', '#e8663a', '#fff1c2'] };
+
+const tachesFeuille = (g, r, x, y, k) => { for (let i = 0; i < 4; i++) feuille(g, x + (r() - 0.5) * 9 * k, y + (r() - 0.5) * 3 * k, r() * 3, 3.2 * k, 1.5 * k, rampe(['#a8481d', '#e08a2a', '#f4c04a'], r())); };
+// Petite fleur des champs, vue de trois quarts
+function fleurette(g, r, x, y, k, c, tige) {
+  const h = (3.4 + r() * 2.6) * k;
+  brin(g, x, y, -1.57 + (r() - 0.5) * 0.4, h, 0.7 * k, tige, 0.1);
+  const fx = x, fy = y - h, n = 5 + (r() * 2 | 0);
+  for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r(); feuille(g, fx + Math.cos(a) * 1.1 * k, fy + Math.sin(a) * 0.75 * k, Math.atan2(Math.sin(a) * 0.7, Math.cos(a)), 2 * k, 1.1 * k, mele(c, '#ffffff', r() * 0.35)); }
+  g.fillStyle = '#e9a92c'; g.beginPath(); g.ellipse(fx, fy, 0.6 * k, 0.45 * k, 0, 0, 7); g.fill();
+}
+// Une dalle plate : le dessus grenu et éclairé, la tranche sombre
+export function dalle(g, x, y, rx, ry, seed, neige) {
+  const n = bruit(seed), m = 1.3;
+  calque2(g, [x - rx * 1.5, y - ry * 2, rx * 3, ry * 5], c => { c.fillStyle = 'rgba(20,35,20,.45)'; c.beginPath(); c.ellipse(x + rx * 0.06, y + ry * 0.55, rx * 1.1, ry * 1.05, 0, 0, 7); c.fill(); }, rx * 0.06);
+  for (const [dy, bas] of [[ry * 0.34, true], [0, false]]) {
+    const c = toile([x - rx * m, y - ry * m * 1.4, rx * 2 * m, ry * 2 * m * 1.4], g.e);
+    pixels(c, (px, py) => {
+      const u = (px - x) / rx, v = (py - y) / ry, a = Math.atan2(v, u), q = Math.hypot(u, v) / (1 + 0.1 * n(Math.cos(a) * 1.7, Math.sin(a) * 1.7 + 4));
+      if (q > 1.04) return null;
+      const b = fbm(n, px / rx * 3, py / rx * 5, 4), l = bas ? 0.05 : 0.62 - 0.12 * v - 0.1 * u + 0.5 * b + 0.25 * lisse(0.8, 0.96, q) * (v < 0 ? 1 : -1);
+      let k = rampe(['#6f6552', '#a3957a', '#cbbd9d', '#e8dcc0', '#fbf4e0'], l);
+      if (neige && !bas) k = mele(k, '#f6f9fd', lisse(-0.25, 0.1, b + 0.12));
+      else if (!bas) k = mele(k, '#8ea05a', lisse(0.16, 0.42, b) * 0.5);
+      return [...k, 1 - lisse(0.97, 1.04, q)];
+    });
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c.canvas, Math.round((x - rx * m - g.cadre[0]) * g.e), Math.round((y + dy - ry * m * 1.4 - g.cadre[1]) * g.e)); g.restore();
+  }
+}
+
+export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }) {
+  const g = toile([x0, 118, larg, 242], 3), hiver = s === 'hiver', H = HERBE[s];
+  const n = bruit(91), n2 = bruit(17), eauD = POND + BASSIN + RUISSEAU;
+  const terre = masqueDe(g.cadre, g.e, c => { c.fill(new Path2D(SOL)); c.fillRect(x0 - 2, 170, larg + 4, 200); });
+  const eau = masqueDe(g.cadre, g.e, c => c.fill(new Path2D(eauD)));
+  const large = d => masqueDe(g.cadre, g.e, c => { c.filter = `blur(${d * g.e}px)`; c.fill(new Path2D(eauD)); });
+  const rive = large(3), fondEau = large(11);
+  const eauFloue = large(2.6), berge = (x, y) => lisse(0.15, 0.8, 1 - eauFloue(x, y));
+  // La prairie : grandes ondulations claires et sombres, plus contrastées en venant vers nous
+  const pre = (x, y) => 0.5 + 0.5 * fbm(n, x / 58, y / (17 * prof(y)), 4) + 0.13 * n2(x / 7, y / 2.4);
+  pixels(g, (x, y) => {
+    const a = terre(x, y); if (!a) return null;
+    let l = pre(x, y) - 0.16 * lisse(150, 360, y) + 0.12 * lisse(150, 122, y);
+    let c = rampe(H, l * 0.9);
+    c = mele(c, hiver ? '#e8f0f8' : s === 'automne' ? '#ecdca0' : '#cfe8b4', 0.34 * lisse(150, 120, y)); // l'air du lointain
+    const b = rive(x, y); if (b > 0.02) c = mele(c, hiver ? '#b7c7d8' : '#8d7a4e', lisse(0.12, 0.5, b) * 0.8); // la terre humide du bord
+    return [...c, a];
+  });
+  // L'eau
+  pixels(g, (x, y, src) => {
+    const a = eau(x, y); if (!a) return null;
+    const p = lisse(0.45, 1, fondEau(x, y)), t = lisse(140, 234, y), o = fbm(n, x / 26, y / 3.4, 4), v = fbm(n2, x / 9 + o * 2, y / 1.7, 3);
+    let c;
+    if (hiver) {
+      c = rampe(['#8fb9d4', '#b4d6e8', '#d6ebf5', '#f4fbff'], 0.55 + 0.7 * fbm(n, x / 30, y / 12, 5) - 0.2 * p + 0.15 * v);
+      const f = cretes(n2, x / 24, y / 10, 2); c = mele(c, '#ffffff', lisse(0.93, 0.99, f) * 0.85);
+      c = mele(c, '#fbfdff', lisse(0.08, 0.4, fbm(n2, x / 34, y / 10, 4)) * 0.85);
+    } else {
+      c = mele(rampe(['#b9e3cf', '#6cc3c4', '#3f9fb8', '#2a7fa3', '#1c638b'], p * 0.62 + t * 0.34 + 0.12 * o), '#c8ecf4', 0.34 * (1 - t));
+      // Reflets sombres et verts de la berge du fond, étirés vers le bas
+      const h = berge(x, y - 8 - 5 * fbm(n, x / 13, 3, 2)); c = mele(c, s === 'automne' ? '#7a6a35' : '#2d6b4c', h * (0.62 + 0.4 * v));
+      c = mele(c, '#ffffff', lisse(0.24, 0.5, v) * 0.42); c = mele(c, '#134d70', lisse(-0.2, -0.5, v) * 0.35);
+      c = mele(c, '#e6d9a8', lisse(0.62, 0.42, fondEau(x, y)) * 0.5 * lisse(0.2, 0.7, t)); // le sable qu'on voit au bord
+    }
+    // L'ombre portée de la berge, tout contre le bord du haut
+    c = mele(c, '#12404f', lisse(0.99, 0.2, eau(x, y - 2.6)) * 0.5);
+    return [...mele(src, c, a), 1];
+  });
+  // L'herbe, du fond vers l'avant
+  const r = alea(9), B = [];
+  for (let k = 0; k < 62000; k++) { const y = 121 + (r() ** 0.8) * 246; B.push([y, r() * W, r(), r(), r(), r()]); }
+  B.sort((a, b) => a[0] - b[0]);
+  for (const [y, x, a, b, c, d] of B) {
+    if (x < x0 - 14 || x > x0 + larg + 14) continue;
+    const k = prof(y), l = pre(x, y), touffe = fbm(n2, x / (11 * k), y / (4 * k), 3);
+    if (touffe < -0.12 && a > (hiver ? 0.04 : 0.25) || eau(x, Math.min(359, y)) > 0.3 || terre(x, Math.min(359.5, y)) < 0.5) continue;
+    const bord = rive(x, Math.min(359, y)) > 0.25 ? 1.25 : 1, h = (1.5 + 3.4 * b + 2.6 * Math.max(0, touffe)) * k * k * 1.05 * bord * (hiver ? 0.5 : 1);
+    brin(g, x, y + 0.4, -1.57 + (c - 0.5) * 0.95, h, (0.5 + 0.4 * d) * k, rampe(H, borne(l * 0.75 + (d - 0.42) * 0.55 + touffe * 0.25)), (a - 0.5) * 0.5, 0.92);
+  }
+  // Le chemin de dalles, les pas japonais
+  const rd = alea(31);
+  for (let x = 196; x < 1580; x += 15 + rd() * 6) {
+    const a = rd(), b = rd();
+    if ((x > 440 && x < 770) || (x > 1366 && x < 1536) || x < x0 - 20 || x > x0 + larg + 20) continue;
+    dalle(g, x, 214 + Math.sin(x / 70) * 5, 7 + a * 2, 2.7 + b * 0.7, x | 0, hiver);
+  }
+  for (const [x, y] of PAS) { const k = prof(y) / prof(220); if (x > x0 - 30 && x < x0 + larg + 30) dalle(g, x, y, 9 * k, 3.5 * k, x + y, hiver); }
+  // Les pierres du bord de l'eau, moussues
+  const P = [[452, 176, 7], [461, 167, 5], [466, 160, 6], [481, 154, 5], [496, 151, 7], [512, 149, 4.4], [550, 147, 5], [560, 144, 4], [636, 145, 5], [646, 147, 4], [690, 149, 7], [704, 149, 5], [716, 152, 4.6], [730, 157, 6], [744, 164, 5], [754, 175, 7], [760, 188, 5], [756, 200, 6], [750, 211, 5], [738, 220, 7], [722, 227, 5], [700, 230, 6], [684, 232, 4], [494, 228, 5], [472, 220, 7], [460, 212, 5], [452, 204, 6], [448, 193, 5],
+    [1380, 204, 6], [1376, 215, 5], [1384, 226, 6], [1398, 232, 5], [1410, 196, 4], [1528, 206, 6], [1534, 217, 4.4], [1520, 228, 7], [1503, 234, 5], [1456, 129, 4], [1455, 141, 3.4], [1478, 132, 5], [1482, 145, 3.6], [1492, 158, 4], [1480, 178, 4], [1452, 172, 4], [1440, 183, 3.6], [1426, 194, 4], [1482, 194, 5], [1496, 194, 4], ...ROCHERS];
+  for (const [x, y, R] of P.sort((a, b) => a[1] - b[1])) if (x > x0 - 30 && x < x0 + larg + 30) {
+    pierre(g, x, y - R * 0.12, R * 1.18, { seed: x * 7 + y, h: 0.6, mousse: hiver ? 0 : 0.42, neige: hiver, cs: (x + y) % 3 ? undefined : ['#4f565c', '#7f888c', '#b3b9b6', '#e6e6da'] });
+    const k = prof(y); // quelques brins au pied de la pierre
+    if (eau(x, Math.min(359, y + R * 0.7)) < 0.2) for (let i = 0; i < 9; i++) { const c = r(); brin(g, x + (r() - 0.5) * R * 2.3, y + R * 0.62, -1.57 + (r() - 0.5), (2 + r() * 3.4) * k, 0.8 * k, rampe(H, 0.2 + c * 0.6), r() - 0.5); }
+  }
+  // Fleurs des champs, feuilles tombées, traces de vent sur la neige
+  const rf = alea(53), F = FLEURS[s];
+  for (let i = 0; i < 420; i++) {
+    const cx = rf() * W, y = 128 + rf() * 226, a = rf(), b = rf(), c = rf(), x = cx + 26 * n(cx / 40, y / 20);
+    if (!F || n2(x / 60, y / 24 + 5) < 0.02 || x < x0 - 10 || x > x0 + larg + 10 || rive(x, y) > 0.06) continue;
+    if (s === 'automne' && b < 0.6) tachesFeuille(g, alea(i + 1), x, y, prof(y)); else fleurette(g, alea(i + 1), x, y, prof(y) * 0.95, F[(c * F.length) | 0], H[1]);
+  }
+  return g.canvas;
+}
+
+/* ---------- Plantes du décor : haie, azalée, roseaux, touffes (chacune sur sa toile, pied en (0, 0)) ---------- */
+const poudre = (g, amas, s) => { if (s !== 'hiver') return; feuillage(g, amas.map(([x, y, R]) => [x - R * 0.06, y - R * 0.42, R * 0.72]), { cs: ['#b9cade', '#dbe6f1', '#f3f7fc', '#ffffff'], t: 1.6, d: 0.75, seed: 4, etire: 0.62 }); };
+const TOUJOURS = ['#1c4431', '#2f6340', '#4f8a4c', '#86b264', '#c3d99a']; // persistant, sous la neige
+export function haie(w, s, seed) {
+  const g = toile(CADRES[`haie${w}`], 5), r = alea(seed), A = [];
+  for (let x = -w / 2 + 5; x <= w / 2 - 5; x += 7) A.push([x, -6 - r() * 2.5, 6.4 + r() * 1.8]);
+  feuillage(g, A, { cs: s === 'hiver' ? TOUJOURS : FEUILLES[s], t: 1.9, seed, etire: 0.86 }); poudre(g, A, s);
+  return g.canvas;
+}
+export function azalee(s) {
+  const g = toile(CADRES.azalee, 8), r = alea(3), A = [[-8, -4.5, 6.6], [0, -7.5, 8.4], [8, -4.6, 6.6], [-3, -3, 6], [4, -3, 6]];
+  feuillage(g, A, { cs: s === 'hiver' ? TOUJOURS : s === 'automne' ? FEUILLES.automne : FEUILLES.ete, t: 1.7, seed: 6, etire: 0.86 }); poudre(g, A, s);
+  if (s === 'printemps' || s === 'ete') for (let i = 0; i < (s === 'printemps' ? 90 : 44); i++) {
+    const a = r() * 6.283, q = Math.sqrt(r()), x = Math.cos(a) * q * 14, y = -7.5 + Math.sin(a) * q * 8; if (y > -0.5) continue;
+    const c = rampe(['#c2246c', '#ec4f93', '#ff8cba', '#ffd0e2'], 0.55 - 0.3 * Math.sin(a) * q - 0.2 * Math.cos(a) * q + (r() - 0.5) * 0.4);
+    for (let k = 0; k < 5; k++) { const b = k * 1.257 + i; feuille(g, x + Math.cos(b) * 0.8, y + Math.sin(b) * 0.6, b, 1.5, 1, mele(c, '#ffffff', 0.15 * (k % 2))); }
+    g.fillStyle = '#ffe9a0'; g.fillRect(x - 0.18, y - 0.18, 0.36, 0.36);
+  }
+  return g.canvas;
+}
+export function roseaux(s) {
+  const g = toile(CADRES.roseaux, 6), r = alea(12), C = s === 'hiver' ? ['#7d6c45', '#a8966a', '#cdbd8e', '#ede2bd'] : s === 'automne' ? ['#7a5a20', '#a9842f', '#d2ae4e', '#f0d88a'] : ['#1f5c33', '#3d8840', '#6fb351', '#b6df7e'];
+  for (let i = 0; i < 44; i++) { const x = (r() - 0.5) * 15, h = 20 + r() * 26; brin(g, x, 1 + r() * 2, -1.57 + x * 0.018 + (r() - 0.5) * 0.24, h, 1.1 + r() * 1.1, rampe(C, r() * 0.62 + i / 44 * 0.36), (x / 14 + (r() - 0.5) * 0.7) * 0.55); }
+  for (const [x, h, a] of [[-4, 42, -0.05], [2, 47, 0.03], [6.5, 37, 0.13], [-8, 33, -0.16]]) {
+    const tx = x + Math.sin(a) * h, ty = 1 - Math.cos(a) * h; branche(g, [[x, 1, 0.9], [(x + tx) / 2, (1 + ty) / 2, 0.8], [tx, ty, 0.6]], [C[0], C[2]], x + 20, 0);
+    const bx = tx - Math.sin(a) * 6, by = ty + Math.cos(a) * 6;
+    branche(g, [[bx - Math.sin(a) * 5, by + Math.cos(a) * 5, 2.2], [bx, by, 3], [bx + Math.sin(a) * 4, by - Math.cos(a) * 4, 2]], ['#4a2a16', '#7a4a26', '#b57b45'], x + 9, 2.4);
+    if (s === 'hiver') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(bx + Math.sin(a) * 4, by - Math.cos(a) * 4.6, 1.4, 0.9, 0, 0, 7); g.fill(); }
+  }
+  return g.canvas;
+}
+// Une touffe d'herbes hautes (le bord du premier plan ; en petit, elle ondule dans la prairie)
+export function touffe(s, seed = 5, n = 70, l = 32) {
+  const g = toile(CADRES.touffe, 4), r = alea(seed), H = HERBE[s];
+  for (let i = 0; i < n; i++) { const x = (r() + r() - 1) * 34, k = 1 - Math.abs(x) / 60; brin(g, x, 4, -1.57 + x * 0.014 + (r() - 0.5) * 0.35, (l * 0.5 + r() * l * 0.75) * k, 1.6 + r() * 1.6, rampe(H, 0.08 + i / n * 0.55 + r() * 0.3), (x / 30 + (r() - 0.5)) * 0.5); }
+  if (FLEURS[s]) for (let i = 0; i < 5; i++) fleurette(g, r, (r() - 0.5) * 50, -8 - r() * 14, 1.7, FLEURS[s][i % FLEURS[s].length], H[1]);
+  return g.canvas;
+}
