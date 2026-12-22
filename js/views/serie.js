@@ -1,11 +1,11 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
-import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES, ROUTE } from '../data.js';
+import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
 import {
-  UNITS, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
+  UNITS, ETAPES, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
   partTips, knownWords, partSentences,
   partsDone, unitsDone, markPartDone, markBrevetTried, nextStep, saveRun, loadRun, clearRun,
   errorCount, errorKeys, ERR_MIN, placementOffered, placeUpTo, setPlacementDone,
@@ -330,7 +330,7 @@ export function nextCardHTML() {
     <button class="card next-lesson ${c ? 'photo' : ''}" data-act="part-start" data-id="${n.u.id}" data-p="${n.p}">
       ${c ? `<span class="next-photo" style="background-image:url(${cityImg(c[0])})"><span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(c[3])}</i></span></span>` : ''}
       <span class="lesson-seal next-seal"><span class="hz">${hz(n.u.zh[0])}</span></span>
-      <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: n.u.hsk ? UNITS.length : ROUTE.length })}</small>
+      <span class="lesson-meta"><small>${started ? tx('Continuer') : tx('Commencez ici')} · ${tx('Unité {n} / {total}', { n: i + 1, total: unitIndex(ETAPES.find(e => e.includes(n.u)).at(-1)) + 1 })}</small>
         <b>${esc(n.u.title)} — ${n.p === 3 ? tx('Brevet') : tx('Partie {n}', { n: n.p + 1 })}</b>${dots(n.u)}</span>
       <span class="go">${icon('play')}</span>
     </button>`;
@@ -413,21 +413,24 @@ export function viewApprendre() {
   const run = currentRun() || (state.run?.ended ? state.run : null);
   if (run && state.runOpen) return runHTML(run);
   const next = nextStep();
-  // D'abord la route (16 unités), puis HSK 3 : le compteur suit l'étape en cours
-  const apres = UNITS.filter(u => u.hsk), hsk = unitOpen(apres[0]), etape = hsk ? apres : ROUTE;
+  // D'abord la route (16 unités), puis HSK 3 et HSK 4 : le compteur suit l'étape en cours
+  const vues = ETAPES.filter(e => unitOpen(e[0])).reverse(), [etape] = vues, hsk = etape[0].hsk;
   const done = etape.filter(u => isLessonDone(u.id)).length;
-  const liste = (us, suite) => `<div class="units">${us.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(us.filter(u => !unitOpen(u)), suite)}</div>`;
+  const listeHTML = e => {
+    const suite = ETAPES[ETAPES.indexOf(e) + 1];
+    return `<h3 class="ac-sec">${e[0].hsk ? `HSK ${e[0].hsk}` : tx('Le parcours')}</h3>
+      <div class="units">${e.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(e.filter(u => !unitOpen(u)),
+        suite ? `<p class="small muted center">${tx('Ensuite : {n} unités HSK {h}.', { n: suite.length, h: suite[0].hsk })}</p>` : '')}</div>`;
+  };
   return `
     <div class="serie-head">
-      <div class="serie-count"><b>${done} / ${etape.length}</b><small>${hsk ? tx('unités HSK 3') : tx('unités')}</small></div>
+      <div class="serie-count"><b>${done} / ${etape.length}</b><small>${hsk ? tx('unités HSK {h}', { h: hsk }) : tx('unités')}</small></div>
       <div class="bar"><i style="width:${(done / etape.length) * 100}%"></i></div>
       <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
     ${energyLineHTML()}
     ${(h => (h.trim() ? `<h3 class="ac-sec">${tx('À faire')}</h3>${h}` : ''))(`${nextCardHTML()}${placementCardHTML()}${erreursCardHTML()}`)}
-    ${hsk ? `<h3 class="ac-sec">HSK 3</h3>${liste(apres)}` : ''}
-    <h3 class="ac-sec">${tx('Le parcours')}</h3>
-    ${liste(ROUTE, `<p class="small muted center">${tx('Ensuite : {n} unités HSK 3.', { n: apres.length })}</p>`)}`;
+    ${vues.map(listeHTML).join('')}`;
 }
 
 /* ---------- Actions ---------- */

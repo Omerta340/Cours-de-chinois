@@ -55,7 +55,7 @@ function countNew() { const log = newLog(); log.n++; save('newlog', log); }
 export const newLeftToday = () => Math.max(0, settings.newPerDay - newLog().n);
 // Les nouveaux mots des révisions viennent des unités terminées (au-delà des 15 mots vus dans la série)
 export const nextNewWords = () => {
-  const themes = new Set(LESSONS.filter(l => l.theme && lessonsDone[l.id]).map(l => l.theme));
+  const themes = new Set(LESSONS.filter(l => l.theme && lessonsDone[l.id]).flatMap(l => [l.theme, ...(l.plus || [])]));
   return WORDS.filter(w => !progress[w.id] && themes.has(w.theme)).slice(0, newLeftToday());
 };
 

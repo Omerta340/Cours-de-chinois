@@ -1,7 +1,7 @@
-// La série : 16 unités sur la route, puis 10 unités HSK 3, chacune en 4 parties.
+// La série : 16 unités sur la route, puis HSK 3 et HSK 4, chacune en 4 parties.
 // Parties 1 à 3 : exercices mélangés sur 4 ou 5 mots. Partie 4 : le brevet de l'unité.
 // Tout est enregistré après chaque réponse : on reprend exactement où on s'était arrêté.
-import { LESSONS, ROUTE, WORDS, DIALOGUES, GRAMMAR, THEMES } from './data.js';
+import { LESSONS, ROUTE, WORDS, DIALOGUES, GRAMMAR, THEMES, lessonWords } from './data.js';
 import { load, save } from './core.js';
 import { segment } from './pinyin.js';
 import { isLessonDone, completeLesson } from './store.js';
@@ -17,10 +17,10 @@ export const brevetIdOf = u => (u.kind === 'tones' ? 'b-tons' : `b-${u.theme}`);
 
 // Les 15 premiers mots du thème, répartis en 3 parties (les autres arrivent ensuite dans les révisions)
 export const UNIT_SIZE = 15;
-export const unitWords = u => {
-  const ws = u.theme ? WORDS.filter(w => w.theme === u.theme) : [];
-  return u.mots ? u.mots.split(' ').map(h => ws.find(w => w.hanzi === h)) : ws.slice(0, UNIT_SIZE);
-};
+const BY_HANZI = new Map(WORDS.map(w => [w.hanzi, w]));
+export const unitWords = u => (u.mots ? u.mots.split(' ').map(h => BY_HANZI.get(h)) : u.theme ? lessonWords(u).slice(0, UNIT_SIZE) : []);
+// Les étapes du parcours : la route, puis une étape par niveau HSK
+export const ETAPES = [...new Set(UNITS.map(u => u.hsk || 0))].map(n => UNITS.filter(u => (u.hsk || 0) === n));
 export function partWords(u, p) {
   const ws = unitWords(u);
   const cut = i => Math.round((ws.length * i) / 3);
@@ -55,7 +55,6 @@ function knownChars(u, p) {
 }
 
 // Les mots pas encore appris d'une phrase, avec leur traduction (missing : mot absent du vocabulaire)
-const BY_HANZI = new Map(WORDS.map(w => [w.hanzi, w]));
 const glossOf = w => ({ h: w.hanzi, py: w.py, fr: w.fr });
 function unknownIn(sent, known) {
   const out = new Map();

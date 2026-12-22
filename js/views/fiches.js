@@ -1,5 +1,5 @@
 // Fiches de révision (Explorer › Bibliothèque) : un résumé de chaque unité terminée, des tons et des mots déjà vus.
-import { LESSONS, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
+import { LESSONS, lessonWords, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
 import { themeSeal, esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
 import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';
 import { newSession } from './quiz.js';
@@ -14,7 +14,6 @@ listenSource('dialogue', id => ({ texts: (DIALOGUES[id]?.lines || []).map(l => l
 // Remplace chaque suite de caractères chinois par sa version affichée (simplifiée ou traditionnelle)
 const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
 
-const lessonWords = l => (l.theme ? WORDS.filter(w => w.theme === l.theme) : []);
 
 /* ---------- Page « Fiches » ---------- */
 
