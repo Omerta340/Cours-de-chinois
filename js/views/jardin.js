@@ -13,6 +13,7 @@ import { incruste } from '../hd.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
 import { musicOn, gardenMusicToggle } from '../musique.js';
+import { surveille } from '../fluide.js';
 import { plongeon, grains } from '../ambiance.js'; // sons d'ambiance du jardin et du village
 import { tx, dateText, DAY_LONG } from '../i18n.js';
 
@@ -562,7 +563,7 @@ export function initGardenScroll(root = document) {
     else if (svg) { enVue && [svg, ...svg.querySelectorAll('.vg-gens')].forEach(e => enVue.observe(e)); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran, et chacun de ses habitants
     if (key === 'fiche') initDrag(box);
     if (key !== 'accueil') initCarte(box.closest('.garden'));
-    if (key !== 'accueil' && svg) meteoVivante(box, quelTemps(svg));
+    if (key !== 'accueil' && svg) { meteoVivante(box, quelTemps(svg)); surveille(svg); }
   });
 }
 

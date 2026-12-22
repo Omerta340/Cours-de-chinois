@@ -2,7 +2,7 @@
 // mon monde (jardin, village, signe), le voyage et les villes, la culture et l'histoire. En haut, une recherche
 // (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
 import { CHENGYU, newTag, WORDS, LESSONS, STORIES, FEUILLETON } from '../data.js';
-import { allExamples } from '../exemples.js';
+import { allExamples, chargeExemples } from '../exemples-charge.js';
 import { newStories, lectureActions } from './lecture.js';
 import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast } from '../core.js';
 import { startGame } from './jeux.js';
@@ -203,7 +203,7 @@ function resultsHTML(raw, fuzzy = false) {
   const mine = new Set(proverbsCollected());
   const provs = CHENGYU.map((_, i) => i).filter(i => hit(CHENGYU[i][0], CHENGYU[i][1], CHENGYU[i][2])).sort((a, b) => mine.has(b) - mine.has(a)).slice(0, 4);
   const stories = [...STORIES, ...FEUILLETON].filter(st => (han ? st.lines.some(l => l[0].includes(q)) || (st.zh || '').includes(q) : hasFr(st.title) || st.lines.some(l => hasFr(l[2])))).slice(0, 4);
-  const exs = han || n.length >= 3 ? allExamples().filter(x => (han ? x.h.includes(q) : hasFr(x.fr))).slice(0, 6) : [];
+  const exs = han || n.length >= 3 ? (allExamples() || []).filter(x => (han ? x.h.includes(q) : hasFr(x.fr))).slice(0, 6) : [];
   const row = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
   const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
   const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
@@ -240,6 +240,7 @@ export function searchPicked(el) {
 
 // À chaque lettre : seuls les résultats changent (le champ garde le clavier)
 export function onExploreSearch(el) {
+  if (el.value && !allExamples()) chargeExemples().then(m => m && el.isConnected && onExploreSearch(el));
   if (el.closest('#sheet')) { $('#gs-results').innerHTML = el.value ? resultsHTML(el.value) : recentHTML(); return; } // recherche de l'en-tête
   state.exQ = el.value;
   const res = document.getElementById('ex-results'), pins = document.getElementById('ex-pins');

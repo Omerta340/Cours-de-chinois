@@ -275,7 +275,7 @@ export const reglagesActions = {
     if (el.dataset.lang === lang) return;
     // Sans connexion, la nouvelle langue n'est peut-être pas sur le téléphone : on la charge avant de relancer
     if (el.dataset.lang !== 'fr') {
-      try { await Promise.all(['', '-contenu', '-culture', '-cours'].map(s => import(`../i18n/${el.dataset.lang}${s}.js`))); } catch { toast(tx('Connectez-vous pour changer de langue.')); return; }
+      try { await Promise.all(['', '-contenu', '-culture', '-cours', '-exemples'].map(s => import(`../i18n/${el.dataset.lang}${s}.js`))); } catch { toast(tx('Connectez-vous pour changer de langue.')); return; }
     }
     settings.lang = el.dataset.lang;
     saveSettings();

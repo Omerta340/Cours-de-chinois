@@ -225,6 +225,37 @@ await test('village : chaque marchand, passant et client a sa planche, son tabli
   for (const i of images) assert.ok(index.includes(i) && fs.existsSync(`art/${i}`), i);
 });
 
+await test('tons : chaque ton d’une voix de synthèse est reconnu, seul ou dans un mot, et un autre ton attendu est refusé', async () => {
+  const { analyseTones } = await import('../js/tons-voix.js');
+  // Courbes natives (demi-tons) : syllabe seule, début de mot, fin de mot
+  const FORME = {
+    seule: { 1: [5, 5.3, 5.3, 5.3, 5.4], 2: [-2.3, -2.4, -2, -0.9, 2.7], 3: [-2.7, -5.6, -7.7, -6.6, -2.1], 4: [6.1, 5.8, 1.9, -3.4, -4.3] },
+    debut: { 1: [5.8, 5.7, 5.7, 6, 5.7], 2: [-1, -1.9, -1.4, 1.1, 4.3], 3: [-0.4, -1.8, -3.3, -4.2, -4.4], 4: [5.4, 4.5, 1.9, -2.4, -3.4] },
+    fin: { 1: [3.4, 3.4, 3.3, 3.2, 3.2], 2: [-3.2, -4.2, -4.1, -2.5, 1], 3: [-2.6, -4.9, -5.2, -5.1, -1.8], 4: [3.1, 2.1, 0, -2.6, -3] },
+  }, R = 48000;
+  // Voix : 8 harmoniques qui suivent la courbe (autour de 220 Hz), un creux d'énergie entre deux syllabes
+  const voix = tons => {
+    const D = tons.length > 1 ? 0.32 : { 1: 0.56, 2: 0.39, 3: 0.61, 4: 0.44 }[tons[0]]; // durées natives
+    const out = new Float32Array(Math.round(R * (0.4 + (D + 0.04) * tons.length)));
+    let ph = 0;
+    tons.forEach((t, k) => { for (let i = 0; i < D * R; i++) {
+      const u = i / (D * R), f = FORME[tons.length === 1 ? 'seule' : k ? 'fin' : 'debut'][t], q = Math.min(3, Math.floor(4 * u)), s = f[q] + (f[q + 1] - f[q]) * (4 * u - q);
+      ph += (2 * Math.PI * 220 * 2 ** (s / 12)) / R;
+      let x = 0;
+      for (let h = 1; h <= 8; h++) x += Math.sin(h * ph) / h;
+      out[Math.round(R * (0.2 + (D + 0.04) * k)) + i] = 0.15 * x * (1 - 0.6 * u) * Math.min(1, 12 * u, 12 * (1 - u)); // la voix faiblit vers la fin
+    } });
+    return out;
+  };
+  for (const t of [1, 2, 3, 4]) for (const u of [1, 2, 3, 4]) assert.equal(analyseTones(voix([t]), R, [u]).ok, t === u, `ton ${t} dit, ton ${u} attendu`);
+  for (const a of [1, 2, 3, 4]) for (const b of [1, 2, 3, 4]) {
+    const dit = voix(a === 3 && b === 3 ? [2, 3] : [a, b]); // 3e + 3e ton se dit 2e + 3e
+    assert.ok(analyseTones(dit, R, [a, b]).ok, `${a}+${b}`);
+    if (a !== b) assert.ok(!analyseTones(dit, R, [b, a]).ok, `${a}+${b} dit, ${b}+${a} attendu`);
+  }
+  assert.equal(analyseTones(new Float32Array(R), R, [1]).reason, 'silence');
+});
+
 await test('cours par niveau : pinyin, exercices, voix et traductions de chaque phrase', async () => {
   const fs = await import('node:fs'), { GRAMMAIRE, DIALOGUES_HSK } = await import('../js/cours.js'), { segment } = await import('../js/pinyin.js'), { HAS_VOIX, HAS_AUDIO } = await import('../js/audio-index.js');
   const pts = Object.values(GRAMMAIRE).flat(), textes = [], han = t => [...t].filter(c => /\p{Script=Han}/u.test(c)).join('');

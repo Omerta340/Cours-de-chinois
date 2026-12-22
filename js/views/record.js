@@ -109,6 +109,14 @@ const voiceToolsHTML = w => (hasVoiceOf(w.hanzi) ? `
 
 /* ---------- Le résultat ---------- */
 
+// Ce qu'il faut changer : CONSEIL[ton attendu][ton entendu]
+const CONSEIL = {
+  1: { 2: tx('Votre voix monte : tenez la même note, haute, du début à la fin.'), 3: tx('Votre voix est trop basse : montez d’un cran et tenez la note.'), 4: tx('Votre voix redescend : gardez-la haute jusqu’au bout.') },
+  2: { 1: tx('Votre voix reste plate : faites-la grimper, comme pour dire « hein ? ».'), 3: tx('Votre voix descend trop longtemps : montez plus tôt.'), 4: tx('Votre voix descend : faites l’inverse, partez du milieu et montez.') },
+  3: { 1: tx('Votre voix est trop haute : descendez dans le grave et restez-y.'), 2: tx('Vous montez trop tôt : descendez d’abord bien bas.'), 4: tx('Vous partez de trop haut : commencez au milieu, puis restez dans le grave.') },
+  4: { 1: tx('Votre voix reste plate : laissez-la tomber d’un coup, comme un ordre.'), 2: tx('Votre voix monte : partez du plus haut et laissez-la tomber.'), 3: tx('Vous partez trop bas : attaquez haut, puis tombez d’un coup sec.') },
+};
+
 // res : { method, ok, heard?, reason?, sylls?, plot? } ; w : le mot prononcé
 export function speakResultHTML(res, w) {
   if (!res) return '';
@@ -130,7 +138,7 @@ export function speakResultHTML(res, w) {
     const say = x.ok ? `${nth(x.expected)} ✓` : x.heard ? tx('entendu : {ton}', { ton: nth(x.heard) }) : tx('pas assez net');
     chips.push(`<span class="syl ${x.ok ? 'ok' : 'ko'}">${pinyinHTML(syl)}<small>${say}</small></span>`);
     const sandhi = syl.endsWith('3') && x.expected === 2 ? ' ' + tx('(devant un 3e ton)') : '';
-    if (!x.ok) tips.push(tx('{syl} : il faut un {ton}{sandhi}, {forme}.', { syl: pinyinHTML(syl), ton: nth(x.expected), sandhi, forme: esc(TONE_SHAPE_FR[x.expected]) }));
+    if (!x.ok) tips.push(tx('{syl} : il faut un {ton}{sandhi}, {forme}.', { syl: pinyinHTML(syl), ton: nth(x.expected), sandhi, forme: esc(TONE_SHAPE_FR[x.expected]) }) + (x.heard ? ` ${esc(CONSEIL[x.expected][x.heard])}` : ''));
   });
   // Les étoiles de l'essai : toutes les syllabes justes, la moitié, ou moins
   const scored = all.filter(x => x.expected !== 5);

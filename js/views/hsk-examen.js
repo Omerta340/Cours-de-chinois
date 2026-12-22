@@ -5,7 +5,7 @@ import { WORDS } from '../data.js';
 import { themeWords } from './mots.js';
 import { isMastered } from '../store.js';
 import { hskOf } from '../hsk.js';
-import { exampleOf } from '../exemples.js';
+import { exampleOf, chargeExemples } from '../exemples-charge.js';
 import { esc, icon, hz, shuffle, pinyinHTML, state, rerender, speak, load, save, toast, $ } from '../core.js';
 import { reward, sealHTML } from '../game.js';
 import { sfx } from '../fx.js';
@@ -202,7 +202,8 @@ export function hskViewHTML() {
 }
 
 export const hskActions = {
-  'hsk-start'(el) {
+  async 'hsk-start'(el) {
+    await chargeExemples();
     state.hsk = buildHsk(Number(el.dataset.lv));
     state.tab = 'quiz'; state.quizSec = 'examens';
     rerender(false);

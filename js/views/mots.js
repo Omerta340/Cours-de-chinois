@@ -12,7 +12,7 @@ import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
 import { pinBtn, pinsOf } from '../epingles.js';
 import { hskOf } from '../hsk.js';
-import { exampleOf } from '../exemples.js';
+import { exampleOf, chargeExemples } from '../exemples-charge.js';
 
 // Étiquette du niveau HSK (examen officiel) d'un mot, s'il est dans les niveaux 1 ou 2
 const hskTag = w => (hskOf(w.hanzi) ? `<span class="hsk-tag">HSK ${hskOf(w.hanzi)}</span>` : '');
@@ -20,6 +20,10 @@ const hskTag = w => (hskOf(w.hanzi) ? `<span class="hsk-tag">HSK ${hskOf(w.hanzi
 // Phrase d'exemple du mot, avec sa voix
 function exampleHTML(w, cls = '') {
   const e = exampleOf(w.hanzi);
+  if (e === undefined) { // pas encore chargées : la phrase prend sa place dès qu'elle arrive
+    chargeExemples().then(m => m && document.querySelectorAll('[data-ex]').forEach(el => { if (el.dataset.ex === w.id) el.outerHTML = exampleHTML(w, el.className); }));
+    return `<div class="${cls}" data-ex="${esc(w.id)}"></div>`;
+  }
   return e ? `
     <div class="card word-ex ${cls}">
       <p class="eyebrow">${tx('Exemple')}</p>
@@ -110,6 +114,7 @@ export function hardRowHTML() {
 export function viewMots() {
   if (state.cards?.source === 'review') return flashcardHTML();
   if (state.vocabMode !== 'cartes') state.vocabMode = 'liste';
+  chargeExemples(); // pour l'écoute seule
   const words = themeWords(state.vocabTheme);
   const mastered = words.filter(isMastered).length;
   const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;

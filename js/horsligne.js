@@ -10,6 +10,7 @@ const nom = r => new URL(r.url).pathname.split('/').slice(-2).join('/');
 let listCache = null;
 export async function packFiles() {
   if (listCache) return listCache;
+  await import('./exemples.js'); // ajoute les voix des phrases d'exemple
   let strokes = [];
   try { strokes = await (await fetch('strokes/index.json')).json(); } catch { /* liste indisponible hors ligne */ }
   listCache = [

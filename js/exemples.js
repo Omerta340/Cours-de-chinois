@@ -4,7 +4,10 @@ import { DIALOGUES, GRAMMAR, STORIES } from './data.js';
 import { SCENES } from './scenes.js';
 import { segment } from './pinyin.js';
 import { HAS_VOIX, HAS_AUDIO } from './audio-index.js';
-import { tx } from './i18n.js';
+import { lang, isFr } from './i18n.js';
+
+const TR = isFr ? {} : (await import(`./i18n/${lang}-exemples.js`)).default;
+const T = fr => TR[fr] ?? fr;
 
 // [phrase, pinyin, traduction] des mots qu'aucune phrase de l'app ne contient
 export const PROPRES = {
@@ -4782,6 +4785,9 @@ export const PROPRES = {
   '只有……才……': ['只有努力学习，才能通过考试。', 'zhi3 you3|nu3 li4|xue2 xi2,|cai2|neng2|tong1 guo4|kao3 shi4.', 'Ce n’est qu’en étudiant dur qu’on peut réussir l’examen.'],
 };
 
+// Leurs voix sont annoncées ici plutôt que dans js/audio-index.js, qui se charge au démarrage
+for (const p of Object.values(PROPRES)) HAS_VOIX.add(p[0]);
+
 const nHan = s => [...s].filter(c => /\p{Script=Han}/u.test(c)).length;
 let index = null;
 // Mot → phrase la plus courte (au moins un caractère de plus que le mot), construit à la première demande
@@ -4802,14 +4808,14 @@ function build() {
 
 // Toutes les phrases d'exemple, chacune une fois (recherche d'Explorer)
 export const allExamples = () => [...new Map([
-  ...Object.values(PROPRES).map(p => [p[0], { h: p[0], py: p[1], fr: tx(p[2]) }]),
+  ...Object.values(PROPRES).map(p => [p[0], { h: p[0], py: p[1], fr: T(p[2]) }]),
   ...[...(index ||= build()).values()].map(s => [s[0], { h: s[0], py: s[1], fr: s[2] }]),
 ]).values()];
 
 // { h, py, fr } ou null
 export function exampleOf(hanzi) {
   const p = PROPRES[hanzi];
-  if (p) return { h: p[0], py: p[1], fr: tx(p[2]) };
+  if (p) return { h: p[0], py: p[1], fr: T(p[2]) };
   const s = (index ||= build()).get(hanzi);
   return s ? { h: s[0], py: s[1], fr: s[2] } : null;
 }
