@@ -318,6 +318,13 @@ await test('ouverture progressive : tout reste ouvert à qui avait déjà commen
   put('toutOuvert', true);
 });
 
+await test('Bao en ligne : le pinyin reçu ne peut pas contenir de code, les champs absents restent vides', async () => {
+  const { ligneSure, niveauHSK } = await import('../js/views/bao.js');
+  assert.deepEqual(ligneSure({ zh: '绿茶', py: 'lü4 cha2 | <img src=x onerror="a()">', tr: 'thé vert' }), { zh: '绿茶', py: 'lü4 cha2 | img srcx onerrora', tr: 'thé vert' });
+  assert.deepEqual(ligneSure(null), { zh: '', py: '', tr: '' });
+  assert.ok([1, 2, 3, 4, 5, 6].includes(niveauHSK()));
+});
+
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
   const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
   const moteur = readFileSync('js/villes-vives.js', 'utf8');

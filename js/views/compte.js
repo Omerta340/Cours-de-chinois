@@ -3,7 +3,7 @@
 //   (docs/serveur-sauvegarde-duels.sql). Sur un autre appareil : numéro de compte + mot de passe.
 // - Sans Internet : une « clé de liaison » chiffrée, à coller sur l'autre appareil.
 // Le chiffrement (AES-GCM, clé dérivée du mot de passe par PBKDF2) se fait sur l'appareil : le serveur ne peut rien lire.
-import { $, esc, icon, load, save, toast, openSheet, art, onSave } from '../core.js';
+import { $, esc, icon, load, save, toast, openSheet, art, onSave, state, rerender } from '../core.js';
 import { today } from '../store.js';
 import { profile, levelInfo } from '../game.js';
 import { myId, prettyId } from './amis.js';
@@ -285,12 +285,12 @@ function mailInner() {
       <button class="link" data-act="mail-out">${tx('Retirer cet e-mail de cet appareil')}</button>
     </div>`;
 }
-const mailBox = () => (mailOn() ? `<div class="card acct" id="mail-box">${mailInner()}</div>` : '');
+export const mailBox = () => (mailOn() ? `<div class="card acct" id="mail-box">${mailInner()}</div>` : '');
 
 export function accountSectionHTML() {
   return `<div class="card acct" id="compte-box">${boxInner()}</div>${mailBox()}`;
 }
-const redraw = () => { const box = $('#compte-box'); if (box) box.innerHTML = boxInner(); const mb = $('#mail-box'); if (mb) mb.innerHTML = mailInner(); };
+const redraw = () => { const box = $('#compte-box'); if (box) box.innerHTML = boxInner(); const mb = $('#mail-box'); if (mb) mb.innerHTML = mailInner(); if (state.bao && mailSession()) rerender(); };
 
 // Depuis l'inscription (nouvel appareil) : lier directement
 export function openLinkSheet() {

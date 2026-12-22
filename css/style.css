@@ -3327,6 +3327,12 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .dict-row .text-input { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
 .g-dictee .game-icon, .g-prix .game-icon, .g-sons .game-icon, .g-clavier .game-icon { display: inline-grid; }
 
+/* ---------- Bao en ligne ---------- */
+#bao-form { margin-top: 16px; }
+#bao-form .mic-btn, #bao-form .btn { flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
+#bao-form .mic-btn .ic { width: 24px; height: 24px; }
+.bao-photo { display: block; max-width: 100%; max-height: 42vh; margin: 0 auto 12px; border-radius: 14px; }
+
 /* ---------- Parcours des thèmes hors série ---------- */
 .bonus-card { margin: 0 0 12px; display: grid; gap: 8px; }
 .bonus-card p { margin: 0; }

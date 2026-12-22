@@ -24,6 +24,7 @@ import { refreshUnlocks } from './game.js';
 import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
+import { viewBao, baoActions, lirePhoto } from './views/bao.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
@@ -124,7 +125,7 @@ function render(keepScroll = true) {
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
   fitTitle();
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : null);
+  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : state.bao ? viewBao : null);
   $('#view').innerHTML = page ? page() : view();
   nouvelEcran();
   initGardenScroll($('#view'));
@@ -153,6 +154,7 @@ function mainScreen() {
   state.hist = null;
   state.hskp = null;
   state.examp = null;
+  state.bao = null;
   state.exQ = '';
   state.story = null;
   state.runOpen = false;
@@ -205,6 +207,7 @@ const ACTIONS = {
   ...reportActions,
   ...onboardingActions,
   ...roleActions,
+  ...baoActions,
   ...zodiacActions,
   ...pinceauActions,
   ...writerActions, ...recordActions,
@@ -258,6 +261,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.dataset.input === 'voice' || e.target.dataset.input === 'rappel-h') onSettingInput(e.target);
   if (e.target.dataset.input === 'import') importBackup(e.target);
+  if (e.target.dataset.input === 'bao-photo') lirePhoto(e.target);
   if (e.target.dataset.input === 'acct-file') readKeyFile(e.target);
 });
 
@@ -269,7 +273,7 @@ history.pushState({ zw: 1 }, '');
 window.addEventListener('popstate', () => {
   history.pushState({ zw: 1 }, '');
   if ($('#sheet').classList.contains('open')) closeSheet();
-  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.examp || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
+  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.examp || state.bao || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
   else if (state.tab === 'boutique') goTo(state.shopFrom || 'accueil');
   else if (LIB.includes(state.tab)) goTo('explorer');
 });
