@@ -1615,6 +1615,10 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 /* La ville en mouvement (js/villes-vives.js), par-dessus son image fixe */
 ville-vive { position: absolute; inset: 0; pointer-events: none; }
 ville-vive canvas { display: block; width: 100%; height: 100%; }
+.recit-boite { position: relative; display: block; overflow: hidden; } /* récits, légendes, plats (js/recits-vifs.js) : l'image animée remplace l'image fixe */
+.recit-boite > img, recit-vif, recit-vif canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+recit-vif { position: absolute; inset: 0; pointer-events: none; }
+.recit-boite:has(canvas) > img { visibility: hidden; }
 ville-vive.fond canvas { animation: villeFond .7s ease-out; }
 @keyframes villeFond { from { opacity: 0; } }
 .city-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 2px -20px 10px; padding: 2px 20px 6px; scrollbar-width: none; }
@@ -3688,7 +3692,7 @@ button.mascot-panda:active { transform: scale(.94); }
 .hsk-result .hsk-total b { font-size: 40px; font-family: var(--title-font); }
 .hsk-parts { display: flex; justify-content: center; gap: 18px; margin-bottom: 12px; }
 /* Feuilleton : image du chapitre */
-.feuil-img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 16px; margin: 4px 0 12px; }
+.feuil-img { width: 100%; height: 220px; border-radius: 16px; margin: 4px 0 12px; }
 .hsk-sens { font-family: var(--title-font); font-size: 21px; font-weight: 600; line-height: 1.35; text-align: center; }
 
 /* ---------- Page HSK (Explorer) ---------- */

@@ -5,6 +5,7 @@ import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
 import { REGIONS, PLATS } from '../cuisine.js';
+import { recitVif } from '../art.js';
 import { tx, isFr } from '../i18n.js';
 import { pinBtn } from '../epingles.js';
 
@@ -254,7 +255,7 @@ function lieuSheet(id) {
   openSheet(`
     <div class="sheet-body city-sheet">
       ${backToMap}
-      <img class="lieu-img" src="art/recits/${l.img}.webp" alt="" width="112" height="112">
+      ${recitVif(l.img, 'lieu-img')}
       <div class="hz giant small-giant">${hz(l.hz, l.py)}</div>
       <div class="py-big">${pinyinHTML(l.py)} ${sayBtn(l.hz)}</div>
       <div class="fr-big">${esc(l.fr)}</div>

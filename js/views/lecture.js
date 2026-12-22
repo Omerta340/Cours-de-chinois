@@ -8,6 +8,7 @@ import { reward, sealHTML, countAnswer, progressChallenge } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
 import { dialogueById, viewDialogues } from './cours.js';
+import { recitVif } from '../art.js';
 import { tx } from '../i18n.js';
 
 const done = load('stories', {});
@@ -168,7 +169,7 @@ function readerHTML(st) {
       <button class="chip" data-act="story-play">${icon('play')} ${tx('Tout écouter')}</button>
     </div>
     ${opts.ear ? `<p class="muted small">${st.hsk ? tx('Le texte est caché : écoutez le dialogue, puis répondez aux questions.') : tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
-    ${st.img ? `<img class="feuil-img" src="art/recits/${st.img}.webp" alt="" decoding="async">` : ''}
+    ${st.img ? recitVif(st.img, 'feuil-img') : ''}
     <div class="story-paper">${lines}</div>
     <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>

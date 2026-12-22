@@ -9,6 +9,7 @@ import { refreshUnlocks, progressChallenge } from '../game.js';
 import { cuisineMapHTML, openCuisineMap, gourmetHTML } from './carte.js';
 import { FETES } from '../fetes.js';
 import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save, toast } from '../core.js';
+import { recitVif } from '../art.js';
 import { tx } from '../i18n.js';
 import { pinBtn } from '../epingles.js';
 
@@ -35,7 +36,7 @@ function navHTML(list, i, act) {
 function heroHTML(e, eyebrow, say = '') {
   return `
     <div class="card recit-hero">
-      ${img(e.id, 'recit-img')}
+      ${recitVif(e.id, 'recit-img')}
       <div class="recit-hero-txt">
         <p class="eyebrow">${esc(eyebrow)}</p>
         <div class="recit-zh"><span class="hz">${hz(e.hz, e.py)}</span></div>

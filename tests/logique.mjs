@@ -288,6 +288,12 @@ await test('chaque musique a sa partition, et chaque voix dure exactement la bou
   assert.deepEqual(fautes(), []);
 });
 
+await test('récits en mouvement : chaque scène a son image, et au plus 6 déformations', async () => {
+  const { existsSync, readFileSync } = await import('node:fs'), code = readFileSync('js/recits-vifs.js', 'utf8'), ids = [...code.matchAll(/^  (\w+): \[\[(.*)$/gm)];
+  assert.ok(ids.length > 40);
+  for (const [, id, l] of ids) { assert.ok(existsSync(`art/recits/${id}.webp`), id); assert.ok((l.split(']],')[0].match(/(onde|tour|souffle|flotte)\(/g) || []).length <= 6, id); }
+});
+
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
   const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
   const moteur = readFileSync('js/villes-vives.js', 'utf8');

@@ -8,6 +8,9 @@ const RECITS = new Set(['origines', 'xia', 'shang', 'zhou', 'qin', 'han', 'trois
   'muraille', 'pangu', 'nuwa', 'houyi', 'change', 'yu', 'jingwei', 'kuafu', 'qixi', 'wukong', 'serpentblanc', 'nian', 'baxian',
   'quatre', 'huit', 'neuf', 'rouge', 'blanc', 'horloge', 'poire', 'chapeauvert', 'baguettesriz', 'poisson', 'nouilleslongues',
   'fuenvers', 'nouvelan', 'benming', 'miroir', 'fantomes', 'pie', 'paupiere']);
+// La vignette d'un récit, d'une légende ou d'un plat, en mouvement (js/recits-vifs.js, chargé à la première) ; cls : sa taille et sa place
+let vifs;
+export const recitVif = (id, cls) => { vifs ||= typeof customElements === 'undefined' || import('./recits-vifs.js').catch(() => (vifs = 0)); return `<span class="recit-boite ${cls}"><img src="art/recits/${id}.webp" alt="" decoding="async"><recit-vif data-id="${id}"></recit-vif></span>`; };
 // La mascotte choisie (js/tresors.js) : Bao, ou l'un des 12 animaux du zodiaque dans les mêmes poses (art/mascotte/, peintes par tools/hd/pantin.js)
 let mascotteDe = () => 'bao';
 export const fournisseurMascotte = f => { mascotteDe = f; };
