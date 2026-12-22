@@ -547,7 +547,7 @@ export function objet(nom, k) {
 
 /* ---------- Planche et poses entières ---------- */
 const S = 6; // pixels par unité dans la planche (une mascotte : 576 px)
-const profil = m => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), A = ANIMAUX[a] || VILLAGEOIS[a]; return l ? [{ ...A.c, ...LEGENDES[a].c }, { ...A, ...LEGENDES[a] }] : [A.c, A]; };
+const profil = m => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), A = ANIMAUX[a] || VILLAGEOIS[a] || SAUVAGES[a]; return l ? [{ ...A.c, ...LEGENDES[a].c }, { ...A, ...LEGENDES[a] }] : [A.c, A]; };
 // Les pièces sont peintes deux fois plus grandes, puis réduites : traits et poils plus fins
 function peinsPiece(nom, m, s) { const [c, A] = profil(m), [x, y, l, h, k = 1] = PIECES[nom], t = new Peintre([x, y, l, h], s * k * 2); PIECE[nom]?.(t, c, A); return t.c; }
 export function planche(m, s = S) {
@@ -557,7 +557,8 @@ export function planche(m, s = S) {
 }
 // Une pose à plat (vignettes, vitrine) ; places : { dessous, cou, dessus, cote } → image de l'accessoire
 const garde = new Map();
-export function posePlate(pose, m, px, places = {}, s = Math.max(4, px / 96)) {
+export const posePlate = (pose, m, px, places = {}, s = Math.max(4, px / 96)) => plat(arbre(pose, m), m, px, places, s);
+export function plat(noeuds, m, px, places, s) {
   const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.scale(px / 96, px / 96);
   const pose1 = n => {
     if (n[0] === '@') { const i = places[n.slice(1)]; if (i) g.drawImage(i, 0, 0, 96, 96); return; }
@@ -567,7 +568,10 @@ export function posePlate(pose, m, px, places = {}, s = Math.max(4, px / 96)) {
     else { const [dx = 0, dy = 0, a = 0, ky = 1, k = 1] = r || []; g.translate(x + dx, y + dy); g.rotate(a * Math.PI / 180); g.scale(k, k * ky); g.translate(-x, -y); }
     L.forEach(pose1); g.restore();
   };
-  arbre(pose, m).forEach(pose1); return c;
+  noeuds.forEach(pose1); return c;
 }
 // Le visage seul, pour l'image de profil
 export function visage(m, px) { const p = posePlate('forme', m, px * 2, {}, 8), c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), k = px * 2 / 96; g.imageSmoothingQuality = 'high'; g.save(); g.beginPath(); g.rect(0, 0, px, px); g.clip(); g.drawImage(p, 17 * k, 5 * k, 62 * k, 62 * k, 0, 0, px, px); g.restore(); return c; }
+// Les bêtes du jardin (tools/hd/betes.js) : leurs têtes à elles, et les gestes du peintre qu'elles partagent avec les mascottes
+export const SAUVAGES = {};
+export { ligne, plein, creux, bosse, doigts, museau, truffe, narines, moustaches, meches, corne, oreille, oreilleRonde, base, yeuxDe, deuxFois, deuxFoisQ, gueule, tuiles, OR };

@@ -2,6 +2,7 @@
 // ce qui bouge garde ses animations. Les images et leur table (js/hd-table.js) viennent de tools/build-objets.js ;
 // un morceau absent de la table reste dessiné en vecteurs.
 import { TABLE } from './hd-table.js';
+import { BETES } from './betes-table.js';
 
 const url = n => new URL(`art/hd/${n}.webp`, document.baseURI).href;
 export const image = (n, x, y, w, h, extra = '') => `<image href="${url(n)}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
@@ -18,6 +19,20 @@ export const CADRES = {
 // L'image d'un élément peint, à sa place ; variante : saison, neige, partie… (« -ete », « -neige »)
 export const piece = (id, variante = '') => image(id + variante, ...CADRES[id]);
 export const neige = season => (season === 'hiver' ? '-neige' : '');
+// Les bêtes, peintes pièce par pièce par tools/build-betes.js ; bouge : une pièce qui s'anime (classe cls) autour du point (x, y) de son dessin
+export const bete = n => image(`b/${n}`, ...BETES[n]);
+export const bouge = (cls, n, x, y, style = '', dedans = '') => { const [a, b, l, h] = BETES[n]; return `<g class="${cls}" style="transform-box:fill-box;transform-origin:${((x - a) / l * 100).toFixed(1)}% ${((y - b) / h * 100).toFixed(1)}%;${style}">${bete(n)}${dedans}</g>`; };
+// Une tête qui se balance un peu et cligne des yeux (dort : les yeux restent fermés)
+export const teteBete = (n, x, y, { cls = 'gd-tete', d = 0, dort } = {}) => bouge(cls, `${n}-tete`, x, y, `--delay:-${d}s`, dort ? '' : `<g class="gd-oeil" style="--delay:-${(d * 1.7) % 4}s">${bete(`${n}-yeux`)}</g>`);
+// Un dragon : son corps peint tout droit est coupé en nb tranches, décalées dans le temps, qui forment une vague (hauteur a, longueur d'onde o, durée t).
+// Chaque tranche glisse et penche juste assez pour rejoindre ses voisines. avec : [[x, y, dessin, devant], …] suit la vague en x sans pencher.
+export function onde(n, tete, { nb = 11, a = 7, o = 76, t = 3.2, avec = [] }) {
+  const [x0, y, l, h] = BETES[n], w = l / nb, k = 2 * Math.PI / o, p = Math.atan(a * k) * 180 / Math.PI, r = v => +v.toFixed(2);
+  const suit = (x, corps, cls = '', s = p) => { const f = -k * x; return `<g transform="translate(${r(x)} 0)"><g class="dg-onde${cls}" style="--s:${r(s)}deg;--delay:${r((x / o - 9) * t)}s;transform:translateY(${r(a * Math.sin(f))}px) ${cls ? 'rotate' : 'skewY'}(${r(-s * Math.cos(f) * (cls ? 0.5 : 1))}deg)">${corps}</g></g>`; };
+  const pose = d => avec.filter(q => !!q[3] === d).map(([x, y, s]) => suit(x, `<g transform="translate(0 ${y})">${s}</g>`, '', 0)).join('');
+  let s = ''; for (let i = nb - 1; i >= 0; i--) { const x = x0 + i * w; s += suit(x + w / 2, `<svg x="${r(-w / 2)}" y="${y}" width="${r(w + 0.5)}" height="${h}" viewBox="${r(x)} ${y} ${r(w + 0.5)} ${h}">${bete(n)}</svg>`); }
+  return `<g style="--a:${a}px;--t:${t}s">${pose(false)}${s}${pose(true)}${suit(0, tete, ' tete')}</g>`;
+}
 
 // Bouge, se touche ou dépend du reste de la page : on garde l'élément, et on regarde dedans
 const VIVANT = /class="|<animate|<image|<use|<text|data-|\bid=|clip-path|style=/;

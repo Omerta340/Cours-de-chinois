@@ -20,15 +20,19 @@ export const recognitionUnavailable = err => ['unsupported', 'service-not-allowe
 
 /* ---------- Reconnaissance vocale ---------- */
 
-// Pinyin (avec tons) de chaque caractère connu, pour accepter les homophones (他 / 她…)
-const charPy = {};
-for (const w of WORDS) {
-  for (const seg of segment(w.hanzi, w.py)) {
-    if ([...seg.hz].length === 1) (charPy[seg.hz] ||= new Set()).add(seg.py.toLowerCase());
+// Pinyin (avec tons) de chaque caractère connu, pour accepter les homophones (他 / 她…). Long à construire : à la première écoute
+let charPy = null;
+function lectures() {
+  const m = {};
+  for (const w of WORDS) {
+    for (const seg of segment(w.hanzi, w.py)) {
+      if ([...seg.hz].length === 1) (m[seg.hz] ||= new Set()).add(seg.py.toLowerCase());
+    }
+    const chars = [...w.hanzi];
+    const sylls = pinyinText(w.py).toLowerCase().replace(/'/g, ' ').split(/\s+/);
+    if (chars.length === sylls.length) chars.forEach((c, i) => (m[c] ||= new Set()).add(sylls[i]));
   }
-  const chars = [...w.hanzi];
-  const sylls = pinyinText(w.py).toLowerCase().replace(/'/g, ' ').split(/\s+/);
-  if (chars.length === sylls.length) chars.forEach((c, i) => (charPy[c] ||= new Set()).add(sylls[i]));
+  return m;
 }
 
 const clean = s => [...s].filter(c => /\p{Script=Han}/u.test(c)).join('');
@@ -37,6 +41,7 @@ function samePronunciation(heard, target, targetPy) {
   const h = [...heard];
   const sylls = pinyinText(targetPy).toLowerCase().replace(/'/g, ' ').split(/\s+/);
   if (h.length !== sylls.length) return false;
+  charPy ||= lectures();
   return h.every((c, i) => charPy[c]?.has(sylls[i]));
 }
 

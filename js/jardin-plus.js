@@ -1,6 +1,6 @@
 // Éléments de jardin supplémentaires (dessinés en couleurs vives, comme ceux de jardin-dessins.js).
 // Chaque dessin est centré sur son point d'ancrage : le pied de l'élément, au sol.
-import { piece, neige } from './hd.js';
+import { piece, neige, bete, bouge, teteBete } from './hd.js';
 
 const ombre = (rx = 10) => `<ellipse cx="0" cy="1" rx="${rx}" ry="2" fill="url(#gv-ombre)"/>`;
 const yeux = (x, y) => `<circle cx="${x}" cy="${y}" r=".9" fill="#1a1a1a"/><circle cx="${x + 0.3}" cy="${y - 0.3}" r=".3" fill="#fff"/>`;
@@ -51,22 +51,14 @@ function bocal() {
   return `${ombre(11)}<path d="M-7 0h14l-2 -9h-10z" fill="url(#gv-bois)"/>
     <path d="M-12 -14C-12 -24 -6 -28 0 -28S12 -24 12 -14C12 -10 6 -8 0 -8S-12 -10 -12 -14z" fill="#bff1ff" opacity=".6" stroke="#6fb2d6" stroke-width="1"/>
     <path d="M-11 -15C-6 -12 6 -12 11 -15C10 -10 5 -8 0 -8S-10 -10 -11 -15z" fill="#4cc3dc" opacity=".6"/>
-    <ellipse cx="-1" cy="-16" rx="5" ry="3" fill="#ff6a2a"/><path d="M4 -16l5 -3v6z" fill="#ff9a4a"/><circle cx="-4" cy="-17" r=".8" fill="#1a1a1a"/>
+    <g transform="translate(-1 -16) scale(.8)">${bete('poisson-corps')}</g>
     <path d="M-9 -22q-1 4 0 7" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8" stroke-linecap="round"/>
     <circle cx="-5" cy="-11" r="1" fill="#fff" opacity=".7"/><circle cx="-3" cy="-13" r=".7" fill="#fff" opacity=".7"/>`;
 }
-function singe() {
-  return `${ombre(10)}<path d="M-6 -4C-14 -6 -16 -14 -12 -18" stroke="#8a5a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="0" cy="-8" rx="8" ry="8" fill="#a8703f"/><ellipse cx="1" cy="-7" rx="5" ry="6" fill="#e9c9a0"/>
-    <circle cx="2" cy="-20" r="7" fill="#a8703f"/><circle cx="-4" cy="-21" r="2.6" fill="#a8703f"/><circle cx="8" cy="-21" r="2.6" fill="#a8703f"/>
-    <ellipse cx="2.6" cy="-19" rx="5" ry="4.4" fill="#f1d3ad"/>${yeux(0.6, -20.4)}${yeux(5, -20.4)}
-    <path d="M1 -17q1.6 1.4 3.4 0" stroke="#7a3a2a" stroke-width=".8" fill="none"/>
-    <path d="M-7 -6l-4 4M7 -6l4 4" stroke="#8a5a2a" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="-4" cy="-.5" rx="3.4" ry="1.6" fill="#8a5a2a"/><ellipse cx="5" cy="-.5" rx="3.4" ry="1.6" fill="#8a5a2a"/>`;
-}
+const singe = () => `${ombre(9)}${bouge('gd-tete', 'singe-queue', -3, -2)}${bete('singe-corps')}${teteBete('singe', 0, -11.6, { d: 2.2 })}`;
 function hirondelles() {
-  const o = (x, y, k, r) => `<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><path d="M0 0C-5 -5 -11 -3 -15 2C-9 0 -5 1 0 3C5 1 9 0 15 2C11 -3 5 -5 0 0z" fill="#26324a"/><path d="M0 1C-1 5 -4 9 -8 11M0 1C1 5 4 9 8 11" stroke="#26324a" stroke-width="1.4" fill="none"/><circle cx="0" cy="1" r="2.6" fill="#f4f0e6"/></g>`;
-  return `<g class="gd-bob">${o(0, 0, 1, -6)}${o(24, 14, .8, 4)}${o(-22, 18, .7, -2)}</g>`;
+  const o = (x, y, k, r) => `<g transform="translate(${x} ${y}) scale(${k}) rotate(${r})"><g class="gd-flutter" style="animation-duration:.6s;animation-delay:${x / 60}s">${bete('hirondelle-ailes')}</g>${bete('hirondelle-corps')}</g>`;
+  return `<g class="gd-bob">${o(0, 0, 0.9, -38)}${o(24, 14, 0.72, -24)}${o(-22, 18, 0.64, -46)}</g>`;
 }
 const cerisier = ({ season }) => `${ombre(18)}${piece('cerisier', `-${season}`)}`;
 function narcisses() {
@@ -89,15 +81,7 @@ function puits() {
     <path d="M-5 -21h4v5h-4z" fill="#a8703f"/><path d="M-12 -34h24" stroke="#6e4020" stroke-width="2"/>`;
 }
 const paifang = ({ season }) => `${piece('bati-paifang', neige(season))}<text y="-40" text-anchor="middle" font-size="6" fill="#ffe07a" font-family="serif">福</text>`;
-function crapaud() {
-  return `${ombre(11)}<ellipse cx="0" cy="-7" rx="11" ry="7.4" fill="url(#gv-or)"/>
-    <path d="M-10 -3q-3 3 -6 3h-3M10 -3q3 3 6 3h3" stroke="#d99a22" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <circle cx="-5" cy="-14" r="3.4" fill="#ffe07a"/><circle cx="5" cy="-14" r="3.4" fill="#ffe07a"/>
-    <circle cx="-5" cy="-14.4" r="1.4" fill="#1a1a1a"/><circle cx="5" cy="-14.4" r="1.4" fill="#1a1a1a"/>
-    <path d="M-5 -6q5 3 10 0" stroke="#a8261f" stroke-width="1.4" fill="none"/>
-    <circle cx="-3" cy="-9" r=".9" fill="#d99a22"/><circle cx="3" cy="-9" r=".9" fill="#d99a22"/><circle cx="0" cy="-10.6" r=".9" fill="#d99a22"/>
-    <circle cx="0" cy="-1" r="2.6" fill="#ffe07a" stroke="#d99a22" stroke-width=".8"/><rect x="-1" y="-2" width="2" height="2" fill="#d99a22"/>`;
-}
+const crapaud = () => ombre(20) + bete('crapaud-corps');
 function guqin() {
   return `${ombre(17)}<path d="M-14 0v-8M14 0v-8" stroke="url(#gv-bois)" stroke-width="3" stroke-linecap="round"/>
     <rect x="-18" y="-12" width="36" height="5" rx="1.4" fill="url(#gv-bois)"/>
@@ -105,13 +89,7 @@ function guqin() {
     ${[-10, -6, -2, 2, 6].map(x => `<path d="M${x} -15.6l1 0" stroke="#fff" stroke-width=".6"/>`).join('')}
     <circle cx="-8" cy="-15" r=".7" fill="#ffe07a"/><circle cx="-2" cy="-15" r=".7" fill="#ffe07a"/><circle cx="5" cy="-15" r=".7" fill="#ffe07a"/>`;
 }
-function buffle() {
-  return `${ombre(18)}<path d="M-13 -3v3M-6 -3v3M8 -3v3M14 -3v3" stroke="#3a3a46" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="0" cy="-12" rx="17" ry="9" fill="#58586a"/><ellipse cx="-3" cy="-15" rx="10" ry="4" fill="#6c6c80" opacity=".6"/>
-    <path d="M16 -14c3 -5 8 -6 11 -3c1 4 -2 8 -6 8c-3 0 -5 -2 -5 -5z" fill="#58586a"/>
-    <path d="M22 -18c-2 -4 0 -8 3 -9M26 -16c3 -3 7 -2 8 1" stroke="#d8d0c0" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${yeux(23, -13)}<ellipse cx="26" cy="-10" rx="2.2" ry="1.6" fill="#8a7a7a"/><path d="M-17 -14c-4 1 -5 6 -4 10" stroke="#3a3a46" stroke-width="1.6" fill="none"/>`;
-}
+const buffle = () => ombre(24) + bete('buffle-corps') + teteBete('buffle', 18, -4, { d: 3.4 });
 function camelia() {
   const r = (x, y, c) => `<g transform="translate(${x} ${y})"><circle r="6.4" fill="${c}"/><circle r="4" fill="#ff7aa8" opacity=".55"/><circle r="1.8" fill="#ffd84a"/></g>`;
   return `${ombre(15)}<path d="M-12 0C-12 -12 -6 -18 0 -20C6 -18 12 -12 12 0z" fill="url(#gv-feuille)"/>
@@ -132,7 +110,7 @@ export const PLUS = {
   epouvantail: { x: 1450, y: 238, k: 1.5, draw: epouvantail, box: [-17, -48, 34, 50] },
   puits: { x: 1500, y: 232, k: 1.3, draw: puits, box: [-18, -46, 36, 48] },
   paifang: { x: 1180, y: 214, k: 1.4, draw: paifang, box: [-28, -50, 56, 52] },
-  crapaud: { x: 1002, y: 238, k: 1.4, draw: crapaud, box: [-21, -20, 42, 24] },
+  crapaud: { x: 1002, y: 238, k: 1.4, draw: crapaud, box: [-24, -26, 48, 30] },
   guqin: { x: 70, y: 188, k: 1.4, draw: guqin, box: [-20, -20, 40, 22] },
   buffle: { x: 1370, y: 214, k: 1.3, draw: buffle, box: [-22, -24, 56, 28] },
   camelia: { x: 28, y: 190, k: 1.5, draw: camelia, box: [-14, -30, 28, 32] },

@@ -142,9 +142,10 @@ function arreter(fade = 1.2) {
 }
 
 export async function musiqueCheck() {
+  const [l, id] = voulu();
+  if (!id && !joue) return; // rien à jouer : le moteur de son (lent à créer) attend
   const ac = audioCtx();
   if (!ac) return;
-  const [l, id] = voulu();
   if (joue && joue.id !== id) arreter();
   if (!id) return;
   if (!joue) {

@@ -1,7 +1,7 @@
 // Le village (小镇), dessiné dans le style vif du jardin : une rue de 13 boutiques au pied des montagnes.
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
 import { W, H, Y0, Y1, LOIN, at, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
-import { hd, image, piece, neige } from './hd.js';
+import { hd, image, piece, neige, bete, bouge, onde } from './hd.js';
 import { pantinSVG, OBJETS } from './pantin.js';
 
 const f = n => +n.toFixed(2);
@@ -234,19 +234,14 @@ export const DECO_LIGHT = [0, -29]; // la lanterne sur pied, pour sa lueur
 
 /* ---------- La danse du dragon (舞龙), pour le Nouvel An et la fête des Lanternes ---------- */
 
+// Six danseurs costumés : chacun tient son bâton, la tête mène vers la droite derrière la perle de feu. Le corps ondule, les bâtons le suivent.
+const DANSEURS = ['singe', 'lapin', 'chien', 'cochon', 'coq'], BATONS = [3, 40, 77, 114, 151], MAIN = 11.2; // la main qui tient, à droite du danseur
+const danseur = (m, x, i) => at(x - MAIN, 0, `<ellipse cx="0" cy="1" rx="12" ry="2.2" fill="url(#gv-ombre)"/><g class="gd-trot" style="animation-delay:-${i * 0.17}s"><g class="dg-pas" style="--delay:-${i * 0.11}s">${bete(`danseur-${m}1`)}${bete(`danseur-${m}2`)}</g></g>`);
+const perche = (y, h) => `<rect x="-1" y="${y}" width="2" height="${h}" rx="1" fill="url(#gv-bois)" stroke="#4a2c14" stroke-width=".3"/>`;
 export function dragon() {
-  const pts = [...Array(10)].map((_, i) => [-14 - i * 16, f(-30 - Math.sin(i * 0.9) * 7)]);
-  const line = `M0 -32${pts.map(([x, y]) => `L${x} ${y}`).join('')}`;
-  return hd(`${pts.filter((_, i) => i % 2 === 0).map(([x, y]) => `<path d="M${x} ${y}V-8" stroke="#8a5a2a" stroke-width="1.4"/><path d="M${x - 3} 0l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="${x - 3}" y="-14" width="6" height="7" rx="2" fill="#ffd257"/>`).join('')}
-    <path d="${line}" stroke="#e8322c" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${line}" stroke="#ffd257" stroke-width="3" stroke-dasharray="2 5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/>
-    <path d="${line}" stroke="#ff9a2e" stroke-width="2.4" fill="none" transform="translate(0 4)"/>
-    ${at(pts[9][0], pts[9][1], '<path d="M-2 0l-12 -8l4 8l-4 8z" fill="#ffd257"/>')}
-    <path d="M0 -32V-8" stroke="#8a5a2a" stroke-width="1.4"/><path d="M-3 0l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    ${at(4, -34, `<path d="M-8 -6c4 -6 14 -7 20 -2l6 4l-4 3l-8 1c-6 3-13 2-15 -2z" fill="#e8322c"/><path d="M4 2l12 -1l-2 4l-10 1z" fill="#c7302a"/><path d="M5 1l10 -.6" stroke="#fff" stroke-width="1" stroke-dasharray="1.4 1.4"/>
-      <path d="M-4 -8l-4 -8M0 -9l1 -9" stroke="#ffd257" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="-4" r="2.8" fill="#fff"/><circle cx="5" cy="-4" r="1.4" fill="#2b2b2b"/>
-      <path d="M14 -2c4 2 8 0 10 -4M12 3c4 3 9 3 12 0" stroke="#ffd257" stroke-width=".9" fill="none"/><path d="M-8 -2c-3 2-5 6-4 9" stroke="#ffd257" stroke-width="2" fill="none" stroke-linecap="round"/>`)}
-    ${at(46, -8, '<path d="M0 8v-22" stroke="#8a5a2a" stroke-width="1.4"/><circle cx="0" cy="-18" r="5" fill="#ffd257"/><circle cx="-1.4" cy="-19.4" r="1.6" fill="#fff" opacity=".6"/><path d="M-3 16l3 -9l3 9" stroke="#2b2b2b" stroke-width="2.2" fill="none" stroke-linecap="round"/>')}`);
+  const tete = bouge('gd-tete', 'danseh-fils', -34, -4, 'animation-duration:1.8s') + bete('danseh-tete');
+  return `${at(66, 0, `${perche(-64, 44)}<g class="gd-perle">${at(0, -68, bete('danse-perle'))}</g>`)}${danseur('tigre', 66, 5)}
+    ${at(0, -58, `<g transform="scale(-1 1)">${onde('danse-corps', tete, { nb: 13, a: 6.5, o: 84, t: 2.8, avec: BATONS.map(x => [x, 0, perche(0, 40)]) })}</g>`)}${DANSEURS.map((m, i) => danseur(m, -BATONS[i], i)).join('')}`;
 }
 
 /* ---------- Un terrain à bâtir : palissade, tas de briques et panneau avec le nom de la future boutique ---------- */

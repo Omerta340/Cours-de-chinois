@@ -16,5 +16,5 @@ module.exports = async (n = 4) => {
 // Les images de art/hd dans la liste des fichiers gardés hors ligne
 module.exports.indexe = () => {
   const f = path.join(racine, 'art/index.json'), L = d => fs.readdirSync(path.join(racine, 'art', d)).filter(n => n.endsWith('.webp')).sort().map(n => `${d}/${n}`);
-  fs.writeFileSync(f, JSON.stringify([...JSON.parse(fs.readFileSync(f, 'utf8')).filter(n => !n.startsWith('hd/')), ...L('hd'), ...L('hd/o')]));
+  fs.writeFileSync(f, JSON.stringify([...JSON.parse(fs.readFileSync(f, 'utf8')).filter(n => !n.startsWith('hd/')), ...L('hd'), ...L('hd/o'), ...L('hd/b')]));
 };
