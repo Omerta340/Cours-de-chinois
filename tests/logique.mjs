@@ -330,6 +330,29 @@ await test('lire un texte : découpé en mots, rien de perdu, 不 et 一 au bon 
   assert.deepEqual(decoupe('   \n'), []);
 });
 
+await test('discuter avec Bao : chaque exemple est compris, les fautes sont repérées sans fausse alerte', async () => {
+  const { SUJETS, comprend, reponseDe, pasCompris, corrige } = await import('../js/causer.js');
+  const { pinyinText } = await import('../js/pinyin.js');
+  for (const s of SUJETS) for (const q of s.questions) {
+    assert.ok(comprend(q.ex[0], q), q.ex[0]);
+    if (!/\d/.test(q.mots)) assert.ok(comprend(pinyinText(q.ex[1]), q), pinyinText(q.ex[1]));
+    assert.equal(corrige(q.ex[0]), null, q.ex[0]);
+    assert.ok(!comprend('Bonjour', q), q.q[0]);
+  }
+  const cuisine = SUJETS.find(s => s.id === 'manger').questions[2];
+  assert.deepEqual(reponseDe('我不会', cuisine), reponseDe('wo bu hui', cuisine));
+  assert.notEqual(reponseDe('我不会', cuisine), cuisine.moi);
+  assert.equal(reponseDe('会，不过做得不好', cuisine), cuisine.moi);
+  assert.ok(pasCompris('我听不懂'));
+  for (const [faux, bon] of [['我是很高兴', '我很高兴'], ['我不有狗', '我没有狗'], ['二个人', '两个人'], ['我法国人', '我是法国人'], ['我有一姐姐', '我有一个姐姐']]) assert.equal(corrige(faux).zh, bon);
+  for (const juste of ['十二个', '周二天气很好', '真是太好了', '他是很好的老师', '我有一个姐姐']) assert.equal(corrige(juste), null, juste);
+});
+
+await test('les jumeaux : presque chaque caractère a un mot simple à compléter', async () => {
+  const { JUMEAUX } = await import('../js/jumeaux.js'), { WORDS } = await import('../js/data.js');
+  for (const [cs] of JUMEAUX) assert.ok([...cs].some(c => WORDS.some(w => w.hanzi.includes(c) && [...w.hanzi].length <= 3)), cs);
+});
+
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
   const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
   const moteur = readFileSync('js/villes-vives.js', 'utf8');

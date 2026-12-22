@@ -41,7 +41,7 @@ const COURANTS = [
   ['下车', 'xia4 che1', tx('descendre (de voiture, de bus)')], ['收到', 'shou1 dao4', tx('bien reçu')], ['红包', 'hong2 bao1', tx('enveloppe rouge')], ['朋友圈', 'peng2 you5 quan1', tx('fil d’actualité WeChat')], ['语音', 'yu3 yin1', tx('message vocal')], ['等一下', 'deng3 yi2 xia4', tx('attendre un instant')],
   ['等等', 'deng3 deng5', tx('attendre un peu ; etc.')], ['不用', 'bu2 yong4', tx('pas besoin')], ['不要', 'bu2 yao4', tx('ne pas vouloir ; ne… pas !')], ['不好意思', 'bu4 hao3 yi4 si5', tx('excusez-moi, désolé')], ['这里', 'zhe4 li5', tx('ici')], ['那里', 'na4 li5', tx('là-bas')],
   ['这个', 'zhe4 ge5', tx('celui-ci, ce')], ['那个', 'na4 ge5', tx('celui-là, ce')], ['哪个', 'na3 ge5', tx('lequel ?')], ['什么时候', 'shen2 me5 shi2 hou5', tx('quand ?')], ['块钱', 'kuai4 qian2', tx('yuan (à l’oral)')], ['一点', 'yi4 dian3', tx('un peu ; une heure')],
-  ['有点儿', 'you3 dian3r', tx('un peu (trop)')], ['上课', 'shang4 ke4', tx('avoir cours')], ['下课', 'xia4 ke4', tx('finir les cours')], ['下班', 'xia4 ban1', tx('finir le travail')], ['下雪', 'xia4 xue3', tx('neiger')], ['今晚', 'jin1 wan3', tx('ce soir')],
+  ['有点儿', 'you3 dianr3', tx('un peu (trop)')], ['上课', 'shang4 ke4', tx('avoir cours')], ['下课', 'xia4 ke4', tx('finir les cours')], ['下班', 'xia4 ban1', tx('finir le travail')], ['下雪', 'xia4 xue3', tx('neiger')], ['今晚', 'jin1 wan3', tx('ce soir')],
   ['昨晚', 'zuo2 wan3', tx('hier soir')], ['周一', 'zhou1 yi1', tx('lundi')], ['周二', 'zhou1 er4', tx('mardi')], ['周三', 'zhou1 san1', tx('mercredi')], ['周四', 'zhou1 si4', tx('jeudi')], ['周五', 'zhou1 wu3', tx('vendredi')],
   ['周六', 'zhou1 liu4', tx('samedi')], ['周日', 'zhou1 ri4', tx('dimanche')], ['星期一', 'xing1 qi1 yi1', tx('lundi')], ['星期二', 'xing1 qi1 er4', tx('mardi')], ['星期三', 'xing1 qi1 san1', tx('mercredi')], ['星期四', 'xing1 qi1 si4', tx('jeudi')],
   ['星期五', 'xing1 qi1 wu3', tx('vendredi')], ['星期六', 'xing1 qi1 liu4', tx('samedi')], ['星期天', 'xing1 qi1 tian1', tx('dimanche')], ['星期日', 'xing1 qi1 ri4', tx('dimanche')], ['太辣', 'tai4 la4', tx('trop pimenté')], ['飞机场', 'fei1 ji1 chang3', tx('aéroport')],
@@ -103,6 +103,9 @@ function mots(suite) {
   });
   return out;
 }
+
+// Les syllabes d'un mot : 喜欢 → ['xi3', 'huan5']
+export const sonsDe = m => decoupe(m).flat().flatMap(x => (x.w ? x.w.py.split(' ') : []));
 
 // Le texte → des lignes (une par phrase) de morceaux : { t, w: { id?, hanzi, py, fr } } pour un mot, { t } pour le reste
 export function decoupe(texte) {

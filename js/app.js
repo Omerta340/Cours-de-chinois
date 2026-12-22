@@ -25,6 +25,8 @@ import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
 import { viewTexte, texteActions } from './views/texte.js';
+import { viewCauser, causerActions } from './views/causer.js';
+import { viewVirelangues, vireActions } from './views/virelangues.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
@@ -146,7 +148,7 @@ function nouvelEcran() {
   const goutte = document.body.lastElementChild; setTimeout(() => goutte.remove(), 450);
 }
 // Outils ouverts par-dessus Jouer (state.outil)
-const OUTILS = { texte: viewTexte };
+const OUTILS = { texte: viewTexte, causer: viewCauser, virelangues: viewVirelangues };
 hooks.render = (k) => render(k);
 // L'écran principal d'un onglet : on ferme les pages ouvertes par-dessus (une partie en cours reste enregistrée)
 function mainScreen() {
@@ -210,6 +212,8 @@ const ACTIONS = {
   ...onboardingActions,
   ...roleActions,
   ...texteActions,
+  ...causerActions,
+  ...vireActions,
   ...zodiacActions,
   ...pinceauActions,
   ...writerActions, ...recordActions,

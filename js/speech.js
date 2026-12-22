@@ -45,7 +45,7 @@ function samePronunciation(heard, target, targetPy) {
   return h.every((c, i) => charPy[c]?.has(sylls[i]));
 }
 
-// Écoute l'utilisateur et renvoie { ok, heard }
+// Écoute l'utilisateur et renvoie { ok, heard } ; brut : tout ce qui a été entendu, chiffres compris
 export function listen(target, targetPy) {
   return new Promise((resolve, reject) => {
     if (!Recognition) { reject(new Error('unsupported')); return; }
@@ -63,7 +63,7 @@ export function listen(target, targetPy) {
       const alts = [...e.results[0]].map(a => clean(a.transcript));
       const goal = clean(target);
       const ok = alts.some(a => a === goal || a.includes(goal) || samePronunciation(a, goal, targetPy));
-      resolve({ ok, heard: alts[0] || '' });
+      resolve({ ok, heard: alts[0] || '', brut: e.results[0][0].transcript });
     };
     r.onerror = e => { if (done) return; done = true; clearTimeout(timer); reject(new Error(e.error || 'error')); };
     r.onend = () => { if (done) return; done = true; clearTimeout(timer); resolve({ ok: false, heard: '' }); };

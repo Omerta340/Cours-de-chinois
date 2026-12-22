@@ -68,7 +68,7 @@ let chain = 0; // numéro de la lecture en cours de plusieurs phrases (speakAll)
 function unlock() {
   player.muted = true;
   player.src = 'audio/' + encodeURIComponent('一') + '.mp3';
-  player.play().then(() => { player.pause(); player.muted = false; }).catch(() => { player.muted = false; });
+  player.play().then(() => { if (player.muted) { player.pause(); player.muted = false; } }).catch(() => { player.muted = false; });
   window.removeEventListener('pointerdown', unlock);
 }
 window.addEventListener('pointerdown', unlock, { once: true });
@@ -93,7 +93,7 @@ function playRecording(text, slow, onEnd) {
   player.src = recordingOf(text);
   // Le curseur de vitesse agit aussi sur les enregistrements (75 % = vitesse normale) ; « Lentement » ralentit encore
   const pace = Math.min(1.35, Math.max(0.55, settings.rate / 0.75));
-  player.playbackRate = slow ? Math.min(0.7, pace) : pace;
+  player.playbackRate = slow === 'vite' ? 1.4 : slow ? Math.min(0.7, pace) : pace;
   player.preservesPitch = true;
   player.onended = onEnd || null;
   player.play().catch(() => { if (onEnd) onEnd(); });
@@ -160,7 +160,7 @@ export function autoSpeak(text) { if (settings.autoplay !== false) speak(text); 
 
 export function speak(text, rate = settings.rate) {
   chain++; // arrête une lecture en cours de plusieurs phrases
-  if (hasRecording(text)) { playRecording(text, rate < 0.6); return; }
+  if (hasRecording(text)) { playRecording(text, rate > 1.1 ? 'vite' : rate < 0.6); return; }
   speakTTS(text, rate);
 }
 
@@ -180,24 +180,50 @@ export function speakThen(text, cb) {
   speechSynthesis.speak(u);
 }
 
+// Un silence joué comme un son : écran verrouillé, l'iPhone endort l'app dès que plus rien ne joue
+const silences = {};
+function silence(ms, cb) {
+  const n = Math.ceil(ms / 250) * 2000; // 8 000 échantillons d'un octet par seconde, par pas de 250 ms
+  silences[n] ||= URL.createObjectURL(new Blob([new Uint32Array([0x46464952, n + 36, 0x45564157, 0x20746d66, 16, 0x10001, 8000, 8000, 0x80001, 0x61746164, n]), new Uint8Array(n).fill(128)], { type: 'audio/wav' }));
+  player.pause();
+  player.src = silences[n];
+  player.playbackRate = 1;
+  player.onended = cb;
+  player.play().catch(() => setTimeout(cb, ms));
+}
+
+// Depuis l'écran verrouillé : pause, reprise, phrase suivante ou précédente
+let enCours = null;
+export const lecteur = {
+  pause() { player.pause(); if ('speechSynthesis' in window) speechSynthesis.pause(); },
+  reprend() { if (!player.ended) player.play().catch(() => {}); if ('speechSynthesis' in window) speechSynthesis.resume(); },
+  saute(d) { enCours?.(d); },
+};
+
 // Lit plusieurs phrases à la suite (enregistrement s'il existe, sinon voix de l'appareil)
-// gap(texte) : silence après chaque phrase (pour la répéter) ; loop : recommence au début
-export function speakAll(texts, onLine, { gap = null, loop = false } = {}) {
+// gap(texte) : silence après chaque phrase (pour la répéter) ; loop : recommence au début ; fond : continue écran verrouillé
+export function speakAll(texts, onLine, { gap = null, loop = false, fond = false } = {}) {
   const id = ++chain;
   if (!texts.length) { player.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } // liste vide : arrête net la lecture en cours
-  const after = (i, base) => setTimeout(() => next(i + 1), gap ? Math.max(base, gap(texts[i])) : base);
+  const attends = fond ? silence : (ms, cb) => setTimeout(cb, ms);
+  let ici = 0, pas = 0;
+  enCours = d => next(Math.max(0, ici + d));
   const next = i => {
     if (id !== chain) return;
     if (i >= texts.length && loop && texts.length) i = 0;
     if (i >= texts.length) { if (onLine) onLine(-1); return; }
+    ici = i;
+    const n = ++pas, encore = () => id === chain && n === pas; // faux dès qu'on saute à une autre phrase
+    const after = base => { if (encore()) attends(gap ? Math.max(base, gap(texts[i])) : base, () => { if (encore()) next(i + 1); }); };
     if (onLine) onLine(i);
-    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => after(i, 250)); return; }
+    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => after(250)); return; }
+    if (fond && document.hidden) { after(500); return; } // la voix de l'appareil se tait écran verrouillé
     if (!('speechSynthesis' in window)) { if (loop) { if (onLine) onLine(-1); return; } next(i + 1); return; } // sans voix : pas de boucle sans fin
-    player.pause();
+    player.pause(); player.onended = null;
     speechSynthesis.cancel();
     const u = utter(texts[i], settings.rate);
-    u.onend = () => after(i, 150);
-    u.onerror = () => { if (id === chain) chain++; };
+    u.onend = () => after(150);
+    u.onerror = () => { if (encore()) chain++; };
     speechSynthesis.speak(u);
   };
   next(0);

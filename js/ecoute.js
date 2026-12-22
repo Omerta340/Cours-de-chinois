@@ -1,6 +1,6 @@
 // Écoute seule : une liste de mots ou de phrases lue à la suite, la ligne lue mise en avant.
 // Mode voiture : une pause après chaque phrase pour la répéter, la lecture en boucle, et une minuterie qui l'arrête.
-import { icon, speakAll, settings, saveSettings, glide } from './core.js';
+import { icon, speakAll, lecteur, settings, saveSettings, glide } from './core.js';
 import { tx } from './i18n.js';
 
 // Chaque écran déclare ce qu'il fait écouter : { texts, row: index de la ligne affichée pour chaque texte, rows: sélecteur des lignes }
@@ -27,11 +27,21 @@ const arm = el => { clearTimeout(timer); if (settings.listenTimer) timer = setTi
 // Le temps de répéter : environ ce qu'a duré la phrase, plus une marge
 export const repeatGap = text => 1200 + [...text].length * 450 / (settings.rate || 0.75);
 
+// Les commandes de l'écran verrouillé (et des écouteurs) : la phrase lue, pause, suivante, précédente
+const session = navigator.mediaSession;
+const COMMANDES = { play: () => { lecteur.reprend(); session.playbackState = 'playing'; }, pause: () => { lecteur.pause(); session.playbackState = 'paused'; }, nexttrack: () => lecteur.saute(1), previoustrack: () => lecteur.saute(-1) };
+const commandes = oui => { for (const [k, f] of Object.entries(COMMANDES)) try { session?.setActionHandler(k, oui ? f : null); } catch { /* commande inconnue de ce navigateur */ } };
+function affiche(titre, label) {
+  if (!session || !window.MediaMetadata) return;
+  session.metadata = titre ? new MediaMetadata({ title: titre, artist: label, album: 'Zhōngwén', artwork: [{ src: new URL('icons/icon-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }] }) : null;
+  session.playbackState = titre ? 'playing' : 'none';
+}
+
 let playing = null; // bouton de la lecture en cours
 function stop() {
   if (!playing) return;
   const el = playing; playing = null;
-  clearTimeout(timer);
+  clearTimeout(timer); commandes(false); affiche();
   el.classList.remove('on'); el.querySelector('span').textContent = el.dataset.label;
   document.querySelectorAll('.speaking').forEach(r => r.classList.remove('speaking'));
 }
@@ -45,11 +55,13 @@ export const ecouteActions = {
     if (!src?.texts.length) return;
     const rows = src.rows ? document.querySelectorAll(src.rows) : [];
     playing = el; el.classList.add('on'); el.querySelector('span').textContent = tx('Arrêter l’écoute');
+    commandes(true);
     speakAll(src.texts, i => {
       if (i < 0) return playing === el && stop();
+      affiche(src.texts[i], el.dataset.label);
       rows.forEach((r, k) => r.classList.toggle('speaking', k === src.row?.[i]));
       rows[src.row?.[i]]?.scrollIntoView({ block: 'nearest', behavior: glide() });
-    }, { gap: settings.listenPause ? repeatGap : null, loop: !!settings.listenLoop });
+    }, { gap: settings.listenPause ? repeatGap : null, loop: !!settings.listenLoop, fond: true });
     arm(el);
   },
   'listen-timer'(el) {

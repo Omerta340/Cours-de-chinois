@@ -272,6 +272,19 @@ function writingBlock(chars) {
     </div>`;
 }
 
+// Les autres mots qui contiennent un de ses caractères, lu pareil (学 → 学生, 大学…), les plus simples d'abord
+export function familles(w, max = 4) {
+  const lu = (x, c) => { const s = x.py.split(/[ |]/), h = [...x.hanzi].filter(isHan); return s.length === h.length ? s[h.indexOf(c)].replace(/[^a-zü]/gi, '').toLowerCase() : ''; };
+  return [...new Set(w.hanzi)].filter(c => isHan(c) && !'子儿们了的'.includes(c)).map(c => [c, [...new Map(WORDS
+    .filter(x => x.hanzi !== w.hanzi && x.hanzi.length > 1 && x.hanzi.includes(c) && lu(x, c) === lu(w, c)).map(x => [x.hanzi, x])).values()]
+    .sort((a, b) => (hskOf(a.hanzi) || 7) - (hskOf(b.hanzi) || 7) || a.hanzi.length - b.hanzi.length).slice(0, max)]).filter(([, l]) => l.length);
+}
+const famillesHTML = w => {
+  const f = familles(w);
+  return f.length ? `<div class="card"><h4>${tx('Mots de la même famille')}</h4><ul class="explain">${f.flatMap(([, l]) => l).map(x => `
+        <li><button class="link-row" data-act="word" data-id="${esc(x.id)}"><span class="hz">${showHz(x.hanzi)}</span> <span>${esc(x.fr)}</span></button></li>`).join('')}</ul></div>` : '';
+};
+
 export function openWord(w) {
   const theme = THEMES.find(t => t.id === w.theme);
   const chars = [...w.hanzi].filter(isHan);
@@ -298,6 +311,7 @@ export function openWord(w) {
       ${reportLink(`mot:${w.id}`, w.hanzi)}
       ${exampleHTML(w)}
       ${explained ? `<div class="card"><h4>${tx('Comment c’est construit')}</h4><ul class="explain">${explained}</ul></div>` : ''}
+      ${famillesHTML(w)}
       ${writingBlock(shown)}
     </div>`);
   autoSpeak(w.hanzi);

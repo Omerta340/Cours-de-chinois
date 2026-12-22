@@ -10,6 +10,7 @@ import { tonesOf, segment } from '../pinyin.js';
 import { sentencePool } from './quiz.js';
 import { zhNumber } from './boutique.js';
 import { isSeen } from '../store.js';
+import { JUMEAUX } from '../jumeaux.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
@@ -28,6 +29,7 @@ export const GAMES = [
   { id: 'saveurs', title: tx('Quiz des saveurs'), zh: '五味', icon: 'bol', desc: tx('Piquant, sucré, aigre-doux… Quel goût a ce plat ?') },
   { id: 'regions', title: tx('D’où vient ce plat ?'), zh: '八大菜系', icon: 'carte', desc: tx('Retrouvez la région d’origine de chaque plat.') },
   { id: 'sons', title: tx('Lequel avez-vous entendu ?'), zh: '辨音', icon: 'casque', desc: tx('zh ou z, ü ou u, an ou ang, 2e ou 3e ton… Entraînez votre oreille.') },
+  { id: 'jumeaux', title: tx('Les jumeaux'), zh: '形近字', icon: 'question', desc: tx('买 ou 卖, 未 ou 末… Trouvez le bon caractère parmi ceux qui se ressemblent.') },
   { id: 'clavier', title: tx('Écrire comme les Chinois'), zh: '打字', icon: 'caractere', desc: tx('Tapez le pinyin, puis choisissez le bon caractère, comme sur un téléphone.') },
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
@@ -71,7 +73,7 @@ function menuHTML() {
 
 // Les jeux rangés par ce qu'ils travaillent
 const SECTIONS = [
-  [tx('Caractères et sons'), ['paires', 'pluie', 'assembleur', 'course', 'sons', 'dictee', 'clavier']],
+  [tx('Caractères et sons'), ['paires', 'pluie', 'assembleur', 'course', 'sons', 'jumeaux', 'dictee', 'clavier']],
   [tx('Culture et vie pratique'), ['proverbes', 'prix', 'menu', 'saveurs', 'regions', 'commande']],
   [tx('Aventure et défis'), ['role', 'duels']],
 ];
@@ -773,6 +775,41 @@ function sonsHTML(g) {
 }
 
 /* =========================================================
+   9 bis. Les jumeaux : un mot à compléter, parmi des caractères qui se ressemblent
+   ========================================================= */
+
+// Un mot court qui contient ce caractère (et aucun de ses jumeaux) : déjà vu, sinon un mot simple
+function motAvec(c, groupe) {
+  const l = WORDS.filter(w => w.hanzi.includes(c) && [...w.hanzi].length <= 3 && shortFr(w) && !groupe.some(x => x !== c && w.hanzi.includes(x)));
+  return pick(l.filter(isSeen)) || pick(l.filter(w => !w.lv)) || pick(l);
+}
+export function startJumeaux() {
+  const list = shuffle(JUMEAUX).map(([cs, note]) => {
+    const groupe = [...cs], c = pick(groupe.filter(x => motAvec(x, groupe)));
+    return c && { c, w: motAvec(c, groupe), note, opts: shuffle(groupe), picked: null };
+  }).filter(Boolean).slice(0, 10);
+  state.game = { id: 'jumeaux', emoji: 'question', list, pos: 0, score: 0, end: false };
+}
+
+function jumeauxHTML(g) {
+  if (g.end) {
+    return topHTML(tx('Les jumeaux')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Un œil de lynx !') : tx('Bien joué !')}</h3>
+      <p>${tx('<b>{k}</b> / {n} justes', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
+  }
+  const q = g.list[g.pos], fait = q.picked !== null;
+  return `${topHTML(tx('Les jumeaux'), `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${tx('Quel caractère complète ce mot ?')}</p>
+    <div class="card prompt small-prompt">
+      <div class="hz big">${fait ? hz(q.w.hanzi, q.w.py) : hz(q.w.hanzi.replaceAll(q.c, '□'))}</div>
+      <div>${pinyinHTML(q.w.py)}</div><div>${esc(q.w.fr)}</div>
+    </div>
+    <div class="opts sons-opts">${q.opts.map(c => `<button class="opt sons-opt ${fait && c === q.c ? 'right' : fait && c === q.picked ? 'wrong' : ''}" data-act="jum-pick" data-c="${c}" ${fait ? 'disabled' : ''}><span class="hz big">${hz(c)}</span></button>`).join('')}</div>
+    ${fait ? `
+      <div class="quiz-fb ${q.picked === q.c ? 'ok' : 'ko'} column"><b>${q.picked === q.c ? tx('Bravo !') : tx('Presque…')}</b><span class="small">${q.note}</span></div>
+      <button class="btn wide" data-act="jum-next">${g.pos + 1 < g.list.length ? tx('Suivant') : tx('Voir le résultat')}</button>` : ''}`;
+}
+
+/* =========================================================
    10. Écrire comme les Chinois : pinyin tapé sans les tons, puis choix du bon caractère (clavier de téléphone)
    ========================================================= */
 
@@ -847,12 +884,13 @@ export function viewJeux() {
   if (g.id === 'dictee') return dicteeHTML(g);
   if (g.id === 'prix') return prixHTML(g);
   if (g.id === 'sons') return sonsHTML(g);
+  if (g.id === 'jumeaux') return jumeauxHTML(g);
   if (g.id === 'clavier') return clavierHTML(g);
   if (CUI[g.id]) return cuisineHTML(g);
   return assembleurHTML(g);
 }
 
-const STARTERS = { paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix, sons: startSons, clavier: startClavier,
+const STARTERS = { jumeaux: startJumeaux, paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix, sons: startSons, clavier: startClavier,
   menu: () => startCuisine('menu'), saveurs: () => startCuisine('saveurs'), regions: () => startCuisine('regions'), commande: () => startCuisine('commande') };
 // Lancer un jeu depuis un autre écran (le recueil de proverbes)
 export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
@@ -949,6 +987,30 @@ export const jeuxActions = {
       g.newBest = setBest('sons', g.score);
       baoFin(g.score / g.list.length, g.newBest);
       if (g.score) reward('game', { id: 'sons', xp: 10 + g.score * 4 });
+    }
+    rerender(false);
+    window.scrollTo(0, 0);
+  },
+  'jum-pick'(el) {
+    const g = state.game, q = g?.list[g.pos];
+    if (!q || q.picked !== null) return;
+    q.picked = el.dataset.c;
+    const ok = q.picked === q.c;
+    if (ok) g.score++;
+    sfx(ok ? 'ok' : 'ko');
+    countAnswer(ok);
+    speak(q.w.hanzi);
+    rerender();
+  },
+  'jum-next'() {
+    const g = state.game;
+    if (!g) return;
+    if (g.pos + 1 < g.list.length) g.pos++;
+    else {
+      g.end = true;
+      g.newBest = setBest('jumeaux', g.score);
+      baoFin(g.score / g.list.length, g.newBest);
+      if (g.score) reward('game', { id: 'jumeaux', xp: 10 + g.score * 4 });
     }
     rerender(false);
     window.scrollTo(0, 0);

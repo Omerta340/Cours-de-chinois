@@ -3328,6 +3328,13 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .dict-row .text-input { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
 .g-dictee .game-icon, .g-prix .game-icon, .g-sons .game-icon, .g-clavier .game-icon { display: inline-grid; }
 
+/* ---------- Discuter avec Bao, virelangues ---------- */
+#causer-form { margin-top: 16px; }
+.vire-part { margin-top: 12px; }
+.vire-part .sentence > div { flex: 1; }
+#causer-form .mic-btn, #causer-form .btn, .vire-mic { flex: none; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
+#causer-form .mic-btn .ic, .vire-mic .ic { width: 24px; height: 24px; }
+
 /* ---------- Parcours des thèmes hors série ---------- */
 .bonus-card { margin: 0 0 12px; display: grid; gap: 8px; }
 .bonus-card p { margin: 0; }
