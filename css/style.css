@@ -3132,7 +3132,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .tr-card small { font-size: 12px; color: var(--muted); }
 .tr-card.own small .hz { color: var(--rc); }
 .tr-pic { position: relative; display: block; width: 100%; aspect-ratio: 1; }
-.tr-pic img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
+.tr-pic > img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; }
 .tr-card.own { border-color: color-mix(in srgb, var(--rc) 55%, transparent); box-shadow: 0 0 16px -4px color-mix(in srgb, var(--rc) 75%, transparent), var(--shadow); }
 .tr-card.own.r-legendaire { background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--rc) 18%, var(--surface)), var(--surface)); }
 /* Halo qui respire derrière l'objet */
@@ -3161,7 +3161,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   animation: trGlint 3.6s ease-in-out infinite; mix-blend-mode: overlay;
 }
 .r-rare .tr-glint { animation-duration: 5.4s; opacity: .8; }
-.tr-card.locked .tr-pic img { filter: brightness(0); opacity: .16; }
+.tr-card.locked .tr-pic > img { filter: brightness(0); opacity: .16; }
 .tr-card.locked { border-style: dashed; box-shadow: none; }
 .tr-q { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; font-size: 26px; font-weight: 800; color: color-mix(in srgb, var(--ink) 35%, transparent); font-style: normal; }
 .tr-flag { position: absolute; top: 6px; left: 6px; z-index: 4; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-style: normal; font-weight: 700; color: #fff; background: var(--accent); }
@@ -3304,7 +3304,7 @@ button.mascot-panda:active { transform: scale(.94); }
 /* ---------- Éléments à débloquer : en couleur, un peu voilés, derrière des nuages qui dérivent ---------- */
 .coll-item.locked .avatar-medal, .coll-item.locked .swatch { filter: saturate(.7); opacity: .82; }
 .garden-item.locked .gi-art { filter: saturate(.7); opacity: .8; }
-.tr-card.locked .tr-pic img { filter: saturate(.7); opacity: .82; }
+.tr-card.locked .tr-pic > img { filter: saturate(.7); opacity: .82; }
 .tr-sheet.locked .tr-big { filter: saturate(.75); opacity: .9; animation: none; }
 .coll-item.locked .avatar-medal, .coll-item.locked .swatch, .garden-item.locked .gi-pic, .tr-card.locked .tr-pic, .tr-sheet.locked .tr-stage { position: relative; }
 .coll-item.locked .avatar-medal::before, .coll-item.locked .avatar-medal::after,
@@ -3336,7 +3336,7 @@ button.mascot-panda:active { transform: scale(.94); }
 .coll-item.locked .avatar-emoji, .coll-item.locked .frame-art { filter: brightness(0); opacity: .26; }
 .coll-item.locked .swatch { filter: grayscale(1) brightness(.8); opacity: .4; }
 .garden-item.locked .gi-art { filter: brightness(0); opacity: .22; }
-.tr-card.locked .tr-pic img { filter: brightness(0); opacity: .22; }
+.tr-card.locked .tr-pic > img { filter: brightness(0); opacity: .22; }
 .tr-sheet.locked .tr-big { filter: brightness(0); opacity: .24; animation: none; }
 
 /* ---------- Indices : coût en XP, mot à mot ---------- */
@@ -4425,7 +4425,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   background: var(--surface); color: var(--muted); border: 1.5px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.15);
   font: 700 16px/1 var(--title-font);
 }
-.garden-item.locked .gi-art, .tr-card.locked .tr-pic img { opacity: .3; }
+.garden-item.locked .gi-art, .tr-card.locked .tr-pic > img { opacity: .3; }
 .tr-sheet.locked .tr-stage::after { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 24px; }
 @keyframes lockPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .locked [class]::after { animation: none; } }
@@ -4651,13 +4651,13 @@ body { font-synthesis-weight: none; }
 @media (prefers-reduced-motion: reduce) { .argent-art { animation: none !important; } }
 
 /* Trésors vivants : les créatures bougent, les accessoires de Bao se balancent */
-.tr-card.own .tr-pic img { transform-origin: 50% 85%; }
+.tr-card.own .tr-pic > img { transform-origin: 50% 85%; }
 .tr-card.own .tr-mv-qinglong { animation: crWave 3.2s ease-in-out infinite; }
 .tr-card.own :is(.tr-mv-zhuque, .tr-mv-fenghuang) { animation: crFly 2.6s ease-in-out infinite; }
 .tr-card.own :is(.tr-mv-baihu, .tr-mv-qilin, .tr-mv-pixiu, .tr-mv-jiuweihu) { animation: crBreathe 3s ease-in-out infinite; }
 .tr-card.own :is(.tr-mv-yutu, .tr-mv-jinchan) { animation: crHop 3.4s ease-in-out infinite; }
 .tr-card.own .tr-mv-xuanwu { animation: crCrawl 5s ease-in-out infinite; }
-.tr-card.own.f-bao .tr-pic img { transform-origin: 50% 25%; animation: acSwing 3s ease-in-out infinite; }
+.tr-card.own.f-bao .tr-pic > img { transform-origin: 50% 25%; animation: acSwing 3s ease-in-out infinite; }
 .tr-sheet.own .tr-big { transform-origin: 50% 85%; }
 .tr-sheet.own .tr-big.tr-mv-qinglong { animation: trFloat 3s ease-in-out infinite alternate, crWave 3.2s ease-in-out infinite; }
 .tr-sheet.own .tr-big:is(.tr-mv-zhuque, .tr-mv-fenghuang) { animation: trFloat 3s ease-in-out infinite alternate, crFly 2.6s ease-in-out infinite; }
@@ -5043,7 +5043,7 @@ body { font-synthesis-weight: none; }
 .vivant-dit { position: absolute; left: -8px; top: -14px; z-index: 2; font-style: normal; font-size: 15px; font-weight: 800; line-height: 1; color: #c8102e; text-shadow: 0 1px 0 #fff; pointer-events: none; animation: vivantDit 1.6s ease-out both; }
 @keyframes vivantDit { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
 /* Bao se promène au jardin avec ce qu'il a gagné */
-.gd-balade { animation: gdBalade 70s linear -35s infinite; }
+.gd-balade { animation: gdBalade 100s linear -50s infinite; }
 @keyframes gdBalade { from { transform: translateX(1640px); } to { transform: translateX(-60px); } }
 @media (prefers-reduced-motion: reduce) { .gd-balade { animation: none; transform: translateX(560px); } .cg-trait { animation: none; stroke-dashoffset: 0; } .cel-sceau::before { animation: none; opacity: .82; } .reward-stage .grade-seal { animation: none !important; } .vivant-dit { animation: none; } }
 
@@ -5051,9 +5051,11 @@ body { font-synthesis-weight: none; }
    Chaque groupe garde sa place dans la pose (--p), et son mouvement s'y ajoute. Les vignettes (hors .bao-3d) ne bougent pas. */
 .pantin { position: relative; display: inline-block; width: 1em; height: 1em; line-height: 0; flex: none; vertical-align: bottom; }
 .pantin pt-g { position: absolute; inset: 0; display: block; transform: var(--p); }
+.pantin-svg .pg { transform-box: view-box; transform: var(--p); }
+.pantin-svg .p-sol { display: none; } /* la scène dessine son ombre */
 .pantin pt-i { position: absolute; display: block; background: var(--planche) no-repeat; }
 .pantin .p-oeil { inset: auto; transform: none; overflow: hidden; border-radius: 50%; }
-.bao-3d .pantin { --t: 1; }
+.bao-3d { --t: 1; }
 .bao-3d :is(.po-las, .po-fatigue, .po-somnole, .po-accoude, .po-eventail) { --t: 1.3; }
 .bao-3d :is(.po-dort, .po-ronfle, .po-epuise, .po-affale, .po-ame) { --t: 1.7; }
 .bao-3d .p-buste { animation: ptSouffle calc(3.2s * var(--t)) ease-in-out infinite alternate; }
@@ -5064,7 +5066,7 @@ body { font-synthesis-weight: none; }
 .bao-3d .p-queue { animation: ptQueue calc(1.7s * var(--t)) ease-in-out infinite alternate; }
 .bao-3d :is(.p-pans, .p-gland) { animation: ptPans 2.3s ease-in-out infinite alternate; }
 .bao-3d .p-gland { animation-duration: 1.9s; }
-.pantin .p-cligne { opacity: 0; }
+:is(.pantin, .pantin-svg) .p-cligne { opacity: 0; }
 .bao-3d .p-yeux { animation: ptCligne 4.7s linear infinite; }
 .bao-3d .p-cligne { animation: ptClos 4.7s linear infinite; }
 .bao-3d .p-sourcils { animation: ptSourcils 6.1s ease-in-out infinite; }
@@ -5096,6 +5098,20 @@ body { font-synthesis-weight: none; }
 .bao-3d .c1 { animation-delay: -.5s; } .bao-3d .c2 { animation-delay: -.95s; } .bao-3d .c3 { animation-delay: -1.4s; } .bao-3d .c4 { animation-delay: -1.85s; }
 .bao-3d .p-aura { animation: ptAura 4s ease-in-out infinite alternate; }
 .bao-3d .p-etincelles { animation: ptEtincelles 2.4s ease-in-out infinite alternate; }
+/* Au jardin : il marche, jambes et bras opposés, ou il pêche et tire sur sa canne quand ça mord */
+.po-marche .p-corps { animation: ptMarche .5s ease-in-out infinite alternate; }
+.p-pas { animation: ptPas 1s linear infinite; }
+.p-pas.m2 { animation-delay: -.5s; }
+.p-balance { animation: ptBalance .5s ease-in-out infinite alternate; }
+.p-canne { animation: ptCanne 11s ease-in-out infinite; }
+.po-nuit .p-canne { animation: ptMains 4s ease-in-out infinite alternate; }
+.po-nuit .p-tete { animation: ptPique 7s ease-in-out infinite; }
+/* Vignettes de la garde-robe : la petite planche, seulement les grands gestes, et seulement à l'écran (.vue, js/views/tresors.js) */
+.bao-3d.mini:not(.vue) pt-g { animation: none; }
+.bao-3d.mini pt-g { animation-delay: var(--d); }
+.bao-3d.mini :is(.p-pans, .p-gland, .p-sourcils, .p-aura, .p-etincelles, .brille, .conf, .coeur, .goutte) { animation: none; }
+.tr-pic > .bao-fig, .tr-pic > .bao-fig :is(.bao-3d, .pantin) { display: block; width: 100%; height: 100%; }
+.tr-pic > .bao-fig { z-index: 1; }
 /* Il parle : sa bouche s'ouvre et se ferme tant que sa bulle est là */
 .parle .p-bouche { animation: ptParle .34s ease-in-out 10 alternate !important; }
 .bao-cel .p-sol, .album-bao .p-sol { display: none; } /* son ombre au sol y est dessinée à part : elle ne saute pas avec lui */
@@ -5132,6 +5148,11 @@ body { font-synthesis-weight: none; }
 @keyframes ptConfetti { 0% { transform: translateY(-6%) var(--p); opacity: 0; } 15%, 75% { opacity: 1; } 100% { transform: translateY(20%) var(--p) rotate(260deg) scale(1, .4); opacity: 0; } }
 @keyframes ptAura { to { transform: var(--p) scale(1.025); opacity: .9; } }
 @keyframes ptEtincelles { from { transform: var(--p) translateY(.8%); opacity: .6; } to { transform: var(--p) translateY(-.8%) scale(1.02); opacity: 1; } }
+@keyframes ptMarche { from { transform: var(--p) rotate(-2.5deg); } 50% { transform: var(--p) translateY(-1.4%); } to { transform: var(--p) rotate(1deg); } }
+@keyframes ptPas { 0%, 100% { transform: var(--p) rotate(20deg); } 50% { transform: var(--p) rotate(-20deg); } 75% { transform: var(--p) translateY(-3%) rotate(4deg); } }
+@keyframes ptBalance { from { transform: var(--p) rotate(-16deg); } to { transform: var(--p) rotate(20deg); } }
+@keyframes ptCanne { 0%, 60%, 100% { transform: var(--p); } 20%, 45% { transform: var(--p) rotate(.8deg); } 66% { transform: var(--p) rotate(1.6deg); } 70% { transform: var(--p) rotate(-7deg); } 76% { transform: var(--p) rotate(-4deg); } 82% { transform: var(--p) rotate(-6deg); } 90% { transform: var(--p) rotate(.5deg); } }
 @keyframes ptParle { from { transform: var(--p) scale(1, .55); } to { transform: var(--p) scale(1.04, 1.12); } }
 body:has(.sheet.open) #view .pantin pt-g { animation-play-state: paused; } /* cachée derrière la fiche floutée */
-@media (prefers-reduced-motion: reduce) { .pantin pt-g { animation: none !important; } }
+body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardin et le village couvrent tout l'écran */
+@media (prefers-reduced-motion: reduce) { .pantin pt-g, .pantin-svg .pg { animation: none !important; } }

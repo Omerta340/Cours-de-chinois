@@ -403,7 +403,7 @@ function gardenSVG(band = false, view = null) {
   if (v) ground2.push([ITEMS[v.id].y + 0.2, `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>`]);
   // Le jour d'une fête, Bao se promène dans le jardin avec ce qu'il a gagné (au lieu de pêcher)
   const prom = own && time !== 'nuit' ? load('baoPromenade', null) : null;
-  ground2.push(prom?.d === today() ? [250, baoPromene(prom.img)] : [222.2, bao(time)]);
+  ground2.push(prom?.d === today() ? [250, baoPromene(prom.img)] : [222.2, bao(time, view ? view.m || 'bao' : undefined)]);
   // De passage : un animal sauvage (un autre que le visiteur), et deux moineaux le jour
   const sauvages = ['renard', 'herisson', 'ecureuil'].filter(id => id !== v?.id);
   ground2.push([239, passant(sauvages[today() % sauvages.length], ctx)]);
@@ -847,7 +847,7 @@ export function openFriendGarden(c) {
   quest = null;
   openSheet(`
     <div class="sheet-list garden-sheet plein">
-      ${gardenScrollHTML(c.jd.ids.length, 'ami', `<div class="garden-title"><h2>${tx('Le jardin de {nom}', { nom: esc(c.n) })} <span class="muted small">${c.jd.ids.length} / ${GARDEN.length}</span></h2></div>`, c.jd)}
+      ${gardenScrollHTML(c.jd.ids.length, 'ami', `<div class="garden-title"><h2>${tx('Le jardin de {nom}', { nom: esc(c.n) })} <span class="muted small">${c.jd.ids.length} / ${GARDEN.length}</span></h2></div>`, { ...c.jd, m: c.m })}
     </div>`);
   initGardenScroll();
 }

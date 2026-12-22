@@ -232,9 +232,9 @@ export function meteo(time, weather, eau = EAUX[0], y0 = 0, h = H) {
 }
 
 // De passage : un animal qui traverse le devant de la scène (de droite à gauche), puis disparaît un long moment
-// Bao se promène avec l'objet de sa dernière fête, qui flotte au-dessus de sa tête (js/bao-fin.js)
-export const baoPromene = img => `<g class="gd-balade" pointer-events="none">${at(0, 250, `<ellipse cx="0" cy="0" rx="13" ry="3" fill="url(#gv-ombre)"/><g class="gd-trot">
-  <image href="${artURL('bao-fete')}" x="-22" y="-42" width="44" height="44"/><g class="gd-bob-soft"><image href="${img}" x="-8" y="-52" width="16" height="16"/></g></g>`, 1.25)}</g>`;
+// La mascotte se promène, à petits pas, avec l'objet de sa dernière fête qui flotte au-dessus de sa tête (js/bao-fin.js)
+export const baoPromene = img => `<g class="gd-balade" pointer-events="none">${at(0, 250, `<ellipse cx="0" cy="0" rx="13" ry="3" fill="url(#gv-ombre)"/>
+  ${mascotteSVG('marche', -22, -42.5, 44)}<g class="gd-bob-soft"><image href="${img}" x="-8" y="-58" width="16" height="16"/></g>`, 1.25)}</g>`;
 export const passant = (id, ctx) => `<g class="gd-passe" pointer-events="none">${at(0, 238, `<g class="gd-trot">${drawItem(id, { ...ctx, thumb: true })}</g>`, 1.3)}</g>`;
 // Un oiseau (tourné vers la droite) arrive en volant, se pose, picore, puis repart ; c : [corps, tête et ailes, ventre]
 const oiseau = (c, vol) => `<path d="M-4 -5l-6 -2l1 4z" fill="${c[1]}"/><ellipse cx="0" cy="-5" rx="5" ry="3.6" fill="${c[0]}"/><ellipse cx="1" cy="-3.6" rx="3.4" ry="2" fill="${c[2]}"/>
@@ -268,31 +268,16 @@ export function reflets(time) {
   return `<g pointer-events="none">${s}</g>`;
 }
 
-/* ---------- Bao, toujours là : il pêche au bord de l'étang (et dort la nuit) ---------- */
+/* ---------- La mascotte, toujours là : elle pêche au bord de l'étang (et s'endort sur sa canne la nuit) ---------- */
 
-export function bao(time) {
-  const night = time === 'nuit';
-  const eyes = night
-    ? '<path d="M-4.6 -33.6q2.4 1.6 4.8 0M4.8 -33.6q2.4 1.6 4.8 0" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round"/>'
-    : '<circle cx="-1.8" cy="-34" r="1.2" fill="#fff"/><circle cx="6.8" cy="-34" r="1.2" fill="#fff"/>';
-  return at(434, 222, `<ellipse cx="4" cy="2" rx="20" ry="4" fill="url(#gv-ombre)"/>
-    <path d="M30 -24L74 -42" stroke="#9b6a3a" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M74 -42q2 14 4 22" stroke="#fff" stroke-width=".5" fill="none" opacity=".9"/>
-    <g class="gd-bob" style="animation-duration:3s"><circle cx="78" cy="-19" r="1.8" fill="#ff4f3a"/><path d="M76.2 -19h3.6" stroke="#fff" stroke-width=".8"/></g>
-    <ellipse cx="0" cy="-12" rx="14" ry="13" fill="#fff"/><ellipse cx="0" cy="-8" rx="9" ry="7" fill="#f6f1e8"/>
-    <path d="M-12 -2c-2 -4 2 -8 7 -6c3 1 3 6 0 8c-3 1-6 0-7-2z" fill="#262626"/><path d="M12 -2c2 -4 -2 -8 -7 -6c-3 1-3 6 0 8c3 1 6 0 7-2z" fill="#262626"/>
-    <ellipse cx="-6" cy="0" rx="2.6" ry="1.6" fill="#ffc9d6"/><ellipse cx="6" cy="0" rx="2.6" ry="1.6" fill="#ffc9d6"/>
-    <path d="M4 -19c8 0 16 -2 24 -5c2 -1 3 1 2 3c-8 5-17 7-25 7z" fill="#262626"/>
-    <path d="M-13 -18c-4 4-4 10 0 12" stroke="#262626" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <circle cx="2" cy="-33" r="12" fill="#fff"/>
-    <circle cx="-7.5" cy="-43" r="4.6" fill="#262626"/><circle cx="11" cy="-43" r="4.6" fill="#262626"/>
-    <ellipse cx="-2.5" cy="-33.5" rx="3.2" ry="4" fill="#262626" transform="rotate(20 -2.5 -33.5)"/><ellipse cx="7.5" cy="-33.5" rx="3.2" ry="4" fill="#262626" transform="rotate(-20 7.5 -33.5)"/>
-    ${eyes}
-    <ellipse cx="2.6" cy="-28.6" rx="1.8" ry="1.2" fill="#262626"/><path d="M1 -26.6q1.6 1.4 3.2 0" stroke="#262626" stroke-width=".7" fill="none"/>
-    <circle cx="-5" cy="-28" r="1.8" fill="#ffb3c4" opacity=".7"/><circle cx="10" cy="-28" r="1.8" fill="#ffb3c4" opacity=".7"/>
-    <path d="M-16 -41c4-1 32-1 37 0c-2-2-5-3-8-3c-1-5-6-8-11-8s-9 3-10 8c-3 0-6 1-8 3z" fill="#f2c25a"/><path d="M-6 -44c5 1 11 1 16 0" stroke="#d9442e" stroke-width="1.6"/>
-    <path d="M-15 -41c5 .6 30 .6 35 0" stroke="#c99a3a" stroke-width=".8" fill="none"/>
-    ${night ? '<text x="16" y="-50" font-size="7" font-weight="700" fill="#fff" opacity=".85">z</text><text x="21" y="-56" font-size="5" font-weight="700" fill="#fff" opacity=".7">z</text>' : ''}`);
+// La canne, le fil et le bouchon, dans le carré de 96 × 96 de la mascotte (js/pantin.js) : ils suivent sa main
+const CANNE = `<path d="M66 64L170 20" stroke="#4a2c12" stroke-width="2.6" stroke-linecap="round"/><path d="M66 63.6L170 19.8" stroke="#b9824a" stroke-width="1.7" stroke-linecap="round"/><path d="M66 63.1L150 27.6" stroke="#ecc48a" stroke-width=".5" stroke-linecap="round"/>
+  <path d="M92 53l.6 1.6M118 42l.6 1.6M144 31l.6 1.6" stroke="#5a3616" stroke-width="1.1"/>
+  <path d="M170 20q4 22 6.5 36" stroke="#fff" stroke-width=".8" fill="none" opacity=".9"/>
+  <circle cx="176.5" cy="58" r="3" fill="#e8402c"/><path d="M173.5 58a3 3 0 0 0 6 0z" fill="#fff"/><circle cx="175.5" cy="56.8" r=".8" fill="#fff" opacity=".8"/>`;
+export function bao(time, m) {
+  const chapeau = '<image href="art/tresors/porte-douli-dessus.webp" width="96" height="96"/>';
+  return at(434, 222, `<ellipse cx="2" cy="1" rx="22" ry="4.5" fill="url(#gv-ombre)"/>${mascotteSVG(time === 'nuit' ? 'nuit' : 'peche', -29, -53, 58, { canne: CANNE, dessus: chapeau }, m)}`);
 }
 
 /* ---------- Les éléments à planter ---------- */
@@ -856,7 +841,7 @@ function renard() {
 }
 
 import { PLUS, PLUS_ORDER } from './jardin-plus.js';
-import { artURL } from './art.js';
+import { mascotteSVG } from './art.js';
 import { hd, image, piece, neige } from './hd.js';
 export const ITEMS = {
   ...PLUS,

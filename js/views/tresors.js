@@ -8,6 +8,7 @@ import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount,
 import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
 import { mascotte } from '../art.js';
+import { POSE_ACCESSOIRE } from '../pantin.js';
 import { start3d } from '../bao3d.js';
 import { baoCel } from '../bao-fin.js';
 
@@ -19,10 +20,12 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 /* ---------- Bao et ses accessoires ---------- */
 
 // La mascotte dans une pose, avec ce qu'elle porte : chaque accessoire suit la partie du corps où il est posé
-export function baoFigure(pose, t = baoTenue(), m) {
+export function baoFigure(pose, t = baoTenue(), m, mini) {
   const places = Object.fromEntries(['dessous', 'cou', 'dessus', 'cote'].filter(l => t[l]).map(l => [l, `<img class="bao-layer ${l} t-${t[l]}" src="art/tresors/porte-${t[l]}-${l}.webp" alt="">`]));
-  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${mascotte(pose, places, m)}</span></span>`;
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d${mini ? ` mini" style="--d:-${(Math.random() * 4).toFixed(1)}s` : ''}">${mascotte(pose, places, m, mini)}</span></span>`;
 }
+// Une vignette vivante de la garde-robe : une pose, une mascotte, ou Bao avec un accessoire
+const vignette = (pose, m, t = {}) => baoFigure(pose, t, m, true);
 
 /* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
 
@@ -39,7 +42,7 @@ function wardrobeHTML() {
     return `
       <button class="tr-card f-${it.fam} r-${it.rar} ${own ? 'own' : 'locked'} ${worn ? 'worn' : ''}" data-act="${own ? 'bao-porter' : 'tresor-open'}" data-id="${it.id}"
         aria-label="${esc(it.fr)} ${own ? (worn ? tx('(porté : toucher pour le retirer)') : tx('(toucher pour le mettre)')) : tx('(à découvrir)')}" ${own ? `aria-pressed="${worn}"` : ''}>
-        <span class="tr-pic">${img(it.id)}${own ? '<i class="tr-glint" aria-hidden="true"></i>' : ''}</span>
+        <span class="tr-pic">${own ? `${vignette(POSE_ACCESSOIRE[it.id] || 'forme', 'bao', { [it.couche]: it.id })}<i class="tr-glint" aria-hidden="true"></i>` : img(it.id)}</span>
         <b>${esc(it.fr)}</b>
         <small>${own ? (worn ? tx('Porté') : tx('Le mettre')) : (it.how[0] === 'exploit' ? tx('Exploit') : tx('Trouvaille rare'))}</small>
         ${worn ? `<em class="tr-flag">${tx('Porté')}</em>` : ''}
@@ -51,22 +54,22 @@ function wardrobeHTML() {
       <div class="wardrobe-bao" aria-hidden="true">${baoFigure(choix || wardrobeBao)}</div>
       <h3 class="section-title">${tx('Sa mascotte')}</h3>
       <div class="pose-row" role="group" aria-label="${tx('Sa mascotte')}">
-        ${[{ id: 'bao', fr: 'Bao' }, ...ANIMAUX].map(a => { const own = a.id === 'bao' || ownsAvatar(a.id); return `<button class="pose-chip ${mascotteChoisie() === a.id ? 'on' : ''} ${own ? '' : 'locked'}" ${own ? `data-act="mascotte-choisir" data-id="${a.id}"` : 'disabled'} aria-pressed="${mascotteChoisie() === a.id}"><span aria-hidden="true">${art('bao-forme', '', '', a.id)}</span><b>${a.fr}</b></button>`; }).join('')}
+        ${[{ id: 'bao', fr: 'Bao' }, ...ANIMAUX].map(a => { const own = a.id === 'bao' || ownsAvatar(a.id); return `<button class="pose-chip ${mascotteChoisie() === a.id ? 'on' : ''} ${own ? '' : 'locked'}" ${own ? `data-act="mascotte-choisir" data-id="${a.id}"` : 'disabled'} aria-pressed="${mascotteChoisie() === a.id}"><span aria-hidden="true">${vignette('forme', a.id)}</span><b>${a.fr}</b></button>`; }).join('')}
       </div>
       <p class="small muted">${tx('Les 12 signes du zodiaque se débloquent en achetant leur image de profil dans la boutique.')}</p>
       ${(m => { if (m === 'bao') return ''; const it = tresorOf(`skin-${m}`), has = skinPossede(m), on = skinPorte(m);
         return `<h3 class="section-title">${tx('Son aspect')}</h3>
       <div class="pose-row" role="group" aria-label="${tx('Son aspect')}">
-        <button class="pose-chip ${on ? '' : 'on'}" data-act="mascotte-skin" data-id="${m}" data-on="" aria-pressed="${!on}"><span aria-hidden="true">${art('bao-forme', '', '', m)}</span><b>${tx('Classique')}</b></button>
-        <button class="pose-chip legend ${on ? 'on' : ''} ${has ? '' : 'locked'}" ${has ? `data-act="mascotte-skin" data-id="${m}" data-on="1"` : `data-act="tresor-open" data-id="${it.id}"`} aria-pressed="${on}"><span aria-hidden="true">${art('bao-forme', '', '', `${m}-legende`)}</span><b>${esc(it.fr)}</b></button>
+        <button class="pose-chip ${on ? '' : 'on'}" data-act="mascotte-skin" data-id="${m}" data-on="" aria-pressed="${!on}"><span aria-hidden="true">${vignette('forme', m)}</span><b>${tx('Classique')}</b></button>
+        <button class="pose-chip legend ${on ? 'on' : ''} ${has ? '' : 'locked'}" ${has ? `data-act="mascotte-skin" data-id="${m}" data-on="1"` : `data-act="tresor-open" data-id="${it.id}"`} aria-pressed="${on}"><span aria-hidden="true">${vignette('forme', `${m}-legende`)}</span><b>${esc(it.fr)}</b></button>
       </div>
       ${has ? '' : `<p class="small muted">${esc(howText(it))}.</p>`}`; })(mascotteChoisie())}
       ${[['forme', 'Sa pose', wardrobeBao === 'las' ? 'las' : 'forme'], ['fatigue', 'Quand il est fatigué', 'fatigue'], ['epuise', 'Quand il est épuisé', 'epuise'], ['dort', 'Quand il dort', 'dort']].map(([g, titre, base]) => {
         const c = baoPoseChoisie(g);
         return `<h3 class="section-title">${tx(titre)}</h3>
       <div class="pose-row" role="group" aria-label="${tx(titre)}">
-        <button class="pose-chip ${c ? '' : 'on'}" data-act="bao-pose" data-g="${g}" data-id="" aria-pressed="${!c}"><span aria-hidden="true">${mascotte(base)}</span><b>${tx('Automatique')}</b></button>
-        ${POSES_GROUPES[g].map(([id, fr]) => `<button class="pose-chip ${c === id ? 'on' : ''}" data-act="bao-pose" data-g="${g}" data-id="${id}" aria-pressed="${c === id}"><span aria-hidden="true">${mascotte(id)}</span><b>${tx(fr)}</b></button>`).join('')}
+        <button class="pose-chip ${c ? '' : 'on'}" data-act="bao-pose" data-g="${g}" data-id="" aria-pressed="${!c}"><span aria-hidden="true">${vignette(base)}</span><b>${tx('Automatique')}</b></button>
+        ${POSES_GROUPES[g].map(([id, fr]) => `<button class="pose-chip ${c === id ? 'on' : ''}" data-act="bao-pose" data-g="${g}" data-id="${id}" aria-pressed="${c === id}"><span aria-hidden="true">${vignette(id)}</span><b>${tx(fr)}</b></button>`).join('')}
       </div>`; }).join('')}
       <p class="small muted">${tx('Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.')}</p>
       <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
@@ -82,8 +85,15 @@ function wardrobeHTML() {
 }
 // Bao est dessiné dans sa pose du moment (selon son énergie)
 let wardrobeStart = wardrobeBao;
-export function openWardrobe(pose) { wardrobeStart = wardrobeBao = pose; openSheet(wardrobeHTML()); }
-const refreshWardrobe = () => { const el = document.querySelector('#sheet-content .wardrobe'); if (el) el.outerHTML = wardrobeHTML(); };
+export function openWardrobe(pose) { wardrobeStart = wardrobeBao = pose; openSheet(wardrobeHTML()); animeVues(); }
+// Seules les vignettes à l'écran bougent : Safari ferait tourner toutes les autres aussi
+let vues;
+function animeVues() {
+  vues?.disconnect();
+  vues = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle('vue', e.isIntersecting)));
+  document.querySelectorAll('.wardrobe .mini').forEach(e => vues.observe(e));
+}
+const refreshWardrobe = () => { const el = document.querySelector('#sheet-content .wardrobe'); if (el) { el.outerHTML = wardrobeHTML(); animeVues(); } };
 
 /* ---------- Vitrine ---------- */
 

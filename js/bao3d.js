@@ -22,7 +22,8 @@ export function start3d() {
       o.style.setProperty('--os', Math.max(0.45, 1 - haut * 1.6).toFixed(3));
       o.style.setProperty('--oo', Math.max(0.25, 1 - haut * 2).toFixed(3));
     }
-    const iris = document.querySelectorAll('.bao-3d .p-iris');
+    // Une fiche ouverte cache l'écran : on ne bouge que les yeux de la fiche
+    const iris = (document.querySelector('.sheet.open') || document).querySelectorAll('.bao-3d:not(.mini) pt-g.p-iris');
     if (iris.length && !document.hidden && !reduit()) {
       cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
       // en suivant le doigt, ou en flânant un peu quand rien ne bouge

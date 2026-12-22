@@ -27,6 +27,8 @@ export const PLANCHE = (() => {
   }
   return { L, H: Math.ceil(y + h + M), place };
 })();
+// Les deux jambes sont peintes en une seule pièce : pour marcher, on la coupe en deux
+const COUPES = { 'jambe-g': [27, 77, 21, 16, 0], 'jambe-d': [48, 77, 21, 16, 21] };
 
 /* ---------- Les 17 poses ----------
    'nom' : une pièce · '@nom' : la place d'un accessoire · [classe, x, y, réglage, ...contenu] : un groupe qui bouge autour du point (x, y) ;
@@ -39,7 +41,7 @@ const tete = (yeux, sourcils, bouche, tr = 0, ...plus) => ['p-tete', 48, 53, tr,
 const fx = (n, x, y, cls, k = 1, a = 0) => [`p-fx ${cls}`, 0, 0, [x, y, a, 1, k], n];
 const etoiles = (...L) => L.map(([x, y, k], i) => fx('etoile4', x, y, `brille b${i % 3}`, k));
 const zz = (...L) => L.map(([x, y, k], i) => fx('zz', x, y, `dort z${i % 3}`, k));
-const debout = o => [['p-sol', 0, 0, 0, 'ombre'], '@dessous', ...(o.fond || []), ['p-queue', 62, 80, 0, 'queue'], o.serre ? 'jambes-serre' : 'jambes-ecart',
+const debout = o => [['p-sol', 0, 0, 0, 'ombre'], '@dessous', ...(o.fond || []), ['p-queue', 62, 80, 0, 'queue'], ...(o.jambes || [o.serre ? 'jambes-serre' : 'jambes-ecart']),
   ['p-buste', 48, 82, 0, 'robe-debout', ['p-pans', 59.4, 68, 0, 'pans'], 'collier', ['p-gland', 48, 64, 0, 'gland'], ...(o.bras || []), o.tete, ...(o.devant || []), '@cou'], ...(o.fx || []), '@cote'];
 const assis = o => [['p-sol', 0, 0, [0, -4.5], 'ombre'], '@dessous', ...(o.fond || []), ['p-queue', 62, 80, [2, -1], 'queue'],
   ['p-buste', 48, 86, o.bas || 0, 'robe-assise', ['p-pans', 59.4, 68, 0, 'pans'], 'collier', ['p-gland', 48, 64, 0, 'gland'], ...(o.bras || []), o.tete, ...(o.devant || []), '@cou'], ...(o.fx || []), '@cote'];
@@ -63,23 +65,40 @@ export const POSES = {
   eventail: assis({ fond: [baton(10, 88, -92.3, 0.556)], bas: [0, 2], bras: [mous[0]], tete: tete(ouverts(0.45), 'inquiet', 'rond', [0, 1, 5]), devant: [['p-vent', 80, 42, 0, fx('eventail', 80, 38, '', 0.95, -14)], 'vent-d'], fx: [fx('goutte', 15, 26, 'goutte'), fx('goutte', 21, 36, 'goutte g2')] }),
   ame: assis({ fond: [baton(10, 88, -93, 0.845)], bas: [0, 2], bras: mous, tete: tete(spirales, 'inquiet', 'baille', [0, 1.5, 9]), fx: [['p-ame', 70, 40, 0, 'ame'], fx('goutte', 18, 24, 'goutte')] }),
 };
+// La pose qui présente le mieux chaque accessoire (sinon : forme)
+export const POSE_ACCESSOIRE = { denglong: 'fete', douli: 'salut', guapimao: 'fete', hudie: 'salut', hutoumao: 'fete', jinguang: 'fete', lingdang: 'salut', pijian: 'kungfu', rujin: 'etude', taiji: 'kungfu', tianxue: 'pense', toujin: 'kungfu', weijin: 'salut', wushamao: 'etude', yanjing: 'pense', yun: 'salut', yupei: 'pense', zhulin: 'salut', zhusun: 'pense' };
+// Au jardin seulement : il marche, il pêche (la canne est dessinée par js/jardin-dessins.js), et la nuit il s'endort sur sa canne
+const bras2 = [['p-balance', 31, 53, 0, 'pendant-g'], ['p-miroir', 48, 0, [0, 0, 0, -1, -1], ['p-balance', 31, 53, 0, 'pendant-g']]];
+const peche = (yeux, ...t) => assis({ bras: [mous[0]], tete: tete(yeux, ...t), devant: [['p-canne', 64, 55, 0, '@canne', 'baton-d']] });
+const JARDIN = {
+  marche: debout({ jambes: [['p-pas', 37, 80, 0, 'jambe-g'], ['p-pas m2', 59, 80, 0, 'jambe-d']], bras: bras2, tete: tete(ouverts(0, -1.2, 0), 'haut', 'joie') }),
+  peche: peche(ouverts(0, 1.3, 0.8), 'haut', 'sourire', [0, 0, 3]),
+  nuit: [...peche(fermes('clos'), 'calme', 'dodo', [0, 1.4, 8]), ...zz([79, 17, 1], [87, 7, 0.75], [93, -1, 0.55])],
+};
 // La silhouette de chaque animal : largeur et hauteur (pieds fixes au sol), pour les reconnaître même en ombre
 export const FORMES = { rat: [0.86, 0.88], boeuf: [1.06, 0.95], tigre: [1.05, 0.98], lapin: [0.9, 1], dragon: [0.94, 1], serpent: [0.86, 0.98], cheval: [0.88, 1], chevre: [0.9, 0.99], singe: [0.92, 0.9], coq: [0.88, 0.92], chien: [1, 0.94], cochon: [1.08, 0.9] };
 export const OEIL = [34.4, 33.2, 8.4, 9.6];
 // Tout l'arbre d'une mascotte dans une pose (aura et étincelles : seulement les légendaires)
-export const arbre = (pose, m) => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), T = POSES[pose] || POSES.forme, [sx, sy] = FORMES[a] || [1, 1]; return [...(l ? [['p-aura', 48, 48, 0, 'aura']] : []), sx === 1 && sy === 1 ? ['p-corps', 48, 90, 0, ...T] : ['p-corps', 48, 90, [0, 0, 0, sy / sx, sx], ...T], ...(l ? [['p-etincelles', 48, 48, 0, 'etincelles']] : [])]; };
+export const arbre = (pose, m) => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), T = POSES[pose] || JARDIN[pose] || POSES.forme, [sx, sy] = FORMES[a] || [1, 1]; return [...(l ? [['p-aura', 48, 48, 0, 'aura']] : []), sx === 1 && sy === 1 ? ['p-corps', 48, 90, 0, ...T] : ['p-corps', 48, 90, [0, 0, 0, sy / sx, sx], ...T], ...(l ? [['p-etincelles', 48, 48, 0, 'etincelles']] : [])]; };
 
 const n3 = v => +v.toFixed(3), TOUT = [0, 0, 96, 96];
-function balise(n, B, places) {
+// S : l'adresse de la planche, pour la version SVG (au jardin) ; sinon, des éléments HTML
+function balise(n, B, places, S) {
   if (typeof n === 'string') {
     if (n[0] === '@') return places[n.slice(1)] || '';
-    const [x, y, l, h, k = 1] = PIECES[n], [ax, ay] = PLANCHE.place[n], W = PLANCHE.L / k, H = PLANCHE.H / k;
+    const c = COUPES[n], [x, y, l, h, k = 1] = c ? c.slice(0, 4) : PIECES[n], [bx, ay] = PLANCHE.place[c ? 'jambes-ecart' : n], ax = bx + (c ? c[4] : 0), W = PLANCHE.L / k, H = PLANCHE.H / k;
+    if (S) return `<svg x="${n3(x - B[0])}" y="${n3(y - B[1])}" width="${l}" height="${h}" viewBox="${n3(ax)} ${n3(ay)} ${l * k} ${h * k}"><image href="${S}" width="${PLANCHE.L}" height="${PLANCHE.H}"/></svg>`;
     return `<pt-i style="left:${n3((x - B[0]) / B[2] * 100)}%;top:${n3((y - B[1]) / B[3] * 100)}%;width:${n3(l / B[2] * 100)}%;height:${n3(h / B[3] * 100)}%;background-size:${n3(W / l * 100)}% ${n3(H / h * 100)}%;background-position:${n3(ax / k / (W - l) * 100)}% ${n3(ay / k / (H - h) * 100)}%"></pt-i>`;
   }
   const [cls, x, y, r, ...dedans] = n;
+  if (cls === 'oeil' && S) return `<svg x="${n3(OEIL[0] + x)}" y="${OEIL[1]}" width="${OEIL[2]}" height="${OEIL[3]}" viewBox="0 0 ${OEIL[2]} ${OEIL[3]}"><g clip-path="url(#pt-oeil)">${dedans.map(e => balise(e, OEIL, places, S)).join('')}</g></svg>`;
   if (cls === 'oeil') return `<pt-g class="p-oeil" style="left:${n3((OEIL[0] + x) / 0.96)}%;top:${n3(OEIL[1] / 0.96)}%;width:${n3(OEIL[2] / 0.96)}%;height:${n3(OEIL[3] / 0.96)}%">${dedans.map(e => balise(e, OEIL, places)).join('')}</pt-g>`;
   const [dx = 0, dy = 0, a = 0, ky = 1, k = 1] = r || [];
-  return `<pt-g class="${cls}" style="transform-origin:${n3((x - B[0]) / B[2] * 100)}% ${n3((y - B[1]) / B[3] * 100)}%;--p:translate(${n3(dx / B[2] * 100)}%,${n3(dy / B[3] * 100)}%)${a ? ` rotate(${a}deg)` : ''}${ky !== 1 || k !== 1 ? ` scale(${n3(k)},${n3(k * ky)})` : ''}">${dedans.map(e => balise(e, B, places)).join('')}</pt-g>`;
+  const g = S ? 'g' : 'pt-g';
+  return `<${g} class="${S ? 'pg ' : ''}${cls}" style="transform-origin:${n3((x - B[0]) / B[2] * 100)}% ${n3((y - B[1]) / B[3] * 100)}%;--p:translate(${n3(dx / B[2] * 100)}%,${n3(dy / B[3] * 100)}%)${a ? ` rotate(${a}deg)` : ''}${ky !== 1 || k !== 1 ? ` scale(${n3(k)},${n3(k * ky)})` : ''}">${dedans.map(e => balise(e, B, places, S)).join('')}</${g}>`;
 }
-// La mascotte m dans une pose, prête à insérer, à la taille du texte (1em) ; places : les accessoires { dessous, cou, dessus, cote }
-export const pantin = (pose, m, places = {}) => `<span class="art pantin po-${pose}" style="--planche:url('${new URL(`art/mascotte/${m}.webp`, document.baseURI).href}')" aria-hidden="true">${arbre(pose, m).map(n => balise(n, TOUT, places)).join('')}</span>`;
+const planche = (m, mini) => new URL(`art/mascotte/${m}${mini ? '-mini' : ''}.webp`, document.baseURI).href;
+// La mascotte m dans une pose, prête à insérer, à la taille du texte (1em) ; places : les accessoires { dessous, cou, dessus, cote } ; mini : la petite planche, pour les vignettes
+export const pantin = (pose, m, places = {}, mini) => `<span class="art pantin po-${pose}" style="--planche:url('${planche(m, mini)}')" aria-hidden="true">${arbre(pose, m).map(n => balise(n, TOUT, places)).join('')}</span>`;
+// La même en SVG, pour les scènes dessinées (Safari place mal du HTML dans un SVG) : (x, y) le coin, t la taille
+export const pantinSVG = (pose, m, x, y, t, places = {}) => `<svg class="pantin-svg po-${pose}" x="${x}" y="${y}" width="${t}" height="${t}" viewBox="0 0 96 96" overflow="visible" pointer-events="none" aria-hidden="true"><clipPath id="pt-oeil"><ellipse cx="${OEIL[2] / 2}" cy="${OEIL[3] / 2}" rx="${OEIL[2] / 2}" ry="${OEIL[3] / 2}"/></clipPath><g class="bao-3d">${arbre(pose, m).map(n => balise(n, TOUT, places, planche(m, true))).join('')}</g></svg>`;

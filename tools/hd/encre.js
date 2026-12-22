@@ -7,6 +7,7 @@ import { RECITS } from '../../js/recits-encre.js';
 import { OBJETS, PORTES } from '../../js/tresors-encre.js';
 import { CADRES } from '../../js/cadres-encre.js';
 import { peinsVille } from './villes.js';
+import { POSE_ACCESSOIRE } from '../../js/pantin.js';
 import { ANIMAUX, planche, posePlate, visage } from './pantin.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
@@ -104,8 +105,6 @@ async function peins({ svg, w, h, unites = 48, ...o }) {
 
 /* ---------- Toutes les images : nom dans art/ → réglages ---------- */
 
-// La pose de Bao pour présenter chaque accessoire dans la vitrine (sinon : forme)
-const POSES = { denglong: 'fete', douli: 'salut', guapimao: 'fete', hudie: 'salut', hutoumao: 'fete', jinguang: 'fete', lingdang: 'salut', pijian: 'kungfu', rujin: 'etude', taiji: 'kungfu', tianxue: 'pense', toujin: 'kungfu', weijin: 'salut', wushamao: 'etude', yanjing: 'pense', yun: 'salut', yupei: 'pense', zhulin: 'salut', zhusun: 'pense' };
 function images() {
   const I = {};
   const met = (nom, cote, px, dessin, o) => { I[nom] = { svg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cote} ${cote}">${DEFS}${dessin}</svg>`, w: px, h: px, q: 0.78, unites: 48, ...o }; };
@@ -117,13 +116,14 @@ function images() {
   return I;
 }
 export const IMAGES = Object.fromEntries(Object.entries(images()).map(([n, o]) => [n, [() => peins({ ...o, svg: o.svg() }), o.q]]));
-// Les mascottes : la planche de leurs pièces, leurs deux images à plat, la vignette des skins et chaque accessoire porté par Bao
+// Les mascottes : la planche de leurs pièces (et sa petite version, pour les vignettes et le jardin), leur image à plat, la vignette des skins et chaque accessoire porté par Bao
 for (const a in ANIMAUX) for (const m of a === 'bao' ? [a] : [a, `${a}-legende`]) {
   IMAGES[`mascotte/${m}`] = [() => planche(m), 0.8, 0.95];
-  for (const p of ['forme', 'fete']) IMAGES[`mascotte/${m}-${p}`] = [() => posePlate(p, m, 448), 0.76, 0.9];
+  IMAGES[`mascotte/${m}-mini`] = [() => planche(m, 3), 0.72, 0.8];
+  IMAGES[`mascotte/${m}-forme`] = [() => posePlate('forme', m, 448), 0.76, 0.9];
   if (m !== a) IMAGES[`tresors/skin-${a}`] = [() => posePlate('forme', m, 448), 0.76, 0.9];
 }
-for (const k in PORTES) IMAGES[`tresors/${k}`] = [async () => { const L = {}; for (const l in PORTES[k]) L[l] = await IMAGES[`tresors/porte-${k}-${l}`][0](); return posePlate(POSES[k] || 'forme', 'bao', 448, L); }, 0.78];
+for (const k in PORTES) IMAGES[`tresors/${k}`] = [async () => { const L = {}; for (const l in PORTES[k]) L[l] = await IMAGES[`tresors/porte-${k}-${l}`][0](); return posePlate(POSE_ACCESSOIRE[k] || 'forme', 'bao', 448, L); }, 0.78];
 IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];

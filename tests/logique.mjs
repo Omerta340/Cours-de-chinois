@@ -197,18 +197,20 @@ await test('mise à jour : versions.json et le cache de sw.js sont à jour', asy
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js
 });
 
-await test('mascottes : 25 planches de pièces, 2 images à plat et 17 poses chacune, vignettes des skins, tous dans la liste hors ligne', async () => {
+await test('mascottes : 25 planches de pièces, leur petite version, une image à plat et 17 poses chacune, vignettes des skins, tous dans la liste hors ligne', async () => {
   const fs = await import('node:fs');
   const { TRESORS, ANIMAUX } = await import('../js/tresors.js');
-  const { POSES, PIECES, PLANCHE, pantin } = await import('../js/pantin.js');
+  const { POSES, PIECES, PLANCHE, POSE_ACCESSOIRE, pantin, pantinSVG } = await import('../js/pantin.js');
   const index = JSON.parse(fs.readFileSync('art/index.json', 'utf8')), skins = TRESORS.filter(t => t.fam === 'skin');
   assert.equal(skins.length, 12);
   assert.equal(Object.keys(POSES).length, 17);
   for (const s of skins) assert.ok(index.includes(`tresors/${s.id}.webp`), `vignette ${s.id}`);
   for (const m of ['bao', ...ANIMAUX.flatMap(a => [a.id, `${a.id}-legende`])]) {
-    for (const f of [m, `${m}-forme`, `${m}-fete`]) assert.ok(index.includes(`mascotte/${f}.webp`) && fs.existsSync(`art/mascotte/${f}.webp`), f);
+    for (const f of [m, `${m}-mini`, `${m}-forme`]) assert.ok(index.includes(`mascotte/${f}.webp`) && fs.existsSync(`art/mascotte/${f}.webp`), f);
     for (const p in POSES) assert.ok(!/undefined|NaN/.test(pantin(p, m)), `${m} ${p}`);
+    for (const p of ['marche', 'peche', 'nuit']) assert.ok(!/undefined|NaN/.test(pantinSVG(p, m, 0, 0, 44)), `jardin ${m} ${p}`);
   }
+  for (const k in POSE_ACCESSOIRE) assert.ok(POSES[POSE_ACCESSOIRE[k]] && TRESORS.some(t => t.id === k), `pose de ${k}`);
   for (const k in PIECES) assert.ok(PLANCHE.place[k], `pièce ${k}`);
 });
 
