@@ -10,7 +10,7 @@ import { today, isLessonDone, isMastered } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
 import { openVillage } from './village.js';
-import { openMap, CITIES, cityImg, cityThumb } from './carte.js';
+import { openMap, CITIES, cityImg, cityThumb, villeVive } from './carte.js';
 import { PLATS } from '../cuisine.js';
 import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
@@ -111,7 +111,7 @@ function media(to, e) {
   if (to === 'carte') return '<img src="art/carte/fond.webp" alt="" loading="lazy">';
   if (to === 'villes') {
     const c = CITIES.find(x => x[0] === cityNow());
-    return `<img src="${cityImg(c[0])}" alt="" loading="lazy"><span class="pin-over"><span class="hz">${hz(c[1])}</span><i><span class="pyt">${esc(pinyinText(c[2]))}</span> · ${esc(c[3])}</i></span>`;
+    return `<img src="${cityImg(c[0])}" alt="" loading="lazy">${villeVive(c[0])}<span class="pin-over"><span class="hz">${hz(c[1])}</span><i><span class="pyt">${esc(pinyinText(c[2]))}</span> · ${esc(c[3])}</i></span>`;
   }
   if (to === 'hsk') {
     return `<span class="pin-hsk-rows">${[1, 2, 3, 4, 5, 6].map(lv => {

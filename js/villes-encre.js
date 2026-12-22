@@ -1,6 +1,7 @@
 // Les 16 villes de la route de la série, à l'encre et à l'aquarelle (source des images de art/villes/).
 // Chaque dessin montre ce qui fait reconnaître la ville : son monument, son paysage, sa lumière.
 // Cadre 360 × 220 ; les clés sont celles des unités (js/villes.js, js/views/carte.js). Images : node tools/build-hd.js --encre villes/
+// Les pièces « vif(…) » bougent dans l'app (js/villes-vives.js) ; leurs calques : node tools/build-villes.js
 // Les morceaux « peint(…) » (ciel, montagnes, eau, arbres, murs, tours, toits) prennent leur matière dans tools/hd/villes.js.
 import { DEFS, PAL, circ, ell, wash, ink, blot } from './art-encre.js';
 
@@ -17,8 +18,14 @@ function svg(seed, ciel, body) {
   s0 = seed;
   return `<svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">${DEFS}${peint('ciel', { cs: ciel })}${body}</svg>`;
 }
-const nuage = (x, y, s = 1, c = '#ffffff') => peint('nuage', { x, y, s, c });
-const oiseaux = (pts, c = '#3a3430') => pts.map(([x, y, s = 1]) => ink(`M${x - 3 * s} ${y - 1.4 * s}q${1.6 * s} ${-0.6 * s} ${3 * s} ${1.4 * s}q${1.4 * s} ${-2 * s} ${3 * s} ${-1.4 * s}`, 0.6, c, 0.8)).join('');
+// Pièce mobile : découpée à part (tools/build-villes.js) et animée par js/villes-vives.js ; vide, elle marque seulement la place d'un effet
+const vif = (quoi, dessin, o = {}) => `<g data-vif="${quoi}" data-o='${JSON.stringify(o)}'>${dessin}</g>`;
+const brume = (y, h, o = {}) => vif('brume', '', { y, h, ...o });
+// Lumières du soir : fenêtres [x, y, largeur, hauteur] ou halos [x, y, rayon]
+const feux = L => vif('feux', '', { L });
+const grille = (x0, x1, y0, y1, dx, dy, w, h) => { const L = []; for (let y = y0; y <= y1; y += dy) for (let x = x0; x <= x1; x += dx) L.push([f1(x), f1(y), w, h]); return L; };
+const nuage = (x, y, s = 1, c = '#ffffff') => vif('nuage', peint('nuage', { x, y, s, c }), { s });
+const oiseaux = (pts, c = '#3a3430') => vif('oiseau', pts.map(([x, y, s = 1]) => ink(`M${x - 3 * s} ${y - 1.4 * s}q${1.6 * s} ${-0.6 * s} ${3 * s} ${1.4 * s}q${1.4 * s} ${-2 * s} ${3 * s} ${-1.4 * s}`, 0.6, c, 0.8)).join(''), { pts, c });
 // Fenêtres en grille (éclairées ou non)
 function fenetres(x0, x1, y0, y1, dx, dy, w, h, c, o = 0.85) {
   let d = '';
@@ -35,7 +42,7 @@ const tour = (x, y, w, bas, c, lum = 0, d = rect(x, y, w, bas - y)) => peint('to
 const mur = (d, z, c, o) => peint('mur', { d, z, c, ...o });
 const eau = (y0, y1, c, reflet = '#ffffff') => peint('eau', { y0, y1, c, reflet });
 // Lampions rouges sur un fil
-const lampions = (pts, r = 2.6) => pts.map(([x, y]) => `${wash(ell(x, y, r, r * 1.15), '#d8392b', 0.95, false)}<path d="M${x} ${f1(y - r * 1.15)}v-2M${x} ${f1(y + r * 1.15)}v2" stroke="#e8b04a" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${f1(r * 0.45)}" fill="#ffd27a" opacity=".6"/>`).join('');
+const lampions = (pts, r = 2.6) => pts.map(([x, y]) => vif('lampion', `${wash(ell(x, y, r, r * 1.15), '#d8392b', 0.95, false)}<path d="M${x} ${f1(y - r * 1.15)}v-2M${x} ${f1(y + r * 1.15)}v2" stroke="#e8b04a" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${f1(r * 0.45)}" fill="#ffd27a" opacity=".6"/>`, { x, y: f1(y - r * 1.15 - 2), r })).join('');
 
 /* ---------- Pékin : le temple du Ciel, la Grande Muraille sur les collines ---------- */
 function pekin() {
@@ -56,31 +63,33 @@ function pekin() {
     ${wash(circ(180, 69, 3.4), '#d6a93a', 0.98, false)}<path d="M180 72v-1" stroke="#a87a1a"/>
     ${ink('M168 172v-8h24v8', 0.6, '#7d1f16', 0.7)}
     ${terre('sol', 'M-5 220V202C80 199 140 204 200 201C260 199 320 202 365 200V220z', '#c9bb9a', { dalles: 1 })}
-    ${oiseaux([[110, 60], [122, 54, 0.8], [250, 70, 0.9]])}
+    ${oiseaux([[110, 60], [122, 54, 0.8], [250, 70, 0.9]])}${vif('pigeons', '', { x: 180, y: 74, rx: 120, ry: 20 })}
+    ${feux([[180, 160, 34], [180, 126, 26], [180, 100, 22], [172, 165, 16, 7]])}
   `);
 }
 
 /* ---------- Tianjin : l'« Œil de Tianjin » sur le pont, la rivière Hai, les villas des Cinq Avenues ---------- */
 function tianjin() {
   const cx = 196, cy = 92, R = 62;
-  let roue = ink(circ(cx, cy, R), 1.6, '#6c7a96') + ink(circ(cx, cy, R - 5), 0.6, '#8a97b0', 0.8);
+  let cabines = '', roue = ink(circ(cx, cy, R), 1.6, '#6c7a96') + ink(circ(cx, cy, R - 5), 0.6, '#8a97b0', 0.8);
   for (let i = 0; i < 24; i++) {
     const a = (i / 24) * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
     roue += `<path d="M${cx} ${cy}L${f1(x)} ${f1(y)}" stroke="#8a97b0" stroke-width=".45" opacity=".8"/>`;
-    roue += wash(ell(f1(x), f1(y + 2.6), 2.6, 3), ['#e86a5a', '#f2b84b', '#5aa6c8', '#8fc06a'][i % 4], 0.95, false);
+    cabines += vif('cabine', wash(ell(f1(x), f1(y + 2.6), 2.6, 3), ['#e86a5a', '#f2b84b', '#5aa6c8', '#8fc06a'][i % 4], 0.95, false), { cx, cy, R, a, h: 2.6 });
   }
   return svg(12, ['#7d9fd0', '#c5d6ea', '#f6e3c8'], `
     ${nuage(30, 40)}${nuage(280, 30, 1.2)}
     ${[[6, 130, 34, 30], [44, 120, 30, 40], [300, 126, 30, 34], [334, 116, 30, 44]].map(([x, y, w, h]) => `${wash(rect(x, y, w, h), '#efe0c8', 0.95)}${blot(`M${x - 3} ${y}L${x + w / 2} ${y - 14}L${x + w + 3} ${y}z`, '#9b4a36', 0.9)}${fenetres(x + 4, x + w - 7, y + 6, y + h - 9, 8, 10, 3.4, 5, '#5a6a80')}`).join('')}
     ${mur('M-5 150H365V161H-5z', [-5, 150, 370, 11], '#c9bca2', { as: 3, bl: 7 })}
-    ${roue}
+    ${vif('roue', roue, { cx, cy })}${cabines}
     ${ink(`M${cx} ${cy}L${cx - 34} 152M${cx} ${cy}L${cx + 34} 152`, 2.2, '#5a6680')}${wash(circ(cx, cy, 5), '#f2e8d8', 1)}
     <!-- Le pont Yongle -->
     ${wash('M70 152H322V160H70z', '#e9e1d2', 0.98)}${ink('M70 152H322', 0.9, INK, 0.7)}
     ${[110, 160, 232, 282].map(x => ink(`M${x - 18} 160Q${x} 140 ${x + 18} 160`, 1, '#7a7a86', 0.8)).join('')}
     ${eau(160, 220, '#6f93b2', '#f6e3c8', 16)}
-    ${ink('M40 196l26 0l-4 5h-20z', 1, '#3a3a46', 0.85)}${wash(rect(46, 190, 12, 6), '#f3ecdf', 0.95)}
+    ${vif('bateau', `${ink('M40 196l26 0l-4 5h-20z', 1, '#3a3a46', 0.85)}${wash(rect(46, 190, 12, 6), '#f3ecdf', 0.95)}`, { v: 3.2, y: 201, feu: [52, 193] })}
     ${oiseaux([[90, 52], [104, 46, 0.8], [300, 70]])}
+    ${feux([...[[6, 130, 34, 30], [44, 120, 30, 40], [300, 126, 30, 34], [334, 116, 30, 44]].flatMap(([x, y, w, h]) => grille(x + 4, x + w - 7, y + 6, y + h - 9, 8, 10, 3.4, 5)), ...[84, 112, 140, 168, 196, 224, 252, 280, 308].map(x => [x, 151, 7])])}
   `);
 }
 
@@ -100,8 +109,9 @@ function nankin() {
     ${blot('M156 170V146Q180 118 204 146V170z', '#2f2b28', 0.9)}${ink('M152 170V145Q180 112 208 145V170', 1, '#5a544c', 0.8)}
     ${blot('M80 170V156Q92 142 104 156V170zM256 170V156Q268 142 280 156V170z', '#2f2b28', 0.85)}
     ${terre('sol', 'M-5 170H365V220H-5z', '#cbbf9f', { dalles: 1 })}
-    ${[16, 70, 120, 240, 292, 346].map((x, i) => arbre(x, 214, 2.5 + (i % 2) * 0.3, '#6f9a4a')).join('')}
-    ${oiseaux([[100, 50], [114, 44, 0.8]])}
+    ${[16, 70, 120, 240, 292, 346].map((x, i) => vif('arbre', arbre(x, 214, 2.5 + (i % 2) * 0.3, '#6f9a4a'), { y: 214 })).join('')}
+    ${oiseaux([[100, 50], [114, 44, 0.8]])}${vif('feuilles', '', { c: ['#d9a441', '#c8812c', '#9aa64a'] })}
+    ${feux([[190, 74, 20], [188, 71, 4, 6], [180, 156, 26], [92, 162, 13], [268, 162, 13]])}
   `);
 }
 
@@ -121,9 +131,10 @@ function suzhou() {
     ${wash('M150 138C180 104 230 104 262 138H252C230 116 184 116 160 138z', '#cfc8b8', 0.98)}${ink('M150 138C180 104 230 104 262 138M160 138C184 116 230 116 252 138', 0.9, '#6e675c', 0.85)}
     ${eau(138, 220, '#7fa7a8', '#f3ecdb', 14)}
     <!-- Barque à toit noir -->
-    ${blot('M110 186Q140 196 176 186L172 192Q140 200 114 192z', '#5a4636', 0.92)}${blot('M126 186Q140 176 158 186z', '#2f2f34', 0.9)}${ink('M174 186l18 -22', 1, '#5a4636')}
-    ${saule(338, 176, 1.1)}${saule(22, 180, 0.9)}
+    ${vif('bateau', `${blot('M110 186Q140 196 176 186L172 192Q140 200 114 192z', '#5a4636', 0.92)}${blot('M126 186Q140 176 158 186z', '#2f2f34', 0.9)}${ink('M174 186l18 -22', 1, '#5a4636')}`, { v: -2.4, y: 195, feu: [124, 183] })}
+    ${vif('saule', saule(338, 176, 1.1), { y: 176 })}${vif('saule', saule(22, 180, 0.9), { y: 180 })}
     ${oiseaux([[200, 56], [212, 50, 0.8]])}
+    ${feux([...[[-2, 98, 52, 36], [54, 104, 40, 30], [266, 100, 48, 34], [318, 94, 46, 40]].flatMap(([x, y, w, h]) => [[x + w * 0.25, y + h * 0.35, w * 0.16, h * 0.3], [x + w * 0.61, y + h * 0.35, w * 0.16, h * 0.3]].map(q => q.map(f1))), [126, 120, 16]])}
   `);
 }
 
@@ -140,7 +151,7 @@ function shanghai() {
     ${tour(182, 46, 21, 152, '#7f90b8', 0.12, 'M182 152L184 46H200L203 152zM187 52h10l-2 9h-6z')}${tour(150, 16, 21, 152, '#7488b4', 0.1, 'M150 152L152 40Q156 24 160 16Q166 26 168 40L171 152z')}
     ${perle(232, 152)}
     ${eau(150, 186, '#7189a9', '#f7d7a6', 16)}
-    ${blot('M196 176h40l-5 6h-31z', '#3a3040', 0.9)}${wash(rect(204, 168, 20, 8), '#f3e6cf', 0.95)}${blot('M206 170h3v3h-3zM212 170h3v3h-3zM218 170h3v3h-3z', '#e0a040', 0.9)}
+    ${vif('bateau', `${blot('M196 176h40l-5 6h-31z', '#3a3040', 0.9)}${wash(rect(204, 168, 20, 8), '#f3e6cf', 0.95)}${blot('M206 170h3v3h-3zM212 170h3v3h-3zM218 170h3v3h-3z', '#e0a040', 0.9)}`, { v: 3.4, y: 182, feu: [214, 171] })}
     ${mur('M-5 220V170H24V160H44V168H60V150H74V138L80 132L86 138V150H100V164H122V172H150V220z', [-5, 132, 155, 88], '#d8c3a0', { as: 4.4, bl: 9, patine: 0.2 })}
     ${wash('M100 164L111 146L122 164z', '#3f8f6e', 0.95)}
     ${wash(circ(80, 144, 3.4), '#f8f2e6', 1, false)}${ink(`${circ(80, 144, 3.4)}M80 144v-2.2M80 144h1.8`, 0.45, INK)}
@@ -149,6 +160,8 @@ function shanghai() {
     ${terre('sol', 'M150 220V196H365V220z', '#c9b28c', { dalles: 1 })}
     ${[[160, 214], [178, 212], [196, 215]].map(([x, y]) => arbre(x, y, 1.15, '#4f7a3a')).join('')}
     ${[...Array(8)].map((_, i) => `<circle cx="${160 + i * 26}" cy="196" r="2.4" fill="#f4c66a" opacity=".9"/>${ink(`M${160 + i * 26} 198v14`, 0.7, '#3a3040')}`).join('')}
+    ${oiseaux([[60, 58], [74, 52, 0.8], [84, 60, 0.7]])}${vif('balises', '', { L: [[232, 8], [128, 38], [160, 16]] })}
+    ${feux([...[...Array(8)].map((_, i) => [160 + i * 26, 196, 8]), ...grille(4, 140, 178, 206, 9, 10, 3, 5)])}
   `);
 }
 
@@ -159,6 +172,7 @@ function hangzhou() {
   return svg(16, ['#b9cfe0', '#e4ecec', '#f6efe0'], `
     ${nuage(60, 34)}${nuage(170, 24, 0.9)}
     ${terre('mont', 'M-5 104C30 84 70 78 110 90C140 80 170 76 200 86C230 70 270 66 300 80C325 74 345 80 365 88V120H-5z', '#8fb0b0', { pics: 7 })}
+    ${brume(100, 14, { v: 2.2, a: 0.5 })}
     ${terre('mont', 'M-5 112C40 100 90 104 130 108C180 98 210 96 230 104C260 90 290 94 320 104L365 100V126H-5z', '#6f9a7c', { arbres: { n: 1500, t: 2, c: '#355f48' }, pics: 2, h: 60 })}
     ${ink('M88 84v-14', 0.7, '#5a6a5e', 0.8)}
     ${terre('mont', 'M212 118C226 99 272 97 288 118z', '#5f8a60', { arbres: { n: 700, t: 2.6, c: '#2f5a40' }, pics: 1, h: 70, plis: 6 })}
@@ -167,12 +181,13 @@ function hangzhou() {
     <!-- Le pont brisé -->
     ${wash('M20 124C46 112 80 112 104 124H96C80 118 46 118 28 124z', '#e9e3d6', 0.98)}${ink('M20 124C46 112 80 112 104 124', 0.8, '#7a7468', 0.8)}
     <!-- Barque -->
-    ${blot('M168 150Q186 156 206 150L202 154Q186 158 172 154z', '#5a4636', 0.9)}${ink('M196 150l10 -14', 0.8, '#5a4636')}
+    ${vif('bateau', `${blot('M168 150Q186 156 206 150L202 154Q186 158 172 154z', '#5a4636', 0.9)}${ink('M196 150l10 -14', 0.8, '#5a4636')}`, { v: -1.8, y: 157, feu: [174, 148] })}
     <!-- Lotus au premier plan -->
-    ${[[30, 196, 16], [70, 206, 12], [120, 200, 14], [290, 202, 15], [334, 192, 17], [250, 210, 11]].map(([x, y, r]) => `${wash(ell(x, y, r, r * 0.42), '#5f9a54', 0.88)}${ink(`M${x} ${y}l${r * 0.6} ${-r * 0.1}`, 0.5, '#3f6a3a', 0.7)}`).join('')}
-    ${[[52, 184], [306, 182], [146, 190]].map(([x, y]) => `${ink(`M${x} ${y + 16}V${y}`, 0.9, '#4f7a3a')}${wash(`M${x} ${y - 9}c-6 3-7 8-4 11c2 2 6 2 8 0c3-3 2-8-4-11z`, '#ef9db0', 0.9)}${wash(`M${x} ${y - 6}c-2 2-2 5 0 7c2-2 2-5 0-7z`, '#f8d3dc', 0.9, false)}`).join('')}
-    ${saule(346, 150, 1.2)}
-    ${oiseaux([[130, 60], [142, 54, 0.8]])}
+    ${[[30, 196, 16], [70, 206, 12], [120, 200, 14], [290, 202, 15], [334, 192, 17], [250, 210, 11]].map(([x, y, r]) => vif('nenuphar', `${wash(ell(x, y, r, r * 0.42), '#5f9a54', 0.88)}${ink(`M${x} ${y}l${r * 0.6} ${-r * 0.1}`, 0.5, '#3f6a3a', 0.7)}`)).join('')}
+    ${[[52, 184], [306, 182], [146, 190]].map(([x, y]) => vif('tige', `${ink(`M${x} ${y + 16}V${y}`, 0.9, '#4f7a3a')}${wash(`M${x} ${y - 9}c-6 3-7 8-4 11c2 2 6 2 8 0c3-3 2-8-4-11z`, '#ef9db0', 0.9)}${wash(`M${x} ${y - 6}c-2 2-2 5 0 7c2-2 2-5 0-7z`, '#f8d3dc', 0.9, false)}`, { y: y + 16 })).join('')}
+    ${vif('saule', saule(346, 150, 1.2), { y: 150 })}
+    ${oiseaux([[130, 60], [142, 54, 0.8]])}${vif('libellule', '', { L: [[62, 178], [296, 174]] })}
+    ${feux([...[0, 1, 2, 3, 4].flatMap(i => [[248, 99 - i * 13, 4, 5], [250, 101 - i * 13, 13]]), [250, 74, 44]])}
   `);
 }
 
@@ -189,10 +204,10 @@ function hongkong() {
     ${tour(234, 60, 18, 150, '#6a75a0', 0.42, 'M234 150V70L240 60H248L252 70V150z')}${ink('M244 60v-16', 0.8, '#cfd6e6')}
     ${eau(150, 220, '#3f5f86', '#ffd98a', 22)}
     <!-- Jonque aux voiles rouges -->
-    ${blot('M60 196Q90 204 122 196L118 202Q90 208 64 202z', '#3a2a22', 0.95)}
-    ${[[74, 30], [94, 38], [112, 26]].map(([x, h]) => `${ink(`M${x} 196V${196 - h}`, 0.9, '#3a2a22')}${wash(`M${x} ${196 - h + 2}C${x + 12} ${196 - h + 6} ${x + 14} ${190 - h / 2} ${x + 12} 192H${x}z`, '#d6452e', 0.95)}${[1, 2, 3].map(k => `<path d="M${x} ${f1(196 - h + k * h / 4)}h${f1(12 + k)}" stroke="#8a2a1a" stroke-width=".5"/>`).join('')}`).join('')}
+    ${vif('bateau', `${blot('M60 196Q90 204 122 196L118 202Q90 208 64 202z', '#3a2a22', 0.95)}
+    ${[[74, 30], [94, 38], [112, 26]].map(([x, h]) => `${ink(`M${x} 196V${196 - h}`, 0.9, '#3a2a22')}${wash(`M${x} ${196 - h + 2}C${x + 12} ${196 - h + 6} ${x + 14} ${190 - h / 2} ${x + 12} 192H${x}z`, '#d6452e', 0.95)}${[1, 2, 3].map(k => `<path d="M${x} ${f1(196 - h + k * h / 4)}h${f1(12 + k)}" stroke="#8a2a1a" stroke-width=".5"/>`).join('')}`).join('')}`, { v: 2.6, y: 203, feu: [66, 194] })}
     <!-- Le Star Ferry -->
-    ${blot('M250 184h50l-4 6h-42z', '#2f6a4a', 0.95)}${wash(rect(256, 176, 38, 8), '#f3ecdf', 0.98)}${blot(rect(260, 178, 30, 3), '#2f6a4a', 0.8)}
+    ${vif('bateau', `${blot('M250 184h50l-4 6h-42z', '#2f6a4a', 0.95)}${wash(rect(256, 176, 38, 8), '#f3ecdf', 0.98)}${blot(rect(260, 178, 30, 3), '#2f6a4a', 0.8)}`, { v: -4, y: 190, feu: [275, 180] })}${vif('balises', '', { L: [[162, 9], [244, 44], [86, 29]] })}
   `);
 }
 
@@ -207,7 +222,7 @@ function canton() {
     ${terre('mont', 'M-5 140C40 128 90 132 140 128C200 124 260 132 365 126V150H-5z', '#8a80ac', { pics: 4 })}
     ${[[110, 96, 16], [128, 108, 12], [240, 92, 18], [262, 104, 14], [290, 112, 16], [320, 100, 14], [76, 114, 16]].map(([x, top, w]) => tour(x, top, w, 150, '#7f7fae', 0.3)).join('')}
     ${wash('M181 150Q188 100 184 38H208Q204 100 211 150z', '#e7a0bf', 0.35, false)}${treillis}
-    ${ink('M181 150Q188 100 184 38M211 150Q204 100 208 38', 1.1, '#b24f7d', 0.9)}${ink('M196 38V6', 1.2, '#b24f7d')}${wash(ell(196, 38, 12, 3), '#e7a0bf', 0.9)}
+    ${ink('M181 150Q188 100 184 38M211 150Q204 100 208 38', 1.1, '#b24f7d', 0.9)}${ink('M196 38V6', 1.2, '#b24f7d')}${wash(ell(196, 38, 12, 3), '#e7a0bf', 0.9)}${vif('led', '', { d: 'M181 150Q188 100 184 38H208Q204 100 211 150z', y0: 38, y1: 150 })}
     ${eau(150, 176, '#6c7ea8', '#ffd2a6', 14)}
     <!-- Maisons à arcades (骑楼) -->
     ${mur('M-5 220V170H365V220z', [-5, 170, 370, 50], '#e6c7a0', { as: 3.6, bl: 9, patine: 0.2 })}
@@ -217,7 +232,8 @@ function canton() {
     <!-- Kapokier en fleurs -->
     ${ink('M332 170c-2-16 2-30-4-46M330 140c8-6 14-8 22-8M328 130c-8-4-14-10-18-18', 2.2, '#4a3626')}
     ${[[322, 112], [312, 116], [352, 130], [344, 124], [338, 112], [326, 102], [316, 106]].map(([x, y]) => wash(circ(x, y, 3.2), '#e2402c', 0.95, false)).join('')}
-    ${oiseaux([[60, 60], [72, 54, 0.8]])}
+    ${oiseaux([[60, 60], [72, 54, 0.8]])}${vif('petales', '', { x: 330, y: 114, c: ['#e2402c', '#f0705a'] })}${vif('balises', '', { L: [[196, 6]] })}
+    ${feux([...Array(10)].flatMap((_, i) => [[8 + i * 36, 176, 8, 10], [20 + i * 36, 176, 8, 10], [16 + i * 36, 208, 15]]))}
   `);
 }
 
@@ -226,15 +242,17 @@ function guilin() {
   const pics = L => L.map(([x, w, h]) => `M${x - w} 164C${x - w * 0.8} ${160 - h * 0.6} ${x - w * 0.5} ${160 - h} ${x} ${160 - h}C${x + w * 0.5} ${160 - h} ${x + w * 0.8} ${160 - h * 0.6} ${x + w} 164z`).join('');
   return svg(19, ['#c7d6dc', '#e6ece6', '#eef0e4'], `
     ${terre('mont', pics([[40, 26, 92], [110, 22, 104], [180, 28, 86], [250, 24, 100], [320, 30, 90]]), '#9fbcc0', { plis: 8, pics: 4, h: 92 })}
+    ${brume(128, 26, { v: 2.6, a: 0.75 })}
     ${terre('mont', pics([[10, 26, 70], [80, 22, 80], [150, 30, 66], [214, 24, 78], [350, 22, 60]]), '#5f9078', { plis: 8, pics: 3, h: 96, relief: 0.95, arbres: { n: 2200, t: 2.4, c: '#2c5c48' } })}
     <!-- Colline en trompe d'éléphant -->
     ${terre('mont', 'M200 164C200 130 214 112 240 108C266 104 290 112 300 130C306 142 306 152 304 164z', '#5f8a58', { trou: 'M262 166C262 146 266 136 276 138C284 140 290 150 290 166z', plis: 6, pics: 1, h: 150, relief: 1, arbres: { n: 900, t: 3, c: '#2c5230' } })}
+    ${brume(156, 14, { v: -3.2, a: 0.6 })}
     ${eau(160, 220, '#8fb4b0', '#ffffff', 16)}
     <!-- Radeau de bambou, pêcheur au chapeau conique, cormorans -->
-    ${blot('M70 192H150L146 198H74z', '#a88a54', 0.95)}${[...Array(7)].map((_, i) => `<path d="M${74 + i * 11} 192v6" stroke="#7a6034" stroke-width=".6"/>`).join('')}
+    ${vif('bateau', `${blot('M70 192H150L146 198H74z', '#a88a54', 0.95)}${[...Array(7)].map((_, i) => `<path d="M${74 + i * 11} 192v6" stroke="#7a6034" stroke-width=".6"/>`).join('')}
     ${ink('M108 192v-14', 2.4, '#3a4a5a')}${wash(circ(108, 175, 3), '#e9c9a6', 0.95)}${blot('M98 174L108 166L118 174z', '#c9a25a', 0.95)}
     ${ink('M110 182l26 -16', 0.9, '#5a4630')}
-    ${[[84, 190], [132, 190]].map(([x, y]) => blot(`M${x} ${y}c2-5 5-6 6-9c1 0 2 1 1 2c-1 3-2 5 1 7z`, '#2a2a2a', 0.9)).join('')}
+    ${[[84, 190], [132, 190]].map(([x, y]) => blot(`M${x} ${y}c2-5 5-6 6-9c1 0 2 1 1 2c-1 3-2 5 1 7z`, '#2a2a2a', 0.9)).join('')}`, { v: 2, y: 198, feu: [142, 184] })}
     ${oiseaux([[170, 70], [182, 64, 0.8], [60, 80, 0.9]])}
   `);
 }
@@ -251,9 +269,11 @@ function kunming() {
     ${toit(48, 106, 34, 8, '#c9962e', '#7a5512')}${toit(76, 106, 34, 8, '#c9962e', '#7a5512')}${toit(62, 96, 30, 8, '#c9962e', '#7a5512')}
     ${wash(rect(52, 100, 20, 6), '#b8352a', 0.95)}
     <!-- Mouettes rieuses -->
-    ${[[150, 96], [170, 88], [190, 102], [214, 92], [240, 106], [268, 96], [296, 110], [130, 110], [320, 94]].map(([x, y], i) => `${ink(`M${x - 6} ${y - 2}q3 -3 6 1q3 -4 6 -1`, 1.4, '#ffffff', 0.95)}${ink(`M${x - 1} ${y - 1}h2`, 1.2, '#2a2a2a', 0.8)}${i % 3 ? '' : ink(`M${x - 6} ${y - 2}l-1 1M${x + 6} ${y - 2}l1 1`, 0.6, '#2a2a2a', 0.8)}`).join('')}
+    ${vif('mouette', [[150, 96], [170, 88], [190, 102], [214, 92], [240, 106], [268, 96], [296, 110], [130, 110], [320, 94]].map(([x, y], i) => `${ink(`M${x - 6} ${y - 2}q3 -3 6 1q3 -4 6 -1`, 1.4, '#ffffff', 0.95)}${ink(`M${x - 1} ${y - 1}h2`, 1.2, '#2a2a2a', 0.8)}${i % 3 ? '' : ink(`M${x - 6} ${y - 2}l-1 1M${x + 6} ${y - 2}l1 1`, 0.6, '#2a2a2a', 0.8)}`).join(''), { pts: [[150, 96], [170, 88], [190, 102], [214, 92], [240, 106], [268, 96], [296, 110], [130, 110], [320, 94]] })}
     <!-- Champ de fleurs (la « ville du printemps éternel ») -->
     ${terre('pre', 'M-5 220V168C60 160 140 170 200 164C260 158 320 166 365 162V220z', '#6fa04c', { fleurs: 420, tons: ['#e2402c', '#f2b84b', '#e98fa0', '#c25ab0', '#ffffff'] })}
+    ${vif('papillons', '', { L: [[120, 186], [220, 196], [292, 180]] })}
+    ${feux([[62, 118, 40], [62, 106, 22]])}
   `);
 }
 
@@ -295,36 +315,39 @@ function lhassa() {
     ${terre('sol', 'M-5 220V196C40 192 80 198 120 194C170 190 220 196 260 192C300 190 330 194 365 192V220z', '#c9b48e')}
     ${[[14, 196], [44, 198], [300, 195], [330, 197]].map(([x, y]) => `${wash(rect(x, y - 10, 22, 12), '#f3ede2', 0.95)}${blot(`M${x} ${y - 11}h22v2h-22z`, '#5a2a1a', 0.85)}${blot(rect(x + 5, y - 6, 3, 3) + rect(x + 13, y - 6, 3, 3), '#2e221b', 0.8)}`).join('')}
     ${[[150, 206], [162, 210], [204, 208], [216, 205]].map(([x, y]) => `${wash(ell(x, y - 14, 5, 13), '#6f8f3a', 0.85)}${ink(`M${x} ${y}v-8`, 0.9, '#4a3a2a')}`).join('')}
-    ${drapeaux(-4, 150, 64, 182, 6, 12)}${drapeaux(296, 184, 364, 150, 6, 12)}
+    ${vif('drapeaux', drapeaux(-4, 150, 64, 182, 6, 12), { x: [-4, 64] })}${vif('drapeaux', drapeaux(296, 184, 364, 150, 6, 12), { x: [296, 364] })}${vif('fumee', '', { L: [[112, 188], [246, 188]] })}
+    ${oiseaux([[214, 42], [226, 36, 0.8]])}
+    ${feux([...grille(84, 146, 134, 160, 8, 9, 3, 4), ...grille(216, 278, 134, 160, 8, 9, 3, 4), ...grille(160, 202, 104, 110, 7, 7, 2.6, 3.4), ...grille(160, 202, 128, 144, 7, 8, 2.6, 3.6), [182, 92, 34]])}
   `);
 }
 
 /* ---------- Chengdu : les pandas géants dans les bambous, les monts du Sichuan dans la brume ---------- */
 function chengdu() {
   // Panda assis, vu de face (origine : entre les pattes arrière)
-  const panda = (x, y, s, bambouEnMain = false) => `<g transform="translate(${x} ${y}) scale(${s})">
+  const panda = (x, y, s, bambouEnMain = false) => { const T = `<g transform="translate(${x} ${y}) scale(${s})">`; return `${T}
     <ellipse cx="0" cy="-14" rx="14" ry="15" fill="#f7f4ee" stroke="${INK}" stroke-width=".7"/>
     ${blot('M-13 -22C-10 -28 10 -28 13 -22C12 -18 8 -17 6 -18C4 -12 2 -8 -2 -8C-4 -10 -6 -14 -6 -18C-8 -17 -12 -18 -13 -22z', '#2a2624', 0.95)}
     ${blot(`${ell(-9, -3, 6.5, 5)}${ell(9, -3, 6.5, 5)}`, '#2a2624', 0.95)}
-    <circle cx="0" cy="-34" r="11.5" fill="#f7f4ee" stroke="${INK}" stroke-width=".7"/>
+    </g>${vif('tete', `${T}<circle cx="0" cy="-34" r="11.5" fill="#f7f4ee" stroke="${INK}" stroke-width=".7"/>
     ${blot(`${circ(-8.5, -43, 4)}${circ(8.5, -43, 4)}`, '#2a2624', 0.95)}
     <ellipse cx="-4.6" cy="-35" rx="2.8" ry="3.8" fill="#2a2624" transform="rotate(30 -4.6 -35)"/><ellipse cx="4.6" cy="-35" rx="2.8" ry="3.8" fill="#2a2624" transform="rotate(-30 4.6 -35)"/>
     <circle cx="-4.2" cy="-35.4" r=".9" fill="#fff"/><circle cx="4.2" cy="-35.4" r=".9" fill="#fff"/>
     <path d="M-1.6 -29.6h3.2l-1.6 1.6z" fill="#2a2624"/>${ink('M-1.6 -27q1.6 1.2 3.2 0', 0.5)}
-    ${wash(`${circ(-6.5, -29.5, 1.8)}${circ(6.5, -29.5, 1.8)}`, '#e98fa0', 0.45, false)}
-    ${bambouEnMain ? `${ink('M6 -14L20 -46', 1.6, '#5f8f4a')}<path d="M20 -46q6 -3 12 -1q-6 2 -12 1z" fill="#4f8a44"/><path d="M17 -39q6 -4 12 -3q-6 2 -12 3z" fill="#4f8a44"/>${blot(ell(6, -15, 3.4, 2.6), '#2a2624', 0.95)}` : ''}
-  </g>`;
+    ${wash(`${circ(-6.5, -29.5, 1.8)}${circ(6.5, -29.5, 1.8)}`, '#e98fa0', 0.45, false)}</g>`, { x, y: y - 23 * s })}
+    ${bambouEnMain ? vif('bras', `${T}${ink('M6 -14L20 -46', 1.6, '#5f8f4a')}<path d="M20 -46q6 -3 12 -1q-6 2 -12 1z" fill="#4f8a44"/><path d="M17 -39q6 -4 12 -3q-6 2 -12 3z" fill="#4f8a44"/>${blot(ell(6, -15, 3.4, 2.6), '#2a2624', 0.95)}</g>`, { x: x + 6 * s, y: y - 14 * s }) : ''}`; };
   const bambou = (x, h, l) => peint('bambou', { x, h, l });
   return svg(22, ['#c8d8cc', '#e3ebe0', '#f1efe2'], `
     ${terre('mont', 'M-5 110C40 80 80 70 130 84C170 60 220 54 260 76C300 62 340 70 365 82V140H-5z', '#93b8a8', { h: 74 })}
+    ${brume(112, 18, { v: 2.4, a: 0.7 })}
     ${terre('mont', 'M-5 130C50 110 110 112 160 120C220 106 280 108 365 118V160H-5z', '#6f9d78', { arbres: { n: 1700, t: 2.4, c: '#336048' }, pics: 2, h: 70 })}
     ${terre('pre', 'M-5 150C80 140 160 146 240 140C300 136 340 140 365 138V220H-5z', '#7fae58')}
         <!-- Pavillon de thé aux lampions, derrière les bambous -->
     ${wash(rect(86, 120, 56, 26), '#b8352a', 0.9)}${[...Array(6)].map((_, i) => `<path d="M${90 + i * 10} 124v22" stroke="#7d1f16" stroke-width="1.2" opacity=".7"/>`).join('')}${toit(114, 120, 70, 12, '#3a3a3e')}${lampions([[94, 128], [134, 128]], 2.6)}
     ${wash(ell(196, 206, 54, 7), '#7f9f5c', 0.5, false)}
     ${panda(176, 204, 1.6, true)}${panda(232, 206, 1.05)}
-    ${[[6, 200], [20, 158], [44, 178], [300, 160], [322, 196], [346, 170], [358, 206]].map(([x, h], i) => bambou(x, h, i % 3 ? 3.4 : 4.4)).join('')}
-    ${oiseaux([[150, 50], [162, 44, 0.8]])}
+    ${[[6, 200], [20, 158], [44, 178], [300, 160], [322, 196], [346, 170], [358, 206]].map(([x, h], i) => vif('bambou', bambou(x, h, i % 3 ? 3.4 : 4.4), { y: 220 })).join('')}
+    ${oiseaux([[150, 50], [162, 44, 0.8]])}${vif('papillons', '', { L: [[210, 168], [268, 184]] })}
+    ${feux([[114, 134, 34], ...grille(92, 134, 128, 128, 10, 10, 5, 12)])}
   `);
 }
 
@@ -342,7 +365,7 @@ function chongqing() {
     ${eau(160, 220, '#2f3a62', '#ffcf6a', 24)}
     <!-- Le téléphérique -->
     ${ink('M150 40L365 130', 0.8, '#c9c9d6', 0.9)}
-    ${ink('M258 85v6', 0.8, '#c9c9d6')}${wash(rect(250, 91, 18, 12), '#d6452e', 0.98)}${blot(rect(253, 94, 12, 4), '#ffe2a0', 0.9)}
+    ${vif('benne', `${ink('M258 85v6', 0.8, '#c9c9d6')}${wash(rect(250, 91, 18, 12), '#d6452e', 0.98)}${blot(rect(253, 94, 12, 4), '#ffe2a0', 0.9)}`, { x: 258, y: 85, cable: [150, 40, 365, 130] })}
     ${wash('M140 214C200 204 280 210 365 200V220H140z', '#1c2238', 0.9, false)}
   `);
 }
@@ -365,6 +388,8 @@ function xian() {
     ${terre('sol', 'M-5 164H365V220H-5z', '#b8946a')}
     ${[30, 62, 94, 126, 158, 190, 222, 254, 286, 318, 350].map((x, i) => soldat(x, 212, 1.4 - (i % 2) * 0.06)).join('')}
     ${[46, 78, 110, 142, 174, 206, 238, 270, 302, 334].map(x => soldat(x, 184, 0.95)).join('')}
+    ${oiseaux([[120, 48], [134, 42, 0.8], [146, 50, 0.7]])}${vif('poussiere', '', { y: 168, h: 46 })}
+    ${feux([[216, 100, 40], [216, 154, 22], ...[...Array(7)].map((_, i) => [68, 97 - i * 10, 4, 5]), [70, 70, 34]])}
   `);
 }
 
@@ -384,8 +409,9 @@ function luoyang() {
     ${eau(150, 184, '#8fb0b8', '#ffffff', 12)}
     <!-- Pivoines -->
     ${terre('pre', 'M-5 220V180C80 176 160 182 240 178C300 176 340 178 365 176V220z', '#5f8f48')}
-    ${peint('fleurs', { L: [[24, 196, 9], [62, 204, 7], [104, 194, 8], [256, 200, 9], [300, 192, 8], [338, 204, 9], [150, 208, 6], [204, 206, 7]], c: ['#e45d7a', '#f19ab0', '#c2304e'] })}
+    ${[[24, 196, 9], [62, 204, 7], [104, 194, 8], [256, 200, 9], [300, 192, 8], [338, 204, 9], [150, 208, 6], [204, 206, 7]].map((f, i) => vif('tige', peint('fleurs', { L: [f], c: [['#e45d7a', '#f19ab0', '#c2304e'][i % 3]] }), { y: f[1] + f[2] })).join('')}${vif('papillons', '', { L: [[84, 184], [226, 190], [318, 182]] })}
     ${oiseaux([[60, 16], [72, 12, 0.8]])}
+    ${feux([[180, 118, 60], [180, 76, 30], [142, 128, 18], [218, 128, 18]])}
   `);
 }
 
@@ -406,7 +432,8 @@ function harbin() {
     ${glace(150, 18, 70, '#7fd6e6')}${glace(170, 22, 96, '#a4e4f0')}${glace(194, 16, 60, '#f2a7d4')}${glace(212, 28, 110, '#9fd0f6')}${glace(242, 16, 74, '#b7f0d8')}${glace(260, 22, 90, '#f6e2a0')}${glace(284, 18, 64, '#7fd6e6')}${glace(304, 26, 100, '#c7b6f2')}${glace(332, 16, 70, '#a4e4f0')}
     <!-- Neige -->
     ${terre('neige', 'M-5 220V174C60 168 140 176 220 170C280 166 330 172 365 168V220z')}
-    ${pin(20, 194, 1.7, true)}${pin(128, 190, 1.2, true)}
+    ${pin(20, 194, 1.7, true)}${pin(128, 190, 1.2, true)}${vif('neige', '')}
+    ${feux([[48, 124, 8, 14], [100, 124, 8, 14], [72, 86, 4, 12], [80, 86, 4, 12]])}
   `);
 }
 

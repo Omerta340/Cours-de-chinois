@@ -288,6 +288,17 @@ await test('chaque musique a sa partition, et chaque voix dure exactement la bou
   assert.deepEqual(fautes(), []);
 });
 
+await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
+  const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
+  const moteur = readFileSync('js/villes-vives.js', 'utf8');
+  for (const [id, f] of Object.entries(VILLES_DESSINS)) {
+    const L = CALQUES[id].L, vifs = [...f().matchAll(/data-vif="(\w+)"/g)].map(m => m[1]);
+    assert.deepEqual(L.map(l => l[0]).filter(n => n !== 'fond'), vifs, id);
+    for (const n of new Set(L.map(l => l[0]))) assert.match(moteur, new RegExp(`^  ${n}\\(S`, 'm'), n);
+    for (const n of ['c', ...L.filter(l => l[0] === 'fond').map((_, i) => i), ...(L.some(l => l[3]) ? ['p'] : [])]) assert.ok(existsSync(`art/villes/vif/${id}-${n}.webp`), `${id}-${n}`);
+  }
+});
+
 await test('série HSK 3 à 6 : 15 mots par unité, deux phrases par partie, pinyin et voix de chaque réplique', async () => {
   const { LESSONS, ROUTE, DIALOGUES, THEMES } = await import('../js/data.js'), { unitWords, partSentences } = await import('../js/serie.js');
   const { HAS_VOIX } = await import('../js/audio-index.js'), { CITIES } = await import('../js/views/carte.js');

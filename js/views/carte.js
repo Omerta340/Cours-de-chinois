@@ -31,6 +31,9 @@ export const CITIES = [
 const cityOf = id => CITIES.find(c => c[0] === id);
 // Dessin de chaque ville (art/villes/, source js/villes-encre.js) ; position horizontale du monument pour la vignette ronde
 export const cityImg = id => `art/villes/${id}.webp`;
+// La ville en mouvement, posée par-dessus son image fixe ; le module et ses calques ne sont chargés qu'à la première ville affichée
+let vives;
+export const villeVive = id => { vives ||= typeof customElements === 'undefined' || import('../villes-vives.js').catch(() => (vives = 0)); return `<ville-vive data-id="${id}"></ville-vive>`; };
 const FOCUS = { temps: 72, verbes: 70, questions: 18, corps: 56, couleurs: 22, transports: 60, travail: 22 };
 export const cityThumb = id => `background-image:url(${cityImg(id)});background-position:${FOCUS[id] ?? 50}% 50%`;
 // « Les Tang » → « des Tang », « La République » → « de la République »
@@ -119,7 +122,7 @@ export function mapHTML() {
     <div class="city-strip">${pts.map((c, i) => {
       const l = ROUTE[i], done = isLessonDone(l.id);
       return `<button class="city-pin ${done ? 'done' : ''}" data-act="city-open" data-id="${l.id}">
-        <img src="${cityImg(l.id)}" alt="" width="900" height="550" loading="lazy">
+        <img src="${cityImg(l.id)}" alt="" width="900" height="550" loading="lazy">${villeVive(l.id)}
         <span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${i + 1} · ${esc(c[3])}${done ? ' ✓' : ''}</i></span></button>`;
     }).join('')}</div>
     <p class="map-legend small">${tx('Touchez une ville pour son histoire, ou un sceau :')}
@@ -221,7 +224,7 @@ function citySheet(id) {
   openSheet(`
     <div class="sheet-body city-sheet">
       ${backToMap}
-      <img class="city-hero" src="${cityImg(id)}" alt="" width="900" height="550">
+      <div class="city-hero"><img src="${cityImg(id)}" alt="" width="900" height="550">${villeVive(id)}</div>
       <span class="muted small">${tx('Unité {n} · « {titre} »', { n: i + 1, titre: l.title })}</span>
       <div class="hz giant">${hz(c[1], c[2])}</div>
       <div class="py-big">${pinyinHTML(c[2])} ${sayBtn(c[1])}</div>

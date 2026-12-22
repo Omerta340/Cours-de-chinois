@@ -188,15 +188,66 @@ async function objets(g, L) {
   await im.decode(); t.drawImage(im, ...CADRE); relief(t, { force: 0.85, rond: 1.5, gros: 3.5, poil: 0.7, seed: k0 });
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `drop-shadow(${E * 0.7}px ${E * 0.5}px ${E * 0.7}px rgba(20,22,34,.42))`; g.drawImage(t.canvas, 0, 0); g.restore();
 }
-export async function peinsVille(svg) {
-  const R = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement; let L = []; k0 = 1; ciel = null;
-  CADRE = R.getAttribute('viewBox').split(' ').map(Number); const g = toile(CADRE, E);
-  const pose = async () => { if (L.length) await objets(g, L); L = []; };
-  for (const e of R.children) { k0++; if (e.dataset.peint) { await pose(); P[e.dataset.peint](g, JSON.parse(e.dataset.o)); } else if (e.nodeName !== 'defs') L.push(e); }
-  await pose(); if (!ciel) return g.canvas; // un décor posé sur la page, au fond transparent
-  // Lumière d'ensemble : les lampes rayonnent la nuit, clair en haut à gauche, coins plus sombres
+// Le dessin lu, ses éléments dans l'ordre : { e, k (graine), v (la pièce mobile dont il fait partie, ou null) } ; une pièce vide marque la place d'un effet
+function lis(svg) {
+  const R = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement, L = []; k0 = 1; ciel = null; CADRE = R.getAttribute('viewBox').split(' ').map(Number);
+  for (const e of R.children) if (e.dataset.vif) { if (!e.children.length) L.push({ v: e }); for (const c of e.children) L.push({ e: c, k: ++k0, v: e }); } else { k0++; if (e.nodeName !== 'defs') L.push({ e, k: k0, v: null }); }
+  return L;
+}
+async function peindre(g, L) {
+  let A = []; const pose = async () => { if (A.length) await objets(g, A); A = []; };
+  for (const { e, k } of L) { if (!e) continue; k0 = k; if (e.dataset.peint) { await pose(); P[e.dataset.peint](g, JSON.parse(e.dataset.o)); } else A.push(e); }
+  await pose(); return g;
+}
+// Lumière d'ensemble : les lampes rayonnent la nuit, clair en haut à gauche, coins plus sombres
+function eclaire(g) {
   const { width: w, height: h } = g.canvas, nuit = rvb(ciel[0])[1] < 100, c = document.createElement('canvas'), q = c.getContext('2d'); c.width = w; c.height = h;
   g.setTransform(1, 0, 0, 1, 0, 0); q.filter = `brightness(${nuit ? 0.95 : 0.8}) contrast(2) blur(${E * 2.4}px)`; q.drawImage(g.canvas, 0, 0); g.globalCompositeOperation = 'screen'; g.globalAlpha = nuit ? 0.42 : 0.1; g.drawImage(c, 0, 0);
   g.globalAlpha = 1; g.globalCompositeOperation = 'soft-light'; const d = g.createRadialGradient(w * 0.3, h * 0.1, 0, w * 0.45, h * 0.4, w * 0.75); d.addColorStop(0, 'rgba(255,244,214,.5)'); d.addColorStop(0.6, 'rgba(255,244,214,0)'); d.addColorStop(1, 'rgba(24,26,60,.55)'); g.fillStyle = d; g.fillRect(0, 0, w, h);
   return g.canvas;
+}
+export async function peinsVille(svg) {
+  const L = lis(svg), g = await peindre(toile(CADRE, E), L);
+  return ciel ? eclaire(g) : g.canvas; // sans ciel : un décor posé sur la page, au fond transparent
+}
+
+/* ---------- Les calques d'une ville, pour l'animer (js/villes-vives.js) ----------
+   Le ciel, les fonds (coupés à chaque pièce mobile et après l'eau) et les pièces, découpées. Chaque calque a la couleur exacte du dessin complet :
+   on peint le dessin sans lui (U) puis avec lui (F), et sa couleur propre est (F − (1 − a) U) / a. */
+export async function calquesVille(svg) {
+  const L = lis(svg), G = [], lire = e => JSON.parse(e.dataset.o || '{}'), info = { L: [] };
+  for (const f of L) {
+    const q = f.e?.dataset.peint, d = G.at(-1);
+    if (f.v) { if (d?.v === f.v) d.L.push(f); else G.push({ v: f.v, L: [f] }); continue; }
+    if (['ciel', 'soleil', 'etoiles'].includes(q)) { if (!G.length) G.push({ ciel: 1, L: [] }); G[0].L.push(f); info[q] = lire(f.e); continue; }
+    if (d && !d.v && !d.ciel && !d.eau) d.L.push(f); else G.push({ L: [f], tours: [], glaces: [] });
+    const o = q && lire(f.e), n = G.at(-1);
+    if (q === 'eau') n.eau = [o.y0, o.y1, o.c, o.reflet]; else if (q === 'tour') n.tours.push(o.z.map(Math.round)); else if (q === 'glace') n.glaces.push([o.d, o.c]);
+  }
+  const copie = g => { const t = toile(CADRE, E); t.save(); t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(g.canvas, 0, 0); t.restore(); return t; };
+  const data = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), images = [], pieces = [];
+  let brut = toile(CADRE, E), nf = 0;
+  for (const g of G) {
+    if (g.ciel) { await peindre(brut, g.L); images.push(['c', eclaire(copie(brut))]); info.nuit = rvb(ciel[0])[1] < 100 ? 1 : 0; continue; }
+    const nom = g.v?.dataset.vif, o = g.v ? lire(g.v) : 0;
+    if (g.v && (!g.L[0].e || nom === 'oiseau' || nom === 'mouette')) { info.L.push([nom, o]); continue; }
+    const avec = await peindre(copie(brut), g.L), F = data(eclaire(copie(avec))), U = data(eclaire(copie(brut))), sol = (await peindre(toile(CADRE, E), g.L)).canvas, A = data(sol);
+    let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const W = A.width;
+    for (let i = 0; i < A.data.length; i += 4) {
+      const a = A.data[i + 3] / 255; if (a < 0.012) { A.data[i + 3] = 0; continue; }
+      for (let j = 0; j < 3; j++) A.data[i + j] = borne((F.data[i + j] - (1 - a) * U.data[i + j]) / a, 0, 255);
+      const p = i / 4, x = p % W, y = (p - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    const c = document.createElement('canvas'), w = c.width = x1 - x0 + 1, h = c.height = y1 - y0 + 1; c.getContext('2d').putImageData(A, -x0, -y0);
+    const boite = [x0, y0, w, h].map(v => +(v / E).toFixed(2));
+    if (g.v) { pieces.push([c, info.L.length]); info.L.push([nom, o, boite]); }
+    else { images.push([String(nf), c]); info.L.push(['fond', { n: nf++, ...(g.eau && { eau: g.eau }), ...(g.tours.length && { tours: g.tours }), ...(g.glaces.length && { glaces: g.glaces }) }, boite]); brut = avec; }
+  }
+  // Les pièces, rangées par étagères dans une seule image
+  if (pieces.length) {
+    pieces.sort((a, b) => b[0].height - a[0].height); const LARG = Math.max(700, ...pieces.map(p => p[0].width + 4)); let x = 2, y = 2, h = 0; const P2 = [];
+    for (const [c, i] of pieces) { if (x + c.width + 2 > LARG) { x = 2; y += h + 4; h = 0; } P2.push([c, x, y]); info.L[i].push([x, y, c.width, c.height]); x += c.width + 4; h = Math.max(h, c.height); }
+    const a = document.createElement('canvas'); a.width = LARG; a.height = y + h + 2; for (const [c, X, Y] of P2) a.getContext('2d').drawImage(c, X, Y); images.push(['p', a]);
+  }
+  return { info, images };
 }
