@@ -1,4 +1,4 @@
-// La série : 16 unités sur la route, puis HSK 3 et HSK 4, chacune en 4 parties.
+// La série : 16 unités sur la route, puis HSK 3 à 5, chacune en 4 parties.
 // Parties 1 à 3 : exercices mélangés sur 4 ou 5 mots. Partie 4 : le brevet de l'unité.
 // Tout est enregistré après chaque réponse : on reprend exactement où on s'était arrêté.
 import { LESSONS, ROUTE, WORDS, DIALOGUES, GRAMMAR, THEMES, lessonWords } from './data.js';
