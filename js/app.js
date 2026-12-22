@@ -126,11 +126,23 @@ function render(keepScroll = true) {
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
   const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : null);
   $('#view').innerHTML = page ? page() : view();
+  nouvelEcran();
   initGardenScroll($('#view'));
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(NAV[i][2]); });
   if (!topbarWatched) measureTopbar();
   window.scrollTo(0, keepScroll ? y : 0);
+}
+// Un autre écran (autre titre, ou une page ouverte ou fermée) : il apparaît en fondu très court, comme une goutte d'encre qui se pose sous le doigt. Une question suivante ou un simple réglage ne fait rien.
+let ecran, touche = [0, 0, -1e4];
+addEventListener('pointerdown', e => { touche = [e.clientX, e.clientY, performance.now()]; }, { capture: true, passive: true });
+function nouvelEcran() {
+  const v = $('#view'), avant = ecran; ecran = [state.tab, v.querySelector('.lesson-head h2')?.textContent, !!v.querySelector('.ghost-x')].join('|');
+  if (!avant || ecran === avant) return;
+  v.classList.remove('se-pose'); void v.offsetWidth; v.classList.add('se-pose');
+  if (performance.now() - touche[2] > 900) return; // venu tout seul : pas de goutte
+  document.body.insertAdjacentHTML('beforeend', `<i class="encre-pose" aria-hidden="true" style="left:${touche[0]}px;top:${touche[1]}px"></i>`);
+  const goutte = document.body.lastElementChild; setTimeout(() => goutte.remove(), 450);
 }
 hooks.render = (k) => render(k);
 // L'écran principal d'un onglet : on ferme les pages ouvertes par-dessus (une partie en cours reste enregistrée)

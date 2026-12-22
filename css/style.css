@@ -1528,6 +1528,13 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 /* Confettis et dragon */
 .meteo-canevas { position: absolute; z-index: 1; pointer-events: none; }
 .rep-canevas { position: fixed; left: 0; top: 0; z-index: 89; pointer-events: none; } /* trait doré ou goutte d'encre sur la réponse (js/reponse.js) */
+/* Passage d'un écran à l'autre (nouvelEcran, js/app.js) */
+.se-pose { animation: sePose .22s ease-out; }
+@keyframes sePose { from { opacity: 0; } }
+.encre-pose { position: fixed; z-index: 90; width: 360px; height: 360px; margin: -180px 0 0 -180px; pointer-events: none; background: var(--ink); -webkit-mask: url(../art/encre-pose.webp) center / contain no-repeat; mask: url(../art/encre-pose.webp) center / contain no-repeat; animation: encrePose .42s cubic-bezier(.15, .7, .3, 1) forwards; }
+@keyframes encrePose { from { transform: scale(.12) rotate(-14deg); opacity: .5; } 45% { opacity: .22; } to { transform: scale(1.15); opacity: 0; } }
+.calme .se-pose { animation: none; } .calme .encre-pose { display: none; }
+@media (prefers-reduced-motion: reduce) { .se-pose { animation: none; } .encre-pose { display: none; } }
 .fx-canevas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; }
 .fx-canevas.ouverture { pointer-events: auto; touch-action: none; } /* coffre, enveloppe, sac (js/ouverture.js) : un toucher passe la scène */
 .fx-dragon { position: fixed; z-index: 91; top: 28%; left: -140px; pointer-events: none; animation: dragonFly 2.5s ease-in-out forwards; font-size: 0; }

@@ -1,6 +1,7 @@
 // Les images à l'encre (icônes, récits, trésors, cadres, villes, carte) en haute définition ; les mascottes viennent de pantin.js.
 // Le dessin ne change pas : chaque lavis reçoit sa lumière et ses pigments (filtres ci-dessous), puis « finesse » ajoute la matière :
 // fourrure, soie, ombres portées des traits, grain du papier. Appelé par tools/build-hd.js --encre.
+import { peinsPose } from './encre-pose.js';
 import { borne, lisse, bruit, fbm, alea } from './peintre.js';
 import { DEFS, ENCRE, DECOR_MOUNTAINS } from '../../js/art-encre.js';
 import { RECITS } from '../../js/recits-encre.js';
@@ -133,5 +134,6 @@ for (const [n, ...C] of [['toque', ''], ['carapace', ''], ['corps', ''], ['patte
 IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
 for (const n in OUVERTURE) IMAGES[`ouverture/${n}`] = [() => peinsOuverture(n), 0.82, 0.9];
+IMAGES['encre-pose'] = [peinsPose, 0.6, 0.8];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];
 IMAGES['decor-montagnes'] = [() => peinsVille(DECOR_MOUNTAINS), 0.76];
