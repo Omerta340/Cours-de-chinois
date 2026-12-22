@@ -79,13 +79,13 @@ export function baoCel(el, cat, o = {}) {
   el.className = el.className.replace(/\b(cel|sec)-\S+/g, '').trim();
   el.classList.add('bao-cel', sid ? 'cel-secret' : `cel-${cat}`, ...(sid ? [`sec-${sid}`] : []));
   import('./views/tresors.js').then(({ baoFigure }) => {
-    el.innerHTML = `<span class="bao-ombre" aria-hidden="true"></span><span class="panda">${baoFigure(`bao-${g.pose}`, g.pose, o.tenue)}</span>${g.p()}${o.bulle || (sid && !o.rejoue) ? bulle(dit, sid ? tx('Geste secret !') : '') : ''}`;
+    el.innerHTML = `<span class="bao-ombre" aria-hidden="true"></span><span class="panda">${baoFigure(g.pose, o.tenue)}</span>${g.p()}${o.bulle || (sid && !o.rejoue) ? bulle(dit, sid ? tx('Geste secret !') : '') : ''}`;
     if (o.neuf && !sid) el.querySelector(`.bao-layer.t-${o.neuf}`)?.classList.add('cel-neuf');
   });
   // Ses sons suivent son geste ; il parle après (tant que la fête est à l'écran)
   const tant = f => () => { if (el.isConnected) f(); };
   g.son.forEach(([s, t]) => setTimeout(tant(() => sfx(s)), t * 1000));
-  setTimeout(tant(() => autoSpeak(o.zh || dit[0])), 2100);
+  setTimeout(tant(() => { el.classList.add('parle'); autoSpeak(o.zh || dit[0]); }), 2100);
 }
 // L'album de Bao (Profil) : une photo par fête, la plus récente d'abord ; la toucher la rejoue
 export function albumHTML(fig, date) {
@@ -94,7 +94,7 @@ export function albumHTML(fig, date) {
     const g = SECRETS[e.s] || CEL[e.c];
     if (!g) return '';
     const [zh, , fr] = g.dit();
-    return `<button class="album-photo" data-act="album-rejouer" data-i="${i}" aria-label="${tx('Revoir la fête')} : ${zh} ${fr} (${date(e.d)})"><span class="album-cadre"><span class="bao-cel album-bao"><span class="bao-ombre" aria-hidden="true"></span><span class="panda">${fig(`bao-${g.pose}`, g.pose)}</span></span></span>
+    return `<button class="album-photo" data-act="album-rejouer" data-i="${i}" aria-label="${tx('Revoir la fête')} : ${zh} ${fr} (${date(e.d)})"><span class="album-cadre"><span class="bao-cel album-bao"><span class="bao-ombre" aria-hidden="true"></span><span class="panda">${fig(g.pose)}</span></span></span>
       <span class="hz">${hz(zh)}</span><small>${fr}</small><em>${e.s ? tx('Geste secret !') : NOMS[e.c]()} · ${date(e.d)}</em></button>`;
   }).join('');
   const secrets = Object.keys(SECRETS).map(id => `<span class="album-secret ${vus.includes(id) ? 'vu' : ''}">${vus.includes(id) ? hz(SECRETS[id].ch) : '?'}</span>`).join('');
@@ -104,7 +104,7 @@ export function albumHTML(fig, date) {
 }
 export function rejouerPhoto(btn) {
   const e = load('baoAlbum', [])[btn.dataset.i];
-  if (e) baoCel(btn.querySelector('.album-bao'), e.c, { rejoue: true, secret: e.s });
+  if (e) { btn.querySelector('.album-bao').classList.add('bao-joue'); baoCel(btn.querySelector('.album-bao'), e.c, { rejoue: true, secret: e.s }); }
 }
 
 // Bao calligraphe : il trace un caractère appris, trait après trait (données de traits : strokes/<car>.json)
@@ -128,9 +128,9 @@ function suivant() {
   const el = document.createElement('div');
   el.className = `bao-fin ${b.cls}`;
   el.setAttribute('role', 'status');
-  el.innerHTML = `<div class="bao-fin-fig" aria-hidden="true"></div><div class="bao-fin-bulle">${b.html}</div>`;
+  el.innerHTML = `<div class="bao-fin-fig ${b.cat ? '' : 'parle'}" aria-hidden="true"></div><div class="bao-fin-bulle">${b.html}</div>`;
   // Chargé à la demande : views/tresors.js importe game.js, qui importe ce module
-  if (!b.cat) import('./views/tresors.js').then(({ baoFigure }) => { el.firstElementChild.innerHTML = baoFigure(`bao-${b.pose}`, b.pose); });
+  if (!b.cat) import('./views/tresors.js').then(({ baoFigure }) => { el.firstElementChild.innerHTML = baoFigure(b.pose); });
   let parti = false;
   const partir = () => { if (parti) return; parti = true; el.classList.add('part'); setTimeout(() => { el.remove(); suivant(); }, 400); };
   el.addEventListener('click', partir);

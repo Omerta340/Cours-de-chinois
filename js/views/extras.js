@@ -46,30 +46,16 @@ export function poseDeBao(st, mood) {
 }
 let dernierePose = null;
 
-// Bao vivant : un calque sur ses yeux (mêmes mesures que js/bao-encre.js). Yeux ouverts : l'iris suit le doigt (--gx, --gy,
-// js/bao3d.js) ; avec ses paupières il cligne. Fête et étude : seulement les paupières (ses yeux y sont dessinés autrement).
-const OEIL = (x, i) => `<clipPath id="bao-oeil-${i}"><ellipse cx="${x}" cy="38" rx="3.7" ry="4.1"/></clipPath><ellipse cx="${x}" cy="38" rx="3.8" ry="4.2" fill="#fbf7ee"/>
-  <g clip-path="url(#bao-oeil-${i})"><g class="iris"><ellipse cx="${x + 0.15}" cy="38.35" rx="3.1" ry="3.5" fill="#5e3416"/><ellipse cx="${x + 0.15}" cy="38.9" rx="2" ry="2.2" fill="#120d0b"/>
-  <ellipse cx="${x + 0.2}" cy="40.2" rx="2.2" ry="1" fill="#8a5a2e" opacity=".55"/><circle cx="${x + 1.2}" cy="37" r="1.45" fill="#fff"/><circle cx="${x - 1}" cy="39.7" r=".6" fill="#fff" opacity=".9"/></g></g>`;
-const PAUPIERES = '<ellipse class="paupiere" cx="38.6" cy="38" rx="4.4" ry="4.8" fill="#2b2624"/><ellipse class="paupiere" cx="57.4" cy="38" rx="4.4" ry="4.8" fill="#2b2624"/>';
-function yeuxBao(pose) {
-  const suit = ['forme', 'kungfu', 'pense'].includes(pose);
-  if (!suit && !['fete', 'etude'].includes(pose)) return '';
-  const yeux = `${suit ? OEIL(38.6, 0) + OEIL(57.4, 1) : ''}${PAUPIERES}`;
-  return `<svg class="bao-yeux" viewBox="0 0 96 96" aria-hidden="true">${pose === 'pense' ? `<g transform="rotate(5 48 46)">${yeux}</g>` : yeux}</svg>`;
-}
-// De temps en temps il cligne ; toutes les ~25 s, selon l'heure et la saison : il bâille le soir, éternue au printemps, grelotte en hiver
-let vivant = false, tours = 0;
+// Il cligne, respire et bouge tout seul (css/style.css) ; en plus, toutes les ~25 s, selon l'heure et la saison : il bâille le soir, éternue au printemps, grelotte en hiver
+let vivant = false;
 function baoVivant() {
   if (vivant) return;
   vivant = true;
   const tour = () => {
-    setTimeout(tour, 3000 + Math.random() * 4000);
+    setTimeout(tour, 15000 + Math.random() * 20000);
     const p = document.querySelector('.mascot-panda .panda'), fig = p?.querySelector('.bao-fig');
     if (!fig || document.hidden || reduced() || document.querySelector('.sheet.open, #reward.open, .tr-reveal.open, .bao-fin')) return;
-    const y = fig.querySelector('.bao-yeux');
-    if (y) { y.classList.add('cligne'); setTimeout(() => y.classList.remove('cligne'), 260); }
-    if (++tours % 5 || !['forme', 'kungfu', 'pense', 'fete', 'etude', 'salut'].includes(p.dataset.pose)) return;
+    if (!['forme', 'kungfu', 'pense', 'fete', 'etude', 'salut'].includes(p.dataset.pose)) return;
     const d = new Date(), h = d.getHours(), m = d.getMonth();
     const geste = (cls, dit, son, ms, fin) => {
       fig.classList.add(cls);
@@ -78,14 +64,13 @@ function baoVivant() {
       setTimeout(() => { fig.classList.remove(cls); p.parentElement?.querySelector('.vivant-dit')?.remove(); fin?.(); }, ms);
     };
     if (h >= 20 && h < 23) {
-      const img = fig.querySelector('.bao-3d > svg.art image'), avant = img?.getAttribute('href');
-      if (!img) return;
-      img.setAttribute('href', artURL('bao-bailleur'));
-      geste('anim-baille', '好困…', 'pose-bailleur', 2600, () => img.setAttribute('href', avant));
+      const figure = fig.querySelector('.bao-3d'), avant = figure.innerHTML;
+      figure.innerHTML = baoFigure('bailleur');
+      geste('anim-baille', '好困…', 'pose-bailleur', 2600, () => { figure.innerHTML = avant; });
     } else if (m >= 2 && m <= 4) geste('anim-eternue', '阿嚏！', 'atchoum', 1600);
     else if (m === 11 || m <= 1) geste('anim-grelotte', '好冷！', 'brr', 1800);
   };
-  setTimeout(tour, 2500);
+  setTimeout(tour, 15000);
 }
 export function mascotHTML() {
   const m = mascotMessage();
@@ -103,7 +88,7 @@ export function mascotHTML() {
   const tenue = neuf?.d === today() ? { ...baoTenue(), [neuf.c]: neuf.id } : undefined;
   return `
     <div class="mascot s-${st.id}">
-      <button class="mascot-panda${fete ? ` cel-${fete.cat}` : ''}" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${fete ? ' anim-cel' : change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}" data-pose="${pose}">${baoFigure(`bao-${pose}`, pose, tenue, undefined, mascotteChoisie() === 'bao' ? yeuxBao(pose) : '')}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
+      <button class="mascot-panda${fete ? ` cel-${fete.cat}` : ''}" data-act="bao-garderobe" aria-label="${tx('Habiller Bao : sa garde-robe')}"><span class="panda${fete ? ' anim-cel' : change ? ` anim-${pose}` : ''}${(m => (m === 'bao' ? '' : ` mv m-${m}`))(mascotteChoisie())}" data-pose="${pose}">${baoFigure(pose, tenue)}</span><span class="mood" aria-hidden="true">${art(m.mood)}</span></button>
       <div class="mascot-bubble">${m.text}${bubbleEnergyHTML(st)}</div>
     </div>`;
 }
@@ -119,8 +104,6 @@ function bubbleEnergyHTML(st) {
 
 /* ---------- Énergie de Bao ---------- */
 
-// Le dessin de Bao selon sa fatigue
-export const baoArt = (st = stageOf()) => `bao-${st.id}`;
 
 // Jauge d'énergie (accueil et onglet Jouer) ; un appui ouvre la fiche de Bao
 export function energyLineHTML(withBao = false) {
@@ -128,7 +111,7 @@ export function energyLineHTML(withBao = false) {
   const st = stageOf();
   return `
     <button class="energy-line s-${st.id}" data-act="energy-open" aria-label="${tx('Énergie de Bao : {n} sur {max}, {etat}', { n: e, max: MAX_ENERGY, etat: lower(st.fr) })}">
-      ${withBao ? `<span class="energy-bao" aria-hidden="true">${(p => baoFigure(`bao-${p}`, p))(poseDeBao(st))}</span>` : ''}
+      ${withBao ? `<span class="energy-bao" aria-hidden="true">${(p => baoFigure(p))(poseDeBao(st))}</span>` : ''}
       <span class="energy-txt"><b>${tx('Énergie de Bao')}</b><small>${st.fr}</small></span>
       <span class="energy-bar"><i style="width:${e}%"></i></span>
       <b class="energy-num">${e}</b>
@@ -141,7 +124,7 @@ function energySheetHTML() {
   const full = e >= MAX_ENERGY - 0.5;
   return `
     <div class="sheet-body energy-sheet s-${st.id}">
-      <div class="energy-big" aria-hidden="true">${(p => baoFigure(`bao-${p}`, p))(poseDeBao(st))}</div>
+      <div class="energy-big" aria-hidden="true">${(p => baoFigure(p))(poseDeBao(st))}</div>
       <h2>${tx('Bao est {etat}', { etat: lower(st.fr) })} <span class="hz-inline">${hz(st.hz)}</span></h2>
       <div class="energy-bar big"><i style="width:${Math.floor(e)}%"></i></div>
       <p class="small muted">${tx('Énergie')} ${Math.floor(e)} / ${MAX_ENERGY} · ${full ? tx('au maximum') : tx('pleine forme dans {duree}', { duree: durationText(minutesTo()) })}</p>
@@ -195,7 +178,7 @@ export function prizeSheet(title, prize) {
 
 export const extrasActions = {
   'energy-open'() { openSheet(energySheetHTML()); },
-  'bao-garderobe'() { const p = dernierePose || stageOf().id; openWardrobe(`bao-${p}`, p); },
+  'bao-garderobe'() { openWardrobe(dernierePose || stageOf().id); },
   'energy-feed'(el) {
     const sn = SNACKS.find(x => x.id === el.dataset.id);
     if (!sn || !feedBao(sn.id)) { toast(tx('Pas assez de pièces… gagnez-en avec la série et l’entraînement !')); return; }

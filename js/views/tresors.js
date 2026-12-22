@@ -7,6 +7,7 @@ import { TRESORS, COUCHES, RARETES, FAMILLES, tresorOf, ownsTresor, tresorCount,
   howText, exploitProgress, takeNewTresors, checkExploits } from '../tresors.js';
 import { ownsAvatar } from '../game.js';
 import { tx } from '../i18n.js';
+import { mascotte } from '../art.js';
 import { start3d } from '../bao3d.js';
 import { baoCel } from '../bao-fin.js';
 
@@ -17,27 +18,18 @@ const rarTag = it => `<span class="tr-rar r-${it.rar}">${hz(RARETES[it.rar].hz)}
 
 /* ---------- Bao et ses accessoires ---------- */
 
-// Bao dans une pose donnée, avec ce qu'il porte (le chapeau suit l'inclinaison de sa tête)
-const POSE = { epuise: 'rotate(9 48 46) translate(0 2)', dort: 'rotate(-7 48 44) translate(0 1.4)', pense: 'rotate(5 48 46)', somnole: 'rotate(9 48 46) translate(0 1)', ronfle: 'rotate(-4 48 44) translate(0 1.4)', accoude: 'rotate(13 48 46) translate(-2 2)', affale: 'rotate(16 48 46) translate(2 5)', eventail: 'rotate(6 48 46) translate(0 2)', ame: 'rotate(9 48 46) translate(0 2)' };
-// yeux : un calque qui recouvre ses yeux (Accueil : il cligne et suit le doigt du regard)
-export function baoFigure(artId, pose, tenue = baoTenue(), mascotte, yeux = '') {
-  const t = tenue;
-  const layer = (id, l) => {
-    const s = `art/tresors/porte-${id}-${l}.webp`;
-    const tr = l === 'dessus' && POSE[pose] ? ` transform="${POSE[pose]}"` : '';
-    return `<svg class="bao-layer ${l} t-${id}" viewBox="0 0 96 96" aria-hidden="true"><image href="${s}" xlink:href="${s}" width="96" height="96"${tr}/></svg>`;
-  };
-  // Les couches sont empilées en profondeur : en bougeant, Bao tourne un peu et le décor se décale (js/bao3d.js)
-  const L = c => (t[c] ? layer(t[c], c) : '');
-  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${L('dessous')}${art(artId, '', '', mascotte)}${yeux}${L('cou')}${L('dessus')}${L('cote')}</span></span>`;
+// La mascotte dans une pose, avec ce qu'elle porte : chaque accessoire suit la partie du corps où il est posé
+export function baoFigure(pose, t = baoTenue(), m) {
+  const places = Object.fromEntries(['dessous', 'cou', 'dessus', 'cote'].filter(l => t[l]).map(l => [l, `<img class="bao-layer ${l} t-${t[l]}" src="art/tresors/porte-${t[l]}-${l}.webp" alt="">`]));
+  return `<span class="bao-fig ${t.dessous ? `sous-${t.dessous}` : ''}"><span class="bao-3d">${mascotte(pose, places, m)}</span></span>`;
 }
 
 /* ---------- Garde-robe : en touchant Bao sur l'Accueil ---------- */
 
-let wardrobeBao = ['bao-forme', 'forme'];
+let wardrobeBao = 'forme';
 function wardrobeHTML() {
   const t = baoTenue();
-  const g0 = groupeDePose(wardrobeBao[1]);
+  const g0 = groupeDePose(wardrobeBao);
   const choix = g0 && baoPoseChoisie(g0);
   const items = TRESORS.filter(it => it.fam === 'bao');
   const n = items.filter(it => ownsTresor(it.id)).length;
@@ -56,7 +48,7 @@ function wardrobeHTML() {
   return `
     <div class="sheet-body wardrobe">
       <p class="eyebrow">${tx('衣柜 · La garde-robe de Bao')}</p>
-      <div class="wardrobe-bao" aria-hidden="true">${baoFigure(...(choix ? [`bao-${choix}`, choix] : wardrobeBao))}</div>
+      <div class="wardrobe-bao" aria-hidden="true">${baoFigure(choix || wardrobeBao)}</div>
       <h3 class="section-title">${tx('Sa mascotte')}</h3>
       <div class="pose-row" role="group" aria-label="${tx('Sa mascotte')}">
         ${[{ id: 'bao', fr: 'Bao' }, ...ANIMAUX].map(a => { const own = a.id === 'bao' || ownsAvatar(a.id); return `<button class="pose-chip ${mascotteChoisie() === a.id ? 'on' : ''} ${own ? '' : 'locked'}" ${own ? `data-act="mascotte-choisir" data-id="${a.id}"` : 'disabled'} aria-pressed="${mascotteChoisie() === a.id}"><span aria-hidden="true">${art('bao-forme', '', '', a.id)}</span><b>${a.fr}</b></button>`; }).join('')}
@@ -69,12 +61,12 @@ function wardrobeHTML() {
         <button class="pose-chip legend ${on ? 'on' : ''} ${has ? '' : 'locked'}" ${has ? `data-act="mascotte-skin" data-id="${m}" data-on="1"` : `data-act="tresor-open" data-id="${it.id}"`} aria-pressed="${on}"><span aria-hidden="true">${art('bao-forme', '', '', `${m}-legende`)}</span><b>${esc(it.fr)}</b></button>
       </div>
       ${has ? '' : `<p class="small muted">${esc(howText(it))}.</p>`}`; })(mascotteChoisie())}
-      ${[['forme', 'Sa pose', wardrobeBao[0]], ['fatigue', 'Quand il est fatigué', 'bao-fatigue'], ['epuise', 'Quand il est épuisé', 'bao-epuise'], ['dort', 'Quand il dort', 'bao-dort']].map(([g, titre, base]) => {
+      ${[['forme', 'Sa pose', wardrobeBao === 'las' ? 'las' : 'forme'], ['fatigue', 'Quand il est fatigué', 'fatigue'], ['epuise', 'Quand il est épuisé', 'epuise'], ['dort', 'Quand il dort', 'dort']].map(([g, titre, base]) => {
         const c = baoPoseChoisie(g);
         return `<h3 class="section-title">${tx(titre)}</h3>
       <div class="pose-row" role="group" aria-label="${tx(titre)}">
-        <button class="pose-chip ${c ? '' : 'on'}" data-act="bao-pose" data-g="${g}" data-id="" aria-pressed="${!c}"><span aria-hidden="true">${art(g === 'forme' ? (/^bao-(forme|las)$/.test(base) ? base : 'bao-forme') : base)}</span><b>${tx('Automatique')}</b></button>
-        ${POSES_GROUPES[g].map(([id, fr]) => `<button class="pose-chip ${c === id ? 'on' : ''}" data-act="bao-pose" data-g="${g}" data-id="${id}" aria-pressed="${c === id}"><span aria-hidden="true">${art(`bao-${id}`)}</span><b>${tx(fr)}</b></button>`).join('')}
+        <button class="pose-chip ${c ? '' : 'on'}" data-act="bao-pose" data-g="${g}" data-id="" aria-pressed="${!c}"><span aria-hidden="true">${mascotte(base)}</span><b>${tx('Automatique')}</b></button>
+        ${POSES_GROUPES[g].map(([id, fr]) => `<button class="pose-chip ${c === id ? 'on' : ''}" data-act="bao-pose" data-g="${g}" data-id="${id}" aria-pressed="${c === id}"><span aria-hidden="true">${mascotte(id)}</span><b>${tx(fr)}</b></button>`).join('')}
       </div>`; }).join('')}
       <p class="small muted">${tx('Choisissez sa pose pour chaque état. « Automatique » la change selon son message ou l’heure.')}</p>
       <p class="small muted">${n ? tx('{n} accessoire sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.|{n} accessoires sur {total}. Touchez-en un pour le lui mettre ou le lui retirer.', { n, total: items.length }) : tx('Bao n’a pas encore d’accessoire.')}
@@ -90,7 +82,7 @@ function wardrobeHTML() {
 }
 // Bao est dessiné dans sa pose du moment (selon son énergie)
 let wardrobeStart = wardrobeBao;
-export function openWardrobe(artId, pose) { wardrobeStart = wardrobeBao = [artId, pose]; openSheet(wardrobeHTML()); }
+export function openWardrobe(pose) { wardrobeStart = wardrobeBao = pose; openSheet(wardrobeHTML()); }
 const refreshWardrobe = () => { const el = document.querySelector('#sheet-content .wardrobe'); if (el) el.outerHTML = wardrobeHTML(); };
 
 /* ---------- Vitrine ---------- */
@@ -187,7 +179,7 @@ export function flushReveals() {
     el.innerHTML = `
       <div class="tr-reveal-box">
         <p class="tr-reveal-kicker">${why === 'mascotte' ? tx('Nouvelle mascotte !') : why === 'exploit' ? tx('Exploit accompli !') : tx('Trouvaille rare !')}</p>
-        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete mv m-${it.id}">${art('bao-fete', '', '', it.id)}</span></span>` : img(it.id, 'tr-big')}<span class="tr-bao" aria-hidden="true"></span></div>
+        <div class="tr-reveal-stage"><span class="tr-rays" aria-hidden="true"></span><span class="tr-sparks" aria-hidden="true">${sparks}</span>${it.mascotte ? `<span class="tr-big mascotte-hop"><span class="panda anim-fete mv m-${it.id}">${baoFigure('fete', {}, it.id)}</span></span>` : img(it.id, 'tr-big')}<span class="tr-bao" aria-hidden="true"></span></div>
         ${rarTag(it)}
         <div class="tr-zh"><span class="hz">${hz(it.hz, it.py)}</span></div>
         <div class="py-big">${pinyinHTML(it.py)}</div>
@@ -246,7 +238,7 @@ export const tresorsActions = {
     setBaoPose(id, g);
     // L'aperçu montre la pose touchée ; « Automatique » revient à la pose du moment (ou à la pose de base de l'état)
     const base = POSES_GROUPES[g][0][0];
-    wardrobeBao = id ? [`bao-${id}`, id] : groupeDePose(wardrobeStart[1]) === g ? wardrobeStart : [`bao-${base}`, base]; refreshWardrobe(); rerender(); },
+    wardrobeBao = id || (groupeDePose(wardrobeStart) === g ? wardrobeStart : base); refreshWardrobe(); rerender(); },
   'mascotte-skin'(el) { setSkin(el.dataset.id, !!el.dataset.on); refreshWardrobe(); rerender(); },
   'tresor-skin'(el) { const a = el.dataset.animal; setMascotte(a); setSkin(a, !skinPorte(a)); openTresor(el.dataset.id); rerender(); },
   'mascotte-choisir'(el) { setMascotte(el.dataset.id); sfx(`cri-${el.dataset.id}`); refreshWardrobe(); rerender(); },

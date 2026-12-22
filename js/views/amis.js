@@ -292,7 +292,7 @@ function friendHTML(c) {
   const removing = confirmRemove === c.i;
   return `
     <div class="sheet-body ami-sheet">
-      <div class="ami-head">${avatarHTML(c.a, { size: 'big' })}<span class="ami-bao" aria-hidden="true">${(po => baoFigure(`bao-${po}`, po, c.h || {}, c.m || 'bao'))(c.p || 'forme')}</span></div>
+      <div class="ami-head">${avatarHTML(c.a, { size: 'big' })}<span class="ami-bao" aria-hidden="true">${(po => baoFigure(po, c.h || {}, c.m || 'bao'))(c.p || 'forme')}</span></div>
       <h2>${esc(c.n)}</h2>
       ${c.t ? `<p class="small">${titleLine(c)}</p>` : ''}
       <div class="ami-grade">${sealHTML(gradeOf(lv).hz)}<span class="small">${esc(gradeOf(lv).fr)} · ${tx('niveau {n}', { n: lv })}</span></div>

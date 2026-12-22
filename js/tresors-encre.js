@@ -1,6 +1,6 @@
 // Trésors à collectionner, à l'encre et à l'aquarelle (source des images de art/tresors/).
 // OBJETS : trésors et créatures, dessinés dans un carré de 64 × 64.
-// PORTES : les accessoires de Bao, dessinés à leur place sur Bao (carré de 96 × 96, comme js/bao-encre.js) ;
+// PORTES : les accessoires de Bao, dessinés à leur place sur Bao (carré de 96 × 96, comme js/pantin.js) ;
 // « dessous » se place derrière Bao (aura, nuage), « dessus » par-dessus (chapeaux, lunettes…).
 import { PAL, circ, ell, wash, ink, blot, blossom, leaf } from './art-encre.js';
 import { PORTES_PLUS } from './portes-plus.js';

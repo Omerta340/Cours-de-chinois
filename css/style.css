@@ -1165,7 +1165,6 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 .carte-main p { margin: 2px 0; }
 .carte-main > div { min-width: 0; flex: 1; }
 .carte-bao { flex: none; font-size: 64px; line-height: 0; align-self: flex-end; margin-right: -2px; }
-.carte-bao svg.art { width: 1em; height: 1em; }
 .carte-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 14px; text-align: center; }
 .carte-stats div { display: flex; flex-direction: column; padding: 6px 2px; border-radius: 10px; background: rgba(201, 139, 28, .12); }
 .carte-stats b { font-size: 17px; }
@@ -2080,7 +2079,6 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 .ami-sheet h2 { margin: 4px 0 0; }
 .ami-head { display: flex; align-items: flex-end; justify-content: center; gap: 14px; }
 .ami-bao { font-size: 84px; line-height: 0; }
-.ami-bao svg.art { width: 1em; height: 1em; }
 .ami-sheet .btn.wide { width: 100%; }
 .ami-grade { display: flex; align-items: center; gap: 8px; }
 .ami-tip { margin: 6px 0 0; }
@@ -2100,7 +2098,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .avatar-emoji svg.art { width: 1.05em; height: 1.05em; }
 .set-ico svg.art { width: 1.1em; height: 1.1em; }
 .avatar-emoji svg.art { width: 1.25em; height: 1.25em; }
-.mascot-panda .panda svg.art, .rp-face svg.art, .rp-stage-npc svg.art { width: 1.25em; height: 1.25em; }
+.rp-face svg.art, .rp-stage-npc svg.art { width: 1.25em; height: 1.25em; }
 
 /* Aides : indice, nouveau mot, pinyin dans les jeux */
 .hint-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 2px 10px; min-height: 28px; }
@@ -3018,7 +3016,6 @@ body::before { display: none; }
 /* Bao en entier sur l'accueil : plus grand, posé sur la page */
 .mascot .mascot-panda { width: 94px; height: 100px; border-radius: 0; background: none; box-shadow: none; place-items: end center; }
 .mascot .mascot-panda .panda { font-size: 100px; line-height: 0; }
-.mascot .mascot-panda .panda svg.art { width: 1em; height: 1em; }
 .mascot .mascot-panda .mood { right: -8px; top: 0; font-size: 22px; }
 .energy-bao { font-size: 40px; }
 .energy-big { font-size: 140px; }
@@ -3230,18 +3227,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 
 /* Bao et ses accessoires */
 .bao-fig { position: relative; display: inline-block; width: 1em; height: 1em; line-height: 0; vertical-align: bottom; }
-.bao-fig { perspective: 3.2em; }
-.bao-3d { position: relative; display: block; width: 1em; height: 1em; transform-style: preserve-3d;
-  transform: translateY(var(--up, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
-.bao-3d > svg { position: absolute; left: 0; top: 0; width: 1em !important; height: 1em !important; }
-.bao-3d > svg.art { position: relative; transform: translateZ(0); }
-.bao-layer.dessous { transform: translateZ(-.1em); }
-.bao-layer.cou { transform: translateZ(.025em); }
-.bao-layer.dessus { transform: translateZ(.06em); }
-.bao-layer.cote { transform: translateZ(.15em); }
+.bao-3d { position: relative; display: block; width: 1em; height: 1em; }
+.bao-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .bao-layer.t-taiji { animation: baoSpinBack 60s linear infinite; }
 .bao-layer.t-jinguang { animation: baoSpinBack 40s linear infinite; }
-@keyframes baoSpinBack { from { transform: translateZ(-.1em) rotate(0); } to { transform: translateZ(-.1em) rotate(360deg); } }
+@keyframes baoSpinBack { to { transform: rotate(360deg); } }
 .bao-layer.cote.t-huaban, .bao-layer.cote.t-tianxue { animation: baoDrift 5s ease-in-out infinite alternate; }
 .bao-layer.cote.t-hudie, .bao-layer.cote.t-denglong { animation: baoDrift 3.4s ease-in-out infinite alternate; }
 @keyframes baoDrift { from { margin-top: 0; } to { margin-top: -.035em; } }
@@ -3250,7 +3240,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .tr-card *, .tr-card::after, .tr-stage *, .tr-reveal *, .carte-tresor *, .bao-layer, .bao-fig { animation: none !important; }
-  .bao-3d { transform: none !important; }
 }
 
 /* ---------- Voyage : hors ligne et carte santé ---------- */
@@ -4134,9 +4123,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 @media (prefers-reduced-motion: reduce) { .shop-item, .coll-item, .badge, .zo-cell, .pose-chip, .lesson-row, .fiche-tile, .tr-card, .word-chip, .char-card, .tone-card, .text-input { transition: none; } }
 
 /* Révélation d'une mascotte : elle arrive en sautant de joie, puis reste en train de sautiller */
-.tr-reveal .mascotte-hop { display: block; width: 100%; height: 100%; }
+.tr-reveal .mascotte-hop { display: block; width: 100%; height: 100%; font-size: 220px; line-height: 0; }
 .tr-reveal .mascotte-hop .panda { display: block; width: 100%; height: 100%; animation: poseFete .9s 1s cubic-bezier(.3, .7, .4, 1) 1 both, var(--mv, none) var(--mvd, 3s) 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
-.tr-reveal .mascotte-hop .art { width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .tr-reveal .mascotte-hop .panda { animation: none; } }
 
 /* Chaque mascotte a sa façon de bouger au repos (et après son saut de joie au déblocage) */
@@ -4775,8 +4763,7 @@ body { font-synthesis-weight: none; }
 /* Bao en fin de niveau : il monte du bas de l'écran avec sa bulle, puis redescend */
 .bao-fin { position: fixed; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60; max-width: 460px; margin: 0 auto; display: flex; align-items: flex-end; gap: 6px; cursor: pointer; animation: baoFinIn .55s cubic-bezier(.2, 1.3, .4, 1) both; }
 .bao-fin.part { animation: baoFinOut .4s ease-in forwards; }
-.bao-fin-fig { flex: none; font-size: 88px; line-height: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
-.bao-fin-fig svg.art { width: 1em; height: 1em; }
+.bao-fin-fig { flex: none; font-size: 88px; line-height: 0; }
 .bao-fin-bulle { position: relative; margin-bottom: 34px; padding: 10px 14px; border-radius: 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); font-size: 15px; line-height: 1.35; }
 .bao-fin-bulle::before { content: ''; position: absolute; left: -9px; bottom: 16px; border: 9px solid transparent; border-left: 0; border-right-color: var(--surface); }
 .bao-fin-bulle .hz { font-size: 20px; }
@@ -5046,13 +5033,7 @@ body { font-synthesis-weight: none; }
 .album-photo > .hz { margin-top: 4px; font-size: 15px; color: #c8102e; }
 .album-photo small { font-size: 11px; color: #5a4f45; line-height: 1.2; }
 .album-photo em { font-style: normal; font-size: 10px; color: #8a7d70; }
-/* Bao vivant à l'Accueil : son regard suit le doigt, il cligne, bâille, éternue ou grelotte */
-.bao-3d > svg.bao-yeux { transform: translateZ(.004em); }
-.bao-yeux .iris { transform: translate(calc(var(--gx, 0) * 1.5px), calc(var(--gy, 0) * 1.2px)); }
-.bao-yeux .paupiere { transform: scaleY(0); transform-box: fill-box; transform-origin: 50% 0; }
-.bao-yeux.cligne .paupiere { animation: baoCligne .26s ease-in-out; }
-@keyframes baoCligne { 45%, 55% { transform: scaleY(1); } }
-.bao-fig.anim-baille .bao-yeux { display: none; }
+/* Bao vivant à l'Accueil : il bâille, éternue ou grelotte */
 .bao-fig.anim-baille { transform-origin: 50% 100%; animation: baoBaille 2.6s ease-in-out; }
 @keyframes baoBaille { 30%, 70% { transform: scale(1.03, 1.06); } }
 .bao-fig.anim-eternue { transform-origin: 50% 100%; animation: baoEternue 1.3s ease-in-out; }
@@ -5065,3 +5046,92 @@ body { font-synthesis-weight: none; }
 .gd-balade { animation: gdBalade 70s linear -35s infinite; }
 @keyframes gdBalade { from { transform: translateX(1640px); } to { transform: translateX(-60px); } }
 @media (prefers-reduced-motion: reduce) { .gd-balade { animation: none; transform: translateX(560px); } .cg-trait { animation: none; stroke-dashoffset: 0; } .cel-sceau::before { animation: none; opacity: .82; } .reward-stage .grade-seal { animation: none !important; } .vivant-dit { animation: none; } }
+
+/* ---------- Les mascottes en pièces (js/pantin.js) ----------
+   Chaque groupe garde sa place dans la pose (--p), et son mouvement s'y ajoute. Les vignettes (hors .bao-3d) ne bougent pas. */
+.pantin { position: relative; display: inline-block; width: 1em; height: 1em; line-height: 0; flex: none; vertical-align: bottom; }
+.pantin pt-g { position: absolute; inset: 0; display: block; transform: var(--p); }
+.pantin pt-i { position: absolute; display: block; background: var(--planche) no-repeat; }
+.pantin .p-oeil { inset: auto; transform: none; overflow: hidden; border-radius: 50%; }
+.bao-3d .pantin { --t: 1; }
+.bao-3d :is(.po-las, .po-fatigue, .po-somnole, .po-accoude, .po-eventail) { --t: 1.3; }
+.bao-3d :is(.po-dort, .po-ronfle, .po-epuise, .po-affale, .po-ame) { --t: 1.7; }
+.bao-3d .p-buste { animation: ptSouffle calc(3.2s * var(--t)) ease-in-out infinite alternate; }
+.bao-3d .p-tete { animation: ptTete calc(3.9s * var(--t)) ease-in-out infinite alternate; }
+.bao-3d :is(.po-somnole, .po-accoude, .po-affale) .p-tete { animation: ptPique 5.6s ease-in-out infinite; }
+.bao-3d .p-oreille { animation: ptOreille 5.3s ease-in-out infinite; }
+.bao-3d .p-oreille.od { --s: -1; animation-duration: 6.7s; animation-delay: -2.1s; }
+.bao-3d .p-queue { animation: ptQueue calc(1.7s * var(--t)) ease-in-out infinite alternate; }
+.bao-3d :is(.p-pans, .p-gland) { animation: ptPans 2.3s ease-in-out infinite alternate; }
+.bao-3d .p-gland { animation-duration: 1.9s; }
+.pantin .p-cligne { opacity: 0; }
+.bao-3d .p-yeux { animation: ptCligne 4.7s linear infinite; }
+.bao-3d .p-cligne { animation: ptClos 4.7s linear infinite; }
+.bao-3d .p-sourcils { animation: ptSourcils 6.1s ease-in-out infinite; }
+.bao-3d :is(.p-mains, .p-garde, .p-mou, .p-pend) { animation: ptMains calc(2.6s * var(--t)) ease-in-out infinite alternate; }
+.bao-3d .m2 { --s: -1; }
+.bao-3d .p-coucou { animation: ptCoucou 3.8s ease-in-out infinite; }
+.bao-3d .elan { animation: ptElan 3.8s ease-in-out infinite; }
+.bao-3d .p-haut { animation: ptHourra .62s ease-in-out infinite alternate; }
+.bao-3d .p-haut.hd { --s: -1; animation-delay: -.2s; }
+.bao-3d .po-bailleur .p-haut { animation: ptEtire 2.8s ease-in-out infinite alternate; }
+.bao-3d :is(.po-bailleur, .po-fatigue) .p-bouche { animation: ptBaille 2.8s ease-in-out infinite alternate; }
+.bao-3d .p-poing { animation: ptPoing 2.4s cubic-bezier(.3, 0, .2, 1) infinite; }
+.bao-3d .choc { animation: ptChoc 2.4s linear infinite; }
+.bao-3d .p-page { animation: ptPage 5.2s ease-in-out infinite; }
+.bao-3d .p-menton { animation: ptMenton 2.2s ease-in-out infinite; }
+.bao-3d :is(.p-pensee, .p-ame) { animation: ptFlotte 2.6s ease-in-out infinite alternate; }
+.bao-3d .p-vapeur { animation: ptVapeur 2.8s ease-out infinite; }
+.bao-3d .p-frotte { animation: ptFrotte .5s ease-in-out infinite alternate; }
+.bao-3d .p-bulle { animation: ptBulle 5.4s ease-in-out infinite; }
+.bao-3d .p-spirale { animation: ptTourne 2.6s linear infinite; }
+.bao-3d .p-vent { animation: ptEvente .34s ease-in-out infinite alternate; }
+.bao-3d .dort { animation: ptZz 3.6s ease-in-out infinite; }
+.bao-3d .goutte { animation: ptGoutte 2.4s ease-in infinite; }
+.bao-3d :is(.z1, .g2) { animation-delay: -1.2s; } .bao-3d .z2 { animation-delay: -2.4s; }
+.bao-3d .brille { animation: ptBrille 2.2s ease-in-out infinite alternate; }
+.bao-3d .b1 { animation-delay: -.8s; } .bao-3d .b2 { animation-delay: -1.5s; }
+.bao-3d .coeur { animation: ptCoeur 1.3s ease-in-out infinite; }
+.bao-3d .conf { animation: ptConfetti 2.3s linear infinite; }
+.bao-3d .c1 { animation-delay: -.5s; } .bao-3d .c2 { animation-delay: -.95s; } .bao-3d .c3 { animation-delay: -1.4s; } .bao-3d .c4 { animation-delay: -1.85s; }
+.bao-3d .p-aura { animation: ptAura 4s ease-in-out infinite alternate; }
+.bao-3d .p-etincelles { animation: ptEtincelles 2.4s ease-in-out infinite alternate; }
+/* Il parle : sa bouche s'ouvre et se ferme tant que sa bulle est là */
+.parle .p-bouche { animation: ptParle .34s ease-in-out 10 alternate !important; }
+.bao-cel .p-sol, .album-bao .p-sol { display: none; } /* son ombre au sol y est dessinée à part : elle ne saute pas avec lui */
+.album-bao:not(.bao-joue) .pantin pt-g { animation: none; }
+@keyframes ptSouffle { to { transform: var(--p) scale(.994, 1.018); } }
+@keyframes ptTete { from { transform: var(--p) rotate(-1.6deg); } to { transform: var(--p) translateY(-.5%) rotate(1.8deg); } }
+@keyframes ptPique { 0%, 100% { transform: var(--p); } 55% { transform: var(--p) translateY(1.6%) rotate(5deg); } 62% { transform: var(--p) rotate(-2deg); } 72% { transform: var(--p) rotate(.5deg); } }
+@keyframes ptOreille { 0%, 78%, 100% { transform: var(--p); } 82%, 90% { transform: var(--p) rotate(calc(var(--s, 1) * -9deg)); } 86% { transform: var(--p) rotate(calc(var(--s, 1) * 3deg)); } }
+@keyframes ptQueue { from { transform: var(--p) rotate(-6deg); } to { transform: var(--p) rotate(7deg); } }
+@keyframes ptPans { from { transform: var(--p) rotate(-5deg); } to { transform: var(--p) rotate(5deg); } }
+@keyframes ptCligne { 0%, 93.4%, 99%, 100% { transform: var(--p); opacity: 1; } 95%, 97.4% { transform: scale(1, .22); opacity: 1; } 95.1%, 97.3% { transform: scale(1, .22); opacity: 0; } }
+@keyframes ptClos { 0%, 95%, 97.4%, 100% { opacity: 0; } 95.1%, 97.3% { opacity: 1; } }
+@keyframes ptSourcils { 0%, 62%, 82%, 100% { transform: var(--p); } 68%, 76% { transform: var(--p) translateY(-1.1%); } }
+@keyframes ptMains { to { transform: var(--p) translateY(-.7%) rotate(calc(var(--s, 1) * 1.6deg)); } }
+@keyframes ptCoucou { 0%, 58%, 100% { transform: var(--p); } 8%, 24%, 40% { transform: var(--p) rotate(9deg); } 16%, 32%, 48% { transform: var(--p) rotate(-13deg); } }
+@keyframes ptElan { 0%, 56%, 100% { opacity: 0; } 12%, 44% { opacity: 1; } }
+@keyframes ptHourra { from { transform: var(--p) rotate(calc(var(--s, 1) * -9deg)); } to { transform: var(--p) rotate(calc(var(--s, 1) * 6deg)) scale(1, 1.03); } }
+@keyframes ptEtire { from { transform: var(--p) rotate(calc(var(--s, 1) * -7deg)) scale(1, .96); } to { transform: var(--p) rotate(calc(var(--s, 1) * 4deg)) scale(1, 1.05); } }
+@keyframes ptBaille { from { transform: var(--p) scale(.8, .55); } to { transform: var(--p) scale(1.06, 1.12); } }
+@keyframes ptPoing { 0%, 52%, 100% { transform: var(--p); } 60% { transform: var(--p) translateX(-5%) scale(.92, 1); } 66%, 74% { transform: var(--p) translateX(3%) scale(1.07, .98); } }
+@keyframes ptChoc { 0%, 63%, 80%, 100% { opacity: 0; } 67%, 73% { opacity: 1; } }
+@keyframes ptPage { 0%, 60% { transform: var(--p); opacity: 1; } 72% { transform: var(--p) skewY(-9deg) scale(.04, 1); } 84%, 92% { transform: var(--p) scale(-1, 1); opacity: 1; } 93%, 99% { transform: var(--p) scale(-1, 1); opacity: 0; } 100% { transform: var(--p); opacity: 0; } }
+@keyframes ptMenton { 0%, 50%, 100% { transform: var(--p); } 12%, 36% { transform: var(--p) rotate(3.5deg); } 24% { transform: var(--p) rotate(-1deg); } }
+@keyframes ptFlotte { from { transform: var(--p) translateY(1.4%) rotate(-3deg); } to { transform: var(--p) translateY(-2.4%) rotate(3deg); } }
+@keyframes ptVapeur { 0% { transform: var(--p) translateY(2%) scale(.8); opacity: 0; } 35% { opacity: 1; } 100% { transform: var(--p) translateY(-7%) scale(1.15, 1.2); opacity: 0; } }
+@keyframes ptFrotte { from { transform: var(--p) rotate(-2deg); } to { transform: var(--p) translateY(-.8%) rotate(2.5deg); } }
+@keyframes ptBulle { 0%, 100% { transform: var(--p) scale(.45); } 50% { transform: var(--p) scale(1.2); } }
+@keyframes ptTourne { to { transform: var(--p) rotate(360deg); } }
+@keyframes ptEvente { from { transform: var(--p) rotate(-13deg); } to { transform: var(--p) rotate(10deg); } }
+@keyframes ptZz { 0% { transform: var(--p) translate(-2%, 4%) scale(.6); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: var(--p) translate(2%, -5%) scale(1.1); opacity: 0; } }
+@keyframes ptGoutte { 0% { transform: var(--p) scale(.4); opacity: 0; } 30% { transform: var(--p); opacity: 1; } 75% { opacity: 1; } 100% { transform: var(--p) translateY(9%); opacity: 0; } }
+@keyframes ptBrille { from { transform: var(--p) rotate(-12deg) scale(.55); opacity: .5; } to { transform: var(--p) rotate(12deg) scale(1.15); opacity: 1; } }
+@keyframes ptCoeur { 0%, 60%, 100% { transform: var(--p); } 15%, 45% { transform: var(--p) scale(1.22); } 30% { transform: var(--p) scale(.96); } }
+@keyframes ptConfetti { 0% { transform: translateY(-6%) var(--p); opacity: 0; } 15%, 75% { opacity: 1; } 100% { transform: translateY(20%) var(--p) rotate(260deg) scale(1, .4); opacity: 0; } }
+@keyframes ptAura { to { transform: var(--p) scale(1.025); opacity: .9; } }
+@keyframes ptEtincelles { from { transform: var(--p) translateY(.8%); opacity: .6; } to { transform: var(--p) translateY(-.8%) scale(1.02); opacity: 1; } }
+@keyframes ptParle { from { transform: var(--p) scale(1, .55); } to { transform: var(--p) scale(1.04, 1.12); } }
+body:has(.sheet.open) #view .pantin pt-g { animation-play-state: paused; } /* cachée derrière la fiche floutée */
+@media (prefers-reduced-motion: reduce) { .pantin pt-g { animation: none !important; } }

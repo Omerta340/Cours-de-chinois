@@ -1,6 +1,5 @@
-// Bao en 3D : chaque .bao-fig est une pile de couches (derrière, Bao, cou, tête, flottants) à des profondeurs différentes.
-// Il respire et se balance tout seul, et se tourne vers le doigt ou la souris ; le décor se décale en parallaxe.
-// Une boucle d'animation unique ne tourne que si un Bao est à l'écran, et jamais si l'animation est réduite.
+// Les mascottes à l'écran : leur regard suit le doigt ou la souris, et l'ombre au sol suit leurs sauts.
+// Une boucle d'animation unique, qui ne fait rien sans mascotte à l'écran, ni si l'animation est réduite. Le reste de leurs gestes est en CSS.
 let on = false, tx = 0, ty = 0, cx = 0, cy = 0;
 const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,18 +22,12 @@ export function start3d() {
       o.style.setProperty('--os', Math.max(0.45, 1 - haut * 1.6).toFixed(3));
       o.style.setProperty('--oo', Math.max(0.25, 1 - haut * 2).toFixed(3));
     }
-    const figs = document.querySelectorAll('.bao-3d');
-    if (figs.length && !document.hidden && !reduit()) {
+    const iris = document.querySelectorAll('.bao-3d .p-iris');
+    if (iris.length && !document.hidden && !reduit()) {
       cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-      const ry = Math.sin(t / 1700) * 9 + cx * 22, rx = Math.sin(t / 2300) * 3 - cy * 12, up = Math.sin(t / 1100) * 0.012;
-      for (const f of figs) {
-        f.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-        f.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-        f.style.setProperty('--up', `${up.toFixed(4)}em`);
-        // Le regard (calque .bao-yeux de l'Accueil) suit le doigt, et flâne un peu tout seul
-        f.style.setProperty('--gx', (cx + Math.sin(t / 3100) * 0.35).toFixed(2));
-        f.style.setProperty('--gy', (cy + Math.sin(t / 4300) * 0.25).toFixed(2));
-      }
+      // en suivant le doigt, ou en flânant un peu quand rien ne bouge
+      const vers = `${((cx + Math.sin(t / 3100) * 0.35) * 9).toFixed(1)}% ${((cy + Math.sin(t / 4300) * 0.25) * 7).toFixed(1)}%`;
+      for (const e of iris) e.style.translate = vers;
     }
     requestAnimationFrame(tick);
   };

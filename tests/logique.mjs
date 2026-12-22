@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 const mem = new Map();
 globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i], get length() { return mem.size; } };
 const noop = () => {};
-const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : any), apply: () => any, set: () => true });
+const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'baseURI' ? 'http://localhost/' : any), apply: () => any, set: () => true });
 Object.assign(globalThis, { document: any, window: globalThis, location: { search: '', hostname: 'localhost', origin: 'http://localhost', pathname: '/', href: 'http://localhost/' }, matchMedia: () => ({ matches: false, addEventListener: noop }), addEventListener: noop, Audio: function () { return any; }, speechSynthesis: any, requestAnimationFrame: noop });
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'fr-FR', languages: ['fr-FR'] } });
 
@@ -197,16 +197,19 @@ await test('mise à jour : versions.json et le cache de sw.js sont à jour', asy
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js
 });
 
-await test('skins légendaires : 12 animaux, 17 poses et une vignette chacun, tous dans la liste hors ligne', async () => {
+await test('mascottes : 25 planches de pièces, 2 images à plat et 17 poses chacune, vignettes des skins, tous dans la liste hors ligne', async () => {
   const fs = await import('node:fs');
-  const { TRESORS } = await import('../js/tresors.js');
-  const skins = TRESORS.filter(t => t.fam === 'skin'), index = JSON.parse(fs.readFileSync('art/index.json', 'utf8'));
+  const { TRESORS, ANIMAUX } = await import('../js/tresors.js');
+  const { POSES, PIECES, PLANCHE, pantin } = await import('../js/pantin.js');
+  const index = JSON.parse(fs.readFileSync('art/index.json', 'utf8')), skins = TRESORS.filter(t => t.fam === 'skin');
   assert.equal(skins.length, 12);
-  for (const s of skins) {
-    assert.ok(index.includes(`tresors/${s.id}.webp`), `vignette ${s.id}`);
-    for (const f of fs.readdirSync('art/mascotte').filter(n => n.startsWith(`${s.animal}-legende-`))) assert.ok(index.includes(`mascotte/${f}`), f);
-    assert.equal(fs.readdirSync('art/mascotte').filter(n => n.startsWith(`${s.animal}-legende-`)).length, 17, s.animal);
+  assert.equal(Object.keys(POSES).length, 17);
+  for (const s of skins) assert.ok(index.includes(`tresors/${s.id}.webp`), `vignette ${s.id}`);
+  for (const m of ['bao', ...ANIMAUX.flatMap(a => [a.id, `${a.id}-legende`])]) {
+    for (const f of [m, `${m}-forme`, `${m}-fete`]) assert.ok(index.includes(`mascotte/${f}.webp`) && fs.existsSync(`art/mascotte/${f}.webp`), f);
+    for (const p in POSES) assert.ok(!/undefined|NaN/.test(pantin(p, m)), `${m} ${p}`);
   }
+  for (const k in PIECES) assert.ok(PLANCHE.place[k], `pièce ${k}`);
 });
 
 await test('chaque mascotte a son cri', async () => {

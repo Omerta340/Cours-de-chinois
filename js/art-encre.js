@@ -73,7 +73,7 @@ const baoEyes = (o = 1) => `<circle cx="17.4" cy="24.4" r="1.7" fill="${PAPER}" 
 /* ---------- Les dessins ---------- */
 
 export const ENCRE = {
-  // panda : l'image de profil reprend le visage de Bao (ICONES dans js/bao-encre.js, ajouté à la préparation des images)
+  // panda : l'image de profil reprend le visage de Bao (tools/hd/pantin.js)
   panda: '',
 
   lanterne: `${ink('M24 1v7', 0.8)}

@@ -112,7 +112,7 @@ function carteHTML(p) {
           <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
           <p class="small muted">${tx('Inscrit le {date}', { date: dayToDate(p.since) })}</p>
         </div>
-        <span class="carte-bao" aria-hidden="true">${(po => baoFigure(`bao-${po}`, po))(poseDeBao(stageOf()))}</span>
+        <span class="carte-bao" aria-hidden="true">${(po => baoFigure(po))(poseDeBao(stageOf()))}</span>
       </div>
       <div class="carte-xp">
         <div class="xp-bar"><i style="width:${Math.round((into / need) * 100)}%"></i></div>

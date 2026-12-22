@@ -12,9 +12,9 @@ const encre = prend('--encre'), vers = prend('--vers', 1), motif = args[0] || ''
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-')), faites = [];
   await Promise.all(pages.map(async p => {
     for (let n; (n = file.shift());) {
-      const r = await p.evaluate(async ([l, n]) => { const [peindre, q] = (await import(l)).IMAGES[n], c = await peindre(); return [c.toDataURL().slice(22), q]; }, [liste, n]).catch(e => (console.log('ÉCHEC', n, e.message.slice(0, 300)), null));
+      const r = await p.evaluate(async ([l, n]) => { const [peindre, q, qa] = (await import(l)).IMAGES[n], c = await peindre(); return [c.toDataURL().slice(22), q, qa || 0.6]; }, [liste, n]).catch(e => (console.log('ÉCHEC', n, e.message.slice(0, 300)), null));
       if (!r) { process.exitCode = 1; continue; }
-      const png = path.join(tmp, `${faites.length}.png`); faites.push([png, path.join(dossier, `${n}.webp`), Math.round(r[1] * 100)]);
+      const png = path.join(tmp, `${faites.length}.png`); faites.push([png, path.join(dossier, `${n}.webp`), Math.round(r[1] * 100), Math.round(r[2] * 100)]);
       fs.writeFileSync(png, Buffer.from(r[0], 'base64')); fs.mkdirSync(path.dirname(faites.at(-1)[1]), { recursive: true });
     }
   }));
@@ -22,7 +22,7 @@ const encre = prend('--encre'), vers = prend('--vers', 1), motif = args[0] || ''
   execFileSync('python3', ['-c', `import sys, json
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
-def f(a): Image.open(a[0]).save(a[1], 'WEBP', quality=a[2], method=6, alpha_quality=60)
+def f(a): Image.open(a[0]).save(a[1], 'WEBP', quality=a[2], method=6, alpha_quality=a[3])
 with ThreadPoolExecutor(4) as p: list(p.map(f, json.load(sys.stdin)))`], { input: JSON.stringify(faites), stdio: ['pipe', 'inherit', 'inherit'] });
   fs.rmSync(tmp, { recursive: true });
   const ko = f => Math.round(fs.statSync(f).size / 1024);

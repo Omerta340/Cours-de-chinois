@@ -1,14 +1,13 @@
-// Les images à l'encre (Bao, mascottes, icônes, récits, trésors, cadres, villes, carte) en haute définition.
+// Les images à l'encre (icônes, récits, trésors, cadres, villes, carte) en haute définition ; les mascottes viennent de pantin.js.
 // Le dessin ne change pas : chaque lavis reçoit sa lumière et ses pigments (filtres ci-dessous), puis « finesse » ajoute la matière :
 // fourrure, soie, ombres portées des traits, grain du papier. Appelé par tools/build-hd.js --encre.
 import { borne, lisse, bruit, fbm, alea } from './peintre.js';
 import { DEFS, ENCRE, DECOR_MOUNTAINS } from '../../js/art-encre.js';
-import { BAO, ICONES, ANIMAUX, baoDe } from '../../js/bao-encre.js';
-import { LEGENDES } from '../../js/skins-encre.js';
 import { RECITS } from '../../js/recits-encre.js';
 import { OBJETS, PORTES } from '../../js/tresors-encre.js';
 import { CADRES } from '../../js/cadres-encre.js';
 import { peinsVille } from './villes.js';
+import { ANIMAUX, planche, posePlate, visage } from './pantin.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
 
@@ -108,19 +107,24 @@ async function peins({ svg, w, h, unites = 48, ...o }) {
 // La pose de Bao pour présenter chaque accessoire dans la vitrine (sinon : forme)
 const POSES = { denglong: 'fete', douli: 'salut', guapimao: 'fete', hudie: 'salut', hutoumao: 'fete', jinguang: 'fete', lingdang: 'salut', pijian: 'kungfu', rujin: 'etude', taiji: 'kungfu', tianxue: 'pense', toujin: 'kungfu', weijin: 'salut', wushamao: 'etude', yanjing: 'pense', yun: 'salut', yupei: 'pense', zhulin: 'salut', zhusun: 'pense' };
 function images() {
-  const I = {}, mascotte = { unites: 96, poil: 1, soie: 1 };
+  const I = {};
   const met = (nom, cote, px, dessin, o) => { I[nom] = { svg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cote} ${cote}">${DEFS}${dessin}</svg>`, w: px, h: px, q: 0.78, unites: 48, ...o }; };
   for (const k in ENCRE) met(k, 48, 448, ENCRE[k]);
-  for (const k in ICONES) met(k, 48, 448, ICONES[k], { ...mascotte, unites: 65 });
-  for (const k in BAO) met(`bao/${k}`, 96, 640, BAO[k], { ...mascotte, q: 0.8 });
-  for (const a in ANIMAUX) for (const [suite, l] of [['', null], ['legende-', LEGENDES[a]]]) { const P = baoDe(a, l); if (l) met(`tresors/skin-${a}`, 96, 448, P['bao-forme'], mascotte); for (const k in P) met(`mascotte/${a}-${suite}${k.slice(4)}`, 96, 384, P[k], { ...mascotte, q: 0.7 }); }
   for (const k in RECITS) met(`recits/${k}`, 48, 448, RECITS[k]);
   for (const k in OBJETS) met(`tresors/${k}`, 64, 448, OBJETS[k], { unites: 56 });
-  for (const k in PORTES) { const L = PORTES[k]; for (const l in L) met(`tresors/porte-${k}-${l}`, 96, 448, L[l], { unites: 72 }); met(`tresors/${k}`, 96, 448, `${L.dessous || ''}${BAO[`bao-${POSES[k] || 'forme'}`]}${L.cou || ''}${L.dessus || ''}${L.cote || ''}`, mascotte); }
+  for (const k in PORTES) { const L = PORTES[k]; for (const l in L) met(`tresors/porte-${k}-${l}`, 96, 448, L[l], { unites: 72 }); }
   for (const k in CADRES) I[`cadres/${k}`] = { svg: CADRES[k], w: 480, h: 480, q: 0.8, unites: 84 };
   return I;
 }
 export const IMAGES = Object.fromEntries(Object.entries(images()).map(([n, o]) => [n, [() => peins({ ...o, svg: o.svg() }), o.q]]));
+// Les mascottes : la planche de leurs pièces, leurs deux images à plat, la vignette des skins et chaque accessoire porté par Bao
+for (const a in ANIMAUX) for (const m of a === 'bao' ? [a] : [a, `${a}-legende`]) {
+  IMAGES[`mascotte/${m}`] = [() => planche(m), 0.8, 0.95];
+  for (const p of ['forme', 'fete']) IMAGES[`mascotte/${m}-${p}`] = [() => posePlate(p, m, 448), 0.76, 0.9];
+  if (m !== a) IMAGES[`tresors/skin-${a}`] = [() => posePlate('forme', m, 448), 0.76, 0.9];
+}
+for (const k in PORTES) IMAGES[`tresors/${k}`] = [async () => { const L = {}; for (const l in PORTES[k]) L[l] = await IMAGES[`tresors/porte-${k}-${l}`][0](); return posePlate(POSES[k] || 'forme', 'bao', 448, L); }, 0.78];
+IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];
 IMAGES['decor-montagnes'] = [() => peinsVille(DECOR_MOUNTAINS), 0.76];

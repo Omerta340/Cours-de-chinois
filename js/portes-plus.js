@@ -1,4 +1,4 @@
-// 16 accessoires de plus pour Bao (carré de 96 × 96, comme js/bao-encre.js), en quatre couches :
+// 16 accessoires de plus pour Bao (carré de 96 × 96, comme js/pantin.js), en quatre couches :
 // « dessous » derrière lui (cape, lotus, disque, bambous), « cou » autour du cou, « dessus » sur la tête, « cote » qui flotte autour de lui.
 import { PAL, circ, ell, wash, ink, blot, leaf } from './art-encre.js';
 
