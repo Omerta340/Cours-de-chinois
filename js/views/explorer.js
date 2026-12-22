@@ -44,7 +44,7 @@ const CATS = [
 // Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
 const HUBS = {
   'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')]]],
-  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
+  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')], ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
   monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
   legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
 };
@@ -250,9 +250,9 @@ export function onExploreSearch(el) {
   res.innerHTML = el.value ? resultsHTML(el.value) : '';
 }
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; };
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.outil = null; };
 // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state[key] = value; state.pageTab = 'explorer'; };
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.outil = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -268,6 +268,7 @@ const ROUTES = {
   hsk() { page('hskp', true); },
   minijeux() { go('jeux'); state.game = null; state.quiz.session = null; },
   examens() { state.tab = 'explorer'; page('examp', true); },
+  texte() { page('outil', 'texte'); },
   role() { page('rp', { id: null }); },
   fetes() { page('ev', { id: null }); },
   histoire() { page('hist', { sec: 'histoire', id: null }); },

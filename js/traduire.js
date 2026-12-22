@@ -10,13 +10,16 @@ const MAX = 6;
 const HAN = /[㐀-鿿]/;
 let index = null;
 
-function build() {
+// Le dictionnaire par mot, en écriture simplifiée et traditionnelle
+export function dico() {
+  if (index) return index;
   index = new Map();
   for (const w of WORDS) {
     if (!index.has(w.hanzi)) index.set(w.hanzi, w);
     const t = toTrad(w.hanzi);
     if (!index.has(t)) index.set(t, w);
   }
+  return index;
 }
 
 const enExercice = () => !!(state.game || state.quiz?.session || state.drill || state.cards || state.hsk
@@ -68,7 +71,7 @@ document.addEventListener('click', e => {
   // le doigt doit être sur un caractère chinois (ou juste à son bord)
   const i = HAN.test(c.node.data[o]) ? o : (o > 0 && HAN.test(c.node.data[o - 1]) ? o - 1 : -1);
   if (i < 0) return;
-  if (!index) build();
+  dico();
   const m = motAuCaret(c.node.data, i);
   if (!m) return;
   const r = document.createRange(); r.setStart(c.node, m.s); r.setEnd(c.node, m.s + m.len);

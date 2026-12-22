@@ -318,6 +318,18 @@ await test('ouverture progressive : tout reste ouvert à qui avait déjà commen
   put('toutOuvert', true);
 });
 
+await test('lire un texte : découpé en mots, rien de perdu, 不 et 一 au bon ton', async () => {
+  const { decoupe } = await import('../js/decoupe.js');
+  const mots = t => decoupe(t).map(l => l.map(m => m.t));
+  assert.deepEqual(mots('研究生命的起源。明天见！'), [['研究', '生命', '的', '起源', '。'], ['明天见', '！']]);
+  assert.deepEqual(mots('麻婆豆腐 22元\n請勿吸烟'), [['麻婆豆腐', ' 22', '元'], ['請勿', '吸烟']]);
+  const py = t => decoupe(t)[0].map(m => m.w?.py).join('|');
+  assert.equal(py('不去'), 'bu2|qu4');
+  assert.equal(py('一碗'), 'yi4|wan3');
+  assert.equal(mots('他说：“好！”\n\n<b>我</b>').flat().join(''), '他说：“好！”<b>我</b>');
+  assert.deepEqual(decoupe('   \n'), []);
+});
+
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
   const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
   const moteur = readFileSync('js/villes-vives.js', 'utf8');

@@ -14,7 +14,7 @@ import { tx } from '../i18n.js';
 const done = load('stories', {});
 // Aides de lecture ; « ear » : écoute seule, le texte est caché
 const OPT_KEYS = { py: 'storyPy', fr: 'storyFr', ear: 'storyEar' };
-const opts = Object.fromEntries(Object.entries(OPT_KEYS).map(([k, key]) => [k, load(key, false)]));
+export const opts = Object.fromEntries(Object.entries(OPT_KEYS).map(([k, key]) => [k, load(key, false)]));
 
 const byHanzi = h => WORDS.find(w => w.hanzi === h);
 const ALL = [...STORIES, ...FEUILLETON];
@@ -194,7 +194,8 @@ export function otherSense(h, py, prev) {
   return '';
 }
 
-function openPiece(h, py, prev = '') {
+// fr : le sens, pour un mot absent du dictionnaire (un plat, un panneau)
+export function openPiece(h, py, prev = '', fr = '') {
   const sens = otherSense(h, py, prev);
   const w = !sens && byHanzi(h);
   if (w) { openWord(w); return; }
@@ -203,7 +204,7 @@ function openPiece(h, py, prev = '') {
     <div class="sheet-body">
       <div class="hz giant">${hz(h, py)}</div>
       <div class="py-big">${pinyinHTML(py.replace(/\s+/g, ' '))}</div>
-      ${sens || NAMES[h] ? `<div class="fr-big">${esc(sens || NAMES[h])}</div>` : ''}
+      ${sens || NAMES[h] || fr ? `<div class="fr-big">${esc(sens || NAMES[h] || fr)}</div>` : ''}
       ${parts.length ? `<div class="card"><h4>${tx('Mot à mot')}</h4><ul class="explain">${parts.map(p => `
         <li><button class="link-row" data-act="word" data-id="${esc(p.id)}"><span class="hz">${showHz(p.hanzi)}</span> <span>${esc(p.fr)}</span></button></li>`).join('')}</ul></div>` : ''}
       <div class="row-center"><button class="btn" data-act="say" data-say="${esc(h)}">${icon('sound')} ${tx('Écouter')}</button></div>

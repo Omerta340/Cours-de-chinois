@@ -24,6 +24,7 @@ import { refreshUnlocks } from './game.js';
 import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
+import { viewTexte, texteActions } from './views/texte.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
@@ -124,7 +125,7 @@ function render(keepScroll = true) {
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
   fitTitle();
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : null);
+  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : OUTILS[state.outil]);
   $('#view').innerHTML = page ? page() : view();
   nouvelEcran();
   initGardenScroll($('#view'));
@@ -144,6 +145,8 @@ function nouvelEcran() {
   document.body.insertAdjacentHTML('beforeend', `<i class="encre-pose" aria-hidden="true" style="left:${touche[0]}px;top:${touche[1]}px"></i>`);
   const goutte = document.body.lastElementChild; setTimeout(() => goutte.remove(), 450);
 }
+// Outils ouverts par-dessus Jouer (state.outil)
+const OUTILS = { texte: viewTexte };
 hooks.render = (k) => render(k);
 // L'écran principal d'un onglet : on ferme les pages ouvertes par-dessus (une partie en cours reste enregistrée)
 function mainScreen() {
@@ -153,6 +156,7 @@ function mainScreen() {
   state.hist = null;
   state.hskp = null;
   state.examp = null;
+  state.outil = null;
   state.exQ = '';
   state.story = null;
   state.runOpen = false;
@@ -205,6 +209,7 @@ const ACTIONS = {
   ...reportActions,
   ...onboardingActions,
   ...roleActions,
+  ...texteActions,
   ...zodiacActions,
   ...pinceauActions,
   ...writerActions, ...recordActions,
@@ -269,7 +274,7 @@ history.pushState({ zw: 1 }, '');
 window.addEventListener('popstate', () => {
   history.pushState({ zw: 1 }, '');
   if ($('#sheet').classList.contains('open')) closeSheet();
-  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.examp || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
+  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.examp || state.outil || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
   else if (state.tab === 'boutique') goTo(state.shopFrom || 'accueil');
   else if (LIB.includes(state.tab)) goTo('explorer');
 });
