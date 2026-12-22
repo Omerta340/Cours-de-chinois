@@ -4,7 +4,8 @@ import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML,
 import { tonesOf, segment } from '../pinyin.js';
 import { levelOf, review, logActivity, logTone, isSeen } from '../store.js';
 import { noteError, clearError, errorKey, saveRun } from '../serie.js';
-import { onSerieEnd } from './serie.js';
+import { onSerieEnd, erreursCardHTML } from './serie.js';
+import { reviewCard } from './accueil.js';
 import { toneCardHTML } from './tons.js';
 import { writerHTML, mountWriter, traceQuiz, animate, hintStroke, writerState, traceStars, starsHTML } from '../writer.js';
 import { speechMethod, setSpeechMethod, checkWord, recognitionUnavailable, speakErrorMessage, stopVoice, canListen, canAnalyse } from '../speech.js';
@@ -247,7 +248,7 @@ function topBar(s, onQuit, timed = false) {
       <span class="small">${s.pos + 1}/${s.questions.length}</span>
     </div>
     <div class="quiz-status">
-      ${s.serie ? `<span class="small muted run-label">${esc(s.serie.label)}</span>` : `<span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span>`}
+      ${s.serie ? `<span class="small muted run-label">${esc([s.serie.label, s.questions[s.pos]?.etape].filter(Boolean).join(' · '))}</span>` : `<span class="diff-tag d-${d.id}"><span class="hz">${d.zh}</span> ${d.name}</span>`}
       ${s.combo >= 2 ? `<span class="combo">连击 ×${s.combo}</span>` : '<span></span>'}
       ${lives}
     </div>
@@ -654,7 +655,7 @@ export function viewQuiz() {
   </div></div>`;
   // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels
   if (state.quizSec === 'examens') return sub + viewBrevets();
-  return sub + quickHTML(q);
+  return `${sub}${reviewCard()}${erreursCardHTML()}${quickHTML(q)}`;
 }
 
 /* ---------- Entraînement rapide : 10 questions mélangées sur les mots déjà vus ---------- */

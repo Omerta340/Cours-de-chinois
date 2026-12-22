@@ -16,6 +16,7 @@ import { currentFete } from '../fetes.js';
 import { baoTenue, mascotteChoisie } from '../tresors.js';
 import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, overlay, glow, feteDecor, lumiere, brumeLoin, meteo, feuillesSol } from '../jardin-dessins.js';
 import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, mascotteRue, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
+import { ouvert, seuilDe } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 
 // k : marchand [animal, couleur du tablier, chapeau] ; say : phrase utile [chinois, pinyin, traduction] ;
@@ -387,6 +388,7 @@ function finishTask() {
 /* ---------- Ouverture et actions ---------- */
 
 export function openVillage() {
+  if (!ouvert('village')) { toast(tx('Mon village s’ouvre après l’unité {n}.', { n: seuilDe('village') })); return; }
   const rent = inside || task ? 0 : rentOfDay();
   const s = inside && shopOf(inside);
   openSheet(task ? taskHTML() : s ? insideHTML(s) : streetHTML(rent));

@@ -13,6 +13,7 @@ import { isSeen } from '../store.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
+import { ouvert, prochainHTML } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 
 export const GAMES = [
@@ -31,7 +32,7 @@ export const GAMES = [
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
 // Deux jeux qui vivent ailleurs, lancés aussi d'ici : le jeu de rôle (ouvert par-dessus Jouer) et les duels (Profil › Amis)
-const MORE = [
+export const MORE = [
   { id: 'role', act: 'rp-open', title: tx('Une journée en Chine'), zh: '中国一日游', icon: 'opera', desc: tx('Le jeu de rôle : dix moments d’une journée à Pékin.') },
   { id: 'duels', act: 'duel-list', title: tx('Duels'), zh: '对战', icon: 'epees', desc: tx('Défiez un ami sur 10 questions.') },
 ];
@@ -64,8 +65,8 @@ function menuHTML() {
       <h2>${tx('Apprendre en s’amusant')}</h2>
       <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
     </section>
-    ${SECTIONS.map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
-    <div class="game-grid">${ids.map(id => GAMES.find(g => g.id === id) || MORE.find(g => g.id === id)).map(tileHTML).join('')}</div>`).join('')}`;
+    ${SECTIONS.map(([title, ids]) => [title, ids.filter(ouvert)]).filter(([, ids]) => ids.length).map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
+    <div class="game-grid">${ids.map(id => GAMES.find(g => g.id === id) || MORE.find(g => g.id === id)).map(tileHTML).join('')}</div>`).join('')}${prochainHTML()}`;
 }
 
 // Les jeux rangés par ce qu'ils travaillent

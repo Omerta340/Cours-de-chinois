@@ -7,7 +7,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i], get length() { return mem.size; } };
 const noop = () => {};
 const any = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : k === 'baseURI' ? 'http://localhost/' : any), apply: () => any, set: () => true });
-Object.assign(globalThis, { document: any, window: globalThis, location: { search: '', hostname: 'localhost', origin: 'http://localhost', pathname: '/', href: 'http://localhost/' }, matchMedia: () => ({ matches: false, addEventListener: noop }), addEventListener: noop, Audio: function () { return any; }, speechSynthesis: any, requestAnimationFrame: noop });
+Object.assign(globalThis, { document: any, window: globalThis, scrollTo: noop, location: { search: '', hostname: 'localhost', origin: 'http://localhost', pathname: '/', href: 'http://localhost/' }, matchMedia: () => ({ matches: false, addEventListener: noop }), addEventListener: noop, Audio: function () { return any; }, speechSynthesis: any, requestAnimationFrame: noop });
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'fr-FR', languages: ['fr-FR'] } });
 
 // Progression de départ : 30 jours passés à 20 réponses (objectif 20), enregistrés avant que l'objectif ne soit gardé par jour
@@ -292,6 +292,30 @@ await test('récits en mouvement : chaque scène a son image, et au plus 6 défo
   const { existsSync, readFileSync } = await import('node:fs'), code = readFileSync('js/recits-vifs.js', 'utf8'), ids = [...code.matchAll(/^  (\w+): \[\[(.*)$/gm)];
   assert.ok(ids.length > 40);
   for (const [, id, l] of ids) { assert.ok(existsSync(`art/recits/${id}.webp`), id); assert.ok((l.split(']],')[0].match(/(onde|tour|souffle|flotte)\(/g) || []).length <= 6, id); }
+});
+
+await test('séance du jour : mots à revoir, oreille, erreurs, suite du parcours, sans mot demandé deux fois à l’échauffement', async () => {
+  const { serieActions } = await import('../js/views/serie.js'), { state } = await import('../js/core.js'), { WORDS } = await import('../js/data.js'), serie = await import('../js/serie.js');
+  store.completeLesson('tons'); serie.markBrevetTried(serie.unitOf('tons'));
+  const mots = serie.unitWords(serie.unitOf('saluer')).slice(0, 5); mots.forEach(w => store.addToReview(w)); serie.noteError(mots[0].id);
+  serieActions['seance-start']();
+  const q = state.run.questions, etapes = [...new Set(q.map(x => x.etape))], echauffement = q.filter(x => x.etape === 'Échauffement').map(x => x.word.id);
+  assert.deepEqual(etapes.slice(0, 4), ['Échauffement', 'L’oreille', 'Nouveauté', 'Mes erreurs']);
+  assert.deepEqual(echauffement.sort(), mots.slice(1).map(w => w.id).sort());
+  assert.deepEqual(state.run.serie.neuf, { unit: 'saluer', part: 0 });
+  assert.ok(q.length >= 18 && q.length <= 45, String(q.length));
+  assert.ok(q.every(x => !x.options || x.options.length >= 2) && WORDS.length > 100);
+  state.run = null; serie.clearRun();
+});
+
+await test('ouverture progressive : tout reste ouvert à qui avait déjà commencé, le reste s’ouvre au fil des unités', async () => {
+  const { ouvert, seuilDe } = await import('../js/ouvertures.js'), { GAMES, MORE } = await import('../js/views/jeux.js'), { unitsDone } = await import('../js/serie.js');
+  assert.equal(JSON.parse(localStorage.getItem('zhongwen_toutOuvert')), true); // des réponses étaient déjà enregistrées
+  assert.ok(ouvert('village') && GAMES.every(g => ouvert(g.id)));
+  put('toutOuvert', false);
+  for (const g of [...GAMES, ...MORE, { id: 'village' }]) assert.equal(ouvert(g.id), seuilDe(g.id) <= unitsDone(), g.id);
+  assert.ok(!ouvert('village') && ouvert('paires') && ouvert('course'));
+  put('toutOuvert', true);
 });
 
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {

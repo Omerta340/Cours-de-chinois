@@ -7,7 +7,7 @@ import { isSeen, dueWords, nextNewWords, today } from '../store.js';
 import { flashcardHTML, startReview } from './mots.js';
 import { installBanner } from './tons.js';
 import { xp, dailyChallenges, profile } from '../game.js';
-import { nextCardHTML, placementCardHTML, erreursCardHTML } from './serie.js';
+import { seanceCardHTML, placementCardHTML } from './serie.js';
 import { unitsDone } from '../serie.js';
 import { wishRowHTML, boostRowHTML } from './boutique.js';
 import { cloudActive } from './compte.js';
@@ -18,7 +18,6 @@ import { proverbRowHTML } from './explorer.js';
 import { gardenBandHTML } from './jardin.js';
 import { storyRowHTML } from './lecture.js';
 import { termeRowHTML, motRowHTML } from './saison.js';
-import { hardRowHTML } from './mots.js';
 import { resumeHTML } from '../epingles.js';
 import { tx } from '../i18n.js';
 
@@ -26,28 +25,28 @@ export function viewAccueil() {
   // Révisions du jour en cours
   if (state.cards?.source === 'review') return flashcardHTML();
   const started = unitsDone() > 0 || WORDS.some(isSeen);
-  // Pour un débutant : la série d'abord, le reste apparaît au fil des progrès.
-  // Juste sous Bao (et son énergie, dans sa bulle) : ce qu'il y a à faire. Des mots à revoir passent en premier.
-  // Le proverbe du jour tient sur une ligne, après.
-  // (Profil et statistiques : onglet Profil ; bibliothèque, voyage, jardin et culture : onglet Explorer.)
-  const due = dueWords().length > 0;
-  // Trois temps, avec un titre chacun : ce qu'il y a à faire, le jour en cours, à découvrir
+  // Juste sous Bao (et son énergie, dans sa bulle) : la séance du jour, un seul bouton. Le reste apparaît au fil des progrès.
+  // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; bibliothèque, voyage et culture : onglet Jouer.)
+  // Trois temps, avec un titre chacun : la séance, le jour en cours, à découvrir
   const sec = (title, html) => (html.trim() ? `<h3 class="ac-sec">${title}</h3>${html}` : '');
-  if (!started) return `${installBanner()}${mascotHTML()}${nextCardHTML()}${placementCardHTML()}${proverbRowHTML()}
+  if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${proverbRowHTML()}
        <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
   return `${installBanner()}${mascotHTML()}`
-    + sec(tx('À faire'), `${due ? reviewCard() : ''}${nextCardHTML()}${gardenBandHTML()}${erreursCardHTML()}${due ? '' : reviewCard()}`)
-    + sec(tx('Aujourd’hui'), `${proverbRowHTML()}${weekCardHTML()}${monthCardHTML()}${duelCardsHTML()}${challengesCard()}`)
-    + sec(tx('À découvrir'), `<div class="slim-list">${examRowHTML()}${storyRowHTML()}${hardRowHTML()}${motRowHTML()}${termeRowHTML()}${boostRowHTML()}${wishRowHTML()}${feteCardHTML()}${chestHTML()}${backupReminder()}${registerRow()}</div>`)
+    + seanceCardHTML() + placementCardHTML()
+    + sec(tx('Aujourd’hui'), `${duelCardsHTML()}${gardenBandHTML()}${proverbRowHTML()}${weekCardHTML()}${monthCardHTML()}${challengesCard()}`)
+    + sec(tx('À découvrir'), decouvrirHTML())
     + resumeHTML();
 }
 
-/* ---------- Révisions du jour ---------- */
+// Trois lignes au plus, les plus utiles d'abord ; les autres se déplient
+function decouvrirHTML() {
+  const L = [chestHTML(), feteCardHTML(), backupReminder(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
+  return `<div class="slim-list">${L.slice(0, 3).join('')}</div>${L.length > 3 ? `<details class="ac-plus"><summary>${tx('Tout voir')} (${L.length - 3})</summary><div class="slim-list">${L.slice(3).join('')}</div></details>` : ''}`;
+}
 
-const examRowHTML = () => `<button class="slim-row" data-act="explore" data-to="examens">${art('diplome')}
-    <span><b>${tx('Examens')}</b> · ${tx('impériaux, brevets et HSK')}</span>${icon('play')}</button>`;
+/* ---------- Révisions du jour (onglet S'exercer) ---------- */
 
-function reviewCard() {
+export function reviewCard() {
   const due = dueWords().length;
   const fresh = nextNewWords().length;
   const total = due + fresh;
@@ -101,5 +100,5 @@ function challengesCard() {
 
 export const accueilActions = {
   'open-games'() { state.tab = 'jeux'; state.quiz.session = null; rerender(false); },
-  'review-start'() { startReview(); rerender(false); window.scrollTo(0, 0); },
+  'review-start'() { state.tab = 'accueil'; startReview(); rerender(false); window.scrollTo(0, 0); },
 };

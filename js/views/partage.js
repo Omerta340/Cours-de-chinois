@@ -3,7 +3,7 @@ import { WORDS } from '../data.js';
 import { esc, toast, openSheet, closeSheet, showHz, state, rerender, art, artURL, load } from '../core.js';
 import { isMastered, streak } from '../store.js';
 import { profile, avatarOf, levelInfo, gradeOf, brevetCount, badgeCount } from '../game.js';
-import { GAMES } from './jeux.js';
+import { GAMES, jeuxActions } from './jeux.js';
 import { tx } from '../i18n.js';
 
 const appUrl = () => location.origin + location.pathname;
@@ -139,6 +139,6 @@ export const partageActions = {
     state.tab = 'jeux';
     state.quiz.session = null;
     rerender(false);
-    document.querySelector(`[data-act="game-start"][data-id="${state.defi.game}"]`)?.click();
+    jeuxActions['game-start']({ dataset: { id: state.defi.game } }); // même si le jeu n'est pas encore dans sa liste
   },
 };

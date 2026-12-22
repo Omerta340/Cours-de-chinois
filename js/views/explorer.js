@@ -14,6 +14,7 @@ import { openMap, CITIES, cityImg, cityThumb, villeVive } from './carte.js';
 import { PLATS } from '../cuisine.js';
 import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
+import { ouvert, seuilDe } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
@@ -317,7 +318,7 @@ function openPassport() {
 
 const openHub = id => {
   const [title, items] = HUBS[id];
-  openSheet(`<div class="sheet-list"><h2>${title}</h2>${items.map(([to, e, t, d]) => resRow(`data-act="explore" data-to="${to}"`, `<span class="ex-res-img">${art(e)}</span>`, esc(t), esc(d))).join('')}</div>`);
+  openSheet(`<div class="sheet-list"><h2>${title}</h2>${items.map(([to, e, t, d]) => resRow(`data-act="explore" data-to="${to}"`, `<span class="ex-res-img">${art(e)}</span>`, esc(t), ouvert(to) ? esc(d) : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`)).join('')}</div>`);
 };
 const SHEETS = {
   monde: () => openHub('monde'),

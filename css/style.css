@@ -1528,6 +1528,18 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 /* Confettis et dragon */
 .meteo-canevas { position: absolute; z-index: 1; pointer-events: none; }
 .rep-canevas { position: fixed; left: 0; top: 0; z-index: 89; pointer-events: none; } /* trait doré ou goutte d'encre sur la réponse (js/reponse.js) */
+/* La séance du jour (js/views/serie.js) et la fin repliée de l'Accueil */
+.seance { overflow: hidden; margin-bottom: 12px; }
+.seance:not(.faite) { padding-top: 0; }
+.seance .next-photo { display: block; margin-bottom: 12px; }
+.seance h3 { font-size: 21px; margin: 2px 0; }
+.seance p { margin: 0; }
+.seance .bar { display: block; margin-top: 8px; }
+.seance .btn.wide { margin-top: 12px; min-height: 54px; font-size: 17px; }
+.seance.faite .row-center { margin-top: 10px; }
+.seance.faite .eyebrow svg { width: 14px; height: 14px; vertical-align: -2px; }
+.ac-plus summary { padding: 10px 2px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; }
+.ex-res-txt small svg { width: 11px; height: 11px; vertical-align: -1px; }
 /* Passage d'un écran à l'autre (nouvelEcran, js/app.js) */
 .se-pose { animation: sePose .22s ease-out; }
 @keyframes sePose { from { opacity: 0; } }
@@ -2397,7 +2409,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .slim-row > span { flex: 1; min-width: 0; }
 .slim-row > .ic { color: var(--muted); width: 16px; height: 16px; flex: none; }
 .slim-row.chest-card { background: linear-gradient(120deg, color-mix(in srgb, #e5b04a 22%, var(--surface)), var(--surface)); }
-.slim-row .chest { font-size: 26px; display: grid; }
+.slim-row .chest { flex: none; font-size: 26px; display: grid; }
 .slim-row .chest svg.art { width: 26px; height: 26px; }
 
 /* Jouer : entraînement rapide, examens */

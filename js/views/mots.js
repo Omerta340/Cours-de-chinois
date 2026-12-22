@@ -105,12 +105,6 @@ listenSource('vocab', () => {
 // Révisions du jour : les mots de la série, à écouter avant ou après
 listenSource('revisions', () => ({ texts: (state.cards?.queue || []).map(w => w.hanzi) }));
 
-// Ligne de l'Accueil, dès 4 mots difficiles
-export function hardRowHTML() {
-  const n = hardWords().length;
-  return n >= 4 ? `<button class="slim-row" data-act="hard-open">${art('cible')}<span><b>${tx('Mes mots difficiles')}</b> · ${tx('{n} mots à retravailler', { n })}</span>${icon('play')}</button>` : '';
-}
-
 export function viewMots() {
   if (state.cards?.source === 'review') return flashcardHTML();
   if (state.vocabMode !== 'cartes') state.vocabMode = 'liste';

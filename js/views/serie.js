@@ -1,8 +1,8 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
 import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
-import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf } from '../core.js';
+import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf, load, save } from '../core.js';
 import { tonesOf } from '../pinyin.js';
-import { isLessonDone, isSeen } from '../store.js';
+import { isLessonDone, isSeen, levelOf, reviewQueue, nextNewWords, today } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
 import {
   UNITS, ETAPES, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
@@ -16,6 +16,7 @@ import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
 import { openMap, CITIES, cityImg, villeVive } from './carte.js';
 import { energyLineHTML } from './extras.js';
+import { nouveautesHTML } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
@@ -199,14 +200,13 @@ function buildBonus(t, p) {
   return runOf(q, { kind: 'bonus', theme: t.id, part: p, label: `${t.name} · ${tx('Partie {n}', { n: p + 1 })}`, seal: sealOf(t.id) }, { pool: known });
 }
 
+// Mauvaises réponses : des mots déjà vus (du même thème s'il y en a assez)
+const seenOf = (w, seen) => { const t = seen.filter(x => x.theme === w.theme); return t.length >= 4 ? t : seen; };
 // Mes erreurs : les mots et phrases ratés récemment
-function buildErreurs() {
+function erreursItems(keys, seen) {
   const all = [...UNITS.flatMap(unitSentences), ...sentencePool()];
   const modes = ['hanzi-fr', 'audio-hanzi', 'fr-hanzi'];
-  // Mauvaises réponses : des mots déjà vus (du même thème s'il y en a assez)
-  const seen = WORDS.filter(isSeen);
-  const seenOf = w => { const t = seen.filter(x => x.theme === w.theme); return t.length >= 4 ? t : seen; };
-  const qs = errorKeys().slice(0, 10).map((k, i) => {
+  return keys.map((k, i) => {
     if (k.startsWith('s:')) {
       const sent = all.find(x => x.h === k.slice(2));
       if (!sent) return null;
@@ -214,9 +214,69 @@ function buildErreurs() {
       return ord ? orderQuestion(ord) : phraseItem(sent, all);
     }
     const w = WMAP.get(k);
-    return w ? choice(w, seenOf(w), modes[i % 3]) : null;
+    return w ? choice(w, seenOf(w, seen), modes[i % 3]) : null;
   }).filter(Boolean);
-  return runOf(qs, { kind: 'erreurs', label: tx('Mes erreurs') }, { pool: seen.length >= 4 ? seen : CORE });
+}
+function buildErreurs() {
+  const seen = WORDS.filter(isSeen);
+  return runOf(erreursItems(errorKeys().slice(0, 10), seen), { kind: 'erreurs', label: tx('Mes erreurs') }, { pool: seen.length >= 4 ? seen : CORE });
+}
+
+/* ---------- La séance du jour : une dizaine de minutes, préparées d'après la progression ---------- */
+
+// Au programme : les mots à revoir (les plus fragiles d'abord), les erreurs récentes, et la suite du parcours (sinon quelques nouveaux mots)
+function planSeance() {
+  const n = nextStep(), part = n && n.p < 3 ? n : null, seen = WORDS.filter(isSeen), err = errorKeys().slice(0, 4), libre = w => !err.includes(w.id);
+  let revoir = reviewQueue().filter(w => isSeen(w) && libre(w)).slice(0, part ? 8 : 14);
+  if (revoir.length < 4) revoir = [...revoir, ...shuffle(seen.filter(w => libre(w) && !revoir.includes(w))).sort((a, b) => levelOf(a) - levelOf(b))].slice(0, 4);
+  return { part, seen, err, revoir, neufs: part ? [] : nextNewWords().slice(0, 4), debut: !seen.length && !partsDone(UNITS[0]) };
+}
+// Plus un mot est su, plus on le demande de façon difficile : le sens, puis l'oreille, puis le retrouver soi-même
+const MODES_NIVEAU = ['hanzi-fr', 'hanzi-fr', 'audio-hanzi', 'py-hanzi', 'fr-hanzi', 'audio-hanzi', 'fr-hanzi'];
+function buildSeance() {
+  const { part, seen, err, revoir, neufs, debut } = planSeance(), suite = part ? buildPart(part.u, part.p).questions : neufs.flatMap(w => [{ mode: 'decouvrir', word: w, info: true }, choice(w, seen, 'hanzi-fr', neufs)]);
+  const jumeaux = shuffle(seen.filter(w => twinsOf(w).length)).slice(0, 2).map(w => pairItem(w, seen)), voix = [];
+  if (canPractiseSpeaking && !debut && !suite.some(q => q.mode === 'parler')) {
+    const w = revoir.find(x => [...x.hanzi].length <= 3), u = pick(UNITS.filter(x => isLessonDone(x.id) && DIALOGUES[x.dialogue]));
+    if (w) voix.push({ mode: 'parler', word: w, ok: null, heard: '', tries: 0 });
+    if (u) voix.push(repeatItem(u));
+  }
+  const temps = debut ? [[tx('Nouveauté'), suite]] : [
+    [tx('Échauffement'), revoir.length ? revoir.map(w => choice(w, seenOf(w, seen), MODES_NIVEAU[levelOf(w)], CORE)) : drillItems(3)],
+    [tx('L’oreille'), [...jumeaux, ...tonePairItems(2 - jumeaux.length)]],
+    [tx('Nouveauté'), suite],
+    [tx('Mes erreurs'), erreursItems(err, seen)],
+    [tx('À voix haute'), voix],
+  ];
+  return runOf(temps.flatMap(([etape, L]) => L.filter(Boolean).map(q => ({ ...q, etape }))), { kind: 'seance', label: tx('Séance du jour'), seal: '课', neuf: part && { unit: part.u.id, part: part.p } }, { pool: seen.length >= 4 ? seen : CORE });
+}
+export const seancesDuJour = () => { const s = load('seance', {}); return s.d === today() ? s.n : 0; };
+
+// La carte de l'Accueil : un seul gros bouton (une partie commencée passe d'abord)
+export function seanceCardHTML() {
+  const run = currentRun(), n = nextStep(), faites = seancesDuJour(), c = CITIES.find(x => x[0] === n?.u.id) || CITIES[today() % CITIES.length];
+  if (faites && !run) return `
+    <div class="card seance faite">
+      <p class="eyebrow">${icon('check')} ${tx('Séance du jour terminée')}</p>
+      <p class="small muted">${tx('Bravo ! À demain, ou continuez si le cœur vous en dit.')}</p>
+      <div class="row-center">${n?.p === 3 ? `<button class="btn small" data-act="serie-continue">${tx('Passer le brevet « {titre} »', { titre: esc(n.u.title) })}</button>` : ''}
+        <button class="btn small ghost" data-act="seance-start">${icon('redo')} ${tx('Encore une séance')}</button></div>
+    </div>`;
+  const photo = `<span class="next-photo" style="background-image:url(${cityImg(c[0])})">${villeVive(c[0])}<span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(c[3])}</i></span></span>`;
+  if (run) return `
+    <div class="card seance">${photo}
+      <p class="eyebrow">${esc(run.serie.label)}</p><span class="bar"><i style="width:${Math.round((run.pos / run.questions.length) * 100)}%"></i></span>
+      <button class="btn wide" data-act="serie-resume">${icon('play')} ${tx('Reprendre')}</button>
+    </div>`;
+  const { part, err, revoir, neufs, debut } = planSeance(), min = Math.max(3, Math.round((debut ? 18 : revoir.length + err.length + neufs.length * 2 + 4 + (part ? 18 : 0)) / 3.6)); // une question : 16 secondes environ
+  const programme = [!debut && revoir.length && tx('{n} mot à revoir|{n} mots à revoir', { n: revoir.length }), err.length && tx('{n} erreur à corriger|{n} erreurs à corriger', { n: err.length }), !debut && tx('écoute'), !debut && canPractiseSpeaking && tx('oral'), neufs.length && tx('{n} nouveau mot|{n} nouveaux mots', { n: neufs.length })].filter(Boolean);
+  return `
+    <div class="card seance">${photo}
+      <p class="eyebrow">${tx('Séance du jour')} · ${tx('environ {n} min', { n: min })}</p>
+      <h3>${part ? `${esc(part.u.title)} — ${tx('Partie {n}', { n: part.p + 1 })}` : tx('On consolide')}</h3>
+      ${programme.length ? `<p class="small muted">${programme.join(' · ')}</p>` : ''}
+      <button class="btn wide" data-act="seance-start">${icon('play')} ${debut ? tx('Commencer') : tx('Commencer ma séance')}</button>
+    </div>`;
 }
 
 // Test de placement : 2 questions par unité, dans l'ordre ; la première erreur arrête le test
@@ -235,10 +295,11 @@ function buildPlacement() {
 export function onSerieEnd(s) {
   const k = s.serie.kind;
   clearRun();
-  if (k === 'part') {
-    const u = unitOf(s.serie.unit);
+  const suite = k === 'part' ? s.serie : s.serie.neuf; // la partie du parcours, seule ou dans une séance
+  if (k === 'seance') save('seance', { d: today(), n: seancesDuJour() + 1 });
+  if (suite) {
     reward('part');
-    s.unitDone = markPartDone(u, s.serie.part);
+    s.unitDone = markPartDone(unitOf(suite.unit), suite.part);
     if (s.unitDone) setTimeout(() => reward('lesson'), 400);
   } else if (k === 'bonus') {
     reward('part');
@@ -275,11 +336,12 @@ function runHTML(s) {
   const over = s.pos >= s.questions.length;
   if (over) finish(s);
   let opts = { onQuit: 'serie-quit', onRestart: 'serie-continue', restartLabel: tx('Continuer'), restartIcon: 'play' };
-  if (over && k === 'part') {
-    const u = unitOf(s.serie.unit);
+  if (over && (k === 'part' || k === 'seance')) {
+    const u = unitOf((s.serie.neuf || s.serie).unit);
     opts.extraResult = s.unitDone
-      ? `<p class="pass">${art('lanterne')} ${tx('Unité « {titre} » terminée ! Dernière étape : son brevet.', { titre: esc(u.title) })}</p>`
-      : `<p class="pass">${art('lanterne')} ${tx('Partie terminée, elle est enregistrée.')}</p>`;
+      ? `<p class="pass">${art('lanterne')} ${tx('Unité « {titre} » terminée ! Dernière étape : son brevet.', { titre: esc(u.title) })}</p>${nouveautesHTML()}`
+      : `<p class="pass">${art('lanterne')} ${k === 'seance' ? tx('Séance du jour terminée') : tx('Partie terminée, elle est enregistrée.')}</p>`;
+    if (k === 'seance') opts = nextStep()?.p === 3 ? { ...opts, restartLabel: tx('Passer le brevet') } : { ...opts, onRestart: 'seance-start', restartLabel: tx('Encore une séance'), restartIcon: 'redo' };
   } else if (over && k === 'bonus') {
     const t = bonusOf(s.serie.theme);
     opts.extraResult = s.bonusAll ? `<p class="pass">${art('lanterne')} ${tx('Thème « {titre} » terminé ! Ses mots reviendront dans vos révisions.', { titre: esc(t.name) })}</p>`
@@ -464,6 +526,7 @@ export const serieActions = {
   'serie-quit'() {
     const bonus = state.run?.serie?.kind === 'bonus' ? state.run.serie.theme : null;
     if (bonus) { state.tab = 'mots'; state.vocabTheme = bonus; }
+    if (state.run?.serie?.kind === 'seance') state.tab = 'accueil';
     if (state.run?.ended) state.run = null;
     else if (state.run) toast(tx('Partie gardée : vous la reprendrez où vous vous êtes arrêté.'));
     state.runOpen = false;
@@ -482,6 +545,7 @@ export const serieActions = {
     startRun(buildPart(unitOf(s.serie.unit), s.serie.part));
   },
   'serie-erreurs'() { startRun(buildErreurs()); },
+  'seance-start'() { startRun(buildSeance()); },
   'bonus-start'(el) {
     const t = bonusOf(el.dataset.id);
     const p = Number(el.dataset.p);
