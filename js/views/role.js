@@ -19,7 +19,6 @@ const sceneOf = id => SCENES.find(s => s.id === id);
 // Ouverte si la précédente est réussie (ou si elle-même l'est déjà : une scène ajoutée plus tard ne referme rien)
 const isOpen = i => i === 0 || !!results[SCENES[i - 1].id] || !!results[SCENES[i].id];
 // Une scène récente, ouverte et pas encore jouée (étiquette « Nouveau » sur la tuile du jeu)
-export const newScenes = () => SCENES.some((s, i) => isNew(s.id) && isOpen(i) && !results[s.id]);
 const starsHTML = n => `<span class="rp-stars" aria-label="${tx('{n} étoile sur 3|{n} étoiles sur 3', { n })}">${[1, 2, 3].map(k => `<i class="${k <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
 
 /* ---------- La journée (liste des scènes) ---------- */

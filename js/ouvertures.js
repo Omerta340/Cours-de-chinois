@@ -7,7 +7,7 @@ import { GAMES, MORE } from './views/jeux.js';
 import { tx } from './i18n.js';
 
 // Nombre d'unités terminées pour ouvrir ; ce qui n'est pas dans la liste est ouvert dès le début (paires, course de tons…)
-const SEUILS = { sons: 1, pluie: 1, role: 2, duels: 2, village: 3, prix: 4, assembleur: 5, dictee: 6, menu: 7, commande: 7, regions: 8, clavier: 9, saveurs: 10 };
+const SEUILS = { sons: 1, pluie: 1, role: 2, duels: 2, village: 3, jumeaux: 3, mesure: 4, prix: 4, assembleur: 5, dictee: 6, menu: 7, commande: 7, regions: 8, clavier: 9, saveurs: 10 };
 if (load('toutOuvert', null) === null) save('toutOuvert', !isNewUser());
 const nomDe = id => (id === 'village' ? tx('Mon village') : [...GAMES, ...MORE].find(g => g.id === id).title);
 

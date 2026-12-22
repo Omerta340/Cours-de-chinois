@@ -15,7 +15,6 @@ import { difficultyOf, reward, xp, coins, coinIcon, tire } from '../game.js';
 import { energyLineHTML } from './extras.js';
 import { finishExam, examResultHTML, viewBrevets, brevetsActions } from './brevets.js';
 import { viewJeux } from './jeux.js';
-import { newScenes } from './role.js';
 import { onDuelEnd, duelSessionOpts } from './duels.js';
 import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';

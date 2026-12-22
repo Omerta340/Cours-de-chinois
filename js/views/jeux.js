@@ -1,20 +1,20 @@
 // Mini-jeux : Paires, Pluie de caractères, Course de tons, Assembleur de caractères, Quel est le sens ? (proverbes),
 // Dictée, Comprendre les prix, et trois jeux de cuisine (Lire un menu, Quiz des saveurs, D'où vient ce plat ?).
 import { baoFin } from '../bao-fin.js';
-import { WORDS, DRILL, TONES, CHENGYU, newTag } from '../data.js';
-import { newScenes } from './role.js';
+import { WORDS, DRILL, TONES, CHENGYU } from '../data.js';
 import { PLATS, REGIONS, SAVEURS } from '../cuisine.js';
-import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art, hasRecording } from '../core.js';
+import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art, hasRecording, openSheet, closeSheet } from '../core.js';
 import { proverbsCollected } from './explorer.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { sentencePool } from './quiz.js';
 import { zhNumber } from './boutique.js';
 import { isSeen } from '../store.js';
 import { JUMEAUX } from '../jumeaux.js';
+import { MESURES, mesureDe, piegesDe } from '../mesure.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
-import { ouvert, prochainHTML } from '../ouvertures.js';
+import { ouvert, seuilDe, prochainHTML } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 
 export const GAMES = [
@@ -30,10 +30,11 @@ export const GAMES = [
   { id: 'regions', title: tx('D’où vient ce plat ?'), zh: '八大菜系', icon: 'carte', desc: tx('Retrouvez la région d’origine de chaque plat.') },
   { id: 'sons', title: tx('Lequel avez-vous entendu ?'), zh: '辨音', icon: 'casque', desc: tx('zh ou z, ü ou u, an ou ang, 2e ou 3e ton… Entraînez votre oreille.') },
   { id: 'jumeaux', title: tx('Les jumeaux'), zh: '形近字', icon: 'question', desc: tx('买 ou 卖, 未 ou 末… Trouvez le bon caractère parmi ceux qui se ressemblent.') },
+  { id: 'mesure', title: tx('Les mots de mesure'), zh: '量词', icon: 'boulier', desc: tx('一本书, 一只猫, 一杯茶… Trouvez le mot qui sert à compter.') },
   { id: 'clavier', title: tx('Écrire comme les Chinois'), zh: '打字', icon: 'caractere', desc: tx('Tapez le pinyin, puis choisissez le bon caractère, comme sur un téléphone.') },
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
-// Deux jeux qui vivent ailleurs, lancés aussi d'ici : le jeu de rôle (ouvert par-dessus Jouer) et les duels (Profil › Amis)
+// Deux jeux qui vivent ailleurs : le jeu de rôle (Jouer › Parler) et les duels (Profil › Amis, lancés aussi d'ici)
 export const MORE = [
   { id: 'role', act: 'rp-open', title: tx('Une journée en Chine'), zh: '中国一日游', icon: 'opera', desc: tx('Le jeu de rôle : dix moments d’une journée à Pékin.') },
   { id: 'duels', act: 'duel-list', title: tx('Duels'), zh: '对战', icon: 'epees', desc: tx('Défiez un ami sur 10 questions.') },
@@ -67,19 +68,28 @@ function menuHTML() {
       <h2>${tx('Apprendre en s’amusant')}</h2>
       <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
     </section>
-    ${SECTIONS.map(([title, ids]) => [title, ids.filter(ouvert)]).filter(([, ids]) => ids.length).map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
-    <div class="game-grid">${ids.map(id => GAMES.find(g => g.id === id) || MORE.find(g => g.id === id)).map(tileHTML).join('')}</div>`).join('')}${prochainHTML()}`;
+    ${SECTIONS.map(([title, ids]) => [title, ids.filter(id => (jeuDe(id).jeux || [id]).some(ouvert))]).filter(([, ids]) => ids.length).map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
+    <div class="game-grid">${ids.map(jeuDe).map(tileHTML).join('')}</div>`).join('')}${prochainHTML()}`;
 }
 
 // Les jeux rangés par ce qu'ils travaillent
 const SECTIONS = [
-  [tx('Caractères et sons'), ['paires', 'pluie', 'assembleur', 'course', 'sons', 'jumeaux', 'dictee', 'clavier']],
-  [tx('Culture et vie pratique'), ['proverbes', 'prix', 'menu', 'saveurs', 'regions', 'commande']],
-  [tx('Aventure et défis'), ['role', 'duels']],
+  [tx('Caractères et mots'), ['paires', 'pluie', 'assembleur', 'jumeaux', 'mesure', 'clavier']],
+  [tx('Écoute, culture et défis'), ['oreille', 'resto', 'proverbes', 'duels']],
 ];
+// Les jeux qui se ressemblent partagent une carte : une feuille les propose
+const GROUPES = [
+  { id: 'oreille', title: tx('L’oreille'), zh: '听力', icon: 'casque', desc: tx('Sons proches, tons, dictée et prix : quatre jeux d’écoute.'), jeux: ['sons', 'course', 'dictee', 'prix'] },
+  { id: 'resto', title: tx('Au restaurant'), zh: '餐厅', icon: 'baguettes', desc: tx('Menu, commande, saveurs et régions : quatre jeux autour des plats.'), jeux: ['menu', 'commande', 'saveurs', 'regions'] },
+];
+const jeuDe = id => [...GAMES, ...MORE, ...GROUPES].find(g => g.id === id);
+const recordHTML = id => (best[id] !== undefined ? tx('Record : {v}', { v: id === 'paires' ? `${best[id]} s` : best[id] }) : '');
+const groupeHTML = g => `<div class="sheet-list"><h2>${g.title}</h2>${g.jeux.map(jeuDe).map(j => `
+    <button class="ex-res" ${ouvert(j.id) ? `data-act="game-start" data-id="${j.id}"` : 'disabled'}><span class="ex-res-img">${art(j.icon)}</span><span class="ex-res-txt"><b>${j.title}</b>
+      <small>${ouvert(j.id) ? [j.desc, recordHTML(j.id)].filter(Boolean).join(' · ') : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(j.id) })}`}</small></span></button>`).join('')}</div>`;
 function tileHTML(g) {
-  if (g.act) return `
-      <button class="game-tile g-${g.id}" data-act="${g.act}">${g.id === 'role' && newScenes() ? newTag() : ''}
+  if (g.act || g.jeux) return `
+      <button class="game-tile g-${g.id}" data-act="${g.act || 'game-groupe'}" data-id="${g.id}">
         <span class="game-icon">${art(g.icon)}</span>
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
@@ -91,7 +101,7 @@ function tileHTML(g) {
         <b>${g.title}</b>
         <span class="hz-inline">${hz(g.zh)}</span>
         <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
-        ${best[g.id] !== undefined ? `<span class="game-best">${tx('Record : {v}', { v: g.id === 'paires' ? `${best[g.id]} s` : best[g.id] })}</span>` : ''}
+        ${best[g.id] !== undefined ? `<span class="game-best">${recordHTML(g.id)}</span>` : ''}
       </button>`;
 }
 
@@ -791,17 +801,30 @@ export function startJumeaux() {
   state.game = { id: 'jumeaux', emoji: 'question', list, pos: 0, score: 0, end: false };
 }
 
-function jumeauxHTML(g) {
+// Un mot de mesure par question, jamais deux fois le même ; les noms déjà vus d'abord
+export function startMesure() {
+  const list = shuffle(MESURES).map(m => {
+    const l = WORDS.filter(w => mesureDe(w)?.c === m[0]), n = pick(l.filter(isSeen)) || pick(l.filter(w => !w.lv)) || pick(l);
+    if (!n) return null;
+    const { c, usage, zh, zhPy } = mesureDe(n);
+    return { c, w: { hanzi: zh, py: zhPy, fr: n.fr }, avant: n.py, note: `<span class="hz">${hz(c)}</span> : ${usage}`, opts: shuffle([c, ...shuffle(piegesDe(n)).slice(0, 3)]), picked: null, vu: isSeen(n) || !n.lv };
+  }).filter(Boolean).sort((a, b) => b.vu - a.vu).slice(0, 10);
+  state.game = { id: 'mesure', emoji: 'boulier', list, pos: 0, score: 0, end: false };
+}
+
+// L'écran des jumeaux et des mots de mesure : un mot à trou, quelques caractères au choix
+function trouHTML(g) {
+  const { title } = jeuDe(g.id);
   if (g.end) {
-    return topHTML(tx('Les jumeaux')) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Un œil de lynx !') : tx('Bien joué !')}</h3>
+    return topHTML(title) + endHTML(g, `<h3>${g.score === g.list.length ? tx('Un œil de lynx !') : tx('Bien joué !')}</h3>
       <p>${tx('<b>{k}</b> / {n} justes', { k: g.score, n: g.list.length })}</p>${g.newBest ? `<p class="pass">${tx('Nouveau record !')}</p>` : ''}`, g.score);
   }
   const q = g.list[g.pos], fait = q.picked !== null;
-  return `${topHTML(tx('Les jumeaux'), `${g.pos + 1} / ${g.list.length}`)}
-    <p class="eyebrow center">${tx('Quel caractère complète ce mot ?')}</p>
+  return `${topHTML(title, `${g.pos + 1} / ${g.list.length}`)}
+    <p class="eyebrow center">${g.id === 'mesure' ? tx('Quel mot de mesure ?') : tx('Quel caractère complète ce mot ?')}</p>
     <div class="card prompt small-prompt">
       <div class="hz big">${fait ? hz(q.w.hanzi, q.w.py) : hz(q.w.hanzi.replaceAll(q.c, '□'))}</div>
-      <div>${pinyinHTML(q.w.py)}</div><div>${esc(q.w.fr)}</div>
+      <div>${pinyinHTML(fait ? q.w.py : q.avant || q.w.py)}</div><div>${esc(q.w.fr)}</div>
     </div>
     <div class="opts sons-opts">${q.opts.map(c => `<button class="opt sons-opt ${fait && c === q.c ? 'right' : fait && c === q.picked ? 'wrong' : ''}" data-act="jum-pick" data-c="${c}" ${fait ? 'disabled' : ''}><span class="hz big">${hz(c)}</span></button>`).join('')}</div>
     ${fait ? `
@@ -884,19 +907,20 @@ export function viewJeux() {
   if (g.id === 'dictee') return dicteeHTML(g);
   if (g.id === 'prix') return prixHTML(g);
   if (g.id === 'sons') return sonsHTML(g);
-  if (g.id === 'jumeaux') return jumeauxHTML(g);
+  if (g.id === 'jumeaux' || g.id === 'mesure') return trouHTML(g);
   if (g.id === 'clavier') return clavierHTML(g);
   if (CUI[g.id]) return cuisineHTML(g);
   return assembleurHTML(g);
 }
 
-const STARTERS = { jumeaux: startJumeaux, paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix, sons: startSons, clavier: startClavier,
+const STARTERS = { jumeaux: startJumeaux, mesure: startMesure, paires: startPaires, pluie: startPluie, course: startCourse, assembleur: startAssembleur, proverbes: startProverbes, dictee: startDictee, prix: startPrix, sons: startSons, clavier: startClavier,
   menu: () => startCuisine('menu'), saveurs: () => startCuisine('saveurs'), regions: () => startCuisine('regions'), commande: () => startCuisine('commande') };
 // Lancer un jeu depuis un autre écran (le recueil de proverbes)
 export function startGame(id) { cancelAnimationFrame(rainFrame); STARTERS[id](); }
 
 export const jeuxActions = {
   'game-start'(el) {
+    closeSheet(); // venu d'une carte qui regroupe plusieurs jeux
     if (gameLocked({ id: el.dataset.id })) { toast(tx('Ouvrez le proverbe du jour sur l’Accueil chaque jour : dès 4 proverbes dans votre recueil, ce jeu s’ouvre.')); return; }
     cancelAnimationFrame(rainFrame);
     STARTERS[el.dataset.id]();
@@ -904,6 +928,7 @@ export const jeuxActions = {
     if (el.dataset.id === 'paires') setTimeout(tickPaires, 500);
     if (el.dataset.id === 'pluie') { rainFrame = null; newRainRound(); rainFrame = requestAnimationFrame(drawRain); }
   },
+  'game-groupe'(el) { openSheet(groupeHTML(jeuDe(el.dataset.id))); },
   'game-quit'() { cancelAnimationFrame(rainFrame); rainFrame = null; state.game = null; rerender(false); },
   'mem-flip'(el) { flipCard(Number(el.dataset.i)); },
   'rain-hit'(el) { hitRain(Number(el.dataset.k)); },
@@ -1008,9 +1033,9 @@ export const jeuxActions = {
     if (g.pos + 1 < g.list.length) g.pos++;
     else {
       g.end = true;
-      g.newBest = setBest('jumeaux', g.score);
+      g.newBest = setBest(g.id, g.score);
       baoFin(g.score / g.list.length, g.newBest);
-      if (g.score) reward('game', { id: 'jumeaux', xp: 10 + g.score * 4 });
+      if (g.score) reward('game', { id: g.id, xp: 10 + g.score * 4 });
     }
     rerender(false);
     window.scrollTo(0, 0);

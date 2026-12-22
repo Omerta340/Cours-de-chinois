@@ -12,6 +12,7 @@ import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
 import { pinBtn, pinsOf } from '../epingles.js';
 import { hskOf } from '../hsk.js';
+import { mesureDe } from '../mesure.js';
 import { exampleOf, chargeExemples } from '../exemples-charge.js';
 
 // Étiquette du niveau HSK (examen officiel) d'un mot, s'il est dans les niveaux 1 ou 2
@@ -279,6 +280,11 @@ export function familles(w, max = 4) {
     .filter(x => x.hanzi !== w.hanzi && x.hanzi.length > 1 && x.hanzi.includes(c) && lu(x, c) === lu(w, c)).map(x => [x.hanzi, x])).values()]
     .sort((a, b) => (hskOf(a.hanzi) || 7) - (hskOf(b.hanzi) || 7) || a.hanzi.length - b.hanzi.length).slice(0, max)]).filter(([, l]) => l.length);
 }
+// « un livre » : le nom compté avec son mot de mesure
+const mesureHTML = w => {
+  const m = mesureDe(w);
+  return m ? `<div class="card"><h4>${tx('Pour compter')} : <span class="hz">${hz(m.c)}</span></h4><div class="sentence"><div><span class="hz">${hz(m.zh, m.zhPy)}</span><br>${pinyinHTML(m.zhPy)}</div>${sayBtn(m.zh)}</div><p class="small muted">${m.usage}</p></div>` : '';
+};
 const famillesHTML = w => {
   const f = familles(w);
   return f.length ? `<div class="card"><h4>${tx('Mots de la même famille')}</h4><ul class="explain">${f.flatMap(([, l]) => l).map(x => `
@@ -311,6 +317,7 @@ export function openWord(w) {
       ${reportLink(`mot:${w.id}`, w.hanzi)}
       ${exampleHTML(w)}
       ${explained ? `<div class="card"><h4>${tx('Comment c’est construit')}</h4><ul class="explain">${explained}</ul></div>` : ''}
+      ${mesureHTML(w)}
       ${famillesHTML(w)}
       ${writingBlock(shown)}
     </div>`);

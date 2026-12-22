@@ -54,7 +54,7 @@ export const BADGES = [
   ['voice', '声', tx('Belle voix'), tx('Réussir 20 prononciations')],
   ['shop', '钱', tx('Marchand'), tx('Faire un premier achat')],
   ['grade', '秀', tx('Bachelier'), tx('Atteindre le grade 秀才 (niveau 5)')],
-  ['jeux', '戏', tx('Joueur'), tx('Essayer les 4 mini-jeux')],
+  ['jeux', '戏', tx('Joueur'), tx('Essayer 4 mini-jeux')],
   ['brevet', '证', tx('Diplômé'), tx('Obtenir un premier brevet')],
   ['brevets5', '典', tx('Collectionneur'), tx('Obtenir 5 brevets')],
   ['palais', '殿', tx('Lauréat du palais'), tx('Réussir l’examen du palais')],

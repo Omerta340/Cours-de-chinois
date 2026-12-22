@@ -90,7 +90,7 @@ const THEMES = [
       tx('Dans Affichage, agrandissez tout le texte, ou seulement les caractères chinois.'),
     ], [reglage(tx('Ouvrir Affichage'), 'affichage')]],
     [tx('Je n’ai pas Internet'), [
-      tx('Les cours marchent sans Internet. Pour avoir aussi tous les sons, téléchargez-les avant : Explorer › Préparer mon voyage › Hors ligne pour le voyage.'),
+      tx('Les cours marchent sans Internet. Pour avoir aussi tous les sons, téléchargez-les avant : Jouer › Voyage › Préparer mon voyage › Hors ligne pour le voyage.'),
       tx('Les amis, les duels et la sauvegarde en ligne reprennent au retour de la connexion.'),
     ]],
   ] },

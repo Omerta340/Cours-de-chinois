@@ -19,17 +19,14 @@ import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
 const CATS = [
-  { id: 'hsk', title: tx('Examens et HSK'), items: [
-    ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')],
-  ] },
   { id: 'lib', title: tx('Bibliothèque'), items: [
     ['mots-tons', 'livre', tx('Mots et tons'), tx('Vocabulaire, règles et sons')],
     ['caracteres', 'caractere', tx('Écrire et construire'), tx('Caractères, grammaire et calligraphie')],
-    ['causer', 'panda', tx('Discuter avec Bao'), tx('Il demande, vous répondez')],
+    ['parler', 'panda', tx('Parler'), tx('Discussion, jeu de rôle, virelangues')],
     ['lire', 'histoires', tx('Lire et réviser'), tx('Histoires et fiches des unités')],
   ] },
   { id: 'monde', title: tx('Mon monde'), items: [
-    ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux, jeu de rôle et duels')],
+    ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')],
     ['monde', 'jardin', tx('Mon monde'), tx('Jardin, village et signe chinois')],
   ] },
   { id: 'voyage', title: tx('Voyage'), items: [
@@ -44,20 +41,22 @@ const CATS = [
 ];
 // Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
 const HUBS = {
-  'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')], ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')]]],
+  'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')]]],
+  parler: [tx('Parler'), [['causer', 'panda', tx('Discuter avec Bao'), tx('Il demande, vous répondez')], ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle : dix moments d’une journée à Pékin.')], ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')]]],
   lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')], ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
   monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
   legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
 };
 // Quatre grands groupes, rangés par usage ; chacun garde ses rubriques (titres de section et couleurs)
 const GROUPS = [
-  { id: 'apprendre', title: tx('Apprendre'), cats: ['lib', 'hsk'] },
+  { id: 'apprendre', title: tx('Apprendre'), cats: ['lib'] },
   { id: 'monde', title: tx('Mon monde'), cats: ['monde'] },
   { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
   { id: 'culture', title: tx('Culture'), cats: ['culture'] },
 ];
 const ITEMS = [...CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id }))), ...Object.values(HUBS).flatMap(([, its]) => its.map(it => ({ it, cat: 'monde' }))),
-  // onglets de « Écrire et construire », trouvables par la recherche
+  // Trouvables par la recherche : les onglets de « Écrire et construire », et les examens (S'exercer › Examens)
+  { it: ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')], cat: 'lib' },
   { it: ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')], cat: 'lib' }, { it: ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')], cat: 'lib' }];
 const itemOf = to => ITEMS.find(x => x.it[0] === to);
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
@@ -251,9 +250,9 @@ export function onExploreSearch(el) {
   res.innerHTML = el.value ? resultsHTML(el.value) : '';
 }
 
-const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.outil = null; };
+const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.outil = null; };
 // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.examp = null; state.outil = null; state[key] = value; state.pageTab = 'explorer'; };
+const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.outil = null; state[key] = value; state.pageTab = 'explorer'; };
 
 const ROUTES = {
   tons() { go('tons'); },
@@ -266,9 +265,9 @@ const ROUTES = {
   fiches() { go('fiches'); state.fiche = null; },
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
-  hsk() { page('hskp', true); },
+  hsk() { state.tab = 'explorer'; page('hskp', true); },
   minijeux() { go('jeux'); state.game = null; state.quiz.session = null; },
-  examens() { state.tab = 'explorer'; page('examp', true); },
+  examens() { go('quiz'); state.quizSec = 'examens'; state.hsk = null; },
   texte() { page('outil', 'texte'); },
   causer() { page('outil', 'causer'); },
   virelangues() { page('outil', 'virelangues'); },
@@ -329,6 +328,7 @@ const SHEETS = {
   legendes: () => openHub('legendes'),
   'mots-tons': () => openHub('mots-tons'),
   lire: () => openHub('lire'),
+  parler: () => openHub('parler'),
   epingles: openPins,
   passeport: openPassport,
   zodiaque: openZodiac,

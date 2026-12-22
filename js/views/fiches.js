@@ -1,4 +1,4 @@
-// Fiches de révision (Explorer › Bibliothèque) : un résumé de chaque unité terminée, des tons et des mots déjà vus.
+// Fiches de révision (Jouer › Lire et réviser) : un résumé de chaque unité terminée, des tons et des mots déjà vus.
 import { LESSONS, lessonWords, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
 import { themeSeal, esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
 import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';

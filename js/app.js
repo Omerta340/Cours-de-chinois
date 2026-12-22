@@ -11,7 +11,7 @@ import { viewQuiz, viewMiniJeux, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
-import { brevetsActions, viewExamsPage } from './views/brevets.js';
+import { brevetsActions } from './views/brevets.js';
 import { viewHskPage } from './views/hsk-examen.js';
 import { lectureActions, viewLecture } from './views/lecture.js';
 import { jeuxActions } from './views/jeux.js';
@@ -112,7 +112,7 @@ function render(keepScroll = true) {
   if (back !== brandBack) {
     brandBack = back;
     $('.brand').firstElementChild.outerHTML = back === 'lib' // le premier seulement : le signe « hors ligne » reste
-      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="${tx('Retour à Explorer')}">${icon('back')}</button>`
+      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="${tx('Retour à Jouer')}">${icon('back')}</button>`
       : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="${tx('Retour')}">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
   }
@@ -127,7 +127,7 @@ function render(keepScroll = true) {
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
   fitTitle();
   // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : state.examp ? viewExamsPage : OUTILS[state.outil]);
+  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : OUTILS[state.outil]);
   $('#view').innerHTML = page ? page() : view();
   nouvelEcran();
   initGardenScroll($('#view'));
@@ -157,7 +157,6 @@ function mainScreen() {
   state.ev = null;
   state.hist = null;
   state.hskp = null;
-  state.examp = null;
   state.outil = null;
   state.exQ = '';
   state.story = null;
@@ -278,7 +277,7 @@ history.pushState({ zw: 1 }, '');
 window.addEventListener('popstate', () => {
   history.pushState({ zw: 1 }, '');
   if ($('#sheet').classList.contains('open')) closeSheet();
-  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.examp || state.outil || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
+  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.outil || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
   else if (state.tab === 'boutique') goTo(state.shopFrom || 'accueil');
   else if (LIB.includes(state.tab)) goTo('explorer');
 });

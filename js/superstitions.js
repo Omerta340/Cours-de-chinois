@@ -1,4 +1,4 @@
-// Superstitions chinoises (Explorer › Histoire et légendes) : porte-bonheur et tabous, souvent nés d'un jeu de sons.
+// Superstitions chinoises (Jouer › Culture › Histoire et légendes) : porte-bonheur et tabous, souvent nés d'un jeu de sons.
 // kind : 'j' = porte-bonheur (吉), 't' = à éviter (忌), 'jt' = les deux.
 // sons : deux mots qui se prononcent presque pareil [caractère, pinyin, sens] ; conseil : ce qu'il faut savoir sur place.
 // Les caractères chinois glissés dans les textes s'affichent en simplifié ou en traditionnel selon le réglage.

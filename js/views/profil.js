@@ -211,7 +211,7 @@ function statsHTML() {
   })();
   const toneMsg = worst
     ? tx('Votre confusion la plus fréquente : entendre le {a} et répondre le {b}.', { a: `<b class="t${worst.a}">${tx('{n}<sup>er</sup> ton|{n}<sup>e</sup> ton', { n: worst.a })}</b>`, b: `<b class="t${worst.b}">${tx('{n}<sup>er</sup>|{n}<sup>e</sup>', { n: worst.b })}</b>` })
-    : tx('Reconnaissez des tons à l’oreille (unité 1 de la série, ou Explorer › Les tons) pour voir lesquels vous confondez.');
+    : tx('Reconnaissez des tons à l’oreille (unité 1 de la série, ou Jouer › Mots et tons › Les tons) pour voir lesquels vous confondez.');
   const day = d => dayText(d, DAY_SHORT);
   const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
   return `

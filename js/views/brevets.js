@@ -79,7 +79,7 @@ export function examResultHTML(s) {
     : `<p class="muted">${tx('Il faut {k} bonnes réponses sur {n} pour réussir. Révisez et retentez votre chance !', { k: need, n: s.questions.length })}</p>`;
 }
 
-/* ---------- Écran « Examens » (onglet Jouer) ---------- */
+/* ---------- Écran « Examens » (onglet S'exercer) ---------- */
 
 export function viewBrevets() {
   if (state.hsk) return hskViewHTML();
@@ -131,17 +131,9 @@ export function viewBrevets() {
         return `<button class="brevet-tile done" data-act="diploma" data-id="${b.id}">${sealHTML(b.zh)}<b>${b.title}</b><small>✓ ${r.score}/${r.total}</small></button>`;
       }).join('')}</div>` : ''}
     </section>
-    ${hskRowsHTML()}`;
-}
-
-// Page « Examens » (Explorer et Accueil) : les mêmes examens que Jouer › Examens, plus l'accès aux niveaux HSK
-export function viewExamsPage() {
-  return `<section class="exams-page">
-    <button class="map-back" data-act="tab" data-tab="explorer">‹ ${tx('Jouer')}</button>
-    ${viewBrevets()}
+    ${hskRowsHTML()}
     <button class="exam-row" data-act="explore" data-to="hsk">${sealHTML('汉')}
-      <span class="exam-meta"><b>${tx('Les niveaux HSK')}</b><small>${tx('6 niveaux, leurs mots, un examen blanc chacun')}</small></span>${icon('play')}</button>
-  </section>`;
+      <span class="exam-meta"><b>${tx('Les niveaux HSK')}</b><small>${tx('6 niveaux, leurs mots, un examen blanc chacun')}</small></span>${icon('play')}</button>`;
 }
 
 /* ---------- Diplôme ---------- */

@@ -353,6 +353,20 @@ await test('les jumeaux : presque chaque caractère a un mot simple à compléte
   for (const [cs] of JUMEAUX) assert.ok([...cs].some(c => WORDS.some(w => w.hanzi.includes(c) && [...w.hanzi].length <= 3)), cs);
 });
 
+await test('mots de mesure : chaque nom a le sien, son pinyin tombe juste, et assez de mauvaises réponses', async () => {
+  const { MESURES, mesureDe, piegesDe } = await import('../js/mesure.js'), { WORDS } = await import('../js/data.js'), { tonesOf } = await import('../js/pinyin.js');
+  const de = h => WORDS.find(w => w.hanzi === h), noms = MESURES.flatMap(m => m[3].split(' '));
+  assert.equal(new Set(noms).size, noms.length);
+  for (const n of noms) {
+    const w = de(n), m = mesureDe(w);
+    assert.equal(tonesOf(m.zhPy).length, [...m.zh].length, m.zh);
+    assert.ok(piegesDe(w).length >= 3 && !piegesDe(w).includes(m.c) && !piegesDe(w).includes('个'), n);
+  }
+  assert.deepEqual([mesureDe(de('书')).zhPy, mesureDe(de('朋友')).zhPy], ['yi4|ben3|shu1', 'yi2|ge5|peng2 you5']);
+  assert.ok(!piegesDe(de('狗')).includes('条'));
+  assert.equal(mesureDe(de('漂亮')), null);
+});
+
 await test('villes en mouvement : les calques suivent les dessins (sinon : node tools/build-villes.js)', async () => {
   const { VILLES_DESSINS } = await import('../js/villes-encre.js'), { CALQUES } = await import('../js/villes-calques.js'), { existsSync, readFileSync } = await import('node:fs');
   const moteur = readFileSync('js/villes-vives.js', 'utf8');
