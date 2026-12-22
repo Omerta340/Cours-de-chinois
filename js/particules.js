@@ -9,9 +9,17 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 // Le vent : une brise qui change, et des rafales (px/s)
 const vent = t => 25 * Math.sin(t * 0.6) + 18 * Math.sin(t * 1.7 + 1.3) + 30 * Math.max(0, Math.sin(t * 0.35 + 2)) ** 3;
 
+// Finesse des canevas : celle de l'écran (3 sur les iPhone récents) ; un appareil qui n'arrive pas à suivre repasse à 2 pour la suite
+let finesse = 3, lents = 0;
+const dprIci = () => Math.min(finesse, devicePixelRatio || 1);
+function suitLeRythme(ecart) { // ms entre deux images
+  if (ecart < 200) lents = ecart > 26 ? lents + 1 : Math.max(0, lents - 1);
+  if (lents > 20) finesse = 2;
+}
+
 function canevas() {
   if (cv) return;
-  const dpr = Math.min(2, devicePixelRatio || 1);
+  const dpr = dprIci();
   W = innerWidth; H = innerHeight;
   cv = document.createElement('canvas');
   cv.className = 'fx-canevas';
@@ -26,6 +34,8 @@ function canevas() {
 
 function image(now) {
   const dt = Math.min(1 / 30, (now - prec) / 1000), t = (now - t0) / 1000;
+  suitLeRythme(now - prec);
+  const dpr = dprIci(); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.scale(dpr, dpr); }
   prec = now;
   const v = vent(t);
   cx.clearRect(0, 0, W, H);
@@ -211,10 +221,10 @@ let sprite = null;
 function flocon() {
   if (sprite) return sprite;
   sprite = document.createElement('canvas');
-  sprite.width = sprite.height = 32;
-  const g = sprite.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  sprite.width = sprite.height = 64;
+  const g = sprite.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.45, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   return sprite;
 }
 const DENSITE = { neige: 2600, pluie: 2200, petales: 15000, feuilles: 17000 };
@@ -234,12 +244,13 @@ function naitre(kind, w, h, partout, v = 0) {
 export function meteoVivante(box, kind) {
   const parent = box?.parentElement;
   if (!kind || !DENSITE[kind] || !parent || reduit() || parent.querySelector(':scope > .meteo-canevas')) return;
-  const c = document.createElement('canvas'), g = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
+  const c = document.createElement('canvas'), g = c.getContext('2d');
   c.className = 'meteo-canevas';
   c.setAttribute('aria-hidden', 'true');
   parent.appendChild(c);
   let w = 0, h = 0, elems = [];
   const place = () => {
+    const dpr = dprIci();
     w = box.clientWidth; h = box.clientHeight;
     Object.assign(c.style, { left: `${box.offsetLeft}px`, top: `${box.offsetTop}px`, width: `${w}px`, height: `${h}px` });
     c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
@@ -257,6 +268,8 @@ export function meteoVivante(box, kind) {
     // Arrêt quand la scène disparaît ou que sa feuille est refermée (le contenu y reste)
     if (!box.isConnected || !c.isConnected || box.closest('#sheet:not(.open)')) { ro?.disconnect(); c.remove(); return; }
     const dt = Math.min(1 / 30, (now - prec) / 1000), t = (now - debut) / 1000, v = vent(t);
+    suitLeRythme(now - prec);
+    if (c.width !== Math.round(w * dprIci())) place();
     prec = now;
     g.clearRect(0, 0, w, h);
     if (!document.documentElement.classList.contains('calme')) {

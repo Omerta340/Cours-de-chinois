@@ -11,6 +11,7 @@ import { $, esc, icon, hz, art, pinyinHTML, sayBtn, speak, autoSpeak, shuffle, s
 import { energyLineHTML } from './extras.js';
 import { musiqueExtrait, extraitJoue } from '../musique.js';
 import { sfx, confetti } from '../fx.js';
+import { ouverture } from '../ouverture.js';
 import { today } from '../store.js';
 import { tx, isFr, lower } from '../i18n.js';
 
@@ -404,7 +405,7 @@ export const boutiqueActions = {
   'shop-rayon'(el) { rayon = el.dataset.id; rerender(); },
   'shop-item'(el) { openItem(el.dataset.kind, el.dataset.id, !el.dataset.quiet); },
   'wish-open'() { const w = wish(); if (w) openBoutique(null, w); },
-  'shop-buy'(el) {
+  async 'shop-buy'(el) {
     const { kind, id } = el.dataset;
     const it = itemOf(kind, id);
     if (!it) return;
@@ -432,6 +433,7 @@ export const boutiqueActions = {
       const prize = buyFudai(p);
       if (!prize) return;
       if (haggleOf(key) > 0) setHaggle(key, -1);
+      await ouverture('sac', prize.coins);
       sfx('chime'); confetti({ count: 70 });
       rerender();
       fudaiSheet(prize);

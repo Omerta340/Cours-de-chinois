@@ -7,6 +7,7 @@ import { RECITS } from '../../js/recits-encre.js';
 import { OBJETS, PORTES } from '../../js/tresors-encre.js';
 import { CADRES } from '../../js/cadres-encre.js';
 import { peinsVille } from './villes.js';
+import { OUVERTURE, peinsOuverture } from './ouverture.js';
 import { POSE_ACCESSOIRE } from '../../js/pantin.js';
 import { ANIMAUX, VILLAGEOIS, objet, planche, posePlate, visage } from './pantin.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
@@ -131,5 +132,6 @@ for (const [n, ...C] of [['toque', ''], ['carapace', ''], ['corps', ''], ['patte
   for (const c of C) IMAGES[`hd/habit-${n}${c.replace('#', '-')}`] = [() => objet(n, c), 0.8, 0.9];
 IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
+for (const n in OUVERTURE) IMAGES[`ouverture/${n}`] = [() => peinsOuverture(n), 0.82, 0.9];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];
 IMAGES['decor-montagnes'] = [() => peinsVille(DECOR_MOUNTAINS), 0.76];

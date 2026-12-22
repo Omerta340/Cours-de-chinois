@@ -2,6 +2,7 @@
 import { LESSONS } from '../data.js';
 import { $, esc, icon, hz, sayBtn, pinyinHTML, settings, openSheet, rerender, toast, art, load } from '../core.js';
 import { streak, todayCount, isLessonDone, dueWords, today } from '../store.js';
+import { ouverture } from '../ouverture.js';
 import { profile, chestReady, openChest, avatarHTML, coinIcon, coins, feedBao } from '../game.js';
 import { energy, stageOf, MAX_ENERGY, COSTS, SNACKS, minutesTo, minutesToWake, durationText } from '../energie.js';
 import { currentFete } from '../fetes.js';
@@ -187,20 +188,16 @@ export const extrasActions = {
     $('#sheet-content').innerHTML = energySheetHTML();
     rerender();
   },
-  'chest-open'(el) {
-    const c = el.querySelector('.chest');
-    if (c) c.classList.add('opening');
-    sfx('coin');
-    setTimeout(() => {
-      const prize = openChest();
-      if (!prize) return;
-      confetti({ count: prize.avatar ? 90 : 40 });
-      sfx(prize.avatar ? 'chime' : 'coin');
-      prizeSheet(prize.avatar ? tx('Incroyable !') : tx('Coffre ouvert !'), prize);
-      rerender();
-      // Le coffre peut aussi cacher un trésor
-      rollTrouvaille('coffre');
-      setTimeout(flushReveals, 1100);
-    }, 450);
+  async 'chest-open'() {
+    const prize = openChest(); // le gain est acquis avant la scène
+    if (!prize) return;
+    await ouverture('coffre', prize.coins);
+    confetti({ count: prize.avatar ? 90 : 40 });
+    sfx(prize.avatar ? 'chime' : 'coin');
+    prizeSheet(prize.avatar ? tx('Incroyable !') : tx('Coffre ouvert !'), prize);
+    rerender();
+    // Le coffre peut aussi cacher un trésor
+    rollTrouvaille('coffre');
+    setTimeout(flushReveals, 1100);
   },
 };

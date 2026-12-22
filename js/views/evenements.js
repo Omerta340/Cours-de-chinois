@@ -4,6 +4,7 @@ import { FETES, feteById, currentFete, nextOf, nextFete, frDate, frDay } from '.
 import { esc, icon, hz, showHz, sayBtn, pinyinHTML, pinyinText, speak, load, save, state, rerender, toast, art } from '../core.js';
 import { reward, claimFestival, festivalClaimed, avatarOf, ownsAvatar, avatarHTML, profile } from '../game.js';
 import { sfx, firecrackers } from '../fx.js';
+import { ouverture } from '../ouverture.js';
 import { prizeSheet } from './extras.js';
 import { tx } from '../i18n.js';
 
@@ -237,11 +238,12 @@ export const evenementsActions = {
     const p = progOf(f);
     if (!p.wish) { p.wish = true; persist(); checkMission(f, 'voeux'); rerender(); }
   },
-  'ev-claim'() {
+  async 'ev-claim'() {
     const f = liveFete();
     if (!f || doneCount(f) < 3) return;
     const prize = claimFestival(f);
     if (!prize) return;
+    await ouverture('enveloppe', prize.coins);
     firecrackers();
     prizeSheet(f.wishFr, prize);
     rerender();

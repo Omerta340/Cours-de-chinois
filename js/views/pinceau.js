@@ -268,7 +268,7 @@ function mountPaper() {
   const cv = document.getElementById('calli-canvas');
   if (!cv || cv.dataset.ready) return;
   cv.dataset.ready = '1';
-  const W = Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1)) || 600;
+  const W = Math.round(cv.clientWidth * Math.min(3, window.devicePixelRatio || 1)) || 600;
   cv.width = cv.height = W;
   const ctx = cv.getContext('2d');
   paper = { cv, ctx, W, cur: null };
