@@ -1,610 +1,360 @@
-// Les musiques d'ambiance à débloquer : seize pièces composées pour l'app, chacune avec son instrument chinois.
-// Tout est synthétisé (aucun fichier) : sur la gamme pentatonique, lent et doux, puis joué en boucle sans couture.
-// La lecture (jardin, village, reste de l'app) est dans js/musique.js ; le catalogue (prix, déblocages) dans js/game.js.
-import { rnd, pluck, bend, add } from './cordes.js';
+// Les dix-sept musiques d'ambiance, composées pour l'app : lentes, peu de notes, sons ronds et graves, sur les gammes chinoises à cinq notes.
+// Chaque pièce est une partition (PIECES) : des accords tenus, un accompagnement, une ou deux voix, parfois un fond (pluie, vent, vagues).
+// Tout est synthétisé (aucun fichier), puis joué en boucle sans couture. La lecture est dans js/musique.js, le catalogue dans js/game.js.
+import { rnd, bend, add } from './cordes.js';
 
-const hzOf = m => 440 * 2 ** ((m - 69) / 12);
-const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-// « A4:1 B4:2v -:1 » → [[midi, temps, ornement]] ; ornements : v vibrato (揉弦), b glissé (按音), t trémolo (轮指)
-const air = s => s.trim().split(/\s+/).map(x => {
-  const [n, d] = x.split(':'), m = /^([A-G])(#?)(\d)$/.exec(n);
-  return [m ? 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] ? 1 : 0) : null, parseFloat(d), d.replace(/[\d.]/g, '')];
-});
+const SR = 24000; // la lecture coupe les aigus bien plus bas : cela suffit, pour deux fois moins de calcul et de mémoire
+const TAU = 2 * Math.PI;
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const DEGRE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = n => { const [, l, a, o] = /^([A-G])([#b]?)(\d)$/.exec(n); return 12 * (+o + 1) + DEGRE[l] + (a === '#' ? 1 : a ? -1 : 0); };
+// « A4:3 B4:1v -:4 | … » → [[midi, temps, ornement]] ; v = vibrato (揉弦), b = note glissée (按音), - = silence, | = barre de mesure
+export const air = s => s.split(/[\s|]+/).filter(Boolean).map(x => { const [, n, d, o] = /^(.+):([\d.]+)(\w?)$/.exec(x); return [n === '-' ? 0 : midi(n), +d, o]; });
+// « D3 A3 E4 F#4:4 | … » → [[[midi…], temps]]
+export const accords = s => s.split('|').map(x => { const [n, d] = x.trim().split(':'); return [n.split(/\s+/).map(midi), +d]; });
 const pause = () => new Promise(r => setTimeout(r, 0));
 
-/* ---------- Instruments ---------- */
+/* ---------- Les sons ---------- */
 
-// Une période d'onde faite d'harmoniques, lue ensuite à toutes les hauteurs (pas de Math.sin par harmonique)
-function onde(amps) {
-  const t = new Float32Array(2049);
-  for (let k = 0; k <= 2048; k++) t[k] = amps.reduce((v, a, n) => v + a * Math.sin(2 * Math.PI * (n + 1) * k / 2048), 0);
-  const m = t.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
-  return t.map(v => v / m);
+// Corde pincée ou lame frappée : des vibrations pures qui s'éteignent chacune à son rythme [rapport, force, durée de vie en s], attaque adoucie
+function pince(m, dur, { modes, att }) {
+  const n = Math.round(SR * dur), s = new Float32Array(n), f = hz(m), grave = (220 / f) ** 0.45;
+  for (const [q, a, vie] of modes) {
+    const w = TAU * f * q / SR;
+    if (w > 1.6) continue; // rien au-dessus de 6 kHz
+    // Un point qui tourne en se rapprochant du centre : aucun sinus à calculer
+    const d = Math.exp(-1 / (vie * grave * SR)), cr = Math.cos(w) * d, ci = Math.sin(w) * d;
+    let re = a, im = 0;
+    for (let k = 0; k < n; k++) { const x = re * cr - im * ci; im = re * ci + im * cr; re = x; s[k] += im; }
+  }
+  const A = SR * att, Z = Math.min(n, SR * 0.4);
+  for (let k = 0; k < A; k++) s[k] *= Math.sin(k / A * TAU / 4) ** 2;
+  for (let k = 0; k < Z; k++) s[n - 1 - k] *= k / Z;
+  return s;
 }
-const FLUTE = onde([1, 0.3, 0.1, 0.05, 0.03, 0.025, 0.02]); // dizi : sa membrane (笛膜) ajoute un léger bourdonnement aigu
-const ERHU = onde([1, 0.72, 0.55, 0.42, 0.28, 0.2, 0.13, 0.09, 0.06, 0.04]); // deux cordes frottées : riche et nasal
-const XUN = onde([1, 0.05, 0.14, 0.02, 0.035]); // ocarina de terre cuite : creux, presque pur
+// Les modes d'une corde : force en 1/n^pente, les plus aigus meurent vite ; deux cordes à peine désaccordées chantent ensemble
+const corde = (pente, vie, n = 7) => Array.from({ length: n }, (_, i) => [(i + 1) * (1 + 0.00012 * i * i), (i + 1) ** -pente * Math.abs(Math.sin((i + 1) * 0.9)), vie / (1 + 0.8 * i)]).concat([[1.0016, 0.4, vie]]);
 
-// Une note tenue, soufflée ou frottée : attaque douce, vibrato qui vient peu à peu, souffle, glissé depuis la note d'avant
-function tenue(sr, f, dur, { table, att = 0.08, rel = 0.3, vib = 0.008, vf = 5, souffle = 0, depuis = 0, seed = 1 }) {
-  const n = Math.round(sr * dur), s = new Float32Array(n), r = rnd(seed);
-  let ph = 0, a = 0, b = 0;
+// Une période d'onde faite d'harmoniques, lue à toutes les hauteurs
+function onde(...amps) {
+  const t = new Float32Array(1025);
+  for (let k = 0; k <= 1024; k++) t[k] = amps.reduce((v, a, i) => v + a * Math.sin(TAU * (i + 1) * k / 1024), 0);
+  return t;
+}
+// Note soufflée ou frottée : elle naît et meurt lentement, gonfle au milieu, vibre peu à peu, et glisse depuis la note d'avant
+function tient(m, dur, { table, att = 0.16, rel = 0.35, vib = 0.004, vf = 4.6, air: souffle = 0 }, { depuis = 0, vibre = false, seed = 1 } = {}) {
+  const n = Math.round(SR * dur), s = new Float32Array(n), r = rnd(seed), f = hz(m), f0 = depuis ? hz(depuis) : f, v = vibre ? vib * 2 : vib;
+  let ph = 0, a = 0, b = 0, inc = 0;
   for (let k = 0; k < n; k++) {
-    const t = k / sr;
-    const fr = depuis && t < 0.12 ? depuis * (f / depuis) ** (t / 0.12) : f;
-    ph += fr * (1 + vib * Math.sin(6.2832 * vf * t) * Math.min(1, Math.max(0, (t - 0.3) / 0.6))) / sr;
-    ph -= Math.floor(ph);
-    const x = ph * 2048, i = x | 0;
-    let y = table[i] + (table[i + 1] - table[i]) * (x - i);
-    // Le souffle : un bruit passé dans une bande moyenne
-    if (souffle) { a += (r() * 2 - 1 - a) * 0.3; b += (a - b) * 0.08; y += (a - b) * souffle * 3; }
-    s[k] = y * Math.max(0, Math.min(1, t / att, (dur - t) / rel)) * (1 - 0.2 * t / dur);
+    const t = k / SR;
+    if (k % 32 === 0) inc = 1024 / SR * (t < 0.18 ? f0 * (f / f0) ** (0.5 - 0.5 * Math.cos(Math.PI * t / 0.18)) : f) * (1 + v * Math.sin(TAU * vf * t) * Math.min(1, Math.max(0, (t - 0.45) / 0.9)));
+    ph += inc; if (ph >= 1024) ph -= 1024;
+    const i = ph | 0;
+    let y = table[i] + (table[i + 1] - table[i]) * (ph - i);
+    if (souffle) { a += (r() * 2 - 1 - a) * 0.35; b += (a - b) * 0.12; y += (a - b) * souffle; }
+    const e = Math.max(0, Math.min(1, t / att, (dur - t) / rel));
+    s[k] = y * e * e * (3 - 2 * e) * (0.78 + 0.22 * Math.sin(Math.PI * t / dur));
   }
   return s;
 }
 
-// Une note frappée : des partiels qui s'éteignent chacun à son rythme, [rapport, amplitude, durée de vie en s]
-// (cloche, boîte à musique, kalimba, poisson de bois). Un point qui tourne : aucun Math.sin dans la boucle.
-function frappe(sr, f, dur, parts, att = 0.002) {
-  const n = Math.round(sr * dur), s = new Float32Array(n);
-  for (const [ratio, amp, vie] of parts) {
-    const w = 2 * Math.PI * f * ratio / sr;
-    if (w >= Math.PI * 0.9) continue;
-    const d = Math.exp(-1 / (vie * sr)), cr = Math.cos(w) * d, ci = Math.sin(w) * d, fin = Math.min(n, Math.round(vie * sr * 9));
-    let re = amp, im = 0;
-    for (let k = 0; k < fin; k++) { const nr = re * cr - im * ci; im = re * ci + im * cr; re = nr; s[k] += im; }
-  }
-  const a = Math.max(1, Math.round(sr * att)), z = Math.min(n, Math.round(sr * 0.05));
-  for (let k = 0; k < a && k < n; k++) s[k] *= k / a;
-  for (let k = 0; k < z; k++) s[n - 1 - k] *= k / z;
-  return s;
-}
-const CLOCHE = [[0.5, 0.25, 3.5], [1, 1, 2.6], [2, 0.35, 1.6], [2.76, 0.12, 0.9], [4.07, 0.06, 0.5], [5.4, 0.035, 0.35]];
-const GROSSE_CLOCHE = [[1, 1, 4.5], [2, 0.45, 2.6], [2.92, 0.18, 1.5], [4.2, 0.08, 0.8]];
-const BOITE = [[1, 1, 0.75], [2, 0.2, 0.3], [3, 0.06, 0.15], [5.2, 0.03, 0.08]];
-const KALIMBA = [[1, 1, 0.8], [2, 0.1, 0.25], [6.2, 0.05, 0.05]];
-const BOIS = [[1, 1, 0.035], [2.3, 0.45, 0.018]];
-const GRELOT = [[1, 1, 0.35], [2.7, 0.35, 0.15]];
-
-// La nappe : une note tenue qui monte et s'éteint lentement (comme un orgue à bouche, 笙, très loin)
-export function nappe(sr, f, dur, att = 1.6, fin = 2.4) {
-  const len = Math.round(sr * dur), s = new Float32Array(len), A = sr * att, F = sr * fin;
-  // Un point qui tourne (sans Math.sin à chaque échantillon) ; le léger vibrato est remis à jour tous les 128 échantillons
-  let re = 1, im = 0, cr = 1, ci = 0;
-  for (let k = 0; k < len; k++) {
-    if (k % 128 === 0) { const w = 2 * Math.PI * f * (1 + 0.002 * Math.sin(k / sr * 2 * Math.PI * 4.3)) / sr, n = Math.hypot(re, im); cr = Math.cos(w); ci = Math.sin(w); re /= n; im /= n; }
-    const nr = re * cr - im * ci; im = re * ci + im * cr; re = nr;
-    s[k] = (im + 0.24 * re * im) * Math.min(1, k / A, (len - k) / F);
-  }
-  return s;
-}
-
-// Les nouveaux timbres (mêmes procédés que ci-dessus)
-const XIAO = onde([1, 0.16, 0.07, 0.025, 0.012]); // 箫 : flûte droite, plus grave et plus voilée que le dizi
-const SHENG = onde([1, 0.55, 0.42, 0.3, 0.24, 0.17, 0.12, 0.08, 0.05, 0.03]); // 笙 : orgue à bouche, anches libres
-const HULUSI = onde([1, 0.06, 0.42, 0.04, 0.2, 0.03, 0.09]); // 葫芦丝 : anche dans une gourde, harmoniques impaires
-const MATOU = onde([1, 0.85, 0.6, 0.42, 0.3, 0.2, 0.12, 0.07]); // 马头琴 : vièle à tête de cheval, crins frottés, chaude
-const CHANT = onde([1, 0.5, 0.6, 0.22, 0.1, 0.16, 0.05, 0.03]); // le murmure grave des moines
-const YANGQIN = [[1, 1, 1.5], [2, 0.42, 0.8], [3, 0.2, 0.45], [4, 0.1, 0.3], [5.02, 0.05, 0.2]]; // cymbalum frappé
-const BOL = [[1, 1, 7], [2.72, 0.45, 4.5], [5.2, 0.2, 2.6], [8.5, 0.08, 1.4]]; // bol chantant
-const PIERRE = [[1, 1, 1.8], [2.76, 0.5, 0.9], [5.4, 0.25, 0.4], [8.9, 0.1, 0.2]]; // 磬 : pierre sonore
-const PENGLING = [[1, 1, 1.4], [2.4, 0.5, 0.7], [4.1, 0.2, 0.3]]; // 碰铃 : deux clochettes qu'on choque
-const TAMBOUR = [[1, 1, 0.35], [1.6, 0.45, 0.2], [2.3, 0.2, 0.12]]; // peau frappée doucement
-const BAMBOU = [[1, 1, 0.09], [2.6, 0.35, 0.04]]; // tiges creuses
-const PORCELAINE = [[1, 1, 0.5], [2.32, 0.5, 0.3], [4.1, 0.25, 0.15]]; // tasse de thé
-const HARMONIQUE = [[1, 1, 1.1], [2, 0.12, 0.4], [3, 0.04, 0.2]]; // harmonique de corde (泛音), presque pure
-
-// Deux frappes à peine désaccordées qui battent ensemble (yangqin à cordes doubles, bols)
-function battue(sr, f, dur, parts, att, ecart) {
-  const a = frappe(sr, f, dur, parts, att), b = frappe(sr, f * (1 + ecart), dur, parts, att);
-  for (let k = 0; k < a.length; k++) a[k] = (a[k] + b[k]) / 2;
-  return a;
-}
-// Une goutte qui tombe (« plic ») : un son pur qui descend très vite
-function goutte(sr, f) {
-  const n = Math.round(sr * 0.06), s = new Float32Array(n);
-  let ph = 0;
-  for (let k = 0; k < n; k++) { const u = k / n; ph += 2 * Math.PI * f * (1 - 0.35 * u) / sr; s[k] = Math.sin(ph) * (1 - u) ** 3; }
-  return s;
-}
-// Un tonnerre très lointain : un grondement grave qui roule puis s'éteint
-function grondement(sr, dur, seed) {
-  const n = Math.round(sr * dur), s = new Float32Array(n), r = rnd(seed);
-  const c1 = 1 - Math.exp(-2 * Math.PI * 140 / sr), c2 = 1 - Math.exp(-2 * Math.PI * 90 / sr);
-  let a = 0, b = 0, pk = 0;
-  for (let k = 0; k < n; k++) {
-    const t = k / sr;
-    a += (r() * 2 - 1 - a) * c1; b += (a - b) * c2;
-    s[k] = b * Math.min(1, t / 1.2, dur - t) * Math.exp(-Math.max(0, t - 1.2) / (dur / 4)) * (0.65 + 0.35 * Math.sin(t * 5.3) * Math.sin(t * 1.7));
-    pk = Math.max(pk, Math.abs(s[k]));
-  }
-  for (let k = 0; k < n; k++) s[k] /= pk || 1;
+const P = (pente, vie, att, n) => ({ modes: corde(pente, vie, n), att });
+const SONS = {
+  zheng: P(1.05, 2.4, 0.008), // 古筝, joué du bout des doigts
+  qin: P(1, 3.6, 0.012), // 古琴 : grave, long, soyeux
+  pipa: P(1.1, 1.1, 0.007, 6), // 琵琶 sur cordes de nylon
+  ruan: P(1.25, 1.6, 0.01, 6), // 中阮 : ronde comme une guitare
+  harpe: P(1.5, 2, 0.012, 5), // 箜篌
+  basse: P(1.5, 1.8, 0.025, 5),
+  tympanon: { modes: [[1, 1, 1.5], [1.0024, 0.6, 1.5], [2, 0.4, 0.8], [3, 0.16, 0.4], [4, 0.05, 0.25]], att: 0.01 }, // 扬琴, baguettes de feutre
+  boite: { modes: [[1, 1, 1.1], [2, 0.3, 0.6], [3.9, 0.07, 0.2]], att: 0.008 },
+  harmonique: { modes: [[1, 1, 1.9], [2, 0.2, 0.8]], att: 0.02 }, // 泛音 : une corde effleurée, presque pure
+  bol: { modes: [[1, 1, 6], [1.0035, 0.8, 6], [2.71, 0.34, 3.4], [5.1, 0.08, 1.4]], att: 0.06 }, // bol chantant
+  cloche: { modes: [[0.5, 0.35, 5], [1, 1, 4], [1.004, 0.6, 4], [2, 0.5, 2.6], [2.76, 0.16, 1.3], [4.1, 0.06, 0.7]], att: 0.04 }, // 钟, à la mailloche
+  pierre: { modes: [[1, 1, 2.2], [2.4, 0.18, 1], [4.6, 0.04, 0.4]], att: 0.02 }, // 磬
+  peau: { modes: [[1, 1, 0.3], [1.6, 0.3, 0.16]], att: 0.012 }, // tambour du bout des doigts
+  bois: { modes: [[1, 1, 0.07], [2.6, 0.15, 0.03]], att: 0.004 },
+  dizi: { table: onde(1, 0.34, 0.15, 0.06), att: 0.14, air: 0.5 },
+  xiao: { table: onde(1, 0.26, 0.12, 0.05), att: 0.2, air: 0.7 },
+  xun: { table: onde(1, 0.1, 0.2, 0.05), att: 0.22, air: 0.45, vf: 4.2 },
+  hulusi: { table: onde(1, 0.12, 0.34, 0.06, 0.12), att: 0.12 },
+  sheng: { table: onde(1, 0.4, 0.2, 0.12, 0.05, 0.02), att: 0.45, rel: 0.7, vib: 0.002 },
+  erhu: { table: onde(1, 0.62, 0.42, 0.25, 0.12, 0.06), att: 0.18, vib: 0.006, vf: 5 },
+  matou: { table: onde(0.8, 1, 0.75, 0.5, 0.3, 0.2, 0.12, 0.06), att: 0.24, vib: 0.005 }, // 马头琴
+  voix: { table: onde(1, 0.7, 0.5, 0.2, 0.1), att: 1.2, rel: 1.6, vib: 0.003, air: 0.2 }, // un murmure à bouche fermée
+};
+// Toutes les notes à la même force : le « gain » d'une voix dit alors vraiment son volume (duree : la partie mesurée, l'attaque pour une corde)
+function egale(s, duree = Infinity) {
+  let e = 0; const n = Math.min(s.length, SR * duree);
+  for (let k = 0; k < n; k++) e += s[k] * s[k];
+  const g = 0.1 / (Math.sqrt(e / n) || 1);
+  for (let k = 0; k < s.length; k++) s[k] *= g;
   return s;
 }
 
-/* ---------- Assemblage ---------- */
+/* ---------- Le jeu ---------- */
 
-// Compose une boucle de « duree » secondes. remplir(mix, fond, sr) y pose les notes (mix) et le fond continu (fond : pluie, vent).
-// La queue des notes (ce qui résonne encore) revient sur le début ; le fond se fond dans son début : aucune couture.
-// Toutes les pièces sortent au même niveau moyen (niveau), sans pointe trop forte.
-async function boucle(ac, duree, remplir, niveau = 0.027) {
-  const sr = ac.sampleRate, total = Math.round(sr * duree), X = Math.round(sr * 4);
-  const mix = [new Float32Array(total + X), new Float32Array(total + X)], fond = [new Float32Array(total + X), new Float32Array(total + X)];
-  await remplir(mix, fond, sr);
-  for (let c = 0; c < 2; c++) {
-    const m = mix[c], f = fond[c];
-    for (let k = 0; k < X; k++) { const g = k / X; m[k] += m[total + k] + f[k] * g + f[total + k] * (1 - g); }
-    for (let k = X; k < total; k++) m[k] += f[k];
-  }
-  let e = 0, pk = 0;
-  for (const m of mix) for (let k = 0; k < total; k++) { e += m[k] * m[k]; pk = Math.max(pk, Math.abs(m[k])); }
-  const g = Math.min(niveau / Math.sqrt(e / (2 * total) || 1), 0.6 / (pk || 1));
-  for (const m of mix) for (let k = 0; k < total; k++) m[k] *= g;
-  const buf = ac.createBuffer(2, total, sr);
-  buf.getChannelData(0).set(mix[0].subarray(0, total));
-  buf.getChannelData(1).set(mix[1].subarray(0, total));
-  return buf;
-}
-// Joue un air : chaque note passe par poser(midi, durée en s, ornement, rang, instant, note d'avant) ; debut en secondes
-async function jouer(notes, beat, poser, debut = 0) {
-  let t = debut, i = 0, avant = null;
-  for (const [m, d, o] of notes) {
-    if (m) poser(m, d * beat, o, i, t, avant);
-    avant = m;
-    t += d * beat;
-    if (++i % 8 === 0) await pause();
+// Joue une voix : notes un peu en avance ou en retard, plus ou moins appuyées, et chaque phrase enfle puis s'apaise, comme sous une vraie main
+async function voix(mix, { son, notes, gain, pan = 0, debut = 0 }, temps, seed) {
+  const S = SONS[son], r = rnd(seed), garde = new Map(), L = air(notes);
+  let t = debut * temps, avant = 0, phrase = 0;
+  for (const [i, [m, d, o]] of L.entries()) {
+    if (!m) { t += d * temps; avant = 0; phrase = 0; continue; }
+    const reste = L.slice(i).findIndex(x => !x[0]), place = phrase / Math.max(1, phrase + (reste < 0 ? L.length - i : reste) - 1);
+    let s;
+    if (S.table) s = egale(tient(m, d * temps + 0.22, S, { depuis: Math.abs(avant - m) <= 5 ? avant : 0, vibre: o === 'v', seed: i + 1 }));
+    else {
+      const dur = Math.min(7, Math.max(2.4, d * temps + 1.6)), cle = `${m}|${dur}|${o}`;
+      if (!garde.has(cle)) garde.set(cle, bend(egale(pince(m, dur, S), 0.7), SR, o));
+      s = garde.get(cle);
+    }
+    add(mix, s, Math.max(0, Math.round((t + (r() - 0.5) * 0.024) * SR)), gain * (0.8 + 0.2 * Math.sin(Math.PI * place)) * (0.92 + 0.16 * r()), pan);
+    avant = m; phrase++; t += d * temps;
+    if (i % 6 === 5) await pause();
   }
 }
-// Garde un son déjà calculé : une même note resservie ne se recalcule pas
-const memo = fn => { const c = new Map(); return (...a) => { const k = a.join('|'); if (!c.has(k)) c.set(k, fn(...a)); return c.get(k); }; };
-// Cordes pincées mises en cache
-const cordes = sr => { const f = memo((m, dur, bright, s) => pluck(sr, hzOf(m), dur, bright, s + 1)); return (m, dur, bright, seed = 0) => f(m, dur, bright, seed % 3); };
-const note = n => air(`${n}:1`)[0][0];
-const racines = s => s.trim().split(/\s+/).map(note);
-const at = (sr, t) => Math.max(0, Math.round(t * sr));
-
-// Un air soufflé ou frotté (flûtes, erhu, xun…). glisse : glissé depuis la note d'avant quand elle est proche (滑音) ;
-// appui : petite note d'appui avant les notes longues (倚音)
-async function chante(mix, sr, s, beat, debut, { table, gain, pan = 0, att = 0.08, rel = 0.25, vib = 0.004, vibV = 0.01, vf = 5, souffle = 0, glisse = false, appui = false, seed = 1 }) {
-  await jouer(air(s), beat, (m, d, o, i, t, avant) => {
-    const depuis = glisse && avant && Math.abs(avant - m) <= 5 ? hzOf(avant) : 0;
-    if (appui && d >= 2 * beat) add(mix, tenue(sr, hzOf(m + 2), 0.12, { table, att: 0.02, rel: 0.05, souffle, seed: i }), at(sr, t - 0.1), gain * 0.47, pan);
-    add(mix, tenue(sr, hzOf(m), d + (glisse ? 0.06 : -0.04), { table, att, rel, vib: o === 'v' ? vibV : vib, vf, souffle, depuis, seed: seed + i }), at(sr, t), gain, pan);
-  }, debut);
-}
-// Un air pincé (guzheng, guqin, pipa, ruan) : t trémolo (轮指), b glissé (按音), v vibrato (揉弦) ; long(d) : durée de résonance
-async function pince(mix, c, sr, s, beat, debut, { gain, pan = 0, bright = 0.4, long = d => Math.min(4, d + 1.2) }) {
-  const r = rnd(5);
-  await jouer(air(s), beat, (m, d, o, i, t) => {
-    if (o === 't') {
-      const n = Math.floor((d - 0.15) / 0.075);
-      for (let k = 0; k < n; k++) add(mix, c(m, 0.5, bright, k), at(sr, t + k * 0.075), gain * (k ? 0.45 : 1) * (0.85 + r() * 0.3) * (1 - 0.3 * k / n), pan);
-    } else add(mix, bend(c(m, long(d), bright, i), sr, o), at(sr, t), gain, pan);
-  }, debut);
-}
-// Un air frappé (cloches, kalimba, yangqin, boîte à musique…) : t trémolo des deux marteaux ; double : cordes doubles qui battent
-async function tinte(mix, sr, s, beat, debut, { parts, dur = 2.5, gain, pan = 0, att = 0.002, ecart = 0.1, double = 0 }) {
-  const f = memo(m => (double ? battue(sr, hzOf(m), dur, parts, att, double) : frappe(sr, hzOf(m), dur, parts, att)));
-  await jouer(air(s), beat, (m, d, o, i, t) => {
-    if (o === 't') for (let k = 0, n = Math.max(1, Math.floor(d / 0.11)); k < n; k++) add(mix, f(m), at(sr, t + k * 0.11), gain * (k ? 0.5 : 1) * (1 - 0.4 * k / n), pan + (k % 2 ? 0.08 : -0.08));
-    else add(mix, f(m), at(sr, t), gain, pan + ((i % 3) - 1) * ecart);
-  }, debut);
-}
-// L'accompagnement pincé : pour chaque mesure, des notes au-dessus de la basse, motif [[écart, temps, force]]
-function arpege(mix, c, sr, roots, mesure, beat, debut, motif, gain, pan = -0.25, bright = 0.25) {
-  roots.forEach((m, bar) => motif.forEach(([dm, b, g], k) => add(mix, c(m + dm, 2.6, bright, bar + k), at(sr, debut + bar * mesure + b * beat), gain * g, pan + k * 0.05)));
-}
-// Le glissé du guzheng (刮奏) : n notes de la gamme (de tonique gong) qui montent très vite à partir de « de »
-function glisse(mix, c, sr, de, gong, n, t, gain, pan = -0.2) {
-  for (let m = de, k = 0; k < n; m++) {
-    if (![0, 2, 4, 7, 9].includes(((m - gong) % 12 + 12) % 12)) continue;
-    add(mix, c(m, 2.2, 0.4, k), at(sr, t + 0.05 * k), gain * (0.7 + 0.3 * k / n), pan);
-    k++;
-  }
-}
-// Le fond harmonique : par mesure, la basse à l'octave et sa quinte, tenues (fondamentales en notes MIDI)
-async function nappes(mix, sr, roots, mesure, gain, dm = [12, 19], debut = 0) {
-  for (let i = 0; i < roots.length; i++) {
-    for (const [k, d] of dm.entries()) add(mix, nappe(sr, hzOf(roots[i] + d), mesure + 2.4), at(sr, debut + i * mesure), gain, k ? 0.3 : -0.3);
+// La nappe (bien plus bas que la mélodie) : chaque accord monte et s'efface lentement dans le suivant, un rien différent à gauche et à droite (le son est large)
+async function nappes(mix, L, temps, gain) {
+  let t = 0;
+  const table = onde(1, 0.4, 0.18, 0.07);
+  for (const [notes, d] of L) {
+    const dur = d * temps + 2.2;
+    for (const [i, m] of notes.entries()) for (const c of [0, 1]) {
+      const s = egale(tient(m + (c ? 0.04 : -0.04), dur, { table, att: Math.min(2.6, dur * 0.4), rel: Math.min(3, dur * 0.45), vib: 0.0012, vf: 0.7 + i * 0.13 }));
+      add(mix, s, Math.round(t * SR), gain * (i ? 0.8 : 0.5), c ? 0.75 : -0.75);
+    }
+    t += d * temps;
     await pause();
   }
 }
-// L'orgue à bouche (笙) : un accord par mesure qui enfle doucement (basse, quinte, octave)
-async function accords(mix, sr, roots, mesure, debut, gain, voix = [12, 19, 24]) {
-  const f = memo((m, d) => tenue(sr, hzOf(m), d, { table: SHENG, att: 0.6, rel: 0.9, vib: 0.0015, vf: 4.2, souffle: 0.01, seed: m }));
-  for (let i = 0; i < roots.length; i++) {
-    voix.forEach((dm, k) => add(mix, f(roots[i] + dm, mesure + 0.6), at(sr, debut + i * mesure), gain * (k ? 0.7 : 1), (k - 1) * 0.3));
-    await pause();
+// L'accompagnement : un dessin de cordes (« 0 2 3 - ») qui parcourt l'accord ; un chiffre = une note de l'accord, 4 et plus = l'octave au-dessus
+function dessine(L, dessin, pas) {
+  const D = dessin.split(' ');
+  return L.flatMap(([n, d]) => Array.from({ length: Math.round(d / pas) }, (_, i) => D[i % D.length]).map(x => (x === '-' ? [0, pas] : [n[x % n.length] + 12 * Math.floor(x / n.length), pas])));
+}
+async function accompagne(mix, L, { son, dessin, pas, gain, pan = 0 }, temps, seed) {
+  const S = SONS[son], r = rnd(seed), garde = new Map();
+  let t = 0, i = 0;
+  for (const [m, d] of dessine(L, dessin, pas)) {
+    if (m) {
+      if (!garde.has(m)) garde.set(m, egale(pince(m, 3.6, S), 0.7));
+      add(mix, garde.get(m), Math.max(0, Math.round((t + (r() - 0.5) * 0.02) * SR)), gain * (0.8 + 0.3 * r()), pan + (r() - 0.5) * 0.3);
+    }
+    t += d * temps;
+    if (++i % 24 === 0) await pause();
   }
 }
-// Le vent : un souffle filtré qui enfle et retombe, son timbre qui change lentement (fc : hauteur moyenne du souffle)
-async function vent(fond, sr, { fc = 380, gain = 0.014, seed = 32, q = 0.35 }) {
-  const [L, R] = fond, rv = rnd(seed);
-  let lo = 0, bd = 0;
-  for (let k = 0; k < L.length; k++) {
-    const t = k / sr, f = 2 * Math.sin(Math.PI * fc * (1 + 0.52 * Math.sin(t * 0.21) + 0.26 * Math.sin(t * 0.47 + 2)) / sr);
-    const hi = rv() * 2 - 1 - lo - q * bd;
-    bd += f * hi; lo += f * bd;
-    const v = bd * gain * (0.45 + 0.55 * Math.max(0, Math.sin(t * 0.17 + 1)) ** 2);
-    L[k] += v; R[k] += v * (0.7 + 0.3 * Math.sin(t * 0.09));
-    if (k % (sr * 4) === 0) await pause();
-  }
+// Des notes éparses, au hasard : gouttes, flocons, clochettes très loin
+function epars(mix, { son, notes, pas, gain }, duree, seed) {
+  const S = SONS[son], r = rnd(seed), B = notes.split(' ').map(n => egale(pince(midi(n), 3, S), 0.7));
+  for (let t = pas * r(); t < duree; t += pas * (0.5 + r())) add(mix, B[Math.floor(r() * B.length)], Math.round(t * SR), gain * (0.4 + 0.6 * r()), r() * 1.4 - 0.7);
 }
-// L'eau qui clapote : des vagues lentes de bruit doux, d'un côté puis de l'autre, et parfois une goutte
-async function eau(fond, sr, seed, gain = 0.04) {
-  const [L, R] = fond, r = rnd(seed), ca = 1 - Math.exp(-2 * Math.PI * 900 / sr), cb = 1 - Math.exp(-2 * Math.PI * 120 / sr);
-  let a = 0, b = 0, a2 = 0, b2 = 0;
-  for (let k = 0; k < L.length; k++) {
-    const t = k / sr;
-    a += (r() * 2 - 1 - a) * ca; b += (a - b) * cb; a2 += (r() * 2 - 1 - a2) * ca; b2 += (a2 - b2) * cb;
-    L[k] += (a - b) * gain * (0.25 + Math.max(0, Math.sin(t * 1.3 + 2 * Math.sin(t * 0.37))) ** 3);
-    R[k] += (a2 - b2) * gain * (0.25 + Math.max(0, Math.sin(t * 1.1 + 1.7 + 2 * Math.sin(t * 0.29))) ** 3);
-    if (k % (sr * 4) === 0) await pause();
-  }
-  for (let t = r() * 3; t < L.length / sr - 0.1; t += 1.5 + r() * 4) add(fond, goutte(sr, 700 + r() * 600), at(sr, t), gain * (0.25 + r() * 0.25), r() * 1.4 - 0.7);
-}
-// Des oiseaux au loin : deux à quatre petits cris qui montent puis retombent
-function oiseaux(mix, sr, duree, seed, gain) {
-  const r = rnd(seed), cri = memo((f, d) => {
-    const n = Math.round(sr * d), s = new Float32Array(n);
-    let ph = 0;
-    for (let k = 0; k < n; k++) { const u = k / n; ph += 2 * Math.PI * f * (1 + 0.35 * Math.sin(Math.PI * u) - 0.15 * u) / sr; s[k] = Math.sin(ph) * Math.sin(Math.PI * u) ** 2; }
-    return s;
-  });
-  for (let t = 2 + r() * 3; t < duree - 2; t += 4 + r() * 7) {
-    const f = 2600 + Math.floor(r() * 5) * 300, pan = r() * 1.4 - 0.7;
-    for (let k = 0, n = 2 + Math.floor(r() * 3); k < n; k++) add(mix, cri(f + (k % 2) * 250, k === n - 1 ? 0.15 : 0.07), at(sr, t + k * 0.13), gain * (0.6 + r() * 0.4), pan);
-  }
-}
-// Des grappes de petits sons tirés au hasard (clochettes, tiges de bambou, tasses), espacées de pas à pas + saut secondes
-function grappes(mix, sr, duree, seed, { sons, pas, saut, max = 3, gain, ecartT = 0.18 }) {
-  const r = rnd(seed);
-  for (let t = pas * 0.5 + r() * saut; t < duree - 2; t += pas + r() * saut) {
-    const pan = r() * 1.4 - 0.7;
-    for (let k = 0, n = 1 + Math.floor(r() * max); k < n; k++) add(mix, sons[Math.floor(r() * sons.length)], at(sr, t + k * ecartT * (0.7 + r() * 0.6)), gain * (1 - 0.15 * k), pan);
+// Le fond : un bruit très filtré qui enfle et retombe (vent, vagues, pluie fine)
+async function bruit(fond, { grave, aigu, gain, cycle = 0 }, seed) {
+  const c1 = 1 - Math.exp(-TAU * aigu / SR), c2 = 1 - Math.exp(-TAU * grave / SR);
+  for (const [i, F] of fond.entries()) {
+    const r = rnd(seed + i * 7);
+    let a = 0, b = 0, c = 0;
+    for (let k = 0; k < F.length; k++) {
+      a += (r() * 2 - 1 - a) * c1; b += (a - b) * c1; c += (b - c) * c2;
+      const t = k / SR;
+      F[k] += (b - c) * gain * (cycle ? 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(TAU * t / cycle + i * 0.6)) ** 2 : 0.85 + 0.15 * Math.sin(t * 0.7 + i));
+      if (k % (SR * 8) === 0) await pause();
+    }
   }
 }
 
-/* ---------- Les seize pièces ---------- */
-// Chaque pièce a deux parties (l'air, puis un milieu où un autre instrument prend la parole), sur environ 1 min 30.
+/* ---------- Les partitions ---------- */
 
-export const COMPOSE = {
-  // 竹笛 Brume sur la montagne : la flûte de bambou chante au-dessus d'arpèges de guzheng ; au milieu, le guzheng
-  // reprend l'air sur les accords d'un orgue à bouche et la flûte lui répond de loin (sol, gamme gōng)
-  async dizi(ac) {
-    const beat = 60 / 64, B0 = 64 * beat;
-    return boucle(ac, 96 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr), A = racines('G2 E3 A2 D3 G2 E3 D3 D3 E3 G2 A2 E3 D3 G2 A2 G2'), B = racines('G2 E3 G2 A2 E3 D3 A2 G2');
-      const flute = { table: FLUTE, att: 0.06, rel: 0.18, vib: 0.003, vibV: 0.008, vf: 5.2, souffle: 0.03 };
-      glisse(mix, c, sr, 62, 67, 7, 0, 0.05);
-      await chante(mix, sr, `D5:1 E5:1 G5:2v E5:1 D5:1 B4:2 A4:1 B4:1 D5:1 E5:1 D5:4v
-        G5:1 A5:1 B5:2v A5:1 G5:1 E5:2 D5:1 E5:1 G5:1 E5:1 D5:3 -:1
-        B4:1 D5:1 E5:2 G5:1.5 E5:.5 D5:2 B4:1 A4:1 G4:1 A4:1 B4:4v
-        D5:1 B4:1 A4:2 G4:1 A4:1 B4:1 D5:1 E5:1 D5:1 B4:1 A4:1 G4:4v`, beat, 0, { ...flute, gain: 0.15, pan: 0.1, appui: true });
-      arpege(mix, c, sr, A, 4 * beat, beat, 0, [[0, 0, 1], [7, 1.5, 0.47], [12, 2.5, 0.37]], 0.15);
-      await nappes(mix, sr, A, 4 * beat, 0.016);
-      // Le milieu : le guzheng chante, l'orgue à bouche tient les accords, la flûte répond dans les silences
-      await pince(mix, c, sr, `B4:1 D5:1 E5:1 D5:1 B4:2 A4:2 G4:1 A4:1 B4:1 D5:1 E5:4v
-        B4:1 A4:1 G4:1 E4:1 D4:2 E4:2 G4:1 A4:1 B4:1 A4:1 G4:4v`, beat, B0, { gain: 0.4, pan: -0.1, bright: 0.35 });
-      await chante(mix, sr, '-:12 G5:1 A5:1 B5:2v -:12 D5:1 E5:1 D5:2v', beat, B0, { ...flute, gain: 0.11, pan: 0.25, rel: 0.3 });
-      arpege(mix, c, sr, B, 4 * beat, beat, B0, [[0, 0, 1], [7, 2, 0.5]], 0.15);
-      await accords(mix, sr, B, 4 * beat, B0, 0.025);
-      const pl = frappe(sr, hzOf(note('A6')), 2, PENGLING);
-      for (const b of [0, 64, 80]) add(mix, pl, at(sr, b * beat), 0.025, 0.4);
-    });
+// bpm ; accords (la nappe ; le premier son est la basse) ; nappe, basse : volumes ; jeu : accompagnement ; voix ; epars ; fond
+export const PIECES = {
+  // 筝 Ré, 4 temps : une berceuse de jardin, la flûte droite répond à la cithare
+  guzheng: {
+    bpm: 54, nappe: 0.2, basse: 0.5,
+    accords: 'D3 A3 E4 F#4:4 | B2 F#3 A3 D4:4 | G2 D3 B3 F#4:4 | A2 E3 B3 E4:4 | D3 A3 E4 F#4:4 | B2 F#3 A3 D4:4 | G2 D3 A3 B3:4 | A2 E3 B3 E4:4 | B2 F#3 A3 D4:4 | G2 D3 B3 F#4:4 | F#2 D3 A3 E4:4 | E3 B3 D4 G4:4 | G2 D3 B3 F#4:4 | A2 E3 B3 D4:4 | D3 A3 E4 F#4:8',
+    jeu: { son: 'zheng', dessin: '- 1 2 3 - 2 3 2', pas: 0.5, gain: 0.3, pan: -0.25 },
+    voix: [
+      { son: 'zheng', gain: 1.1, pan: 0.1, notes: 'A4:3 F#4:1 | E4:2 F#4:2 | D4:4v | -:4 | A4:3 B4:1 | D5:2 B4:2 | A4:4v | -:4 | B4:2 D5:2 | B4:1 A4:1 F#4:2 | A4:3 F#4:1 | E4:4b | D4:2 E4:1 F#4:1 | E4:2 B3:2 | D4:4v | -:4' },
+      { son: 'xiao', gain: 0.42, pan: -0.3, notes: '-:12 | B3:1 D4:1 E4:2 | -:12 | B3:1 E4:1 F#4:2 | -:20 | F#4:2 E4:2 | D4:4 | -:4' },
+    ],
   },
-
-  // 古琴 Clair de lune : la cithare des lettrés, grave et rare, ses notes glissées et ses harmoniques (泛音) ;
-  // au milieu, la flûte droite (箫) chante à son tour, voilée (do, gamme gōng)
-  async guqin(ac) {
-    const beat = 60 / 52, B0 = 48 * beat;
-    return boucle(ac, 80 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr), pur = memo(m => frappe(sr, hzOf(m), 3, HARMONIQUE));
-      await pince(mix, c, sr, `G3:2 A3:1 C4:1 D4:3v C4:1 A3:2b G3:2 E3:4v
-        C4:1 D4:1 E4:2 G4:2v E4:1 D4:1 C4:2 A3:1 C4:1 D4:4v
-        E4:1 D4:1 C4:2b A3:2 G3:1 A3:1 C4:3v D4:1 C4:4v`, beat, 0, { gain: 0.34, pan: 0.05, bright: 0.16, long: d => Math.max(3.5, d + 2) });
-      for (const [b, n] of [[13, 'G5'], [14.5, 'C6'], [29, 'D5'], [30.5, 'A5'], [45, 'G5'], [46.5, 'C6'], [62, 'E5'], [63.5, 'G5'], [77, 'C6']]) add(mix, pur(note(n)), at(sr, b * beat), 0.08, 0.25);
-      // Les cordes graves à vide, qui résonnent longtemps
-      for (const [b, n] of [[0, 'C2'], [8, 'G2'], [16, 'C2'], [24, 'G2'], [32, 'A2'], [40, 'C2']]) add(mix, c(note(n), 6, 0.12, b), at(sr, b * beat), 0.17, -0.2);
-      await nappes(mix, sr, racines('C3 G2 C3 G2 A2 C3'), 8 * beat, 0.01);
-      // Le milieu : le 箫 chante ; le guqin ne pose plus que ses basses
-      await chante(mix, sr, `E4:2 G4:1 A4:1 G4:3v E4:1 D4:2 C4:2 D4:4v
-        E4:1 G4:1 A4:2 C5:2v A4:1 G4:1 E4:2 D4:2 C4:4v`, beat, B0, { table: XIAO, gain: 0.055, pan: -0.15, att: 0.12, rel: 0.3, vibV: 0.007, vf: 4.8, souffle: 0.07, glisse: true });
-      racines('A2 C3 G2 G2 A2 A2 C3 C2').forEach((m, k) => add(mix, c(m, 5, 0.12, k), at(sr, B0 + k * 4 * beat), 0.13, 0.15));
-      await nappes(mix, sr, racines('A2 G2 A2 C3'), 8 * beat, 0.01, [12, 19], B0);
-    });
+  // 笛 Sol, 4 temps très lents : la flûte plane sur de longs accords, quelques gouttes de harpe
+  dizi: {
+    bpm: 48, nappe: 0.34, basse: 0.35,
+    accords: 'G2 D3 A3 B3:8 | E3 B3 D4 G4:8 | C3 G3 B3 E4:8 | D3 A3 E4 G4:8 | G2 D3 B3 E4:8 | E3 B3 D4 A4:8 | C3 G3 D4 E4:8 | G2 D3 A3 B3:8',
+    jeu: { son: 'harpe', dessin: '- - 2 - - 3 - -', pas: 1, gain: 0.35, pan: 0.3 },
+    voix: [{ son: 'dizi', gain: 0.8, pan: -0.1, notes: 'D5:3 B4:1 A4:4v | B4:2 G4:2 E4:4 | -:2 G4:2 A4:1 B4:1 D5:2 | B4:2 A4:5v -:1 | D5:3 E5:1 D5:2 B4:2 | A4:2 G4:2 E4:4v | G4:3 A4:1 E4:2 D4:2 | G4:6v -:2' }],
+    fond: { grave: 90, aigu: 420, gain: 0.05, cycle: 21 },
   },
-
-  // 琵琶 Pétales au vent : le luth en poire, ses notes égrenées et ses trémolos (轮指) ; au milieu, le ruan (阮),
-  // luth rond et grave, prend l'air, le pipa trémole au-dessus et un tambour bat doucement (la, gamme yǔ)
-  async pipa(ac) {
-    const beat = 60 / 70, B0 = 64 * beat;
-    return boucle(ac, 96 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr), A = racines('A2 C3 D3 A2 C3 G2 D3 A2 A2 C3 D3 G2 D3 C3 G2 A2'), B = racines('A2 C3 G2 A2 D3 A2 G2 A2');
-      // Le balayage (扫弦) qui ouvre la pièce : les cordes frappées d'un seul geste
-      racines('A3 E4 A4 C5 E5').forEach((m, k) => add(mix, c(m, 2.5, 0.5, k), at(sr, 0.035 * k), 0.09, 0.1 - k * 0.03));
-      await pince(mix, c, sr, `A4:1 C5:1 D5:1 E5:1 G5:2t E5:2 D5:1 E5:1 C5:1 D5:1 A4:4t
-        E5:1 G5:1 A5:2t G5:1 E5:1 D5:2 C5:1 D5:1 E5:1 G5:1 E5:4t
-        A5:1 G5:1 E5:1 D5:1 E5:2t C5:2 D5:1 C5:1 A4:1 G4:1 A4:2 C5:2t
-        D5:1 E5:1 G5:1 E5:1 D5:2t C5:2 A4:1 C5:1 D5:1 C5:1 A4:4t`, beat, 0, { gain: 0.17, pan: 0.1, bright: 0.48, long: d => Math.min(3, d + 1.2) });
-      arpege(mix, c, sr, A, 4 * beat, beat, 0, [[0, 0, 1], [7, 2, 0.47]], 0.15, -0.3, 0.3);
-      await nappes(mix, sr, A, 4 * beat, 0.013);
-      await pince(mix, c, sr, `A3:1 C4:1 D4:2 E4:1 G4:1 E4:2 D4:1 C4:1 A3:2 G3:2 A3:2
-        D4:1 C4:1 A3:2 G3:1 A3:1 C4:2 D4:1 C4:1 A3:1 G3:1 A3:4t`, beat, B0, { gain: 0.18, pan: -0.1, bright: 0.22, long: d => Math.min(3.5, d + 1.5) });
-      await pince(mix, c, sr, '-:6 E5:2t -:6 C5:2t -:6 D5:2t -:4 E5:4t', beat, B0, { gain: 0.12, pan: 0.3, bright: 0.45 });
-      const dum = frappe(sr, 82, 0.8, TAMBOUR);
-      for (let b = 0; b < 32; b += 2) add(mix, dum, at(sr, B0 + b * beat), b % 4 ? 0.06 : 0.12, -0.05);
-      await nappes(mix, sr, B, 4 * beat, 0.013, [12, 19], B0);
-    });
+  // 雨 La mineur, 3 temps : une valse au bord de la fenêtre, la pluie fine derrière
+  pluie: {
+    bpm: 56, nappe: 0.2, basse: 0.45,
+    accords: 'A2 E3 G3 C4:3 | F2 C3 A3 E4:3 | C3 G3 D4 E4:3 | G2 D3 A3 B3:3 | A2 E3 G3 C4:3 | F2 C3 A3 E4:3 | D3 A3 C4 F4:3 | E3 B3 D4 G4:3 | A2 E3 G3 C4:3 | F2 C3 A3 C4:3 | C3 G3 D4 E4:3 | G2 D3 B3 D4:3 | F2 C3 A3 E4:3 | C3 G3 B3 E4:3 | D3 A3 C4 E4:3 | E3 G3 B3 D4:3 | F2 C3 A3 E4:3 | D3 A3 C4 F4:3 | C3 G3 B3 E4:3 | G2 D3 A3 D4:3 | D3 A3 C4 F4:3 | F2 C3 G3 A3:3 | A2 E3 G3 C4:6',
+    jeu: { son: 'harpe', dessin: '- 2 3', pas: 1, gain: 0.34, pan: -0.3 },
+    voix: [{ son: 'ruan', gain: 1, pan: 0.12, notes: 'E4:2 G4:1 | A4:3 | G4:2 E4:1 | D4:3 | C4:2 D4:1 | E4:3 | D4:1 C4:1 A3:1 | B3:3v | E4:2 G4:1 | A4:2 C5:1 | G4:3 | -:3 | A4:2 G4:1 | E4:2 D4:1 | C4:1 D4:2 | E4:3v | C5:3 | A4:2 G4:1 | E4:3 | G4:2 E4:1 | D4:3 | C4:2 D4:1 | A3:3v | -:3' }],
+    epars: { son: 'harmonique', notes: 'E5 A5 C5 G5', pas: 5, gain: 0.16 },
+    fond: { grave: 500, aigu: 2200, gain: 0.05 },
   },
-
-  // 编钟 Le temple des nuages : cloches de bronze, une grande cloche au loin, le poisson de bois des moines ;
-  // au milieu, de petites cloches répondent plus haut, deux bols chantent et les moines murmurent (fa, gamme gōng)
-  async cloches(ac) {
-    const beat = 60 / 40, B0 = 40 * beat;
-    return boucle(ac, 64 * beat, async (mix, fond, sr) => {
-      await tinte(mix, sr, 'F4:2 C5:2 A4:3 G4:1 F4:2 D4:2 C4:4 D4:2 F4:2 G4:2 A4:2 C5:3 A4:1 G4:4 A4:2 G4:2 F4:4', beat, 0, { parts: CLOCHE, dur: 7, gain: 0.11, ecart: 0.25 });
-      const grosse = frappe(sr, hzOf(41), 10, GROSSE_CLOCHE);
-      for (const b of [0, 20, 42]) add(mix, grosse, at(sr, b * beat), 0.09, -0.1);
-      // Le muyu : un « toc » de bois à chaque temps, doux
-      const bois = frappe(sr, 620, 0.3, BOIS, 0.001);
-      for (let b = 8; b < 60; b++) if (b < 32 || b >= 44) add(mix, bois, at(sr, b * beat), b % 4 ? 0.035 : 0.055, -0.45);
-      await nappes(mix, sr, racines('F2 F2 C3 F2 F2 F2 C3 F2'), 8 * beat, 0.022, [0, 7, 12]);
-      await tinte(mix, sr, 'A5:1 C6:1 D6:2 C6:1 A5:1 G5:2 F5:2 G5:2 A5:4 C6:2 D6:2 F5:4', beat, B0, { parts: CLOCHE, dur: 4, gain: 0.055, pan: 0.3, ecart: 0.2 });
-      for (const [b, n, pan] of [[40, 'F3', -0.3], [52, 'C4', 0.3]]) add(mix, battue(sr, hzOf(note(n)), 9, BOL, 0.004, 0.003), at(sr, b * beat), 0.07, pan);
-      for (const [n, g, pan] of [['F2', 0.05, -0.15], ['C3', 0.03, 0.15]]) add(mix, tenue(sr, hzOf(note(n)), 24 * beat + 2, { table: CHANT, att: 4, rel: 6, vib: 0.002, vf: 3.8, souffle: 0.01, seed: 7 }), at(sr, B0), g, pan);
-    });
+  // 灯 Fa, 6 temps : une berceuse de boîte à musique, douce comme une veilleuse
+  lanternes: {
+    bpm: 92, nappe: 0.2, basse: 0.4,
+    accords: 'F2 C3 A3 G4:6 | Bb2 F3 D4 A4:6 | A2 F3 C4 G4:6 | D3 A3 C4 F4:6 | Bb2 F3 D4 F4:6 | F2 C3 A3 E4:6 | C3 G3 D4 F4:6 | C3 G3 D4 E4:6 | Bb2 F3 C4 D4:6 | A2 E3 C4 G4:6 | D3 A3 C4 F4:6 | G2 D3 Bb3 F4:6 | Bb2 F3 A3 D4:6 | C3 G3 Bb3 D4:6 | F2 C3 A3 G4:12',
+    jeu: { son: 'harpe', dessin: '0 1 2 - 2 1', pas: 1, gain: 0.26, pan: -0.25 },
+    voix: [
+      { son: 'boite', gain: 0.85, pan: 0.15, notes: 'A4:3 C5:3 | D5:4 C5:2 | A4:3 G4:3 | A4:6 | F4:3 G4:3 | A4:4 C5:2 | G4:6 | -:6 | D5:3 C5:3 | A4:4 G4:2 | F4:3 A4:3 | G4:6 | D4:3 F4:3 | G4:4 A4:2 | F4:6 | -:6' },
+      { son: 'sheng', gain: 0.26, pan: -0.3, notes: '-:36 | C4:6 | D4:4 E4:2 | F4:6 | E4:6 | D4:6 | D4:6 | F4:6 | E4:6 | F4:6 | -:6' },
+    ],
   },
-
-  // 雨 Pluie sur les tuiles : la pluie tombe sur le toit du pavillon, un kalimba égrène ses notes ; au milieu,
-  // un guzheng reprend l'air plus bas, le kalimba lui répond, et le tonnerre roule une fois au loin (mi, gamme gōng)
-  async pluie(ac) {
-    const beat = 60 / 56, B0 = 56 * beat;
-    return boucle(ac, 88 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr), kal = { parts: KALIMBA, dur: 2.6, att: 0.001, ecart: 0.15 };
-      await tinte(mix, sr, `B4:1 E5:1 F#5:1 G#5:1 B5:2 G#5:2 F#5:1 E5:1 C#5:1 E5:1 B4:4
-        E5:1 G#5:1 B5:1 C#6:1 B5:2 F#5:2 G#5:1 F#5:1 E5:1 C#5:1 E5:4
-        -:4 C#5:1 E5:1 F#5:2 G#5:1 F#5:1 E5:1 C#5:1 B4:2 C#5:2 E5:4 -:4`, beat, 0, { ...kal, gain: 0.12 });
-      for (let bar = 0; bar < 14; bar += 2) add(mix, frappe(sr, hzOf(bar % 4 ? 47 : 52), 3, [[1, 1, 1.4], [2, 0.1, 0.4]], 0.001), at(sr, bar * 4 * beat), 0.1, -0.2);
-      await pince(mix, c, sr, `E4:2 F#4:1 G#4:1 B4:2 G#4:2 F#4:1 E4:1 C#4:2 E4:4
-        G#4:1 B4:1 C#5:2 B4:1 G#4:1 F#4:2 E4:1 F#4:1 G#4:2 B3:2 E4:2`, beat, B0, { gain: 0.35, pan: -0.15, bright: 0.3, long: d => Math.min(3.5, d + 1.4) });
-      await tinte(mix, sr, '-:6 B5:1 G#5:1 -:6 E5:1 F#5:1 -:6 C#6:1 B5:1 -:4 G#5:1 E5:1 -:2', beat, B0, { ...kal, gain: 0.12, pan: 0.25 });
-      await nappes(mix, sr, racines('E3 C#3 B2 E3 C#3 B2 E3 E3'), 4 * beat, 0.016, [12, 19], B0);
-      add(mix, grondement(sr, 7, 24), at(sr, B0 + 2 * beat), 0.06, -0.2);
-      // La pluie : un souffle serré qui ondule, d'un côté puis de l'autre
-      const [L, R] = fond, rl = rnd(21), rr = rnd(22);
-      let a = 0, b = 0, a2 = 0, b2 = 0;
-      for (let k = 0; k < L.length; k++) {
-        const t = k / sr, vague = 0.8 + 0.2 * Math.sin(t * 0.31) * Math.sin(t * 0.13 + 1);
-        a += (rl() * 2 - 1 - a) * 0.3; b += (a - b) * 0.04; a2 += (rr() * 2 - 1 - a2) * 0.3; b2 += (a2 - b2) * 0.04;
-        L[k] += (a - b) * 0.03 * vague; R[k] += (a2 - b2) * 0.03 * vague;
-        if (k % (sr * 4) === 0) await pause();
-      }
-      // Les gouttes : un crépitement fin, et de grosses gouttes qui tombent des tuiles (« plic »)
-      const r = rnd(23);
-      for (let t = 0; t < L.length / sr - 0.1; t += 0.03 + r() * 0.09) add(fond, goutte(sr, 2600 + r() * 3200), at(sr, t), 0.003 + r() * 0.004, r() * 1.6 - 0.8);
-      for (let t = r(); t < L.length / sr - 0.1; t += 0.5 + r() * 1.4) add(fond, goutte(sr, 900 + r() * 700), at(sr, t), 0.02 + r() * 0.02, r() * 1.2 - 0.6);
-    });
+  // 琶 Do, 4 temps : des motifs qui descendent, comme des pétales
+  pipa: {
+    bpm: 60, nappe: 0.22, basse: 0.4,
+    accords: 'C3 G3 D4 E4:4 | A2 E3 G3 C4:4 | F2 C3 A3 E4:4 | G2 D3 A3 D4:4 | C3 G3 D4 E4:4 | A2 E3 G3 D4:4 | F2 C3 G3 A3:4 | G2 D3 A3 B3:4 | A2 E3 G3 C4:4 | E3 G3 B3 D4:4 | F2 C3 A3 E4:4 | C3 G3 D4 E4:4 | D3 A3 C4 F4:4 | G2 D3 F3 C4:4 | C3 G3 D4 E4:8',
+    jeu: { son: 'harpe', dessin: '- - 3 2 - 1 - -', pas: 0.5, gain: 0.28, pan: 0.3 },
+    voix: [
+      { son: 'pipa', gain: 1, pan: -0.1, notes: 'G5:1 E5:1 D5:2 | C5:3 -:1 | A4:1 G4:1 E4:2 | G4:4v | E5:1 D5:1 C5:2 | A4:3 -:1 | C5:1 A4:1 G4:2 | D4:4v | A4:2 C5:2 | D5:1 E5:1 D5:2 | C5:1 A4:1 G4:2 | E4:4v | F4:1 A4:1 D5:2 | C5:1 A4:1 G4:2 | E4:1 D4:1 C4:2v | -:4' },
+      { son: 'xiao', gain: 0.32, pan: 0.35, notes: '-:12 | D4:2 E4:2 | -:12 | A3:2 B3:2 | C4:4 | B3:4 | A3:4 | G3:4 | -:16' },
+    ],
   },
-
-  // 灯笼 Nuit des lanternes : une berceuse de boîte à musique, à trois temps ; au second couplet, une flûte droite
-  // chante une ligne lente en dessous (do, gamme gōng)
-  async lanternes(ac) {
-    const beat = 60 / 84, L = [
-      'E5:1 G5:1 A5:1 G5:2 E5:1 D5:1 E5:1 G5:1 E5:3', 'C5:1 D5:1 E5:1 G5:2 A5:1 G5:1 E5:1 D5:1 C5:3',
-      'A5:1 C6:1 A5:1 G5:2 E5:1 G5:1 A5:1 G5:1 E5:2 D5:1', 'E5:1 G5:1 E5:1 D5:2 C5:1 D5:1 E5:1 D5:1 C5:3',
-      'A5:1 G5:1 E5:1 D5:2 E5:1 G5:1 A5:1 C6:1 A5:3', 'G5:1 E5:1 D5:1 C5:2 D5:1 E5:1 D5:1 C5:1 D5:3'];
-    const roots = racines('C4 A3 G3 C4 C4 G3 G3 C4 A3 C4 G3 C4 C4 G3 G3 C4 A3 D4 C4 A3 G3 C4 C4 G3');
-    const tous = [...roots, ...roots.slice(0, 8), ...roots.slice(16)], V2 = 72 * beat;
-    return boucle(ac, tous.length * 3 * beat, async (mix, fond, sr) => {
-      const boite = { parts: BOITE, dur: 2.4, ecart: 0 };
-      await tinte(mix, sr, L.join(' '), beat, 0, { ...boite, gain: 0.11, pan: 0.15 });
-      await tinte(mix, sr, [L[0], L[1], L[4], L[5]].join(' '), beat, V2, { ...boite, gain: 0.095, pan: 0.2 });
-      await chante(mix, sr, 'E4:6 D4:3 E4:3 G4:6 D4:3 C4:3 E4:3 A4:3 G4:3 E4:3 D4:6 E4:3 D4:3', beat, V2, { table: XIAO, gain: 0.08, pan: -0.2, att: 0.3, rel: 0.5, vibV: 0.006, vf: 4.6, souffle: 0.06 });
-      add(mix, frappe(sr, hzOf(note('A6')), 2, PENGLING), at(sr, V2), 0.02, 0.4);
-      // La main gauche : la basse sur le premier temps, puis la quinte et l'octave
-      const bas = memo(m => frappe(sr, hzOf(m), 2, BOITE));
-      tous.forEach((m, bar) => {
-        const t = bar * 3 * beat;
-        add(mix, bas(m), at(sr, t), 0.085, -0.2);
-        add(mix, bas(m + 7), at(sr, t + beat), 0.045, -0.1);
-        add(mix, bas(m + 12), at(sr, t + 2 * beat), 0.04, -0.1);
-      });
-      await nappes(mix, sr, tous.filter((_, i) => i % 2 === 0).map(m => m - 12), 6 * beat, 0.011);
-    });
+  // 琴 La, très libre : la cithare des lettrés seule sous la lune, ses glissés et ses harmoniques
+  guqin: {
+    bpm: 44, nappe: 0.14, basse: 0,
+    accords: 'D3 A3 F#4:8 | B2 F#3 D4:8 | E3 B3 A4:8 | A2 E3 B3 E4:8 | D3 A3 E4 F#4:8 | G2 D3 B3 F#4:8 | A2 E3 D4:8',
+    voix: [
+      { son: 'qin', gain: 1.15, pan: 0, notes: 'D3:2 A3:4v F#3:2 | B2:2 D3:1 F#3:3v -:2 | E3:1 F#3:1 A3:4v B3:2 | A3:2 E3:4v -:2 | D3:1 A3:1 D4:4v B3:2 | A3:2 F#3:1 D3:3b -:2 | E3:2 A2:4v -:2' },
+      { son: 'harmonique', gain: 0.38, pan: 0.35, notes: '-:14 F#4:1 A4:1 | -:14 E4:1 B4:1 | -:14 D5:1 A4:1 | -:4 E5:2 A4:2' },
+    ],
   },
-
-  // 二胡 Le vieux pont : le violon à deux cordes chante en glissant d'une note à l'autre, un yangqin l'accompagne ;
-  // au milieu, le yangqin reprend l'air de ses petits marteaux et l'erhu lui répond (si, gamme yǔ)
-  async erhu(ac) {
-    const beat = 60 / 58, B0 = 64 * beat;
-    return boucle(ac, 96 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr), A = racines('B2 A2 D3 B2 D3 E3 B2 A2 B2 E3 A2 D3 E3 D3 A2 B2'), B = racines('B2 D3 A2 E3 D3 A2 E3 B2');
-      const erhu = { table: ERHU, att: 0.1, rel: 0.2, vib: 0.006, vibV: 0.012, vf: 5.6, souffle: 0.018, glisse: true };
-      await chante(mix, sr, `F#4:1 A4:1 B4:2v A4:1 F#4:1 E4:2 D4:1 E4:1 F#4:1 A4:1 B4:4v
-        D5:1 E5:1 F#5:2v E5:1 D5:1 B4:2 A4:1 B4:1 D5:1 B4:1 A4:4v
-        B4:1 A4:1 F#4:2 E4:1.5 F#4:.5 A4:2 B4:1 A4:1 F#4:1 E4:1 D4:2 E4:2
-        F#4:1 A4:1 B4:1 D5:1 E5:2v D5:1 B4:1 A4:1 F#4:1 E4:1 F#4:1 B3:4v`, beat, 0, { ...erhu, gain: 0.075, pan: 0.05 });
-      arpege(mix, c, sr, A, 4 * beat, beat, 0, [[0, 0, 1], [7, 1, 0.55], [12, 2, 0.55], [7, 3, 0.45]], 0.09, 0.3, 0.38);
-      await nappes(mix, sr, A, 4 * beat, 0.013);
-      await tinte(mix, sr, `B4:1 D5:1 E5:1 F#5:1 A5:2t F#5:2 E5:1 D5:1 B4:1 D5:1 E5:4t
-        F#5:1 E5:1 D5:1 B4:1 A4:2t B4:2 D5:1 E5:1 D5:1 A4:1 B4:4t`, beat, B0, { parts: YANGQIN, dur: 2.2, gain: 0.08, pan: 0.15, double: 0.0025 });
-      await chante(mix, sr, '-:11 D5:1 E5:4v -:11 E4:1 F#4:2 B3:2', beat, B0, { ...erhu, gain: 0.065, pan: -0.15 });
-      arpege(mix, c, sr, B, 4 * beat, beat, B0, [[0, 0, 1], [7, 2, 0.5]], 0.09, -0.25, 0.3);
-      await nappes(mix, sr, B, 4 * beat, 0.013, [12, 19], B0);
-    });
+  // 钟 Mi mineur, sans presque de mélodie : grandes cloches à la mailloche, brume de voix
+  cloches: {
+    bpm: 42, nappe: 0.36, basse: 0,
+    accords: 'E3 B3 G4 D5:8 | C4 G4 B4 E5:8 | A3 E4 G4 B4:8 | B3 F#4 A4 D5:8 | E3 B3 G4 A4:8 | C4 G4 D5 E5:8 | D4 A4 E5:8',
+    voix: [
+      { son: 'cloche', gain: 0.85, pan: -0.15, notes: 'E4:8 | -:4 B4:4 | A4:8 | -:8 | E4:8 | -:4 G4:4 | D4:8' },
+      { son: 'xiao', gain: 0.42, pan: 0.3, notes: '-:8 | -:2 B3:2 D4:1 E4:3v | D4:2 B3:6 | -:8 | -:2 G4:2 E4:4v | D4:2 E4:1 B3:5 | A3:6v -:2' },
+    ],
+    epars: { son: 'bol', notes: 'E4 B4 D4', pas: 9, gain: 0.22 },
   },
-
-  // 埙 Vent des dunes : l'ocarina de terre cuite, le vent sur le sable, les clochettes d'une caravane ; au milieu,
-  // un tambour bat comme un cœur et un luth grave pose ses basses (la, gamme yǔ)
-  async xun(ac) {
-    const beat = 60 / 50, B0 = 48 * beat, total = 80 * beat;
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const c = cordes(sr), xun = { table: XUN, att: 0.14, rel: 0.35, vib: 0.003, vibV: 0.006, vf: 4.5, souffle: 0.08 };
-      await chante(mix, sr, `A3:2 C4:2 D4:3v E4:1 C4:2 A3:2 G3:4v
-        A3:1 C4:1 D4:2 E4:2 G4:2v E4:1 D4:1 C4:2 D4:4v
-        E4:2 D4:1 C4:1 A3:2 C4:2 D4:1 C4:1 G3:2 A3:4v`, beat, 0, { ...xun, gain: 0.2 });
-      await chante(mix, sr, `E4:2 G4:2 A4:3v G4:1 E4:2 D4:2 E4:4v
-        C4:1 D4:1 E4:2 D4:2 C4:1 A3:1 G3:2 C4:2 A3:4v`, beat, B0, { ...xun, gain: 0.18 });
-      grappes(mix, sr, total, 31, { sons: racines('A6 C7 E7 G6').map(m => frappe(sr, hzOf(m), 1, GRELOT)), pas: 5, saut: 4, max: 4, gain: 0.018, ecartT: 0.16 });
-      await nappes(mix, sr, racines('A2 A2 G2 A2 A2 A2 A2 C3 G2 A2'), 8 * beat, 0.02, [0, 7]);
-      const dum = frappe(sr, 70, 0.9, TAMBOUR);
-      for (let b = 0; b < 32; b += 4) { add(mix, dum, at(sr, B0 + b * beat), 0.1, 0); add(mix, dum, at(sr, B0 + (b + 0.4) * beat), 0.06, 0); }
-      racines('A2 C3 A2 E3 C3 A2 G2 A2').forEach((m, k) => add(mix, c(m, 4, 0.2, k), at(sr, B0 + k * 4 * beat), 0.12, -0.2));
-      await vent(fond, sr, { fc: 380, gain: 0.014, seed: 32 });
-    });
+  // 胡 Ré mineur, 4 temps : la vièle chante bas, tout près, sur des cordes qui coulent comme la rivière
+  erhu: {
+    bpm: 52, nappe: 0.18, basse: 0.4,
+    accords: 'D3 A3 C4 F4:4 | Bb2 F3 A3 D4:4 | F2 C3 A3 C4:4 | C3 G3 D4 E4:4 | D3 A3 C4 F4:4 | Bb2 F3 A3 D4:4 | G2 D3 Bb3 F4:4 | A2 E3 G3 D4:4 | Bb2 F3 A3 D4:4 | F2 C3 A3 G4:4 | G2 D3 Bb3 D4:4 | D3 A3 C4 F4:4 | Bb2 F3 A3 C4:4 | C3 G3 Bb3 D4:4 | D3 A3 C4 F4:8',
+    jeu: { son: 'zheng', dessin: '0 1 2 3 2 1 2 1', pas: 0.5, gain: 0.26, pan: 0.3 },
+    voix: [{ son: 'erhu', gain: 0.78, pan: -0.08, notes: 'A3:3 C4:1 | D4:4v | F4:2 D4:1 C4:1 | D4:3v -:1 | A4:3 G4:1 | F4:2 D4:2v | G4:1 F4:1 D4:2 | C4:3v -:1 | D4:2 F4:2 | G4:2 A4:2v | C5:1 A4:1 G4:2 | F4:3v -:1 | D4:1 F4:1 G4:2 | F4:1 D4:1 C4:2 | D4:4v | -:4' }],
   },
-
-  // 箫 Forêt de bambous : la flûte droite, grave et soufflée, sur un guzheng qui égrène ; les tiges de bambou
-  // s'entrechoquent dans le vent et les feuilles froissent (ré, gamme zhǐ)
-  async xiao(ac) {
-    const beat = 60 / 52, total = 68 * beat;
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const c = cordes(sr), roots = racines('D3 D3 D3 G2 A2 G2 E3 E3 A2 G2 D3 G2 E3 E3 A2 G2 D3');
-      glisse(mix, c, sr, 62, 67, 8, 0, 0.045);
-      await chante(mix, sr, `D4:2 E4:1 G4:1 A4:3v G4:1 E4:2 D4:2 E4:4v
-        G4:1 A4:1 B4:2 D5:2v B4:1 A4:1 G4:2 E4:2 A4:4v
-        B4:1 D5:1 E5:2v D5:1 B4:1 A4:2 G4:1 A4:1 B4:2 A4:4v
-        G4:1 E4:1 D4:2 E4:1 G4:1 A4:2 G4:1 E4:1 D4:4v -:2`, beat, 4 * beat, { table: XIAO, gain: 0.11, att: 0.12, rel: 0.3, vibV: 0.008, vf: 4.6, souffle: 0.08, glisse: true });
-      arpege(mix, c, sr, roots, 4 * beat, beat, 0, [[0, 0, 1], [7, 1, 0.5], [12, 2, 0.45], [14, 3, 0.35]], 0.12, -0.3, 0.25);
-      await nappes(mix, sr, roots.filter((_, i) => i % 2 === 0), 8 * beat, 0.009);
-      grappes(mix, sr, total, 41, { sons: [300, 355, 410, 465, 520].map(f => frappe(sr, f, 0.5, BAMBOU, 0.001)), pas: 2.5, saut: 5, max: 4, gain: 0.03, ecartT: 0.12 });
-      await vent(fond, sr, { fc: 1900, gain: 0.0045, seed: 42, q: 0.6 });
-    });
+  // 埙 Sol mineur, 5 temps : l'ocarina de terre dans le vent, un tambour très loin
+  xun: {
+    bpm: 48, nappe: 0.26, basse: 0,
+    accords: 'G2 D3 Bb3:10 | Eb3 Bb3 D4:10 | F2 C3 A3:10 | G2 D3 F3 Bb3:10 | C3 G3 Bb3 Eb4:10 | G2 D3 C4:10',
+    voix: [
+      { son: 'xun', gain: 0.85, pan: 0.05, notes: 'G3:3 Bb3:2 | C4:4v -:1 | D4:2 C4:1 Bb3:2 | G3:4v -:1 | F3:2 G3:1 A3:2 | C4:4v -:1 | D4:3 F4:2 | D4:4v -:1 | Eb4:2 D4:1 C4:2 | Bb3:4v -:1 | C4:1 Bb3:1 F3:3 | G3:4v -:1' },
+      { son: 'peau', gain: 0.4, pan: -0.2, notes: 'G2:3 D2:2 | -:5 | G2:3 D2:2 | -:5 | F2:3 C2:2 | -:5 | G2:3 D2:2 | -:5 | C3:3 G2:2 | -:5 | G2:3 D2:2 | -:5' },
+    ],
+    fond: { grave: 120, aigu: 520, gain: 0.16, cycle: 12.5 },
   },
-
-  // 笙 Aube sur les rizières : l'orgue à bouche tient ses accords comme un chœur, la flûte de bambou chante
-  // au-dessus, le guzheng pose ses basses et les oiseaux s'éveillent (do, gamme gōng)
-  async sheng(ac) {
-    const beat = 1, total = 80 * beat, roots = racines('C3 A2 C3 A2 G2 C3 C3 G2 A2 G2 A2 G2 C3 D3 C3 A2 G2 C3 A2 G2');
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const c = cordes(sr);
-      await accords(mix, sr, roots, 4 * beat, 0, 0.055);
-      await chante(mix, sr, `E5:2 G5:2 A5:3 G5:1 D5:2 E5:1 D5:1 C5:4v
-        E5:1 G5:1 A5:2 G5:2 D5:2 E5:1 D5:1 C5:2 D5:4v
-        C6:2 A5:2 G5:2 A5:1 G5:1 E5:2 G5:2 A5:4v
-        G5:1 E5:1 D5:2 C5:2 E5:2 D5:3 E5:1 C5:4v`, beat, 8 * beat, { table: FLUTE, gain: 0.12, pan: 0.15, att: 0.06, rel: 0.2, vibV: 0.008, vf: 5.2, souffle: 0.03, appui: true });
-      arpege(mix, c, sr, roots, 4 * beat, beat, 0, [[0, 0, 1], [7, 1.5, 0.5], [12, 2.5, 0.4]], 0.08, -0.3, 0.25);
-      oiseaux(mix, sr, total, 51, 0.014);
-      await vent(fond, sr, { fc: 600, gain: 0.004, seed: 52 });
-    });
+  // 箫 Si bémol, 4 temps : deux flûtes en écho parmi les tiges, un bambou qui heurte de loin en loin
+  xiao: {
+    bpm: 54, nappe: 0.24, basse: 0.3,
+    accords: 'Bb2 F3 C4 D4:8 | G2 D3 Bb3 F4:8 | Eb3 Bb3 D4 G4:8 | F2 C3 G3 A3:8 | Bb2 F3 C4 D4:8 | Eb3 Bb3 C4 G4:8 | F2 C3 Eb3 G3:8 | Bb2 F3 C4 D4:8',
+    jeu: { son: 'harpe', dessin: '0 - 1 - 2 - 3 -', pas: 1, gain: 0.3, pan: 0.2 },
+    voix: [
+      { son: 'xiao', gain: 0.85, pan: -0.35, notes: 'D4:2 F4:2 G4:4v | -:4 F4:1 D4:1 C4:2 | Bb3:2 C4:2 D4:4v | -:8 | F4:2 G4:2 Bb4:3 -:1 | -:4 G4:2 F4:2 | D4:2 C4:2 G3:3 -:1 | Bb3:6v -:2' },
+      { son: 'xiao', gain: 0.5, pan: 0.4, notes: '-:4 | D4:2 F4:2 G4:4v | -:4 F4:1 D4:1 C4:2 | Bb3:4v | -:4 | C4:2 D4:2 F4:4v | -:4 F4:2 D4:2 | C4:4 | -:4 Eb4:2 C4:2 | D4:6v -:2' },
+    ],
+    epars: { son: 'bois', notes: 'F4 C4 D4 G4', pas: 6, gain: 0.2 },
+    fond: { grave: 400, aigu: 1500, gain: 0.025, cycle: 14 },
   },
-
-  // 扬琴 Marché du matin : le cymbalum chinois frappé de petits marteaux, vif et clair ; un luth grave, le claquoir
-  // de bois (梆子) sur les contretemps, un tambour et une clochette (ré, gamme gōng)
-  async yangqin(ac) {
-    const beat = 60 / 76, A1 = 'A4:.5 B4:.5 D5:1 E5:1 F#5:1 A5:2t F#5:1 E5:1 D5:1 E5:1 F#5:2 E5:4t',
-      A2 = 'D5:.5 E5:.5 F#5:1 A5:1 B5:1 A5:2t F#5:1 E5:1 D5:1 B4:1 D5:2 A4:4t',
-      B1 = 'B4:1 D5:1 B4:1 A4:1 F#4:2 A4:2 B4:1 D5:1 E5:1 F#5:1 E5:4t',
-      B2 = 'F#5:1 E5:1 D5:1 B4:1 A4:2 B4:1 A4:1 F#4:1 E4:1 F#4:1 A4:1 D5:4t';
-    const roots = racines('D3 D3 B2 A2 D3 B2 B2 A2 B2 D3 E3 A2 B2 D3 D3 D3 D3 D3 B2 A2 D3 B2 B2 A2');
-    return boucle(ac, 96 * beat, async (mix, fond, sr) => {
-      const c = cordes(sr);
-      await tinte(mix, sr, [A1, A2, B1, B2, A1, A2].join(' '), beat, 0, { parts: YANGQIN, dur: 2, gain: 0.12, pan: 0.1, double: 0.0025 });
-      arpege(mix, c, sr, roots, 4 * beat, beat, 0, [[0, 0, 1], [7, 2, 0.55]], 0.12, -0.25, 0.25);
-      await nappes(mix, sr, roots.filter((_, i) => i % 2 === 0), 8 * beat, 0.009);
-      const bang = frappe(sr, 1150, 0.2, BOIS, 0.001), dum = frappe(sr, 95, 0.8, TAMBOUR), pl = frappe(sr, hzOf(note('A6')), 2, PENGLING);
-      for (let b = 17; b < 96; b += 2) add(mix, bang, at(sr, b * beat), b % 4 === 3 ? 0.03 : 0.022, 0.35);
-      for (let b = 0; b < 96; b += 8) add(mix, dum, at(sr, b * beat), 0.08, -0.1);
-      for (const b of [0, 32, 64]) add(mix, pl, at(sr, b * beat), 0.025, 0.4);
-    });
+  // 笙 La, 4 temps : un choral d'orgue à bouche qui se lève comme le jour
+  sheng: {
+    bpm: 50, nappe: 0.3, basse: 0.35,
+    accords: 'A2 E3 B3 C#4:4 | F#2 C#3 A3 E4:4 | D3 A3 C#4 F#4:4 | E3 B3 F#4:4 | A2 E3 C#4 E4:4 | D3 A3 E4 F#4:4 | B2 F#3 A3 D4:4 | E3 B3 D4 F#4:4 | F#2 C#3 A3 C#4:4 | D3 A3 C#4 E4:4 | A2 E3 B3 E4:4 | E3 B3 E4:4 | D3 A3 E4 F#4:4 | E3 A3 B3 D4:4 | A2 E3 B3 C#4:8',
+    voix: [
+      { son: 'sheng', gain: 0.62, pan: -0.1, notes: 'E4:4 | C#4:4 | F#4:4 | E4:4 | A4:4 | F#4:4 | E4:2 D4:2 | B3:4 | C#4:4 | E4:4 | A4:2 B4:2 | E4:4 | F#4:4 | E4:2 B3:2 | C#4:4 | -:4' },
+      { son: 'harmonique', gain: 0.45, pan: 0.3, notes: '-:2 A4:2 | -:4 | -:2 C#5:2 | -:4 | -:2 E5:2 | -:4 | -:2 B4:2 | -:4 | -:2 A4:2 | -:4 | -:2 E5:2 | -:4 | -:2 F#5:2 | -:4 | -:2 E5:2 | -:4' },
+    ],
   },
-
-  // 阮 La maison de thé : le luth rond (阮) chante, un guzheng l'enveloppe de ses arpèges, la flûte droite tient
-  // de longues notes au milieu, et parfois une tasse de porcelaine tinte (ré, gamme yǔ)
-  async ruan(ac) {
-    const beat = 60 / 66, P = {
-      A1: ['D4:1 F4:1 G4:2 A4:1 C5:1 A4:2 G4:1 F4:1 D4:2 C4:2 D4:2', 'D3 F2 G2 D3'],
-      A2: ['F4:1 G4:1 A4:2 C5:1 D5:1 C5:2 A4:1 G4:1 F4:1 G4:1 A4:4t', 'F2 C3 F2 D3'],
-      B1: ['D5:1 C5:1 A4:2 G4:1 A4:1 C5:2 A4:1 G4:1 F4:2 G4:4t', 'D3 C3 F2 C3'],
-      B2: ['A4:1 G4:1 F4:2 D4:1 F4:1 G4:2 A4:1 G4:1 F4:1 C4:1 D4:4t', 'D3 G2 F2 D3'],
-    }, ordre = ['A1', 'A2', 'B1', 'B2', 'A1', 'B2'], total = 96 * beat;
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const c = cordes(sr), roots = racines(ordre.map(k => P[k][1]).join(' '));
-      await pince(mix, c, sr, ordre.map(k => P[k][0]).join(' '), beat, 0, { gain: 0.22, bright: 0.24, long: d => Math.min(3.5, d + 1.6) });
-      arpege(mix, c, sr, roots, 4 * beat, beat, 0, [[0, 0, 1.4], [12, 0.5, 0.8], [19, 1.5, 0.6], [24, 2.5, 0.5]], 0.07, 0.35, 0.32);
-      for (const [b, s] of [[32, 'F4:4 G4:4 A4:4 G4:4 F4:4 D4:4 C4:4 D4:4'], [80, 'F4:4 D4:4 C4:4 D4:4']]) await chante(mix, sr, s, beat, b * beat, { table: XIAO, gain: 0.03, pan: -0.25, att: 0.3, rel: 0.5, vibV: 0.006, souffle: 0.06 });
-      await nappes(mix, sr, roots.filter((_, i) => i % 2 === 0), 8 * beat, 0.008);
-      grappes(mix, sr, total, 61, { sons: [2100, 2270, 2440, 2610].map(f => frappe(sr, f, 0.9, PORCELAINE, 0.001)), pas: 9, saut: 9, max: 2, gain: 0.012, ecartT: 0.14 });
-    });
+  // 扬 Sol, 4 temps : le tympanon aux baguettes de feutre, léger et tranquille
+  yangqin: {
+    bpm: 66, nappe: 0.18, basse: 0.45,
+    accords: 'G2 D3 B3 E4:4 | C3 G3 B3 E4:4 | G2 D3 A3 B3:4 | D3 A3 E4 F#4:4 | E3 B3 D4 G4:4 | C3 G3 D4 E4:4 | A2 E3 G3 C4:4 | D3 A3 C4 E4:4 | G2 D3 B3 E4:4 | B2 F#3 A3 D4:4 | C3 G3 B3 E4:4 | G2 D3 A3 D4:4 | A2 E3 G3 C4:4 | D3 A3 C4 E4:4 | G2 D3 A3 B3:8',
+    jeu: { son: 'tympanon', dessin: '- 2 - 3 - 2 - 1', pas: 0.5, gain: 0.3, pan: -0.3 },
+    voix: [
+      { son: 'tympanon', gain: 0.9, pan: 0.15, notes: 'D4:1 E4:1 G4:2 | B4:1 A4:1 G4:2 | A4:2 B4:1 A4:1 | E4:3 -:1 | G4:1 A4:1 B4:2 | D5:1 B4:1 A4:2 | G4:1 E4:1 C4:2 | D4:3 -:1 | B4:2 D5:1 B4:1 | A4:2 F#4:2 | G4:1 A4:1 G4:1 E4:1 | D4:3 -:1 | C4:1 E4:1 G4:2 | A4:1 G4:1 E4:2 | G4:4 | -:4' },
+      { son: 'bois', gain: 0.18, pan: 0.4, notes: `-:2 G4:2 ${'-:2 D4:2 -:2 G4:2 '.repeat(7)}-:4` },
+    ],
   },
-
-  // 葫芦丝 Village au bord de l'eau : la flûte-gourde du Yunnan glisse sur son bourdon, le tambour « pied
-  // d'éléphant » (象脚鼓) bat doucement, l'eau clapote et des oiseaux passent (do, gamme gōng)
-  async hulusi(ac) {
-    const beat = 1, total = 84 * beat, A1 = 'G4:1 A4:1 C5:2 D5:1 E5:1 D5:2v C5:1 A4:1 G4:2 A4:4v',
-      A2 = 'C5:1 D5:1 E5:2 G5:2v E5:1 D5:1 C5:2 D5:1 E5:1 D5:4v', B1 = 'E5:1 G5:1 A5:2v G5:1 E5:1 D5:2 E5:1 G5:1 E5:2 D5:4v',
-      B2 = 'C5:1 D5:1 E5:1 D5:1 C5:2 A4:2 G4:1 A4:1 D5:2 C5:4v';
-    return boucle(ac, total, async (mix, fond, sr) => {
-      await chante(mix, sr, [A1, A2, B1, A2, B2].join(' '), beat, 4 * beat, { table: HULUSI, gain: 0.13, pan: 0.05, att: 0.07, rel: 0.2, vib: 0.003, vibV: 0.01, vf: 5.5, souffle: 0.015, glisse: true });
-      // Le bourdon : le tuyau d'à côté tient la tonique sans fin
-      for (let b = 0; b < 84; b += 21) add(mix, tenue(sr, hzOf(60), 22.5 * beat, { table: HULUSI, att: 1.5, rel: 1.5, vib: 0.001, vf: 4, souffle: 0.01, seed: b }), at(sr, b * beat), 0.035, 0.1);
-      const dum = frappe(sr, 75, 0.9, TAMBOUR), ta = frappe(sr, 165, 0.4, TAMBOUR);
-      for (let b = 20; b < 80; b += 4) {
-        const g = Math.min(1, (b - 16) / 8, (80 - b) / 8);
-        add(mix, dum, at(sr, b * beat), 0.09 * g, -0.1);
-        add(mix, ta, at(sr, (b + 2) * beat), 0.04 * g, 0.15);
-        add(mix, ta, at(sr, (b + 3) * beat), 0.03 * g, 0.15);
-      }
-      oiseaux(mix, sr, total, 72, 0.008);
-      await eau(fond, sr, 71);
-    });
+  // 阮 Fa, 4 temps : l'heure du thé, des accords de velours et une luth ronde qui flâne
+  ruan: {
+    bpm: 62, nappe: 0.24, basse: 0.6,
+    accords: 'F2 C3 A3 C4 G4:4 | D3 C4 F4 A4:4 | Bb2 A3 D4 F4:4 | C3 Bb3 D4 G4:4 | A2 G3 C4 E4:4 | D3 C4 F4 G4:4 | G2 F3 Bb3 D4:4 | C3 Bb3 D4 F4:4 | Bb2 A3 C4 F4:4 | A2 G3 C4 E4:4 | G2 F3 A3 D4:4 | F2 E3 A3 C4:4 | Bb2 A3 D4 F4:4 | C3 G3 Bb3 D4:4 | F2 C3 A3 G4:8',
+    jeu: { son: 'ruan', dessin: '- - 1 2 - 3 - 2', pas: 0.5, gain: 0.28, pan: -0.3 },
+    voix: [
+      { son: 'ruan', gain: 1, pan: 0.12, notes: 'C4:1.5 D4:0.5 F4:2 | A4:3 -:1 | G4:1.5 F4:0.5 D4:2 | C4:3b -:1 | E4:1.5 G4:0.5 A4:2 | C5:2 A4:2 | G4:1.5 F4:0.5 D4:2 | G4:3v -:1 | A4:1.5 C5:0.5 A4:2 | G4:2 E4:2 | F4:1.5 D4:0.5 C4:2 | A3:3v -:1 | D4:1.5 F4:0.5 A4:2 | G4:1.5 F4:0.5 D4:2 | F4:4v | -:4' },
+      { son: 'peau', gain: 0.2, pan: 0.3, notes: `${'-:1 A3:2 A3:1 '.repeat(15)}-:4` },
+    ],
   },
-
-  // 磬 Méditation au monastère : des bols chantants, une pierre sonore égrène un air très lent, les moines
-  // murmurent, le poisson de bois marque le temps et le carillon du toit tinte au vent (ré, gamme gōng)
-  async qing(ac) {
-    const beat = 60 / 36, total = 52 * beat;
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const bol = memo(m => battue(sr, hzOf(m), 9, BOL, 0.004, 0.0035));
-      [[0, 'D3', 0.1], [6, 'A3', 0.07], [12, 'F#4', 0.05], [16, 'D3', 0.09], [22, 'B3', 0.06], [28, 'E4', 0.05], [32, 'D3', 0.09], [36, 'A3', 0.07], [40, 'F#4', 0.05], [44, 'B3', 0.06]]
-        .forEach(([b, n, g], i) => add(mix, bol(note(n)), at(sr, b * beat), g, (i % 3 - 1) * 0.35));
-      await tinte(mix, sr, 'A4:2 B4:2 D5:4 B4:2 A4:2 F#4:4 E4:2 F#4:2 A4:4 F#4:2 E4:2 D4:8', beat, 8 * beat, { parts: PIERRE, dur: 4, gain: 0.07, pan: 0.1, ecart: 0.2 });
-      for (const [b, n, g, pan] of [[0, 'D2', 0.05, -0.1], [0, 'A2', 0.03, 0.1], [26, 'D2', 0.05, -0.1], [26, 'A2', 0.03, 0.1]]) add(mix, tenue(sr, hzOf(note(n)), 27 * beat, { table: CHANT, att: 6, rel: 7, vib: 0.002, vf: 3.6, souffle: 0.012, seed: b + 3 }), at(sr, b * beat), g, pan);
-      const bois = frappe(sr, 560, 0.3, BOIS, 0.001);
-      for (let b = 16; b < 46; b += 2) add(mix, bois, at(sr, b * beat), b % 8 ? 0.025 : 0.04, -0.4);
-      grappes(mix, sr, total, 81, { sons: racines('D6 F#6 A6 B6 E6').map(m => frappe(sr, hzOf(m), 1.5, GRELOT)), pas: 7, saut: 8, max: 3, gain: 0.01, ecartT: 0.3 });
-      await vent(fond, sr, { fc: 300, gain: 0.006, seed: 82 });
-    });
+  // 葫 Ré, 3 temps : la flûte-gourde et le clapotis de la rive
+  hulusi: {
+    bpm: 58, nappe: 0.26, basse: 0.35,
+    accords: 'D3 A3 D4 F#4:6 | G2 D3 B3 E4:6 | D3 A3 E4 F#4:6 | A2 E3 B3 D4:6 | B2 F#3 A3 D4:6 | G2 D3 A3 B3:6 | E3 B3 D4 G4:6 | A2 E3 A3 D4:6 | G2 D3 B3 F#4:6 | F#2 D3 A3 E4:6 | E3 B3 D4:6 | D3 A3 E4 F#4:6',
+    jeu: { son: 'harpe', dessin: '- 1 2 - 2 3', pas: 1, gain: 0.32, pan: 0.3 },
+    voix: [{ son: 'hulusi', gain: 0.62, pan: -0.12, notes: 'A3:2 B3:1 D4:3v | E4:2 D4:1 B3:3 | A3:2 D4:1 F#4:3v | E4:4 -:2 | F#4:2 A4:1 F#4:3 | E4:2 D4:1 B3:3v | D4:2 E4:1 G4:2 E4:1 | D4:4v -:2 | B4:2 A4:1 F#4:3 | A4:2 F#4:1 E4:3v | D4:2 B3:1 E4:2 F#4:1 | D4:4v -:2' }],
+    fond: { grave: 150, aigu: 900, gain: 0.1, cycle: 7.45 },
   },
-
-  // 马头琴 Les grandes steppes : la vièle à tête de cheval chante un chant long, ample et vibré, sur son bourdon ;
-  // au milieu passe le galop des chevaux, et le vent souffle sur l'herbe (la, gamme yǔ)
-  async matouqin(ac) {
-    const beat = 60 / 56, total = 80 * beat, A1 = 'E4:2 G4:1 A4:1 C5:3v A4:1 G4:2 E4:2 D4:4v',
-      A2 = 'C4:1 D4:1 E4:2 G4:2 A4:1 G4:1 E4:2 D4:1 C4:1 A3:4v', B1 = 'A4:1 C5:1 D5:1 E5:1 D5:2 C5:2 A4:1 C5:1 A4:1 G4:1 E4:4v',
-      B2 = 'G4:1 A4:1 C5:2 A4:1 G4:1 E4:2 D4:1 E4:1 G4:1 E4:1 A4:4v';
-    return boucle(ac, total, async (mix, fond, sr) => {
-      await chante(mix, sr, [A1, A2, B1, B2, A2].join(' '), beat, 0, { table: MATOU, gain: 0.1, att: 0.15, rel: 0.3, vib: 0.006, vibV: 0.016, vf: 5, souffle: 0.02, glisse: true });
-      // Le bourdon : la corde grave (la) et sa quinte, tenues
-      for (let b = 0; b < 80; b += 20) for (const [m, g, pan] of [[45, 0.03, -0.2], [52, 0.02, 0.2]]) add(mix, tenue(sr, hzOf(m), 21.5 * beat, { table: MATOU, att: 2, rel: 2, vib: 0.002, vf: 4.4, souffle: 0.01, seed: b + m }), at(sr, b * beat), g, pan);
-      // Le galop : « ta-ta-TOM », qui arrive puis s'éloigne
-      const sabot = frappe(sr, 120, 0.3, TAMBOUR);
-      for (let b = 32; b < 64; b++) {
-        const g = Math.min(1, (b - 31) / 6, (64 - b) / 6);
-        for (const [d, v] of [[0, 0.035], [0.16, 0.028], [0.33, 0.06]]) add(mix, sabot, at(sr, (b + d) * beat), v * g, 0.1);
-      }
-      await vent(fond, sr, { fc: 340, gain: 0.016, seed: 91 });
-    });
+  // 磬 Do, sans mesure : bols chantants, pierre sonore et murmure, au rythme d'une respiration lente
+  qing: {
+    bpm: 60, nappe: 0.4, basse: 0,
+    accords: 'C3 G3 E4:10 | C3 G3 D4:10 | A2 E3 C4:10 | F3 C4 G4:10 | C3 G3 E4:10 | G2 D3 B3:10 | A2 E3 C4 G4:10 | C3 G3 D4:10',
+    voix: [
+      { son: 'bol', gain: 0.8, pan: -0.25, notes: 'C4:10 | -:5 G3:5 | A3:10 | -:5 C4:5 | G3:10 | -:5 D4:5 | A3:10 | -:5 G3:5' },
+      { son: 'voix', gain: 0.5, pan: 0.1, notes: '-:10 | C4:8 -:2 | -:10 | C4:8 -:2 | -:10 | D4:8 -:2 | C4:8 -:2 | -:10' },
+      { son: 'pierre', gain: 0.32, pan: 0.4, notes: '-:17 E4:3 | -:20 | -:7 D4:3 | -:10 | -:7 E4:13' },
+    ],
   },
-
-  // 雪 Neige sur le lac : un guzheng clair et rare, ses harmoniques comme des flocons, la flûte droite au milieu ;
-  // la glace tinte au loin et un vent léger passe sur le lac gelé (mi, gamme yǔ)
-  async xue(ac) {
-    const beat = 60 / 46, total = 64 * beat;
-    return boucle(ac, total, async (mix, fond, sr) => {
-      const c = cordes(sr), pur = memo(m => frappe(sr, hzOf(m), 3, HARMONIQUE)), roots = racines('E3 G2 E3 E3 A2 E3 A2 E3 E3 E3 G2 G2 E3 G2 D3 E3');
-      const zheng = { gain: 0.3, pan: 0.1, bright: 0.33, long: d => Math.max(2.5, d + 1.5) }, xiao = { table: XIAO, att: 0.14, rel: 0.35, vibV: 0.007, vf: 4.6, souffle: 0.08, glisse: true };
-      await pince(mix, c, sr, `B4:1 D5:1 E5:2 G5:1 E5:1 D5:2 B4:1 A4:1 B4:4v -:2
-        E5:1 G5:1 A5:2 B5:2v A5:1 G5:1 E5:2 D5:1 E5:1 B4:4`, beat, 0, zheng);
-      await chante(mix, sr, 'E4:2 G4:1 A4:1 B4:3v A4:1 G4:2 E4:2 D4:4v', beat, 32 * beat, { ...xiao, gain: 0.045, pan: -0.15 });
-      await pince(mix, c, sr, 'G5:1 E5:1 D5:2 B4:1 A4:1 B4:2 D5:1 B4:1 A4:2 E4:4v', beat, 48 * beat, { ...zheng, gain: 0.28 });
-      await chante(mix, sr, 'B3:4 D4:4 E4:4 E4:4', beat, 48 * beat, { ...xiao, gain: 0.03, pan: -0.2, att: 0.3, rel: 0.5, glisse: false });
-      arpege(mix, c, sr, roots, 4 * beat, beat, 0, [[0, 0, 1], [7, 1, 0.45], [12, 2, 0.4]], 0.08, -0.3, 0.22);
-      for (const [b, n] of [[14, 'E6'], [30, 'B5'], [46, 'E6'], [62, 'B5']]) add(mix, pur(note(n)), at(sr, b * beat), 0.07, 0.3);
-      await nappes(mix, sr, roots.filter((_, i) => i % 2 === 0), 8 * beat, 0.008);
-      grappes(mix, sr, total, 101, { sons: racines('E6 G6 B6 D7').map(m => frappe(sr, hzOf(m), 1.2, GRELOT)), pas: 6, saut: 7, max: 2, gain: 0.008, ecartT: 0.22 });
-      await vent(fond, sr, { fc: 520, gain: 0.008, seed: 102 });
-    });
+  // 马 Do, 6 temps lents : la vièle à tête de cheval, grave et large comme l'horizon
+  matouqin: {
+    bpm: 54, nappe: 0.3, basse: 0,
+    accords: 'C3 G3 D4 E4:6 | A2 E3 G3 C4:6 | F2 C3 A3 E4:6 | G2 D3 A3 D4:6 | C3 G3 D4 E4:6 | F2 C3 G3 A3:6 | D3 A3 C4 F4:6 | G2 D3 A3 B3:6 | A2 E3 G3 C4:6 | E3 G3 B3 D4:6 | F2 C3 A3 C4:6 | C3 G3 D4 E4:6',
+    jeu: { son: 'qin', dessin: '0 - 1 - - -', pas: 1, gain: 0.42, pan: 0.3 },
+    voix: [{ son: 'matou', gain: 0.72, pan: -0.1, notes: 'G3:2 C4:1 E4:3v | D4:2 C4:1 A3:3 | C4:2 D4:1 E4:2 G4:1 | D4:5v -:1 | E4:2 G4:1 C5:3v | A4:2 G4:1 E4:3 | F4:2 E4:1 D4:2 C4:1 | D4:5v -:1 | A4:2 C5:1 A4:3v | G4:2 E4:1 D4:3 | C4:2 A3:1 G3:3 | C4:5v -:1' }],
+    fond: { grave: 100, aigu: 480, gain: 0.1, cycle: 16 },
+  },
+  // 雪 Mi, 4 temps : des harmoniques qui tombent une à une, une flûte au loin
+  xue: {
+    bpm: 46, nappe: 0.28, basse: 0,
+    accords: 'E2 B2 F#3 G#3:8 | C#3 G#3 B3 E4:8 | A2 E3 B3 C#4:8 | B2 F#3 C#4 E4:8 | E2 B2 G#3 B3:8 | A2 E3 G#3 C#4:8 | E2 B2 F#3 G#3:8',
+    jeu: { son: 'harmonique', dessin: '- 2 - 3', pas: 1, gain: 0.34, pan: -0.25 },
+    voix: [
+      { son: 'boite', gain: 0.75, pan: 0.2, notes: 'B4:3 G#4:1 F#4:4 | -:2 E4:2 G#4:4 | C#5:3 B4:1 G#4:4 | -:2 F#4:2 B4:4 | E5:3 C#5:1 B4:4 | -:2 C#5:2 G#4:4 | F#4:2 E4:4 -:2' },
+      { son: 'xiao', gain: 0.4, pan: -0.35, notes: '-:12 B3:4v | -:4 C#4:4 | -:4 B3:2 F#3:2 | G#3:4v -:4 | E4:4 C#4:4 | B3:4v -:4' },
+    ],
+    epars: { son: 'harmonique', notes: 'B5 E5 F#5 G#5 C#5', pas: 3.4, gain: 0.13 },
   },
 };
+const temps = p => accords(p.accords).reduce((t, [, d]) => t + d, 0);
+
+// Joue une partition et la referme sur elle-même : ce qui résonne encore à la fin revient sur le début, aucune couture
+async function compose(ac, id) {
+  const p = PIECES[id], b = 60 / p.bpm, L = accords(p.accords), n = Math.round(temps(p) * b * SR), X = SR * 7, seed = 11 + Object.keys(PIECES).indexOf(id) * 13;
+  const mix = [new Float32Array(n + X), new Float32Array(n + X)], fond = [new Float32Array(n + X), new Float32Array(n + X)];
+  await nappes(mix, L, b, p.nappe);
+  if (p.basse) await accompagne(mix, L, { son: 'basse', dessin: '0' + ' -'.repeat(63), pas: 1, gain: p.basse, pan: 0 }, b, seed);
+  if (p.jeu) await accompagne(mix, L, p.jeu, b, seed + 1);
+  for (const [i, v] of p.voix.entries()) await voix(mix, v, b, seed + 2 + i);
+  if (p.epars) epars(mix, p.epars, n / SR, seed + 5);
+  if (p.fond) await bruit(fond, p.fond, seed + 6);
+  let e = 0, pk = 0;
+  for (const [c, m] of mix.entries()) {
+    const F = fond[c];
+    for (let k = 0; k < X; k++) { const g = k / X; m[k] += m[n + k] + F[k] * Math.sqrt(g) + F[n + k] * Math.sqrt(1 - g); }
+    for (let k = X; k < n; k++) m[k] += F[k];
+    for (let k = 0; k < n; k++) { e += m[k] * m[k]; pk = Math.max(pk, Math.abs(m[k])); }
+  }
+  // Toutes au même niveau moyen, sans pointe
+  const g = Math.min(0.027 / Math.sqrt(e / (2 * n)), 0.5 / pk), buf = ac.createBuffer(2, n, SR);
+  for (const [c, m] of mix.entries()) { const S = buf.getChannelData(c); for (let k = 0; k < n; k++) S[k] = m[k] * g; }
+  return buf;
+}
+export const COMPOSE = Object.fromEntries(Object.keys(PIECES).map(id => [id, ac => compose(ac, id)]));
+
+// Chaque voix doit durer exactement la boucle : renvoie les fautes (tests/logique.mjs)
+export const fautes = () => Object.entries(PIECES).flatMap(([id, p]) => p.voix.map((v, i) => [id, i, air(v.notes).reduce((t, [, d]) => t + d, 0), temps(p)]).filter(([, , a, t]) => Math.abs(a - t) > 0.01).map(([k, i, a, t]) => `${k} voix ${i} : ${a} temps au lieu de ${t}`));

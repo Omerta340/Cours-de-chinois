@@ -215,5 +215,11 @@ await test('chaque mascotte a son cri', async () => {
   for (const id of ['bao', ...ANIMAUX.map(a => a.id)]) assert.ok(fx.includes(`'cri-${id}'()`), id);
 });
 
+await test('chaque musique a sa partition, et chaque voix dure exactement la boucle', async () => {
+  const { COMPOSE, fautes } = await import('../js/musiques.js'), { MUSIQUES } = await import('../js/game.js');
+  assert.deepEqual(MUSIQUES.map(m => m.id).filter(id => !COMPOSE[id]), []);
+  assert.deepEqual(fautes(), []);
+});
+
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');
 process.exit(failed ? 1 : 0);
