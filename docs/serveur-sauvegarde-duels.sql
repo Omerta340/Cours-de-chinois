@@ -274,5 +274,6 @@ select cron.schedule('rappel-quotidien', '0 * * * *', $$
   select net.http_post(
     url := 'https://<projet>.supabase.co/functions/v1/rappel-quotidien',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cle', (select valeur from public.rappel_config where nom = 'cron')),
-    body := '{}'::jsonb);
+    body := '{}'::jsonb,
+    timeout_milliseconds := 30000); -- 5 s par défaut : trop court quand la fonction doit démarrer
 $$);
