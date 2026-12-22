@@ -4727,7 +4727,7 @@ body { font-synthesis-weight: none; }
 @keyframes gdChute { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 12%, 85% { opacity: 1; } 100% { transform: translate(var(--dx, 0), var(--fy, 40px)) rotate(300deg); opacity: 0; } }
 .gd-shimmer { animation: gdShimmer 6s ease-in-out infinite alternate; }
 @keyframes gdShimmer { from { opacity: .6; } to { opacity: 1; } }
-.gd-breathe, .vg-idle { transform-box: fill-box; transform-origin: 50% 100%; animation: gdBreathe 3.2s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+.gd-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: gdBreathe 3.2s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
 @keyframes gdBreathe { from { transform: scale(1, 1); } to { transform: scale(1.02, 1.045); } }
 .gd-saut { transform-box: fill-box; transform-origin: 50% 100%; animation: gdSaut 7s ease-in-out infinite; animation-delay: var(--delay, 0s); }
 @keyframes gdSaut { 0%, 80%, 100% { transform: translateY(0) scale(1, 1); } 83% { transform: translateY(0) scale(1.08, .9); } 88% { transform: translateY(-7px) scale(.95, 1.06); } 93% { transform: translateY(0) scale(1.06, .92); } 96% { transform: translateY(0) scale(1, 1); } }
@@ -4735,12 +4735,10 @@ body { font-synthesis-weight: none; }
 @keyframes gdCrawl { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
 .gd-bob-soft { animation: gdBobSoft 3.6s ease-in-out infinite alternate; }
 @keyframes gdBobSoft { from { transform: translateY(-1px); } to { transform: translateY(1.2px); } }
-.vg-tete { transform-box: fill-box; transform-origin: 50% 100%; animation: vgTete 5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
-@keyframes vgTete { 0%, 40%, 100% { transform: rotate(0); } 50%, 62% { transform: rotate(-7deg); } 75%, 87% { transform: rotate(6deg); } }
 .vg-min { transform-box: fill-box; transform-origin: 50% 100%; animation: vgTour 60s linear infinite; }
 .vg-heure { transform-box: fill-box; transform-origin: 0 0; animation: vgTour 720s linear infinite; }
 @keyframes vgTour { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .gd-cligne, .gd-nod, .gd-perch, .gd-peck, .gd-tail, .gd-fan, .gd-flap, .gd-swallows, .gd-halo, .gd-chute, .gd-shimmer, .gd-breathe, .gd-saut, .gd-crawl, .gd-bob-soft, .vg-idle, .vg-tete, .vg-min, .vg-heure { animation: none !important; } .gd-chute { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gd-cligne, .gd-nod, .gd-perch, .gd-peck, .gd-tail, .gd-fan, .gd-flap, .gd-swallows, .gd-halo, .gd-chute, .gd-shimmer, .gd-breathe, .gd-saut, .gd-crawl, .gd-bob-soft, .vg-min, .vg-heure { animation: none !important; } .gd-chute { opacity: 0; } }
 /* Jardin : météo, ciel vivant, réactions au toucher, pause hors de l'écran */
 .gd-onde { transform-box: fill-box; transform-origin: center; animation: gdOnde 2.4s ease-out infinite both; animation-delay: var(--delay, 0s); }
 @keyframes gdOnde { from { transform: scale(.2); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
@@ -4791,10 +4789,6 @@ body { font-synthesis-weight: none; }
 .vg-passe { animation: vgPasse var(--d, 90s) linear infinite; animation-delay: var(--delay, 0s); }
 .vg-passe.vg-gauche { animation-direction: reverse; }
 @keyframes vgPasse { from { transform: translateX(-70px); } to { transform: translateX(1810px); } }
-.vg-marche { animation: vgMarche .3s ease-in-out infinite alternate; }
-@keyframes vgMarche { to { transform: translateY(-1.2px); } }
-.vg-pied { animation: vgPied .6s ease-in-out infinite alternate; animation-delay: var(--p, 0s); }
-@keyframes vgPied { to { transform: translateY(-2.2px); } }
 .vg-roue { transform-box: fill-box; transform-origin: center; animation: vgTour .8s linear infinite; }
 .vg-fumee { transform-box: fill-box; transform-origin: center; opacity: 0; animation: vgFumee 6s ease-out infinite; animation-delay: var(--delay, 0s); }
 @keyframes vgFumee { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(12px, -46px) scale(2.4); opacity: 0; } }
@@ -4820,7 +4814,7 @@ body { font-synthesis-weight: none; }
 .gd-pose-sol { animation-name: gdPoseSol; }
 @keyframes gdPoseVol { 0%, 16.9% { opacity: 1; } 17%, 66% { opacity: 0; } 66.1%, 100% { opacity: 1; } }
 @keyframes gdPoseSol { 0%, 16.9% { opacity: 0; } 17%, 66% { opacity: 1; } 66.1%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-marche, .vg-pied, .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }
 /* Réglage « Animations du jardin et du village » coupé : un décor calme */
 .calme .garden-svg, .calme .garden-svg * { animation: none !important; }
 .calme .vg-passe, .calme .gd-passe, .calme .gd-pose { display: none; }
@@ -5099,13 +5093,20 @@ body { font-synthesis-weight: none; }
 .bao-3d .p-aura { animation: ptAura 4s ease-in-out infinite alternate; }
 .bao-3d .p-etincelles { animation: ptEtincelles 2.4s ease-in-out infinite alternate; }
 /* Au jardin : il marche, jambes et bras opposés, ou il pêche et tire sur sa canne quand ça mord */
-.po-marche .p-corps { animation: ptMarche .5s ease-in-out infinite alternate; }
+:is(.po-marche, .po-balade, .po-pluie, .po-tire) .p-corps { animation: ptMarche .5s ease-in-out infinite alternate; }
 .p-pas { animation: ptPas 1s linear infinite; }
 .p-pas.m2 { animation-delay: -.5s; }
 .p-balance { animation: ptBalance .5s ease-in-out infinite alternate; }
 .p-canne { animation: ptCanne 11s ease-in-out infinite; }
 .po-nuit .p-canne { animation: ptMains 4s ease-in-out infinite alternate; }
 .po-nuit .p-tete { animation: ptPique 7s ease-in-out infinite; }
+/* Au village : une vingtaine d'habitants, chacun à son rythme (--d), avec leurs seuls grands gestes ; hors de l'écran (.gd-pause) ou en vignette, ils s'arrêtent */
+.vg-gens :is(.p-buste, .p-tete, .p-oreille, .p-queue, .p-yeux, .p-cligne, .p-mains, .p-pend, .p-coucou, .p-vapeur, .p-page) { animation-delay: var(--d); }
+.vg-gens :is(.p-pans, .p-sourcils) { animation: none; }
+.vg-gens.gd-pause .pg { animation-play-state: paused; }
+:is(.vg-thumb, .vg-reflet) .pg { animation: none; }
+.vg-reflet :is(.p-tete, .p-mains, .p-balance, .p-pend, .p-mou) { display: none; } /* une flaque ne reflète que leurs pieds et le bas de leur robe */
+.po-minou .p-pas { animation-duration: .8s; } .po-minou .p-pas.m2 { animation-delay: -.4s; }
 /* Vignettes de la garde-robe : la petite planche, seulement les grands gestes, et seulement à l'écran (.vue, js/views/tresors.js) */
 .bao-3d.mini:not(.vue) pt-g { animation: none; }
 .bao-3d.mini pt-g { animation-delay: var(--d); }

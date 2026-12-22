@@ -559,7 +559,7 @@ export function initGardenScroll(root = document) {
     box.addEventListener('scroll', () => { lastLeft[key] = box.scrollLeft; }, { passive: true });
     const svg = box.querySelector('.garden-svg');
     if (!key.startsWith('village')) vivant(svg);
-    else if (svg) { enVue?.observe(svg); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran
+    else if (svg) { enVue && [svg, ...svg.querySelectorAll('.vg-gens')].forEach(e => enVue.observe(e)); ventEnVague(svg); } // le village aussi s'arrête hors de l'écran, et chacun de ses habitants
     if (key === 'fiche') initDrag(box);
     if (key !== 'accueil') initCarte(box.closest('.garden'));
     if (key !== 'accueil' && svg) meteoVivante(box, quelTemps(svg));

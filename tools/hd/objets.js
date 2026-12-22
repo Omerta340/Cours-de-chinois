@@ -22,15 +22,14 @@ export function morceaux() {
     }
     for (const c of [J.MOINEAU, J.PIGEON]) J.oiseauPose(0, 0, c, 1, 9, 0);
   }
-  // Le village et le marché de nuit : boutiques, marchands, rue, terrains, passants
-  const ids = SHOPS.map(s => s.id), tenue = new Set(SHOPS.map(s => s.k && JSON.stringify(s.k)));
+  // Le village et le marché de nuit : boutiques, rue, terrains, passants
+  const ids = SHOPS.map(s => s.id);
   for (const calme of [false, true]) {
     document.documentElement.classList.toggle('calme', calme);
     for (const lit of [false, true]) {
       for (const season of SAISONS) { for (const s of [...SHOPS, ...NIGHT]) V.shopArt(s.id, { season, time: lit ? 'nuit' : 'jour', lit }); for (const w of [1600, V.VW]) V.rueAvant(season, w, lit); }
       V.rueFond(ids, lit); for (const d in V.DECO_ART) V.DECO_ART[d](lit); V.lot('店', lit); for (const w of ['pluie', 'clair']) V.rueVivante(lit ? 'nuit' : 'jour', w);
     }
-    for (const k of tenue) if (k) V.keeper(...JSON.parse(k)), V.keeper(...JSON.parse(k).slice(0, 2));
     V.encensoir(); V.dragon();
   }
   recolte.vu = null;

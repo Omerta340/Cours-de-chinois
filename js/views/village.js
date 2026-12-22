@@ -356,7 +356,7 @@ function taskHTML() {
   const who = at(0, 0, keeper(t.who[0], t.who[1]));
   const head = `<button class="link" data-act="village-back">‹ ${tx('Retour à la rue')}</button>
     <p class="eyebrow">${TASK_TITLE()[t.kind]}${t.steps.length > 1 ? ` · ${Math.min(t.i + 1, t.steps.length)} / ${t.steps.length}` : ''}</p>
-    <div class="vg-head"><svg class="vg-task-art" viewBox="-20 -40 40 44" aria-hidden="true">${who}</svg>
+    <div class="vg-head"><svg class="vg-task-art" viewBox="-22 -47 44 50" aria-hidden="true">${who}</svg>
       <div>${t.shop ? `<span class="hz">${hz(t.shop.hz, t.shop.py)}</span> <b>${t.shop.fr}</b>` : ''}${t.list ? t.list.map(it => `<div><span class="hz">${hz(it[0], it[1])}</span> <small>${it[2]}</small></div>`).join('') : ''}</div></div>`;
   if (t.end != null) {
     return `<div class="sheet-list village-sheet">${head}

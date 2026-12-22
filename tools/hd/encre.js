@@ -8,7 +8,7 @@ import { OBJETS, PORTES } from '../../js/tresors-encre.js';
 import { CADRES } from '../../js/cadres-encre.js';
 import { peinsVille } from './villes.js';
 import { POSE_ACCESSOIRE } from '../../js/pantin.js';
-import { ANIMAUX, planche, posePlate, visage } from './pantin.js';
+import { ANIMAUX, VILLAGEOIS, objet, planche, posePlate, visage } from './pantin.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
 
@@ -124,6 +124,11 @@ for (const a in ANIMAUX) for (const m of a === 'bao' ? [a] : [a, `${a}-legende`]
   if (m !== a) IMAGES[`tresors/skin-${a}`] = [() => posePlate('forme', m, 448), 0.76, 0.9];
 }
 for (const k in PORTES) IMAGES[`tresors/${k}`] = [async () => { const L = {}; for (const l in PORTES[k]) L[l] = await IMAGES[`tresors/porte-${k}-${l}`][0](); return posePlate(POSE_ACCESSOIRE[k] || 'forme', 'bao', 448, L); }, 0.78];
+// Les autres habitants du village (petite planche seulement), et ce que tous portent, dans la couleur de leur boutique
+for (const m in VILLAGEOIS) IMAGES[`mascotte/${m}-mini`] = [() => planche(m, 3), 0.72, 0.8];
+for (const [n, ...C] of [['toque', ''], ['carapace', ''], ['corps', ''], ['patte', ''], ['casquette', '#2f9a5a', '#24354f'], ['groom', '#c7302a'], ['parapluie', '#4a8a5a', '#c0583a', '#7a5ac0'],
+  ['tablier', '#3f9a5a', '#d33a2c', '#ff9a2e', '#2f7fc1', '#ff7ab0', '#6a4aa0', '#2f9a5a', '#2f8a5a', '#c7302a', '#24354f', '#f29a3a', '#2b2b2b', '#e8322c', '#ffd257', '#e8913a', '#e0407a']])
+  for (const c of C) IMAGES[`hd/habit-${n}${c.replace('#', '-')}`] = [() => objet(n, c), 0.8, 0.9];
 IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];

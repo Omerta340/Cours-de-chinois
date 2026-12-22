@@ -41,8 +41,9 @@ const tete = (yeux, sourcils, bouche, tr = 0, ...plus) => ['p-tete', 48, 53, tr,
 const fx = (n, x, y, cls, k = 1, a = 0) => [`p-fx ${cls}`, 0, 0, [x, y, a, 1, k], n];
 const etoiles = (...L) => L.map(([x, y, k], i) => fx('etoile4', x, y, `brille b${i % 3}`, k));
 const zz = (...L) => L.map(([x, y, k], i) => fx('zz', x, y, `dort z${i % 3}`, k));
-const debout = o => [['p-sol', 0, 0, 0, 'ombre'], '@dessous', ...(o.fond || []), ['p-queue', 62, 80, 0, 'queue'], ...(o.jambes || [o.serre ? 'jambes-serre' : 'jambes-ecart']),
-  ['p-buste', 48, 82, 0, 'robe-debout', ['p-pans', 59.4, 68, 0, 'pans'], 'collier', ['p-gland', 48, 64, 0, 'gland'], ...(o.bras || []), o.tete, ...(o.devant || []), '@cou'], ...(o.fx || []), '@cote'];
+const queue = ['p-queue', 62, 80, 0, 'queue'], queueG = ['p-miroir', 48, 0, [0, 0, 0, -1, -1], queue];
+const debout = o => [['p-sol', 0, 0, 0, 'ombre'], '@dessous', ...(o.fond || []), o.avance ? queueG : queue, ...(o.jambes || [o.serre ? 'jambes-serre' : 'jambes-ecart']),
+  ['p-buste', 48, 82, 0, 'robe-debout', ['p-pans', 59.4, 68, 0, 'pans'], ...(o.civil ? ['@tablier'] : ['collier', ['p-gland', 48, 64, 0, 'gland']]), ...(o.bras || []), o.tete, ...(o.devant || []), '@cou'], ...(o.fx || []), '@cote'];
 const assis = o => [['p-sol', 0, 0, [0, -4.5], 'ombre'], '@dessous', ...(o.fond || []), ['p-queue', 62, 80, [2, -1], 'queue'],
   ['p-buste', 48, 86, o.bas || 0, 'robe-assise', ['p-pans', 59.4, 68, 0, 'pans'], 'collier', ['p-gland', 48, 64, 0, 'gland'], ...(o.bras || []), o.tete, ...(o.devant || []), '@cou'], ...(o.fx || []), '@cote'];
 const mous = [['p-mou', 31, 54, 0, 'mou-g'], ['p-mou m2', 65, 54, 0, 'mou-d']], hauts = [['p-haut hg', 33, 55, 0, 'haut-g'], ['p-haut hd', 63, 55, 0, 'haut-d']];
@@ -70,16 +71,36 @@ export const POSE_ACCESSOIRE = { denglong: 'fete', douli: 'salut', guapimao: 'fe
 // Au jardin seulement : il marche, il pêche (la canne est dessinée par js/jardin-dessins.js), et la nuit il s'endort sur sa canne
 const bras2 = [['p-balance', 31, 53, 0, 'pendant-g'], ['p-miroir', 48, 0, [0, 0, 0, -1, -1], ['p-balance', 31, 53, 0, 'pendant-g']]];
 const peche = (yeux, ...t) => assis({ bras: [mous[0]], tete: tete(yeux, ...t), devant: [['p-canne', 64, 55, 0, '@canne', 'baton-d']] });
+const pas = [['p-pas', 37, 80, 0, 'jambe-g'], ['p-pas m2', 59, 80, 0, 'jambe-d']];
 const JARDIN = {
-  marche: debout({ jambes: [['p-pas', 37, 80, 0, 'jambe-g'], ['p-pas m2', 59, 80, 0, 'jambe-d']], bras: bras2, tete: tete(ouverts(0, -1.2, 0), 'haut', 'joie') }),
+  marche: debout({ jambes: pas, bras: bras2, tete: tete(ouverts(0, -1.2, 0), 'haut', 'joie') }),
   peche: peche(ouverts(0, 1.3, 0.8), 'haut', 'sourire', [0, 0, 3]),
   nuit: [...peche(fermes('clos'), 'calme', 'dodo', [0, 1.4, 8]), ...zz([79, 17, 1], [87, 7, 0.75], [93, -1, 0.55])],
 };
+// Au village : les marchands (avec leur tablier) et les passants ; chacun a son geste
+const civil = o => debout({ ...o, civil: 1 }), coucou = [['p-coucou', 63, 55, 0, 'leve-d']], pend = [['p-pend', 31, 53, 0, 'pendant-g']];
+export const VILLAGE = {
+  accueil: civil({ bras: pend, tete: tete(fermes('rieurs'), 'haut', 'rire'), devant: coucou }),
+  appelle: civil({ bras: pend, tete: tete(ouverts(0, 0, 0.4), 'haut', 'joie'), devant: coucou }),
+  bol: civil({ bras: [['p-mains', 48, 60, 0, 'bras-the', ['p-vapeur', 48, 61, 0, 'vapeur']]], tete: tete(ouverts(0, 0, 0.8), 'haut', 'sourire') }),
+  livre: civil({ bras: [['p-mains', 48, 66, 0, 'bras-livre', ['p-page', 48, 68, 0, 'page']]], tete: tete(ouverts(0.3, 0, 1.4), 'plat', 'neutre') }),
+  salue: civil({ bras: [['p-mains', 48, 60, 0, 'bras-salut']], tete: tete(ouverts(), 'haut', 'sourire') }),
+  prie: civil({ bras: [['p-mains', 48, 60, 0, 'bras-joints']], tete: tete(fermes('clos'), 'calme', 'sourire') }),
+  balade: civil({ avance: 1, jambes: pas, bras: bras2, tete: tete(ouverts(0, 1.4, 0), 'haut', 'sourire') }),
+  pluie: civil({ avance: 1, jambes: pas, bras: [bras2[0]], tete: tete(ouverts(0, 1.4, 0), 'haut', 'sourire'), devant: [['p-mains', 64, 55, 0, '@parapluie', 'baton-d']] }),
+  tire: civil({ avance: 1, jambes: pas, bras: mous, tete: tete(ouverts(0, 1.4, 0.3), 'haut', 'rire') }),
+  velo: civil({ avance: 1, jambes: pas, bras: pend, tete: tete(ouverts(0, 1.4, 0.2), 'haut', 'joie'), devant: [['p-mains', 64, 55, 0, 'baton-d']] }),
+  passager: assis({ bras: [['p-mains', 48, 60, 0, 'bras-ventre']], tete: tete(fermes('rieurs'), 'haut', 'sourire') }),
+  // le chat des rues, à quatre pattes : la tête et la queue du chat, plus petites, sur son corps
+  minou: [['p-decal', 48, 80, [-15, -21, 0, 1, 0.7], queueG], ...[[-17, ''], [15, ' m2']].map(([x, c]) => [`p-pas${c}`, 48, 72, [x, -1], '@patte']), '@corps', ...[[-12, ' m2'], [20, '']].map(([x, c]) => [`p-pas${c}`, 48, 72, [x, 0], '@patte']), ['p-decal', 48, 54, [25, -2, 0, 1, 0.62], tete(ouverts(0, 1.4, 0), 'haut', 'coin')]],
+};
+// Leurs objets peints (art/village/<nom>.webp) : le cadre de chacun dans le carré de 96 × 96
+export const OBJETS = { tablier: [24, 48, 48, 38], toque: [22, -20, 52, 40], casquette: [22, -8, 52, 32], groom: [28, -4, 40, 26], parapluie: [14, -46, 104, 114], corps: [14, 48, 70, 32], patte: [40, 64, 16, 30], carapace: [6, 38, 84, 52] };
 // La silhouette de chaque animal : largeur et hauteur (pieds fixes au sol), pour les reconnaître même en ombre
-export const FORMES = { rat: [0.86, 0.88], boeuf: [1.06, 0.95], tigre: [1.05, 0.98], lapin: [0.9, 1], dragon: [0.94, 1], serpent: [0.86, 0.98], cheval: [0.88, 1], chevre: [0.9, 0.99], singe: [0.92, 0.9], coq: [0.88, 0.92], chien: [1, 0.94], cochon: [1.08, 0.9] };
+export const FORMES = { rat: [0.86, 0.88], boeuf: [1.06, 0.95], tigre: [1.05, 0.98], lapin: [0.9, 1], dragon: [0.94, 1], serpent: [0.86, 0.98], cheval: [0.88, 1], chevre: [0.9, 0.99], singe: [0.92, 0.9], coq: [0.88, 0.92], chien: [1, 0.94], cochon: [1.08, 0.9], chat: [0.92, 0.94], canard: [0.88, 0.88], hibou: [1, 0.92], pigeon: [0.9, 0.88], ours: [1.1, 1], tortue: [0.94, 0.9] };
 export const OEIL = [34.4, 33.2, 8.4, 9.6];
 // Tout l'arbre d'une mascotte dans une pose (aura et étincelles : seulement les légendaires)
-export const arbre = (pose, m) => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), T = POSES[pose] || JARDIN[pose] || POSES.forme, [sx, sy] = FORMES[a] || [1, 1]; return [...(l ? [['p-aura', 48, 48, 0, 'aura']] : []), sx === 1 && sy === 1 ? ['p-corps', 48, 90, 0, ...T] : ['p-corps', 48, 90, [0, 0, 0, sy / sx, sx], ...T], ...(l ? [['p-etincelles', 48, 48, 0, 'etincelles']] : [])]; };
+export const arbre = (pose, m) => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), T = POSES[pose] || JARDIN[pose] || VILLAGE[pose] || POSES.forme, [sx, sy] = FORMES[a] || [1, 1]; return [...(l ? [['p-aura', 48, 48, 0, 'aura']] : []), sx === 1 && sy === 1 ? ['p-corps', 48, 90, 0, ...T] : ['p-corps', 48, 90, [0, 0, 0, sy / sx, sx], ...T], ...(l ? [['p-etincelles', 48, 48, 0, 'etincelles']] : [])]; };
 
 const n3 = v => +v.toFixed(3), TOUT = [0, 0, 96, 96];
 // S : l'adresse de la planche, pour la version SVG (au jardin) ; sinon, des éléments HTML

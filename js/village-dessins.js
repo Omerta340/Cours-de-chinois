@@ -2,6 +2,7 @@
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
 import { W, H, Y0, Y1, LOIN, at, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
 import { hd, image, piece, neige } from './hd.js';
+import { pantinSVG, OBJETS } from './pantin.js';
 
 const f = n => +n.toFixed(2);
 const HZ = 'style="font-family:var(--hz-font)"';
@@ -64,25 +65,30 @@ export function rueFond(bat, lit) {
   return hd(s);
 }
 
+/* ---------- Les habitants : 13 animaux peints, en pièces animées (js/pantin.js) ---------- */
+
+// Le geste de chaque marchand
+const GESTES = { chat: 'bol', chevre: 'bol', hibou: 'livre', pigeon: 'salue', cochon: 'salue', tigre: 'salue', tortue: 'prie', singe: 'appelle', canard: 'appelle' };
+// Ce qu'ils portent, peint par tools/hd (art/hd/habit-…) ; c : sa couleur
+const habit = (n, c = '') => image(`habit-${n}${c.replace('#', '-')}`, ...OBJETS[n]);
+// Debout au pied (0, 0) ; t : la taille du carré de 96 × 96 où il est peint
+const habitant = (pose, kind, places = {}, t = 50) => `<g class="vg-gens" style="--d:-${f(kind.length * 0.7 + pose.length * 0.9)}s">${pantinSVG(pose, kind === 'panda' ? 'bao' : kind, -t / 2, f(-t * 0.95), t, { dessous: kind === 'tortue' ? habit('carapace') : '', ...places })}</g>`;
+const ombre = '<ellipse cx="0" cy="1" rx="14" ry="2.6" fill="url(#gv-ombre)"/>';
+export const keeper = (kind, apron = '#2f7fc1', hat = '') => ombre + habitant(GESTES[kind] || 'accueil', kind, { tablier: habit('tablier', apron), dessus: hat && habit(hat, hat === 'toque' ? '' : apron) });
+
 // Devant : passants, vélos, pousse-pousse et chat qui traversent ; pigeons qui se posent, vol d'oiseaux le jour
-const sansOmbre = s => s.replace(/^<ellipse[^>]*\/>/, '');
-const pieds = c => `<ellipse class="vg-pied" cx="-4" cy="0" rx="3" ry="1.5" fill="${c}"/><ellipse class="vg-pied" style="--p:-.6s" cx="4" cy="0" rx="3" ry="1.5" fill="${c}"/>`;
-// Les jours de pluie, les passants marchent sous un parapluie
-const parapluie = c => at(12, -40, `<path d="M0 0v22q0 3 -3 3" stroke="#4a3a2a" stroke-width="1.2" fill="none"/><path d="M-17 0c1 -12 33 -12 34 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0c-2 -2.4 -6.5 -2.4 -8.5 0z" fill="${c}"/>`);
-const marcheur = (kind, apron, pluie = false) => `<g class="vg-marche">${keeper(kind, apron)}${pluie ? parapluie(apron) : ''}</g>${pieds('#5a3a2a')}`;
+// Les jours de pluie, les passants marchent sous un parapluie de papier huilé (c : sa couleur)
+const marcheur = (kind, c, pluie = false) => ombre + (pluie ? habitant('pluie', kind, { parapluie: habit('parapluie', c) }) : habitant('balade', kind));
 // tour : durée d'un tour de roue (s), accordée à la vitesse du véhicule pour que la roue ne glisse pas
 const roue = (x, r, tour) => `<g transform="translate(${x} -${r})"><circle r="${r}" fill="none" stroke="#2b2b2b" stroke-width="1.6"/><g class="vg-roue" style="animation-duration:${tour}s"><path d="M-${r} 0H${r}M0 -${r}V${r}M-${f(r * .7)} -${f(r * .7)}L${f(r * .7)} ${f(r * .7)}M-${f(r * .7)} ${f(r * .7)}L${f(r * .7)} -${f(r * .7)}" stroke="#8a8a8a" stroke-width=".6"/></g></g>`;
 const velo = (kind, c, tour) => `<ellipse cx="0" cy="1" rx="17" ry="2" fill="url(#gv-ombre)"/>${roue(-11, 7, tour)}${roue(11, 7, tour)}
-  <path d="M-11 -7H-3L5 -17H-6L-3 -7M11 -7L6 -21M3 -21h6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>${at(-5, -17, sansOmbre(keeper(kind, c)), 0.7)}`;
+  <path d="M-11 -7H-3L5 -17H-6L-3 -7M11 -7L6 -21M3 -21h6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linejoin="round"/>${at(-3, -4, habitant('velo', kind, {}, 38))}`;
 const pousse = (kind, tireur) => `<ellipse cx="2" cy="1" rx="34" ry="2.4" fill="url(#gv-ombre)"/><path d="M2 -14L30 -10" stroke="#6a4a2a" stroke-width="1.6"/>
-  <path d="M-22 -14c-2 -22 8 -34 22 -30c-10 4 -14 14 -12 30z" fill="#3a2a2a"/>${at(-6, -12, sansOmbre(keeper(kind, '#d86a8a')), 0.72)}<path d="M-18 -10h22v-6h-22z" fill="#b8322a"/>${roue(-6, 11, 2.44)}
-  ${at(36, 0, marcheur(tireur, '#f4efe6'), 0.88)}`;
-const chat = `<ellipse cx="0" cy="1" rx="10" ry="1.6" fill="url(#gv-ombre)"/><path class="gd-tail" d="M-8 -6c-5 -2 -6 -8 -3 -11" stroke="#f0a040" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  <path class="vg-pied" d="M-6 -4v4M5 -4v4" stroke="#e0903a" stroke-width="2" stroke-linecap="round"/><path class="vg-pied" style="--p:-.6s" d="M-3 -4v4M8 -4v4" stroke="#f5a94a" stroke-width="2" stroke-linecap="round"/>
-  <ellipse cx="0" cy="-6" rx="9" ry="4.2" fill="#f5a94a"/><path d="M-3 -9.6v3M0 -10v3M3 -9.6v3" stroke="#d9822a" stroke-width="1"/>
-  <circle cx="8.6" cy="-10" r="4.2" fill="#f5a94a"/><path d="M5.6 -12.6l.4 -4l2.6 2.4zM9.4 -13.4l2.6 -3l.6 3.6z" fill="#f5a94a"/><circle cx="10.6" cy="-10.6" r=".8" fill="#2b2b2b"/><path d="M12.4 -9l.6 .4" stroke="#ff8fa8"/>`;
+  <path d="M-22 -14c-2 -22 8 -34 22 -30c-10 4 -14 14 -12 30z" fill="#3a2a2a"/>${at(-6, -9, habitant('passager', kind, {}, 38))}<path d="M-18 -10h22v-6h-22z" fill="#b8322a"/>${roue(-6, 11, 2.44)}
+  ${ombre.replace('cx="0"', 'cx="38"')}${at(38, 0, habitant('tire', tireur, {}, 46))}`;
+const chat = `<ellipse cx="1" cy="1" rx="14" ry="1.8" fill="url(#gv-ombre)"/>${habitant('minou', 'chat', { corps: habit('corps'), patte: habit('patte') }, 38)}`;
 const vol = '<path class="gd-flap" d="M-4 0q2 -2 4 0q2 -2 4 0" stroke="#4a4a5a" stroke-width="1.2" fill="none"/>';
-// (une fonction : les marchands sont définis plus bas) [dessin, y, échelle, durée (s), retard (s), vers la gauche]
+// [dessin, y, échelle, durée (s), retard (s), vers la gauche]
 // L'ordre compte : chacun a sa phrase (PASSANTS dans views/village.js)
 const PASSAGES = pluie => [
   [marcheur('chien', '#4a8a5a', pluie), 232, 0.8, 96, 10, false],
@@ -101,7 +107,7 @@ export function rueVivante(time, weather) {
   const flaque = ([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
   // Flaques : reflet des boutiques (#vg-boutiques, retourné au pied des façades) et des passants (retournés à leurs pieds)
   const flaques = pluie ? `<clipPath id="vg-flaques">${FLAQUES.map(flaque).join('')}</clipPath><g fill="#8fa6bd" opacity=".55">${FLAQUES.map(flaque).join('')}</g>
-    <g clip-path="url(#vg-flaques)" opacity=".4" aria-hidden="true"><use href="#vg-boutiques" transform="translate(0 ${2 * BASE}) scale(1 -1)"/>${PASSAGES(pluie).map(([g, ...r]) => passe([`<g transform="scale(1 -1)">${g}</g>`, ...r], null)).join('')}</g>
+    <g class="vg-reflet" clip-path="url(#vg-flaques)" opacity=".4" aria-hidden="true"><use href="#vg-boutiques" transform="translate(0 ${2 * BASE}) scale(1 -1)"/>${PASSAGES(pluie).map(([g, ...r]) => passe([`<g transform="scale(1 -1)">${g}</g>`, ...r], null)).join('')}</g>
     ${FLAQUES.map(([x, y, rx, ry]) => `<ellipse cx="${x - 4}" cy="${y - 0.6}" rx="${f(rx * 0.55)}" ry="${f(ry * 0.4)}" fill="#e4eef8" opacity=".4"/>`).join('')}` : '';
   return hd(`<g pointer-events="none">${flaques}</g>${PASSAGES(pluie).map(passe).join('')}${jour ? passe([[0, 9, 20, 26, 33].map((x, i) => at(x, i % 2 * 6, vol, 1.2)).join(''), 46, 1, 44, 8, false]) : ''}
     ${jour ? oiseauPose(470, 222, PIGEON, 1.4, 36, -4) + oiseauPose(1010, 224, PIGEON, 1.4, 43, -25) : ''}`);
@@ -252,58 +258,4 @@ export function lot(hzName, ready) {
     <path d="M0 0v-34" stroke="#8a5a2a" stroke-width="3"/><rect x="${-hzName.length * 7 - 6}" y="-56" width="${hzName.length * 14 + 12}" height="22" rx="2" fill="${ready ? '#ffe9a0' : '#f3e6cc'}" stroke="#8a5a2a" stroke-width="1.6"/>
     ${txt(0, -40, hzName, 13, ready ? '#c7302a' : '#8a7a62', 'font-weight="700"')}
     ${ready ? '<g class="vg-ready"><circle cx="0" cy="-70" r="8" fill="#ffd257" stroke="#e9a92c" stroke-width="1.4"/><path d="M0 -74v8M-4 -70h8" stroke="#c7302a" stroke-width="2" stroke-linecap="round"/></g>' : ''}`);
-}
-
-/* ---------- Les marchands : 12 animaux en tablier ---------- */
-
-const yeux = (dy = 0, r = 1.6, gap = 3.6) => `<circle cx="${-gap}" cy="${dy}" r="${r}" fill="#2b2b2b"/><circle cx="${gap}" cy="${dy}" r="${r}" fill="#2b2b2b"/><circle cx="${-gap + 0.5}" cy="${dy - 0.6}" r=".55" fill="#fff"/><circle cx="${gap + 0.5}" cy="${dy - 0.6}" r=".55" fill="#fff"/>`;
-const joues = (dy = 3.4, gap = 6.4) => `<circle cx="${-gap}" cy="${dy}" r="1.7" fill="#ff8fa8" opacity=".55"/><circle cx="${gap}" cy="${dy}" r="1.7" fill="#ff8fa8" opacity=".55"/>`;
-const sourire = (dy = 5.6) => `<path d="M-2 ${dy}q2 1.6 4 0" stroke="#2b2b2b" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
-const sym = s => s + `<g transform="scale(-1 1)">${s}</g>`;
-
-const HEADS = {
-  chat: ['#f2a04a', `${sym('<path d="M-9 -3l1 -11l7 6z" fill="#f2a04a"/><path d="M-7.6 -5l.8 -6l3.8 3.4z" fill="#ffb3c4"/>')}<circle r="10" fill="#f2a04a"/><path d="M-3 -9.6v4M0 -10v5M3 -9.6v4" stroke="#c96f1e" stroke-width="1.2" stroke-linecap="round"/>
-    <ellipse cx="0" cy="4" rx="5.4" ry="3.8" fill="#fff"/>${yeux(-1)}<path d="M-1.2 2.4h2.4l-1.2 1.4z" fill="#ff7a9a"/>${sourire()}${sym('<path d="M-4 4h-8M-4 5.4l-7 2" stroke="#c96f1e" stroke-width=".5"/>')}`],
-  chien: ['#d9a066', `<circle r="10" fill="#d9a066"/>${sym('<ellipse cx="-9.6" cy="-1" rx="3.6" ry="7" fill="#8a5a30" transform="rotate(18 -9.6 -1)"/>')}<ellipse cx="0" cy="4.4" rx="6.4" ry="4.6" fill="#f6e2c4"/>
-    ${yeux(-2)}<ellipse cx="0" cy="2.4" rx="2" ry="1.4" fill="#2b2b2b"/>${sourire(6)}<path d="M-1 6.6q1 3 2 0" fill="#ff7a9a"/>`],
-  lapin: ['#ffffff', `${sym('<ellipse cx="-4" cy="-15" rx="3.4" ry="9.4" fill="#fff" stroke="#e6e0e8" stroke-width=".6"/><ellipse cx="-4" cy="-15" rx="1.6" ry="7" fill="#ffc2d4"/>')}<circle r="10" fill="#fff" stroke="#e6e0e8" stroke-width=".6"/>
-    ${yeux(-1)}${joues()}<path d="M-1.2 2.4h2.4l-1.2 1.4z" fill="#ff7a9a"/><rect x="-1.6" y="4.4" width="3.2" height="2.6" rx=".6" fill="#fff" stroke="#ccc" stroke-width=".5"/>`],
-  singe: ['#9a6a3a', `${sym('<circle cx="-10.4" cy="0" r="3.6" fill="#f3d2a8" stroke="#9a6a3a" stroke-width="1.6"/>')}<circle r="10" fill="#9a6a3a"/><path d="M0 -4c-3-4 -9-3 -8 3c-2 5 3 10 8 10s10-5 8-10c1-6 -5-7 -8-3z" fill="#f3d2a8"/>
-    ${yeux(-1, 1.5, 3.2)}<path d="M-1 3h2" stroke="#7a4a2a" stroke-width="1" stroke-linecap="round"/>${sourire(6)}`],
-  canard: ['#ffd83a', `<circle r="10" fill="#ffd83a"/><path d="M-1 -10c-2-4 1-6 3-4c0-3 4-2 3 1" fill="#ffd83a" stroke="#f0b820" stroke-width=".6"/>${yeux(-2, 1.6, 4)}
-    <ellipse cx="0" cy="3.6" rx="6.4" ry="2.6" fill="#ff9a2e"/><path d="M-5 3.8h10" stroke="#e07a1e" stroke-width=".7"/>${joues(1.6, 7)}`],
-  hibou: ['#a87850', `${sym('<path d="M-9 -5l-2 -9l6 5z" fill="#8a5a30"/>')}<circle r="10" fill="#a87850"/><circle cx="-4.2" cy="-.6" r="4.6" fill="#f3e1c2"/><circle cx="4.2" cy="-.6" r="4.6" fill="#f3e1c2"/>
-    <circle cx="-4.2" cy="-.6" r="2.4" fill="#ffd257"/><circle cx="4.2" cy="-.6" r="2.4" fill="#ffd257"/>${yeux(-.6, 1.3, 4.2)}<circle cx="-4.2" cy="-.6" r="4.6" fill="none" stroke="#3a2418" stroke-width=".9"/><circle cx="4.2" cy="-.6" r="4.6" fill="none" stroke="#3a2418" stroke-width=".9"/><path d="M-.4 -1h.8" stroke="#3a2418" stroke-width=".9"/>
-    <path d="M-1.6 3l1.6 3l1.6 -3z" fill="#e8a23a"/>`],
-  chevre: ['#f4efe6', `${sym('<path d="M-6 -8c-4 -4 -9 -4 -10 0c3 -1 6 0 7 3z" fill="#c9a777"/><ellipse cx="-11" cy="-1" rx="4" ry="1.8" fill="#f4efe6" stroke="#ddd3c2" stroke-width=".6" transform="rotate(-15 -11 -1)"/>')}<ellipse cx="0" cy="0" rx="8.6" ry="10" fill="#f4efe6" stroke="#ddd3c2" stroke-width=".6"/>
-    ${yeux(-2, 1.5, 3.4)}<ellipse cx="0" cy="4.6" rx="3.4" ry="2.4" fill="#f9d6d0"/><path d="M-2 9c0 4 1 6 2 7c1-1 2-3 2-7z" fill="#e9e1d2"/>`],
-  pigeon: ['#a9b8c8', `<circle r="9.6" fill="#a9b8c8"/>${yeux(-2, 1.4, 3.6)}<circle cx="-3.6" cy="-2" r="2.2" fill="none" stroke="#e86a3a" stroke-width=".7"/><circle cx="3.6" cy="-2" r="2.2" fill="none" stroke="#e86a3a" stroke-width=".7"/>
-    <path d="M-2.4 1.6l2.4 4l2.4 -4z" fill="#e8c08a"/><path d="M-8 6c5 3 11 3 16 0" stroke="#5ab88a" stroke-width="2.4" fill="none"/><path d="M-8 7.6c5 3 11 3 16 0" stroke="#9a6ac9" stroke-width="1.4" fill="none"/>`],
-  cochon: ['#ffb6c8', `${sym('<path d="M-9 -4l-1 -8l6 4z" fill="#ff9ab3"/>')}<circle r="10" fill="#ffb6c8"/>${yeux(-2.4)}${joues(2, 7)}<ellipse cx="0" cy="3.4" rx="4.4" ry="3.2" fill="#ff9ab3"/>
-    <ellipse cx="-1.4" cy="3.4" rx=".8" ry="1.2" fill="#d96a8a"/><ellipse cx="1.4" cy="3.4" rx=".8" ry="1.2" fill="#d96a8a"/>`],
-  ours: ['#8a5a3a', `${sym('<circle cx="-7.6" cy="-7.6" r="3.8" fill="#8a5a3a"/><circle cx="-7.6" cy="-7.6" r="2" fill="#c98a5a"/>')}<circle r="10" fill="#8a5a3a"/><ellipse cx="0" cy="4" rx="5.6" ry="4.2" fill="#e2c39a"/>
-    ${yeux(-2)}<ellipse cx="0" cy="2.2" rx="1.8" ry="1.3" fill="#2b2b2b"/>${sourire(5.6)}`],
-  tigre: ['#f59a2e', `${sym('<circle cx="-7.6" cy="-7.6" r="3.6" fill="#f59a2e"/><circle cx="-7.6" cy="-7.6" r="1.8" fill="#fff"/><path d="M-10 -1h-4M-10 2l-3 1" stroke="#2b2b2b" stroke-width="1.2" stroke-linecap="round"/>')}<circle r="10" fill="#f59a2e"/>
-    <path d="M-3 -8.4h6M-3 -6.4h6M-3 -4.4h6M0 -8.4v4" stroke="#2b2b2b" stroke-width=".9"/><ellipse cx="0" cy="4.2" rx="5.6" ry="4" fill="#fff"/>${yeux(-1.4)}<path d="M-1.2 2.2h2.4l-1.2 1.4z" fill="#ff7a9a"/>${sourire(5.4)}`],
-  panda: ['#f7f5ef', `${sym('<circle cx="-7.6" cy="-7.6" r="3.8" fill="#2b2b2b"/>')}<circle r="10" fill="#f7f5ef" stroke="#d8d2c4" stroke-width=".6"/>
-    ${sym('<ellipse cx="-3.8" cy="-1.8" rx="2.6" ry="3.2" fill="#2b2b2b" transform="rotate(25 -3.8 -1.8)"/><circle cx="-3.6" cy="-2.2" r="1.1" fill="#fff"/><circle cx="-3.3" cy="-2.3" r=".6" fill="#2b2b2b"/>')}
-    <ellipse cx="0" cy="2.4" rx="1.8" ry="1.3" fill="#2b2b2b"/>${sourire(5.4)}${joues(3.6, 7)}`],
-  tortue: ['#7fbf5a', `<ellipse cx="0" cy="1" rx="8" ry="8.6" fill="#7fbf5a"/>${yeux(-1, 1.4, 3.2)}${joues(3, 5.4)}${sourire(4.6)}<path d="M-5 -5.4q2 -1.4 3.4 0M1.6 -5.4q2 -1.4 3.4 0" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-    <path d="M-2.6 7c0 4 1.4 6 2.6 7c1.2-1 2.6-3 2.6-7" fill="#fff"/>`],
-};
-// Ce qu'ils portent : tablier (couleur de la boutique), casquette, nœud papillon…
-const HATS = {
-  casquette: c => `<path d="M-10 -7c0 -7 4 -11 10 -11s10 4 10 11z" fill="${c}"/><path d="M-11 -7h22l3 2h-25z" fill="#24354f"/><circle cx="0" cy="-12" r="2" fill="#ffd257"/>`,
-  groom: c => `<rect x="-6" y="-17" width="12" height="7" rx="1" fill="${c}"/><path d="M-6 -11h12" stroke="#ffd257" stroke-width="1.2"/>`,
-  toque: () => '<path d="M-7 -8c-4 0-5-6-1-7c0-4 6-5 8-2c2-3 8-2 8 2c4 1 3 7-1 7z" fill="#fff" stroke="#ddd" stroke-width=".6"/>',
-};
-export function keeper(kind, apron = '#2f7fc1', hat = '') {
-  const [fur, head] = HEADS[kind];
-  const shell = kind === 'tortue';
-  const body = shell
-    ? '<path d="M-11 0c-1 -10 4 -18 11 -18s12 8 11 18z" fill="#5a8a3a"/><path d="M-6 -2l2 -7l4 -3l4 3l2 7M-8 -10h16M0 -16v4" stroke="#3f6a28" stroke-width="1" fill="none"/><path d="M-7 -1v-8h14v8z" fill="#f29a3a" opacity=".9"/>'
-    : `<path d="M-9 0c-1 -9 1 -17 9 -17s10 8 9 17z" fill="${fur}"/><path d="M-6.4 0v-11c4 -2 8.8 -2 12.8 0v11z" fill="${apron}"/><path d="M-4 -12l-2 -5M4 -12l2 -5" stroke="${apron}" stroke-width="1.2"/><rect x="-3" y="-7" width="6" height="3.6" rx=".8" fill="#fff" opacity=".7"/>`;
-  return hd(`<ellipse cx="0" cy="1.2" rx="11" ry="2.6" fill="url(#gv-ombre)"/><g class="vg-idle" style="--delay:-${kind.length * 0.7}s">${body}
-    <ellipse cx="-9.6" cy="-9" rx="2.6" ry="4.6" fill="${shell ? '#7fbf5a' : fur}" transform="rotate(20 -9.6 -9)"/><ellipse cx="9.6" cy="-9" rx="2.6" ry="4.6" fill="${shell ? '#7fbf5a' : fur}" transform="rotate(-20 9.6 -9)"/>
-    ${at(0, -26, `<g class="vg-tete" style="--delay:-${kind.length * 1.1}s">${head}${hat ? HATS[hat](apron) : ''}</g>`)}</g>`);
 }

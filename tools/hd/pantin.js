@@ -1,7 +1,7 @@
 // Les mascottes, peintes pièce par pièce (js/pantin.js dit où va chaque pièce) avec les matières de tools/hd/matiere.js.
 // Inspiration : personnages guochao (国潮) — fourrure au poil, robe de soie brodée d'or, ceinture à nœud, bois ciré — et cernes fins du gongbi.
 import { Peintre, mele, css } from './matiere.js';
-import { PIECES, PLANCHE, OEIL, arbre } from '../../js/pantin.js';
+import { PIECES, PLANCHE, OEIL, OBJETS as CADRES_OBJETS, arbre } from '../../js/pantin.js';
 import { circ, ell } from '../../js/art-encre.js';
 
 const OR = '#eebb3c', OR2 = '#a8701a', ENCRE = '#3a2620', LIN = '#efe5cf', JADE = '#4fae84';
@@ -439,9 +439,115 @@ Object.assign(PIECE, VISAGE, {
   queue: (t, c, A) => A.queue?.(t, c), tete, 'oreille-g': (t, c, A) => A.oreille?.(t, c, 0), 'oreille-d': (t, c, A) => t.miroir(() => A.oreille?.(t, c, 1)),
 });
 
+/* ---------- Les autres animaux du village (marchands et passants) ---------- */
+const plumes = (t, L, o = {}) => { for (const [d, k, r0 = 1.6, r1 = 0.7, b = 2] of L) { const T = Peintre.tube(d, r0, r1, b); t.piece(T.d, { m: 'plume', c: [mele(k, '#ffffff', 0.22), k], R: 2.6, sens: T.sens, long: 2.4, gros: 0.3, dens: 9, ombre: 0.4, cerne: 0.5, ...o }); } };
+// Bec pointu (hibou, pigeon) : fermé, ou ouvert quand il parle
+const becFin = (t, c, n, y = 44) => { if (['baille', 'rire', 'joie', 'rond', 'ondule'].includes(n)) { gueule(t, `M45.4 ${y + 3}q2.6 1 5.2 0l-.8 4.6q-1.8 1.2-3.6 0z`, ell(48, y + 6.6, 1.1, 1)); t.piece(`M45.8 ${y + 6.4}q2.2 1.5 4.4 0q-.5 3-2.2 3s-1.7-1.2-2.2-3z`, { m: 'corne', c: c.bec, R: 1.2, cerne: 0.7 }); }
+  t.piece(`M44.3 ${y + 1.4}c.5-2.4 2.2-3 3.7-3s3.2.6 3.7 3c-.6 2-2.2 3-3.7 5.2c-1.5-2.2-3.1-3.2-3.7-5.2z`, { m: 'corne', c: c.bec, R: 2.4, cerne: 0.6, ombre: 0.45 }); };
+export const VILLAGEOIS = {
+  chat: {
+    c: base({ face: '#f3a856', dos: '#e2903c', oreille: '#f5b6ae', museau: '#fffaf0', raie: '#b45c1c', nez: '#e07a80', queue: '#eb9d48', ...yeuxDe('#12240c', '#4a8a2c', '#bfe060'), ...robe('#8fd0a0', '#3f8f5a', '#1f5534', '#f6ecd0', '#a8442a', 'fleur') }),
+    marques: (q, c) => { for (const x of [EL, ER]) plein(q, ell(x, 32, 4.6, 3.2), '#fff2dc', 8, 0.8); plein(q, 'M26 44q6 10 22 11q16-1 22-11l2 14h-48z', '#fffaf0', 14, 0.9); const r = (d, w) => ligne(q, d, w, c.raie, 1.2, 0.85);
+      r('M48 14v9M43.5 15q.4 4 1.5 6.5M52.5 15q-.4 4-1.5 6.5', 1.7); deuxFoisQ(q, () => r('M23.5 31q4 .3 7 2.3M23 37q4 0 7 1.2', 1.6)); },
+    museau: (t, c) => { museau(t, c, { rx: 9.5, ry: 6 }); truffe(t, c.nez, 'M45.5 42c1.2-1.1 3.8-1.1 5 0c.4 1.4-1.4 2.7-2.5 2.7s-2.9-1.3-2.5-2.7z'); },
+    dessin: t => moustaches(t, '#8a6a50', 0.9),
+    oreille: (t, c) => oreille(t, c, 'M39 17.5c-3-6-8.5-11.5-14.5-13.5c-2.5 7-1.5 15.5 3 22.5z', 'M35 17c-2.2-4-5.3-7.2-8.5-8.7c-1 4.3-.2 9.2 2.4 13.5z', { centre: [36, 28] }),
+    queue: (t, c) => queue(t, c, 'M62 83c13 4 22-2 20-11s-8-8-3-17', 2.4, 1.6, { alb: q => { for (const d of ['M70 80l1 8', 'M76 78l3 8', 'M78 74l8 3', 'M77 69l9-1', 'M73 64l8-2']) ligne(q, d, 1.7, c.raie, 1); } }),
+  },
+  canard: {
+    c: base({ face: '#ffdc58', dos: '#f6c634', fonce: '#b87a14', patte: '#fbd04a', patte2: '#d89a20', paup: '#ffd850', bec: ['#ffb04a', '#ee7c1c'], pied: ['#f08a2a', '#c8601a'], ...yeuxDe('#1c0f08', '#5a3416', '#b07a3c'), ...robe('#ffb8d4', '#e0709c', '#9c3a66', '#fff4e4', '#3f8f9a', 'fleur') }),
+    matiere: 'plume', poil: { long: 2.2, gros: 0.32, dens: 11 }, joue: 0.5,
+    marques: q => plein(q, ell(48, 24, 14, 8), '#fff0a0', 18, 0.7),
+    dessin: (t, c) => plumes(t, [['M47 15.5q-4-3-3-8', c.face, 1.5, 0.3, 0.8], ['M48.5 15q-.5-5 3-8.5', c.face, 1.6, 0.3, 0.8], ['M50 15.5q3-2 6.5-2', c.face, 1.4, 0.3, 0.6]]),
+    bouche: (t, c, n) => { if (['baille', 'rire', 'joie', 'rond', 'ondule'].includes(n)) { gueule(t, 'M41.5 46.5q6.5 1.5 13 0l-1.5 5.5q-5 3-10 0z', ell(48, 51, 3, 1.6)); t.piece('M42.5 51q5.5 2.6 11 0q-1 4-5.5 4s-4.5-1.5-5.5-4z', { m: 'corne', c: c.bec, R: 1.8, cerne: 0.7 }); } else t.piece('M41 48q7 2 14 0q-1.5 3.6-7 3.6s-5.5-1.5-7-3.6z', { m: 'corne', c: mele(c.bec[1], '#8a3a10', 0.25), R: 1.6, cerne: 0.7 });
+      t.piece('M38.8 47c1.6-1.2 3.2-1.6 4.8-3.4c1.4-1.5 7.4-1.5 8.8 0c1.6 1.8 3.2 2.2 4.8 3.4c-1.6 2.4-5.2 3-9.2 3s-7.6-.6-9.2-3z', { m: 'corne', c: c.bec, R: 2.8, cerne: 0.6, ombre: 0.45 }); t.trait('M46 44.8l.6.4M50 44.8l-.6.4', 0.55, '#9a4a10'); },
+    queue: (t, c) => plumes(t, [['M66 82q9 1 13-6', c.dos, 2.6, 0.5], ['M66 82q8-3 9-10', c.face, 2.2, 0.5], ['M66 83q10 4 16 0', c.dos, 2.2, 0.5]]),
+  },
+  hibou: {
+    c: base({ face: '#b58658', dos: '#8a5c36', fonce: '#4a2c18', patte: '#a87848', patte2: '#6a4224', museau: '#f7e9cf', paup: '#f3e1c2', bec: ['#ffd070', '#d08a24'], ...yeuxDe('#3a1c00', '#d88a10', '#ffdc50'), ...robe('#b8a0e4', '#6a4aa0', '#3e2868', '#f6e2b0', '#b8862c', 'etoile') }),
+    matiere: 'plume', poil: { long: 3, gros: 0.42, dens: 8 }, joue: 0,
+    marques: (q, c) => { plein(q, 'M48 14l-9 12l9 10l9-10z', mele(c.dos, '#3a2010', 0.35), 6, 0.8); for (let y = 16; y < 56; y += 4.5) for (let x = 24; x < 74; x += 5) ligne(q, `M${x + (y % 9 ? 2.5 : 0)} ${y}l1 1.6l1-1.6`, 0.5, '#5a3820', 0.4, 0.6); },
+    museau: (t, c) => { for (const x of [EL - 0.6, ER + 0.6]) t.piece(ell(x, 38.4, 10.2, 10.6), { m: 'plume', c: [c.museau, mele(c.museau, c.face, 0.35)], R: 5, force: 0.35, centre: [x, 38], long: 2.6, gros: 0.26, dens: 12, ombre: 0.35, cerne: 0.35 }); },
+    dessin: t => { deuxFois(t, () => t.trait('M30.2 38.2a8.3 8.3 0 1 0 16.6 0a8.3 8.3 0 1 0-16.6 0', 0.85, '#8a6014', { o: 0.95, eff: [0, 0] })); t.trait('M46.6 37q1.4-1.2 2.8 0', 0.85, '#8a6014', { o: 0.95, eff: [0, 0] }); },
+    bouche: (t, c, n) => becFin(t, c, n, 45),
+    oreille: (t, c) => plumes(t, [['M34 20q-7-4-9.5-14', c.dos, 3.4, 0.3, 0.8], ['M37 18q-6-4-9-11', c.face, 2.6, 0.3, 0.6]], { ombre: 0.2 }),
+    queue: (t, c) => plumes(t, [['M66 80q8 4 11 10', c.dos, 2.6, 1.2], ['M67 79q10 2 14 8', c.face, 2.4, 1.1]]),
+  },
+  pigeon: {
+    c: base({ face: '#b4c2d2', dos: '#8c9cb0', fonce: '#46546a', patte: '#a4b2c4', patte2: '#6a788e', paup: '#a8b6c8', bec: ['#f2d8b0', '#b89468'], pied: ['#d86a5a', '#a03c34'], ...yeuxDe('#3a0c04', '#c8501c', '#ff9c48'), ...robe('#88c89c', '#2f8f5a', '#175436', '#fff6e2', '#d8a83c', 'plume') }),
+    matiere: 'plume', poil: { long: 2.4, gros: 0.36, dens: 10 }, joue: 0.3,
+    marques: q => { plein(q, 'M22 43q26 16 52 0v14h-52z', '#4fae8e', 7, 0.75); plein(q, 'M22 48q26 14 52 0v10h-52z', '#9a6ac4', 7, 0.7); plein(q, ell(48, 22, 12, 6), '#dce6f0', 14, 0.7); },
+    dessin: (t, c) => plumes(t, [['M47 15q-2-3-1-6', c.face, 1.3, 0.3, 0.6], ['M49 15q1-3 4-4.5', c.face, 1.3, 0.3, 0.6]]),
+    museau: t => t.piece('M44.6 44c.4-2.6 5.4-2.6 6.8 0q-3.4 1.8-6.8 0z', { m: 'peau', c: '#fbf6ee', R: 1.4, ombre: 0.3, cerne: 0.4 }),
+    bouche: (t, c, n) => becFin(t, c, n, 44.6),
+    queue: (t, c) => plumes(t, [['M66 80q8 4 12 10', '#5a687c', 2.6, 1.6], ['M67 79q10 2 15 8', c.dos, 2.6, 1.5], ['M67 78q11 0 17 5', c.face, 2.4, 1.3]]),
+  },
+  ours: {
+    c: base({ face: '#94603c', dos: '#7a4a2c', oreille: '#c88a62', patte: '#7a4a2c', patte2: '#4e2c18', museau: '#ecd0a8', nez: '#241814', paup: '#8a5836', trait: '#f0dcc0', ...yeuxDe('#1a0c06', '#5a3018', '#b07a44'), ...robe('#e87a68', '#b8302a', '#741a1a', '#f0c04c', '#2e3a58', 'nuage') }),
+    marques: (q, c) => plein(q, ell(48, 24, 12, 8), mele(c.face, '#ffe0b0', 0.35), 16, 0.7),
+    museau: (t, c) => { museau(t, c, { y: 47.4, rx: 9, ry: 6.2, joues: false }); truffe(t, c.nez, 'M43.8 41.8c2.2-1.7 6.2-1.7 8.4 0c.6 1.9-2.2 4.2-4.2 4.2s-4.8-2.3-4.2-4.2z'); },
+    dessin: (t, c) => meches(t, [['M46 16q-3-2.5-5.5-2', 1.5, 0.2], ['M48.5 15.5q0-3.5 2.5-5', 1.6, 0.2]], c.face),
+    oreille: (t, c) => oreilleRonde(t, c, 28.4, 17.6, 8),
+    queue: (t, c) => t.piece(circ(73, 79, 4.4), { c: c.dos, R: 5, centre: [71, 80], long: 2.6, dens: 18, ombre: 0 }),
+  },
+  tortue: {
+    c: base({ ecaille: 1, face: '#a3cf78', dos: '#6f9e4c', patte: '#9cc872', patte2: '#5c8a40', fonce: '#4a7434', museau: '#e4f0c0', trait: '#3f5a2a', cil: '#24380f', paup: '#8cbc62', queue: '#86b45e', ...yeuxDe('#24140a', '#6a4a1c', '#c09a50'), ...robe('#f8bc6c', '#dc8a2c', '#94500f', '#8c3b22', '#b5281f', 'nuage') }),
+    matiere: 'peau',
+    marques: (q, c) => { plein(q, ell(48, 46, 17, 9), c.museau, 20, 0.85); for (const [x, y, r] of [[40, 19, 2.6], [48, 17, 3], [56, 19, 2.6], [32, 25, 2], [64, 25, 2], [44, 23.5, 1.6], [52.5, 23.5, 1.6], [27, 33, 1.5], [69, 33, 1.5]]) plein(q, ell(x, y, r, r * 0.8), c.fonce, 1.6, 0.55); },
+    museau: t => narines(t, 43.6, 1.7, '#3f5a2a'),
+    dessin: t => { deuxFois(t, () => meches(t, [['M43 28.5q-5-3-10.5 1', 1.8, 0.3, 0.5]], '#ffffff', { ombre: 0.35 })); meches(t, [['M44 54q-1.5 5 1 10', 2, 0.2, 0.5], ['M52 54q1.5 5-1 10', 2, 0.2, 0.5], ['M48 54q0 6 0 12.5', 2.3, 0.2, 0.6]], '#fffdf6'); },
+    queue: (t, c) => queue(t, c, 'M64 84q8 1 12-4', 2.2, 0.4, { m: 'peau' }),
+  },
+};
+// Leurs objets ; k : la couleur de la boutique
+const BLANC = ['#ffffff', '#fbf7ee', '#e4dccb'], tissu = k => [mele(k, '#ffffff', 0.16), k, mele(k, '#1a0c10', 0.22)];
+const PEINS = {
+  tablier: (t, k) => {
+    for (const d of ['M39.5 53.5l-4.5-5.5h3l4 5z', 'M56.5 53.5l4.5-5.5h-3l-4 5z']) t.piece(d, { m: 'lin', c: mele(k, '#1a0c10', 0.15), R: 1.2, ombre: 0.3 });
+    t.piece('M39 53q9 2.2 18 0l1.8 9.5q6.2 9 7.7 18.5q-18.5 5-37 0q1.5-9.5 7.7-18.5z', { m: 'lin', c: tissu(k), R: 8, cerne: 0.8, ombre: 0.5, amp: 0.9, rel: q => creux(q, 'M37 68c-2 4-3.5 8-4 14M59 68c2 4 3.5 8 4 14M44 77v7M52 77v7', 1), alb: q => { ligne(q, 'M40.3 54.7q7.7 1.7 15.4 0', 0.45, mele(k, '#ffffff', 0.6)); ligne(q, 'M31.2 79.2q16.8 4.5 33.6 0', 0.5, mele(k, '#ffffff', 0.6)); } });
+    t.piece('M41 68.5q7 1.6 14 0l-.8 7.5q-6.2 2-12.4 0z', { m: 'lin', c: mele(k, '#ffffff', 0.28), R: 2.4, cerne: 0.7, ombre: 0.35, alb: q => ligne(q, 'M41.6 70q6.4 1.5 12.8 0', 0.4, mele(k, '#1a0c10', 0.3)) });
+  },
+  toque: t => {
+    for (const [x, y, r] of [[36.5, -1, 8], [59.5, -1, 8], [42, -7, 8.5], [54, -7, 8.5], [48, -3, 10]]) t.piece(circ(x, y, r), { m: 'lin', c: BLANC, R: r, ombre: 0.35, cerne: 0.4, amp: 0.8, rel: q => creux(q, `M${x} ${y + r}q-1-${r} ${(x - 48) * 0.2} -${r * 1.5}`, 1) });
+    t.piece('M35.5 5q12.5 3 25 0l-.8 10.5q-11.7 3-23.4 0z', { m: 'lin', c: BLANC, R: 5, cerne: 0.6, ombre: 0.5, amp: 0.7, rel: q => creux(q, foi(8, i => `M${37.5 + i * 3} 7v9`).join(''), 0.8) });
+  },
+  casquette: (t, k) => {
+    t.piece('M29.5 14.5c-1-12 7-19 18.5-19s19.5 7 18.5 19q-18.5 5-37 0z', { m: 'soie', c: tissu(k), R: 9, cerne: 0.8, amp: 0.7, rel: q => creux(q, 'M48-4v18M37-1q-3 7-3 15M59-1q3 7 3 15', 0.7) });
+    t.piece('M29.6 10.5q18.4 5 36.8 0l.2 4.5q-18.6 5-37.2 0z', { m: 'soie', c: mele(k, '#1a0c10', 0.35), R: 2, cerne: 0.7, alb: q => ligne(q, 'M29.6 11.7q18.4 5 36.8 0', 0.5, OR) });
+    t.piece('M30 15.5q18 4.5 36 0q1.5 2.5-3 4.8q-15 4-30 0q-4.5-2.3-3-4.8z', { m: 'laque', c: ['#3c4c6c', '#1c2638'], R: 2.4, cerne: 0.7, ombre: 0.55 });
+    t.piece(circ(48, 6.5, 3.2), { m: 'or', c: OR, R: 1.6, ombre: 0.4 }); t.piece(circ(48, 6.5, 1.6), { m: 'laque', c: '#c8302a', R: 1.2, ombre: 0 });
+  },
+  groom: (t, k) => {
+    t.piece('M35-.5q13-4 26 0l1 14.5q-14 4-28 0z', { m: 'soie', c: tissu(k), R: 7, cerne: 0.8, amp: 0.5 });
+    t.piece(ell(48, -0.7, 13, 2.5), { m: 'soie', c: mele(k, '#ffffff', 0.14), R: 2, ombre: 0 });
+    for (const y of [2.5, 11.5]) t.piece(`M34.${y > 5 ? 2 : 8} ${y - 1}q13.5 4 ${y > 5 ? 27.6 : 26.4} 0v2q-13.5 4-${y > 5 ? 27.6 : 26.4} 0z`, { m: 'or', c: OR, R: 0.9, ombre: 0.3 });
+    t.piece(circ(48, 7.8, 2), { m: 'or', c: OR, R: 1.4, ombre: 0.4 });
+  },
+  parapluie: (t, k) => {
+    t.piece('M72.7-38h1.6v104h-1.6z', { m: 'bois', c: '#8a5226', R: 0.9, ombre: 0 });
+    const D = 'M24-6c6-22 24-34 49.5-36c22 2 34 14 38 36q-5-3-9.5 1q-6-4-12 .8q-6-4-12.5.6q-6.5-4.5-13 0q-6.5-4.5-12.5-.6q-6-4.8-12-.8q-4.5-4-16-1z', N = [24, 40, 52, 64.5, 77.5, 90, 102, 111.5];
+    t.piece(D, { m: 'papier', c: tissu(k), R: 13, cerne: 0.8, ombre: 0, amp: 0.8,
+      rel: q => { creux(q, N.map(x => `M73.5-42Q${(x + 73.5) / 2 + (x - 73.5) * 0.12} -30 ${x} -5`).join(''), 0.8); },
+      alb: q => { q.save(); q.clip(new Path2D(D)); for (const [y, w] of [[-13, 0.6], [-11, 0.35]]) ligne(q, `M20 ${y + 6}Q67 ${y - 10} 116 ${y + 6}`, w, OR); for (const [x, y, e] of [[47, -19, 1.5], [68, -25, 1.7], [90, -20, 1.5]]) brode(q, 'fleur', x, y, e, '#fff3d8', 0.42); q.restore(); ligne(q, N.slice(1, -1).map(x => `M73.5-42Q${(x + 73.5) / 2 + (x - 73.5) * 0.12} -30 ${x} -5`).join(''), 0.3, mele(k, '#1a0c10', 0.5), 0, 0.7); } });
+    t.piece('M71.8-45.5h3.4l1 4.5h-5.4z', { m: 'bois', c: '#6a3a1a', R: 1.6, ombre: 0 });
+  },
+  corps: t => { const c = VILLAGEOIS.chat.c; t.piece('M20 66c-1-8 6-13.5 16-13.5c8 0 14 1.5 22-.5c9-2 18 3 18 12c0 8-7 12-15 11.5c-9-.5-16 1.5-26 1.5c-9 0-14.5-4-15-11z', { c: [c.face, mele(c.face, c.raie, 0.35)], R: 11, long: 2.4, dens: 16, ombre: 0, cerne: 0.3, sens: () => [-1, 0.25], alb: q => { for (const x of [28, 35, 42, 49, 56]) ligne(q, `M${x} 51q-3 6 0 12`, 2.2, c.raie, 1, 0.85); plein(q, 'M28 74q20 5 44-2v8h-44z', '#fffaf0', 5, 0.9); } }); },
+  patte: t => { const c = VILLAGEOIS.chat.c, T = Peintre.tube('M48 68v19', 4, 3); t.piece(T.d, { c: [c.dos, c.face], R: 3.6, sens: T.sens, long: 1.8, dens: 16, ombre: 0, cerne: 0.3, alb: q => ligne(q, 'M43 77q5 1.5 10 0', 1.7, c.raie, 1, 0.8) }); t.piece(ell(49, 88.5, 4.6, 3.2), { c: '#fffaf0', R: 3.2, long: 1.2, dens: 16, ombre: 0.2, cerne: 0.3 }); },
+  carapace: t => {
+    const D = 'M48 40c-24 0-38 14-38 28s10 18 38 18s38-4 38-18s-14-28-38-28z';
+    t.piece(D, { m: 'corne', c: ['#8a7034', '#5c6a30', '#38481f'], R: 12, cerne: 0.9, ombre: 0, amp: 0.9,
+      rel: q => { let d = ''; for (let r = 0; r < 6; r++) for (let i = -5; i < 6; i++) { const x = 48 + i * 13 + (r % 2) * 6.5, y = 42 + r * 9; d += `M${x} ${y - 6}l6.5 3v6l-6.5 3l-6.5-3v-6z`; } creux(q, d, 1.1); },
+      alb: q => { for (let r = 0; r < 6; r++) for (let i = -5; i < 6; i++) { const x = 48 + i * 13 + (r % 2) * 6.5, y = 42 + r * 9; plein(q, `M${x} ${y - 3.6}l4 2v3.5l-4 2l-4-2v-3.5z`, '#c0a850', 2, 0.55); ligne(q, `M${x} ${y - 6}l6.5 3v6l-6.5 3l-6.5-3v-6z`, 0.5, '#2a3416', 0, 0.8); } ligne(q, D, 3, '#d8c070', 1, 0.6); } });
+  },
+};
+export function objet(nom, k) {
+  const [x, y, l, h] = CADRES_OBJETS[nom], t = new Peintre([x, y, l, h], 8); PEINS[nom](t, k);
+  const c = document.createElement('canvas'); c.width = l * 3; c.height = h * 3; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(t.c, 0, 0, c.width, c.height); return c;
+}
+
 /* ---------- Planche et poses entières ---------- */
 const S = 6; // pixels par unité dans la planche (une mascotte : 576 px)
-const profil = m => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), A = ANIMAUX[a]; return l ? [{ ...A.c, ...LEGENDES[a].c }, { ...A, ...LEGENDES[a] }] : [A.c, A]; };
+const profil = m => { const l = m.endsWith('-legende'), a = m.replace('-legende', ''), A = ANIMAUX[a] || VILLAGEOIS[a]; return l ? [{ ...A.c, ...LEGENDES[a].c }, { ...A, ...LEGENDES[a] }] : [A.c, A]; };
 // Les pièces sont peintes deux fois plus grandes, puis réduites : traits et poils plus fins
 function peinsPiece(nom, m, s) { const [c, A] = profil(m), [x, y, l, h, k = 1] = PIECES[nom], t = new Peintre([x, y, l, h], s * k * 2); PIECE[nom]?.(t, c, A); return t.c; }
 export function planche(m, s = S) {

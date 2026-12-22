@@ -214,6 +214,17 @@ await test('mascottes : 25 planches de pièces, leur petite version, une image �
   for (const k in PIECES) assert.ok(PLANCHE.place[k], `pièce ${k}`);
 });
 
+await test('village : chaque marchand, passant et client a sa planche, son tablier et son chapeau, dans la liste hors ligne', async () => {
+  const fs = await import('node:fs'), { SHOPS, NIGHT } = await import('../js/views/village.js'), V = await import('../js/village-dessins.js');
+  const index = JSON.parse(fs.readFileSync('art/index.json', 'utf8')), gens = SHOPS.filter(s => s.k);
+  const clients = gens.flatMap(s => ['#2f7fc1', '#e8913a', '#3f9a5a', '#6a4aa0', '#e0407a'].map(c => V.keeper(s.k[0], c)));
+  const svg = [...gens.map(s => V.keeper(...s.k)), ...clients, ...NIGHT.map(s => V.shopArt(s.id, { season: 'hiver', time: 'nuit', lit: true })), V.rueVivante('jour', 'pluie'), V.rueVivante('nuit', 'clair')].join('');
+  assert.equal(gens.length, 13); assert.ok(!/undefined|NaN/.test(svg));
+  const images = new Set([...svg.matchAll(/art\/((?:mascotte|hd)\/[^"]+\.webp)/g)].map(m => m[1]));
+  assert.ok(images.size > 30);
+  for (const i of images) assert.ok(index.includes(i) && fs.existsSync(`art/${i}`), i);
+});
+
 await test('chaque mascotte a son cri', async () => {
   const fx = (await import('node:fs')).readFileSync('js/fx.js', 'utf8');
   const { ANIMAUX } = await import('../js/tresors.js');
