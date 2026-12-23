@@ -16,10 +16,11 @@ export const ouvert = id => load('toutOuvert', true) || unitsDone() >= seuilDe(i
 // Ce que l'unité qu'on vient de finir ouvre, sur l'écran de fin
 export function nouveautesHTML() {
   const L = load('toutOuvert', true) ? [] : Object.keys(SEUILS).filter(id => SEUILS[id] === unitsDone());
-  return L.length ? `<p class="pass">${art('lanterne')} ${tx('Nouveau dans l’onglet Jouer : {noms}', { noms: L.map(nomDe).join(', ') })}</p>` : '';
+  return [[tx('S’exercer'), L.filter(id => id !== 'village')], [tx('Profil'), L.filter(id => id === 'village')]].filter(([, l]) => l.length)
+    .map(([onglet, l]) => `<p class="pass">${art('lanterne')} ${tx('Nouveau dans l’onglet {onglet} : {noms}', { onglet, noms: l.map(nomDe).join(', ') })}</p>`).join('');
 }
-// Sous la liste des jeux : le prochain à s'ouvrir
+// Sous la liste des jeux : le prochain à s'ouvrir (le village et le jeu de rôle le disent sur leur tuile)
 export function prochainHTML() {
-  const L = Object.keys(SEUILS).filter(id => id !== 'village' && !ouvert(id));
+  const L = Object.keys(SEUILS).filter(id => !['village', 'role'].includes(id) && !ouvert(id));
   return L.length ? `<p class="small muted center">${tx('Bientôt : {nom}, après l’unité {n}.', { nom: nomDe(L[0]), n: SEUILS[L[0]] })}</p>` : '';
 }

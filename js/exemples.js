@@ -4806,7 +4806,7 @@ function build() {
   return m;
 }
 
-// Toutes les phrases d'exemple, chacune une fois (recherche d'Explorer)
+// Toutes les phrases d'exemple, chacune une fois (recherche de Découvrir)
 export const allExamples = () => [...new Map([
   ...Object.values(PROPRES).map(p => [p[0], { h: p[0], py: p[1], fr: T(p[2]) }]),
   ...[...(index ||= build()).values()].map(s => [s[0], { h: s[0], py: s[1], fr: s[2] }]),

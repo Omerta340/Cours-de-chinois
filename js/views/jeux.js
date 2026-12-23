@@ -34,7 +34,7 @@ export const GAMES = [
   { id: 'clavier', title: tx('Écrire comme les Chinois'), zh: '打字', icon: 'caractere', desc: tx('Tapez le pinyin, puis choisissez le bon caractère, comme sur un téléphone.') },
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
-// Deux jeux qui vivent ailleurs : le jeu de rôle (Jouer › Parler) et les duels (Profil › Amis, lancés aussi d'ici)
+// Deux jeux qui vivent ailleurs : le jeu de rôle (S'exercer › Entraînement) et les duels (Profil › Amis, lancés aussi d'ici)
 export const MORE = [
   { id: 'role', act: 'rp-open', title: tx('Une journée en Chine'), zh: '中国一日游', icon: 'opera', desc: tx('Le jeu de rôle : dix moments d’une journée à Pékin.') },
   { id: 'duels', act: 'duel-list', title: tx('Duels'), zh: '对战', icon: 'epees', desc: tx('Défiez un ami sur 10 questions.') },

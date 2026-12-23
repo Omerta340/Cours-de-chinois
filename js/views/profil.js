@@ -22,6 +22,7 @@ import { accountSectionHTML, openLinkSheet } from './compte.js';
 import { evenementsActions } from './evenements.js';
 import { viewAmis } from './amis.js';
 import { tx, dayText, DAY_LONG, DAY_SHORT } from '../i18n.js';
+import { tuilesHTML } from './explorer.js';
 
 const dayToDate = day => dayText(day, DAY_LONG);
 
@@ -134,10 +135,12 @@ function carteHTML(p) {
 function moiHTML() {
   const p = profile();
   const sec = title => `<h3 class="ac-sec">${title}</h3>`;
-  // La carte, l'accès rapide (badges, boutique, grades), puis la série et les chiffres, puis le compte
+  // La carte, l'accès rapide (badges, boutique, grades), puis le jardin et le village, puis la série et les chiffres, puis le compte
   return `
     ${p ? carteHTML(p) : ''}
     ${actionChips()}
+    ${sec(tx('Mon monde'))}
+    ${tuilesHTML('monde')}
     ${sec(tx('Mes progrès'))}
     ${streakCard()}
     <div class="slim-list">
@@ -211,7 +214,7 @@ function statsHTML() {
   })();
   const toneMsg = worst
     ? tx('Votre confusion la plus fréquente : entendre le {a} et répondre le {b}.', { a: `<b class="t${worst.a}">${tx('{n}<sup>er</sup> ton|{n}<sup>e</sup> ton', { n: worst.a })}</b>`, b: `<b class="t${worst.b}">${tx('{n}<sup>er</sup>|{n}<sup>e</sup>', { n: worst.b })}</b>` })
-    : tx('Reconnaissez des tons à l’oreille (unité 1 de la série, ou Jouer › Mots et tons › Les tons) pour voir lesquels vous confondez.');
+    : tx('Reconnaissez des tons à l’oreille (unité 1 de la série, ou Apprendre › Mots et règles › Les tons) pour voir lesquels vous confondez.');
   const day = d => dayText(d, DAY_SHORT);
   const accRows = s14.filter(d => d.n).map(d => [day(d.day), d.n, d.ok, `${Math.round((d.ok / d.n) * 100)} %`]);
   return `

@@ -1,4 +1,4 @@
-// Cuisine chinoise (Explorer et carte) : douze cuisines régionales, trois plats typiques chacune,
+// Cuisine chinoise (Découvrir et carte) : douze cuisines régionales, trois plats typiques chacune,
 // avec leur histoire, les ingrédients pour 2 personnes et la recette pas à pas. Vignettes : art/recits/<id>.webp.
 import { tx, locale } from './i18n.js';
 

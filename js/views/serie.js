@@ -18,6 +18,7 @@ import { openMap, CITIES, cityImg, villeVive } from './carte.js';
 import { energyLineHTML } from './extras.js';
 import { nouveautesHTML } from '../ouvertures.js';
 import { tx } from '../i18n.js';
+import { tuilesHTML } from './explorer.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
 const PART_NAMES_TONES = [tx('Les 4 tons'), tx('Le ton neutre'), tx('Quand les tons changent')];
@@ -473,7 +474,13 @@ function lockedListHTML(units, suite = '') {
 
 export function viewApprendre() {
   const run = currentRun() || (state.run?.ended ? state.run : null);
-  if (run && state.runOpen) return runHTML(run);
+  if (run && state.runOpen) { state.coursSec = 'parcours'; return runHTML(run); }
+  const outils = state.coursSec === 'outils';
+  const sub = `<div class="subnav"><div class="seg">
+    <button class="${outils ? '' : 'on'}" data-act="cours-sec" data-id="parcours">${tx('Le parcours')}</button>
+    <button class="${outils ? 'on' : ''}" data-act="cours-sec" data-id="outils">${tx('Mots et règles')}</button>
+  </div></div>`;
+  if (outils) return sub + tuilesHTML('outils');
   const next = nextStep();
   // D'abord la route (16 unités), puis HSK 3 à 6 : le compteur suit l'étape en cours
   const vues = ETAPES.filter(e => unitOpen(e[0])).reverse(), [etape] = vues, hsk = etape[0].hsk;
@@ -484,7 +491,7 @@ export function viewApprendre() {
       <div class="units">${e.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(e.filter(u => !unitOpen(u)),
         suite ? `<p class="small muted center">${tx('Ensuite : {n} unités HSK {h}.', { n: suite.length, h: suite[0].hsk })}</p>` : '')}</div>`;
   };
-  return `
+  return `${sub}
     <div class="serie-head">
       <div class="serie-count"><b>${done} / ${etape.length}</b><small>${hsk ? tx('unités HSK {h}', { h: hsk }) : tx('unités')}</small></div>
       <div class="bar"><i style="width:${(done / etape.length) * 100}%"></i></div>

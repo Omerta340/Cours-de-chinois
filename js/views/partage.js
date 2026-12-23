@@ -136,7 +136,7 @@ export const partageActions = {
   },
   'defi-accept'() {
     closeSheet();
-    state.tab = 'jeux';
+    state.tab = 'quiz'; state.quizSec = 'jeux';
     state.quiz.session = null;
     rerender(false);
     jeuxActions['game-start']({ dataset: { id: state.defi.game } }); // même si le jeu n'est pas encore dans sa liste

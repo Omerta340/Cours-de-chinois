@@ -69,7 +69,7 @@ export function viewVirelangues() {
   return `
     <div class="lesson-head">
       <button class="ghost-x" data-act="${v ? 'vire-liste' : 'outil-quit'}" aria-label="${tx('Retour')}">${icon('back')}</button>
-      <div>${v ? `<small class="muted">${v.son}</small>` : ''}<h2>${tx('Virelangues')} <span class="hz-inline">${hz('绕口令')}</span></h2></div>
+      <div><h2>${v ? v.son : tx('Virelangues')}</h2></div>
     </div>
     ${v ? vireHTML(v) : listeHTML()}`;
 }

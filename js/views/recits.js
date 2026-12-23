@@ -1,4 +1,4 @@
-// « Histoire et légendes » (Explorer) : la frise de l'histoire de la Chine, les grands mythes et les superstitions,
+// « Histoire et légendes » (Découvrir) : la frise de l'histoire de la Chine, les grands mythes et les superstitions,
 // avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
 import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
@@ -401,7 +401,7 @@ export function viewRecits() {
   return id && HISTOIRE.some(e => e.id === id) ? ficheHTML(id) : friseHTML();
 }
 
-const show = (sec, id = null) => { state.hist = { sec, id }; state.pageTab = 'explorer'; rerender(false); window.scrollTo(0, 0); };
+const show = (sec, id = null) => { state.hist = { sec, id }; state.tab = state.pageTab = 'explorer'; rerender(false); window.scrollTo(0, 0); };
 
 export const recitsActions = {
   'hist-open'(el) { show('histoire', el.dataset.id); },
@@ -445,10 +445,10 @@ export const recitsActions = {
   },
   'cui-cook-quit'() { delete state.hist.cook; rerender(false); window.scrollTo(0, 0); },
   'hist-quit'() { state.hist = null; rerender(false); window.scrollTo(0, 0); },
-  // Depuis la carte de la série : ouvrir une période de la frise, un mythe ou un plat dans Explorer
+  // Depuis la carte de la série : ouvrir une période de la frise, un mythe ou un plat dans Découvrir
   'hist-goto'(el) {
     closeSheet();
-    state.tab = 'explorer'; state.rp = null; state.ev = null;
+    state.rp = null; state.ev = null;
     show(el.dataset.sec, el.dataset.id);
   },
 };

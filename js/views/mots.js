@@ -34,7 +34,7 @@ function exampleHTML(w, cls = '') {
 }
 
 // « Tous » : les mots de base, plus ceux des HSK 4 à 6 déjà vus (sinon la liste aurait des milliers de mots).
-// « hsk1 » à « hsk6 » : tous les mots d'un niveau HSK (page HSK d'Explorer), chacun une seule fois
+// « hsk1 » à « hsk6 » : tous les mots d'un niveau HSK (page HSK), chacun une seule fois
 const hskLv = id => (/^hsk[1-6]$/.test(id) ? Number(id[3]) : 0);
 const levelCache = {};
 const levelWords = lv => (levelCache[lv] ||= [...new Map(WORDS.filter(w => hskOf(w.hanzi) === lv).map(w => [w.hanzi, w])).values()]);

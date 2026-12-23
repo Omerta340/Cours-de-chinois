@@ -1,4 +1,4 @@
-// Parcourt l'app dans un vrai navigateur : chaque onglet, chaque rubrique et vignette d'Explorer, chaque sous-liste.
+// Parcourt l'app dans un vrai navigateur : chaque onglet, chaque section, chaque tuile et son retour.
 // Échoue à la moindre erreur JavaScript. Lancer : node tests/navigation.mjs (Playwright et Chromium installés)
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
@@ -33,17 +33,21 @@ let clicks = 0;
 const click = async (sel, what) => { try { await page.click(sel, { timeout: 3000 }); clicks++; await wait(300); } catch { errs.push('impossible de toucher ' + what); } };
 
 for (const t of ['apprendre', 'quiz', 'explorer', 'profil', 'accueil']) await tab(t);
-await tab('explorer');
-for (const g of await page.$$eval('.ex-chip', els => els.map(e => e.dataset.id))) {
-  await tab('explorer'); await click(`.ex-chip[data-id="${g}"]`, 'rubrique ' + g);
-  for (const to of await page.$$eval('.pin[data-to]', els => els.map(e => e.dataset.to))) {
-    const open = async () => { await tab('explorer'); await click(`.ex-chip[data-id="${g}"]`, 'rubrique ' + g); await click(`.pin[data-to="${to}"]`, 'vignette ' + to); };
-    await open();
-    for (const s of await page.$$eval('#sheet.open .ex-res[data-to]', els => els.map(e => e.dataset.to))) {
-      await click(`#sheet.open .ex-res[data-to="${s}"]`, 'entrée ' + s); await open();
-    }
+// Chaque section d'un onglet et chacune de ses tuiles ; la flèche « retour » doit ramener là où est la tuile
+const tuiles = () => page.$$eval('.pin[data-to]:not([disabled])', els => els.map(e => e.dataset.to));
+let vues = 0;
+for (const [t, sec] of [['apprendre', '[data-act="cours-sec"][data-id="outils"]'], ['quiz', '[data-act="quiz-sec"][data-id="jeux"]'], ['quiz', '[data-act="quiz-sec"][data-id="examens"]'], ['quiz', '[data-act="quiz-sec"][data-id="entrainement"]'], ['explorer'], ['profil', '[data-act="prof-sec"][data-id="moi"]']]) {
+  const ouvre = async () => { await tab(t); if (sec) await click(sec, `section ${sec}`); };
+  await ouvre();
+  for (const to of await tuiles()) {
+    await click(`.pin[data-to="${to}"]`, 'tuile ' + to); vues++;
+    if (await page.$('.back-btn')) { await click('.back-btn', 'retour de ' + to); if (!(await tuiles()).includes(to)) errs.push(`le retour de « ${to} » ne ramène pas à sa tuile`); } else await ouvre();
   }
 }
+if (vues < 20) errs.push(`seulement ${vues} tuiles trouvées`);
+// Les groupes de mini-jeux
+await tab('quiz'); await click('[data-act="quiz-sec"][data-id="jeux"]', 'mini-jeux');
+if (!(await page.$('.game-tile'))) errs.push('aucun mini-jeu affiché');
 // Loupe de l'en-tête : chercher depuis l'Accueil, puis ouvrir chaque sorte de résultat
 for (const [q, act] of [['canard', 'cui-open'], ['bei', 'word'], ['pekin', 'city-open']]) {
   await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type(q); await wait(300);

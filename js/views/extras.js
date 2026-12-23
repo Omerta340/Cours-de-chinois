@@ -106,7 +106,7 @@ function bubbleEnergyHTML(st) {
 /* ---------- Énergie de Bao ---------- */
 
 
-// Jauge d'énergie (accueil et onglet Jouer) ; un appui ouvre la fiche de Bao
+// Jauge d'énergie (accueil et onglet S'exercer) ; un appui ouvre la fiche de Bao
 export function energyLineHTML(withBao = false) {
   const e = Math.floor(energy());
   const st = stageOf();

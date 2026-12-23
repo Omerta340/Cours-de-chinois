@@ -297,7 +297,7 @@ export const carteActions = {
   'map-layer'(el) { layer = el.dataset.v; focus = null; showMap(); },
   'city-lesson'(el) {
     closeSheet();
-    state.tab = 'apprendre';
+    state.tab = 'apprendre'; state.coursSec = 'parcours';
     state.runOpen = false;
     state.serieOpen = el.dataset.id;
     rerender(false);

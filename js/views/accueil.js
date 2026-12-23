@@ -26,7 +26,7 @@ export function viewAccueil() {
   if (state.cards?.source === 'review') return flashcardHTML();
   const started = unitsDone() > 0 || WORDS.some(isSeen);
   // Juste sous Bao (et son énergie, dans sa bulle) : la séance du jour, un seul bouton. Le reste apparaît au fil des progrès.
-  // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; bibliothèque, voyage et culture : onglet Jouer.)
+  // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; voyage et culture : onglet Découvrir.)
   // Trois temps, avec un titre chacun : la séance, le jour en cours, à découvrir
   const sec = (title, html) => (html.trim() ? `<h3 class="ac-sec">${title}</h3>${html}` : '');
   if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${proverbRowHTML()}
@@ -99,6 +99,6 @@ function challengesCard() {
 }
 
 export const accueilActions = {
-  'open-games'() { state.tab = 'jeux'; state.quiz.session = null; rerender(false); },
+  'open-games'() { state.tab = 'quiz'; state.quizSec = 'jeux'; state.quiz.session = null; rerender(false); },
   'review-start'() { state.tab = 'accueil'; startReview(); rerender(false); window.scrollTo(0, 0); },
 };

@@ -1784,7 +1784,7 @@ ville-vive.fond canvas { animation: villeFond .7s ease-out; }
 .chart-legend { row-gap: 4px; }
 
 /* =========================================================
-   Explorer : toute l'app par catégories
+   Découvrir
    ========================================================= */
 .explorer { margin-top: 8px; }
 /* =========================================================
@@ -3722,7 +3722,7 @@ button.mascot-panda:active { transform: scale(.94); }
 .feuil-img { width: 100%; height: 220px; border-radius: 16px; margin: 4px 0 12px; }
 .hsk-sens { font-family: var(--title-font); font-size: 21px; font-weight: 600; line-height: 1.35; text-align: center; }
 
-/* ---------- Page HSK (Explorer) ---------- */
+/* ---------- Page HSK (S'exercer) ---------- */
 .hsk-page { display: grid; gap: 12px; }
 .hsk-page .map-back { justify-self: start; }
 .hsk-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 20px 18px 18px; color: #fff; background: linear-gradient(150deg, #c23b22, #8e2416); box-shadow: var(--shadow); }
@@ -3741,15 +3741,11 @@ button.mascot-panda:active { transform: scale(.94); }
 .hsk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .hsk-btns button { padding: 8px 0; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-soft); }
 
-/* ---------- Explorer en mosaïque (à la façon de Pinterest) ---------- */
+/* ---------- Tuiles ---------- */
 .ex-search { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; padding: 0 16px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
 .ex-search svg { width: 18px; height: 18px; flex: none; }
 .ex-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; padding: 12px 0; color: var(--ink); outline: none; }
 .ex-search:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-.ex-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 2px 16px; scrollbar-width: none; }
-.ex-chips::-webkit-scrollbar { display: none; }
-.ex-chip { flex: none; padding: 8px 15px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
-.ex-chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .ex-masonry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; align-items: start; }
 @media (min-width: 640px) { .ex-masonry { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pin { position: relative; display: block; width: 100%; margin: 0 0 14px; padding: 0; text-align: left; background: none; }
@@ -3760,37 +3756,19 @@ button.mascot-panda:active { transform: scale(.94); }
 .pin-txt { display: grid; gap: 1px; padding: 7px 4px 0; line-height: 1.25; }
 .pin-txt b { font-size: 14px; }
 .pin-txt small { font-size: 12px; color: var(--muted); }
-.pin-over { position: absolute; inset: auto 0 0 0; display: grid; padding: 28px 12px 10px; color: #fff; text-align: left; background: linear-gradient(transparent, rgba(30, 20, 14, .66)); }
-.pin-over .hz { font-size: 24px; line-height: 1.05; }
-.pin-over .hz span { color: inherit !important; }
-.pin-over i { font-style: normal; font-size: 12px; opacity: .92; }
 /* Hauteurs variées : c'est ce qui fait la mosaïque */
-.pin-villes .pin-media, .pin-carte .pin-media { height: 214px; }
-.pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 162px; }
-.pin-jardin .pin-art, .pin-cuisine .pin-art, .pin-fetes .pin-art, .pin-mythes .pin-art { font-size: 104px; }
-.pin-village .pin-media, .pin-voyage .pin-media, .pin-histoire .pin-media, .pin-zodiaque .pin-media { height: 140px; }
-.pin-village .pin-art, .pin-voyage .pin-art, .pin-histoire .pin-art, .pin-zodiaque .pin-art { font-size: 88px; }
-.pin-hsk .pin-media { height: auto; display: block; padding: 14px 14px 12px; }
-.pin-hsk-rows { display: grid; gap: 6px; width: 100%; }
-.pin-hsk-row { display: flex; align-items: center; gap: 8px; }
-.pin-hsk-seal { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 7px; font-size: 15px; color: #fff; background: var(--accent); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); }
-.pin-hsk-bar { flex: 1; height: 7px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, var(--accent) 16%, transparent); }
-.pin-hsk-bar i { display: block; height: 100%; border-radius: 9px; background: var(--accent); }
 /* Une couleur douce par rubrique */
-.pin-hsk { --pin-bg: linear-gradient(160deg, #fcebe3, #f5d5c7); }
 .pin-lib { --pin-bg: linear-gradient(165deg, #e6eef7, #cfdcee); }
 .pin-monde { --pin-bg: linear-gradient(165deg, #e4f0e6, #c8e0cd); }
 .pin-voyage { --pin-bg: linear-gradient(165deg, #fbf0d8, #f2ddb0); }
 .pin-culture { --pin-bg: linear-gradient(165deg, #fbe4de, #f2c8bd); }
 .pin-histoire { --pin-bg: linear-gradient(165deg, #f4ead8, #e6d3b0); }
-:root[data-theme="dark"] .pin-hsk { --pin-bg: linear-gradient(160deg, #3a2520, #2e1d19); }
 :root[data-theme="dark"] .pin-lib { --pin-bg: linear-gradient(165deg, #23303d, #1c2631); }
 :root[data-theme="dark"] .pin-monde { --pin-bg: linear-gradient(165deg, #22322a, #1b2822); }
 :root[data-theme="dark"] .pin-voyage { --pin-bg: linear-gradient(165deg, #3a3020, #2e2619); }
 :root[data-theme="dark"] .pin-culture { --pin-bg: linear-gradient(165deg, #3a2624, #2e1e1c); }
 :root[data-theme="dark"] .pin-histoire { --pin-bg: linear-gradient(165deg, #352c20, #2a231a); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pin-hsk { --pin-bg: linear-gradient(160deg, #3a2520, #2e1d19); }
   :root:not([data-theme="light"]) .pin-lib { --pin-bg: linear-gradient(165deg, #23303d, #1c2631); }
   :root:not([data-theme="light"]) .pin-monde { --pin-bg: linear-gradient(165deg, #22322a, #1b2822); }
   :root:not([data-theme="light"]) .pin-voyage { --pin-bg: linear-gradient(165deg, #3a3020, #2e2619); }
@@ -3837,10 +3815,6 @@ button.mascot-panda:active { transform: scale(.94); }
 /* Mes épingles */
 .pin-btn.on { color: var(--accent); background: var(--accent-soft); }
 .pin-btn .ic { width: 15px; height: 15px; }
-.pin-board { display: grid; gap: 4px; width: 100%; height: 100%; padding: 6px; grid-template-columns: 1fr 1fr; }
-.pin-board.n1 { grid-template-columns: 1fr; }
-.pin-board.n3 > i:first-child { grid-row: span 2; }
-.pin-board > i { display: grid; place-items: center; border-radius: 14px; background: var(--surface-2) center / cover no-repeat; font-style: normal; font-size: 30px; color: var(--ink); }
 .pins-board { display: grid; gap: 8px; width: 100%; text-align: left; }
 
 /* Reprendre : pastille au-dessus de la barre du bas */
@@ -3869,7 +3843,6 @@ button.mascot-panda:active { transform: scale(.94); }
 .mot-jour-card { width: 100%; padding: 22px 12px; border-radius: 20px; background: linear-gradient(170deg, color-mix(in srgb, var(--c) 28%, var(--surface)), var(--surface)); box-shadow: var(--shadow); }
 
 /* Passeport */
-.pin-pass { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(135deg, #e8dcc0, #d9c8a2); }
 .pass-cover { position: relative; display: grid; place-items: center; gap: 4px; width: 92px; height: 124px; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, #5a1414, #7a1d1d 12%, #8e2424); color: #e9c46a; box-shadow: 0 6px 14px rgba(60, 20, 10, .35); }
 .pass-cover .hz { font-size: 20px; letter-spacing: .1em; }
 .pass-cover .hz span, .pass-cover i .hz span { color: inherit !important; }
@@ -4052,12 +4025,10 @@ body {
 .unit { border-radius: 20px; }
 .unit-dots i.on { background: linear-gradient(180deg, var(--v-vert-a), var(--v-vert-b)); }
 
-/* Explorer : vignettes à fond coloré et reflet */
+/* Tuiles : vignettes à fond coloré et reflet */
 .pin-media { border-radius: 24px; box-shadow: 0 4px 0 color-mix(in srgb, var(--line) 80%, transparent), var(--shadow); }
 .pin-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, rgba(255,255,255,.28), transparent 45%); pointer-events: none; }
 .pin:active .pin-media { transform: translateY(3px); }
-.ex-chip { border-radius: 999px; box-shadow: 0 2px 0 var(--line); }
-.ex-chip.on { background: linear-gradient(180deg, var(--v-teal-a), var(--v-teal-b)); color: #fff; border-color: var(--v-teal-b); }
 .ex-search { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line), 0 2px 0 var(--line); }
 .ex-res { border-radius: 18px; }
 
@@ -4203,24 +4174,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 @keyframes mvCochon { 0%, 100% { transform: rotate(-2.5deg) translateX(-2%); } 50% { transform: rotate(2.5deg) translateX(2%); } }
 @media (prefers-reduced-motion: reduce) { .panda.mv, .tr-reveal .mascotte-hop .panda { animation: none !important; } }
 
-/* Explorer : titres de section dans un groupe */
-.ex-sec { margin: 6px 2px 8px; font-family: var(--title-font); font-size: 16px; color: var(--muted); }
-.ex-masonry + .ex-sec { margin-top: 10px; }
 .resume-pill.inline { position: static; transform: none; max-width: none; margin: 0 0 12px; }
 
-/* Smartphone : Explorer à portée de pouce, zones de toucher de 44 px */
-.ex-chips { position: sticky; top: var(--topbar-h, 60px); z-index: 7; padding-top: 6px; padding-bottom: 8px; margin-bottom: 6px; scroll-snap-type: x proximity;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.ex-chip { min-height: 44px; display: inline-flex; align-items: center; scroll-snap-align: start; font-size: 14.5px; }
+/* Smartphone : zones de toucher de 44 px */
 .ex-search { min-height: 48px; }
-.ex-sec { position: relative; display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink); }
-.ex-sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .pin-txt b { font-size: 14.5px; }
 .pin-txt small { font-size: 12.5px; }
 .ghost-x { width: 44px; height: 44px; margin: -4px; }
 .resume-x { width: 44px; height: 44px; }
 .resume-pill.inline { box-shadow: var(--shadow); }
-@media (max-width: 360px) { .pin-media { height: 104px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 180px; } .pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 140px; } }
 
 /* Accueil sur smartphone : trois temps, lignes plus faciles à toucher */
 .ac-sec { display: flex; align-items: center; gap: 10px; margin: 18px 2px 8px; font-family: var(--title-font); font-size: 17px; }
@@ -4405,12 +4367,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .shop-purse { margin-bottom: 4px; }
 .shop-purse ~ .ac-sec { margin-top: 10px; margin-bottom: 6px; }
 
-/* Explorer : en-tête plus bas, les tuiles remontent */
+/* Découvrir : la recherche moins haute, les tuiles remontent */
 .ex-search { min-height: 44px; margin-bottom: 4px; }
 .ex-search input { padding: 9px 0; }
-.ex-chips { padding-top: 2px; padding-bottom: 4px; margin-bottom: 2px; }
-.ex-chip { min-height: 40px; }
-.ex-sec { margin-top: 2px; margin-bottom: 6px; font-size: 16px; }
 
 /* Réglages : entrées du sommaire plus serrées, plus de catégories à l'écran */
 .set-entry { min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
@@ -4423,7 +4382,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .ac-sec { margin-top: 12px; margin-bottom: 6px; font-size: 16px; }
 .review-card { padding-top: 12px; padding-bottom: 12px; }
 
-/* Jouer : onglets Entraînement / Mini-jeux / Examens plus bas */
+/* Sections en haut d'un onglet : moins hautes */
 .subnav { padding-top: 6px; padding-bottom: 6px; margin-bottom: 8px; }
 .subnav .seg button { min-height: 40px; }
 
@@ -4531,22 +4490,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 #zh-tip span { font-size: 13px; color: var(--accent); }
 #zh-tip em { font-style: normal; font-size: 14px; font-weight: 600; }
 
-/* Explorer : tuiles régulières (2 colonnes, même hauteur) ; villes et carte en pleine largeur ; une tuile seule en fin de rang s'étale */
+/* Tuiles régulières : deux colonnes dans Découvrir (la carte en pleine largeur), trois petites ailleurs */
 .ex-masonry { align-items: stretch; }
-.pin .pin-media, .pin-village .pin-media, .pin-voyage .pin-media, .pin-histoire .pin-media, .pin-zodiaque .pin-media,
-.pin-jardin .pin-media, .pin-cuisine .pin-media, .pin-fetes .pin-media, .pin-mythes .pin-media { height: 128px; }
-.pin-villes, .pin-carte, .ex-masonry .pin:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.pin-villes .pin-media, .pin-carte .pin-media { height: 150px; }
-.pin-art, .pin-jardin .pin-art, .pin-cuisine .pin-art, .pin-fetes .pin-art, .pin-mythes .pin-art,
-.pin-village .pin-art, .pin-voyage .pin-art, .pin-histoire .pin-art, .pin-zodiaque .pin-art { font-size: 84px; }
-.pin-hsk .pin-media { height: 128px; display: grid; align-content: center; }
+.pin .pin-media { height: 128px; }
+.pin-art { font-size: 84px; }
 .pin-txt { min-height: 44px; }
-@media (max-width: 360px) { .pin .pin-media { height: 112px; } .pin-villes .pin-media, .pin-carte .pin-media { height: 130px; } }
+.pin-carte { grid-column: 1 / -1; }
+.pin-carte .pin-media { height: 150px; }
+.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.trois .pin-media { height: 92px; }
+.trois .pin-art { font-size: 62px; }
+.trois .pin-txt { text-align: center; padding: 6px 0 0; min-height: 40px; align-content: start; }
+.trois .pin-txt b { font-size: 13.5px; }
+.pin:disabled .pin-media { opacity: .5; }
+.pin:disabled small { display: block; }
 
-/* Explorer : même écart entre toutes les cases (12 px en largeur comme en hauteur) */
+/* Même écart entre toutes les tuiles (12 px en largeur comme en hauteur) */
 .ex-masonry { gap: 12px; }
 .ex-masonry .pin { margin: 0; }
-.ex-masonry + .ex-sec, .ex-sec { margin-top: 18px; }
 
 /* Allègement : moins de décoration (plus de nuages en filigrane), ombres douces, textes d'aide secondaires masqués */
 .btn:not(.ghost):not(.again):not(.know):not(.danger),

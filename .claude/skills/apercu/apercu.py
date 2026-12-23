@@ -4,7 +4,7 @@ Usage : python3 .claude/skills/apercu/apercu.py accueil,jardin [--sortie DOSSIER
 import argparse, json, os, subprocess, sys, tempfile
 
 ROOT = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True, check=True).stdout.strip()
-TABS = ['accueil', 'mots', 'quiz', 'jeux', 'explorer', 'profil', 'boutique', 'voyage']
+TABS = ['accueil', 'apprendre', 'mots', 'quiz', 'jeux', 'explorer', 'profil', 'boutique', 'voyage']
 ECRANS = TABS + ['jardin', 'village', 'yeshi']
 
 # Le navigateur se pilote en JavaScript : Playwright n'existe ici que pour Node.
@@ -57,7 +57,8 @@ const SVG = { jardin: '.garden-svg', village: '[data-garden-scroll="village"] sv
       }
       const c = await import('./js/core.js');
       if (sec) c.state.voyage = { sec, sit: null, quiz: null };
-      c.state.tab = e; c.rerender(false); scrollTo(0, 0);
+      if (e === 'jeux') c.state.quizSec = 'jeux'; // les mini-jeux sont une section de S'exercer
+      c.state.tab = e === 'jeux' ? 'quiz' : e; c.rerender(false); scrollTo(0, 0);
     }, [e, C.voyage]);
     await page.waitForTimeout(900);
     // Badges, trophées et trésors gagnés (avec --tout surtout) : on ferme leurs fenêtres une à une

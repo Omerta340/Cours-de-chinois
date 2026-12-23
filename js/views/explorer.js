@@ -1,64 +1,62 @@
-// « Explorer » : une mosaïque d'images (à la façon de Pinterest) : les niveaux HSK, la Bibliothèque (pour relire),
-// mon monde (jardin, village, signe), le voyage et les villes, la culture et l'histoire. En haut, une recherche
-// (mots, villes, plats, rubriques) et des pastilles pour ne garder qu'une rubrique.
+// L'onglet Découvrir (state.tab 'explorer') : la carte, le voyage, la culture, et une recherche (mots, villes, plats, rubriques).
+// Les tuiles de tous les onglets sont ici aussi : chaque rubrique n'a qu'une place.
 import { CHENGYU, newTag, WORDS, ROUTE, STORIES, FEUILLETON } from '../data.js';
 import { allExamples, chargeExemples } from '../exemples-charge.js';
 import { newStories, lectureActions } from './lecture.js';
 import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast } from '../core.js';
 import { startGame } from './jeux.js';
-import { today, isLessonDone, isMastered } from '../store.js';
+import { today, isLessonDone } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
 import { openVillage } from './village.js';
-import { openMap, CITIES, cityImg, cityThumb, villeVive } from './carte.js';
+import { openMap, CITIES, cityThumb } from './carte.js';
 import { PLATS } from '../cuisine.js';
-import { themeWords } from './mots.js';
 import { reportLink } from './report.js';
 import { ouvert, seuilDe } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
-const CATS = [
-  { id: 'lib', title: tx('Bibliothèque'), items: [
-    ['mots-tons', 'livre', tx('Mots et tons'), tx('Vocabulaire, règles et sons')],
-    ['caracteres', 'caractere', tx('Écrire et construire'), tx('Caractères, grammaire et calligraphie')],
-    ['parler', 'panda', tx('Parler'), tx('Discussion, jeu de rôle, virelangues')],
-    ['lire', 'histoires', tx('Lire et réviser'), tx('Histoires et fiches des unités')],
-  ] },
-  { id: 'monde', title: tx('Mon monde'), items: [
-    ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')],
-    ['monde', 'jardin', tx('Mon monde'), tx('Jardin, village et signe chinois')],
-  ] },
-  { id: 'voyage', title: tx('Voyage'), items: [
+// Par section : [couleur, tuiles], et par tuile : [rubrique, dessin, titre, description]
+const TUILES = {
+  // Apprendre › Mots et règles
+  outils: ['lib', [
+    ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
+    ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
+    ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')],
+    ['caracteres', 'caractere', tx('Caractères'), tx('Comment ils sont construits')],
+    ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
+    ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
+  ]],
+  // S'exercer › Entraînement
+  parler: ['monde', [
+    ['causer', 'panda', tx('Discuter avec Bao'), tx('Il demande, vous répondez')],
+    ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle : dix moments d’une journée à Pékin.')],
+    ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')],
+  ]],
+  lire: ['lib', [
+    ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
+    ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')],
+    ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')],
+  ]],
+  // Profil › Moi
+  monde: ['monde', [
+    ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
+    ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
+    ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
+  ]],
+  decouvrir: ['culture', [
+    ['carte', 'carte', tx('Carte et villes de Chine'), tx('16 villes, lieux et plats')],
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, phrases de survie')],
-    ['carte', null, tx('Carte et villes de Chine'), tx('16 villes, lieux et plats')],
-  ] },
-  { id: 'culture', title: tx('Culture'), items: [
-    ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
     ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
-    ['legendes', 'qin', tx('Histoire et légendes'), tx('Histoire, mythologie et superstitions')],
-  ] },
-];
-// Les rubriques regroupées dans une tuile : une feuille les propose, chacune garde sa page
-const HUBS = {
-  'mots-tons': [tx('Mots et tons'), [['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')], ['tons', 'tons', tx('Les tons'), tx('Règles et sons')]]],
-  parler: [tx('Parler'), [['causer', 'panda', tx('Discuter avec Bao'), tx('Il demande, vous répondez')], ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle : dix moments d’une journée à Pékin.')], ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')]]],
-  lire: [tx('Lire et réviser'), [['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')], ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')], ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')], ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')]]],
-  monde: [tx('Mon monde'), [['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')], ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')], ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')]]],
-  legendes: [tx('Histoire et légendes'), [['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')], ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')], ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')]]],
+    ['fetes', 'lanterne', tx('Fêtes chinoises'), tx('Les événements')],
+    ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
+    ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
+    ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
+  ]],
 };
-// Quatre grands groupes, rangés par usage ; chacun garde ses rubriques (titres de section et couleurs)
-const GROUPS = [
-  { id: 'apprendre', title: tx('Apprendre'), cats: ['lib'] },
-  { id: 'monde', title: tx('Mon monde'), cats: ['monde'] },
-  { id: 'voyage', title: tx('Voyage'), cats: ['voyage'] },
-  { id: 'culture', title: tx('Culture'), cats: ['culture'] },
-];
-const ITEMS = [...CATS.flatMap(c => c.items.map(it => ({ it, cat: c.id }))), ...Object.values(HUBS).flatMap(([, its]) => its.map(it => ({ it, cat: 'monde' }))),
-  // Trouvables par la recherche : les onglets de « Écrire et construire », et les examens (S'exercer › Examens)
-  { it: ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')], cat: 'lib' },
-  { it: ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')], cat: 'lib' }, { it: ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')], cat: 'lib' }];
-const itemOf = to => ITEMS.find(x => x.it[0] === to);
+// Trouvables par la recherche : toutes les tuiles, et deux sections de S'exercer
+const RUBRIQUES = [...Object.values(TUILES).flatMap(([, l]) => l),
+  ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')], ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')]];
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
 const todayIndex = () => today() % CHENGYU.length;
@@ -103,61 +101,25 @@ function proverbCard(i = todayIndex()) {
     </div>`;
 }
 
-/* ---------- Onglet Explorer ---------- */
+/* ---------- Tuiles et onglet Découvrir ---------- */
 
-// La ville où l'on en est sur la route de la série (la prochaine à atteindre, ou la dernière)
-const cityNow = () => (ROUTE.find(l => !isLessonDone(l.id)) || ROUTE[ROUTE.length - 1]).id;
-
-function media(to, e) {
-  if (to === 'carte') return '<img src="art/carte/fond.webp" alt="" loading="lazy">';
-  if (to === 'villes') {
-    const c = CITIES.find(x => x[0] === cityNow());
-    return `<img src="${cityImg(c[0])}" alt="" loading="lazy">${villeVive(c[0])}<span class="pin-over"><span class="hz">${hz(c[1])}</span><i><span class="pyt">${esc(pinyinText(c[2]))}</span> · ${esc(c[3])}</i></span>`;
-  }
-  if (to === 'hsk') {
-    return `<span class="pin-hsk-rows">${[1, 2, 3, 4, 5, 6].map(lv => {
-      const ws = themeWords(`hsk${lv}`), p = Math.round((ws.filter(isMastered).length / ws.length) * 100);
-      return `<span class="pin-hsk-row"><span class="pin-hsk-seal hz">${hz('一二三四五六'[lv - 1])}</span><span class="pin-hsk-bar"><i style="width:${p}%"></i></span></span>`;
-    }).join('')}</span>`;
-  }
-  if (to === 'epingles') {
-    const pics = [...pinsOf('villes').map(id => `<i style="${cityThumb(id)}"></i>`), ...pinsOf('plats').map(id => `<i style="background-image:url(art/recits/${esc(id)}.webp)"></i>`),
-      ...pinsOf('mots').map(id => WORDS.find(w => w.id === id)).filter(Boolean).map(w => `<i class="hz">${hz(w.hanzi)}</i>`)].slice(0, 4);
-    if (pics.length) return `<span class="pin-board n${pics.length}">${pics.join('')}</span>`;
-  }
-  if (to === 'passeport') {
-    const n = ROUTE.filter(l => isLessonDone(l.id)).length;
-    return `<span class="pin-pass"><span class="pass-cover"><span class="hz">${hz('护照')}</span><i aria-hidden="true">${hz('中')}</i><small>${n} / ${ROUTE.length}</small></span></span>`;
-  }
-  return `<span class="pin-art">${art(e)}</span>`;
-}
-
-function pinHTML({ it: [to, e, title, desc], cat }) {
-  const act = to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`;
-  return `
-    <button class="pin pin-${cat} pin-${to}" ${act}>${to === 'histoires' && newStories() ? newTag() : ''}
-      <span class="pin-media">${media(to, e)}</span>
-      <span class="pin-txt"><b>${esc(title)}</b><small>${hzDesc(desc)}</small></span>
-    </button>`;
+// Petites tuiles : trois par ligne. La description ne sert qu'à la recherche
+export function tuilesHTML(section, petites = true) {
+  const [cat, liste] = TUILES[section];
+  return `<div class="ex-masonry${petites ? ' trois' : ''}">${liste.map(([to, e, title]) => `
+    <button class="pin pin-${cat} pin-${to}" data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}>${to === 'histoires' && newStories() ? newTag() : ''}
+      <span class="pin-media">${to === 'carte' ? '<img src="art/carte/fond.webp" alt="" loading="lazy">' : `<span class="pin-art">${art(e)}</span>`}</span>
+      <span class="pin-txt"><b>${esc(title)}</b>${ouvert(to) ? '' : `<small>${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}</small>`}</span>
+    </button>`).join('')}</div>`;
 }
 
 export function viewExplorer() {
-  // Le dernier groupe visité se rouvre tel quel
-  const cur = (GROUPS.find(g => g.id === (state.exCat || load('exGroupe', ''))) || GROUPS[0]).id;
-  const g = GROUPS.find(x => x.id === cur);
   const q = state.exQ || '';
-  const sections = g.cats.map(id => CATS.find(c => c.id === id)).map(c => `
-        ${g.cats.length > 1 ? `<h3 class="ex-sec">${esc(c.title)}</h3>` : ''}
-        <div class="ex-masonry">${c.items.map(it => pinHTML({ it, cat: c.id })).join('')}</div>`).join('');
   return `
     <section class="explorer" id="explorer">
       <label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" value="${esc(q)}" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label>
       <div id="ex-results" ${q ? '' : 'hidden'}>${q ? resultsHTML(q) : ''}</div>
-      <div id="ex-pins" ${q ? 'hidden' : ''}>
-        ${resumeHTML(true)}
-        <div class="ex-chips" role="tablist">${GROUPS.map(x => `
-          <button class="ex-chip ${x.id === cur ? 'on' : ''}" role="tab" aria-selected="${x.id === cur}" data-act="ex-cat" data-id="${x.id}">${esc(x.title)}</button>`).join('')}</div>${sections}
-      </div>
+      <div id="ex-pins" ${q ? 'hidden' : ''}>${resumeHTML(true)}${tuilesHTML('decouvrir', false)}</div>
     </section>`;
 }
 const hzDesc = d => esc(d).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);
@@ -193,7 +155,7 @@ function resultsHTML(raw, fuzzy = false) {
   const hasPy = py => (fuzzy ? near(n, norm(py).slice(0, n.length), 1) <= 1 : norm(py).startsWith(n)); // pinyin : une faute au plus
   const hasFr = fr => (fuzzy ? String(fr).toLowerCase().split(/[^\p{L}]+/u).some(t => t && near(n, norm(t), k) <= k) : norm(fr).includes(n));
   const hit = (h, py, fr) => (han ? h.includes(q) : hasPy(py) || hasFr(fr));
-  const tiles = ITEMS.filter(x => hasFr(x.it[2]) || hasFr(x.it[3])).slice(0, 4);
+  const tiles = RUBRIQUES.filter(x => hasFr(x[2]) || hasFr(x[3])).slice(0, 4);
   const cities = CITIES.filter(c => hit(c[1], c[2], c[3])).slice(0, 4);
   const plats = PLATS.filter(p => hit(p.hz, p.py, p.fr)).slice(0, 6);
   // Mots : ceux dont le pinyin commence par la recherche d'abord, puis ceux qui la contiennent dans leur sens
@@ -207,8 +169,8 @@ function resultsHTML(raw, fuzzy = false) {
   const exs = han || n.length >= 3 ? (allExamples() || []).filter(x => (han ? x.h.includes(q) : hasFr(x.fr))).slice(0, 6) : [];
   const row = (attrs, img, title, sub) => `<button class="ex-res" ${attrs}>${img}<span class="ex-res-txt"><b>${title}</b><small>${sub}</small></span></button>`;
   const group = (label, html) => (html ? `<h3 class="ex-res-h">${label}</h3>${html}` : '');
-  const out = group(tx('Rubriques'), tiles.map(({ it: [to, e, title, desc] }) => row(to === 'villes' ? `data-act="city-open" data-id="${cityNow()}"` : `data-act="explore" data-to="${to}"`,
-    `<span class="ex-res-img ex-res-art">${to === 'villes' || to === 'carte' || to === 'hsk' ? art(to === 'hsk' ? 'diplome' : 'carte') : art(e)}</span>`, esc(title), hzDesc(desc))).join(''))
+  const out = group(tx('Rubriques'), tiles.map(([to, e, title, desc]) => row(`data-act="explore" data-to="${to}"`,
+    `<span class="ex-res-img ex-res-art">${art(e)}</span>`, esc(title), hzDesc(desc))).join(''))
     + group(tx('Villes'), cities.map(c => row(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, `<span class="pyt">${esc(pinyinText(c[2]))}</span>`)).join(''))
     + group(tx('Plats'), plats.map(p => row(`data-act="cui-open" data-id="${p.id}"`, `<img class="ex-res-img" src="art/recits/${p.id}.webp" alt="" loading="lazy">`, esc(p.fr), `<span class="hz">${hz(p.hz)}</span> <span class="pyt">${esc(pinyinText(p.py))}</span>`)).join(''))
     + group(tx('Mots'), ws.map(w => row(`data-act="word" data-id="${esc(w.id)}"`, `<span class="ex-res-img ex-res-hz hz">${hz(w.hanzi)}</span>`, pinyinHTML(w.py), esc(w.fr))).join(''))
@@ -226,8 +188,7 @@ const recentHTML = () => {
   return r.length ? `<h3 class="ex-res-h">${tx('Dernières recherches')}</h3><div class="recent-q">${r.map(q => `<button class="chip" data-act="search-again" data-q="${esc(q)}">${icon('search')} ${esc(q)}</button>`).join('')}
     <button class="link small" data-act="search-forget">${tx('Effacer')}</button></div>` : '';
 };
-// Un résultat touché (recherche d'Explorer ou de l'en-tête) : la recherche est retenue ; la fiche de l'en-tête se ferme
-// et la page s'ouvre dans l'onglet Explorer (un mot et une ville restent des fiches ; une phrase se lit sur place)
+// Un résultat touché (recherche de Découvrir ou de l'en-tête) : la recherche est retenue ; la fiche de l'en-tête se ferme
 export function searchPicked(el) {
   const box = el.closest('#gs-results, #ex-results');
   if (!box) return;
@@ -236,7 +197,6 @@ export function searchPicked(el) {
   const act = el.dataset.act;
   if (box.id !== 'gs-results' || ['say', 'search-again', 'search-forget'].includes(act)) return;
   closeSheet();
-  if (act !== 'word' && act !== 'city-open') state.tab = 'explorer';
 }
 
 // À chaque lettre : seuls les résultats changent (le champ garde le clavier)
@@ -251,9 +211,8 @@ export function onExploreSearch(el) {
 }
 
 const go = tab => { state.tab = tab; state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.outil = null; };
-// Jeu de rôle, fêtes, histoire et mythologie s'ouvrent ici même, dans l'onglet Explorer
-const page = (key, value) => { state.rp = null; state.ev = null; state.hist = null; state.hskp = null; state.outil = null; state[key] = value; state.pageTab = 'explorer'; };
-
+// Jeu de rôle, fêtes, récits… s'ouvrent par-dessus l'onglet où est leur tuile
+const page = (tab, key, value) => { go(tab); state[key] = value; state.pageTab = tab; if (tab === 'quiz') { state.quiz.session = null; state.hsk = null; } };
 const ROUTES = {
   tons() { go('tons'); },
   mots() { go('mots'); state.cards = null; state.vocabMode = 'liste'; },
@@ -265,18 +224,18 @@ const ROUTES = {
   fiches() { go('fiches'); state.fiche = null; },
   voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
-  hsk() { state.tab = 'explorer'; page('hskp', true); },
-  minijeux() { go('jeux'); state.game = null; state.quiz.session = null; },
-  examens() { go('quiz'); state.quizSec = 'examens'; state.hsk = null; },
-  texte() { page('outil', 'texte'); },
-  causer() { page('outil', 'causer'); },
-  virelangues() { page('outil', 'virelangues'); },
-  role() { page('rp', { id: null }); },
-  fetes() { page('ev', { id: null }); },
-  histoire() { page('hist', { sec: 'histoire', id: null }); },
-  mythes() { page('hist', { sec: 'mythes', id: null }); },
-  superstitions() { page('hist', { sec: 'superstitions', id: null }); },
-  cuisine() { page('hist', { sec: 'cuisine', id: null }); },
+  hsk() { page('quiz', 'hskp', true); state.quizSec = 'examens'; },
+  minijeux() { go('quiz'); state.quizSec = 'jeux'; state.game = null; state.quiz.session = null; },
+  examens() { go('quiz'); state.quizSec = 'examens'; state.hsk = null; state.quiz.session = null; },
+  texte() { page('quiz', 'outil', 'texte'); },
+  causer() { page('quiz', 'outil', 'causer'); },
+  virelangues() { page('quiz', 'outil', 'virelangues'); },
+  role() { page('quiz', 'rp', { id: null }); },
+  fetes() { page('explorer', 'ev', { id: null }); },
+  histoire() { page('explorer', 'hist', { sec: 'histoire', id: null }); },
+  mythes() { page('explorer', 'hist', { sec: 'mythes', id: null }); },
+  superstitions() { page('explorer', 'hist', { sec: 'superstitions', id: null }); },
+  cuisine() { page('explorer', 'hist', { sec: 'cuisine', id: null }); },
 };
 /* ---------- Mes épingles et mon passeport ---------- */
 
@@ -288,7 +247,7 @@ function openPins() {
   const board = (title, html, n) => (n ? `<h3 class="section-title">${title} <span class="muted small">${n}</span></h3><div class="pins-board">${html}</div>` : '');
   openSheet(`
     <div class="sheet-body pins-sheet">
-      <p class="eyebrow">${tx('Jouer')}</p>
+      <p class="eyebrow">${tx('Profil')}</p>
       <h2>${art('epingle')} ${tx('Mes épingles')}</h2>
       ${villes.length + plats.length + mots.length ? '' : `<p class="muted">${tx('Rien d’épinglé pour l’instant : touchez « Épingler » sur la fiche d’un mot, d’un plat ou d’une ville.')}</p>`}
       ${board(tx('Villes'), villes.map(c => resRow(`data-act="city-open" data-id="${c[0]}"`, `<span class="ex-res-img" style="${cityThumb(c[0])}"></span>`, `<span class="hz">${hz(c[1])}</span> ${esc(c[3])}`, `<span class="pyt">${esc(pinyinText(c[2]))}</span>`)).join(''), villes.length)}
@@ -319,16 +278,7 @@ function openPassport() {
     </div>`);
 }
 
-const openHub = id => {
-  const [title, items] = HUBS[id];
-  openSheet(`<div class="sheet-list"><h2>${title}</h2>${items.map(([to, e, t, d]) => resRow(`data-act="explore" data-to="${to}"`, `<span class="ex-res-img">${art(e)}</span>`, esc(t), ouvert(to) ? esc(d) : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`)).join('')}</div>`);
-};
 const SHEETS = {
-  monde: () => openHub('monde'),
-  legendes: () => openHub('legendes'),
-  'mots-tons': () => openHub('mots-tons'),
-  lire: () => openHub('lire'),
-  parler: () => openHub('parler'),
   epingles: openPins,
   passeport: openPassport,
   zodiaque: openZodiac,
@@ -361,7 +311,7 @@ function recueilHTML() {
 }
 
 export const explorerActions = {
-  // Loupe de l'en-tête : la même recherche qu'Explorer, depuis n'importe quel écran
+  // Loupe de l'en-tête : la même recherche que Découvrir, depuis n'importe quel écran
   'search-open'() {
     openSheet(`<div class="gsearch"><label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label><div id="gs-results">${recentHTML()}</div></div>`);
     $('.gsearch input').focus();
@@ -383,16 +333,14 @@ export const explorerActions = {
   'proverbe-ajout'(el) { collect(Number(el.dataset.i)); toast(tx('Ajouté à votre recueil.')); explorerActions['proverbe-voir'](el); },
   'proverbe-jeu'() {
     closeSheet();
-    state.tab = 'jeux';
+    state.tab = 'quiz'; state.quizSec = 'jeux';
     state.quiz.session = null;
     startGame('proverbes');
     rerender(false);
     window.scrollTo(0, 0);
   },
-  'ex-cat'(el) { state.exCat = el.dataset.id; save('exGroupe', state.exCat); rerender(); window.scrollTo(0, 0); },
   explore(el) {
     const to = el.dataset.to;
-    if (!HUBS[to] && $('#sheet')?.classList.contains('open')) closeSheet(); // venu d'une tuile regroupée
     if (SHEETS[to]) { SHEETS[to](); return; }
     ROUTES[to]?.();
     rerender(false);

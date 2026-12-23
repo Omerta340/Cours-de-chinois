@@ -7,7 +7,7 @@ import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
 import { coursActions } from './views/cours.js';
 import { viewApprendre, serieActions } from './views/serie.js';
-import { viewQuiz, viewMiniJeux, quizActions } from './views/quiz.js';
+import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
 import { viewProfil, profilActions, importBackup } from './views/profil.js';
@@ -57,10 +57,9 @@ const VIEWS = {
   accueil: [tx('Accueil'), '首页', viewAccueil],
   apprendre: [tx('Apprendre'), '学习', viewApprendre],
   quiz: [tx('S’exercer'), '练习', viewQuiz],
-  jeux: [tx('Mini-jeux'), '游戏', viewMiniJeux],
-  explorer: [tx('Jouer'), '游戏', viewExplorer],
+  explorer: [tx('Découvrir'), '发现', viewExplorer],
   profil: [tx('Profil'), '我的', viewProfil],
-  // Bibliothèque et voyage : pages rangées dans Explorer
+  // Pages rangées dans un onglet (RANGE)
   tons: [tx('Les tons'), '声调', viewTons],
   mots: [tx('Vocabulaire'), '词汇', viewMots],
   logique: [tx('Caractères'), '汉字', viewLogique],
@@ -70,22 +69,33 @@ const VIEWS = {
   // La boutique, ouverte par le compteur de pièces en haut de l'écran
   boutique: [tx('Boutique'), '商店', viewBoutique],
 };
-const LIB = ['jeux', 'tons', 'mots', 'logique', 'fiches', 'histoires', 'voyage'];
+// Où est la tuile de chaque page : [onglet, réglage, section]. La flèche « retour » y ramène
+const OUTIL = ['apprendre', 'coursSec', 'outils'];
+const RANGE = { mots: OUTIL, tons: OUTIL, logique: OUTIL, fiches: OUTIL, histoires: ['quiz', 'quizSec', 'entrainement'], voyage: ['explorer'] };
 // Barre du bas : identifiant, libellé, chinois, icône
 const NAV = [
   ['accueil', tx('Accueil'), '首页', 'accueil'],
   ['apprendre', tx('Apprendre'), '学习', 'apprendre'],
   ['quiz', tx('S’exercer'), '练习', 'jouer'],
-  ['explorer', tx('Jouer'), '游戏', 'explorer'],
+  ['explorer', tx('Découvrir'), '发现', 'explorer'],
   ['profil', tx('Profil'), '我的', 'profil'],
 ];
-const navOf = tab => (LIB.includes(tab) || tab === 'jeux' ? 'explorer' : tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
+const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
+
+// Pages ouvertes par-dessus un onglet, et qui y restent : titre, titre chinois, vue
+const RECITS = { histoire: [tx('Histoire de la Chine'), '中国历史'], mythes: [tx('Mythologie'), '神话'], superstitions: [tx('Superstitions chinoises'), '吉凶'], cuisine: [tx('Cuisine chinoise'), '中国菜'] };
+const OUTILS = { texte: [tx('Lire un texte'), '读中文', viewTexte], causer: [tx('Discuter avec Bao'), '聊天', viewCauser], virelangues: [tx('Virelangues'), '绕口令', viewVirelangues] };
+const pageOuverte = () => (state.pageTab !== state.tab || (state.tab === 'quiz' && (state.quiz.session || state.hsk)) ? null // un exercice en cours passe devant
+  : state.rp ? [tx('Une journée en Chine'), '中国一日游', viewRole] : state.ev ? [tx('Fêtes chinoises'), '节日', viewEvents]
+  : state.hist ? [...RECITS[state.hist.sec], viewRecits] : state.hskp ? [tx('Les niveaux HSK'), '考试', viewHskPage] : OUTILS[state.outil]);
 
 // Le titre tient toujours en entier : le chinois s'efface d'abord, puis les lettres rapetissent un peu.
 // Refait quand la police des titres arrive (elle se charge après le premier affichage) et quand l'écran tourne.
 function fitTitle() {
   const t = $('#title'), bar = t.parentElement;
-  const over = () => t.scrollWidth > t.clientWidth;
+  // Au dixième de pixel : scrollWidth arrondit, et un titre trop long de 0,2 px finissait en « … »
+  const texte = document.createRange();
+  const over = () => { texte.selectNodeContents(t); return texte.getBoundingClientRect().width > t.getBoundingClientRect().width; };
   bar.classList.remove('title-row'); t.classList.remove('tight'); t.style.fontSize = '';
   if (!over()) return;
   t.classList.add('tight');
@@ -100,20 +110,24 @@ let brandBack = null;
 function render(keepScroll = true) {
   const y = window.scrollY;
   if (!VIEWS[state.tab]) state.tab = 'accueil';
-  let [label, zh, view] = VIEWS[state.tab];
+  const page = pageOuverte();
+  let [label, zh, view] = page || VIEWS[state.tab];
   // La page « Caractères » porte le nom de la rubrique ouverte
   if (state.tab === 'logique') [label, zh] = { grammaire: [tx('Grammaire'), '语法'], pinceau: [tx('Calligraphie'), '书法'] }[state.logicSec] || [label, zh];
   if (state.tab === 'histoires' && state.lectSec === 'dialogues') [label, zh] = [tx('Dialogues'), '对话'];
   const nav = navOf(state.tab);
+  $('#view').innerHTML = view();
+  // Une fiche ouverte dans une page : son retour monte dans la barre du haut, et son titre reste s'il dit autre chose que la barre
+  const tete = $('#view .lesson-head'), fleche = tete?.querySelector('.ghost-x'), sous = tete?.querySelector('h2');
+  if (fleche) (sous && !sous.textContent.trim().startsWith(label) ? fleche : tete).remove();
   const title = $('#title');
   title.innerHTML = `${label} <span class="hz-inline">${hz(zh)}</span>`;
-  // Dans une page de la Bibliothèque ou dans la boutique, le sceau devient un bouton « retour »
-  const back = LIB.includes(state.tab) ? 'lib' : state.tab === 'boutique' ? 'shop' : '';
+  // Dans une page, le sceau devient un bouton « retour »
+  const back = fleche?.dataset.act || (page || RANGE[state.tab] ? 'retour' : state.tab === 'boutique' ? 'shop-back' : '');
   if (back !== brandBack) {
     brandBack = back;
-    $('.brand').firstElementChild.outerHTML = back === 'lib' // le premier seulement : le signe « hors ligne » reste
-      ? `<button class="back-btn" data-act="tab" data-tab="explorer" aria-label="${tx('Retour à Jouer')}">${icon('back')}</button>`
-      : back === 'shop' ? `<button class="back-btn" data-act="shop-back" aria-label="${tx('Retour')}">${icon('back')}</button>`
+    $('.brand').firstElementChild.outerHTML = back // le premier seulement : le signe « hors ligne » reste
+      ? `<button class="back-btn" data-act="${back}" aria-label="${tx('Retour')}">${icon('back')}</button>`
       : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
   }
   // La série de jours et l'objectif du jour (l'anneau se remplit), en haut de chaque écran
@@ -126,9 +140,6 @@ function render(keepScroll = true) {
   $('#coins-btn').innerHTML = `${coinIcon()}<b id="coins-n">${coins()}</b>${boost ? '<i class="boost-badge">×2</i>' : ''}`;
   $('#coins-btn').classList.toggle('on', state.tab === 'boutique');
   fitTitle();
-  // Jeu de rôle, fêtes, histoire et mythologie s'ouvrent par-dessus l'onglet d'où on les lance, et y restent
-  const page = state.pageTab === state.tab && (state.rp ? viewRole : state.ev ? viewEvents : state.hist ? viewRecits : state.hskp ? viewHskPage : OUTILS[state.outil]);
-  $('#view').innerHTML = page ? page() : view();
   nouvelEcran();
   initGardenScroll($('#view'));
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === nav));
@@ -140,15 +151,13 @@ function render(keepScroll = true) {
 let ecran, touche = [0, 0, -1e4];
 addEventListener('pointerdown', e => { touche = [e.clientX, e.clientY, performance.now()]; }, { capture: true, passive: true });
 function nouvelEcran() {
-  const v = $('#view'), avant = ecran; ecran = [state.tab, v.querySelector('.lesson-head h2')?.textContent, !!v.querySelector('.ghost-x')].join('|');
+  const v = $('#view'), avant = ecran; ecran = [state.tab, brandBack, $('#title').textContent, v.querySelector('.lesson-head h2')?.textContent, !!v.querySelector('.ghost-x')].join('|');
   if (!avant || ecran === avant) return;
   v.classList.remove('se-pose'); void v.offsetWidth; v.classList.add('se-pose');
   if (performance.now() - touche[2] > 900) return; // venu tout seul : pas de goutte
   document.body.insertAdjacentHTML('beforeend', `<i class="encre-pose" aria-hidden="true" style="left:${touche[0]}px;top:${touche[1]}px"></i>`);
   const goutte = document.body.lastElementChild; setTimeout(() => goutte.remove(), 450);
 }
-// Outils ouverts par-dessus Jouer (state.outil)
-const OUTILS = { texte: viewTexte, causer: viewCauser, virelangues: viewVirelangues };
 hooks.render = (k) => render(k);
 // L'écran principal d'un onglet : on ferme les pages ouvertes par-dessus (une partie en cours reste enregistrée)
 function mainScreen() {
@@ -160,14 +169,17 @@ function mainScreen() {
   state.outil = null;
   state.exQ = '';
   state.story = null;
+  state.game = null;
+  state.coursSec = 'parcours';
   state.runOpen = false;
   if (state.cards?.source === 'review') state.cards = null;
 }
 
 // Changer d'onglet : il s'ouvre toujours en haut, sur son écran principal
-function goTo(target) {
+function goTo(target, reglage, section) {
   state.tab = target;
   mainScreen();
+  if (reglage) state[reglage] = section;
   render(false);
   window.scrollTo(0, 0);
   flushReveals();
@@ -186,6 +198,7 @@ const ACTIONS = {
     }
     goTo(target);
   },
+  retour() { goTo(...(RANGE[state.tab] || [state.tab])); },
   say(el) { speak(el.dataset.say); },
   jump(el) { document.getElementById(el.dataset.to)?.scrollIntoView({ behavior: glide(), block: 'start' }); },
   'say-slow'(el) { speak(el.dataset.say, 0.45); },
@@ -271,15 +284,14 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
-// Retour du téléphone (geste ou bouton) : ferme la fiche, puis la page ouverte, puis revient à Explorer ; l'app ne se ferme plus par accident
+// Retour du téléphone (geste ou bouton) : ferme la fiche ou le jeu, ou fait comme la flèche du haut ; l'app ne se ferme pas par accident
 history.replaceState({ zw: 0 }, '');
 history.pushState({ zw: 1 }, '');
 window.addEventListener('popstate', () => {
   history.pushState({ zw: 1 }, '');
   if ($('#sheet').classList.contains('open')) closeSheet();
-  else if (state.fiche || state.rp || state.ev || state.hist || state.hskp || state.outil || state.story) { mainScreen(); render(false); window.scrollTo(0, 0); }
-  else if (state.tab === 'boutique') goTo(state.shopFrom || 'accueil');
-  else if (LIB.includes(state.tab)) goTo('explorer');
+  else if (state.game && state.tab === 'quiz') ACTIONS['game-quit']();
+  else $('.back-btn')?.click();
 });
 
 // Pas de zoom sur la page : Safari sur iPhone ignore user-scalable=no, on bloque donc le geste à deux doigts

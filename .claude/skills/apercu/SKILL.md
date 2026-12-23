@@ -11,7 +11,7 @@ python3 .claude/skills/apercu/apercu.py jardin,village,yeshi --tout --heure nuit
 python3 .claude/skills/apercu/apercu.py village --tout --morceaux 3 --instant 12 --meteo pluie --sortie <dossier>
 ```
 
-Écrans : `accueil`, `mots`, `quiz`, `jeux`, `explorer`, `profil`, `boutique`, `voyage`, `jardin`, `village`, `yeshi` (marché de nuit).
+Écrans : `accueil`, `apprendre`, `mots`, `quiz`, `jeux`, `explorer`, `profil`, `boutique`, `voyage`, `jardin`, `village`, `yeshi` (marché de nuit).
 
 Options :
 

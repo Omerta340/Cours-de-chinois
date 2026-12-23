@@ -1,5 +1,5 @@
-// Mes épingles : les mots, plats et villes qu'on garde de côté (bouton sur leur fiche), retrouvés dans Explorer.
-// Et « Reprendre » : la dernière chose ouverte dans Explorer, à rouvrir d'un geste depuis l'Accueil.
+// Mes épingles : les mots, plats et villes qu'on garde de côté (bouton sur leur fiche), retrouvés dans Profil.
+// Et « Reprendre » : la dernière chose ouverte dans Découvrir, à rouvrir d'un geste depuis l'Accueil.
 import { esc, load, save, icon, state, rerender } from './core.js';
 import { tx } from './i18n.js';
 

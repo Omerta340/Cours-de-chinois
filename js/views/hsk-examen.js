@@ -98,12 +98,11 @@ export function hskRowsHTML() {
     </section>`;
 }
 
-/* ---------- Page HSK d'Explorer : les 6 niveaux, leurs mots et leur examen ---------- */
+/* ---------- Page HSK (S'exercer › Examens) : les 6 niveaux, leurs mots et leur examen ---------- */
 
 export function viewHskPage() {
   return `
     <section class="hsk-page">
-      <button class="map-back" data-act="explore" data-to="examens">‹ ${tx('Examens')}</button>
       <div class="hsk-hero">
         <h2>${tx('Les niveaux HSK')}</h2>
         <p>${tx('Le HSK est l’examen officiel de chinois. Ses 6 niveaux, tous leurs mots, et un examen blanc par niveau : écoute puis lecture, 120 points sur 200 pour réussir.')}</p>

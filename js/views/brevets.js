@@ -173,6 +173,7 @@ function diplomaHTML(id) {
 
 export const brevetsActions = {
   ...hskActions,
+  'cours-sec'(el) { state.coursSec = el.dataset.id; rerender(false); },
   'quiz-sec'(el) { state.quizSec = el.dataset.id; save('quizSec', el.dataset.id); rerender(false); },
   'brevet-open'(el) {
     if (brevetOf(el.dataset.id)) { openSheet(diplomaHTML(el.dataset.id)); return; }

@@ -320,7 +320,7 @@ function quizHTML(q) {
 
 /* ---------- Vue ---------- */
 
-// Page « Voyage » (onglet Explorer)
+// Page « Voyage » (onglet Découvrir)
 export function viewVoyage() {
   if (!state.voyage) state.voyage = { sec: 'prep', sit: null, quiz: null };
   const v = state.voyage;

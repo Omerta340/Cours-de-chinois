@@ -20,6 +20,7 @@ import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';
 import { GRAM_OPTS } from './cours.js';
 import { tx, isFr } from '../i18n.js';
+import { tuilesHTML } from './explorer.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -634,27 +635,23 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
     ${fb}`;
 }
 
-// Session en cours : une partie de la série (onglet Apprendre) ou un entraînement (onglet Jouer)
+// Session en cours : une partie de la série (onglet Apprendre) ou un entraînement (onglet S'exercer)
 const activeSession = () => (state.tab === 'apprendre' && state.run) || state.quiz.session;
-
-// Mini-jeux : une page de l'onglet Jouer (ex-Explorer)
-export function viewMiniJeux() {
-  return (state.game ? '' : energyLineHTML(true)) /* le retour est la flèche de la barre du haut */ + viewJeux();
-}
 
 export function viewQuiz() {
   const q = state.quiz;
   q.diff = load('diff', 'facile');
   if (!state.quizSec || state.quizSec === 'brevets') state.quizSec = load('quizSec', 'entrainement');
-  if (!['entrainement', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
+  if (!['entrainement', 'jeux', 'examens'].includes(state.quizSec)) state.quizSec = 'entrainement';
   if (q.session) return sessionHTML(q.session, q.session.duel ? duelSessionOpts(q.session) : q.session.exam ? { restartLabel: tx('Repasser') } : q.session.gram ? GRAM_OPTS : {});
-  const sub = `<div class="subnav"><div class="seg">
-    <button class="${state.quizSec === 'entrainement' ? 'on' : ''}" data-act="quiz-sec" data-id="entrainement">${tx('Entraînement')}</button>
-    <button class="${state.quizSec === 'examens' ? 'on' : ''}" data-act="quiz-sec" data-id="examens">${tx('Examens')}</button>
-  </div></div>`;
+  if (state.game && state.quizSec === 'jeux') return viewJeux();
+  const sub = `<div class="subnav"><div class="seg">${[['entrainement', tx('Entraînement')], ['jeux', tx('Mini-jeux')], ['examens', tx('Examens')]].map(([id, label]) =>
+    `<button class="${state.quizSec === id ? 'on' : ''}" data-act="quiz-sec" data-id="${id}">${label}</button>`).join('')}</div></div>`;
   // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels
+  if (state.quizSec === 'jeux') return sub + energyLineHTML(true) + viewJeux();
   if (state.quizSec === 'examens') return sub + viewBrevets();
-  return `${sub}${reviewCard()}${erreursCardHTML()}${quickHTML(q)}`;
+  return `${sub}${reviewCard()}${erreursCardHTML()}${quickHTML(q)}
+    <h3 class="ac-sec">${tx('Parler')}</h3>${tuilesHTML('parler')}<h3 class="ac-sec">${tx('Lire')}</h3>${tuilesHTML('lire')}`;
 }
 
 /* ---------- Entraînement rapide : 10 questions mélangées sur les mots déjà vus ---------- */
