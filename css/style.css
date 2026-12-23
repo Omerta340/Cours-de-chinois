@@ -1301,6 +1301,7 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 .set-row > .btn, .set-row details { margin-top: 10px; }
 .set-line .btn { margin: 0; flex: none; }
 .set-row .switch { flex: none; }
+a.btn { text-decoration: none; }
 .btn.danger { background: color-mix(in srgb, var(--ko) 14%, var(--surface)); color: var(--ko); }
 
 /* =========================================================

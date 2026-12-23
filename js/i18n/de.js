@@ -4286,4 +4286,7 @@ export default {
   "Supprimer la liste": "Liste löschen",
   "Supprimer la liste « {nom} » ? Les mots restent dans l’app.": "Liste „{nom}“ löschen? Die Wörter bleiben in der App.",
   "Vos mots, sous le nom de votre choix": "Deine Wörter, unter einem Namen deiner Wahl",
+  "Une question ?": "Eine Frage?",
+  "Écrivez-nous sur la page GitHub du projet, dans « Issues ». Il faut un compte GitHub, et tout le monde peut lire votre message : n’y mettez rien de personnel.": "Schreib uns auf der GitHub-Seite des Projekts, unter „Issues“. Du brauchst ein GitHub-Konto, und alle können deine Nachricht lesen: Schreib nichts Persönliches hinein.",
+  "Page GitHub du projet": "GitHub-Seite des Projekts",
 };

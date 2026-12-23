@@ -116,7 +116,7 @@ const THEMES = [
 ];
 
 // Les guillemets et la ponctuation double restent collés à leur mot en fin de ligne
-const colle = t => t.replace(/« | (?=[»:?!›])/g, m => m.replace(' ', '\u00a0'));
+export const colle = t => t.replace(/« | (?=[»:?!›])/g, m => m.replace(' ', '\u00a0'));
 
 // Une question qui se déplie (aussi pour views/confidentialite.js)
 export const pli = ([q, etapes, boutons = []]) => `
