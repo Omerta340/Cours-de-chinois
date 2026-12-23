@@ -19,6 +19,7 @@ import { gardenBandHTML } from './jardin.js';
 import { storyRowHTML } from './lecture.js';
 import { termeRowHTML, motRowHTML } from './saison.js';
 import { resumeHTML } from '../epingles.js';
+import { panneRowHTML } from './report.js';
 import { tx } from '../i18n.js';
 
 export function viewAccueil() {
@@ -27,21 +28,14 @@ export function viewAccueil() {
   const started = unitsDone() > 0 || WORDS.some(isSeen);
   // Juste sous Bao (et son énergie, dans sa bulle) : la séance du jour, un seul bouton. Le reste apparaît au fil des progrès.
   // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; voyage et culture : onglet Découvrir.)
-  // Trois temps, avec un titre chacun : la séance, le jour en cours, à découvrir
-  const sec = (title, html) => (html.trim() ? `<h3 class="ac-sec">${title}</h3>${html}` : '');
   if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${proverbRowHTML()}
-       <div class="slim-list">${feteCardHTML()}${registerRow()}</div>`;
-  return `${installBanner()}${mascotHTML()}`
-    + seanceCardHTML() + placementCardHTML()
-    + sec(tx('Aujourd’hui'), `${duelCardsHTML()}${gardenBandHTML()}${proverbRowHTML()}${weekCardHTML()}${monthCardHTML()}${challengesCard()}`)
-    + sec(tx('À découvrir'), decouvrirHTML())
-    + resumeHTML();
-}
-
-// Trois lignes au plus, les plus utiles d'abord ; les autres se déplient
-function decouvrirHTML() {
-  const L = [chestHTML(), feteCardHTML(), backupReminder(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
-  return `<div class="slim-list">${L.slice(0, 3).join('')}</div>${L.length > 3 ? `<details class="ac-plus"><summary>${tx('Tout voir')} (${L.length - 3})</summary><div class="slim-list">${L.slice(3).join('')}</div></details>` : ''}`;
+       <div class="slim-list">${panneRowHTML()}${feteCardHTML()}${registerRow()}</div>`;
+  // Séance, jardin, puis une seule nouveauté (la plus utile d'abord) ; le reste sous « Tout voir »
+  const [une = '', ...L] = [duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
+  return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}
+    <div class="slim-list">${panneRowHTML()}${une}</div>
+    <details class="ac-plus" ${state.acTout ? 'open' : ''}><summary data-act="ac-tout">${tx('Tout voir')} (${L.length + 2})</summary>
+      ${challengesCard()}${proverbRowHTML()}<div class="slim-list">${L.join('')}</div></details>${resumeHTML()}`;
 }
 
 /* ---------- Révisions du jour (onglet S'exercer) ---------- */
@@ -99,6 +93,8 @@ function challengesCard() {
 }
 
 export const accueilActions = {
+  // Reste ouvert quand l'écran se redessine (le clic arrive avant que le volet bouge)
+  'ac-tout'(el) { state.acTout = !el.parentElement.open; },
   'open-games'() { state.tab = 'quiz'; state.quizSec = 'jeux'; state.quiz.session = null; rerender(false); },
   'review-start'() { state.tab = 'accueil'; startReview(); rerender(false); window.scrollTo(0, 0); },
 };

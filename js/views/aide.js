@@ -110,8 +110,8 @@ const THEMES = [
       tx('Vérifiez votre connexion : les amis et les duels passent par Internet.'),
     ]],
     [tx('Un mot ou une traduction est faux'), [
-      tx('Touchez « Signaler une erreur » sur le mot, le dialogue ou l’histoire. Vous pourrez ensuite envoyer la liste.'),
-    ], [[tx('Voir les erreurs signalées'), 'open-reports', '']]],
+      tx('Touchez « Signaler une erreur » sur le mot, le dialogue ou l’histoire, puis « Envoyer ».'),
+    ], [[tx('Voir les erreurs et pannes'), 'open-reports', '']]],
   ] },
 ];
 

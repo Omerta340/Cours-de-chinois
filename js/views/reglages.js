@@ -176,8 +176,8 @@ const CATS = [
   },
   {
     id: 'donnees', seal: '存', ico: 'coffre', title: tx('Mes données'),
-    sum: () => `${tx('erreurs signalées')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
-    rows: () => row(`${tx('Erreurs signalées')} <span class="set-val">${reportCount()}</span>`, tx('La liste des erreurs que vous avez notées, à partager'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
+    sum: () => `${tx('erreurs et pannes')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
+    rows: () => row(`${tx('Erreurs et pannes')} <span class="set-val">${reportCount()}</span>`, tx('Ce que vous avez signalé et les pannes notées par l’app, à envoyer'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
       + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
   },
   {
@@ -249,6 +249,18 @@ function rappelRow() {
       <button class="link rappel-essai" data-act="rappel-essai">${tx('Essayer : recevoir le rappel maintenant')}</button>`));
 }
 
+// Vrai si c'est fait ; le résultat s'affiche dans tous les cas
+async function reglerRappel(h, j = rappelJours()) {
+  try {
+    if (h === null) { await rappelCouper(); save('rappelNon', true); } else await rappelActiver(h, j);
+    toast(h === null ? tx('Rappel désactivé.') : j === 127 ? tx('Rappel chaque jour à {h} h.', { h }) : tx('Rappel à {h} h les jours choisis.', { h }));
+    return true;
+  } catch (e) {
+    toast(e?.message === 'refus' ? tx('Notifications refusées : autorisez-les dans les réglages du téléphone.') : tx('Pas de connexion : réessayez dans un moment.'));
+    return false;
+  }
+}
+
 // Redessine le panneau sans perdre la position de défilement
 function refresh() {
   const y = $('.sheet-panel').scrollTop;
@@ -294,15 +306,14 @@ export const reglagesActions = {
     }
   },
   async 'set-rappel'(el) {
-    const h = el.dataset.h === '' ? null : Number(el.dataset.h);
-    const j = el.dataset.j ? Number(el.dataset.j) : rappelJours();
-    try {
-      if (h === null) await rappelCouper(); else await rappelActiver(h, j);
-      toast(h === null ? tx('Rappel désactivé.') : j === 127 ? tx('Rappel chaque jour à {h} h.', { h }) : tx('Rappel à {h} h les jours choisis.', { h }));
-    } catch (e) {
-      toast(e?.message === 'refus' ? tx('Notifications refusées : autorisez-les dans les réglages du téléphone.') : tx('Pas de connexion : réessayez dans un moment.'));
-    }
+    await reglerRappel(el.dataset.h === '' ? null : Number(el.dataset.h), el.dataset.j ? Number(el.dataset.j) : rappelJours());
     refresh();
+  },
+  // Carte de fin de séance (views/serie.js) : une heure, ou « Non merci »
+  async 'rappel-offre'(el) {
+    if (el.dataset.h === '') save('rappelNon', true);
+    else if (!(await reglerRappel(Number(el.dataset.h)))) return;
+    el.closest('.rappel-offre').remove();
   },
   // Un jour de plus ou de moins (il en reste toujours au moins un)
   'rappel-jour'(el) {
@@ -323,7 +334,7 @@ export const reglagesActions = {
   'reset-all'() {
     if (!confirm(tx('Tout effacer ? Votre progression, votre profil et vos réglages seront supprimés de cet iPhone.'))) return;
     if (!confirm(tx('Vraiment ? Cette action est définitive (sauf si vous avez une sauvegarde).'))) return;
-    Object.keys(localStorage).filter(k => k.startsWith('zhongwen_')).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.includes('zhongwen')).forEach(k => localStorage.removeItem(k));
     toast(tx('Tout a été réinitialisé.'));
     setTimeout(() => location.reload(), 600);
   },

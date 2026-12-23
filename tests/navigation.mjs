@@ -53,6 +53,12 @@ for (const [q, act] of [['canard', 'cui-open'], ['bei', 'word'], ['pekin', 'city
   await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type(q); await wait(300);
   await click(`#gs-results .ex-res[data-act="${act}"]`, `résultat ${act} pour « ${q} »`);
 }
+// Une panne est notée sur le téléphone (index.html) et proposée à l'envoi sur l'Accueil (views/report.js)
+const avant = errs.length;
+await page.evaluate(() => { setTimeout(() => { throw new Error('panne d’essai'); }); }); await wait(300);
+errs.length = avant;
+await tab('quiz'); await tab('accueil');
+if (!(await page.$('.slim-row[data-act="open-reports"]'))) errs.push('la panne d’essai n’est pas proposée à l’envoi');
 await b.close();
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }
 console.log(`Navigation : ${clicks} touches, aucune erreur.`);

@@ -1379,7 +1379,7 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 .report-note { min-height: 80px; padding: 10px 14px; resize: vertical; }
 .report-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
 .report-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface); }
-.report-list li > div { display: flex; flex-direction: column; }
+.report-list li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .report-list .hz { font-size: 20px; }
 .report-list small { color: var(--muted); }
 

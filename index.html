@@ -15,6 +15,26 @@
   <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    // Pannes : écoutées avant tout le reste, même si l'app ne démarre pas. Gardées sur le téléphone (20 au plus),
+    // hors de la sauvegarde en ligne ; js/views/report.js les montre et les envoie seulement si la personne le demande.
+    (() => {
+      // Pas des pannes : réseau coupé, son ou partage refusé par le téléphone, script d'une autre origine (sans détail)
+      const NORMAL = /AbortError|NotAllowedError|Load failed|Failed to fetch|NetworkError|ResizeObserver|^Script error/;
+      const noter = (quoi, pile) => {
+        try {
+          const m = String(quoi).slice(0, 200);
+          if (NORMAL.test(m)) return;
+          const L = JSON.parse(localStorage.getItem('pannes_zhongwen') || '[]'), deja = L.find(p => p.m === m), d = new Date().toISOString().slice(0, 16);
+          if (deja) { deja.n++; deja.d = d; }
+          else L.push({ m, d, n: 1, e: document.getElementById('title')?.textContent || '', p: String(pile || '').replaceAll(location.origin, '').slice(0, 400) });
+          localStorage.setItem('pannes_zhongwen', JSON.stringify(L.slice(-20)));
+        } catch {}
+      };
+      addEventListener('error', e => { if (e.message) noter(e.message, e.error?.stack || e.filename + ':' + e.lineno); });
+      addEventListener('unhandledrejection', e => noter(e.reason, e.reason?.stack));
+    })();
+  </script>
   <!-- Premier lancement : tous les modules de l’app demandés dès le début, en parallèle (sinon ils arrivent en cascade).
        Liste à tenir à jour avec les imports (un module oublié est simplement chargé plus tard). -->
   <link rel="modulepreload" href="js/app.js">

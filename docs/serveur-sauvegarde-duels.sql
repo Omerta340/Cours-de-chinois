@@ -277,3 +277,25 @@ select cron.schedule('rappel-quotidien', '0 * * * *', $$
     body := '{}'::jsonb,
     timeout_milliseconds := 30000); -- 5 s par défaut : trop court quand la fonction doit démarrer
 $$);
+
+-- Signalements : erreurs de contenu et pannes, envoyées par l'app quand la personne touche « Envoyer ».
+-- On peut seulement déposer (aucune lecture depuis l'app) ; 200 par jour au plus pour tous, effacés après 90 jours.
+create table if not exists public.signalements (
+  id bigint generated always as identity primary key,
+  recu timestamptz not null default now(),
+  texte text not null check (length(texte) between 1 and 8000)
+);
+alter table public.signalements enable row level security;
+revoke all on public.signalements from anon, authenticated;
+create or replace function public.signaler(p_texte text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.signalements where recu < now() - interval '90 days';
+  if (select count(*) from public.signalements where recu > now() - interval '1 day') >= 200 then
+    raise exception 'trop de signalements aujourd''hui';
+  end if;
+  insert into public.signalements (texte) values (left(p_texte, 8000));
+end;
+$$;
+revoke all on function public.signaler(text) from public;
+grant execute on function public.signaler(text) to anon, authenticated;

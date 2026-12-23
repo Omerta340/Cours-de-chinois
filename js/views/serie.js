@@ -17,6 +17,7 @@ import { reward, xp, coins } from '../game.js';
 import { openMap, CITIES, cityImg, villeVive } from './carte.js';
 import { energyLineHTML } from './extras.js';
 import { nouveautesHTML } from '../ouvertures.js';
+import { rappelPossible, rappelHeure } from '../rappel.js';
 import { tx } from '../i18n.js';
 import { tuilesHTML } from './explorer.js';
 
@@ -332,6 +333,17 @@ function startRun(s) {
   setTimeout(() => speakCurrent(s), 250);
 }
 
+// Fin de séance : le rappel quotidien est proposé tant qu'aucune heure n'est choisie ni refusée
+function rappelOffreHTML() {
+  if (!rappelPossible() || rappelHeure() !== null || Notification.permission === 'denied' || load('rappelNon', false)) return '';
+  return `
+    <div class="card rappel-offre">
+      <p><b>${tx('On se retrouve demain ?')}</b><br><span class="muted small">${tx('Bao vous envoie un mot à revoir, seulement si l’objectif du jour n’est pas atteint.')}</span></p>
+      <div class="row-center">${[8, 12, 19].map(h => `<button class="btn small" data-act="rappel-offre" data-h="${h}">${tx('{h} h', { h })}</button>`).join('')}
+        <button class="btn small ghost" data-act="rappel-offre" data-h="">${tx('Non merci')}</button></div>
+    </div>`;
+}
+
 function runHTML(s) {
   const k = s.serie.kind;
   const over = s.pos >= s.questions.length;
@@ -342,6 +354,7 @@ function runHTML(s) {
     opts.extraResult = s.unitDone
       ? `<p class="pass">${art('lanterne')} ${tx('Unité « {titre} » terminée ! Dernière étape : son brevet.', { titre: esc(u.title) })}</p>${nouveautesHTML()}`
       : `<p class="pass">${art('lanterne')} ${k === 'seance' ? tx('Séance du jour terminée') : tx('Partie terminée, elle est enregistrée.')}</p>`;
+    opts.extraResult += rappelOffreHTML();
     if (k === 'seance') opts = nextStep()?.p === 3 ? { ...opts, restartLabel: tx('Passer le brevet') } : { ...opts, onRestart: 'seance-start', restartLabel: tx('Encore une séance'), restartIcon: 'redo' };
   } else if (over && k === 'bonus') {
     const t = bonusOf(s.serie.theme);
