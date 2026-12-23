@@ -11,6 +11,7 @@ import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
 import { pinBtn, pinsOf } from '../epingles.js';
+import { listeThemes, listeWords, listeHTML, listeBtn, nouvelleListeTile } from './listes.js';
 import { hskOf } from '../hsk.js';
 import { mesureDe } from '../mesure.js';
 import { exampleOf, chargeExemples } from '../exemples-charge.js';
@@ -39,8 +40,8 @@ const hskLv = id => (/^hsk[1-6]$/.test(id) ? Number(id[3]) : 0);
 const levelCache = {};
 const levelWords = lv => (levelCache[lv] ||= [...new Map(WORDS.filter(w => hskOf(w.hanzi) === lv).map(w => [w.hanzi, w])).values()]);
 const myWords = () => pinsOf('mots').map(id => WORDS.find(w => w.id === id)).filter(Boolean);
-export const themeWords = id => (id === 'difficiles' ? hardWords() : id === 'mesmots' ? myWords() : id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : hskLv(id) ? levelWords(hskLv(id)) : WORDS.filter(w => w.theme === id));
-const themeOf = id => (id === 'difficiles' ? { id, name: tx('Mes mots difficiles') } : id === 'mesmots' ? { id, name: tx('Mes mots') } : id === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : hskLv(id) ? { id, name: `HSK ${hskLv(id)}` } : THEMES.find(x => x.id === id));
+export const themeWords = id => (id === 'difficiles' ? hardWords() : id === 'mesmots' ? myWords() : id.startsWith('liste-') ? listeWords(id) : id === 'all' ? WORDS.filter(w => !w.lv || isSeen(w)) : hskLv(id) ? levelWords(hskLv(id)) : WORDS.filter(w => w.theme === id));
+const themeOf = id => (id === 'difficiles' ? { id, name: tx('Mes mots difficiles') } : id === 'mesmots' ? { id, name: tx('Mes mots') } : id === 'all' ? { id: 'all', name: tx('Tous les thèmes'), icon: 'etoile' } : hskLv(id) ? { id, name: `HSK ${hskLv(id)}` } : [...listeThemes(), ...THEMES].find(x => x.id === id));
 
 // Bouton qui affiche le thème choisi ; il ouvre la grille de tous les thèmes
 export function themePicker(current, act) {
@@ -72,7 +73,7 @@ function themeSheetHTML(current, act) {
   return `
     <div class="sheet-list">
       <h2>${tx('Choisir un thème')}</h2>
-      <div class="theme-grid">${[{ id: 'all', name: tx('Tous'), icon: 'etoile' }, { id: 'difficiles', name: tx('Mes mots difficiles') }, { id: 'mesmots', name: tx('Mes mots') }, ...THEMES.filter(t => !t.lv)].map(t => tile(t)).join('')}</div>
+      <div class="theme-grid">${[{ id: 'all', name: tx('Tous'), icon: 'etoile' }, { id: 'difficiles', name: tx('Mes mots difficiles') }, { id: 'mesmots', name: tx('Mes mots') }, ...listeThemes()].map(t => tile(t)).join('')}${nouvelleListeTile()}${THEMES.filter(t => !t.lv).map(t => tile(t)).join('')}</div>
       ${levels.map(lv => {
         const ts = THEMES.filter(t => t.lv === lv), ws = WORDS.filter(w => w.lv === lv);
         return `<details class="coll-more" ${ts.some(t => t.id === current) ? 'open' : ''}>
@@ -130,6 +131,7 @@ export function viewMots() {
   const body = state.vocabMode === 'liste' ? listen + wordList(words.slice(0, shown)) + more : flashcardHTML();
   if (state.vocabTheme === 'difficiles') return `${seg}${themePicker(state.vocabTheme, 'theme')}${hardHTML(words)}${words.length ? body : ''}`;
   if (state.vocabTheme === 'mesmots') return `${seg}${themePicker(state.vocabTheme, 'theme')}${myHTML(words)}${words.length ? body : ''}`;
+  if (state.vocabTheme.startsWith('liste-')) return `${seg}${themePicker(state.vocabTheme, 'theme')}${listeHTML(state.vocabTheme, words)}${words.length ? body : ''}`;
   return `${seg}${themePicker(state.vocabTheme, 'theme')}${head}${bonusHTML(state.vocabTheme)}${body}`;
 }
 
@@ -312,7 +314,8 @@ export function openWord(w) {
         <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">${tx('Lentement')}</button>
         ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} ${tx('Prononcer')}</button>` : ''}
       </div>
-      <div class="row-center">${pinBtn('mots', w.id)}</div>
+      <div class="row-center">${pinBtn('mots', w.id)}${listeBtn(w.id)}</div>
+      <div id="liste-choix"></div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}
       ${exampleHTML(w)}
@@ -347,7 +350,7 @@ export const motsActions = {
   // Depuis l'Accueil : la liste « Mes mots difficiles »
   'hard-open'() { state.tab = 'mots'; state.vocabTheme = 'difficiles'; state.vocabMode = 'liste'; state.cards = null; rerender(false); window.scrollTo(0, 0); },
   'hard-quiz'(el) {
-    state.quiz.session = newSession(el?.dataset.t === 'mesmots' ? myWords() : hardWords(), 'hanzi-fr', { diff: state.quiz.diff || 'normal' });
+    state.quiz.session = newSession(themeWords(el.dataset.t || 'difficiles'), 'hanzi-fr', { diff: state.quiz.diff || 'normal' });
     state.tab = 'quiz';
     rerender(false);
   },

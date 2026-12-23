@@ -127,13 +127,22 @@ export function totals() {
 
 const toneStats = load('tones', {}); // clé "entendu-répondu" → nombre
 
-export function logTone(actual, picked) {
+export function countTone(actual, picked) {
   const k = `${actual}-${picked}`;
   toneStats[k] = (toneStats[k] || 0) + 1;
   save('tones', toneStats);
-  logActivity(actual === picked);
 }
+export function logTone(actual, picked) { countTone(actual, picked); logActivity(actual === picked); }
 export const toneCount = (actual, picked) => toneStats[`${actual}-${picked}`] || 0;
+// Les deux tons les plus confondus, dans un sens ou dans l'autre. C'est la part d'erreurs qui compte : une confusion corrigée finit par sortir.
+export function toneMixup() {
+  let pire = null;
+  for (let a = 1; a <= 4; a++) for (let b = a + 1; b <= 4; b++) {
+    const faux = toneCount(a, b) + toneCount(b, a), part = faux / (faux + toneCount(a, a) + toneCount(b, b));
+    if (faux >= 2 && part >= 0.15 && !(pire?.part >= part)) pire = { a, b, part };
+  }
+  return pire;
+}
 
 /* ---------- Leçons terminées ---------- */
 

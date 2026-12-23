@@ -152,9 +152,9 @@ let syncing = false;
 let sync = load('amisSync', { at: 0, ok: null });
 let published = load('amiPublished', '');
 
-// Publie ma carte si elle a changé depuis la dernière fois
-export async function publishMine({ force = false, keepalive = false } = {}) {
-  if (!syncOn() || !profile()) return;
+// Publie ma carte si elle a changé depuis la dernière fois. Elle ne part pas tant qu'on n'a ni ouvert la page Amis (visite) ni ajouté d'ami.
+export async function publishMine({ force = false, keepalive = false, visite = false } = {}) {
+  if (!syncOn() || !profile() || !(visite || published || friends.length)) return;
   const card = myCard(true);
   const key = JSON.stringify({ ...card, d: 0 });
   if (key === published && !force) return;
@@ -163,14 +163,17 @@ export async function publishMine({ force = false, keepalive = false } = {}) {
   save('amiPublished', key);
 }
 
-export async function syncFriends({ force = false } = {}) {
+// Compte supprimé : plus rien à republier avant le redémarrage de l'app
+export function forgetFriends() { friends.length = 0; published = ''; }
+
+export async function syncFriends({ force = false, visite = false } = {}) {
   if (!syncOn() || syncing) return;
   // Après une erreur, on attend une minute avant de réessayer (sauf « Actualiser »)
   if (!force && sync.ok === false && Date.now() - sync.at < 60000) return;
   syncing = true;
   let show = false;
   try {
-    await publishMine({ force });
+    await publishMine({ force, visite });
     // Les cartes de mes amis : au plus une fois par minute, sauf « Actualiser »
     if (force || sync.ok !== true || Date.now() - sync.at >= 60000) {
       let changed = false;
@@ -234,7 +237,7 @@ function rankingHTML() {
 
 // Page des amis, affichée dans Profil › Amis
 export function viewAmis() {
-  if (syncOn()) setTimeout(() => syncFriends(), 0);
+  if (syncOn()) setTimeout(() => syncFriends({ visite: true }), 0);
   const p = profile();
   const mine = myCard();
   const canPaste = !!navigator.clipboard?.readText;

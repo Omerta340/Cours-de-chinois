@@ -42,6 +42,8 @@ export async function rpc(name, body, keepalive = false) {
 // Publie ma carte (créée la première fois, mise à jour ensuite)
 export const publishCard = (card, keepalive = false) => rpc('publier_carte', { p_id: card.i, p_secret: secret(), p_carte: card }, keepalive);
 // Les cartes de mes amis : [{ id, carte, maj }]
+// Efface du serveur ma carte, mes duels et ma sauvegarde
+export const eraseOnline = id => rpc('effacer', { p_id: id, p_secret: secret() });
 export const fetchCards = ids => (ids.length ? rpc('lire_cartes', { p_ids: ids.slice(0, 50) }) : Promise.resolve([]));
 
 /* ---------- Sauvegarde en ligne (docs/serveur-sauvegarde-duels.sql) ---------- */

@@ -53,6 +53,15 @@ for (const [q, act] of [['canard', 'cui-open'], ['bei', 'word'], ['pekin', 'city
   await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type(q); await wait(300);
   await click(`#gs-results .ex-res[data-act="${act}"]`, `résultat ${act} pour « ${q} »`);
 }
+// Une liste personnelle : la créer, y mettre un mot, la retrouver dans la page
+await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type('merci'); await wait(300);
+await click('#gs-results .ex-res[data-act="word"]', 'mot merci'); await click('[data-act="liste-choix"]', 'mettre dans une liste');
+await page.fill('[data-input="liste-nouveau"]', 'Mon voyage'); await click('[data-act="liste-creer"]', 'créer la liste');
+if (!(await page.$('.liste-puces .chip[aria-pressed="true"]')) || !(await page.evaluate(() => JSON.parse(localStorage.getItem('zhongwen_listes'))[0].mots.length))) errs.push('la liste personnelle n’a pas gardé son mot');
+// La page Confidentialité et son bouton de suppression
+await page.evaluate(async () => (await import('./js/views/reglages.js')).openSettings('confidentialite')); await wait(300);
+if (!(await page.$('[data-act="acct-erase"]'))) errs.push('la page Confidentialité ne propose pas de supprimer le compte');
+await page.evaluate(async () => (await import('./js/core.js')).closeSheet()); await wait(300);
 // Une panne est notée sur le téléphone (index.html) et proposée à l'envoi sur l'Accueil (views/report.js)
 const avant = errs.length;
 await page.evaluate(() => { setTimeout(() => { throw new Error('panne d’essai'); }); }); await wait(300);

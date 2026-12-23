@@ -48,6 +48,7 @@ import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
+import { listesActions, onListeInput } from './views/listes.js';
 import { epinglesActions, noteResume, resumeData } from './epingles.js';
 import { saisonActions, applyTermeColor } from './views/saison.js';
 import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
@@ -242,6 +243,7 @@ const ACTIONS = {
   ...compteActions,
   ...boutiqueActions,
   ...epinglesActions,
+  ...listesActions,
   ...saisonActions,
   ...ecouteActions,
   'reward-close'() { closeReward(); flushReveals(); },
@@ -275,10 +277,12 @@ document.addEventListener('input', e => {
   if (e.target.dataset.input === 'rate') onSettingInput(e.target);
   if (e.target.dataset.input === 'carte-temps') onMapInput(e.target);
   if (e.target.dataset.input === 'ex-search') onExploreSearch(e.target);
+  if (e.target.dataset.input === 'liste-cherche') onListeInput(e.target);
 });
 document.addEventListener('change', e => {
   if (e.target.dataset.input === 'voice' || e.target.dataset.input === 'rappel-h') onSettingInput(e.target);
   if (e.target.dataset.input === 'import') importBackup(e.target);
+  if (e.target.dataset.input === 'liste-nom') onListeInput(e.target);
   if (e.target.dataset.input === 'acct-file') readKeyFile(e.target);
 });
 

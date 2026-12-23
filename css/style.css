@@ -3776,7 +3776,7 @@ button.mascot-panda:active { transform: scale(.94); }
   :root:not([data-theme="light"]) .pin-histoire { --pin-bg: linear-gradient(165deg, #352c20, #2a231a); }
 }
 /* Résultats de la recherche */
-#ex-results { display: grid; gap: 6px; margin-bottom: 14px; }
+#ex-results, #liste-res { display: grid; gap: 6px; margin-bottom: 14px; }
 .ex-res-h { margin: 10px 2px 2px; font-family: var(--title-font); font-size: 15px; }
 .recent-q { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .ex-res { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 16px; text-align: left; background: var(--surface); box-shadow: var(--shadow); }
@@ -4633,6 +4633,18 @@ body { font-synthesis-weight: none; }
 .voy-phrase.speaking, .fiche-line.speaking { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
 
 .hard-card .btn { margin-top: 8px; }
+
+/* Mes listes */
+.liste-creer { display: flex; align-items: center; gap: 8px; }
+.liste-creer .ex-search { flex: 1; min-width: 0; margin: 0; }
+.liste-creer .btn { flex: none; margin: 0; }
+.liste-puces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.liste-puces .chip .ic { width: 14px; height: 14px; }
+.hard-card .ex-search { margin: 0 0 8px; }
+.ex-search input:focus-visible { outline: none; } /* l'anneau est déjà sur le champ entier */
+.gsearch .liste-etat { margin-left: auto; width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-weight: 700; }
+.liste-etat .ic { width: 15px; height: 15px; }
+[aria-pressed="true"] > .liste-etat { background: var(--ok); color: #fff; }
 
 /* Voyage › Argent : bandeau d'objets porte-bonheur et convertisseur dans un cadre doré à pièces */
 .argent-hero {

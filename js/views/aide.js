@@ -118,11 +118,14 @@ const THEMES = [
 // Les guillemets et la ponctuation double restent collés à leur mot en fin de ligne
 const colle = t => t.replace(/« | (?=[»:?!›])/g, m => m.replace(' ', '\u00a0'));
 
-export const aidePage = () => `
-  <p class="muted small set-note">${tx('Touchez votre problème pour voir quoi faire.')}</p>
-  ${THEMES.map(t => `<h3 class="section-title aide-titre">${art(t.ico)} ${t.title}</h3>
-    <div class="set-card">${t.pb.map(([q, etapes, boutons = []]) => `
+// Une question qui se déplie (aussi pour views/confidentialite.js)
+export const pli = ([q, etapes, boutons = []]) => `
       <details class="aide-q"><summary><b>${colle(q)}</b>${icon('play')}</summary>
         ${etapes.length > 1 ? `<ol>${etapes.map(e => `<li>${colle(e)}</li>`).join('')}</ol>` : `<p>${colle(etapes[0])}</p>`}
         ${boutons.length ? `<div class="aide-btns">${boutons.map(([l, act, plus]) => `<button class="btn small ghost" data-act="${act}" ${plus}>${l}</button>`).join('')}</div>` : ''}
-      </details>`).join('')}</div>`).join('')}`;
+      </details>`;
+
+export const aidePage = () => `
+  <p class="muted small set-note">${tx('Touchez votre problème pour voir quoi faire.')}</p>
+  ${THEMES.map(t => `<h3 class="section-title aide-titre">${art(t.ico)} ${t.title}</h3>
+    <div class="set-card">${t.pb.map(pli).join('')}</div>`).join('')}`;

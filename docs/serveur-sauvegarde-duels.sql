@@ -299,3 +299,28 @@ end;
 $$;
 revoke all on function public.signaler(text) from public;
 grant execute on function public.signaler(text) to anon, authenticated;
+
+-- Supprimer son compte (Réglages › Confidentialité) : carte, duels et sauvegarde, avec le secret de l'appareil.
+-- Si la carte ou la sauvegarde appartient à un autre appareil, rien n'est effacé et l'app le dit.
+create or replace function public.effacer(p_id text, p_secret text)
+returns void language plpgsql security definer set search_path = 'public', 'extensions' as $$
+begin
+  if public.secret_ok(p_id, p_secret) then
+    delete from public.duels where de = p_id or a = p_id;
+    delete from public.cartes where id = p_id;
+  end if;
+  delete from public.sauvegardes where id = p_id and ecriture_hash = crypt(p_secret, ecriture_hash);
+  if exists (select 1 from public.cartes where id = p_id) or exists (select 1 from public.sauvegardes where id = p_id) then
+    raise exception 'secret incorrect';
+  end if;
+end;
+$$;
+revoke all on function public.effacer(text, text) from public;
+grant execute on function public.effacer(text, text) to anon, authenticated;
+-- Le compte e-mail de la personne connectée, avec sa sauvegarde (sauvegardes_mail suit, « on delete cascade »)
+create or replace function public.effacer_mail()
+returns void language sql security definer set search_path = '' as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.effacer_mail() from public, anon;
+grant execute on function public.effacer_mail() to authenticated;

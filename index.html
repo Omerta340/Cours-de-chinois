@@ -11,6 +11,14 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Zhōngwén">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://omerta340.github.io/Cours-de-chinois/">
+  <meta property="og:title" content="Zhōngwén · Apprendre le chinois">
+  <meta property="og:description" content="Quelques minutes par jour avec Bao le panda : tons, mots, caractères et jeux. Gratuit.">
+  <meta property="og:image" content="https://omerta340.github.io/Cours-de-chinois/icons/apercu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -34,6 +42,8 @@
       addEventListener('error', e => { if (e.message) noter(e.message, e.error?.stack || e.filename + ':' + e.lineno); });
       addEventListener('unhandledrejection', e => noter(e.reason, e.reason?.stack));
     })();
+    // Android et ordinateur : le navigateur propose l'installation très tôt ; on la garde pour le bouton « Installer » (views/tons.js)
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.installation = e; document.dispatchEvent(new Event('installable')); });
   </script>
   <!-- Premier lancement : tous les modules de l’app demandés dès le début, en parallèle (sinon ils arrivent en cascade).
        Liste à tenir à jour avec les imports (un module oublié est simplement chargé plus tard). -->
@@ -100,6 +110,8 @@
   <link rel="modulepreload" href="js/views/pinceau.js">
   <link rel="modulepreload" href="js/views/reglages.js">
   <link rel="modulepreload" href="js/views/aide.js">
+  <link rel="modulepreload" href="js/views/confidentialite.js">
+  <link rel="modulepreload" href="js/views/listes.js">
   <link rel="modulepreload" href="js/views/profil.js">
   <link rel="modulepreload" href="js/charts.js">
   <link rel="modulepreload" href="js/hsk.js">

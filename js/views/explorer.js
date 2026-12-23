@@ -148,20 +148,28 @@ export function near(a, b, k) {
 }
 
 // Sans résultat exact, on cherche de nouveau en acceptant une faute de frappe (deux à partir de 6 lettres)
-function resultsHTML(raw, fuzzy = false) {
-  const q = raw.trim(), n = norm(q), han = /\p{Script=Han}/u.test(q);
-  if (!q || (!han && n.length < 2)) return `<p class="muted small center">${tx('Tapez au moins deux lettres.')}</p>`;
-  const k = n.length >= 6 ? 2 : 1;
+function comparer(raw, fuzzy) {
+  const q = raw.trim(), n = norm(q), han = /\p{Script=Han}/u.test(q), k = n.length >= 6 ? 2 : 1;
   const hasPy = py => (fuzzy ? near(n, norm(py).slice(0, n.length), 1) <= 1 : norm(py).startsWith(n)); // pinyin : une faute au plus
   const hasFr = fr => (fuzzy ? String(fr).toLowerCase().split(/[^\p{L}]+/u).some(t => t && near(n, norm(t), k) <= k) : norm(fr).includes(n));
+  return { q, n, han, hasPy, hasFr, court: !q || (!han && n.length < 2) };
+}
+// Mots : ceux dont le pinyin commence par la recherche d'abord, puis ceux qui la contiennent dans leur sens (aussi pour views/listes.js)
+export function motsTrouves(raw, fuzzy = false) {
+  const { q, n, han, hasPy, hasFr, court } = comparer(raw, fuzzy);
+  if (court) return [];
+  return wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : fuzzy ? hasPy(x.w.py) || hasFr(x.w.fr) : x.py.startsWith(n) || x.fr.includes(n)))
+    .sort((a, b) => (a.py === n || a.fr === n ? 0 : 1) - (b.py === n || b.fr === n ? 0 : 1) || (a.w.lv ? 1 : 0) - (b.w.lv ? 1 : 0) || a.w.hanzi.length - b.w.hanzi.length)
+    .slice(0, 30).map(x => x.w);
+}
+function resultsHTML(raw, fuzzy = false) {
+  const { q, n, han, hasPy, hasFr, court } = comparer(raw, fuzzy);
+  if (court) return `<p class="muted small center">${tx('Tapez au moins deux lettres.')}</p>`;
   const hit = (h, py, fr) => (han ? h.includes(q) : hasPy(py) || hasFr(fr));
   const tiles = RUBRIQUES.filter(x => hasFr(x[2]) || hasFr(x[3])).slice(0, 4);
   const cities = CITIES.filter(c => hit(c[1], c[2], c[3])).slice(0, 4);
   const plats = PLATS.filter(p => hit(p.hz, p.py, p.fr)).slice(0, 6);
-  // Mots : ceux dont le pinyin commence par la recherche d'abord, puis ceux qui la contiennent dans leur sens
-  const ws = wordIndex().filter(x => (han ? x.w.hanzi.includes(q) : fuzzy ? hasPy(x.w.py) || hasFr(x.w.fr) : x.py.startsWith(n) || x.fr.includes(n)))
-    .sort((a, b) => (a.py === n || a.fr === n ? 0 : 1) - (b.py === n || b.fr === n ? 0 : 1) || (a.w.lv ? 1 : 0) - (b.w.lv ? 1 : 0) || a.w.hanzi.length - b.w.hanzi.length)
-    .slice(0, 30).map(x => x.w);
+  const ws = motsTrouves(raw, fuzzy);
   // Proverbes : ceux du recueil d'abord ; phrases : il faut au moins 3 lettres
   const mine = new Set(proverbsCollected());
   const provs = CHENGYU.map((_, i) => i).filter(i => hit(CHENGYU[i][0], CHENGYU[i][1], CHENGYU[i][2])).sort((a, b) => mine.has(b) - mine.has(a)).slice(0, 4);

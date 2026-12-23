@@ -26,6 +26,8 @@ const keepSession = (r, email) => save('mailSess', { access: r.access_token, ref
 export const sendCode = email => call('/auth/v1/otp', { body: { email, create_user: true } });
 export async function checkCode(email, code) { keepSession(await call('/auth/v1/verify', { body: { type: 'email', email, token: code } }), email); }
 export const signOut = () => save('mailSess', null);
+// Supprime le compte e-mail et sa sauvegarde
+export async function eraseMail() { await call('/rest/v1/rpc/effacer_mail', { token: await token(), body: {} }); signOut(); }
 
 async function token() {
   const s = mailSession();

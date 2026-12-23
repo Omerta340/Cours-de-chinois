@@ -305,6 +305,16 @@ await test('séance du jour : mots à revoir, oreille, erreurs, suite du parcour
   assert.deepEqual(state.run.serie.neuf, { unit: 'saluer', part: 0 });
   assert.ok(q.length >= 18 && q.length <= 45, String(q.length));
   assert.ok(q.every(x => !x.options || x.options.length >= 2) && WORDS.length > 100);
+  // Deux tons confondus (2 et 3) : la séance les oppose ; une fois bien reconnus, elle revient à l'oreille
+  assert.equal(store.toneMixup(), null);
+  store.countTone(3, 2); store.countTone(2, 3); store.countTone(1, 1);
+  assert.deepEqual([store.toneMixup().a, store.toneMixup().b], [2, 3]);
+  state.run = null; serie.clearRun(); serieActions['seance-start']();
+  const tons = state.run.questions.filter(x => x.etape === 'Les tons que vous confondez'), ton = o => o.py.replace(/[^1-5]/g, '');
+  assert.equal(tons.length, 4);
+  assert.ok(tons.every(x => (x.options ? x.options.map(ton).sort().join('') === '23' : [2, 3].includes(x.tone))));
+  for (let i = 0; i < 12; i++) store.countTone(2 + (i % 2), 2 + (i % 2));
+  assert.equal(store.toneMixup(), null);
   state.run = null; serie.clearRun();
 });
 

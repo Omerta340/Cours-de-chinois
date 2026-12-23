@@ -38,7 +38,7 @@ export function registerCardHTML() {
         <span class="register-scroll" aria-hidden="true">${art('rouleau')}</span>
         <div><p class="eyebrow">${tx('Registre impérial')}</p><h3>${tx('Inscrivez-vous au registre')}</h3></div>
       </div>
-      <p class="small muted">${tx('Choisissez un nom de lettré et une image. Tout reste sur votre iPhone.')}</p>
+      <p class="small muted">${tx('Choisissez un nom de lettré et une image. Ils restent sur votre téléphone, sauf si vous utilisez les amis.')}</p>
       <input class="text-input" id="reg-name" type="text" maxlength="24" placeholder="${tx('Votre pseudo (ex. Petit Dragon)')}" autocomplete="nickname">
       <div class="register-avatars">${owned.map(a => `
         <button class="reg-av ${a.id === regAvatar ? 'on' : ''}" data-act="reg-avatar" data-id="${a.id}" aria-label="${a.fr}">${avatarHTML(a.id)}</button>`).join('')}

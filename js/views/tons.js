@@ -1,5 +1,5 @@
 import { TONES, SANDHI, SOUNDS, DRILL } from '../data.js';
-import { $, pick, load, save, icon, sayBtn, contourSVG, speak, hz, pinyinHTML, pinyinText, state, rerender } from '../core.js';
+import { $, pick, load, save, icon, sayBtn, contourSVG, speak, hz, pinyinHTML, pinyinText, state, rerender, closeSheet } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { logTone } from '../store.js';
 import { reward } from '../game.js';
@@ -8,11 +8,16 @@ import { tx, isFr } from '../i18n.js';
 function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isStandalone() { return window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
 
+// Android et ordinateur (Chrome, Edge, Samsung) : l'installation gardée par index.html
+export const installButton = () => (window.installation ? `<button class="btn small" data-act="install-go">${tx('Installer')}</button>` : '');
+document.addEventListener('installable', () => { if (state.tab === 'accueil') rerender(false); });
+
 export function installBanner() {
-  if (!isIOS() || isStandalone() || load('installDismissed', false)) return '';
+  if (!(isIOS() || window.installation) || isStandalone() || load('installDismissed', false)) return '';
   return `
     <div class="banner">
-      <div>${tx('<strong>Installer l’app</strong><br>Touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.')}</div>
+      ${window.installation ? `<div><strong>${tx('Installer l’app')}</strong><br>${tx('Une icône sur votre écran d’accueil, et l’app en plein écran.')}</div>
+      ${installButton()}` : `<div>${tx('<strong>Installer l’app</strong><br>Touchez <b>Partager</b> puis <b>« Sur l’écran d’accueil »</b>.')}</div>`}
       <button class="ghost-x" data-act="install-dismiss" aria-label="${tx('Fermer')}">${icon('close')}</button>
     </div>`;
 }
@@ -132,6 +137,16 @@ function refreshDrill() {
 }
 
 export const tonsActions = {
+  // La demande du navigateur ne sert qu'une fois
+  async 'install-go'() {
+    const demande = window.installation;
+    if (!demande) return;
+    window.installation = null;
+    demande.prompt();
+    await demande.userChoice;
+    closeSheet();
+    rerender();
+  },
   'install-dismiss'() { save('installDismissed', true); rerender(); },
   'tone-sequence'() {
     TONES.slice(0, 4).forEach((t, i) => setTimeout(() => {

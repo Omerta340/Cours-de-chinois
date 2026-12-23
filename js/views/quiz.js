@@ -2,7 +2,7 @@ import { baoFin } from '../bao-fin.js';
 import { WORDS, CORE, DIALOGUES, GRAMMAR, TONES } from '../data.js';
 import { $, esc, shuffle, icon, sayBtn, speak, autoSpeak, hz, toast, pinyinHTML, pinyinText, contourSVG, state, rerender, art, load, save, closeSheet } from '../core.js';
 import { tonesOf, segment } from '../pinyin.js';
-import { levelOf, review, logActivity, logTone, isSeen } from '../store.js';
+import { levelOf, review, logActivity, logTone, countTone, isSeen } from '../store.js';
 import { noteError, clearError, errorKey, saveRun } from '../serie.js';
 import { onSerieEnd, erreursCardHTML } from './serie.js';
 import { reviewCard } from './accueil.js';
@@ -720,6 +720,10 @@ export const quizActions = {
     const real = !item.word.id.startsWith('drill|');
     if (!ok && real) s.errors.push(item.word);
     if (real) review(item.word, ok); else logActivity(ok);
+    if (item.mode === 'paire') {
+      const [dit, choisi, x, y] = [item.word, item.options[item.picked], ...item.options].map(o => tonesOf(o.py)), ecarts = x.map((t, i) => i).filter(i => x[i] !== y[i]);
+      if (ecarts.length === 1) countTone(dit[ecarts[0]], choisi[ecarts[0]]);
+    }
     trackError(item, ok);
     answer(s, ok, 'quiz', item);
     // Test de placement : la première erreur arrête le test

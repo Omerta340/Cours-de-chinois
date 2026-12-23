@@ -44,7 +44,7 @@ const STEPS = [
     </ol>`,
   () => `
     <h2>${tx('Votre nom de lettré')}</h2>
-    <p>${tx('Pour le registre impérial. Tout reste sur votre iPhone.')}</p>
+    <p>${tx('Pour le registre impérial. Il reste sur votre téléphone, sauf si vous utilisez les amis.')}</p>
     <input class="text-input" id="ob-name" type="text" maxlength="24" placeholder="${tx('Votre pseudo')}" autocomplete="nickname">
     <div class="register-avatars ob-avatars">${AVATARS.filter(a => ownsAvatar(a.id)).map(a => `
       <button class="reg-av ${a.id === avatar ? 'on' : ''}" data-act="ob-avatar" data-id="${a.id}" aria-label="${a.fr}">${avatarHTML(a.id)}</button>`).join('')}

@@ -2,7 +2,7 @@
 import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf, load, save } from '../core.js';
 import { tonesOf } from '../pinyin.js';
-import { isLessonDone, isSeen, levelOf, reviewQueue, nextNewWords, today } from '../store.js';
+import { isLessonDone, isSeen, levelOf, reviewQueue, nextNewWords, today, toneMixup } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
 import {
   UNITS, ETAPES, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
@@ -84,10 +84,13 @@ function repeatItem(u) {
 }
 // Unité des tons : des paires courantes, hors vocabulaire (elles n'entrent pas dans les révisions)
 const PAIRES_TONS = [['买', '卖'], ['书', '树'], ['小', '笑'], ['西', '洗'], ['花', '画'], ['请', '晴'], ['东', '懂']];
-function tonePairItems(n) {
-  const byHanzi = h => WORDS.find(w => w.hanzi === h);
-  return shuffle(PAIRES_TONS).slice(0, n).map(pair => {
-    const [a, b] = pair.map(byHanzi).map(w => ({ id: `drill|paire|${w.hanzi}`, hanzi: w.hanzi, py: w.py, fr: w.fr }));
+// flou : les deux tons à opposer (ceux que la personne confond), avec des mots déjà vus si possible
+function tonePairItems(n, flou) {
+  const paires = flou ? [...SOUNDS.values()].flatMap(L => L.flatMap(x => twinsOf(x).filter(y => tonesSeq(x) === String(flou.a) && tonesSeq(y) === String(flou.b)).map(y => [x, y])))
+    : PAIRES_TONS.map(pair => pair.map(h => WORDS.find(w => w.hanzi === h)));
+  const vus = p => p.filter(isSeen).length;
+  return shuffle(paires).sort((p, q) => (flou ? vus(q) - vus(p) : 0)).slice(0, n).map(pair => {
+    const [a, b] = pair.map(w => ({ id: `drill|paire|${w.hanzi}`, hanzi: w.hanzi, py: w.py, fr: w.fr }));
     const w = pick([a, b]);
     return { mode: 'paire', word: w, options: shuffle([a, b]), picked: null, fresh: false };
   });
@@ -243,9 +246,12 @@ function buildSeance() {
     if (w) voix.push({ mode: 'parler', word: w, ok: null, heard: '', tries: 0 });
     if (u) voix.push(repeatItem(u));
   }
+  const flou = toneMixup();
+  const oreille = flou ? [tx('Les tons que vous confondez'), shuffle([...tonePairItems(2, flou), ...[flou.a, flou.b].flatMap(t => drillItems(1, x => x === t))])]
+    : [tx('L’oreille'), [...jumeaux, ...tonePairItems(2 - jumeaux.length)]];
   const temps = debut ? [[tx('Nouveauté'), suite]] : [
     [tx('Échauffement'), revoir.length ? revoir.map(w => choice(w, seenOf(w, seen), MODES_NIVEAU[levelOf(w)], CORE)) : drillItems(3)],
-    [tx('L’oreille'), [...jumeaux, ...tonePairItems(2 - jumeaux.length)]],
+    oreille,
     [tx('Nouveauté'), suite],
     [tx('Mes erreurs'), erreursItems(err, seen)],
     [tx('À voix haute'), voix],

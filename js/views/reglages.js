@@ -6,6 +6,8 @@ import { profile, avatarHTML, gradeOf, levelInfo, DIFFICULTIES, openShop, curren
 import { tx, LANGS, lang, lower, locale } from '../i18n.js';
 import { compteHTML } from './profil.js';
 import { aidePage } from './aide.js';
+import { confidentialitePage } from './confidentialite.js';
+import { installButton } from './tons.js';
 import { cloudActive } from './compte.js';
 import { rappelPossible, rappelHeure, rappelJours, rappelActiver, rappelCouper, rappelEssai } from '../rappel.js';
 
@@ -178,7 +180,12 @@ const CATS = [
     id: 'donnees', seal: '存', ico: 'coffre', title: tx('Mes données'),
     sum: () => `${tx('erreurs et pannes')}${reportCount() ? ` (${reportCount()})` : ''} · ${tx('réinitialisation')}`,
     rows: () => row(`${tx('Erreurs et pannes')} <span class="set-val">${reportCount()}</span>`, tx('Ce que vous avez signalé et les pannes notées par l’app, à envoyer'), `<button class="btn small ghost" data-act="open-reports">${tx('Voir')}</button>`)
-      + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
+      + row(tx('Tout réinitialiser'), tx('Efface la progression, le profil et les réglages de cet iPhone. Pour ce qui est en ligne, passez d’abord par Confidentialité.'), `<button class="btn small danger" data-act="reset-all">${tx('Réinitialiser')}</button>`),
+  },
+  {
+    id: 'confidentialite', seal: '私', ico: 'lettre', title: tx('Confidentialité'),
+    sum: () => tx('Ce que l’app garde, où, et comment l’effacer'),
+    page: confidentialitePage,
   },
   {
     id: 'aide', seal: '助', ico: 'question', title: tx('Aide'),
@@ -187,9 +194,11 @@ const CATS = [
   },
   {
     id: 'apropos', seal: '关', ico: 'rouleau', title: tx('À propos'),
-    sum: () => tx('Installation sur l’iPhone, crédits'),
+    sum: () => tx('Installation, crédits'),
     rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin · {m} mots, {u} unités, {h} histoires', { m: WORDS.length.toLocaleString(locale), u: LESSONS.length, h: STORIES.length + FEUILLETON.length })}</small></div></div>`
-      + row(tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), '')
+      + (window.installation ? row(tx('Installer l’app'), tx('Une icône sur votre écran d’accueil, et l’app en plein écran.'), installButton())
+        : /Android/.test(navigator.userAgent) ? row(tx('Installer l’app'), tx('Dans le menu ⋮ du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil »'), '')
+        : row(tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), ''))
       + row(tx('Crédits'), tx('Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).'), ''),
   },
 ];

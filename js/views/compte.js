@@ -6,10 +6,11 @@
 import { $, esc, icon, load, save, toast, openSheet, art, onSave } from '../core.js';
 import { today } from '../store.js';
 import { profile, levelInfo } from '../game.js';
-import { myId, prettyId } from './amis.js';
-import { syncOn, saveBackup, loadBackup } from '../amis-sync.js';
+import { myId, prettyId, forgetFriends } from './amis.js';
+import { syncOn, saveBackup, loadBackup, eraseOnline } from '../amis-sync.js';
+import { rappelCouper } from '../rappel.js';
 import { locale, tx } from '../i18n.js';
-import { mailOn, mailSession, sendCode, checkCode, signOut, uploadNow, fetchRemote, unpack, adoptRemote } from '../mail.js';
+import { mailOn, mailSession, sendCode, checkCode, signOut, uploadNow, fetchRemote, unpack, adoptRemote, eraseMail } from '../mail.js';
 
 const ITER = 150000;
 const MIN = 8;
@@ -268,7 +269,8 @@ function mailInner() {
     return `
       <p class="small"><b>${tx('Récupération par e-mail')}</b><br><span class="muted">${tx('Ajoutez votre e-mail : si vous perdez votre téléphone ou votre mot de passe, un code reçu par e-mail vous rend votre progression. Elle est alors lisible par le serveur (non chiffrée avec un mot de passe).')}</span></p>
       <input class="text-input" id="mail-addr" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="${tx('Votre adresse e-mail')}" aria-label="${tx('Votre adresse e-mail')}" value="${esc(mailAddr)}">
-      <div class="row-center"><button class="btn" data-act="mail-send">${tx('Recevoir un code')}</button></div>`;
+      <div class="row-center"><button class="btn" data-act="mail-send">${tx('Recevoir un code')}</button></div>
+      <button class="link" data-act="set-open" data-cat="confidentialite">${tx('Que devient mon e-mail ?')}</button>`;
   }
   if (m.err === 'conflit') return `
     <p class="small ko-text"><b>${tx('Récupération par e-mail')}</b> : ${esc(m.email)}<br>${tx('en pause : un autre appareil a sauvegardé une progression plus récente')}</p>
@@ -373,6 +375,26 @@ export const compteActions = {
     await uploadNow({ replace: true }); redraw();
   },
   'mail-out'() { if (confirm(tx('Retirer l’e-mail de cet appareil ? La sauvegarde en ligne reste disponible avec votre e-mail.'))) { signOut(); mailStep = null; redraw(); } },
+  // Tout ce qui est en ligne est effacé ; la progression reste sur cet appareil
+  async 'acct-erase'(el) {
+    if (!confirm(tx('Supprimer votre compte et tout ce qui est en ligne ? Sauvegardes, carte d’ami, duels, rappel et e-mail seront effacés pour toujours. Votre progression reste sur cet appareil.')
+      + (mailSession() ? '' : `\n\n${tx('Vous aviez donné votre e-mail ? Reconnectez-le d’abord dans Réglages › Compte, sinon il ne sera pas effacé.')}`))) return;
+    el.disabled = true;
+    try {
+      if (mailSession()) await eraseMail();
+      for (const id of new Set([myId(), account()?.id || myId()])) await eraseOnline(id);
+    } catch (e) {
+      el.disabled = false;
+      toast(e?.message === 'session' ? tx('Reconnectez d’abord votre e-mail dans Réglages › Compte, puis réessayez.')
+        : e?.message === 'secret' ? tx('Ce compte appartient à un autre appareil : supprimez-le depuis celui-là.') : tx('Pas de connexion : réessayez dans un moment.'));
+      return;
+    }
+    await rappelCouper();
+    running = true; clearTimeout(timer); cloud = null; forgetFriends(); // rien ne repart pendant le redémarrage
+    ['compte', 'cloud', 'mailSess', 'amis', 'amiId', 'amiSecret', 'amiPublished', 'amisSync', 'duels', 'duelsFaits', 'duelsNoms'].forEach(k => localStorage.removeItem('zhongwen_' + k));
+    toast(tx('C’est effacé. Votre progression est toujours là.'));
+    setTimeout(() => location.reload(), 1500);
+  },
   'acct-mode'(el) { mode = el.dataset.mode || null; lastKey = null; redraw(); },
   async 'acct-create'() {
     const p = await newPasswordOK();
