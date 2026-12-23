@@ -58,6 +58,13 @@ await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.t
 await click('#gs-results .ex-res[data-act="word"]', 'mot merci'); await click('[data-act="liste-choix"]', 'mettre dans une liste');
 await page.fill('[data-input="liste-nouveau"]', 'Mon voyage'); await click('[data-act="liste-creer"]', 'créer la liste');
 if (!(await page.$('.liste-puces .chip[aria-pressed="true"]')) || !(await page.evaluate(() => JSON.parse(localStorage.getItem('zhongwen_listes'))[0].mots.length))) errs.push('la liste personnelle n’a pas gardé son mot');
+// Un mot absent de l'app et une liste collée ; le lien d'une liste est lu au démarrage par la même fonction
+await page.evaluate(async () => { const c = await import('./js/core.js'); c.closeSheet(); Object.assign(c.state, { tab: 'mots', vocabTheme: JSON.parse(localStorage.getItem('zhongwen_listes'))[0].id, vocabMode: 'liste' }); c.rerender(false); });
+await click('[data-act="liste-ajouter"]', 'ajouter des mots'); await click('[data-act="liste-coller"]', 'coller une liste');
+await page.fill('#liste-texte', '火车 train\n王丽'); await click('[data-act="liste-lire"]', 'lire la liste collée');
+await click('.liste-puces [data-act="perso-form"]', 'mot à compléter'); await page.fill('#perso-fr', 'prénom'); await click('[data-act="perso-garder"]', 'garder mon mot');
+if (await page.evaluate(() => JSON.parse(localStorage.getItem('zhongwen_listes'))[0].mots.length + JSON.parse(localStorage.getItem('zhongwen_perso')).length) !== 4) errs.push('la liste collée n’a pas gardé ses mots');
+await page.evaluate(async () => (await import('./js/core.js')).closeSheet());
 // La page Confidentialité et son bouton de suppression
 await page.evaluate(async () => (await import('./js/views/reglages.js')).openSettings('confidentialite')); await wait(300);
 if (!(await page.$('[data-act="acct-erase"]'))) errs.push('la page Confidentialité ne propose pas de supprimer le compte');

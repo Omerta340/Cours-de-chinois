@@ -5,8 +5,8 @@ import { logTone } from '../store.js';
 import { reward } from '../game.js';
 import { tx, isFr } from '../i18n.js';
 
-function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-function isStandalone() { return window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
+export function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+export function isStandalone() { return window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
 
 // Android et ordinateur (Chrome, Edge, Samsung) : l'installation gardée par index.html
 export const installButton = () => (window.installation ? `<button class="btn small" data-act="install-go">${tx('Installer')}</button>` : '');

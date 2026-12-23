@@ -54,6 +54,16 @@ export function pinyinHTML(p) {
   return `<span class="py">${parsePinyin(p).map(w => joinWord(w, true)).join(' ')}</span>`;
 }
 
+// Pinyin tapé à la main (« wáng lì », « wánglì », « wang2 li4 ») → « wang2 li4 » ; null s'il n'y a pas une syllabe par caractère (儿 peut se fondre dans la précédente)
+const SYLLABE = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?[aeiouü]+\d?[aeiouü]*(?:ng|n|r)?(?![aeiouü])\d?/g;
+const TONS = { '\u0304': 1, '\u0301': 2, '\u030c': 3, '\u0300': 4 };
+export function pinyinSaisi(texte, hanzi) {
+  const t = texte.toLowerCase().normalize('NFD').replace(/u\u0308|u:|v/g, 'ü').replace(/[\u0304\u0301\u030c\u0300]/g, m => TONS[m]);
+  const s = t.match(SYLLABE) || [], n = [...hanzi].length;
+  if (t.replace(SYLLABE, '').replace(/[\s'’|-]/g, '') || !(s.length === n || (s.length === n - 1 && /.[儿兒]/u.test(hanzi)))) return null;
+  return s.map(x => x.replace(/\d/g, '') + (x.match(/[1-5]/)?.[0] || 5)).join(' ');
+}
+
 // Liste des tons, une entrée par syllabe
 export function tonesOf(p) {
   return parsePinyin(p).flat().map(s => s.tone);

@@ -29,18 +29,33 @@
     (() => {
       // Pas des pannes : réseau coupé, son ou partage refusé par le téléphone, script d'une autre origine (sans détail)
       const NORMAL = /AbortError|NotAllowedError|Load failed|Failed to fetch|NetworkError|ResizeObserver|^Script error/;
-      const noter = (quoi, pile) => {
+      const noter = (quoi, pile, ecran = document.getElementById('title')?.textContent || '') => {
         try {
           const m = String(quoi).slice(0, 200);
           if (NORMAL.test(m)) return;
           const L = JSON.parse(localStorage.getItem('pannes_zhongwen') || '[]'), deja = L.find(p => p.m === m), d = new Date().toISOString().slice(0, 16);
           if (deja) { deja.n++; deja.d = d; }
-          else L.push({ m, d, n: 1, e: document.getElementById('title')?.textContent || '', p: String(pile || '').replaceAll(location.origin, '').slice(0, 400) });
+          else L.push({ m, d, n: 1, e: ecran, p: String(pile || '').replaceAll(location.origin, '').slice(0, 400) });
           localStorage.setItem('pannes_zhongwen', JSON.stringify(L.slice(-20)));
         } catch {}
       };
       addEventListener('error', e => { if (e.message) noter(e.message, e.error?.stack || e.filename + ':' + e.lineno); });
       addEventListener('unhandledrejection', e => noter(e.reason, e.reason?.stack));
+      // Fermeture brutale (mémoire pleine) : rien n'est lancé, ni erreur ni « pagehide ». Un témoin reste donc posé tant que l'app est à l'écran,
+      // avec le dernier geste ; s'il est encore là au démarrage suivant, l'app s'est fermée d'un coup. « blur » : on quitte par le sélecteur d'apps.
+      const TEMOIN = 'ouverte_zhongwen';
+      const temoin = v => { try { v ? localStorage.setItem(TEMOIN, JSON.stringify(v)) : localStorage.removeItem(TEMOIN); } catch {} };
+      let geste = '', devant = true; // « devant » : pas parti vers une autre app ou un lien ouvert par-dessus
+      const pose = () => { if (devant && document.visibilityState === 'visible') temoin({ e: document.getElementById('title')?.textContent || '', g: geste }); };
+      try {
+        const t = JSON.parse(localStorage.getItem(TEMOIN));
+        if (t) noter('Fermeture brutale (' + (t.e || 'démarrage') + ')', 'dernier geste : ' + (t.g || 'aucun'), t.e);
+      } catch {}
+      pose();
+      addEventListener('click', e => { devant = true; geste = e.target.closest?.('[data-act]')?.dataset.act || geste; setTimeout(pose, 400); }, true);
+      ['focus', 'pageshow'].forEach(n => addEventListener(n, () => { devant = true; pose(); }));
+      ['blur', 'pagehide'].forEach(n => addEventListener(n, () => { devant = false; temoin(null); }));
+      document.addEventListener('visibilitychange', () => { devant = document.visibilityState === 'visible'; devant ? pose() : temoin(null); });
     })();
     // Android et ordinateur : le navigateur propose l'installation très tôt ; on la garde pour le bouton « Installer » (views/tons.js)
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.installation = e; document.dispatchEvent(new Event('installable')); });
@@ -112,6 +127,9 @@
   <link rel="modulepreload" href="js/views/aide.js">
   <link rel="modulepreload" href="js/views/confidentialite.js">
   <link rel="modulepreload" href="js/views/listes.js">
+  <link rel="modulepreload" href="js/perso.js">
+  <link rel="modulepreload" href="js/views/neuf.js">
+  <link rel="modulepreload" href="js/liste-texte.js">
   <link rel="modulepreload" href="js/views/profil.js">
   <link rel="modulepreload" href="js/charts.js">
   <link rel="modulepreload" href="js/hsk.js">

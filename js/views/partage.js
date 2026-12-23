@@ -6,11 +6,11 @@ import { profile, avatarOf, levelInfo, gradeOf, brevetCount, badgeCount } from '
 import { GAMES, jeuxActions } from './jeux.js';
 import { tx } from '../i18n.js';
 
-const appUrl = () => location.origin + location.pathname;
+export const appUrl = () => location.origin + location.pathname;
 const gameOf = id => GAMES.find(g => g.id === id);
 const fmtScore = (id, s) => (id === 'paires' ? tx('{n} secondes', { n: s }) : tx('{n} point|{n} points', { n: s }));
 
-async function shareText(title, text, url) {
+export async function shareText(title, text, url) {
   try {
     if (navigator.share) { await navigator.share({ title, text, url }); return; }
     await navigator.clipboard.writeText(`${text} ${url}`);

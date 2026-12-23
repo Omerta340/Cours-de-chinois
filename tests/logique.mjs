@@ -340,6 +340,20 @@ await test('lire un texte : découpé en mots, rien de perdu, 不 et 一 au bon 
   assert.deepEqual(decoupe('   \n'), []);
 });
 
+await test('mes propres mots : liste collée ou reçue bien lue, sans faux pinyin ni HTML', async () => {
+  const { lireListe, versCode, duLien } = await import('../js/liste-texte.js'), { motPerso } = await import('../js/perso.js'), { pinyinSaisi } = await import('../js/pinyin.js');
+  for (const [t, h, p] of [['wáng lì', '王丽', 'wang2 li4'], ['Wánglì', '王丽', 'wang2 li4'], ['wang2 li4', '王丽', 'wang2 li4'], ['nǚ’ér', '女儿', 'nü3 er2'], ['huār', '花儿', 'huar1'], ['xī’ān', '西安', 'xi1 an1'], ['wáng', '王丽', null], ['<b>', '王丽', null]]) assert.equal(pinyinSaisi(t, h), p, t);
+  const r = lireListe('1. 你好 (nǐ hǎo) : bonjour\n王丽 wáng lì - prénom de la prof\n夏天\tété\n年假 : congés payés\n學習\n张伟\n谢谢、再见\n我是法国人！');
+  assert.deepEqual(r.mots.map(w => w.hanzi), ['你好', '夏天', '学习', '谢谢', '再见', '我', '是', '法国人']);
+  assert.deepEqual(r.neufs, [{ hanzi: '王丽', py: 'wang2 li4', fr: 'prénom de la prof' }, { hanzi: '年假', py: 'nian2 jia3', fr: 'congés payés' }]);
+  assert.deepEqual(r.incomplets, ['张伟']);
+  const envoi = versCode('Mardi é', [...r.mots, ...r.neufs.map(m => ({ ...m, theme: 'perso' }))]), recu = lireListe(`Ma liste : https://exemple.fr/?liste=${envoi}`);
+  assert.deepEqual([recu.nom, recu.mots.length, recu.neufs], ['Mardi é', 8, r.neufs]);
+  assert.equal(duLien('abc'), null);
+  assert.ok(!/[<>&"`']/.test(motPerso('王丽', 'wáng lì', `l'amie <img src=x onerror="a">`).fr));
+  assert.equal(motPerso('<b>', 'wáng', 'x'), null);
+});
+
 await test('discuter avec Bao : chaque exemple est compris, les fautes sont repérées sans fausse alerte', async () => {
   const { SUJETS, comprend, reponseDe, pasCompris, corrige } = await import('../js/causer.js');
   const { pinyinText } = await import('../js/pinyin.js');

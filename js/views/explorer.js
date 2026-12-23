@@ -129,6 +129,7 @@ const hzDesc = d => esc(d).replace(/\p{Script=Han}+/gu, run => `<span class="hz"
 // Sans accents, sans tons, sans espaces : « nǐ hǎo », « ni3 hao3 » et « nihao » se valent
 const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s\d'’·-]/g, '');
 let index = null;
+export const oublieIndex = () => { index = null; }; // un mot personnel a changé (views/listes.js)
 const wordIndex = () => (index ||= [...new Map(WORDS.map(w => [w.hanzi, w])).values()].map(w => ({ w, py: norm(w.py), fr: norm(w.fr) })));
 
 // Distance entre deux mots (lettres changées, ajoutées, enlevées ou inversées), au plus k ; k + 1 au-delà

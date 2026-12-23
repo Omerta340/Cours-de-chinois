@@ -11,7 +11,7 @@ import { bonusOf, bonusWords, bonusDone, bonusOpen } from '../serie.js';
 import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
 import { pinBtn, pinsOf } from '../epingles.js';
-import { listeThemes, listeWords, listeHTML, listeBtn, nouvelleListeTile } from './listes.js';
+import { listeThemes, listeWords, listeHTML, listeBtn, nouvelleListeTile, persoBtn } from './listes.js';
 import { hskOf } from '../hsk.js';
 import { mesureDe } from '../mesure.js';
 import { exampleOf, chargeExemples } from '../exemples-charge.js';
@@ -314,7 +314,7 @@ export function openWord(w) {
         <button class="btn ghost" data-act="say-slow" data-say="${esc(w.hanzi)}">${tx('Lentement')}</button>
         ${canPractiseSpeaking ? `<button class="btn ghost" data-act="word-speak" data-id="${esc(w.id)}">${icon('mic')} ${tx('Prononcer')}</button>` : ''}
       </div>
-      <div class="row-center">${pinBtn('mots', w.id)}${listeBtn(w.id)}</div>
+      <div class="row-center">${pinBtn('mots', w.id)}${listeBtn(w.id)}${persoBtn(w)}</div>
       <div id="liste-choix"></div>
       <p class="speak-result small" id="speak-result"></p>
       ${reportLink(`mot:${w.id}`, w.hanzi)}

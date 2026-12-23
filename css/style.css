@@ -4641,6 +4641,11 @@ body { font-synthesis-weight: none; }
 .liste-creer .btn { flex: none; margin: 0; }
 .liste-puces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
 .liste-puces .chip .ic { width: 14px; height: 14px; }
+.neuf .ex-res-txt small { white-space: normal; }
+.liste-apercu { font-size: 22px; line-height: 1.5; }
+.liste-perso { text-align: center; }
+.liste-perso .giant { margin: 4px 0 10px; }
+.liste-perso label { display: grid; gap: 4px; margin-bottom: 8px; text-align: left; font-weight: 600; font-size: 14px; }
 .hard-card .ex-search { margin: 0 0 8px; }
 .ex-search input:focus-visible { outline: none; } /* l'anneau est déjà sur le champ entier */
 .gsearch .liste-etat { margin-left: auto; width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); font-weight: 700; }

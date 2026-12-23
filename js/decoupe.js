@@ -54,6 +54,10 @@ const COURANTS = [
   ['局', 'ju2', tx('bureau, administration')], ['厅', 'ting1', tx('salle, hall')], ['园', 'yuan2', tx('jardin, parc')], ['故宫', 'Gu4 gong1', tx('la Cité interdite')], ['酸辣', 'suan1 la4', tx('aigre et pimenté')],
 ];
 
+// Noms de famille et prénoms courants : caractères absents des mots de l'app, ou lus autrement dans un nom (曾 zēng, 任 rén)
+const NOMS = '李li3 唐tang2 曾zeng1 肖xiao1 任ren2 刘liu2 杨yang2 赵zhao4 吴wu2 徐xu2 朱zhu1 郭guo1 罗luo2 宋song4 韩han2 邓deng4 冯feng2 曹cao2 彭peng2 潘pan1 袁yuan2 蔡cai4 蒋jiang3 魏wei4 吕lü3 卢lu2 姚yao2 沈shen3 姜jiang1 崔cui1 谭tan2 汪wang1 廖liao4 贾jia3 邹zou1 孟meng4 秦qin2 邱qiu1 侯hou2 尹yin3 薛xue1 闫yan2 郝hao3 龚gong1 邵shao4 覃qin2 '
+  + '宁ning2 芳fang1 娜na4 磊lei3 娟juan1 婷ting2 怡yi2 浩hao4 轩xuan1 梅mei2 玲ling2 兰lan2 琳lin2 倩qian4 莉li4 燕yan4 鑫xin1 萍ping2 斌bin1 鹏peng2 瑞rui4 婉wan3 萱xuan1';
+
 const HAN = /\p{Script=Han}/u;
 const MAX = 8;
 let index = null, sons = null;
@@ -71,8 +75,10 @@ function prepare() {
     const c = [...w.hanzi].filter(x => HAN.test(x)), s = w.py.replace(/[^a-zü0-9 ]/gi, ' ').trim().split(/\s+/);
     if (c.length === s.length) c.forEach((x, i) => { const v = (vus[x] ||= {}), y = s[i].toLowerCase(); v[y] = (v[y] || 0) + 1; });
   }
+  for (const n of NOMS.split(' ')) { const [c, ...p] = n; sons.set(c, p.join('')); sons.set(toTrad(c), p.join('')); }
   for (const [c, v] of Object.entries(vus)) {
-    const py = Object.keys(v).sort((a, b) => v[b] - v[a])[0];
+    if (sons.has(c)) continue;
+    const py = Object.keys(v).sort((a, b) => a.endsWith('5') - b.endsWith('5') || v[b] - v[a])[0]; // le ton neutre (行李) en dernier
     sons.set(c, py); if (!sons.has(toTrad(c))) sons.set(toTrad(c), py);
   }
 }

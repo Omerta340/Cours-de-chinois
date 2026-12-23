@@ -8,7 +8,7 @@ const CE_QUI_PART = [
   [tx('Votre e-mail'), [tx('Il sert seulement à vous envoyer un code pour retrouver votre progression. Votre adresse et une copie de votre progression sont gardées en ligne. Cette copie n’est pas chiffrée par un mot de passe.')]],
   [tx('Vos amis et vos duels'), [tx('Dès que vous ouvrez la page Amis, votre pseudo, votre image, vos chiffres de progrès et votre jardin sont mis en ligne. Ceux qui ont votre numéro d’ami peuvent les voir. Les scores de vos duels sont gardés aussi.')]],
   [tx('Le rappel quotidien'), [tx('L’heure choisie, votre langue, un mot à revoir et l’adresse technique que votre téléphone donne pour recevoir la notification. Tout s’efface quand vous coupez le rappel.')]],
-  [tx('Les erreurs et les pannes'), [tx('Elles partent quand vous touchez « Envoyer », avec le modèle du téléphone et la version de l’app, sans votre nom. Elles sont effacées après 90 jours.')]],
+  [tx('Les erreurs et les pannes'), [tx('Elles partent quand vous touchez « Envoyer », avec le modèle du téléphone, la version de l’app, l’écran ouvert et le dernier bouton touché, sans votre nom. Elles sont effacées après 90 jours.')]],
   [tx('Le micro'), [tx('L’app écoute vos tons sur votre téléphone : cet enregistrement n’est ni gardé ni envoyé. Quand elle doit reconnaître des mots, c’est le service vocal du téléphone qui s’en charge, et Apple ou Google peut recevoir votre voix.')]],
 ];
 

@@ -4,6 +4,7 @@
 // (dictionnaires js/i18n/*-contenu.js, voir js/i18n.js).
 import { tx, isFr } from './i18n.js';
 import { PLATS } from './cuisine.js';
+import { PERSO } from './perso.js';
 import HSK_PLUS from './hsk-plus.js';
 
 const T = s => (s ? tx(s) : s);
@@ -860,6 +861,18 @@ export const WORDS = THEMES.flatMap(t => t.words.map(([hanzi, py, fr, note]) => 
 })));
 // Les mots de base (sans les HSK 4 à 6) : c'est là qu'on pioche les mauvaises réponses et les listes « Tous »
 export const CORE = WORDS.filter(w => !w.lv);
+
+// Mes propres mots : un thème de plus, refait à chaque ajout, changement ou suppression (views/listes.js)
+export function majPerso() {
+  [WORDS, CORE].forEach(L => L.splice(0, L.length, ...L.filter(w => w.theme !== 'perso')));
+  THEMES.splice(0, THEMES.length, ...THEMES.filter(t => t.id !== 'perso'));
+  const connus = new Set(WORDS.map(w => w.hanzi)), mots = PERSO.filter(m => !connus.has(m.hanzi)).map(m => ({ ...m, id: m.hanzi + '|perso', theme: 'perso' }));
+  if (!mots.length) return;
+  THEMES.push({ id: 'perso', name: tx('Mes propres mots'), extra: true, words: mots.map(m => [m.hanzi, m.py, m.fr]) });
+  WORDS.push(...mots);
+  CORE.push(...mots);
+}
+if (PERSO.length) majPerso();
 
 // Les 5 tons. Contour : niveaux de hauteur (1 = grave, 5 = aigu), échelle de Chao.
 export const TONES = [

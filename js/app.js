@@ -1,6 +1,8 @@
 // Point d'entrée : onglets, rendu et actions.
 import { $, hooks, state, icon, speak, hz, toast, closeSheet, applySettings, settings, art, glide } from './core.js';
-import { streak, todayCount } from './store.js';
+import { streak, todayCount, isSeen } from './store.js';
+import { unitsDone } from './serie.js';
+import { WORDS } from './data.js';
 import { viewAccueil, accueilActions } from './views/accueil.js';
 import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
@@ -48,7 +50,8 @@ import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
 import { viewBoutique, boutiqueActions } from './views/boutique.js';
-import { listesActions, onListeInput } from './views/listes.js';
+import { neufActions, initNeuf } from './views/neuf.js';
+import { listesActions, onListeInput, readListe } from './views/listes.js';
 import { epinglesActions, noteResume, resumeData } from './epingles.js';
 import { saisonActions, applyTermeColor } from './views/saison.js';
 import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
@@ -244,6 +247,7 @@ const ACTIONS = {
   ...boutiqueActions,
   ...epinglesActions,
   ...listesActions,
+  ...neufActions,
   ...saisonActions,
   ...ecouteActions,
   'reward-close'() { closeReward(); flushReveals(); },
@@ -344,6 +348,7 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
 trackWeek(); trackMonth();
 state.tab = 'accueil';
+initNeuf(!unitsDone() && !WORDS.some(isSeen));
 // Les libellés fixes de la page, dans la langue choisie
 $('#coins-btn').setAttribute('aria-label', tx('Boutique'));
 $('.gear').setAttribute('aria-label', tx('Réglages'));
@@ -362,6 +367,7 @@ splash();
 startOnboarding();
 readChallenge();
 readFriendLink();
+readListe();
 // Serveur des amis : ma carte et celles de mes amis se mettent à jour à l'ouverture et au retour dans l'app
 setTimeout(async () => { await syncFriends(); syncDuels(); }, 2500);
 // Au repos après le lancement : les formats de date sont préparés, le Profil et les statistiques s'ouvrent ensuite plus vite

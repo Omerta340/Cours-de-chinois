@@ -20,6 +20,7 @@ import { storyRowHTML } from './lecture.js';
 import { termeRowHTML, motRowHTML } from './saison.js';
 import { resumeHTML } from '../epingles.js';
 import { panneRowHTML } from './report.js';
+import { neufHTML } from './neuf.js';
 import { tx } from '../i18n.js';
 
 export function viewAccueil() {
@@ -32,7 +33,7 @@ export function viewAccueil() {
        <div class="slim-list">${panneRowHTML()}${feteCardHTML()}${registerRow()}</div>`;
   // Séance, jardin, puis une seule nouveauté (la plus utile d'abord) ; le reste sous « Tout voir »
   const [une = '', ...L] = [duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
-  return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}
+  return `${installBanner() || neufHTML()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}
     <div class="slim-list">${panneRowHTML()}${une}</div>
     <details class="ac-plus" ${state.acTout ? 'open' : ''}><summary data-act="ac-tout">${tx('Tout voir')} (${L.length + 2})</summary>
       ${challengesCard()}${proverbRowHTML()}<div class="slim-list">${L.join('')}</div></details>${resumeHTML()}`;
