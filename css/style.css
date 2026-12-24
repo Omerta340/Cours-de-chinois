@@ -4429,7 +4429,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* Tuiles régulières : deux colonnes dans Découvrir (la carte en pleine largeur), trois petites ailleurs */
 .pin .pin-media { height: 92px; }
 .pin-art { font-size: 62px; }
-.pin-txt { min-height: 44px; }
+.pin-txt { min-height: 40px; padding: 6px 0 0; align-content: start; text-align: center; }
+.pin-txt b { font-size: 13.5px; }
 .pin:disabled .pin-media { opacity: .5; }
 .pin:disabled small { display: block; }
 
