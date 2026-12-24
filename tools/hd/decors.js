@@ -10,10 +10,10 @@ const fenetre = (g, ...a) => { g.fillStyle = '#000'; croisee(g, ...a); };
 const LAMPE = [255, 206, 130], JOUR = [255, 246, 222];
 
 /* ---------- Les outils du décorateur ---------- */
-const pose = (g, c, x, y) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, Math.round((x - g.cadre[0]) * g.e), Math.round((y - g.cadre[1]) * g.e)); g.restore(); };
+export const pose = (g, c, x, y) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, Math.round((x - g.cadre[0]) * g.e), Math.round((y - g.cadre[1]) * g.e)); g.restore(); };
 // Des objets en volume : f reçoit un peintre de matières dont le cadre est z
 const vol = (g, z, f) => { const p = new Peintre(z, g.e); f(p); pose(g, p.c, z[0], z[1]); };
-const ombre = (g, x, y, rx, ry, a = 0.4, flou = 3) => calque2(g, [x - rx - 12, y - ry - 12, 2 * rx + 24, 2 * ry + 24], c => { c.fillStyle = `rgba(24,12,8,${a})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); }, flou);
+export const ombre = (g, x, y, rx, ry, a = 0.4, flou = 3) => calque2(g, [x - rx - 12, y - ry - 12, 2 * rx + 24, 2 * ry + 24], c => { c.fillStyle = `rgba(24,12,8,${a})`; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); }, flou);
 const voile = (g, x, y, w, h, stops, mode = 'multiply', vert = true) => { g.save(); g.globalCompositeOperation = mode; const G = g.createLinearGradient(x, y, vert ? x : x + w, vert ? y + h : y); stops.forEach(([t, c]) => G.addColorStop(t, c)); g.fillStyle = G; g.fillRect(x, y, w, h); g.restore(); };
 const lueur = (g, x, y, r, c = LAMPE, a = 0.5, mode = 'screen') => { g.save(); g.globalCompositeOperation = mode; const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, css(c, a)); G.addColorStop(0.35, css(c, a * 0.45)); G.addColorStop(1, css(c, 0)); g.fillStyle = G; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.restore(); };
 const hanzi = (g, t, x, y, s, c = DORE[2], { vert = false, a = 1, dore = true } = {}) => {
@@ -101,7 +101,7 @@ function plafond(g, y1, cs = NOYER, pas = 40) {
 function ciel(g, y1, cs = ['#6fb4e2', '#a9d6ee', '#dff0ee', '#fbeccb'], nuage = '#ffffff') { const n = bruit(12), c = toile([0, HAUT, L, y1 - HAUT], g.e); pixels(c, (x, y) => { const v = (y - HAUT) / (y1 - HAUT); return mele(rampe(cs, v), nuage, borne(1.5 * fbm(n, x / 70, y / 24, 5) - 0.1) * 0.8); }); pose(g, c.canvas, 0, HAUT); }
 // Un morceau déjà peint pour le jardin ou le village (art/…) ; miroir : retourné ; flou : au loin
 const IMG = new Map();
-async function image(g, nom, x, y, w, { miroir = false, flou = 0, a = 1, h } = {}) {
+export async function image(g, nom, x, y, w, { miroir = false, flou = 0, a = 1, h } = {}) {
   if (!IMG.has(nom)) { const i = new Image(); i.src = `/art/${nom}.webp`; await i.decode(); IMG.set(nom, i); }
   const i = IMG.get(nom); g.save(); g.globalAlpha = a; if (flou) g.filter = `blur(${flou * g.e}px)`; if (miroir) { g.translate(2 * x + w, 0); g.scale(-1, 1); } g.drawImage(i, x, y, w, h || w * i.height / i.width); g.restore();
 }

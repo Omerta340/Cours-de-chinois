@@ -8,7 +8,7 @@ import { viewTons, tonsActions } from './views/tons.js';
 import { viewMots, motsActions } from './views/mots.js';
 import { viewLogique, logiqueActions } from './views/logique.js';
 import { coursActions } from './views/cours.js';
-import { viewApprendre, serieActions } from './views/serie.js';
+import { viewApprendre, serieActions, poseRouleau } from './views/serie.js';
 import { viewQuiz, quizActions } from './views/quiz.js';
 import { reglagesActions, onSettingInput } from './views/reglages.js';
 import { fichesActions, viewFiches } from './views/fiches.js';
@@ -151,6 +151,7 @@ function render(keepScroll = true) {
   document.querySelectorAll('.tab-zh').forEach((el, i) => { el.innerHTML = hz(NAV[i][2]); });
   if (!topbarWatched) measureTopbar();
   window.scrollTo(0, keepScroll ? y : 0);
+  poseRouleau(!keepScroll);
 }
 // Un autre écran (autre titre, ou une page ouverte ou fermée) : il apparaît en fondu très court, comme une goutte d'encre qui se pose sous le doigt. Une question suivante ou un simple réglage ne fait rien.
 let ecran, touche = [0, 0, -1e4];
@@ -180,13 +181,12 @@ function mainScreen() {
   if (state.cards?.source === 'review') state.cards = null;
 }
 
-// Changer d'onglet : il s'ouvre toujours en haut, sur son écran principal
+// Changer d'onglet : il s'ouvre toujours en haut (Apprendre : devant Bao), sur son écran principal
 function goTo(target, reglage, section) {
   state.tab = target;
   mainScreen();
   if (reglage) state[reglage] = section;
   render(false);
-  window.scrollTo(0, 0);
   flushReveals();
 }
 

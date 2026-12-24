@@ -1,6 +1,6 @@
 // Carte de la série : chaque unité est une ville de Chine, avec une anecdote culturelle.
 import { ROUTE } from '../data.js';
-import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender, load, art, glide } from '../core.js';
+import { esc, icon, hz, sayBtn, pinyinHTML, openSheet, closeSheet, state, rerender, load, art } from '../core.js';
 import { isLessonDone } from '../store.js';
 import { VILLES, LIEUX, LIEUX_CAPITALES, TEMPS } from '../villes.js';
 import { HISTOIRE, MYTHES } from '../recits.js';
@@ -299,9 +299,8 @@ export const carteActions = {
     closeSheet();
     state.tab = 'apprendre'; state.coursSec = 'parcours';
     state.runOpen = false;
-    state.serieOpen = el.dataset.id;
     rerender(false);
-    setTimeout(() => document.getElementById(`unit-${el.dataset.id}`)?.scrollIntoView({ block: 'start', behavior: glide() }), 60);
+    document.getElementById(`unit-${el.dataset.id}`)?.querySelector('.rl-etape').click();
   },
 };
 export { openMap };

@@ -113,7 +113,7 @@ const P = {
   toit(g, { x, y, w, h, c }) { toit(g, { x, y, w: w / 2 + 3, r: w * 0.3, h, cs: gamme(c), l: borne(w * 0.07, 1.4, 4.5), pas: borne(w / 13, 1.5, 2.9), seed: k0 }); },
   // Tour de verre : étages, montants, ciel reflété, bureaux allumés (lum : leur part)
   tour(g, { d, z: [x, y, w, h], c, lum = 0, et = 3.2 }) {
-    const m = plein(g, d), n = bruit(k0 + x), r = alea(k0 + 5), T = Array.from({ length: 997 }, () => r()), cs = [eclat(c, 0.42), eclat(c, 0.76), mele(c, ciel[1], 0.35), mele(c, '#fff8ea', 0.62)];
+    const m = plein(g, d), n = bruit(k0 + x), r = alea(k0 + 5), T = Array.from({ length: 997 }, () => r()), cs = [eclat(c, 0.42), eclat(c, 0.76), mele(c, ciel?.[1] || '#a9c4d2', 0.35), mele(c, '#fff8ea', 0.62)];
     pixels(g, (px, py, s) => {
       const a = m(px, py); if (!a) return null;
       const u = (px - x) / w, j = Math.floor((py - y) / et), i = Math.floor((px - x) / 2.3), vy = (py - y) / et - j, vx = (px - x) / 2.3 - i, t = T[(i * 53 + j * 131 + 997) % 997];

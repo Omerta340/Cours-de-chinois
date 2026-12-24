@@ -12,6 +12,7 @@ import { OUVERTURE, peinsOuverture } from './ouverture.js';
 import { POSE_ACCESSOIRE } from '../../js/pantin.js';
 import { ANIMAUX, VILLAGEOIS, objet, planche, posePlate, visage } from './pantin.js';
 import { DECORS } from './decors.js';
+import { ROULEAU } from './rouleau.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
 
@@ -139,6 +140,6 @@ IMAGES['encre-pose'] = [peinsPose, 0.6, 0.8];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];
 IMAGES['decor-montagnes'] = [() => peinsVille(DECOR_MOUNTAINS), 0.76];
 // Les dialogues : les décors, les villageois en grand et leurs tenues plus fines (js/theatre.js)
-Object.assign(IMAGES, DECORS);
+Object.assign(IMAGES, DECORS, ROULEAU);
 for (const m of ['chat', 'hibou', 'pigeon', 'ours', 'tortue']) IMAGES[`mascotte/${m}`] = [() => planche(m), 0.8, 0.95];
 for (const [n, c] of [['groom', '#c7302a'], ['casquette', '#24354f'], ['carapace', ''], ['tablier', '#3f9a5a'], ['tablier', '#eef3f1'], ['tablier', '#c7302a'], ['tablier', '#e0407a'], ['tablier', '#24354f']]) IMAGES[`decors/tenue-${n}${c.replace('#', '-')}`] = [() => objet(n, c, 6), 0.8, 0.9];

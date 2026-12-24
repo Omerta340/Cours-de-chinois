@@ -1,7 +1,7 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
 import { afficheHTML } from '../theatre.js';
 import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
-import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf, load, save } from '../core.js';
+import { esc, icon, hz, shuffle, pick, isHan, state, rerender, openSheet, closeSheet, glide, toast, art, sealOf, load, save } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen, levelOf, reviewQueue, nextNewWords, today, toneMixup } from '../store.js';
 import { canPractiseSpeaking } from '../speech.js';
@@ -15,12 +15,13 @@ import {
 import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakCurrent, finish } from './quiz.js';
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
-import { openMap, CITIES, cityImg, villeVive } from './carte.js';
+import { CITIES, cityImg, villeVive } from './carte.js';
 import { energyLineHTML } from './extras.js';
 import { nouveautesHTML } from '../ouvertures.js';
 import { rappelPossible, rappelHeure } from '../rappel.js';
 import { tx } from '../i18n.js';
 import { tuilesHTML } from './explorer.js';
+import { baoFigure } from './tresors.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
 const PART_NAMES_TONES = [tx('Les 4 tons'), tx('Le ton neutre'), tx('Quand les tons changent')];
@@ -458,39 +459,65 @@ function partRowHTML(u, p, isNext) {
     </button>`;
 }
 
-function unitHTML(u, next) {
-  const i = unitIndex(u);
-  const open = unitOpen(u);
-  const done = isLessonDone(u.id);
-  const expanded = (state.serieOpen ?? next?.u.id) === u.id;
+// Le grand rouleau : un tronçon peint par unité (art/rouleau/, tools/hd/rouleau.js). Il est à l'encre grise et prend ses couleurs à mesure qu'on avance.
+const RL = 390, RH = 250, CHEMIN = 'M117 -4C117 44 74 78 82 118C92 170 273 158 273 254'; // la même route que sur les images
+const SAISON_HSK = { 3: '春', 4: '夏', 5: '秋', 6: '冬' };
+export const tronconArt = u => `art/rouleau/${u.hsk ? `hsk${u.hsk}-${ETAPES.find(e => e.includes(u)).indexOf(u) % 4}` : u.id}.webp`;
+const couleur = u => (isLessonDone(u.id) ? 1 : partsDone(u) / 4); // 0 : encre grise, 1 : toutes ses couleurs
+const encre = f => `grayscale(${(1 - f).toFixed(2)}) opacity(${(0.62 + 0.38 * f).toFixed(2)})`;
+
+function tronconHTML(u, next) {
+  const i = unitIndex(u), done = isLessonDone(u.id), open = unitOpen(u), ici = next?.u === u, f = couleur(u), c = CITIES.find(x => x[0] === u.id);
+  const etat = done ? tx('terminée') : open ? '' : tx('verrouillée');
   return `
-    <div class="unit ${open ? '' : 'locked'} ${done ? 'is-done' : ''} ${expanded ? 'open' : ''}" id="unit-${u.id}">
-      <button class="unit-head" data-act="unit-toggle" data-id="${u.id}" aria-expanded="${expanded}">
-        <span class="lesson-seal">${done ? icon('check') : `<span class="hz">${hz(u.zh[0])}</span>`}</span>
-        <span class="lesson-meta"><small>${tx('Unité {n}', { n: i + 1 })}</small><b>${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></b></span>
-        ${open ? dots(u) : icon('lock')}
+    <div class="rl-u ${done ? 'is-done' : ''} ${open ? '' : 'ferme'} ${i % 2 ? 'inv' : ''}" id="unit-${u.id}">
+      <img class="rl-peint" src="${tronconArt(u)}" alt="" width="${RL}" height="${RH}" loading="lazy" ${f < 1 ? `style="filter:${encre(f)}"` : ''}>
+      ${c ? `<span class="rl-ville" aria-hidden="true">${hz(c[1])}</span>` : ''}
+      ${u.hsk && ETAPES.find(e => e[0] === u) ? `<h3 class="rl-titre"><span class="hz">${hz(SAISON_HSK[u.hsk])}</span> HSK ${u.hsk}</h3>` : ''}
+      <button class="rl-etape" data-act="unit-open" data-id="${u.id}" aria-label="${tx('Unité {n}', { n: i + 1 })} : ${esc(u.title)}${etat ? `, ${etat}` : ''}">
+        ${ici ? '' : `<span class="lesson-seal">${done ? icon('check') : open ? `<span class="hz">${hz(u.zh[0])}</span>` : icon('lock')}</span>`}
+        <span class="rl-nom"><small>${tx('Unité {n}', { n: i + 1 })} · <span class="hz">${hz(u.zh)}</span></small><b>${esc(u.title)}</b>${open && !done ? dots(u) : ''}</span>
       </button>
-      ${expanded ? `
-        <div class="unit-body">
-          <p class="small muted">${esc(u.intro)}</p>
-          ${[0, 1, 2, 3].map(p => partRowHTML(u, p, next && next.u === u && next.p === p)).join('')}
-          ${afficheHTML(u.dialogue)}
-        </div>` : ''}
+      ${ici ? `<button class="rl-ici" data-act="part-start" data-id="${u.id}" data-p="${next.p}">
+        <span class="rl-bao">${baoFigure('salut')}</span>
+        <span class="rl-bulle"><b>${unitsDone() || partsDone(UNITS[0]) ? tx('Continuer') : tx('Commencez ici')}</b><small>${next.p === 3 ? tx('Brevet') : tx('Partie {n}', { n: next.p + 1 })}</small></span>
+      </button>` : ''}
     </div>`;
 }
 
-// Les unités encore verrouillées : une liste compacte, une ligne par unité (un appui dit comment l'ouvrir)
-function lockedListHTML(units, suite = '') {
-  if (!units.length) return '';
-  return `
-    <div class="card units-locked">
-      <p class="eyebrow">${tx('{n} unité à venir|{n} unités à venir', { n: units.length })}</p>
-      <ol class="locked-list">${units.map(u => `
-        <li><button class="locked-row" data-act="unit-toggle" data-id="${u.id}" aria-label="${tx('Unité {n}', { n: unitIndex(u) + 1 })} : ${esc(u.title)}, ${tx('verrouillée')}">
-          <span class="lr-n">${unitIndex(u) + 1}</span><span class="lr-t">${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></span>${icon('lock')}
-        </button></li>`).join('')}
-      </ol>${suite}
-    </div>`;
+// Une unité, touchée sur le rouleau : sa ville, ses parties, sa scène
+function ouvreUnite(id) {
+  const u = unitOf(id), next = nextStep(), c = CITIES.find(x => x[0] === id);
+  openSheet(`<div class="sheet-body unite">
+    ${c ? `<button class="next-photo" data-act="city-open" data-id="${id}" style="background-image:url(${cityImg(id)})">${villeVive(id)}<span class="city-pin-over"><span class="hz">${hz(c[1])}</span><i>${esc(c[3])} ›</i></span></button>` : ''}
+    <p class="small muted">${tx('Unité {n}', { n: unitIndex(u) + 1 })}</p>
+    <h2>${esc(u.title)} <span class="hz-inline">${hz(u.zh)}</span></h2>
+    <p class="small muted">${esc(u.intro)}</p>
+    ${[0, 1, 2, 3].map(p => partRowHTML(u, p, next && next.u === u && next.p === p)).join('')}
+    ${afficheHTML(u.dialogue)}
+  </div>`);
+}
+
+// Après l'affichage : on arrive devant Bao ; et si on a avancé depuis la dernière fois, il marche jusqu'à la nouvelle étape pendant que le paysage prend ses couleurs
+export function poseRouleau(arrivee) {
+  const moi = document.querySelector('.rl-ici'), li = moi?.closest('.rl-u');
+  if (!li) return;
+  if (arrivee) window.scrollTo(0, Math.max(0, li.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.36));
+  const u = unitOf(moi.dataset.id), i = unitIndex(u), vu = load('rouleau', null), avant = vu && unitOf(vu[0]);
+  save('rouleau', [u.id, couleur(u)]);
+  if (!avant || (avant === u && vu[1] === couleur(u)) || unitIndex(avant) > i || glide() === 'auto') return;
+  for (let k = unitIndex(avant); k <= i; k++) {
+    const f = couleur(UNITS[k]), f0 = UNITS[k] === avant ? vu[1] : 0;
+    if (f > f0) document.querySelector(`#unit-${UNITS[k].id} .rl-peint`)?.animate([{ filter: encre(f0) }, { filter: encre(f) }], { duration: 2800, easing: 'ease-in-out' });
+  }
+  if (avant === u) return;
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), z = li.offsetWidth / RL; p.setAttribute('d', CHEMIN);
+  const T = p.getTotalLength(), ligne = (n, t) => { const q = p.getPointAtLength(t); return [n % 2 ? RL - q.x : q.x, q.y + (n - i) * RH]; }; // n : numéro du tronçon
+  let etape = 0; while (p.getPointAtLength(etape).y < 128) etape += 2;
+  const pas = []; for (let t = etape; t < T; t += 14) pas.push(ligne(i - 1, t)); for (let t = 0; t < etape; t += 14) pas.push(ligne(i, t));
+  const [x1, y1] = ligne(i, etape); pas.push([x1, y1]);
+  moi.classList.add('marche');
+  moi.animate(pas.map(([x, y]) => ({ transform: `translate(${((x - x1) * z).toFixed(1)}px,${((y - y1) * z).toFixed(1)}px)` })), { duration: 3600, easing: 'ease-in-out' }).finished.catch(() => {}).then(() => moi.classList.remove('marche'));
 }
 
 export function viewApprendre() {
@@ -503,24 +530,19 @@ export function viewApprendre() {
   </div></div>`;
   if (outils) return sub + tuilesHTML('outils');
   const next = nextStep();
-  // D'abord la route (16 unités), puis HSK 3 à 6 : le compteur suit l'étape en cours
-  const vues = ETAPES.filter(e => unitOpen(e[0])).reverse(), [etape] = vues, hsk = etape[0].hsk;
+  // La route de Pékin à Harbin (16 unités), puis une saison par niveau HSK : le compteur suit l'étape en cours, la suivante apparaît quand on y arrive
+  const vues = ETAPES.filter(e => unitOpen(e[0])), etape = vues.at(-1), hsk = etape[0].hsk, suite = ETAPES[vues.length];
   const done = etape.filter(u => isLessonDone(u.id)).length;
-  const listeHTML = e => {
-    const suite = ETAPES[ETAPES.indexOf(e) + 1];
-    return `<h3 class="ac-sec">${e[0].hsk ? `HSK ${e[0].hsk}` : tx('Le parcours')}</h3>
-      <div class="units">${e.filter(unitOpen).map(u => unitHTML(u, next)).join('')}${lockedListHTML(e.filter(u => !unitOpen(u)),
-        suite ? `<p class="small muted center">${tx('Ensuite : {n} unités HSK {h}.', { n: suite.length, h: suite[0].hsk })}</p>` : '')}</div>`;
-  };
   return `${sub}
     <div class="serie-head">
       <div class="serie-count"><b>${done} / ${etape.length}</b><small>${hsk ? tx('unités HSK {h}', { h: hsk }) : tx('unités')}</small></div>
       <div class="bar"><i style="width:${(done / etape.length) * 100}%"></i></div>
-      <button class="btn small ghost" data-act="serie-map">${art('carte')} ${tx('Carte')}</button>
     </div>
     ${energyLineHTML()}
-    ${(h => (h.trim() ? `<h3 class="ac-sec">${tx('À faire')}</h3>${h}` : ''))(`${nextCardHTML()}${placementCardHTML()}${erreursCardHTML()}`)}
-    ${vues.map(listeHTML).join('')}`;
+    ${!next || (run && !run.serie.unit) ? nextCardHTML() : ''}${placementCardHTML()}${erreursCardHTML()}
+    <div class="rl">${vues.flat().map(u => tronconHTML(u, next)).join('')}
+      ${suite ? `<p class="rl-suite">${tx('Ensuite : {n} unités HSK {h}.', { n: suite.length, h: suite[0].hsk })}</p>` : ''}
+    </div>`;
 }
 
 /* ---------- Actions ---------- */
@@ -559,7 +581,6 @@ export const serieActions = {
     else if (state.run) toast(tx('Partie gardée : vous la reprendrez où vous vous êtes arrêté.'));
     state.runOpen = false;
     rerender(false);
-    window.scrollTo(0, 0);
   },
   'serie-continue'() {
     state.run = null;
@@ -593,19 +614,14 @@ export const serieActions = {
     state.runOpen = false;
     if (t) { state.tab = 'mots'; state.vocabTheme = t.id; }
     rerender(false);
-    window.scrollTo(0, 0);
   },
   'serie-placement'() { startRun(buildPlacement()); },
   'placement-skip'() { setPlacementDone(); rerender(); },
-  'unit-toggle'(el) {
-    const u = unitOf(el.dataset.id);
-    if (!unitOpen(u)) {
+  'unit-open'(el) {
+    if (!unitOpen(unitOf(el.dataset.id))) {
       toast(placementOffered() ? tx('Terminez l’unité précédente, ou faites le test de placement.') : tx('Terminez d’abord l’unité précédente.'));
       return;
     }
-    const cur = state.serieOpen ?? nextStep()?.u.id;
-    state.serieOpen = cur === u.id ? '' : u.id;
-    rerender();
+    ouvreUnite(el.dataset.id);
   },
-  'serie-map'() { openMap(); },
 };

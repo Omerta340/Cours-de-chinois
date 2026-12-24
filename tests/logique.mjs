@@ -418,6 +418,11 @@ await test('série HSK 3 à 6 : 15 mots par unité, deux phrases par partie, pin
   }
 });
 
+await test('grand rouleau : chaque unité a son paysage', async () => {
+  const fs = await import('node:fs'), { ETAPES } = await import('../js/serie.js'), { tronconArt } = await import('../js/views/serie.js');
+  for (const u of ETAPES.flat()) assert.ok(fs.existsSync(new URL('../' + tronconArt(u), import.meta.url)), u.id);
+});
+
 await test('dialogues vivants : chaque voix a son fichier et sa réplique, chaque scène son décor', async () => {
   const fs = await import('node:fs'), { OU, textesDits, afficheHTML } = await import('../js/theatre.js');
   const { HAS_VOIX } = await import('../js/audio-index.js'), { DIALOGUES } = await import('../js/data.js'), { SCENES } = await import('../js/scenes.js'), { DIALOGUES_HSK } = await import('../js/cours.js');
