@@ -19,7 +19,7 @@ function ctx() {
 }
 export const audioCtx = ctx;
 // iOS n'autorise le son qu'après un geste : on prépare le moteur audio au premier toucher
-window.addEventListener('pointerdown', () => { const a = ctx(); if (!a || settings.sfx === false) return; prepareVictories(a); for (const n of ['juste', 'faux', 'piece']) fetch(`sons/${n}.mp3`).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { cordes[n] = b; }).catch(() => {}); }, { once: true });
+window.addEventListener('pointerdown', () => { const a = ctx(); if (!a || settings.sfx === false) return; prepareVictories(a); for (const n of ['juste', 'faux', 'piece', 'onglet']) fetch(`sons/${n}.mp3`).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)).then(b => { cordes[n] = b; }).catch(() => {}); }, { once: true });
 
 function tone(freq, start, dur, { type = 'sine', gain = 0.18, slide = 0 } = {}) {
   const a = ctx();
@@ -57,13 +57,13 @@ function swish(start, dur, f1, f2, gain = 0.1) {
 // Gamme pentatonique chinoise (gōng, shāng, jué, zhǐ, yǔ)
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880];
 
-// Juste, faux et pièces : de vraies cordes (guzheng, tympanon), prêtes dès le premier toucher ; en attendant, ou sans fichier, le son synthétisé
+// Juste, faux, pièces et onglets : de vraies cordes (guzheng, tympanon), prêtes dès le premier toucher ; en attendant, ou sans fichier, le son synthétisé
 const cordes = {};
-function corde(nom) {
+function corde(nom, hauteur = 1) {
   const a = ctx(), b = cordes[nom];
   if (!a || !b) return false;
   const s = a.createBufferSource();
-  s.buffer = b; s.connect(a.destination); s.start();
+  s.buffer = b; s.playbackRate.value = hauteur; s.connect(a.destination); s.start();
   return true;
 }
 
@@ -71,6 +71,7 @@ const SOUNDS = {
   ok() { if (corde('juste')) return; tone(PENTA[2], 0, 0.18, { type: 'triangle' }); tone(PENTA[4], 0.08, 0.28, { type: 'triangle' }); },
   ko() { if (corde('faux')) return; tone(220, 0, 0.22, { type: 'sawtooth', gain: 0.07, slide: 0.7 }); },
   coin() { if (corde('piece')) return; tone(1318, 0, 0.08, { type: 'square', gain: 0.05 }); tone(1760, 0.06, 0.18, { type: 'square', gain: 0.05 }); },
+  onglet(i) { corde('onglet', [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3][i]); }, // do ré mi sol la
   flip() { tone(700, 0, 0.06, { type: 'triangle', gain: 0.08, slide: 1.4 }); },
   // Un trait réussi : un petit « toc » de bois, très discret
   trait() { tone(1180, 0, 0.05, { type: 'sine', gain: 0.07 }); tone(2720, 0, 0.03, { type: 'sine', gain: 0.025 }); },
@@ -150,10 +151,10 @@ const SOUNDS = {
   },
 };
 
-export function sfx(name) {
+export function sfx(name, v) {
   if (name === 'ok' || name === 'ko') requestAnimationFrame(() => reponse(name)); // la page montre la réponse dans la foulée
   if (settings.sfx === false) return;
-  try { SOUNDS[name]?.(); } catch { /* audio indisponible */ }
+  try { SOUNDS[name]?.(v); } catch { /* audio indisponible */ }
 }
 
 // Petite musique de victoire : 'petite', 'moyenne' ou 'grande' (voir victoire.js)

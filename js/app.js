@@ -20,7 +20,7 @@ import { jeuxActions } from './views/jeux.js';
 import { extrasActions, applyFeteDecor } from './views/extras.js';
 import { carteActions, onMapInput } from './views/carte.js';
 import { partageActions, readChallenge } from './views/partage.js';
-import { splash } from './fx.js';
+import { splash, sfx } from './fx.js';
 import './traduire.js';
 import { refreshUnlocks } from './game.js';
 import { initChartTips } from './charts.js';
@@ -79,11 +79,11 @@ const OUTIL = ['apprendre', 'coursSec', 'outils'];
 const RANGE = { mots: OUTIL, tons: OUTIL, logique: OUTIL, fiches: OUTIL, histoires: ['quiz', 'quizSec', 'entrainement'], voyage: ['explorer'] };
 // Barre du bas : identifiant, libellé, chinois, icône
 const NAV = [
-  ['accueil', tx('Accueil'), '首页', 'accueil'],
-  ['apprendre', tx('Apprendre'), '学习', 'apprendre'],
-  ['quiz', tx('S’exercer'), '练习', 'jouer'],
-  ['explorer', tx('Découvrir'), '发现', 'explorer'],
-  ['profil', tx('Profil'), '我的', 'profil'],
+  ['accueil', tx('Accueil'), '首页', 'maison'],
+  ['apprendre', tx('Apprendre'), '学习', 'rouleau'],
+  ['quiz', tx('S’exercer'), '练习', 'boulier'],
+  ['explorer', tx('Découvrir'), '发现', 'boussole'],
+  ['profil', tx('Profil'), '我的', 'panda'],
 ];
 const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
@@ -154,11 +154,19 @@ function render(keepScroll = true) {
   poseRouleau(!keepScroll);
 }
 // Un autre écran (autre titre, ou une page ouverte ou fermée) : il apparaît en fondu très court, comme une goutte d'encre qui se pose sous le doigt. Une question suivante ou un simple réglage ne fait rien.
-let ecran, touche = [0, 0, -1e4];
+let ecran, ouvertOnglet, touche = [0, 0, -1e4];
 addEventListener('pointerdown', e => { touche = [e.clientX, e.clientY, performance.now()]; }, { capture: true, passive: true });
 function nouvelEcran() {
   const v = $('#view'), avant = ecran; ecran = [state.tab, brandBack, $('#title').textContent, v.querySelector('.lesson-head h2')?.textContent, !!v.querySelector('.ghost-x')].join('|');
+  const onglet = navOf(state.tab), autre = onglet !== ouvertOnglet; ouvertOnglet = onglet;
   if (!avant || ecran === avant) return;
+  // Un autre onglet : l'écran se déroule comme un rouleau de soie, sous le bâton de bois
+  if (autre) {
+    document.querySelector('.deroule')?.remove();
+    document.body.insertAdjacentHTML('beforeend', '<i class="deroule" aria-hidden="true"></i>');
+    document.body.lastElementChild.addEventListener('animationend', e => { if (e.animationName === 'deroule') e.target.remove(); });
+    return;
+  }
   v.classList.remove('se-pose'); void v.offsetWidth; v.classList.add('se-pose');
   if (performance.now() - touche[2] > 900) return; // venu tout seul : pas de goutte
   document.body.insertAdjacentHTML('beforeend', `<i class="encre-pose" aria-hidden="true" style="left:${touche[0]}px;top:${touche[1]}px"></i>`);
@@ -195,6 +203,7 @@ const ACTIONS = {
   tab(el) {
     if (el.closest('#sheet')) closeSheet(); // depuis « Quoi de neuf »
     const target = el.dataset.tab;
+    sfx('onglet', NAV.findIndex(n => n[0] === target)); // chaque onglet a sa note de guzheng
     // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
     if (target === state.tab) {
       mainScreen();
@@ -346,7 +355,7 @@ measureTopbar();
 window.addEventListener('resize', measureTopbar);
 $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map(([id, label, zh, ic]) =>
   `<button data-act="tab" data-tab="${id}" class="${id === navOf(state.tab) ? 'on' : ''}">
-    <span class="tab-ic">${icon(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
+    <span class="tab-ic">${art(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
 trackWeek(); trackMonth();

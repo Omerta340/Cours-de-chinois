@@ -425,8 +425,8 @@ await test('grand rouleau : chaque unité a son paysage', async () => {
 
 await test('vrais instruments : chaque fichier est là et gardé hors ligne', async () => {
   const fs = await import('node:fs'), lis = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-  const noms = [...lis('js/musiques.js').matchAll(/^  (\w+): \[\d/gm)].map(m => `ins/${m[1]}`).concat('juste', 'faux', 'piece');
-  assert.ok(noms.length === 19, noms.length);
+  const noms = [...lis('js/musiques.js').matchAll(/^  (\w+): \[\d/gm)].map(m => `ins/${m[1]}`).concat('juste', 'faux', 'piece', 'onglet');
+  assert.ok(noms.length === 20, noms.length);
   for (const n of noms) assert.ok(fs.existsSync(new URL(`../sons/${n}.mp3`, import.meta.url)) && lis('tools/versions.js').includes(`./sons/${n}.mp3`), n);
 });
 
