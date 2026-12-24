@@ -730,9 +730,6 @@ section { margin-top: 26px; }
 .xp-bar { height: 10px; margin: 6px 0 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .xp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d9a13a, #f2cc6b); transition: width .5s; }
 .profile-sub { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
-.profile-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
-.profile-actions .chip { justify-content: center; padding: 8px 3px; gap: 4px; font-size: 13px; min-width: 0; overflow: hidden; }
-.profile-actions .chip .hz { color: var(--accent); }
 .coin { width: 16px; height: 16px; flex: none; vertical-align: -3px; }
 .coin circle { fill: #d9a13a; stroke: #9a6b12; stroke-width: 1.2; }
 .coin rect { fill: var(--surface); stroke: #9a6b12; stroke-width: 1; }
@@ -3711,35 +3708,16 @@ button.mascot-panda:active { transform: scale(.94); }
 .ex-search svg { width: 18px; height: 18px; flex: none; }
 .ex-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; padding: 12px 0; color: var(--ink); outline: none; }
 .ex-search:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
-.ex-masonry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; align-items: start; }
-@media (min-width: 640px) { .ex-masonry { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ex-masonry { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .pin { position: relative; display: block; width: 100%; margin: 0 0 14px; padding: 0; text-align: left; background: none; }
 .pin-media { position: relative; display: grid; place-items: center; height: 118px; border-radius: 20px; overflow: hidden; background: var(--pin-bg); box-shadow: var(--shadow); transition: transform .15s; }
 .pin:active .pin-media { transform: scale(.97); }
-.pin-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pin-art { font-size: 74px; line-height: 0; }
 .pin-txt { display: grid; gap: 1px; padding: 7px 4px 0; line-height: 1.25; }
 .pin-txt b { font-size: 14px; }
 .pin-txt small { font-size: 12px; color: var(--muted); }
 /* Hauteurs variées : c'est ce qui fait la mosaïque */
 /* Une couleur douce par rubrique */
-.pin-lib { --pin-bg: linear-gradient(165deg, #e6eef7, #cfdcee); }
-.pin-monde { --pin-bg: linear-gradient(165deg, #e4f0e6, #c8e0cd); }
-.pin-voyage { --pin-bg: linear-gradient(165deg, #fbf0d8, #f2ddb0); }
-.pin-culture { --pin-bg: linear-gradient(165deg, #fbe4de, #f2c8bd); }
-.pin-histoire { --pin-bg: linear-gradient(165deg, #f4ead8, #e6d3b0); }
-:root[data-theme="dark"] .pin-lib { --pin-bg: linear-gradient(165deg, #23303d, #1c2631); }
-:root[data-theme="dark"] .pin-monde { --pin-bg: linear-gradient(165deg, #22322a, #1b2822); }
-:root[data-theme="dark"] .pin-voyage { --pin-bg: linear-gradient(165deg, #3a3020, #2e2619); }
-:root[data-theme="dark"] .pin-culture { --pin-bg: linear-gradient(165deg, #3a2624, #2e1e1c); }
-:root[data-theme="dark"] .pin-histoire { --pin-bg: linear-gradient(165deg, #352c20, #2a231a); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pin-lib { --pin-bg: linear-gradient(165deg, #23303d, #1c2631); }
-  :root:not([data-theme="light"]) .pin-monde { --pin-bg: linear-gradient(165deg, #22322a, #1b2822); }
-  :root:not([data-theme="light"]) .pin-voyage { --pin-bg: linear-gradient(165deg, #3a3020, #2e2619); }
-  :root:not([data-theme="light"]) .pin-culture { --pin-bg: linear-gradient(165deg, #3a2624, #2e1e1c); }
-  :root:not([data-theme="light"]) .pin-histoire { --pin-bg: linear-gradient(165deg, #352c20, #2a231a); }
-}
 /* Résultats de la recherche */
 #ex-results, #liste-res { display: grid; gap: 6px; margin-bottom: 14px; }
 .ex-res-h { margin: 10px 2px 2px; font-family: var(--title-font); font-size: 15px; }
@@ -3842,7 +3820,7 @@ button.mascot-panda:active { transform: scale(.94); }
    (ciel dégradé, vert prairie, rouge laqué, or, turquoise ; boutons en relief, cartes lumineuses)
    ========================================================= */
 :root {
-  --soie: #ecdcb8; --soie-fil: rgba(120, 84, 40, .08); --soie-encre: #6a5440; --v-ciel-a: #5fbdf0; --v-ciel-b: #b8e6fb; --v-ciel-c: #fff1d2;
+  --pin-bg: linear-gradient(165deg, #e6eef7, #cfdcee); --soie: #ecdcb8; --soie-fil: rgba(120, 84, 40, .08); --soie-encre: #6a5440; --v-ciel-a: #5fbdf0; --v-ciel-b: #b8e6fb; --v-ciel-c: #fff1d2;
   --v-rouge-a: #ff6a45; --v-rouge-b: #c7302a;
   --v-or-a: #ffe07a; --v-or-b: #e9a92c;
   --v-vert-a: #8fdc6c; --v-vert-b: #3f9a43;
@@ -3858,13 +3836,13 @@ button.mascot-panda:active { transform: scale(.94); }
   :root:not([data-theme="light"]) {
     --bg: #101a1c; --surface: #1a282b; --surface-2: #233438; --line: #2c4146;
     --accent: #ff6a45; --accent-soft: #3a2420; --gold: #f0bb55; --ok: #5fd68a;
-    --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
+    --pin-bg: linear-gradient(165deg, #23303d, #1c2631); --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
   }
 }
 :root[data-theme="dark"] {
   --bg: #101a1c; --surface: #1a282b; --surface-2: #233438; --line: #2c4146;
   --accent: #ff6a45; --accent-soft: #3a2420; --gold: #f0bb55; --ok: #5fd68a;
-  --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
+  --pin-bg: linear-gradient(165deg, #23303d, #1c2631); --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
 }
 
 /* Le fond : un ciel lumineux qui se fond dans la prairie */
@@ -4160,7 +4138,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .game-tile { min-height: 132px; }
 
 /* Profil sur smartphone : accès rapides plus faciles à toucher */
-.profile-actions .chip { min-height: 48px; }
 .carte-edit .text-input { min-height: 48px; }
 .carte-edit .btn { min-height: 48px; }
 
@@ -4355,8 +4332,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .hero.compact + .exam-list { margin-top: 6px; }
 
 /* Profil : accès rapides et série plus serrés, plus de contenu à l'écran */
-.profile-actions { margin: 6px 0 4px; }
-.profile-actions .chip { min-height: 44px; }
 .streak-card { padding-top: 12px; padding-bottom: 12px; }
 .carte-edit .text-input, .carte-edit .btn { min-height: 44px; }
 
@@ -4452,22 +4427,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 #zh-tip em { font-style: normal; font-size: 14px; font-weight: 600; }
 
 /* Tuiles régulières : deux colonnes dans Découvrir (la carte en pleine largeur), trois petites ailleurs */
-.ex-masonry { align-items: stretch; }
-.pin .pin-media { height: 128px; }
-.pin-art { font-size: 84px; }
+.pin .pin-media { height: 92px; }
+.pin-art { font-size: 62px; }
 .pin-txt { min-height: 44px; }
-.pin-carte { grid-column: 1 / -1; }
-.pin-carte .pin-media { height: 150px; }
-.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.trois .pin-media { height: 92px; }
-.trois .pin-art { font-size: 62px; }
-.trois .pin-txt { text-align: center; padding: 6px 0 0; min-height: 40px; align-content: start; }
-.trois .pin-txt b { font-size: 13.5px; }
 .pin:disabled .pin-media { opacity: .5; }
 .pin:disabled small { display: block; }
 
 /* Même écart entre toutes les tuiles (12 px en largeur comme en hauteur) */
-.ex-masonry { gap: 12px; }
 .ex-masonry .pin { margin: 0; }
 
 /* Allègement : moins de décoration (plus de nuages en filigrane), ombres douces, textes d'aide secondaires masqués */
@@ -5325,3 +5291,24 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 @keyframes deroule { to { transform: translateY(calc(100% + 12px)); } }
 .calme .deroule { display: none; }
 @media (prefers-reduced-motion: reduce) { .deroule { display: none; } }
+
+/* Les lieux peints (tools/hd/lieux.js) : une grille posée sur le dessin, une case par rubrique, son nom sur une plaque de soie */
+.lieu { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; margin: 14px -16px; background: #c9b896 center / cover; }
+.lieu-cour { aspect-ratio: 390 / 370; background-image: url(../art/lieux/cour.webp); }
+.lieu-place { aspect-ratio: 390 / 624; grid-template-columns: repeat(2, 1fr); background-image: url(../art/lieux/place.webp); }
+.lieu-place [data-to="carte"] { grid-column: 1 / -1; }
+.lieu-maison { aspect-ratio: 390 / 400; background-image: url(../art/lieux/maison.webp); }
+@media (min-width: 560px) { .lieu { width: 520px; margin: 14px auto; border-radius: 22px; } }
+.lieu button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 5px 5px; }
+.lieu-nom { position: relative; display: grid; max-width: 100%; min-height: 30px; align-content: center; padding: 3px 8px; border: 1px solid #b08a3e; border-radius: 7px; background: var(--soie); color: var(--ink); box-shadow: 0 2px 5px rgba(50, 24, 10, .4); font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; transition: transform .15s; }
+.lieu-nom small { font-size: 11.5px; color: var(--soie-encre); }
+.lieu-nom small :is(.ic, svg, img) { width: 12px; height: 12px; vertical-align: -2px; }
+.lieu button::before { content: ""; position: absolute; inset: 0; background: radial-gradient(closest-side, rgba(255, 226, 140, .75), transparent); opacity: 0; transition: opacity .25s; }
+.lieu button:active::before { opacity: 1; transition: none; }
+.lieu button:active .lieu-nom { transform: scale(.95); }
+.lieu button:disabled { opacity: 1; }
+.lieu button:disabled .lieu-nom { opacity: .85; }
+.lieu .new-tag { position: absolute; z-index: 1; top: 0; left: 50%; margin: 0; transform: translateX(-50%); }
+.lieu-bao { position: absolute; left: 50%; bottom: 19%; transform: translateX(-50%); font-size: min(25vw, 130px); line-height: 0; }
+:root[data-theme="dark"] .lieu { background-color: #8f8374; background-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lieu { background-color: #8f8374; background-blend-mode: multiply; } }

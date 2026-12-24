@@ -2202,7 +2202,6 @@ export default {
   "Missions du village": "Village missions",
   "Il faut d’autres boutiques pour cette mission : construisez-en une de plus.": "This mission needs other shops: build one more.",
   "L’app redémarre dans la langue choisie. Votre progression est gardée.": "The app restarts in the chosen language. Your progress is kept.",
-  "Mon monde": "My world",
   "Ce qui grandit avec vous": "What grows with you",
   "Carte de Chine": "Map of China",
   "Villes, lieux et plats": "Cities, places and dishes",
@@ -4220,7 +4219,6 @@ export default {
   "Les cours marchent sans Internet. Pour avoir aussi tous les sons, téléchargez-les avant : Découvrir › Préparer mon voyage › Hors ligne pour le voyage.": "Lessons work without Internet. To have all the sounds too, download them beforehand: Discover › Prepare my trip › Offline for the trip.",
   "Comment ils sont construits": "How they are built",
   "Reconnaissez des tons à l’oreille (unité 1 de la série, ou Apprendre › Mots et règles › Les tons) pour voir lesquels vous confondez.": "Recognise tones by ear (unit 1 of the course, or Learn › Words and rules › Tones) to see which ones you mix up.",
-  "Lire": "Read",
   "Mots et règles": "Words and rules",
   "Touchez « Signaler une erreur » sur le mot, le dialogue ou l’histoire, puis « Envoyer ».": "Tap “Report an error” on the word, dialogue or story, then “Send”.",
   "Voir les erreurs et pannes": "See errors and crashes",
@@ -4324,4 +4322,6 @@ export default {
   "De vrais instruments": "Real instruments",
   "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, erhu, bamboo flute: all 17 pieces have been played again.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Music, edited notes: guzheng by Pufermufin (CC0), erhu by Zehao Wang and Jingru Li (CC BY 4.0), dizi by Hsien Han Ng, Yi Xian Tan, Teck Seng Ng and Jer-Ming Chen (CC BY 4.0); other instruments: Fluid R3, © 2000-2008 Frank Wen (MIT).",
+  "Des lieux à toucher": "Places to tap",
+  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "A schoolyard, a market and Bao’s house replace the lists.",
 };

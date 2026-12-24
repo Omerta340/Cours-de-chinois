@@ -2202,7 +2202,6 @@ export default {
   "Missions du village": "Dorfmissionen",
   "Il faut d’autres boutiques pour cette mission : construisez-en une de plus.": "Für diese Mission brauchst du andere Läden: Bau noch einen.",
   "L’app redémarre dans la langue choisie. Votre progression est gardée.": "Die App startet in der gewählten Sprache neu. Dein Fortschritt bleibt erhalten.",
-  "Mon monde": "Meine Welt",
   "Ce qui grandit avec vous": "Was mit dir wächst",
   "Carte de Chine": "Karte von China",
   "Villes, lieux et plats": "Städte, Orte und Gerichte",
@@ -4220,7 +4219,6 @@ export default {
   "Les cours marchent sans Internet. Pour avoir aussi tous les sons, téléchargez-les avant : Découvrir › Préparer mon voyage › Hors ligne pour le voyage.": "Die Lektionen funktionieren ohne Internet. Damit auch alle Töne da sind, lade sie vorher herunter: Entdecken › Meine Reise vorbereiten › Offline für die Reise.",
   "Comment ils sont construits": "Wie sie aufgebaut sind",
   "Reconnaissez des tons à l’oreille (unité 1 de la série, ou Apprendre › Mots et règles › Les tons) pour voir lesquels vous confondez.": "Erkenne Töne nach Gehör (Einheit 1 des Kurses oder Lernen › Wörter und Regeln › Die Töne), um zu sehen, welche du verwechselst.",
-  "Lire": "Lesen",
   "Mots et règles": "Wörter und Regeln",
   "Touchez « Signaler une erreur » sur le mot, le dialogue ou l’histoire, puis « Envoyer ».": "Tippe beim Wort, Dialog oder bei der Geschichte auf „Fehler melden“ und dann auf „Senden“.",
   "Voir les erreurs et pannes": "Fehler und Abstürze ansehen",
@@ -4324,4 +4322,6 @@ export default {
   "De vrais instruments": "Echte Instrumente",
   "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, Erhu, Bambusflöte: Alle 17 Musikstücke wurden neu eingespielt.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Musik, bearbeitete Töne: Guzheng von Pufermufin (CC0), Erhu von Zehao Wang und Jingru Li (CC BY 4.0), Dizi von Hsien Han Ng, Yi Xian Tan, Teck Seng Ng und Jer-Ming Chen (CC BY 4.0); andere Instrumente: Fluid R3, © 2000-2008 Frank Wen (MIT).",
+  "Des lieux à toucher": "Orte zum Antippen",
+  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "Ein Schulhof, ein Markt und Baos Haus ersetzen die Listen.",
 };

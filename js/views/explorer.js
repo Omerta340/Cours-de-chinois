@@ -13,38 +13,37 @@ import { openMap, CITIES, cityThumb } from './carte.js';
 import { PLATS } from '../cuisine.js';
 import { reportLink } from './report.js';
 import { ouvert, seuilDe } from '../ouvertures.js';
+import { baoFigure } from './tresors.js';
 import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
-// Par section : [couleur, tuiles], et par tuile : [rubrique, dessin, titre, description]
+// Par section, les rubriques : [rubrique, dessin, titre, description]
 const TUILES = {
   // Apprendre › Mots et règles
-  outils: ['lib', [
+  outils: [
     ['mots', 'livre', tx('Vocabulaire'), tx('Tous les mots')],
     ['tons', 'tons', tx('Les tons'), tx('Règles et sons')],
     ['grammaire', 'ecrire', tx('Grammaire'), tx('L’ordre des mots')],
     ['caracteres', 'caractere', tx('Caractères'), tx('Comment ils sont construits')],
     ['pinceau', 'pinceau', tx('Calligraphie'), tx('Le pinceau et le maître')],
     ['fiches', 'fiches', tx('Fiches'), tx('Résumés des unités')],
-  ]],
-  // S'exercer › Entraînement
-  parler: ['monde', [
+  ],
+  // S'exercer › Entraînement : parler, puis lire
+  exercer: [
     ['causer', 'panda', tx('Discuter avec Bao'), tx('Il demande, vous répondez')],
     ['role', 'opera', tx('Une journée en Chine'), tx('Le jeu de rôle : dix moments d’une journée à Pékin.')],
     ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')],
-  ]],
-  lire: ['lib', [
     ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
     ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')],
     ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')],
-  ]],
+  ],
   // Profil › Moi
-  monde: ['monde', [
+  monde: [
     ['jardin', 'jardin', tx('Mon jardin'), tx('Il grandit avec vous')],
     ['village', 'maison', tx('Mon village'), tx('Des boutiques à construire')],
     ['zodiaque', 'dragon', tx('Mon signe chinois'), tx('Le zodiaque')],
-  ]],
-  decouvrir: ['culture', [
+  ],
+  decouvrir: [
     ['carte', 'carte', tx('Carte et villes de Chine'), tx('16 villes, lieux et plats')],
     ['voyage', 'valise', tx('Préparer mon voyage'), tx('Liste, adresse, phrases de survie')],
     ['cuisine', 'bol', tx('Cuisine chinoise'), tx('Les plats des régions')],
@@ -52,10 +51,10 @@ const TUILES = {
     ['histoire', 'qin', tx('Histoire de la Chine'), tx('Des origines à aujourd’hui')],
     ['mythes', 'change', tx('Mythologie'), tx('Dieux, héros et légendes')],
     ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
-  ]],
+  ],
 };
 // Trouvables par la recherche : toutes les tuiles, et deux sections de S'exercer
-const RUBRIQUES = [...Object.values(TUILES).flatMap(([, l]) => l),
+const RUBRIQUES = [...Object.values(TUILES).flat(),
   ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')], ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')]];
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
@@ -103,15 +102,18 @@ function proverbCard(i = todayIndex()) {
 
 /* ---------- Tuiles et onglet Découvrir ---------- */
 
-// Petites tuiles : trois par ligne. La description ne sert qu'à la recherche
-export function tuilesHTML(section, petites = true) {
-  const [cat, liste] = TUILES[section];
-  return `<div class="ex-masonry${petites ? ' trois' : ''}">${liste.map(([to, e, title]) => `
-    <button class="pin pin-${cat} pin-${to}" data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}>${to === 'histoires' && newStories() ? newTag() : ''}
-      <span class="pin-media">${to === 'carte' ? '<img src="art/carte/fond.webp" alt="" loading="lazy">' : `<span class="pin-art">${art(e)}</span>`}</span>
-      <span class="pin-txt"><b>${esc(title)}</b>${ouvert(to) ? '' : `<small>${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}</small>`}</span>
+// Mots et règles : trois tuiles par ligne. La description ne sert qu'à la recherche
+export const tuilesHTML = () => `<div class="ex-masonry">${TUILES.outils.map(([to, e, title]) => `
+    <button class="pin" data-act="explore" data-to="${to}">
+      <span class="pin-media"><span class="pin-art">${art(e)}</span></span>
+      <span class="pin-txt"><b>${esc(title)}</b></span>
     </button>`).join('')}</div>`;
-}
+
+// Un lieu peint (tools/hd/lieux.js) : une case du dessin par rubrique, son nom sur une plaque au pied de l'objet
+export const endroit = (attrs, nom, petit = '', dessus = '') => `<button ${attrs}>${dessus}<span class="lieu-nom"><b>${nom}</b>${petit ? `<small>${petit}</small>` : ''}</span></button>`;
+export const lieuHTML = (id, section, avant = '') => `<div class="lieu lieu-${id}">${avant}${TUILES[section].map(([to, , nom]) =>
+  endroit(`data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}`, esc(nom), ouvert(to) ? '' : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`,
+    to === 'causer' ? `<span class="lieu-bao">${baoFigure('salut')}</span>` : to === 'histoires' && newStories() ? newTag() : '')).join('')}</div>`;
 
 export function viewExplorer() {
   const q = state.exQ || '';
@@ -119,7 +121,7 @@ export function viewExplorer() {
     <section class="explorer" id="explorer">
       <label class="ex-search">${icon('search')}<input type="search" data-input="ex-search" value="${esc(q)}" placeholder="${tx('Un mot, une ville, un plat…')}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="${tx('Rechercher')}"></label>
       <div id="ex-results" ${q ? '' : 'hidden'}>${q ? resultsHTML(q) : ''}</div>
-      <div id="ex-pins" ${q ? 'hidden' : ''}>${resumeHTML(true)}${tuilesHTML('decouvrir', false)}</div>
+      <div id="ex-pins" ${q ? 'hidden' : ''}>${resumeHTML(true)}${lieuHTML('place', 'decouvrir')}</div>
     </section>`;
 }
 const hzDesc = d => esc(d).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${hz(run)}</span>`);

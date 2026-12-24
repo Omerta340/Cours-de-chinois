@@ -528,7 +528,7 @@ export function viewApprendre() {
     <button class="${outils ? '' : 'on'}" data-act="cours-sec" data-id="parcours">${tx('Le parcours')}</button>
     <button class="${outils ? 'on' : ''}" data-act="cours-sec" data-id="outils">${tx('Mots et règles')}</button>
   </div></div>`;
-  if (outils) return sub + tuilesHTML('outils');
+  if (outils) return sub + tuilesHTML();
   const next = nextStep();
   // La route de Pékin à Harbin (16 unités), puis une saison par niveau HSK : le compteur suit l'étape en cours, la suivante apparaît quand on y arrive
   const vues = ETAPES.filter(e => unitOpen(e[0])), etape = vues.at(-1), hsk = etape[0].hsk, suite = ETAPES[vues.length];

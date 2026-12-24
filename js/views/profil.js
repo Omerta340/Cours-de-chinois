@@ -22,7 +22,7 @@ import { accountSectionHTML, openLinkSheet } from './compte.js';
 import { evenementsActions } from './evenements.js';
 import { viewAmis } from './amis.js';
 import { tx, dayText, DAY_LONG, DAY_SHORT } from '../i18n.js';
-import { tuilesHTML } from './explorer.js';
+import { lieuHTML, endroit } from './explorer.js';
 
 const dayToDate = day => dayText(day, DAY_LONG);
 
@@ -87,14 +87,9 @@ function needRegister(text) {
 
 /* ---------- Moi : carte de lettré, pseudo, série et statistiques ---------- */
 
-function actionChips() {
-  return `
-    <div class="profile-actions">
-      <button class="chip" data-act="open-badges"><span class="hz">章</span> ${tx('Badges')} <small>${badgeCount()}/${BADGES.length}</small></button>
-      <button class="chip" data-act="open-shop">${coinIcon()} ${tx('Boutique')} <small>${coins()}</small></button>
-      <button class="chip" data-act="open-grades"><span class="hz">科</span> ${tx('Grades')}</button>
-    </div>`;
-}
+// La maison de Bao : badges, boutique et grades au mur, puis le jardin, le village et le signe chinois
+const maisonHTML = () => lieuHTML('maison', 'monde', endroit('data-act="open-badges"', tx('Badges'), `${badgeCount()}/${BADGES.length}`)
+  + endroit('data-act="open-shop"', tx('Boutique'), `${coinIcon()} ${coins()}`) + endroit('data-act="open-grades"', tx('Grades')));
 
 function carteHTML(p) {
   const { lv, into, need } = levelInfo();
@@ -135,12 +130,10 @@ function carteHTML(p) {
 function moiHTML() {
   const p = profile();
   const sec = title => `<h3 class="ac-sec">${title}</h3>`;
-  // La carte, l'accès rapide (badges, boutique, grades), puis le jardin et le village, puis la série et les chiffres, puis le compte
+  // La carte, la maison de Bao, puis la série et les chiffres, puis le compte
   return `
     ${p ? carteHTML(p) : ''}
-    ${actionChips()}
-    ${sec(tx('Mon monde'))}
-    ${tuilesHTML('monde')}
+    ${maisonHTML()}
     ${sec(tx('Mes progrès'))}
     ${streakCard()}
     <div class="slim-list">

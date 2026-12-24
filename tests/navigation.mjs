@@ -34,13 +34,13 @@ const click = async (sel, what) => { try { await page.click(sel, { timeout: 3000
 
 for (const t of ['apprendre', 'quiz', 'explorer', 'profil', 'accueil']) await tab(t);
 // Chaque section d'un onglet et chacune de ses tuiles ; la flèche « retour » doit ramener là où est la tuile
-const tuiles = () => page.$$eval('.pin[data-to]:not([disabled])', els => els.map(e => e.dataset.to));
+const tuiles = () => page.$$eval('#view :is(.pin, .lieu button)[data-to]:not([disabled])', els => els.map(e => e.dataset.to));
 let vues = 0;
 for (const [t, sec] of [['apprendre', '[data-act="cours-sec"][data-id="outils"]'], ['quiz', '[data-act="quiz-sec"][data-id="jeux"]'], ['quiz', '[data-act="quiz-sec"][data-id="examens"]'], ['quiz', '[data-act="quiz-sec"][data-id="entrainement"]'], ['explorer'], ['profil', '[data-act="prof-sec"][data-id="moi"]']]) {
   const ouvre = async () => { await tab(t); if (sec) await click(sec, `section ${sec}`); };
   await ouvre();
   for (const to of await tuiles()) {
-    await click(`.pin[data-to="${to}"]`, 'tuile ' + to); vues++;
+    await click(`#view [data-to="${to}"]`, 'tuile ' + to); vues++;
     if (await page.$('.back-btn')) { await click('.back-btn', 'retour de ' + to); if (!(await tuiles()).includes(to)) errs.push(`le retour de « ${to} » ne ramène pas à sa tuile`); } else await ouvre();
   }
 }

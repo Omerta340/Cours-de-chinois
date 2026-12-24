@@ -2202,7 +2202,6 @@ export default {
   "Missions du village": "Misiones del pueblo",
   "Il faut d’autres boutiques pour cette mission : construisez-en une de plus.": "Esta misión necesita otras tiendas: construye una más.",
   "L’app redémarre dans la langue choisie. Votre progression est gardée.": "La app se reinicia en el idioma elegido. Tu progreso se conserva.",
-  "Mon monde": "Mi mundo",
   "Ce qui grandit avec vous": "Lo que crece contigo",
   "Carte de Chine": "Mapa de China",
   "Villes, lieux et plats": "Ciudades, lugares y platos",
@@ -4220,7 +4219,6 @@ export default {
   "Les cours marchent sans Internet. Pour avoir aussi tous les sons, téléchargez-les avant : Découvrir › Préparer mon voyage › Hors ligne pour le voyage.": "Las lecciones funcionan sin Internet. Para tener también todos los sonidos, descárgalos antes: Descubrir › Preparar mi viaje › Sin conexión para el viaje.",
   "Comment ils sont construits": "Cómo se construyen",
   "Reconnaissez des tons à l’oreille (unité 1 de la série, ou Apprendre › Mots et règles › Les tons) pour voir lesquels vous confondez.": "Reconoce tonos de oído (unidad 1 del curso, o Aprender › Palabras y reglas › Los tonos) para ver cuáles confundes.",
-  "Lire": "Leer",
   "Mots et règles": "Palabras y reglas",
   "Touchez « Signaler une erreur » sur le mot, le dialogue ou l’histoire, puis « Envoyer ».": "Toca «Señalar un error» en la palabra, el diálogo o la historia y luego «Enviar».",
   "Voir les erreurs et pannes": "Ver errores y fallos",
@@ -4324,4 +4322,6 @@ export default {
   "De vrais instruments": "Instrumentos de verdad",
   "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, erhu, flauta de bambú: las 17 músicas se han vuelto a tocar.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Música, notas retocadas: guzheng de Pufermufin (CC0), erhu de Zehao Wang y Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng y Jer-Ming Chen (CC BY 4.0); otros instrumentos: Fluid R3, © 2000-2008 Frank Wen (MIT).",
+  "Des lieux à toucher": "Lugares que tocar",
+  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "Un patio de escuela, un mercado y la casa de Bao sustituyen las listas.",
 };

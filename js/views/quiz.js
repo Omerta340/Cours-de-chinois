@@ -20,7 +20,7 @@ import { rollTrouvaille } from '../tresors.js';
 import { flushReveals } from './tresors.js';
 import { GRAM_OPTS } from './cours.js';
 import { tx, isFr } from '../i18n.js';
-import { tuilesHTML } from './explorer.js';
+import { lieuHTML } from './explorer.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -650,8 +650,7 @@ export function viewQuiz() {
   // La jauge d'énergie de Bao, seulement là où elle sert : les mini-jeux, le jeu de rôle et les duels
   if (state.quizSec === 'jeux') return sub + energyLineHTML(true) + viewJeux();
   if (state.quizSec === 'examens') return sub + viewBrevets();
-  return `${sub}${reviewCard()}${erreursCardHTML()}${quickHTML(q)}
-    <h3 class="ac-sec">${tx('Parler')}</h3>${tuilesHTML('parler')}<h3 class="ac-sec">${tx('Lire')}</h3>${tuilesHTML('lire')}`;
+  return `${sub}${reviewCard()}${erreursCardHTML()}${quickHTML(q)}${lieuHTML('cour', 'exercer')}`;
 }
 
 /* ---------- Entraînement rapide : 10 questions mélangées sur les mots déjà vus ---------- */

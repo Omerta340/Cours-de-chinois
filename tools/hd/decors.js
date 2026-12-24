@@ -29,8 +29,8 @@ function enseigne(g, x, y, w, h, t, s, cs = LAQUE) {
   baguette(g, `M${x - w / 2 + 1.4} ${y - h / 2 + 1.4}h${w - 2.8}v${h - 2.8}h${-(w - 2.8)}z`, DORE, 1.9); hanzi(g, t, x, y, s);
 }
 // Le sol en perspective : lames qui fuient, dalles, ou tapis de jonc. yh : la ligne d'horizon
-function sol(g, y0, { cs = NOYER, quoi = 'lames', yh = 150, pas = 34, reflet = 0.16, seed = 3 } = {}) {
-  const n = bruit(seed), T = (() => { const r = alea(seed + 8); return Array.from({ length: 999 }, () => r()); })(), c = toile([0, y0, L, H - y0], g.e);
+function sol(g, y0, { cs = NOYER, quoi = 'lames', yh = 150, pas = 34, reflet = 0.16, seed = 3, bas = H } = {}) {
+  const n = bruit(seed), T = (() => { const r = alea(seed + 8); return Array.from({ length: 999 }, () => r()); })(), c = toile([0, y0, L, bas - y0], g.e);
   pixels(c, (x, y) => {
     const d = y - yh, u = (x - L / 2) * 200 / d, v = 60000 / d, tt = (i, j) => T[(((i * 71 + j * 37) % 997) + 997) % 997];
     let k, i, j, b;
@@ -375,9 +375,13 @@ const LIEUX = {
   }],
 };
 let police;
-export async function decor(id, couche) {
+export async function ecriture(texte) {
   police ||= (async () => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/fonts/fonts.css'; await new Promise(o => { l.onload = o; document.head.append(l); }); })();
-  await police; await document.fonts.load('20px WenKai', `${LIEUX[id].join('')}${hotel}${salon}`.replace(/[^\u4e00-\u9fff]/g, ''));
+  await police; await document.fonts.load('20px WenKai', texte.replace(/[^\u4e00-\u9fff]/g, ''));
+}
+export async function decor(id, couche) {
+  await ecriture(`${LIEUX[id].join('')}${hotel}${salon}`);
   const g = toile([0, HAUT, L, H - HAUT], E); await LIEUX[id][couche](g); return g.canvas;
 }
 export const DECORS = Object.fromEntries(Object.keys(LIEUX).flatMap(id => [[`decors/${id}`, [() => decor(id, 0), 0.72]], ...(LIEUX[id][1] ? [[`decors/${id}-devant`, [() => decor(id, 1), 0.76, 0.85]]] : [])]));
+export { vol, voile, lueur, hanzi, rond, ell, enseigne, sol, lanterne, plateau, bol, theiere, verre, baguettes, panier, etagere, poutres, colonne, ciel, rouleau, plante, valise, pile, bache, LAQUE, NOYER, CHENE, DORE };

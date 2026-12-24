@@ -3,8 +3,9 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 2;
+const N = 3;
 const NEUF = [
+  ['maison', tx('Des lieux à toucher'), tx('Une cour d’école, un marché et la maison de Bao remplacent les listes.'), 'data-act="tab" data-tab="quiz"'],
   ['opera', tx('Des dialogues vivants'), tx('Chaque personnage a sa voix, dans un décor peint qui s’entend.'), 'data-act="scene-voir" data-id="metro"'],
   ['rouleau', tx('Le grand rouleau'), tx('Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.'), 'data-act="tab" data-tab="apprendre"'],
   ['musique', tx('De vrais instruments'), tx('Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.'), 'data-act="shop-open" data-rayon="musiques"'],
