@@ -1,6 +1,6 @@
 // La lecture des musiques d'ambiance (composées dans js/musiques.js). Dans le jardin, un fond de nature tourne à part : ruisseau qui murmure
 // et fait des bulles, feuillage dans le vent, et selon l'heure des oiseaux (dont le coucou, 布谷) ou des grillons.
-// Tout est synthétisé par l'app, une seule fois, puis joué en boucle. Aucun fichier.
+// Tout est assemblé par l'app, une seule fois, puis joué en boucle.
 import { load, save, sheetHooks, settings } from './core.js';
 import { audioCtx } from './fx.js';
 import { rnd, add, roomEcho } from './cordes.js';
@@ -119,7 +119,7 @@ function demarrer(ac, id, buf) {
   // Les aigus adoucis, et un peu d'écho : le son est plus feutré
   const dry = ac.createGain(), wet = ac.createGain(), echo = roomEcho(ac), doux = ac.createBiquadFilter();
   dry.gain.value = 0.75; wet.gain.value = 0.5;
-  doux.type = 'lowpass'; doux.frequency.value = 2600; doux.Q.value = 0.5;
+  doux.type = 'lowpass'; doux.frequency.value = 5200; doux.Q.value = 0.5;
   const src = ac.createBufferSource();
   src.buffer = buf;
   src.loop = true;

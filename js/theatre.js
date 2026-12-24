@@ -1,6 +1,6 @@
 // Le théâtre des dialogues : un décor peint plein écran, deux personnages qui se regardent, une voix pour chacun.
 // Sert au jeu de rôle (js/views/role.js) et aux dialogues des unités et des histoires (scène à regarder).
-import { esc, icon, hz, sayBtn, pinyinHTML, speakThen, speakAll, settings, load, save, sheetHooks } from './core.js';
+import { closeSheet, esc, icon, hz, sayBtn, pinyinHTML, speakThen, speakAll, settings, load, save, sheetHooks } from './core.js';
 import { HAS_VOIX } from './audio-index.js';
 import { OBJETS } from './pantin.js';
 import { baoFigure } from './views/tresors.js';
@@ -41,6 +41,7 @@ export const opts = { py: load('rpPy', true), fr: load('rpFr', false) };
 
 let auRetour = null, auChoix = null; // ce que fait la page quand on ferme la scène, ou quand on change les aides
 export function ouvreTheatre({ lieu, gauche, droite, titre, sous, aide = true, ferme = null, change = null, film: regarder = false }) {
+  closeSheet(); // une fiche ouverte (unité, « Quoi de neuf ») passerait devant la scène
   auRetour = null; fermeTheatre(); auRetour = ferme; auChoix = change;
   document.body.insertAdjacentHTML('beforeend', `<section class="th${regarder ? ' th-film' : ''}" data-lieu="${lieu}" role="dialog" aria-modal="true" aria-label="${esc(titre)}">
     <div class="th-vue" data-act="th-passe"><div class="th-cadre">

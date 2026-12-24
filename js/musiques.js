@@ -1,6 +1,6 @@
 // Les dix-sept musiques d'ambiance, composées pour l'app : lentes, peu de notes, sons ronds et graves, sur les gammes chinoises à cinq notes.
 // Chaque pièce est une partition (PIECES) : des accords tenus, un accompagnement, une ou deux voix, parfois un fond (pluie, vent, vagues).
-// Tout est synthétisé (aucun fichier), puis joué en boucle sans couture. La lecture est dans js/musique.js, le catalogue dans js/game.js.
+// Les instruments sont de vrais enregistrements, note par note (sons/ins/) ; les bols, les pierres et la nappe sont synthétisés. Le tout est joué en boucle sans couture. La lecture est dans js/musique.js, le catalogue dans js/game.js.
 import { rnd, bend, add } from './cordes.js';
 
 const SR = 24000; // la lecture coupe les aigus bien plus bas : cela suffit, pour deux fois moins de calcul et de mémoire
@@ -77,10 +77,10 @@ const SONS = {
   dizi: { table: onde(1, 0.34, 0.15, 0.06), att: 0.14, air: 0.5 },
   xiao: { table: onde(1, 0.26, 0.12, 0.05), att: 0.2, air: 0.7 },
   xun: { table: onde(1, 0.1, 0.2, 0.05), att: 0.22, air: 0.45, vf: 4.2 },
-  hulusi: { table: onde(1, 0.12, 0.34, 0.06, 0.12), att: 0.12 },
+  hulusi: { table: onde(1, 0.12, 0.34, 0.06, 0.12), att: 0.12, glisse: true },
   sheng: { table: onde(1, 0.4, 0.2, 0.12, 0.05, 0.02), att: 0.45, rel: 0.7, vib: 0.002 },
-  erhu: { table: onde(1, 0.62, 0.42, 0.25, 0.12, 0.06), att: 0.18, vib: 0.006, vf: 5 },
-  matou: { table: onde(0.8, 1, 0.75, 0.5, 0.3, 0.2, 0.12, 0.06), att: 0.24, vib: 0.005 }, // 马头琴
+  erhu: { table: onde(1, 0.62, 0.42, 0.25, 0.12, 0.06), att: 0.18, vib: 0.006, vf: 5, glisse: true },
+  matou: { table: onde(0.8, 1, 0.75, 0.5, 0.3, 0.2, 0.12, 0.06), att: 0.24, vib: 0.005, glisse: true }, // 马头琴
   voix: { table: onde(1, 0.7, 0.5, 0.2, 0.1), att: 1.2, rel: 1.6, vib: 0.003, air: 0.2 }, // un murmure à bouche fermée
 };
 // Toutes les notes à la même force : le « gain » d'une voix dit alors vraiment son volume (duree : la partie mesurée, l'attaque pour une corde)
@@ -92,20 +92,71 @@ function egale(s, duree = Infinity) {
   return s;
 }
 
+/* ---------- Les vrais instruments ---------- */
+
+// Un fichier par instrument (sons/ins/<nom>.mp3), ses notes à la suite : [premier son du fichier, puis pour chaque note : hauteur, début, fin, et pour un son tenu les bornes de la boucle], en secondes.
+// zheng, erhu et dizi sont les instruments chinois eux-mêmes ; les autres, leurs plus proches cousins (sources : Réglages, Crédits).
+const NOTES = {
+  zheng: [0.107,[41.18,0.1,3.163],[42.93,3.283,6.35],[45.07,6.47,9.302],[48.07,9.422,13.622],[50.14,13.742,16.299],[53.15,16.419,19.085],[55.08,19.205,22.02],[57.11,22.14,26.34],[60.11,26.46,29.198],[61.97,29.318,32.067],[64.95,32.187,35.292],[66.98,35.412,37.469],[72.03,37.589,39.265],[74.06,39.385,40.842]],
+  erhu: [0.101,[62.11,0.1,2.656,1.2308,2.6559],[65.04,2.776,5.181,3.7935,5.1807],[66.64,5.301,7.977,5.8526,7.9768],[69.14,8.097,10.549,9.8014,10.5481],[70.77,10.669,13.221,11.7597,13.2201],[72.46,13.341,15.476,13.8919,15.4759]],
+  dizi: [0.101,[74.05,0.1,2.7,1.6043,2.6996],[76.06,2.82,5.42,4.0084,5.4196],[79.19,5.54,8.14,7.1556,8.1396],[81.21,8.26,10.86,9.5474,10.8596],[83.25,10.98,13.58,12.1209,13.5796],[86.2,13.7,16.3,15.4279,16.2996],[88.24,16.42,19.02,18.3005,19.0196]],
+  harpe: [0.106,[41.02,0.1,3.5],[45.02,3.62,7.02],[50.05,7.14,10.54],[55.03,10.66,14.06],[59.98,14.18,17.424],[65.01,17.544,20.785],[68.97,20.905,23.431]],
+  basse: [0.104,[41.0,0.1,2.7],[46.0,2.82,5.42],[50.99,5.54,8.131]],
+  ruan: [0.108,[48.01,0.1,3.3],[53.0,3.42,6.62],[57.99,6.74,9.94],[62.98,10.06,13.26],[66.96,13.38,16.58],[72.0,16.7,19.9]],
+  pipa: [0.106,[59.95,0.1,2.028],[64.99,2.148,4.271],[68.95,4.391,6.857],[73.95,6.977,9.488],[78.95,9.608,12.172]],
+  tympanon: [0.105,[50.08,0.1,2.833],[55.05,2.953,5.495],[60.03,5.615,8.193],[65.08,8.313,10.134],[70.07,10.254,12.203],[74.04,12.323,13.935]],
+  boite: [0.106,[62.01,0.1,1.995],[67.02,2.115,3.599],[72.01,3.719,5.051],[76.01,5.171,6.814]],
+  cloche: [0.105,[62.01,0.1,2.974],[66.93,3.094,5.663],[70.89,5.783,8.045]],
+  xiao: [0.102,[53.98,0.1,2.7,0.7373,2.6996],[58.0,2.82,5.42,3.4678,5.4196],[62.0,5.54,8.14,6.9106,8.1396],[66.0,8.26,10.86,9.6495,10.8596],[70.0,10.98,13.58,12.6192,13.5796]],
+  xun: [0.106,[53.0,0.1,2.5,1.7044,2.4996],[57.01,2.62,5.02,4.166,5.0196],[61.02,5.14,7.54,6.5377,7.5396],[65.02,7.66,10.06,9.2644,10.0596]],
+  hulusi: [0.104,[56.99,0.1,2.5,0.862,2.4996],[61.99,2.62,5.02,3.3157,5.0196],[67.0,5.14,7.54,6.2023,7.5396],[70.97,7.66,10.06,8.648,10.0596]],
+  sheng: [0.108,[58.95,0.1,2.5,1.7401,2.4996],[63.03,2.62,5.02,4.1342,5.0196],[66.99,5.14,7.54,5.8036,7.5396],[70.98,7.66,10.06,8.4305,10.0596]],
+  matou: [0.103,[54.95,0.1,2.9,2.0408,2.8996],[60.01,3.02,5.82,4.4547,5.8196],[64.04,5.94,8.74,7.9646,8.7396],[68.01,8.86,11.66,10.6483,11.6596],[71.99,11.78,14.58,13.558,14.5796]],
+  voix: [0.102,[59.85,0.1,3.1,1.8435,3.0996],[61.77,3.22,6.22,4.7273,6.2196]],
+};
+NOTES.qin = NOTES.zheng; // la même cithare, jouée dans ses cordes graves
+// Lit l'enregistrement ; sans lui (hors ligne au tout premier essai), la voix synthétisée le remplace
+async function enregistrement(ac, son) {
+  try {
+    const b = await ac.decodeAudioData(await (await fetch(`sons/ins/${son === 'qin' ? 'zheng' : son}.mp3`)).arrayBuffer());
+    const x = b.getChannelData(0), [premier, ...notes] = NOTES[son];
+    return { x, sr: b.sampleRate, ecart: x.findIndex(v => Math.abs(v) > 0.05) / b.sampleRate - premier, notes }; // ecart : certains lecteurs ajoutent un silence au début
+  } catch { return null; }
+}
+// Joue la note enregistrée la plus proche, un peu plus vite ou plus lentement. Un son tenu repasse sur son milieu, en fondu ; lié à la note d'avant, il n'a pas d'attaque.
+function lit({ x, sr, ecart, notes }, m, dur, { rel = 0.4, vib = 0, vf = 4.6, glisse } = {}, { depuis = 0, vibre } = {}) {
+  const [m0, a, z, b0, b1] = notes.reduce((p, q) => (Math.abs(q[0] - m) < Math.abs(p[0] - m) ? q : p));
+  const n = Math.round(SR * dur), s = new Float32Array(n), v = vibre ? vib * 2 : vib, att = depuis ? 0.14 : 0, saut = glisse && depuis ? depuis - m : 0;
+  const fin = ((b1 || z) + ecart) * sr, T = (b1 - b0) * sr, X = 0.2 * sr, lu = p => { const i = p | 0; return x[i] + (x[i + 1] - x[i]) * (p - i); };
+  let p = ((depuis ? b0 : a) + ecart) * sr, inc = 0;
+  for (let k = 0; k < n; k++) {
+    const t = k / SR;
+    if (k % 32 === 0) inc = sr / SR * 2 ** ((m - m0 + (t < 0.18 ? saut * (0.5 + 0.5 * Math.cos(Math.PI * t / 0.18)) : 0)) / 12) * (1 + v * Math.sin(TAU * vf * t) * Math.min(1, Math.max(0, (t - 0.45) / 0.9)));
+    let y;
+    if (b1) { const g = Math.max(0, (p - fin) / X + 1); y = g ? lu(p) * (1 - g) + lu(p - T) * g : lu(p); if (p + inc >= fin) p -= T; }
+    else if (p >= fin) break;
+    else y = lu(p);
+    const e = Math.min(1, (dur - t) / rel, att ? t / att : 1);
+    s[k] = y * e * e * (3 - 2 * e);
+    p += inc;
+  }
+  return s;
+}
+
 /* ---------- Le jeu ---------- */
 
 // Joue une voix : notes un peu en avance ou en retard, plus ou moins appuyées, et chaque phrase enfle puis s'apaise, comme sous une vraie main
-async function voix(mix, { son, notes, gain, pan = 0, debut = 0 }, temps, seed) {
+async function voix(mix, { son, notes, gain, pan = 0, debut = 0 }, temps, seed, E) {
   const S = SONS[son], r = rnd(seed), garde = new Map(), L = air(notes);
   let t = debut * temps, avant = 0, phrase = 0;
   for (const [i, [m, d, o]] of L.entries()) {
     if (!m) { t += d * temps; avant = 0; phrase = 0; continue; }
     const reste = L.slice(i).findIndex(x => !x[0]), place = phrase / Math.max(1, phrase + (reste < 0 ? L.length - i : reste) - 1);
     let s;
-    if (S.table) s = egale(tient(m, d * temps + 0.22, S, { depuis: Math.abs(avant - m) <= 5 ? avant : 0, vibre: o === 'v', seed: i + 1 }));
+    if (S.table) { const jeu = { depuis: Math.abs(avant - m) <= 5 ? avant : 0, vibre: o === 'v', seed: i + 1 }; s = egale(E ? lit(E, m, d * temps + 0.22, S, jeu) : tient(m, d * temps + 0.22, S, jeu)); }
     else {
       const dur = Math.min(7, Math.max(2.4, d * temps + 1.6)), cle = `${m}|${dur}|${o}`;
-      if (!garde.has(cle)) garde.set(cle, bend(egale(pince(m, dur, S), 0.7), SR, o));
+      if (!garde.has(cle)) garde.set(cle, bend(egale(E ? lit(E, m, dur) : pince(m, dur, S), 0.7), SR, o));
       s = garde.get(cle);
     }
     add(mix, s, Math.max(0, Math.round((t + (r() - 0.5) * 0.024) * SR)), gain * (0.8 + 0.2 * Math.sin(Math.PI * place)) * (0.92 + 0.16 * r()), pan);
@@ -132,12 +183,12 @@ function dessine(L, dessin, pas) {
   const D = dessin.split(' ');
   return L.flatMap(([n, d]) => Array.from({ length: Math.round(d / pas) }, (_, i) => D[i % D.length]).map(x => (x === '-' ? [0, pas] : [n[x % n.length] + 12 * Math.floor(x / n.length), pas])));
 }
-async function accompagne(mix, L, { son, dessin, pas, gain, pan = 0 }, temps, seed) {
+async function accompagne(mix, L, { son, dessin, pas, gain, pan = 0 }, temps, seed, E) {
   const S = SONS[son], r = rnd(seed), garde = new Map();
   let t = 0, i = 0;
   for (const [m, d] of dessine(L, dessin, pas)) {
     if (m) {
-      if (!garde.has(m)) garde.set(m, egale(pince(m, 3.6, S), 0.7));
+      if (!garde.has(m)) garde.set(m, egale(E ? lit(E, m, 3.6) : pince(m, 3.6, S), 0.7));
       add(mix, garde.get(m), Math.max(0, Math.round((t + (r() - 0.5) * 0.02) * SR)), gain * (0.8 + 0.3 * r()), pan + (r() - 0.5) * 0.3);
     }
     t += d * temps;
@@ -183,7 +234,7 @@ export const PIECES = {
     bpm: 48, nappe: 0.34, basse: 0.35,
     accords: 'G2 D3 A3 B3:8 | E3 B3 D4 G4:8 | C3 G3 B3 E4:8 | D3 A3 E4 G4:8 | G2 D3 B3 E4:8 | E3 B3 D4 A4:8 | C3 G3 D4 E4:8 | G2 D3 A3 B3:8',
     jeu: { son: 'harpe', dessin: '- - 2 - - 3 - -', pas: 1, gain: 0.35, pan: 0.3 },
-    voix: [{ son: 'dizi', gain: 0.8, pan: -0.1, notes: 'D5:3 B4:1 A4:4v | B4:2 G4:2 E4:4 | -:2 G4:2 A4:1 B4:1 D5:2 | B4:2 A4:5v -:1 | D5:3 E5:1 D5:2 B4:2 | A4:2 G4:2 E4:4v | G4:3 A4:1 E4:2 D4:2 | G4:6v -:2' }],
+    voix: [{ son: 'dizi', gain: 0.8, pan: -0.1, notes: 'D6:3 B5:1 A5:4v | B5:2 G5:2 E5:4 | -:2 G5:2 A5:1 B5:1 D6:2 | B5:2 A5:5v -:1 | D6:3 E6:1 D6:2 B5:2 | A5:2 G5:2 E5:4v | G5:3 A5:1 E5:2 D5:2 | G5:6v -:2' }],
     fond: { grave: 90, aigu: 420, gain: 0.05, cycle: 21 },
   },
   // 雨 La mineur, 3 temps : une valse au bord de la fenêtre, la pluie fine derrière
@@ -336,10 +387,12 @@ const temps = p => accords(p.accords).reduce((t, [, d]) => t + d, 0);
 async function compose(ac, id) {
   const p = PIECES[id], b = 60 / p.bpm, L = accords(p.accords), n = Math.round(temps(p) * b * SR), X = SR * 7, seed = 11 + Object.keys(PIECES).indexOf(id) * 13;
   const mix = [new Float32Array(n + X), new Float32Array(n + X)], fond = [new Float32Array(n + X), new Float32Array(n + X)];
+  const sons = [...new Set([p.basse && 'basse', p.jeu?.son, ...p.voix.map(v => v.son)])].filter(s => NOTES[s]);
+  const E = Object.fromEntries(await Promise.all(sons.map(async s => [s, await enregistrement(ac, s)])));
   await nappes(mix, L, b, p.nappe);
-  if (p.basse) await accompagne(mix, L, { son: 'basse', dessin: '0' + ' -'.repeat(63), pas: 1, gain: p.basse, pan: 0 }, b, seed);
-  if (p.jeu) await accompagne(mix, L, p.jeu, b, seed + 1);
-  for (const [i, v] of p.voix.entries()) await voix(mix, v, b, seed + 2 + i);
+  if (p.basse) await accompagne(mix, L, { son: 'basse', dessin: '0' + ' -'.repeat(63), pas: 1, gain: p.basse, pan: 0 }, b, seed, E.basse);
+  if (p.jeu) await accompagne(mix, L, p.jeu, b, seed + 1, E[p.jeu.son]);
+  for (const [i, v] of p.voix.entries()) await voix(mix, v, b, seed + 2 + i, E[v.son]);
   if (p.epars) epars(mix, p.epars, n / SR, seed + 5);
   if (p.fond) await bruit(fond, p.fond, seed + 6);
   let e = 0, pk = 0;

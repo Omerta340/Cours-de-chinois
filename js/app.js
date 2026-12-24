@@ -193,6 +193,7 @@ function goTo(target, reglage, section) {
 const ACTIONS = {
   'app-reload'() { location.reload(); },
   tab(el) {
+    if (el.closest('#sheet')) closeSheet(); // depuis « Quoi de neuf »
     const target = el.dataset.tab;
     // Toucher l'onglet déjà ouvert : retour en haut et à son écran principal
     if (target === state.tab) {

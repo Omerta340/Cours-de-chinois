@@ -3,11 +3,11 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 1;
+const N = 2;
 const NEUF = [
-  ['ecrire', tx('Vos propres listes'), tx('Vos mots, la liste du professeur collée d’un coup, ou celle d’un ami.'), 'data-act="liste-nouvelle"'],
-  ['casque', tx('Les tons que vous confondez'), tx('La séance fait travailler les deux que vous mélangez le plus.'), 'data-act="sheet-close"'],
-  ['envoyer', tx('Confidentialité'), tx('Ce que l’app garde, et le bouton pour tout effacer en ligne.'), 'data-act="settings" data-cat="confidentialite"'],
+  ['opera', tx('Des dialogues vivants'), tx('Chaque personnage a sa voix, dans un décor peint qui s’entend.'), 'data-act="scene-voir" data-id="metro"'],
+  ['rouleau', tx('Le grand rouleau'), tx('Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.'), 'data-act="tab" data-tab="apprendre"'],
+  ['musique', tx('De vrais instruments'), tx('Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.'), 'data-act="shop-open" data-rayon="musiques"'],
 ];
 const vu = () => save('neuf', N);
 // Personne qui débute : tout est nouveau pour elle, rien à annoncer
