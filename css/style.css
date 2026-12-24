@@ -1873,29 +1873,14 @@ ville-vive.fond canvas { animation: villeFond .7s ease-out; }
 .rp-stars { display: inline-flex; gap: 1px; font-size: 16px; color: var(--line); flex: none; }
 .rp-stars i { font-style: normal; }
 .rp-stars i.on { color: #e0a526; }
-.rp-stage {
-  position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 14px 14px 12px; border-radius: 20px; margin: 4px 0 8px;
-  background: var(--sky); color: #2b2118; overflow: hidden; min-height: 92px;
-}
-.rp-stage-decor { position: absolute; right: -6px; bottom: -14px; font-size: 76px; opacity: .3; }
-.rp-stage-npc { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; font-size: 32px; background: rgba(255, 255, 255, .7); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
-.rp-stage-text { display: flex; flex-direction: column; position: relative; }
-.rp-stage-text .hz { font-size: 20px; }
-.rp-stage-text .py { font-weight: 500; }
-.rp-stage-text small { opacity: .75; }
-.rp-stage .t1, .rp-stage .t2, .rp-stage .t3, .rp-stage .t4, .rp-stage .t5 { color: inherit; }
-.rp-fr-toggle { color: #2b2118; }
-.rp-fr-toggle { position: absolute; top: 8px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.75); }
 .rp-intro { margin: 0 0 10px; font-style: italic; }
 .rp-chat { display: flex; flex-direction: column; gap: 10px; }
 .rp-line { display: flex; align-items: flex-end; gap: 8px; }
 .rp-line.me { flex-direction: row-reverse; }
 .rp-line.me .bubble { border-bottom-right-radius: 6px; background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
 .rp-line.npc .bubble { border-bottom-left-radius: 6px; }
-.rp-line.wrong .bubble { opacity: .6; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--t2) 60%, transparent); }
-.rp-line.fresh { animation: rpIn .35s ease both; }
-@keyframes rpIn { from { opacity: 0; transform: translateY(8px); } }
 .rp-face { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; background: var(--surface-2); }
+.rp-face svg.art { width: 1.25em; height: 1.25em; }
 .rp-reveal { padding: 2px 0; }
 .rp-note, .rp-oops { font-size: 13px; padding: 8px 12px; border-radius: 12px; margin: 0 6px; }
 .rp-note { background: var(--surface-2); color: color-mix(in srgb, var(--ink) 80%, var(--bg)); }
@@ -2149,7 +2134,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .avatar-emoji svg.art { width: 1.05em; height: 1.05em; }
 .set-ico svg.art { width: 1.1em; height: 1.1em; }
 .avatar-emoji svg.art { width: 1.25em; height: 1.25em; }
-.rp-face svg.art, .rp-stage-npc svg.art { width: 1.25em; height: 1.25em; }
 
 /* Aides : indice, nouveau mot, pinyin dans les jeux */
 .hint-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -4px 2px 10px; min-height: 28px; }
@@ -5235,3 +5219,63 @@ body { font-synthesis-weight: none; }
 body:has(.sheet.open) #view .pantin pt-g { animation-play-state: paused; } /* cachée derrière la fiche floutée */
 body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardin et le village couvrent tout l'écran */
 @media (prefers-reduced-motion: reduce) { .pantin pt-g, .pantin-svg .pg { animation: none !important; } }
+
+/* ---------- Le théâtre des dialogues (js/theatre.js) : le décor peint, les deux personnages, le panneau du bas ---------- */
+.th { position: fixed; inset: 0; margin: 0; z-index: 38; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: #1d120e; animation: thOuvre .45s ease both; --l: min(100vw, 78vh); }
+.th-ouvert, .th-ouvert body { overflow: hidden; }
+.th-vue { position: relative; overflow: hidden; min-height: 0; }
+.th-cadre { position: absolute; bottom: 0; left: 50%; width: var(--l); aspect-ratio: 390 / 720; transform: translateX(-50%); }
+.th-plan { position: absolute; inset: 0; width: 100%; height: 100%; }
+.th-acteur { position: absolute; bottom: calc(var(--l) * .085); left: 26%; width: 0; font-size: calc(var(--l) * .46); }
+.th-acteur.d { left: 74%; }
+.th-corps { width: 1em; height: 1em; margin-left: -.5em; line-height: 0; transform-origin: 50% 94%; transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.th-corps .bao-fig, .th-corps .bao-3d { display: block; width: 1em; height: 1em; }
+.th-tenue { position: absolute; }
+/* Il parle : il s'avance un peu, sa bouche s'ouvre et se ferme, une main accompagne les mots ; l'autre écoute */
+.th-acteur.parle { z-index: 1; }
+.th-acteur.parle .th-corps { transform: scale(1.045); }
+.th .s-dit, .th :is(.s-gene, .s-b1, .s-b2) { visibility: hidden; }
+.th .parle .s-dit { visibility: visible; }
+.th .parle .s-tait, .th .parle .p-bouche:not(.s-b1, .s-b2), .th .gene :is(.p-sourcils, .p-bouche):not(.s-gene, .s-b1, .s-b2) { visibility: hidden; }
+.th .gene .p-sourcils.s-gene, .th .gene:not(.parle) .p-bouche.s-gene { visibility: visible; }
+.th .parle .s-b1 { animation: thBouche1 1.12s step-end infinite; }
+.th .parle .s-b2 { animation: thBouche2 1.12s step-end infinite; }
+.th .parle .p-bouche.s-b1 { visibility: visible; }
+.th .parle .p-geste { animation: thGeste 1.9s ease-in-out infinite; }
+@keyframes thBouche1 { 0%, 24%, 52%, 71%, 90% { visibility: visible; } 12%, 38%, 62%, 82% { visibility: hidden; } }
+@keyframes thBouche2 { 0%, 24%, 52%, 71%, 90% { visibility: hidden; } 12%, 38%, 62%, 82% { visibility: visible; } }
+@keyframes thGeste { 0%, 100% { transform: var(--p) rotate(16deg); } 30% { transform: var(--p) rotate(4deg); } 62% { transform: var(--p) rotate(22deg); } }
+@keyframes thOuvre { from { opacity: 0; } }
+.th-haut { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 26px; color: #fff; background: linear-gradient(rgba(22, 10, 8, .72), rgba(22, 10, 8, .5) 60%, transparent); }
+.th-haut .ghost-x { color: #fff; flex: none; }
+.th-haut div { flex: 1; min-width: 0; line-height: 1.25; }
+.th-haut b, .th-haut small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.th-haut small { opacity: .85; }
+.th-haut .chip { flex: none; }
+.th-haut .chip:not(.on) { color: #fff; background: rgba(22, 10, 8, .55); border-color: rgba(255, 255, 255, .45); box-shadow: none; }
+.th-bulle { position: absolute; z-index: 2; bottom: calc(var(--l) * .59); left: 50%; width: max-content; min-width: 150px; max-width: min(calc(100% - 28px), 460px); max-height: calc(100% - var(--l) * .59 - env(safe-area-inset-top) - 62px); overflow-y: auto; padding: 10px 14px; border-radius: 18px; color: var(--ink); background: var(--surface); box-shadow: 0 6px 22px rgba(20, 8, 4, .38); transform: translateX(-50%); animation: thBulle .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.th-bulle .bubble-zh .hz { font-size: 23px; line-height: 1.35; }
+.th-bulle.g { border-bottom-left-radius: 5px; transform-origin: 0 100%; }
+.th-bulle.d { border-bottom-right-radius: 5px; transform-origin: 100% 100%; }
+@keyframes thBulle { from { opacity: 0; transform: translateX(-50%) scale(.86); } }
+.th-panneau { position: relative; z-index: 3; height: 45vh; height: 45dvh; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px calc(env(safe-area-inset-bottom) + 14px); border-radius: 20px 20px 0 0; margin-top: -16px; background: var(--bg); box-shadow: 0 -6px 24px rgba(20, 8, 4, .35); }
+/* Un dialogue à regarder : presque tout l'écran pour le décor */
+.th-film .th-panneau { height: auto; }
+.th-film .th-cadre { width: max(var(--l), (100vh - 110px) * .5417); transform-origin: 50% 100%; animation: thCamera 5s .3s cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes thCamera { from { transform: translateX(-50%); } to { transform: translateX(-50%) scale(1.12); } }
+.th-film .th-bulle { bottom: calc(var(--l) * .66); max-height: none; }
+.th-panneau > * { max-width: 560px; margin-left: auto; margin-right: auto; }
+.th-panneau .rp-choices { margin-top: 8px; }
+.th-panneau .rp-choice { padding: 9px 14px; }
+.th-panneau :is(.rp-note, .rp-oops) { margin-bottom: 10px; }
+.th-panneau .rp-end { text-align: center; margin-top: 0; }
+/* L'affiche qui ouvre la scène (unité, fiche, dialogue à lire) */
+.th-affiche { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; margin: 10px 0; padding: 12px; border: 0; border-radius: 16px; text-align: left; color: #fff; background: #3a241a 50% 52% / cover; box-shadow: inset 0 0 0 200px rgba(28, 12, 8, .42), 0 2px 0 var(--line); text-shadow: 0 1px 5px rgba(0, 0, 0, .7); cursor: pointer; }
+.th-affiche b, .th-affiche small { display: block; }
+.th-ecoute { margin: 16px 0; }
+.th-boutons { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
+.th-boutons [disabled] { opacity: .3; }
+.th-suiv .ic { transform: scaleX(-1); }
+.th-fil { height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.th-fil i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transition: width .4s; }
+@media (prefers-reduced-motion: reduce) { .th, .th-bulle, .th-film .th-cadre, .th .p-geste { animation: none !important; } .th-corps { transition: none; } }

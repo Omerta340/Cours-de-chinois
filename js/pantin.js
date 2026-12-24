@@ -96,6 +96,10 @@ export const VILLAGE = {
   // le chat des rues, à quatre pattes : la tête et la queue du chat, plus petites, sur son corps
   minou: [['p-decal', 48, 80, [-15, -21, 0, 1, 0.7], queueG], ...[[-17, ''], [15, ' m2']].map(([x, c]) => [`p-pas${c}`, 48, 72, [x, -1], '@patte']), '@corps', ...[[-12, ' m2'], [20, '']].map(([x, c]) => [`p-pas${c}`, 48, 72, [x, 0], '@patte']), ['p-decal', 48, 54, [25, -2, 0, 1, 0.62], tete(ouverts(0, 1.4, 0), 'haut', 'coin')]],
 };
+// Au théâtre des dialogues (js/theatre.js) : il regarde l'autre (dx), écoute mains jointes, parle en ouvrant la bouche et une main (classe .parle), se trouble (.gene)
+const acteur = dx => civil({ bras: [['p-mains s-tait', 48, 60, 0, 'bras-salut'], ['p-pend s-dit', 31, 53, 0, 'pendant-g']],
+  tete: tete(ouverts(0, dx, 0.3), 'haut', 'sourire', 0, ['p-sourcils s-gene', 48, 33, 0, 'inquiet'], ['p-bouche s-gene', 48, 47, 0, 'ondule'], ['p-bouche s-b1', 48, 47, 0, 'joie'], ['p-bouche s-b2', 48, 47, 0, 'rond']), devant: [['p-geste s-dit', 63, 55, 0, 'leve-d']] });
+Object.assign(VILLAGE, { 'scene-g': acteur(1.7), 'scene-d': acteur(-1.7) });
 // Leurs objets peints (art/village/<nom>.webp) : le cadre de chacun dans le carré de 96 × 96
 export const OBJETS = { tablier: [24, 48, 48, 38], toque: [22, -20, 52, 40], casquette: [22, -8, 52, 32], groom: [28, -4, 40, 26], parapluie: [14, -46, 104, 114], corps: [14, 48, 70, 32], patte: [40, 64, 16, 30], carapace: [6, 38, 84, 52] };
 // La silhouette de chaque animal : largeur et hauteur (pieds fixes au sol), pour les reconnaître même en ombre

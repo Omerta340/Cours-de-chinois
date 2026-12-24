@@ -1,4 +1,5 @@
 // Lecture : mini-histoires écrites avec les mots déjà appris. On touche un mot pour voir son sens.
+import { afficheHTML } from '../theatre.js';
 import { baoFin } from '../bao-fin.js';
 import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, SPEAKERS, isNew, newTag } from '../data.js';
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
@@ -170,6 +171,7 @@ function readerHTML(st) {
     </div>
     ${opts.ear ? `<p class="muted small">${st.hsk ? tx('Le texte est caché : écoutez le dialogue, puis répondez aux questions.') : tx('Le texte est caché : écoutez l’histoire, puis répondez aux questions.')}</p>` : ''}
     ${st.img ? recitVif(st.img, 'feuil-img') : ''}
+    ${afficheHTML(st.id)}
     <div class="story-paper">${lines}</div>
     <h3 class="section-title">${tx('Avez-vous compris ?')}</h3>
     <div class="story-quiz">${questions}</div>

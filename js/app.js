@@ -26,6 +26,7 @@ import { refreshUnlocks } from './game.js';
 import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
+import { theatreActions, fermeTheatre } from './theatre.js';
 import { viewTexte, texteActions } from './views/texte.js';
 import { viewCauser, causerActions } from './views/causer.js';
 import { viewVirelangues, vireActions } from './views/virelangues.js';
@@ -226,7 +227,7 @@ const ACTIONS = {
   ...partageActions,
   ...reportActions,
   ...onboardingActions,
-  ...roleActions,
+  ...roleActions, ...theatreActions,
   ...texteActions,
   ...causerActions,
   ...vireActions,
@@ -290,14 +291,15 @@ document.addEventListener('change', e => {
   if (e.target.dataset.input === 'acct-file') readKeyFile(e.target);
 });
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.querySelector('.th')) fermeTheatre(); else closeSheet(); } });
 
 // Retour du téléphone (geste ou bouton) : ferme la fiche ou le jeu, ou fait comme la flèche du haut ; l'app ne se ferme pas par accident
 history.replaceState({ zw: 0 }, '');
 history.pushState({ zw: 1 }, '');
 window.addEventListener('popstate', () => {
   history.pushState({ zw: 1 }, '');
-  if ($('#sheet').classList.contains('open')) closeSheet();
+  if ($('.th')) fermeTheatre();
+  else if ($('#sheet').classList.contains('open')) closeSheet();
   else if (state.game && state.tab === 'quiz') ACTIONS['game-quit']();
   else $('.back-btn')?.click();
 });
@@ -311,12 +313,12 @@ let touchX = 0, touchY = 0;
 document.addEventListener('touchstart', e => { touchX = e.touches[0]?.clientX ?? 0; touchY = e.touches[0]?.clientY ?? 0; }, { passive: true });
 document.addEventListener('touchmove', e => {
   if (e.touches.length > 1) { e.preventDefault(); return; } // deux doigts : pas de zoom
-  if (!document.documentElement.classList.contains('sheet-open')) return;
+  if (!document.documentElement.matches('.sheet-open, .th-ouvert')) return;
   const t = e.touches[0];
   if (!t) return;
   const dx = t.clientX - touchX, dy = t.clientY - touchY;
   if (e.target.closest?.('input[type="range"]') || Math.abs(dx) > Math.abs(dy)) return; // curseurs et listes horizontales
-  const panel = e.target.closest?.('.sheet-panel');
+  const panel = e.target.closest?.('.sheet-panel, .th-panneau');
   if (!panel) { e.preventDefault(); return; }
   const atTop = panel.scrollTop <= 0;
   const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;

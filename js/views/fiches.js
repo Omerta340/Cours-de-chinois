@@ -1,4 +1,5 @@
 // Fiches de révision (Apprendre › Mots et règles) : un résumé de chaque unité terminée, des tons et des mots déjà vus.
+import { afficheHTML, textesDits } from '../theatre.js';
 import { LESSONS, lessonWords, THEMES, WORDS, DIALOGUES, GRAMMAR, TONES, SANDHI, SOUNDS } from '../data.js';
 import { themeSeal, esc, icon, sayBtn, hz, showHz, shuffle, toast, contourSVG, pinyinHTML, state, rerender } from '../core.js';
 import { isLessonDone, isMastered, isSeen, levelOf } from '../store.js';
@@ -9,7 +10,7 @@ import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
 
 // Écoute seule : tout le dialogue de l'unité (les 4 premières lignes sont affichées sur la fiche)
-listenSource('dialogue', id => ({ texts: (DIALOGUES[id]?.lines || []).map(l => l[1]), row: (DIALOGUES[id]?.lines || []).map((_, i) => i), rows: '.fiche-line' }));
+listenSource('dialogue', id => ({ texts: textesDits(id), row: (DIALOGUES[id]?.lines || []).map((_, i) => i), rows: '.fiche-line' }));
 
 // Remplace chaque suite de caractères chinois par sa version affichée (simplifiée ou traditionnelle)
 const hzText = str => esc(str).replace(/\p{Script=Han}+/gu, run => `<span class="hz">${showHz(run)}</span>`);
@@ -104,9 +105,10 @@ function lessonFiche(l) {
       <p class="legend small muted no-print"><i class="m"></i> ${tx('maîtrisé')} <i class="s"></i> ${tx('en cours')} <i></i> ${tx('pas encore vu · touchez un mot pour le détail')}</p>
 
       ${lines.length ? `<h3 class="fiche-h"><span class="hz">对话</span> ${tx('Phrases clés')}</h3>
+      ${afficheHTML(l.dialogue)}
       <div class="no-print">${listenHTML(`dialogue:${l.dialogue}`, tx('Écouter tout le dialogue'))}</div>
-      <div class="fiche-lines">${lines.map(([, h, py, fr]) => `
-        <div class="fiche-line"><div><span class="hz">${hz(h, py)}</span><br>${pinyinHTML(py)}<br><span class="muted small">${esc(fr)}</span></div>${sayBtn(h)}</div>`).join('')}</div>` : ''}
+      <div class="fiche-lines">${lines.map(([, h, py, fr], i) => `
+        <div class="fiche-line"><div><span class="hz">${hz(h, py)}</span><br>${pinyinHTML(py)}<br><span class="muted small">${esc(fr)}</span></div>${sayBtn(textesDits(l.dialogue)[i])}</div>`).join('')}</div>` : ''}
 
       ${(l.grammar || []).length ? `<h3 class="fiche-h"><span class="hz">语法</span> ${tx('Grammaire')}</h3>${l.grammar.map(grammarBlock).join('')}` : ''}
     </div>

@@ -1,4 +1,5 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
+import { afficheHTML } from '../theatre.js';
 import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, closeSheet, toast, art, sealOf, load, save } from '../core.js';
 import { tonesOf } from '../pinyin.js';
@@ -473,6 +474,7 @@ function unitHTML(u, next) {
         <div class="unit-body">
           <p class="small muted">${esc(u.intro)}</p>
           ${[0, 1, 2, 3].map(p => partRowHTML(u, p, next && next.u === u && next.p === p)).join('')}
+          ${afficheHTML(u.dialogue)}
         </div>` : ''}
     </div>`;
 }

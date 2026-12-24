@@ -1609,8 +1609,6 @@ export default {
   "Phrases à retenir": "Frases para recordar",
   "Scène suivante : {titre}": "Siguiente escena: {titre}",
   "Toute la journée": "Todo el día",
-  "Retour à la journée": "Volver al día",
-  "Traductions": "Traducciones",
   "depuis le {date}": "desde el {date}",
   "du {debut} au {fin}": "del {debut} al {fin}",
   "{n} mot appris|{n} mots appris": "{n} palabra aprendida|{n} palabras aprendidas",
@@ -4320,4 +4318,9 @@ export default {
   "Vos mots, la liste du professeur collée d’un coup, ou celle d’un ami.": "Tus palabras, la lista del profesor pegada de una vez o la de un amigo.",
   "Vos propres listes": "Tus propias listas",
   "{n} mot ajouté|{n} mots ajoutés": "{n} palabra añadida|{n} palabras añadidas",
+  "Fin de la scène": "Fin de la escena",
+  "Pause": "Pausa",
+  "Phrase précédente": "Frase anterior",
+  "Phrase suivante": "Frase siguiente",
+  "Voir la scène": "Ver la escena",
 };

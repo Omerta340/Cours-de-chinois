@@ -418,6 +418,19 @@ await test('série HSK 3 à 6 : 15 mots par unité, deux phrases par partie, pin
   }
 });
 
+await test('dialogues vivants : chaque voix a son fichier et sa réplique, chaque scène son décor', async () => {
+  const fs = await import('node:fs'), { OU, textesDits, afficheHTML } = await import('../js/theatre.js');
+  const { HAS_VOIX } = await import('../js/audio-index.js'), { DIALOGUES } = await import('../js/data.js'), { SCENES } = await import('../js/scenes.js'), { DIALOGUES_HSK } = await import('../js/cours.js');
+  const la = f => fs.existsSync(new URL('../' + f, import.meta.url)), code = fs.readFileSync(new URL('../js/theatre.js', import.meta.url), 'utf8'), devant = code.match(/DEVANT = new Set\('([^']+)'/)[1].split(' ');
+  const voix = [...HAS_VOIX].filter(t => t.includes('@')), dites = Object.keys(DIALOGUES).flatMap(textesDits), pnj = SCENES.flatMap(s => Object.values(s.nodes).flatMap(n => [n.say, ...(n.choices || []).map(c => c.reply)].filter(Boolean).map(l => l[0])));
+  assert.ok(voix.length > 100);
+  for (const t of voix) { assert.ok(la(`voix/${t}.mp3`), t); assert.ok(dites.includes(t) || pnj.includes(t.split('@')[1]), `${t} : plus jamais dit`); }
+  const lieux = [...SCENES.map(s => s.id), ...Object.keys(DIALOGUES).map(id => OU[id]), ...DIALOGUES_HSK.map(d => OU[d.id])];
+  assert.ok(lieux.every(Boolean), 'un dialogue sans décor');
+  for (const l of new Set(lieux)) assert.ok(la(`art/decors/${l}.webp`) && devant.includes(l) === la(`art/decors/${l}-devant.webp`), l);
+  assert.match(afficheHTML('metro'), /scene-voir/);
+});
+
 await test('téléchargement du voyage : le poids annoncé est le vrai (à 10 % près)', async () => {
   const fs = await import('node:fs'), dir = new URL('../', import.meta.url);
   const mo = ['audio', 'voix', 'strokes'].reduce((t, d) => t + fs.readdirSync(new URL(d, dir)).reduce((n, f) => n + fs.statSync(new URL(`${d}/${encodeURIComponent(f)}`, dir)).size, 0), 0) / 1e6;

@@ -1609,8 +1609,6 @@ export default {
   "Phrases à retenir": "Sätze zum Merken",
   "Scène suivante : {titre}": "Nächste Szene: {titre}",
   "Toute la journée": "Der ganze Tag",
-  "Retour à la journée": "Zurück zum Tag",
-  "Traductions": "Übersetzungen",
   "depuis le {date}": "seit dem {date}",
   "du {debut} au {fin}": "vom {debut} bis {fin}",
   "{n} mot appris|{n} mots appris": "{n} Wort gelernt|{n} Wörter gelernt",
@@ -4320,4 +4318,9 @@ export default {
   "Vos mots, la liste du professeur collée d’un coup, ou celle d’un ami.": "Deine Wörter, die Liste des Lehrers auf einmal eingefügt oder die eines Freundes.",
   "Vos propres listes": "Deine eigenen Listen",
   "{n} mot ajouté|{n} mots ajoutés": "{n} Wort hinzugefügt|{n} Wörter hinzugefügt",
+  "Fin de la scène": "Ende der Szene",
+  "Pause": "Pause",
+  "Phrase précédente": "Vorheriger Satz",
+  "Phrase suivante": "Nächster Satz",
+  "Voir la scène": "Szene ansehen",
 };

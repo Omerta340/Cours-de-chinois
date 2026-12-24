@@ -1609,8 +1609,6 @@ export default {
   "Phrases à retenir": "Phrases to remember",
   "Scène suivante : {titre}": "Next scene: {titre}",
   "Toute la journée": "The whole day",
-  "Retour à la journée": "Back to the day",
-  "Traductions": "Translations",
   "depuis le {date}": "since {date}",
   "du {debut} au {fin}": "from {debut} to {fin}",
   "{n} mot appris|{n} mots appris": "{n} word learned|{n} words learned",
@@ -4320,4 +4318,9 @@ export default {
   "Vos mots, la liste du professeur collée d’un coup, ou celle d’un ami.": "Your words, your teacher’s list pasted in one go, or a friend’s.",
   "Vos propres listes": "Your own lists",
   "{n} mot ajouté|{n} mots ajoutés": "{n} word added|{n} words added",
+  "Fin de la scène": "End of the scene",
+  "Pause": "Pause",
+  "Phrase précédente": "Previous sentence",
+  "Phrase suivante": "Next sentence",
+  "Voir la scène": "Watch the scene",
 };

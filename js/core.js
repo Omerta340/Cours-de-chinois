@@ -141,6 +141,7 @@ function utter(text, rate) {
 
 let warnedVoice = false;
 function speakTTS(text, rate) {
+  text = text.replace(/^\w+@/, ''); // la voix d'un personnage (js/theatre.js) : l'iPhone ne lit que la phrase
   if (!('speechSynthesis' in window)) { toast(tx('La synthèse vocale n’est pas disponible sur cet appareil.')); return; }
   if (!zhVoice) pickVoice();
   if (!zhVoice && !warnedVoice && speechSynthesis.getVoices().length) {
@@ -169,7 +170,7 @@ export function speakThen(text, cb) {
   chain++;
   let called = false;
   const done = () => { if (!called) { called = true; cb(); } };
-  setTimeout(done, 1500 + text.length * 700 / settings.rate);
+  setTimeout(done, 1500 + text.split('@').pop().length * 700 / settings.rate); // « perso@phrase »
   if (hasRecording(text)) { playRecording(text, false, () => setTimeout(done, 200)); return; }
   if (!('speechSynthesis' in window)) { done(); return; }
   player.pause();

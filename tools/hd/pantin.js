@@ -540,9 +540,9 @@ const PEINS = {
       alb: q => { for (let r = 0; r < 6; r++) for (let i = -5; i < 6; i++) { const x = 48 + i * 13 + (r % 2) * 6.5, y = 42 + r * 9; plein(q, `M${x} ${y - 3.6}l4 2v3.5l-4 2l-4-2v-3.5z`, '#c0a850', 2, 0.55); ligne(q, `M${x} ${y - 6}l6.5 3v6l-6.5 3l-6.5-3v-6z`, 0.5, '#2a3416', 0, 0.8); } ligne(q, D, 3, '#d8c070', 1, 0.6); } });
   },
 };
-export function objet(nom, k) {
-  const [x, y, l, h] = CADRES_OBJETS[nom], t = new Peintre([x, y, l, h], 8); PEINS[nom](t, k);
-  const c = document.createElement('canvas'); c.width = l * 3; c.height = h * 3; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(t.c, 0, 0, c.width, c.height); return c;
+export function objet(nom, k, s = 3) {
+  const [x, y, l, h] = CADRES_OBJETS[nom], t = new Peintre([x, y, l, h], Math.max(8, s * 2)); PEINS[nom](t, k);
+  const c = document.createElement('canvas'); c.width = l * s; c.height = h * s; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(t.c, 0, 0, c.width, c.height); return c;
 }
 
 /* ---------- Planche et poses entières ---------- */
