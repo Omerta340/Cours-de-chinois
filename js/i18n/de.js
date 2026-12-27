@@ -4319,9 +4319,9 @@ export default {
   "Chaque personnage a sa voix, dans un décor peint qui s’entend.": "Jede Figur hat ihre eigene Stimme, in einer gemalten Kulisse, die man hören kann.",
   "Le grand rouleau": "Die große Bildrolle",
   "Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.": "Deine Lektionen sind eine Landschaft: Bao wandert hindurch, und sie bekommt Farbe.",
-  "De vrais instruments": "Echte Instrumente",
-  "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, Erhu, Bambusflöte: Alle 17 Musikstücke wurden neu eingespielt.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Musik, bearbeitete Töne: Guzheng von Pufermufin (CC0), Erhu von Zehao Wang und Jingru Li (CC BY 4.0), Dizi von Hsien Han Ng, Yi Xian Tan, Teck Seng Ng und Jer-Ming Chen (CC BY 4.0); andere Instrumente: Fluid R3, © 2000-2008 Frank Wen (MIT).",
-  "Des lieux à toucher": "Orte zum Antippen",
-  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "Ein Schulhof, ein Markt und Baos Haus ersetzen die Listen.",
+  "Des lieux qui vivent": "Lebendige Orte",
+  "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Tippe auf den Gong, die Truhe oder die Glocken: Jeder Gegenstand reagiert.",
+  "Glissez d’un écran à l’autre": "Wische von Seite zu Seite",
+  "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Ein Wisch nach links oder rechts öffnet die Nachbarseite.",
 };

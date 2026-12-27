@@ -4319,9 +4319,9 @@ export default {
   "Chaque personnage a sa voix, dans un décor peint qui s’entend.": "Cada personaje tiene su voz, en un decorado pintado que también se oye.",
   "Le grand rouleau": "El gran rollo",
   "Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.": "Tus lecciones son un paisaje: Bao lo recorre y va tomando color.",
-  "De vrais instruments": "Instrumentos de verdad",
-  "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, erhu, flauta de bambú: las 17 músicas se han vuelto a tocar.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Música, notas retocadas: guzheng de Pufermufin (CC0), erhu de Zehao Wang y Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng y Jer-Ming Chen (CC BY 4.0); otros instrumentos: Fluid R3, © 2000-2008 Frank Wen (MIT).",
-  "Des lieux à toucher": "Lugares que tocar",
-  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "Un patio de escuela, un mercado y la casa de Bao sustituyen las listas.",
+  "Des lieux qui vivent": "Lugares llenos de vida",
+  "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Toca el gong, el cofre o las campanas: cada objeto reacciona.",
+  "Glissez d’un écran à l’autre": "Desliza de una pantalla a otra",
+  "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Desliza a la izquierda o a la derecha para abrir la pantalla vecina.",
 };

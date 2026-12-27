@@ -3,12 +3,12 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 3;
+const N = 4;
 const NEUF = [
-  ['maison', tx('Des lieux à toucher'), tx('Une cour d’école, un marché et la maison de Bao remplacent les listes.'), 'data-act="tab" data-tab="quiz"'],
+  ['maison', tx('Des lieux qui vivent'), tx('Touchez le gong, le coffre ou les cloches : chaque objet réagit.'), 'data-act="tab" data-tab="quiz"'],
+  ['doigt', tx('Glissez d’un écran à l’autre'), tx('Un doigt vers la gauche ou la droite ouvre l’écran voisin.'), 'data-act="tab" data-tab="explorer"'],
   ['opera', tx('Des dialogues vivants'), tx('Chaque personnage a sa voix, dans un décor peint qui s’entend.'), 'data-act="scene-voir" data-id="metro"'],
   ['rouleau', tx('Le grand rouleau'), tx('Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.'), 'data-act="tab" data-tab="apprendre"'],
-  ['musique', tx('De vrais instruments'), tx('Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.'), 'data-act="shop-open" data-rayon="musiques"'],
 ];
 const vu = () => save('neuf', N);
 // Personne qui débute : tout est nouveau pour elle, rien à annoncer

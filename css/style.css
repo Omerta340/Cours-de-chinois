@@ -877,7 +877,7 @@ body::before {
 
 /* Titres de section marqués d'un petit sceau */
 .section-title::before {
-  content: ""; width: 10px; height: 10px; flex: none; border-radius: 2px; background: var(--accent);
+  content: ""; width: 9px; height: 9px; flex: none; border-radius: 2px; background: var(--accent);
   transform: rotate(45deg); box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .section-title:has(.step)::before { display: none; }
@@ -2724,10 +2724,6 @@ body::before { display: none; }
 
 /* Titres de section : un sceau rouge (印章) */
 .section-title { font-family: var(--title-font); letter-spacing: .01em; }
-.section-title::before {
-  width: 13px; height: 13px; border-radius: 2px; transform: rotate(-6deg);
-  background: var(--accent); box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 55%, var(--accent)), 0 1px 2px rgba(90, 20, 10, .25);
-}
 
 /* Boutons : rouge vermillon comme un sceau, papier pour les secondaires */
 .btn:not(.ghost):not(.again):not(.know):not(.danger) {
@@ -3820,19 +3816,19 @@ button.mascot-panda:active { transform: scale(.94); }
   --v-teal-a: #3cb5a8; --v-teal-b: #155c57;
   --v-rose-a: #ff9cc2; --v-rose-b: #f0508e;
   --accent: #e5412a; --accent-soft: #ffe3d9; --gold: #e0a02e; --ok: #34a853;
-  --bg: #f4f8f1; --surface: #ffffff; --surface-2: #eaf1e6; --line: #dfe9d8;
+  --bg: #faf3e2; --surface: #fffbf1; --surface-2: #f3e8cf; --line: #e2d0a6;
   --shadow: 0 1px 2px rgba(30, 70, 40, .08), 0 10px 24px -8px rgba(30, 90, 60, .22);
   --radius: 20px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #101a1c; --surface: #1a282b; --surface-2: #233438; --line: #2c4146;
+    --bg: #17120d; --surface: #2a2219; --surface-2: #372d21; --line: #4d3f2c;
     --accent: #ff6a45; --accent-soft: #3a2420; --gold: #f0bb55; --ok: #5fd68a;
     --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #101a1c; --surface: #1a282b; --surface-2: #233438; --line: #2c4146;
+  --bg: #17120d; --surface: #2a2219; --surface-2: #372d21; --line: #4d3f2c;
   --accent: #ff6a45; --accent-soft: #3a2420; --gold: #f0bb55; --ok: #5fd68a;
   --soie: #2a2119; --soie-fil: rgba(255, 226, 170, .05); --soie-encre: #cdb994; --v-ciel-a: #1b3d70; --v-ciel-b: #27598f; --v-ciel-c: #3a6c8a;
 }
@@ -3875,11 +3871,7 @@ body {
   border: 1px solid color-mix(in srgb, var(--v-ciel-a) 40%, var(--line));
 }
 .section-title { font-family: var(--title-font); }
-.section-title::before {
-  content: ""; width: 6px; height: 1.1em; border-radius: 3px; flex: none;
-  background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b));
-}
-.eyebrow { color: var(--v-rouge-b); }
+.eyebrow { color: color-mix(in srgb, var(--accent) 78%, var(--ink)); }
 
 /* Boutons « laqués » : dégradé et relief, ils s'enfoncent au toucher */
 .btn {
@@ -3935,21 +3927,6 @@ body {
 
 /* ---- Écran par écran ---- */
 
-/* Jouer : chaque tuile prend une couleur du jardin */
-.game-tile { border: 0; box-shadow: 0 4px 0 color-mix(in srgb, var(--tile-b, var(--line)) 55%, transparent), var(--shadow); }
-.game-tile::after { background: radial-gradient(circle, rgba(255,255,255,.65), transparent 70%); opacity: .9; width: 110px; height: 110px; }
-.game-tile:nth-child(6n+1) { --tile-a: #ffe9d6; --tile-b: #ff6a45; }
-.game-tile:nth-child(6n+2) { --tile-a: #dff4ff; --tile-b: #26c6f0; }
-.game-tile:nth-child(6n+3) { --tile-a: #e6f8d8; --tile-b: #5cba4f; }
-.game-tile:nth-child(6n+4) { --tile-a: #fff2c4; --tile-b: #e9a92c; }
-.game-tile:nth-child(6n+5) { --tile-a: #ffe0ee; --tile-b: #f0508e; }
-.game-tile:nth-child(6n) { --tile-a: #d9f3ef; --tile-b: #2a8f86; }
-.game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-a, var(--surface)) 100%, var(--surface)), var(--surface) 95%); }
-.game-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--tile-b, var(--line)) 55%, transparent), var(--shadow); }
-.game-tile b { color: color-mix(in srgb, var(--tile-b, var(--ink)) 45%, var(--ink)); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-b, #444) 22%, var(--surface)), var(--surface) 95%); } }
-:root[data-theme="dark"] .game-tile { background: linear-gradient(160deg, color-mix(in srgb, var(--tile-b, #444) 22%, var(--surface)), var(--surface) 95%); }
-
 /* Apprendre : sceaux de leçon et unités en couleurs */
 .lesson-seal { border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.12); }
 .lesson-row.done .lesson-seal { background: linear-gradient(180deg, var(--v-vert-a), var(--v-vert-b)); box-shadow: 0 3px 0 #2a7a30; }
@@ -3989,9 +3966,7 @@ body {
 .garden-card { border-radius: 26px; padding: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--v-ciel-b) 45%, var(--surface)), var(--surface)); }
 .garden-card::before { display: none; }
 .garden-scroll, .garden-svg { border-radius: 18px; box-shadow: 0 0 0 2px #fff, 0 6px 16px -6px rgba(20, 70, 60, .4); }
-.garden-head b { color: var(--v-teal-b); }
 .review-card { background: linear-gradient(135deg, color-mix(in srgb, var(--v-or-a) 38%, var(--surface)), var(--surface) 70%); }
-.review-card h3 { color: color-mix(in srgb, var(--v-rouge-b) 70%, var(--ink)); }
 .challenges { background: linear-gradient(160deg, color-mix(in srgb, var(--v-vert-a) 18%, var(--surface)), var(--surface) 70%); }
 .challenge-check { border-radius: 50%; }
 .streak-card { background: linear-gradient(160deg, color-mix(in srgb, var(--v-rose-a) 20%, var(--surface)), var(--surface) 70%); }
@@ -4003,7 +3978,7 @@ body {
 .settings .set-card, .settings .set-profile { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 3px 0 var(--line), var(--shadow); }
 .set-seal, .set-hero-seal { background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); box-shadow: 0 2px 0 #8f1f1a, inset 0 1px 0 rgba(255,255,255,.4); }
 .set-val { background: color-mix(in srgb, var(--v-or-a) 40%, var(--surface)); color: #6a4a00; }
-.set-title { color: var(--v-teal-b); }
+.set-title { color: var(--ink); }
 .set-pick { border-radius: 18px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .set-title { color: var(--v-teal-a); } }
 :root[data-theme="dark"] .set-title { color: var(--v-teal-a); }
@@ -5416,3 +5391,10 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .sheet-open :is(.vie, .v-eclat, .v-petale) { animation-play-state: paused; }
 .calme :is(.vie, .v-eclat, .v-petale) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale { animation: none; } }
+
+/* ---------- Cartes de papier : bord doré, et la question sur un rouleau suspendu ---------- */
+.card, .game-tile, .exam-row, .slim-row { border: 1px solid var(--line); }
+.game-tile { background: var(--surface); }
+.card.prompt { margin: 22px 10px 24px; padding: 28px 18px; border: solid var(--soie); border-width: 0 9px; border-radius: 0; box-shadow: 0 0 0 1px rgba(120, 84, 40, .35), 0 12px 22px -8px rgba(50, 24, 10, .4); overflow: visible; }
+.card.prompt::before, .card.prompt::after { content: ""; display: block; position: absolute; z-index: 1; left: -18px; right: -18px; top: -9px; bottom: auto; width: auto; height: 14px; margin: 0; border: 0; border-radius: 7px; opacity: 1; transform: none; -webkit-mask: none; mask: none; background: linear-gradient(90deg, #e8b84a 0 8px, transparent 9px calc(100% - 9px), #e8b84a calc(100% - 8px)), linear-gradient(#5a2a1a, #a8623a 26%, #cf9560 40%, #7a3a22 70%, #3a180e); box-shadow: 0 3px 6px rgba(50, 24, 10, .4); }
+.card.prompt::after { top: auto; bottom: -9px; }

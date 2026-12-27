@@ -4319,9 +4319,9 @@ export default {
   "Chaque personnage a sa voix, dans un décor peint qui s’entend.": "Each character has a voice of their own, in a painted scene you can hear.",
   "Le grand rouleau": "The great scroll",
   "Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.": "Your lessons are now a landscape: as Bao walks through it, the colours appear.",
-  "De vrais instruments": "Real instruments",
-  "Guzheng, erhu, flûte de bambou : les 17 musiques ont été rejouées.": "Guzheng, erhu, bamboo flute: all 17 pieces have been played again.",
   "Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).": "Music, edited notes: guzheng by Pufermufin (CC0), erhu by Zehao Wang and Jingru Li (CC BY 4.0), dizi by Hsien Han Ng, Yi Xian Tan, Teck Seng Ng and Jer-Ming Chen (CC BY 4.0); other instruments: Fluid R3, © 2000-2008 Frank Wen (MIT).",
-  "Des lieux à toucher": "Places to tap",
-  "Une cour d’école, un marché et la maison de Bao remplacent les listes.": "A schoolyard, a market and Bao’s house replace the lists.",
+  "Des lieux qui vivent": "Places that come alive",
+  "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Tap the gong, the chest or the bells: every object reacts.",
+  "Glissez d’un écran à l’autre": "Swipe between screens",
+  "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Swipe left or right to open the next screen.",
 };

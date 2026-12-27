@@ -13,8 +13,8 @@ module.exports = async (n = 4) => {
   const pages = await Promise.all(Array.from({ length: n }, async () => { const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERREUR', e.message)); await p.goto('https://hd.test/'); await p.evaluate(() => { window.webp = async (c, q) => { const b = await new Promise(r => c.toBlob(r, 'image/webp', q)); return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); }); }; }); return p; }));
   return { b, pages, racine };
 };
-// Les images de art/hd dans la liste des fichiers gardés hors ligne
+// Toutes les images de art/ dans la liste des fichiers gardés hors ligne
 module.exports.indexe = () => {
-  const f = path.join(racine, 'art/index.json'), L = d => fs.readdirSync(path.join(racine, 'art', d)).filter(n => n.endsWith('.webp')).sort().map(n => `${d}/${n}`);
-  fs.writeFileSync(f, JSON.stringify([...JSON.parse(fs.readFileSync(f, 'utf8')).filter(n => !n.startsWith('hd/')), ...L('hd'), ...L('hd/o'), ...L('hd/b')]));
+  const art = path.join(racine, 'art');
+  fs.writeFileSync(path.join(art, 'index.json'), JSON.stringify(fs.readdirSync(art, { recursive: true }).filter(n => n.endsWith('.webp')).sort()));
 };
