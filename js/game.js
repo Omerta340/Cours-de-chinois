@@ -639,7 +639,7 @@ function flush() {
       <div class="reward-card">
         <div class="sparkles" aria-hidden="true">${'<i></i>'.repeat(12)}</div>
         <p class="eyebrow">${[null, tx('Trophée bronze'), tx('Trophée argent'), tx('Trophée or')][item.tier]}</p>
-        <div class="reward-stage"><div class="reward-bao" aria-hidden="true"></div><div class="reward-cup"><span class="troph-cup">${trophyCup(item.tier)}<span class="troph-ic">${art(tr.art)}</span></span></div></div>
+        <div class="reward-stage"><div class="reward-bao" aria-hidden="true"></div><div class="reward-cup"><img src="art/trophees/${tr.id}-${item.tier}.webp" alt=""></div></div>
         <h3>${esc(tr.fr)} <span class="hz-inline">${hz(tr.zh)}</span></h3>
         <p class="small muted">${esc(cap(tr.desc(tr.need[item.tier - 1])))}</p>
         <p class="reward-coins">${coinIcon()} ${tx('+{n} pièces', { n: won })}</p>
@@ -1005,22 +1005,22 @@ const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const GARDEN_SIZE = 68; // éléments du jardin (js/views/jardin.js)
 
 export const TROPHIES = [
-  { id: 'mots', fr: tx('Vocabulaire'), zh: '词汇', art: 'livre', fact: 'words', need: [25, 100, 250], unit: tx('mots maîtrisés'), desc: n => tx('{n} mots maîtrisés', { n }) },
-  { id: 'serie', fr: tx('Assiduité'), zh: '坚持', art: 'flamme', fact: 'streak', need: [7, 30, 100], unit: tx('jours de suite'), desc: n => tx('une série de {n} jours', { n }) },
-  { id: 'lecons', fr: tx('Série#cours'), zh: '课程', art: 'carte', fact: 'lessons', need: [4, 10, ROUTE.length], unit: tx('unités'), desc: n => tx('{n} unités terminées', { n }) },
-  { id: 'reponses', fr: tx('Bonnes réponses'), zh: '答对', art: 'cible', fact: 'correct', need: [100, 500, 2000], unit: tx('bonnes réponses'), desc: n => tx('{n} bonnes réponses', { n }) },
-  { id: 'tons', fr: tx('Oreille musicale'), zh: '声调', art: 'tons', fact: 'tones', need: [50, 300, 1000], unit: tx('tons reconnus'), desc: n => tx('{n} tons reconnus', { n }) },
-  { id: 'pinceau', fr: tx('Calligraphe'), zh: '书法', art: 'pinceau', fact: 'traced', need: [10, 50, 200], unit: tx('caractères tracés'), desc: n => tx('{n} caractères tracés', { n }) },
-  { id: 'brevets', fr: tx('Diplômé'), zh: '证书', art: 'diplome', fact: 'brevets', need: [3, 8, 17], unit: tx('brevets'), desc: n => tx('{n} brevets obtenus', { n }) },
-  { id: 'examens', fr: tx('Examens impériaux'), zh: '科举', art: 'rouleau', fact: 'exams', need: [1, 2, 4], unit: tx('examens'), one: tx('examen'), desc: n => (n === 4 ? tx('les 4 examens impériaux') : tx('{n} examen impérial réussi|{n} examens impériaux réussis', { n })) },
-  { id: 'jeux', fr: tx('Joueur'), zh: '游戏', art: 'mahjong', fact: 'played', need: [10, 50, 200], unit: tx('parties'), desc: n => tx('{n} parties de mini-jeux', { n }) },
-  { id: 'scenes', fr: tx('Comédien'), zh: '演员', art: 'opera', fact: 'scenes', need: [2, 4, SCENES.length], unit: tx('scènes'), desc: n => (n === SCENES.length ? tx('toute « Une journée en Chine »') : tx('{n} scènes du jeu de rôle', { n })) },
-  { id: 'histoires', fr: tx('Lecteur'), zh: '读者', art: 'histoires', fact: 'stories', need: [2, 5, STORIES.length], unit: tx('histoires'), desc: n => (n === STORIES.length ? tx('toutes les histoires') : tx('{n} histoires lues', { n })) },
-  { id: 'voyage', fr: tx('Prêt à partir'), zh: '旅行', art: 'valise', fact: 'phrases', need: [10, 30, PHRASES], unit: tx('phrases de survie'), desc: n => (n === PHRASES ? tx('toutes les phrases de survie') : tx('{n} phrases de survie sues', { n })) },
-  { id: 'fetes', fr: tx('Fêtes chinoises'), zh: '节日', art: 'lanterne', fact: 'fetes', need: [1, 4, 9], unit: tx('fêtes'), one: tx('fête'), desc: n => tx('{n} fête célébrée|{n} fêtes célébrées', { n }) },
-  { id: 'jardin', fr: tx('Jardinier'), zh: '园丁', art: 'jardin', fact: 'garden', need: [5, 20, GARDEN_SIZE], unit: tx('éléments du jardin'), desc: n => (n === GARDEN_SIZE ? tx('le jardin complet') : tx('{n} éléments du jardin', { n })) },
-  { id: 'amis', fr: tx('Amitié'), zh: '友谊', art: 'amis', fact: 'friends', need: [1, 5, 15], unit: tx('amis'), one: tx('ami'), desc: n => tx('{n} ami|{n} amis', { n }) },
-  { id: 'niveau', fr: tx('Grand lettré'), zh: '学者', art: 'etoile', fact: 'level', need: [5, 15, 30], unit: tx('niveaux'), desc: n => tx('niveau {n}', { n }) },
+  { id: 'mots', fr: tx('Vocabulaire'), zh: '词汇', fact: 'words', need: [25, 100, 250], unit: tx('mots maîtrisés'), desc: n => tx('{n} mots maîtrisés', { n }) },
+  { id: 'serie', fr: tx('Assiduité'), zh: '坚持', fact: 'streak', need: [7, 30, 100], unit: tx('jours de suite'), desc: n => tx('une série de {n} jours', { n }) },
+  { id: 'lecons', fr: tx('Série#cours'), zh: '课程', fact: 'lessons', need: [4, 10, ROUTE.length], unit: tx('unités'), desc: n => tx('{n} unités terminées', { n }) },
+  { id: 'reponses', fr: tx('Bonnes réponses'), zh: '答对', fact: 'correct', need: [100, 500, 2000], unit: tx('bonnes réponses'), desc: n => tx('{n} bonnes réponses', { n }) },
+  { id: 'tons', fr: tx('Oreille musicale'), zh: '声调', fact: 'tones', need: [50, 300, 1000], unit: tx('tons reconnus'), desc: n => tx('{n} tons reconnus', { n }) },
+  { id: 'pinceau', fr: tx('Calligraphe'), zh: '书法', fact: 'traced', need: [10, 50, 200], unit: tx('caractères tracés'), desc: n => tx('{n} caractères tracés', { n }) },
+  { id: 'brevets', fr: tx('Diplômé'), zh: '证书', fact: 'brevets', need: [3, 8, 17], unit: tx('brevets'), desc: n => tx('{n} brevets obtenus', { n }) },
+  { id: 'examens', fr: tx('Examens impériaux'), zh: '科举', fact: 'exams', need: [1, 2, 4], unit: tx('examens'), one: tx('examen'), desc: n => (n === 4 ? tx('les 4 examens impériaux') : tx('{n} examen impérial réussi|{n} examens impériaux réussis', { n })) },
+  { id: 'jeux', fr: tx('Joueur'), zh: '游戏', fact: 'played', need: [10, 50, 200], unit: tx('parties'), desc: n => tx('{n} parties de mini-jeux', { n }) },
+  { id: 'scenes', fr: tx('Comédien'), zh: '演员', fact: 'scenes', need: [2, 4, SCENES.length], unit: tx('scènes'), desc: n => (n === SCENES.length ? tx('toute « Une journée en Chine »') : tx('{n} scènes du jeu de rôle', { n })) },
+  { id: 'histoires', fr: tx('Lecteur'), zh: '读者', fact: 'stories', need: [2, 5, STORIES.length], unit: tx('histoires'), desc: n => (n === STORIES.length ? tx('toutes les histoires') : tx('{n} histoires lues', { n })) },
+  { id: 'voyage', fr: tx('Prêt à partir'), zh: '旅行', fact: 'phrases', need: [10, 30, PHRASES], unit: tx('phrases de survie'), desc: n => (n === PHRASES ? tx('toutes les phrases de survie') : tx('{n} phrases de survie sues', { n })) },
+  { id: 'fetes', fr: tx('Fêtes chinoises'), zh: '节日', fact: 'fetes', need: [1, 4, 9], unit: tx('fêtes'), one: tx('fête'), desc: n => tx('{n} fête célébrée|{n} fêtes célébrées', { n }) },
+  { id: 'jardin', fr: tx('Jardinier'), zh: '园丁', fact: 'garden', need: [5, 20, GARDEN_SIZE], unit: tx('éléments du jardin'), desc: n => (n === GARDEN_SIZE ? tx('le jardin complet') : tx('{n} éléments du jardin', { n })) },
+  { id: 'amis', fr: tx('Amitié'), zh: '友谊', fact: 'friends', need: [1, 5, 15], unit: tx('amis'), one: tx('ami'), desc: n => tx('{n} ami|{n} amis', { n }) },
+  { id: 'niveau', fr: tx('Grand lettré'), zh: '学者', fact: 'level', need: [5, 15, 30], unit: tx('niveaux'), desc: n => tx('niveau {n}', { n }) },
 ];
 
 export function trophyFacts() {
@@ -1055,16 +1055,3 @@ function checkTrophies() {
   flush();
 }
 
-// Coupe : grise (pas encore gagnée), bronze, argent ou or
-const CUP = [['#ddd6c9', '#b7af9f'], ['#d08c52', '#975628'], ['#d3dae1', '#8a96a3'], ['#f4c24f', '#c4861a']];
-export function trophyCup(tier = 0) {
-  const [m, d] = CUP[tier] || CUP[0];
-  return `<svg class="art cup" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M14.5 11.5H8.5c0 6.5 3.2 10 7.6 10.6M33.5 11.5h6c0 6.5-3.2 10-7.6 10.6" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M13 6.5h22v8.5c0 8-4.9 13.6-11 13.6S13 23 13 15z" fill="${m}" stroke="${d}" stroke-width="1.4"/>
-    <path d="M17.4 10v5c0 4 1.4 7 3.6 8.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
-    <path d="M21.5 28.4h5l1 6.6h-7z" fill="${d}"/>
-    <path d="M15.5 35h17l1.6 5.6H13.9z" fill="${m}" stroke="${d}" stroke-width="1.4" stroke-linejoin="round"/>
-    <rect x="12" y="40.2" width="24" height="3.8" rx="1.5" fill="${d}"/>
-  </svg>`;
-}

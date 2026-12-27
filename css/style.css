@@ -2184,7 +2184,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .acct-actions .btn { width: 100%; }
 
 /* =========================================================
-   Profil en onglet, trophées, énergie de Bao
+   Profil en onglet, énergie de Bao
    ========================================================= */
 
 /* Cinq sous-onglets du profil : texte un peu plus serré */
@@ -2193,33 +2193,8 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .carte-xp { margin: 12px 0 4px; }
 
 /* Trophées */
-.troph-sum { display: flex; justify-content: center; gap: 22px; margin: 4px 0 16px; }
-.troph-sum-item { display: grid; justify-items: center; gap: 1px; }
-.troph-sum-item svg.cup { width: 42px; height: 42px; }
-.troph-sum-item b { font-size: 20px; line-height: 1.1; }
-.troph-sum-item small { color: var(--muted); font-size: 12px; }
-.troph-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.troph {
-  display: grid; justify-items: center; align-content: start; text-align: center; gap: 4px;
-  padding: 12px 10px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); min-width: 0;
-}
-.troph.t3 { background: linear-gradient(180deg, color-mix(in srgb, #f4c24f 16%, var(--surface)), var(--surface) 60%); }
-.troph-cup { position: relative; display: block; width: 62px; height: 62px; }
-.troph-cup svg.cup { width: 62px; height: 62px; }
-.troph-ic { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); font-size: 19px; line-height: 0; }
-.troph.none .troph-ic { filter: grayscale(1); opacity: .6; }
-.troph b { font-size: 14px; line-height: 1.2; }
-.troph-zh { font-size: 13px; color: var(--muted); }
-.troph-tiers { display: flex; gap: 5px; margin: 1px 0 3px; }
-.troph-tiers i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
-.troph-tiers i.t1 { background: #d08c52; box-shadow: none; }
-.troph-tiers i.t2 { background: #b5c0cb; box-shadow: none; }
-.troph-tiers i.t3 { background: #f4c24f; box-shadow: none; }
-.troph .bar { flex: none; width: 100%; }
-.troph small { font-size: 11.5px; line-height: 1.35; }
 .reward-cup { display: grid; place-items: center; margin: 6px 0; }
-.reward-cup .troph-cup, .reward-cup svg.cup { width: 104px; height: 104px; }
-.reward-cup .troph-ic { top: 15px; font-size: 32px; }
+.reward-cup img { width: 144px; height: 132px; }
 
 /* Énergie de Bao */
 .energy-line {
@@ -4126,10 +4101,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .coins-btn + .gear { margin-left: 0; }
 
 /* Trophées sur smartphone : les plus proches d'abord, grandes coupes */
-.troph-grid + .ac-sec { margin-top: 20px; }
-.troph-cup, .troph-cup svg.cup { width: 72px; height: 72px; }
-.troph-ic { top: 11px; font-size: 22px; }
-.troph-sum-item svg.cup { width: 48px; height: 48px; }
 
 /* Collection sur smartphone : onglets collés en haut, objets plus grands et faciles à toucher */
 .coll-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -4169,12 +4140,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .carte-stats div { padding: 4px 2px; }
 .carte-seal { transform: scale(.6); top: 6px; right: 8px; }
 
-/* Trophées : résumé plus bas, les trophées remontent */
-.troph-intro { display: none; }
-.troph-sum { margin: 0 0 6px; gap: 28px; }
-.troph-sum-item svg.cup { width: 38px; height: 38px; }
-.troph-sum-item b { font-size: 18px; }
-.troph-sum + .ac-sec { margin-top: 10px; }
 
 /* Collection : onglets et en-tête plus bas, les objets remontent */
 .coll-body > p.small.muted { display: none; }
@@ -4239,11 +4204,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .streak-card { padding-top: 12px; padding-bottom: 12px; }
 .carte-edit .text-input, .carte-edit .btn { min-height: 44px; }
 
-/* Trophées : cartes plus serrées, plus de trophées à l'écran */
-.troph-grid { gap: 8px; }
-.troph { padding: 10px 8px; }
-.troph-cup, .troph-cup svg.cup { width: 64px; height: 64px; }
-.troph-ic { top: 9px; font-size: 20px; }
 
 /* Collection : objets plus serrés, plus d'objets à l'écran */
 .coll-grid { gap: 8px; }
@@ -4409,10 +4369,6 @@ body { font-synthesis-weight: none; }
 .set-entry .set-text b { font-size: 16px; }
 
 /* Trophées : coupes plus petites, fond uni */
-.troph { box-shadow: none; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
-.troph.t3 { background: var(--surface); }
-.troph-cup, .troph-cup svg.cup { width: 48px; height: 48px; }
-.troph-sum-item svg.cup { width: 34px; height: 34px; }
 
 /* Feuilles « Mon monde », « Mots et tons »… : lignes pleine largeur */
 .sheet-list .ex-res { width: 100%; margin-bottom: 8px; box-shadow: none; border: 1px solid var(--line); }
@@ -5242,6 +5198,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
 .lieu-palais { position: relative; aspect-ratio: 390 / 686; padding-top: 6.67%; background-image: url(../art/lieux/palais.webp); }
 .lieu-palais .porte { grid-column: 1 / -1; }
+.lieu-etageres { position: relative; aspect-ratio: 390 / 856; padding: 6.67% 0 .5%; background-image: url(../art/lieux/etageres.webp); }
+.lieu-etageres button:first-child { grid-column: 2; } .lieu-etageres button:nth-child(2) { grid-column: 1; }
 .lieu-pavillon { aspect-ratio: 390 / 470; grid-template-rows: 290fr 180fr; background-image: url(../art/lieux/pavillon.webp); }
 @media (min-width: 560px) { .lieu { width: 520px; margin: 14px auto; border-radius: 22px; } }
 .lieu button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 5px 5px; }
@@ -5357,6 +5315,16 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .v-qian { left: 40%; top: 24.7%; width: 22.6%; transform-origin: 50% 96%; animation: vieQian 3s ease-in-out infinite; } .touche .v-qian { animation: vieGong .07s linear infinite alternate; }
 @keyframes vieQian { 0%, 50%, 100% { transform: none; } 58%, 74%, 90% { transform: rotate(-7deg); } 66%, 82% { transform: rotate(7deg); } }
 .v-epee { left: 36.9%; top: 17%; width: 7.4%; transform-origin: 50% 90%; animation: vieEpee 1.5s ease-in-out infinite; --a: 30deg; } .v-epee.v-bis { left: 55.4%; --a: -30deg; } .touche .v-epee { animation-duration: .2s; }
+/* Le meuble aux antiquités : le vase saute au toucher ; pas encore gagné, on ne voit que son ombre */
+.lieu-etageres .lieu-nom { font-size: 12.5px; padding: 2px 7px; }
+.v-vase { left: 13.1%; top: 4.3%; width: 73.8%; height: 63.8%; transform-origin: 50% 96%; transition: transform .2s ease-out; } .touche .v-vase { transform: translateY(-5%) scale(1.05); }
+.v-absent { filter: brightness(0) opacity(.3) !important; }
+.proche::after { content: ""; position: absolute; left: 6%; top: 0; width: 88%; height: 70%; background: radial-gradient(closest-side, rgba(255, 214, 110, .6), transparent); animation: vieHalo 2.4s ease-in-out infinite alternate; pointer-events: none; }
+.troph-rangs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin: 10px 0 14px; }
+.troph-rangs div { display: grid; align-content: start; justify-items: center; gap: 2px; min-width: 0; }
+.troph-rangs img { width: 100%; max-width: 124px; aspect-ratio: 96 / 88; }
+.troph-rangs + .bar { flex: none; width: 70%; }
+.troph-rangs small { font-size: 12.5px; line-height: 1.3; color: var(--muted); } .troph-rangs .coin { width: 14px; height: 14px; vertical-align: -2px; }
 /* La route du palais : deux battants par porte, fermés, entrouverts (l'examen à passer) ou grands ouverts (réussi) */
 .porte :is(.v-pg, .v-pd) { --o: 0deg; left: 44.36%; top: 30.8%; width: 5.64%; height: 35.4%; object-fit: cover; transform-origin: 0 50%; transform: perspective(160px) rotateY(var(--o)) scaleX(var(--m, 1)); }
 .porte .v-pd { left: 55.64%; --m: -1; }
@@ -5407,8 +5375,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu > .v-petale:nth-of-type(n+4) { left: 6%; background: #f0b92c; animation-delay: -1.6s; animation-duration: 10s; } .lieu > .v-petale:nth-of-type(5) { left: 15%; animation-delay: -5s; } .lieu > .v-petale:nth-of-type(6) { left: 22%; animation-delay: -8s; animation-duration: 12s; }
 .v-rond .v-petale { left: 34%; width: 3.6px; height: 2.8px; } .v-rond .v-petale:nth-of-type(2) { left: 56%; animation-delay: -3s; } .v-rond .v-petale:nth-of-type(3) { left: 74%; animation-delay: -6s; }
 .sheet-open :is(.vie, .v-eclat, .v-petale) { animation-play-state: paused; }
-.calme .entrouverte::after, .calme :is(.vie, .v-eclat, .v-petale) { animation: none; }
-@media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale, .entrouverte::after { animation: none !important; } }
+.calme :is(.entrouverte, .proche)::after, .calme :is(.vie, .v-eclat, .v-petale) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale, :is(.entrouverte, .proche)::after { animation: none !important; } }
 
 /* ---------- Cartes de papier : bord doré, et la question sur un rouleau suspendu ---------- */
 .card, .slim-row { border: 1px solid var(--line); }

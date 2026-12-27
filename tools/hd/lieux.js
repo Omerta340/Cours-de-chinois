@@ -1,4 +1,4 @@
-// Les lieux de la navigation : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens).
+// Les lieux de la navigation : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens), le meuble aux antiquités (Trophées).
 // Chaque dessin est une grille de cases égales : js/views/explorer.js pose un bouton par case, dans le même ordre, et son nom sur les 34 derniers points de la case.
 import { alea, borne, lisse, bruit, fbm, mele, rampe, toile, pixels, brin } from './peintre.js';
 import { TUILES, gamme, bois, mur, blocs, toit } from './batis.js';
@@ -268,6 +268,31 @@ async function palais() {
   soir(g, 660); return g.canvas;
 }
 
+/* ---------- Le meuble aux antiquités (Trophées) : 26 de fronton, 6 rangs de 138, 3 cases de 130 ; les vases (vases.js) sont posés par l'app, pied 48 au-dessus du bas ---------- */
+const ZITAN = [[34, 14, 12], [66, 28, 20], [104, 50, 32], [146, 80, 50], [196, 128, 84]];
+async function etageres() {
+  const H = 856, g = toile([0, 0, L, H], E); bois(g, 0, 0, L, H, ZITAN, { vert: true, seed: 4 }); voile(g, 0, 0, L, H, [[0, 'rgba(20,6,4,.35)'], [1, 'rgba(20,6,4,.35)']]);
+  // Le fond de chaque case : papier de soie, une branche peinte à l'encre, la lumière qui tombe d'en haut
+  const cadre = (x, y, w, h, i) => { const teinte = ['#e9dcbc', '#cfdcc8', '#e6cfae', '#d3d9d6'][i % 4]; mur(g, x, y, w, h, teinte, { seed: i + 3, ombre: 10, sale: 0.12 }); const q = toile([x, y, w, h], E), a = alea(i * 7 + 2), m = i % 2; q.globalAlpha = 0.3; q.strokeStyle = '#4a3a2c'; q.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const X = m ? x + w - 3 : x + 3, Y = y + 14 + k * 16; q.lineWidth = 2 - k * 0.5; q.beginPath(); q.moveTo(X, Y); const s = m ? -1 : 1, X2 = X + s * (24 + a() * 22), Y2 = Y - 6 + a() * 10; q.quadraticCurveTo(X + s * 14, Y - 10 + a() * 8, X2, Y2); q.stroke(); for (let f = 0; f < 5; f++) { const t = 0.3 + f * 0.17; q.fillStyle = i % 3 ? '#b8402f' : '#4a6a44'; q.beginPath(); q.arc(X + (X2 - X) * t, Y + (Y2 - Y) * t - 3 + a() * 5, 1.5 + a() * 1.4, 0, 7); q.fill(); } }
+    pose(g, q.canvas, x, y); lueur(g, x + w / 2, y + 6, 62, [255, 226, 160], 0.55); voile(g, x, y, w, 12, [[0, 'rgba(40,16,8,.55)'], [1, 'rgba(40,16,8,0)']]); voile(g, x, y + h - 9, w, 9, [[0, 'rgba(40,16,8,0)'], [1, 'rgba(40,16,8,.4)']]); for (const [X, k] of [[x, 1], [x + w - 7, 0]]) { const G = g.createLinearGradient(X, 0, X + 7, 0); G.addColorStop(k ? 0 : 1, 'rgba(40,16,8,.42)'); G.addColorStop(k ? 1 : 0, 'rgba(40,16,8,0)'); g.fillStyle = G; g.fillRect(X, y, 7, h); } };
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 3; i++) {
+    const x = 130 * i, y = 26 + 138 * j, n = j * 3 + i, X = x + 7, W = 116; cadre(X, y + 5, W, 86, n);
+    // Les coins sculptés : volutes ajourées, une forme différente d'une case à l'autre
+    vol(g, [x, y, 130, 96], P => { for (const s of [-1, 1]) { const c = x + 65 + s * 58; P.piece(n % 3 === 0 ? `M${c} ${y + 4}v22q${-s * 3} -9 ${-s * 9} -10q${-s * 1} -6 ${-s * 10} -6q${-s * 2} -5 ${-s * 9} -6z` : n % 3 === 1 ? `M${c} ${y + 4}v17q${-s * 2} -4 ${-s * 6} -4v-5h${-s * 6}q0 -4 ${-s * 10} -4v-4z` : `M${c} ${y + 4}v28q${-s * 2} -18 ${-s * 26} -28z`, { m: 'bois', c: ['#8a4a30', '#4a2016'], R: 3, cerne: 0.7 }); } });
+    // Le tiroir : façade, moulure, l'anneau de laiton disparaît derrière l'étiquette
+    bois(g, x + 4, y + 96, 122, 40, ZITAN, { seed: n + 20 }); g.strokeStyle = 'rgba(226,170,90,.5)'; g.lineWidth = 0.8; g.strokeRect(x + 8, y + 99.5, 114, 33); g.strokeStyle = 'rgba(20,6,4,.6)'; g.strokeRect(x + 7, y + 98.5, 116, 35);
+  }
+  for (let j = 0; j < 6; j++) { const y = 26 + 138 * j; bois(g, 0, y + 90, L, 6, ZITAN, { rond: true, vert: false, seed: j + 2 }); voile(g, 0, y + 96, L, 5, [[0, 'rgba(20,6,4,.6)'], [1, 'rgba(20,6,4,0)']]); bois(g, 0, y + 134, L, 6, ZITAN, { rond: true, vert: false, seed: j + 9 }); }
+  for (const x of [0, 126.5, 256.5, 383]) bois(g, x, 20, 7, H, ZITAN, { vert: true, rond: true, seed: x | 0 });
+  // Le fronton : une corniche, des nuages dorés, le nom du meuble
+  bois(g, 0, 18, L, 9, ZITAN, { rond: true, vert: false, seed: 5 }); bois(g, 0, 0, L, 18, LAQUE, { seed: 8 }); vol(g, [0, 0, L, 28], P => { for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const x = 195 + s * (62 + k * 38); P.piece(`M${x} 14c${-s * 8} 0 ${-s * 9} -8 ${-s * 2} -9c0 -5 ${s * 10} -5 ${s * 10} 0c${s * 7} -1 ${s * 9} 7 ${s * 3} 9z`, { m: 'or', c: '#e8b03a', R: 2.4 }); } }); enseigne(g, 195, 13, 84, 24, '博古架', 14);
+  // Les deux coins du haut : un pin en pot et un rocher de lettré, de chaque côté du plus grand trophée
+  ombre(g, 65, 116, 30, 4, 0.5, 3); await image(g, 'hd/pin-ete', 26, 32, 78); vol(g, [20, 92, 90, 26], P => { P.piece('M36 102h58l-6 13h-46z', { m: 'laque', c: ['#4a86b4', '#1f4a6a'], R: 4 }); P.piece(rond(33, 99, 64, 5, 2), { m: 'laque', c: ['#6aa4cc', '#2f5a7a'], R: 2 }); });
+  ombre(g, 325, 116, 30, 4, 0.5, 3); vol(g, [280, 36, 92, 82], P => { P.piece('M304 108q-10 -14 -2 -28q-6 -12 6 -20q0 -18 16 -20q14 2 14 14q12 6 8 20q8 10 2 20q2 8 -4 14z', { m: 'corne', c: ['#c8ccd0', '#5a6470'], R: 9 }); for (const [x, y, a, b] of [[318, 64, 5, 7], [332, 78, 5, 6], [314, 88, 6, 5], [328, 98, 4, 4]]) P.piece(ell(x, y, a, b), { m: 'peau', c: '#8a8468', R: 2, ombre: 0, cerne: 1 }); P.piece('M294 107h62l-5 9h-52z', { m: 'bois', c: ['#7a3e26', '#2e120c'], R: 3 }); });
+  return g.canvas;
+}
+
 const seul = (z, e, f) => async () => { const g = toile(z, e); await f(g); return g.canvas; };
 const soie = c => seul([0, 0, 26, 100], 4, g => vol(g, [0, 0, 26, 100], p => { p.piece('M2 2h22q-2 30 0 60q1 18-1 33q-10-6-20 0q-2-16-1-33q2-30 0-60z', { m: 'soie', c, R: 7 }); p.trait('M3 90q10-6 20 0', 1.4, '#f4d27a', { eff: [0.02, 0.02] }); }));
 const VIE = {
@@ -299,5 +324,5 @@ const VIE = {
   epee: seul([-9, -62, 18, 82], 4, g => vol(g, [-9, -62, 18, 82], p => { p.piece('M-3 0L-2.6-52L0-60L2.6-52L3 0z', { m: 'or', c: ['#f4f8fc', '#8a9aac'], R: 2.4 }); p.piece('M-7-1q7 4 14 0v5q-7 3-14 0z', { m: 'or', c: '#e0a83a', R: 2 }); p.piece(rond(-2.2, 3, 4.4, 13, 2), { m: 'soie', c: '#a8231c', R: 2 }); p.piece(ell(0, 17, 3, 3), { m: 'or', c: '#f0c65a', R: 2 }); })),
   parchemin: seul([0, 0, 18, 88], 4, g => vol(g, [0, 0, 18, 88], p => { p.piece('M3 5h12v82h-12z', { m: 'lin', c: '#fbf3df', R: 5 }); p.piece(ell(9, 5, 6, 2.6), { m: 'lin', c: '#d9c08a', R: 1.6 }); p.trait('M3 26h12', 2.4, '#b5352a', { eff: [0.02, 0.02] }); })),
 };
-const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}学士问永女子字发`;
-export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);
+const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}${etageres}学士问永女子字发`;
+export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais, etageres }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);

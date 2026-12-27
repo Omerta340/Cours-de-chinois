@@ -9,7 +9,7 @@ import {
   openShop, xp, FRAMES, ownsFrame, currentFrame, equipFrame, itemCount,
   TITLES, titleOwned, currentTitle, setTitle, unlockHint,
   SKINS, ownsSkin, currentSkin, equipSkin, hasBadge,
-  TROPHIES, TIERS, trophyTier, trophyFacts, trophyCount, trophyCup,
+  TROPHIES, TIERS, trophyTier, trophyFacts, trophyCount,
 } from '../game.js';
 import { GARDEN } from './jardin.js';
 import { TRESORS, tresorCount, favTresor, tresorOf } from '../tresors.js';
@@ -254,41 +254,30 @@ function statsHTML() {
 
 /* ---------- Trophées : bronze, argent, or ---------- */
 
+// Le meuble aux antiquités (peint par tools/hd/lieux.js) : un vase ou un bronze par trophée, dans la matière du rang obtenu ; son ombre tant qu'il n'est pas gagné
+const vaseImg = (id, rang, cl = '') => `<img class="${cl}" src="art/trophees/${id}-${rang}.webp" alt="">`;
+// Où en est un trophée : son rang, le but suivant (rien si l'or est obtenu), la part du chemin parcourue
+const etapeDe = (tr, f = trophyFacts()) => {
+  const rang = trophyTier(tr.id), but = tr.need[rang], de = rang ? tr.need[rang - 1] : 0, v = Math.min(f[tr.fact] || 0, tr.need[2]);
+  return { rang, but, v, part: but ? Math.max(0, Math.min(1, (v - de) / (but - de))) : 0 };
+};
 function trophiesHTML() {
-  const f = trophyFacts();
-  const got = [1, 2, 3].map(t => TROPHIES.filter(tr => trophyTier(tr.id) === t).length);
-  return `
-    <p class="muted section-sub troph-intro">${tx('Les grands objectifs de votre apprentissage. Chaque trophée se gagne en bronze, puis en argent, puis en or.')}</p>
-    <div class="troph-sum">${[3, 2, 1].map(t => `
-      <div class="troph-sum-item">${trophyCup(t)}<b>${got[t - 1]}</b><small>${TIERS[t].fr}</small></div>`).join('')}
-    </div>
-    ${(() => {
-      const pctOf = tr => { const t = trophyTier(tr.id), v = Math.min(f[tr.fact] || 0, tr.need[2]), n = tr.need[t], fr = t ? tr.need[t - 1] : 0; return n ? (v - fr) / (n - fr) : 2; };
-      const one = tr => {
-      const tier = trophyTier(tr.id);
-      const value = Math.min(f[tr.fact] || 0, tr.need[2]);
-      const next = tr.need[tier];
-      const from = tier ? tr.need[tier - 1] : 0;
-      const pct = next ? Math.round(((value - from) / (next - from)) * 100) : 100;
-      return `
-        <div class="troph ${tier ? `t${tier}` : 'none'}">
-          <span class="troph-cup">${trophyCup(tier)}<span class="troph-ic">${art(tr.art)}</span></span>
-          <b>${esc(tr.fr)}</b>
-          <span class="hz troph-zh">${hz(tr.zh)}</span>
-          <span class="troph-tiers" aria-label="${tx('Niveau {n}', { n: tier ? TIERS[tier].fr : tx('aucun') })}">${[1, 2, 3].map(t => `<i class="${tier >= t ? `on t${t}` : ''}"></i>`).join('')}</span>
-          ${next
-            ? `<div class="bar"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>
-               <small>${value} / ${next} ${esc(next > 1 || !tr.one ? tr.unit : tr.one)}<br><span class="muted">${TIERS[tier + 1].fr} : ${esc(tr.desc(next))}</span></small>`
-            : `<small class="ok-text">${tx('Or obtenu !')} ${esc(tr.desc(tr.need[2]))}</small>`}
-        </div>`;
-      };
-      const going = TROPHIES.filter(tr => trophyTier(tr.id) < 3).sort((a, b) => pctOf(b) - pctOf(a));
-      const done = TROPHIES.filter(tr => trophyTier(tr.id) === 3);
-      return (going.length ? `<h3 class="ac-sec">${tx('À poursuivre')}</h3><div class="troph-grid">${going.map(one).join('')}</div>` : '')
-        + (done.length ? `<h3 class="ac-sec">${tx('Accomplis')}</h3><div class="troph-grid">${done.map(one).join('')}</div>` : '');
-    })()}
-    <p class="small muted center">${tx('Bronze : {b} pièces · argent : {a} · or : {o}', { b: TIERS[1].coins, a: TIERS[2].coins, o: TIERS[3].coins })}</p>`;
+  const f = trophyFacts(), etapes = TROPHIES.map(tr => ({ tr, ...etapeDe(tr, f) }));
+  const proche = etapes.reduce((a, b) => (b.part > a.part ? b : a)); // le plus près du rang suivant brille
+  return `<div class="lieu lieu-etageres">${[etapes.at(-1), ...etapes.slice(0, -1)].map(e => `
+    <button class="${e === proche && e.part ? 'proche' : ''}" data-act="trophee" data-id="${e.tr.id}">${vaseImg(e.tr.id, e.rang || 1, `vie v-vase ${e.rang ? '' : 'v-absent'}`)}${e.rang === 3 ? '<i class="v-eclat"></i>'.repeat(2) : ''}
+      <span class="lieu-nom"><b>${esc(e.tr.fr)}</b><small>${e.but ? `${e.v} / ${e.but}` : `${icon('check')} ${TIERS[3].fr}`}</small></span></button>`).join('')}</div>`;
 }
+const trophyHTML = tr => {
+  const e = etapeDe(tr);
+  return `
+    <div class="sheet-body">
+      <h2>${esc(tr.fr)} <span class="hz-inline">${hz(tr.zh)}</span></h2>
+      <div class="troph-rangs">${[1, 2, 3].map(t => `
+        <div class="${e.rang >= t ? 'gagne' : ''}">${vaseImg(tr.id, t, e.rang >= t ? '' : 'v-absent')}<b>${e.rang >= t ? icon('check') : ''} ${TIERS[t].fr}</b><small>${esc(tr.desc(tr.need[t - 1]))}</small><small>+${TIERS[t].coins} ${coinIcon()}</small></div>`).join('')}</div>
+      ${e.but ? `<div class="bar"><i style="width:${Math.round(e.part * 100)}%"></i></div><p class="muted">${e.v} / ${e.but} ${esc(e.but > 1 || !tr.one ? tr.unit : tr.one)}</p>` : `<p class="ok-text">${tx('Or obtenu !')}</p>`}
+    </div>`;
+};
 
 /* ---------- Ma collection : tout ce qui a été débloqué, pour personnaliser son espace ---------- */
 
@@ -461,6 +450,7 @@ export function importBackup(input) {
 /* ---------- Actions ---------- */
 
 export const profilActions = {
+  trophee(el) { openSheet(trophyHTML(TROPHIES.find(t => t.id === el.dataset.id))); },
   'reg-avatar'(el) {
     regAvatar = el.dataset.id;
     document.querySelectorAll('.register-card .reg-av').forEach(b => b.classList.toggle('on', b === el));
