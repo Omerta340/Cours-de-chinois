@@ -132,6 +132,16 @@ const VIE = {
   'a-carte': [['lettre', 'lettre']],
   'a-ajout': [['lieux/v-battant', 'b1'], ['lieux/v-battant', 'b2']],
   'a-aide': [['lieux/v-aide', 'aide']],
+  // La foire du temple (S'exercer › Mini-jeux) ; la pluie de caractères est écrite, dans DESSUS
+  'g-paires': [['lieux/v-tuile', 'tuile'], ['lieux/v-tuile', 'tuile bis']],
+  'g-assembleur': [['lieux/v-bloc1', 'bloc1'], ['lieux/v-bloc2', 'bloc2']],
+  'g-jumeaux': [['lieux/v-poupee', 'poupee'], ['lieux/v-poupee', 'poupee bis']],
+  'g-mesure': [['lieux/v-fleau', 'fleau']],
+  'g-clavier': [['lieux/v-type', 'type']],
+  'g-oreille': [['lieux/v-tambour', 'tambour'], ['lieux/v-baguette', 'baguette'], ['lieux/v-baguette', 'baguette bis']],
+  'g-resto': [['lieux/v-vapeur', 'f5'], ['lieux/v-vapeur', 'f5 bis']],
+  'g-proverbes': [['lieux/v-qian', 'qian']],
+  'g-duels': [['lieux/v-epee', 'epee'], ['lieux/v-epee', 'epee bis']],
 };
 const vie = to => (VIE[to] || []).map(([img, cl]) => `<img class="vie ${cl.replace(/\S+/g, 'v-$&')}" src="art/${img}.webp" alt="">`).join('');
 const petales = n => '<i class="v-petale"></i>'.repeat(n);
@@ -143,6 +153,7 @@ const DESSUS = { // le reste, sans image
   'c-tresors': () => `<img class="vie v-fav" src="art/tresors/${favTresor() || 'hulu'}.webp" alt="">${DESSUS.badges()}`,
   'c-jardin': () => petales(3),
   'c-album': () => '<i class="vie v-page"></i>',
+  'g-pluie': () => [...'雨水木火'].map(h => `<i class="vie v-goutte hz" aria-hidden="true">${h}</i>`).join(''),
 };
 export const endroit = (to, attrs, nom, petit = '') => `<button ${attrs}>${vie(to)}${DESSUS[to]?.() || ''}<span class="lieu-nom"><b>${nom}</b>${petit ? `<small>${petit}</small>` : ''}</span></button>`;
 export const lieuHTML = (id, section, avant = '') => `<div class="lieu lieu-${id}">${avant}${TUILES[section].map(([to, , nom]) =>

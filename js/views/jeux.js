@@ -4,7 +4,7 @@ import { baoFin } from '../bao-fin.js';
 import { WORDS, DRILL, TONES, CHENGYU } from '../data.js';
 import { PLATS, REGIONS, SAVEURS } from '../cuisine.js';
 import { $, esc, icon, hz, shuffle, pick, speak, sayBtn, load, save, toast, contourSVG, pinyinHTML, pinyinText, state, rerender, art, hasRecording, openSheet, closeSheet } from '../core.js';
-import { proverbsCollected } from './explorer.js';
+import { endroit, proverbsCollected } from './explorer.js';
 import { tonesOf, segment } from '../pinyin.js';
 import { sentencePool } from './quiz.js';
 import { zhNumber } from './boutique.js';
@@ -14,7 +14,7 @@ import { MESURES, mesureDe, piegesDe } from '../mesure.js';
 import { reward, countAnswer } from '../game.js';
 import { sfx, buzz } from '../fx.js';
 import { challengeButton, challengeResult } from './partage.js';
-import { ouvert, seuilDe, prochainHTML } from '../ouvertures.js';
+import { ouvert, seuilDe } from '../ouvertures.js';
 import { tx } from '../i18n.js';
 
 export const GAMES = [
@@ -62,23 +62,11 @@ const shortFr = w => w.fr.length <= 22 && !w.fr.includes('(');
 
 /* ---------- Menu ---------- */
 
-function menuHTML() {
-  return `
-    <section class="hero compact">
-      <p class="eyebrow">${tx('游戏 · Mini-jeux')}</p>
-      <h2>${tx('Apprendre en s’amusant')}</h2>
-      <p>${tx('Des jeux pour réviser autrement. Chaque partie rapporte de l’XP.')}</p>
-    </section>
-    ${SECTIONS.map(([title, ids]) => [title, ids.filter(id => (jeuDe(id).jeux || [id]).some(ouvert))]).filter(([, ids]) => ids.length).map(([title, ids]) => `<h3 class="ac-sec">${title}</h3>
-    <div class="game-grid">${ids.map(jeuDe).map(tileHTML).join('')}</div>`).join('')}${prochainHTML()}`;
-}
+// Un étal de la foire par jeu, dans l'ordre du dessin (tools/hd/lieux.js) : d'abord les caractères et les mots, puis l'écoute, la culture et les défis
+const ETALS = ['paires', 'pluie', 'assembleur', 'jumeaux', 'mesure', 'clavier', 'oreille', 'resto', 'proverbes', 'duels'];
+const menuHTML = () => `<div class="lieu lieu-foire">${ETALS.map(jeuDe).map(etalHTML).join('')}</div>`;
 
-// Les jeux rangés par ce qu'ils travaillent
-const SECTIONS = [
-  [tx('Caractères et mots'), ['paires', 'pluie', 'assembleur', 'jumeaux', 'mesure', 'clavier']],
-  [tx('Écoute, culture et défis'), ['oreille', 'resto', 'proverbes', 'duels']],
-];
-// Les jeux qui se ressemblent partagent une carte : une feuille les propose
+// Les jeux qui se ressemblent partagent un étal : une feuille les propose
 const GROUPES = [
   { id: 'oreille', title: tx('L’oreille'), zh: '听力', icon: 'casque', desc: tx('Dialogues sans texte, sons proches, tons, dictée et prix : cinq jeux d’écoute.'), jeux: ['ecouter', 'sons', 'course', 'dictee', 'prix'] },
   { id: 'resto', title: tx('Au restaurant'), zh: '餐厅', icon: 'baguettes', desc: tx('Menu, commande, saveurs et régions : quatre jeux autour des plats.'), jeux: ['menu', 'commande', 'saveurs', 'regions'] },
@@ -88,22 +76,10 @@ const recordHTML = id => (best[id] !== undefined ? tx('Record : {v}', { v: id ==
 const groupeHTML = g => `<div class="sheet-list"><h2>${g.title}</h2>${g.jeux.map(jeuDe).map(j => `
     <button class="ex-res" ${ouvert(j.id) ? `data-act="${j.act || 'game-start'}" data-id="${j.id}" data-to="${j.id}"` : 'disabled'}><span class="ex-res-img">${art(j.icon)}</span><span class="ex-res-txt"><b>${j.title}</b>
       <small>${ouvert(j.id) ? [j.desc, recordHTML(j.id)].filter(Boolean).join(' · ') : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(j.id) })}`}</small></span></button>`).join('')}</div>`;
-function tileHTML(g) {
-  if (g.act || g.jeux) return `
-      <button class="game-tile g-${g.id}" data-act="${g.act || 'game-groupe'}" data-id="${g.id}">
-        <span class="game-icon">${art(g.icon)}</span>
-        <b>${g.title}</b>
-        <span class="hz-inline">${hz(g.zh)}</span>
-        <small>${g.desc}</small>
-      </button>`;
-  return `
-      <button class="game-tile g-${g.id} ${gameLocked(g) ? 'locked' : ''}" data-act="game-start" data-id="${g.id}">
-        <span class="game-icon">${art(g.icon)}</span>
-        <b>${g.title}</b>
-        <span class="hz-inline">${hz(g.zh)}</span>
-        <small>${gameLocked(g) ? tx('Dès {n} proverbes dans votre recueil ({k} / {n})', { n: PROV_MIN, k: proverbsCollected().length }) : g.desc}</small>
-        ${best[g.id] !== undefined ? `<span class="game-best">${recordHTML(g.id)}</span>` : ''}
-      </button>`;
+function etalHTML(g) {
+  const ids = g.jeux || [g.id], libre = ids.some(ouvert), cadenas = t => `${icon('lock')} ${t}`;
+  return endroit(`g-${g.id}`, `data-act="${g.act || (g.jeux ? 'game-groupe' : 'game-start')}" data-id="${g.id}" aria-description="${esc(g.desc)}" ${libre ? '' : 'disabled'}`, g.title,
+    !libre ? cadenas(tx('après l’unité {n}', { n: Math.min(...ids.map(seuilDe)) })) : gameLocked(g) ? cadenas(tx('{k} / {n} proverbes', { k: proverbsCollected().length, n: PROV_MIN })) : recordHTML(g.id));
 }
 
 function topHTML(title, extra = '') {

@@ -47,7 +47,7 @@ for (const [t, sec] of [['apprendre', '[data-act="cours-sec"][data-id="outils"]'
 if (vues < 20) errs.push(`seulement ${vues} tuiles trouvées`);
 // Les groupes de mini-jeux
 await tab('quiz'); await click('[data-act="quiz-sec"][data-id="jeux"]', 'mini-jeux');
-if (!(await page.$('.game-tile'))) errs.push('aucun mini-jeu affiché');
+if (!(await page.$('.lieu-foire'))) errs.push('aucun mini-jeu affiché');
 // Loupe de l'en-tête : chercher depuis l'Accueil, puis ouvrir chaque sorte de résultat
 for (const [q, act] of [['canard', 'cui-open'], ['bei', 'word'], ['pekin', 'city-open']]) {
   await tab('accueil'); await click('.search-btn', 'loupe'); await page.keyboard.type(q); await wait(300);

@@ -19,8 +19,3 @@ export function nouveautesHTML() {
   return [[tx('S’exercer'), L.filter(id => id !== 'village')], [tx('Profil'), L.filter(id => id === 'village')]].filter(([, l]) => l.length)
     .map(([onglet, l]) => `<p class="pass">${art('lanterne')} ${tx('Nouveau dans l’onglet {onglet} : {noms}', { onglet, noms: l.map(nomDe).join(', ') })}</p>`).join('');
 }
-// Sous la liste des jeux : le prochain à s'ouvrir (le village et le jeu de rôle le disent sur leur tuile)
-export function prochainHTML() {
-  const L = Object.keys(SEUILS).filter(id => !['village', 'role'].includes(id) && !ouvert(id));
-  return L.length ? `<p class="small muted center">${tx('Bientôt : {nom}, après l’unité {n}.', { nom: nomDe(L[0]), n: SEUILS[L[0]] })}</p>` : '';
-}

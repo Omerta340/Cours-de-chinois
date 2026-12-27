@@ -73,7 +73,6 @@
     --t5: #a59d96;
   }
 
-
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* pas de zoom au double tap */
@@ -704,7 +703,6 @@ section { margin-top: 26px; }
 :root[data-theme="dark"][data-skin="or"] { --accent: #e0b04a; --seal: color-mix(in srgb, var(--accent) 52%, #000); }
 :root[data-theme="dark"][data-skin]:not([data-skin="vermillon"]) { --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--bg)); --accent-ink: #1d1a17; }
 
-
 /* ---------- Sceau de grade ---------- */
 .grade-seal {
   display: inline-grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: 10px;
@@ -941,7 +939,6 @@ body::before {
 :root[data-theme="dark"] .proverb-row .eyebrow, :root[data-theme="dark"] .proverb-row > .ic { color: #e0b04a; }
 :root[data-theme="dark"] .proverb-zh .py { color: #c9b89a; }
 
-
 /* ---------- Fiches : lamelles de bambou (竹简) ---------- */
 .fiche-all { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-bottom: 12px; }
 .fiche-all > span:nth-child(2) { flex: 1; }
@@ -1017,7 +1014,6 @@ body::before {
 :root[data-theme="dark"] .fiche-paper .muted { color: var(--muted); }
 :root[data-theme="dark"] .fiche-vocab td { border-color: #463a2d; }
 :root[data-theme="dark"] .fiche-tile { color: #2b1d08; }
-
 
 /* ---------- Impression des fiches ---------- */
 @media print {
@@ -1163,7 +1159,6 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
   :root:not([data-theme="light"]) .register-card { background: radial-gradient(120% 90% at 50% 0%, #3a2f22, var(--surface) 70%); }
 }
 :root[data-theme="dark"] .register-card { background: radial-gradient(120% 90% at 50% 0%, #3a2f22, var(--surface) 70%); }
-
 
 /* Carte de lettré */
 .carte {
@@ -1421,19 +1416,6 @@ h1, h2, h3, .section-title, .hero h2, .fiche-header h2, .carte-name, .diploma h2
 /* =========================================================
    Mini-jeux
    ========================================================= */
-.game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
-.game-tile {
-  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 16px 14px 14px; text-align: left;
-  border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
-}
-.game-tile::after { content: ""; position: absolute; right: -24px; top: -24px; width: 90px; height: 90px; border-radius: 50%; background: var(--accent-soft); opacity: .7; }
-.game-tile > * { position: relative; z-index: 1; }
-.game-tile:active { transform: scale(.97); }
-.game-icon { font-size: 34px; margin-bottom: 4px; }
-.game-tile b { font-family: var(--title-font); font-size: 17px; line-height: 1.2; }
-.game-tile .hz-inline { margin: 0; }
-.game-tile small { color: var(--muted); font-size: 12.5px; line-height: 1.35; margin-top: 4px; }
-.game-best { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #b8821a; }
 
 .game-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .game-top b { font-family: var(--title-font); font-size: 18px; flex: 1; }
@@ -2629,8 +2611,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .acct-more[open] { display: grid; gap: 8px; }
 
 /* Recueil de proverbes et jeu « Quel est le sens ? » */
-.game-tile.locked { opacity: .6; }
-.game-tile.locked .game-icon { filter: grayscale(1); }
+
 .recueil { display: grid; gap: 8px; }
 .prov-row .hz { font-size: 22px; flex: none; letter-spacing: .04em; }
 .prov-row small { color: var(--muted); }
@@ -2706,7 +2687,7 @@ body::before { display: none; }
 :root[data-theme="dark"] .decor { opacity: .45; }
 
 /* Cartes : feuilles de papier posées sur le bureau */
-.card, .slim-row, .energy-line, .game-tile, .wk-row {
+.card, .slim-row, .energy-line, .wk-row {
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
 }
@@ -3002,15 +2983,15 @@ body::before { display: none; }
   -webkit-mask: var(--xiangyun) center / contain no-repeat; mask: var(--xiangyun) center / contain no-repeat;
 }
 /* Cartes et cases à toucher : un nuage très léger dans un coin */
-.card, .set-entry, .mythe-tile, .frise-item, .game-tile { position: relative; isolation: isolate; }
-.card::after, .set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile::before {
+.card, .set-entry, .mythe-tile, .frise-item { position: relative; isolation: isolate; }
+.card::after, .set-entry::before, .mythe-tile::before, .frise-item::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none; width: 46px; height: 23px; right: 10px; top: 9px;
   background: var(--accent); opacity: .11;
   -webkit-mask: var(--xiangyun) center / contain no-repeat; mask: var(--xiangyun) center / contain no-repeat;
 }
-.set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile::before { width: 34px; height: 17px; top: 7px; right: 8px; opacity: .14; }
-.set-entry::before, .game-tile::before { top: auto; bottom: 7px; right: 30px; }
-.game-tile::before { right: 10px; }
+.set-entry::before, .mythe-tile::before, .frise-item::before { width: 34px; height: 17px; top: 7px; right: 8px; opacity: .14; }
+.set-entry::before { top: auto; bottom: 7px; right: 30px; }
+
 /* Bao en entier sur l'accueil : plus grand, posé sur la page */
 .mascot .mascot-panda { width: 94px; height: 100px; border-radius: 0; background: none; box-shadow: none; place-items: end center; }
 .mascot .mascot-panda .panda { font-size: 100px; line-height: 0; }
@@ -3274,7 +3255,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* ---------- Dictée ---------- */
 .dict-row { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
 .dict-row .text-input { flex: 1; min-width: 0; margin: 0; font-size: 18px; }
-.g-dictee .game-icon, .g-prix .game-icon, .g-sons .game-icon, .g-clavier .game-icon { display: inline-grid; }
 
 /* ---------- Discuter avec Bao, virelangues ---------- */
 #causer-form { margin-top: 16px; }
@@ -3629,13 +3609,13 @@ button.mascot-panda:active { transform: scale(.94); }
 .cuq-prompt b { font-size: 15px; }
 .cuq-menu { background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .cuq-menu .hz.big { font-size: 40px; letter-spacing: .06em; }
-.game-tile.g-menu .game-icon, .game-tile.g-saveurs .game-icon, .game-tile.g-regions .game-icon { display: inline-grid; }
+
 /* Étiquette du niveau HSK d'un mot (liste et fiche) */
 .hsk-tag { display: inline-block; align-self: flex-start; margin-top: 3px; padding: 0 6px; border: 1px solid currentColor; border-radius: 6px; color: var(--muted); font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .03em; }
 .sheet-theme .hsk-tag { margin: 0 0 0 4px; vertical-align: middle; }
 /* Étiquette « Nouveau » : contenus récents pas encore faits ; en coin sur les tuiles */
 .new-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; line-height: 1.5; vertical-align: middle; }
-.game-tile > .new-tag { position: absolute; top: 8px; right: 8px; margin: 0; z-index: 2; }
+
 /* Jeu de rôle sans aide ; histoire en écoute seule */
 .rp-pro-label { font-weight: 700; color: var(--accent); }
 .story-ear { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--surface-2); font-weight: 600; }
@@ -3842,7 +3822,7 @@ body {
 .topbar h1 { text-shadow: 0 1px 0 rgba(255,255,255,.6); }
 
 /* Cartes lumineuses, avec un liseré de couleur */
-.card, .slim-row, .energy-line, .game-tile, .wk-row {
+.card, .slim-row, .energy-line, .wk-row {
   background: var(--surface);
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: var(--radius);
@@ -4085,9 +4065,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .review-card .btn { min-height: 46px; }
 
 /* Jouer sur smartphone : jeux rangés par titres */
-.game-grid + .ac-sec, .hero + .ac-sec { margin-top: 20px; }
-.ac-sec + .game-grid { margin-top: 0; }
-.game-tile { min-height: 132px; }
+.hero + .ac-sec { margin-top: 20px; }
 
 /* Profil sur smartphone : accès rapides plus faciles à toucher */
 .carte-edit .text-input { min-height: 48px; }
@@ -4306,9 +4284,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .slim-list { gap: 6px; margin: 2px 0 8px; }
 
 /* Jouer : tuiles plus serrées */
-.game-grid { gap: 8px; margin-top: 8px; }
-.game-tile { min-height: 112px; }
-.game-grid + .ac-sec, .hero + .ac-sec { margin-top: 12px; }
+
+.hero + .ac-sec { margin-top: 12px; }
 
 /* À débloquer : plus de nuages. Silhouette à l'encre + sceau « ? » */
 .coll-item.locked .avatar-medal::before, .coll-item.locked .swatch::before,
@@ -4342,7 +4319,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .bonus-part.locked::after,
 .rp-stop.locked::after,
 .part-row.locked::after,
-.decor-chip.locked::after, .game-tile.locked::before {
+.decor-chip.locked::after {
   content: ""; position: absolute; top: 6px; right: 8px; left: auto; bottom: auto; width: 26px; height: 26px; z-index: 3; pointer-events: none;
   background: var(--cadenas) center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); opacity: 1; mask: none; -webkit-mask: none; border: 0; border-radius: 0; transform: none;
 }
@@ -4379,9 +4356,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
   background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 82%, #000) 100%);
 }
 .tabbar button.on .tab-ic { background: var(--seal, var(--accent)); }
-.section-title::after, .card::after, .set-entry::before, .mythe-tile::before, .frise-item::before, .game-tile:not(.locked)::before { display: none; }
-.game-tile::after { display: none; }
-.game-tile { box-shadow: var(--shadow); }
+.section-title::after, .card::after, .set-entry::before, .mythe-tile::before, .frise-item::before { display: none; }
+
 .section-sub { display: none; }
 
 /* Titres en calligraphie (WenKai, une seule graisse) : pas de faux gras */
@@ -5282,6 +5258,7 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-cabinet { margin-top: -8px; aspect-ratio: 390 / 500; background-image: url(../art/lieux/cabinet.webp); }
 .lieu-maison { aspect-ratio: 390 / 400; background-image: url(../art/lieux/maison.webp); }
 .lieu-tresors { aspect-ratio: 390 / 540; background-image: url(../art/lieux/tresors.webp); }
+.lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
 .lieu-pavillon { aspect-ratio: 390 / 470; grid-template-rows: 290fr 180fr; background-image: url(../art/lieux/pavillon.webp); }
 @media (min-width: 560px) { .lieu { width: 520px; margin: 14px auto; border-radius: 22px; } }
 .lieu button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 5px 5px; }
@@ -5296,8 +5273,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu .new-tag { position: absolute; z-index: 1; top: 0; left: 50%; margin: 0; transform: translateX(-50%); }
 .lieu-bao { position: absolute; left: 50%; bottom: 19%; transform: translateX(-50%); font-size: min(25vw, 130px); line-height: 0; }
 :root[data-theme="dark"] .lieu { background-color: #8f8374; background-blend-mode: multiply; }
-:root[data-theme="dark"] :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lieu { background-color: #8f8374; background-blend-mode: multiply; } :root:not([data-theme="light"]) :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); } }
+:root[data-theme="dark"] :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4, .v-f5), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lieu { background-color: #8f8374; background-blend-mode: multiply; } :root:not([data-theme="light"]) :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4, .v-f5), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); } }
 
 /* Les lieux vivent : chaque objet est posé dans sa case (en % de la case), bouge doucement, et réagit quand on le touche (.touche, js/app.js) */
 .vie, .v-rond { position: absolute; pointer-events: none; }
@@ -5379,6 +5356,25 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .touche .v-yong { animation: vieEcrit .22s linear; } @keyframes vieEcrit { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 .v-parchemin { clip-path: inset(0 0 20%); } .touche .v-parchemin { transform: translateY(-16%); clip-path: inset(0 0 4%); }
 .lieu-bao { transition: transform .2s ease-out; } .touche .lieu-bao { transform: translate(-50%, -9%); }
+/* La foire du temple */
+.v-tuile { left: 30.8%; top: 42%; width: 14.4%; transform-origin: 50% 100%; animation: vieSaut 3.2s ease-in-out infinite; } .v-tuile.v-bis { left: 54.5%; animation-delay: -1.6s; } .touche .v-tuile { animation-duration: .24s; }
+@keyframes vieSaut { 0%, 64%, 100% { transform: none; } 80% { transform: translateY(-34%) rotate(-9deg); } 92% { transform: scaleY(.92); } }
+.v-goutte { left: 16%; top: 20%; color: #fff; font-size: min(4.6vw, 24px); font-style: normal; line-height: 1; text-shadow: 0 1px 4px #000, 0 0 2px #000; animation: vieGoutte 3.6s linear infinite; } .v-goutte:nth-of-type(2) { left: 38%; animation-delay: -2.4s; } .v-goutte:nth-of-type(3) { left: 58%; animation-delay: -1.1s; } .v-goutte:nth-of-type(4) { left: 76%; animation-delay: -3s; } .touche .v-goutte { animation-duration: .5s; }
+@keyframes vieGoutte { from { transform: translateY(-20%); opacity: 0; } 16%, 78% { opacity: 1; } to { transform: translateY(260%); opacity: 0; } }
+.v-bloc1, .v-bloc2 { left: 23.6%; top: 36.7%; width: 25.6%; animation: vieBloc 3.4s ease-in-out infinite; } .v-bloc2 { left: 53.3%; --d: -1; } :is(.touche .v-bloc1, .touche .v-bloc2) { animation-duration: .4s; }
+@keyframes vieBloc { 0%, 40%, 100% { transform: none; } 56%, 84% { transform: translateX(calc(24% * var(--d, 1))); } }
+.v-poupee { left: 24.4%; top: 19.5%; width: 28.2%; transform-origin: 50% 96%; animation-name: vieMasque; animation-duration: 1.8s; } .v-poupee.v-bis { left: 46.9%; animation-direction: alternate-reverse; } .touche .v-poupee { animation-duration: .16s; }
+.v-fleau { left: 20.5%; top: 20%; width: 61.5%; transform-origin: 50% 17%; animation-name: vieBalance; animation-duration: 2.8s; } .touche .v-fleau { animation-duration: .2s; }
+.v-type { left: 44.2%; top: 42.5%; width: 10%; animation: vieType 2.8s ease-in-out infinite; } .touche .v-type { animation-duration: .3s; }
+@keyframes vieType { 0%, 50%, 100% { transform: none; } 70%, 82% { transform: translateY(-46%) scale(1.5); } }
+.v-tambour { left: 33.8%; top: 20%; width: 34.9%; animation-name: vieTambour; animation-duration: .4s; } @keyframes vieTambour { from { transform: scale(1.015); } to { transform: scale(.985); } }
+.v-baguette { left: 41%; top: 36%; width: 7.2%; transform-origin: 50% 100%; animation: vieFrappe .4s ease-in-out infinite alternate; } .v-baguette.v-bis { left: 54.6%; animation-direction: alternate-reverse; } :is(.touche .v-baguette, .touche .v-tambour) { animation-duration: .08s; }
+@keyframes vieFrappe { from { transform: rotate(-20deg); } to { transform: rotate(16deg); } }
+.v-f5 { left: 18%; top: 0; width: 14%; transform-origin: 50% 100%; animation: vieVapeur 4.4s linear infinite; } .v-f5.v-bis { left: 27%; animation-delay: -2.2s; }
+.v-qian { left: 40%; top: 24.7%; width: 22.6%; transform-origin: 50% 96%; animation: vieQian 3s ease-in-out infinite; } .touche .v-qian { animation: vieGong .07s linear infinite alternate; }
+@keyframes vieQian { 0%, 50%, 100% { transform: none; } 58%, 74%, 90% { transform: rotate(-7deg); } 66%, 82% { transform: rotate(7deg); } }
+.v-epee { left: 36.9%; top: 17%; width: 7.4%; transform-origin: 50% 90%; animation: vieEpee 1.5s ease-in-out infinite; --a: 30deg; } .v-epee.v-bis { left: 55.4%; --a: -30deg; } .touche .v-epee { animation-duration: .2s; }
+@keyframes vieEpee { 0%, 100% { transform: rotate(calc(var(--a) * .5)); } 45%, 55% { transform: rotate(calc(var(--a) * 1.25)); } }
 /* La salle aux trésors et le pavillon de thé */
 .v-fav { animation-name: vieDragon; } .touche .v-fav { animation-duration: .3s; }
 .v-portrait, .v-honneur, .v-aide { transform-origin: 50% 0; animation-name: vieCloche; } :is(.touche .v-portrait, .touche .v-honneur, .touche .v-aide) { animation-name: vieBalance; animation-duration: .14s; }
@@ -5419,8 +5415,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 @media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale { animation: none; } }
 
 /* ---------- Cartes de papier : bord doré, et la question sur un rouleau suspendu ---------- */
-.card, .game-tile, .exam-row, .slim-row { border: 1px solid var(--line); }
-.game-tile { background: var(--surface); }
+.card, .exam-row, .slim-row { border: 1px solid var(--line); }
+
 .card.prompt { margin: 22px 10px 24px; padding: 28px 18px; border: solid var(--soie); border-width: 0 9px; border-radius: 0; box-shadow: 0 0 0 1px rgba(120, 84, 40, .35), 0 12px 22px -8px rgba(50, 24, 10, .4); overflow: visible; }
 .card.prompt::before, .card.prompt::after { content: ""; display: block; position: absolute; z-index: 1; left: -18px; right: -18px; top: -9px; bottom: auto; width: auto; height: 14px; margin: 0; border: 0; border-radius: 7px; opacity: 1; transform: none; -webkit-mask: none; mask: none; background: linear-gradient(90deg, #e8b84a 0 8px, transparent 9px calc(100% - 9px), #e8b84a calc(100% - 8px)), linear-gradient(#5a2a1a, #a8623a 26%, #cf9560 40%, #7a3a22 70%, #3a180e); box-shadow: 0 3px 6px rgba(50, 24, 10, .4); }
 .card.prompt::after { top: auto; bottom: -9px; }
