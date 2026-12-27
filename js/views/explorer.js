@@ -102,18 +102,36 @@ function proverbCard(i = todayIndex()) {
 
 /* ---------- Tuiles et onglet Découvrir ---------- */
 
-// Mots et règles : trois tuiles par ligne. La description ne sert qu'à la recherche
-export const tuilesHTML = () => `<div class="ex-masonry">${TUILES.outils.map(([to, e, title]) => `
-    <button class="pin" data-act="explore" data-to="${to}">
-      <span class="pin-media"><span class="pin-art">${art(e)}</span></span>
-      <span class="pin-txt"><b>${esc(title)}</b></span>
-    </button>`).join('')}</div>`;
-
 // Un lieu peint (tools/hd/lieux.js) : une case du dessin par rubrique, son nom sur une plaque au pied de l'objet
-export const endroit = (attrs, nom, petit = '', dessus = '') => `<button ${attrs}>${dessus}<span class="lieu-nom"><b>${nom}</b>${petit ? `<small>${petit}</small>` : ''}</span></button>`;
+// Ce qui bouge dans une case : [image, classe], posé et animé par css/style.css (« Les lieux vivent »)
+const VIE = {
+  role: [['lieux/v-lanterne', 'l1'], ['lieux/v-lanterne', 'l2'], ['opera', 'masque']],
+  virelangues: [['lieux/v-gong', 'gong'], ['lieux/v-maillet', 'maillet']],
+  dialogues: [['lieux/v-vapeur', 'f1'], ['lieux/v-vapeur', 'f1 bis']],
+  cuisine: [['lieux/v-vapeur', 'f2'], ['lieux/v-vapeur', 'f2 bis'], ['lieux/v-vapeur', 'f3']],
+  fetes: [['tetedragon', 'lion'], ['lieux/v-lanterne', 'l3'], ['lieux/v-lanterne', 'l4']],
+  mythes: [['dragon', 'dragon-ombre']],
+  superstitions: [['lieux/v-patte', 'patte']],
+  shop: [['lieux/v-lanterne', 'l5'], ['lieux/v-lanterne', 'l6'], ['ouverture/dedans', 'dedans'], ['ouverture/corps', 'corps'], ['ouverture/couvercle', 'couvercle']],
+  village: [['lieux/v-battant', 'b1'], ['lieux/v-battant', 'b2']],
+  zodiaque: [['dragonor', 'dragon-or']],
+  mots: [['lieux/v-livre', 'livre']],
+  tons: [1, 2, 3, 4, 5, 6].map(i => ['lieux/v-cloche', `cloche c${i}`]),
+  caracteres: [['lieux/v-yong', 'yong']],
+  pinceau: [1, 2, 3, 4].map(i => ['lieux/v-pinceau', `pinceau q${i}`]),
+  fiches: [['lieux/v-parchemin', 'parchemin']],
+};
+const vie = to => (VIE[to] || []).map(([img, cl]) => `<img class="vie ${cl.replace(/\S+/g, 'v-$&')}" src="art/${img}.webp" alt="">`).join('');
+const petales = n => '<i class="v-petale"></i>'.repeat(n);
+const DESSUS = { // le reste, sans image
+  causer: () => `<span class="lieu-bao">${baoFigure('salut')}</span>`,
+  histoires: () => (newStories() ? newTag() : ''),
+  badges: () => '<i class="v-eclat"></i>'.repeat(3),
+  jardin: () => `<span class="v-rond">${petales(3)}</span>`,
+};
+export const endroit = (to, attrs, nom, petit = '') => `<button ${attrs}>${vie(to)}${DESSUS[to]?.() || ''}<span class="lieu-nom"><b>${nom}</b>${petit ? `<small>${petit}</small>` : ''}</span></button>`;
 export const lieuHTML = (id, section, avant = '') => `<div class="lieu lieu-${id}">${avant}${TUILES[section].map(([to, , nom]) =>
-  endroit(`data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}`, esc(nom), ouvert(to) ? '' : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`,
-    to === 'causer' ? `<span class="lieu-bao">${baoFigure('salut')}</span>` : to === 'histoires' && newStories() ? newTag() : '')).join('')}</div>`;
+  endroit(to, `data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}`, esc(nom), ouvert(to) ? '' : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`)).join('')}${id === 'cour' ? petales(6) : ''}</div>`;
 
 export function viewExplorer() {
   const q = state.exQ || '';

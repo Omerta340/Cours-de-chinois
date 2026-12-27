@@ -20,7 +20,7 @@ import { energyLineHTML } from './extras.js';
 import { nouveautesHTML } from '../ouvertures.js';
 import { rappelPossible, rappelHeure } from '../rappel.js';
 import { tx } from '../i18n.js';
-import { tuilesHTML } from './explorer.js';
+import { lieuHTML } from './explorer.js';
 import { baoFigure } from './tresors.js';
 
 const WMAP = new Map(WORDS.map(w => [w.id, w]));
@@ -466,12 +466,16 @@ export const tronconArt = u => `art/rouleau/${u.hsk ? `hsk${u.hsk}-${ETAPES.find
 const couleur = u => (isLessonDone(u.id) ? 1 : partsDone(u) / 4); // 0 : encre grise, 1 : toutes ses couleurs
 const encre = f => `grayscale(${(1 - f).toFixed(2)}) opacity(${(0.62 + 0.38 * f).toFixed(2)})`;
 
+// Le paysage vit : rides sur l'eau, une nappe de brume de temps en temps, une paire de grues qui traverse
+const AU_BORD_DE_L_EAU = ['saluer', 'compter', 'famille', 'temps', 'manger', 'lieux', 'verbes', 'questions', 'couleurs', 'loisirs'];
+const paysage = (u, i) => `${(u.hsk ? /-[03]\./.test(tronconArt(u)) : AU_BORD_DE_L_EAU.includes(u.id)) ? '<i class="rl-rides"></i>' : ''}${i % 3 === 1 ? '<i class="rl-brume"></i>' : ''}${i % 5 === 2 ? '<i class="rl-grue"><b></b></i><i class="rl-grue deux"><b></b></i>' : ''}`;
+
 function tronconHTML(u, next) {
   const i = unitIndex(u), done = isLessonDone(u.id), open = unitOpen(u), ici = next?.u === u, f = couleur(u), c = CITIES.find(x => x[0] === u.id);
   const etat = done ? tx('terminée') : open ? '' : tx('verrouillée');
   return `
     <div class="rl-u ${done ? 'is-done' : ''} ${open ? '' : 'ferme'} ${i % 2 ? 'inv' : ''}" id="unit-${u.id}">
-      <img class="rl-peint" src="${tronconArt(u)}" alt="" width="${RL}" height="${RH}" loading="lazy" ${f < 1 ? `style="filter:${encre(f)}"` : ''}>
+      <img class="rl-peint" src="${tronconArt(u)}" alt="" width="${RL}" height="${RH}" loading="lazy" ${f < 1 ? `style="filter:${encre(f)}"` : ''}>${paysage(u, i)}
       ${c ? `<span class="rl-ville" aria-hidden="true">${hz(c[1])}</span>` : ''}
       ${u.hsk && ETAPES.find(e => e[0] === u) ? `<h3 class="rl-titre"><span class="hz">${hz(SAISON_HSK[u.hsk])}</span> HSK ${u.hsk}</h3>` : ''}
       <button class="rl-etape" data-act="unit-open" data-id="${u.id}" aria-label="${tx('Unité {n}', { n: i + 1 })} : ${esc(u.title)}${etat ? `, ${etat}` : ''}">
@@ -508,7 +512,12 @@ export function poseRouleau(arrivee) {
   if (!avant || (avant === u && vu[1] === couleur(u)) || unitIndex(avant) > i || glide() === 'auto') return;
   for (let k = unitIndex(avant); k <= i; k++) {
     const f = couleur(UNITS[k]), f0 = UNITS[k] === avant ? vu[1] : 0;
-    if (f > f0) document.querySelector(`#unit-${UNITS[k].id} .rl-peint`)?.animate([{ filter: encre(f0) }, { filter: encre(f) }], { duration: 2800, easing: 'ease-in-out' });
+    const gris = f > f0 && document.querySelector(`#unit-${UNITS[k].id} .rl-peint`);
+    if (!gris) continue;
+    // Les couleurs se répandent depuis l'étape, par une tache d'encre qui grandit
+    const peint = gris.cloneNode(), taille = t => ({ webkitMaskSize: `${t}% auto`, maskSize: `${t}% auto` });
+    gris.style.filter = encre(f0); peint.classList.add('se-repand'); gris.after(peint);
+    peint.animate([taille(0), taille(150), taille(900)], { duration: 3000, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {}).then(() => { gris.style.filter = f < 1 ? encre(f) : ''; peint.remove(); });
   }
   if (avant === u) return;
   const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'), z = li.offsetWidth / RL; p.setAttribute('d', CHEMIN);
@@ -528,7 +537,7 @@ export function viewApprendre() {
     <button class="${outils ? '' : 'on'}" data-act="cours-sec" data-id="parcours">${tx('Le parcours')}</button>
     <button class="${outils ? 'on' : ''}" data-act="cours-sec" data-id="outils">${tx('Mots et règles')}</button>
   </div></div>`;
-  if (outils) return sub + tuilesHTML();
+  if (outils) return sub + lieuHTML('cabinet', 'outils');
   const next = nextStep();
   // La route de Pékin à Harbin (16 unités), puis une saison par niveau HSK : le compteur suit l'étape en cours, la suivante apparaît quand on y arrive
   const vues = ETAPES.filter(e => unitOpen(e[0])), etape = vues.at(-1), hsk = etape[0].hsk, suite = ETAPES[vues.length];

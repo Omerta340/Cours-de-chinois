@@ -85,6 +85,9 @@ const NAV = [
   ['explorer', tx('Découvrir'), '发现', 'boussole'],
   ['profil', tx('Profil'), '我的', 'panda'],
 ];
+// Le boulier et la boussole en plusieurs morceaux : les boules glissent et l'aiguille tourne quand l'onglet s'ouvre
+const MORCEAUX = { boulier: ['tringles', 'boules1', 'boules2'], boussole: ['cadran', 'aiguille'] };
+const objet = ic => (MORCEAUX[ic] ? `<svg class="art" viewBox="0 0 48 48" aria-hidden="true">${MORCEAUX[ic].map(n => `<image class="o-${n}" href="art/${n}.webp" width="48" height="48"/>`).join('')}</svg>` : art(ic, `o-${ic}`));
 const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFrom || 'accueil') : tab);
 
 // Pages ouvertes par-dessus un onglet, et qui y restent : titre, titre chinois, vue
@@ -158,12 +161,12 @@ let ecran, ouvertOnglet, touche = [0, 0, -1e4];
 addEventListener('pointerdown', e => { touche = [e.clientX, e.clientY, performance.now()]; }, { capture: true, passive: true });
 function nouvelEcran() {
   const v = $('#view'), avant = ecran; ecran = [state.tab, brandBack, $('#title').textContent, v.querySelector('.lesson-head h2')?.textContent, !!v.querySelector('.ghost-x')].join('|');
-  const onglet = navOf(state.tab), autre = onglet !== ouvertOnglet; ouvertOnglet = onglet;
+  const onglet = NAV.findIndex(n => n[0] === navOf(state.tab)), sens = Math.sign(onglet - ouvertOnglet); ouvertOnglet = onglet;
   if (!avant || ecran === avant) return;
-  // Un autre onglet : l'écran se déroule comme un rouleau de soie, sous le bâton de bois
-  if (autre) {
+  // Un autre onglet : l'écran se déroule de côté comme un rouleau de soie, sous le bâton de bois qui roule vers l'onglet d'avant
+  if (sens) {
     document.querySelector('.deroule')?.remove();
-    document.body.insertAdjacentHTML('beforeend', '<i class="deroule" aria-hidden="true"></i>');
+    document.body.insertAdjacentHTML('beforeend', `<i class="deroule${sens < 0 ? ' retour' : ''}" aria-hidden="true"><b></b></i>`);
     document.body.lastElementChild.addEventListener('animationend', e => { if (e.animationName === 'deroule') e.target.remove(); });
     return;
   }
@@ -285,6 +288,8 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   noteResume(el);
   searchPicked(el);
+  // Dans un lieu peint, l'objet touché réagit (gong, coffre, portes…), puis la rubrique s'ouvre
+  if (el.closest('.lieu') && glide() === 'smooth') { if (el.matches('.touche')) return; el.classList.add('touche'); setTimeout(() => { fn(el, e); el.classList.remove('touche'); }, 220); return; }
   fn(el, e);
 });
 
@@ -321,6 +326,18 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEv
 // Hors de la fiche on bloque ; dans la fiche, on bloque seulement quand elle est déjà en haut ou en bas.
 let touchX = 0, touchY = 0;
 document.addEventListener('touchstart', e => { touchX = e.touches[0]?.clientX ?? 0; touchY = e.touches[0]?.clientY ?? 0; }, { passive: true });
+// Glisser le doigt de côté : le sous-onglet voisin, puis l'onglet voisin (jamais pendant une partie, sur une page ouverte, ni sur ce qui défile de côté ; les bords sont laissés à l'iPhone)
+let glisse = 0;
+const defileDeCote = el => { for (; el && el !== document.body; el = el.parentElement) if (el.matches('input, textarea, canvas, [draggable="true"]') || (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; return false; };
+document.addEventListener('touchstart', e => {
+  const x = e.touches[0].clientX;
+  glisse = e.touches.length === 1 && x > 24 && x < innerWidth - 24 && e.target.matches('html, body, #view, #view *') && !document.documentElement.matches('.sheet-open, .th-ouvert') && !document.querySelector('#view :is(.back-btn, .ghost-x), .badge-overlay, .unlock-overlay') && !brandBack && !defileDeCote(e.target) ? e.timeStamp : 0;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const t = e.changedTouches[0], dx = t.clientX - touchX, vers = dx < 0 ? 'nextElementSibling' : 'previousElementSibling';
+  if (!glisse || e.timeStamp - glisse > 600 || Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(t.clientY - touchY)) return;
+  (document.querySelector('#view .subnav button.on')?.[vers] || document.querySelector('.tabbar button.on')?.[vers])?.click();
+}, { passive: true });
 document.addEventListener('touchmove', e => {
   if (e.touches.length > 1) { e.preventDefault(); return; } // deux doigts : pas de zoom
   if (!document.documentElement.matches('.sheet-open, .th-ouvert')) return;
@@ -355,7 +372,7 @@ measureTopbar();
 window.addEventListener('resize', measureTopbar);
 $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map(([id, label, zh, ic]) =>
   `<button data-act="tab" data-tab="${id}" class="${id === navOf(state.tab) ? 'on' : ''}">
-    <span class="tab-ic">${art(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
+    <span class="tab-ic">${objet(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
 trackWeek(); trackMonth();

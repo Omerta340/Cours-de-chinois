@@ -7,7 +7,7 @@ import { montagne } from './fonds.js';
 import { pierre } from './peintre.js';
 import { peinsVille } from './villes.js';
 import { VILLES_DESSINS } from '../../js/villes-encre.js';
-import { image, pose, ombre } from './decors.js';
+import { image, pose, ombre, vol } from './decors.js';
 
 const L = 390, H = 250, E = 2.6;
 export const ROUTE = 'M117 -4C117 44 74 78 82 118C92 170 273 158 273 254';
@@ -80,3 +80,12 @@ async function saison(hsk, k) {
 export const ROULEAU = {};
 Object.keys(VILLES_DESSINS).forEach((id, i) => { ROULEAU[`rouleau/${id}`] = [() => ville(id, i + 1), 0.6, 0.6]; });
 for (const h of [3, 4, 5, 6]) for (const k of [0, 1, 2, 3]) ROULEAU[`rouleau/hsk${h}-${k}`] = [() => saison(h, k), 0.6, 0.6];
+// Ce qui bouge sur le rouleau, chacun sur fond transparent (css/style.css, .rl-…) : la brume, les rides de l'eau, la grue (corps et aile), et la tache d'encre par laquelle les couleurs se répandent
+const seul = (z, e, f) => () => { const g = toile(z, e); f(g); return g.canvas; };
+Object.assign(ROULEAU, {
+  'rouleau/v-brume': [seul([0, 0, 260, 64], 2, g => { const n = bruit(12); pixels(g, (x, y) => { const b = lisse(0, 70, x) * lisse(260, 190, x) * lisse(0, 26, y + 10 * n(x / 30, 2)) * lisse(64, 34, y + 8 * n(x / 24, 5)); return b <= 0 ? null : [246, 236, 212, 0.85 * b * borne(0.55 + 0.75 * fbm(n, x / 44, y / 12, 4))]; }); }), 0.6, 0.7],
+  'rouleau/v-rides': [seul([0, 0, 220, 44], 3, g => { const n = bruit(4), r = alea(6); for (let i = 0; i < 46; i++) { const x = 14 + r() * 180, y = 3 + r() * 38, w = 7 + r() * 17, b = lisse(0, 34, x) * lisse(220, 180, x + w); g.strokeStyle = i % 3 ? `rgba(255,255,255,${0.8 * b})` : `rgba(28,74,92,${0.5 * b})`; g.lineWidth = 0.7 + r() * 0.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y + 2.4 * n(i, 3), x + w, y); g.stroke(); } }), 0.7, 0.8],
+  'rouleau/v-grue': [seul([0, 0, 72, 30], 4, g => vol(g, [0, 0, 72, 30], p => { p.trait('M50 16L70 20', 1, '#2a2622', { eff: [0.02, 0.3] }); p.trait('M50 15L69 17', 1, '#2a2622', { eff: [0.02, 0.3] }); p.piece('M22 13q12-5 24-1q8 1 11 4q-12 6-24 4q-9-1-11-7z', { m: 'peau', c: ['#ffffff', '#dfe3e2'], R: 6 }); p.trait('M27 15Q17 15 9 10', 2.6, '#26221f', { eff: [0.02, 0.02] }); p.piece('M12 8q-5-3-7 0q-1 3 3 4q4 0 4-4z', { m: 'peau', c: '#ffffff', R: 3 }); p.trait('M5 9.5L0.8 9', 1.1, '#6a5a3a', { eff: [0.02, 0.4] }); p.piece('M6 7.6q2-1.8 4 0q-2 1-4 0z', { m: 'laque', c: '#c8281e', R: 1 }); p.piece('M50 13q8 0 11 4q-7 2-12-1z', { m: 'peau', c: '#26221f', R: 2 }); })), 0.8, 0.9],
+  'rouleau/v-aile': [seul([0, 0, 40, 40], 4, g => vol(g, [0, 0, 40, 40], p => { p.piece('M6 38q-4-20 8-36q6 0 10 5q6 4 9 12q3 8 1 13q-12 8-28 6z', { m: 'peau', c: ['#ffffff', '#dce1e2'], R: 6, alb: q => { q.fillStyle = '#26221f'; q.beginPath(); q.moveTo(12, 0); q.quadraticCurveTo(16, 8, 28, 24); q.lineTo(38, 34); q.lineTo(38, 0); q.fill(); q.strokeStyle = 'rgba(90,100,104,.5)'; q.lineWidth = 0.7; for (let i = 0; i < 6; i++) { q.beginPath(); q.moveTo(7 + i * 2, 36); q.lineTo(14 + i * 4, 8 + i * 4); q.stroke(); } } }); })), 0.8, 0.9],
+  'rouleau/v-encre': [seul([-60, -60, 120, 120], 4, g => { const n = bruit(21); pixels(g, (x, y) => { const a = Math.atan2(y, x), R = Math.hypot(x, y), b = 40 + 9 * n(Math.cos(a) * 1.6 + 5, Math.sin(a) * 1.6 + 5) + 5 * n(Math.cos(a) * 5 + 9, Math.sin(a) * 5) + 5 * fbm(n, x / 9, y / 9, 3); return R > b + 9 ? null : [0, 0, 0, lisse(b + 9, b - 7, R)]; }); }), 0.6, 0.8],
+});

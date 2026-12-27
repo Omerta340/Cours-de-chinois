@@ -88,8 +88,8 @@ function needRegister(text) {
 /* ---------- Moi : carte de lettré, pseudo, série et statistiques ---------- */
 
 // La maison de Bao : badges, boutique et grades au mur, puis le jardin, le village et le signe chinois
-const maisonHTML = () => lieuHTML('maison', 'monde', endroit('data-act="open-badges"', tx('Badges'), `${badgeCount()}/${BADGES.length}`)
-  + endroit('data-act="open-shop"', tx('Boutique'), `${coinIcon()} ${coins()}`) + endroit('data-act="open-grades"', tx('Grades')));
+const maisonHTML = () => lieuHTML('maison', 'monde', endroit('badges', 'data-act="open-badges"', tx('Badges'), `${badgeCount()}/${BADGES.length}`)
+  + endroit('shop', 'data-act="open-shop"', tx('Boutique'), `${coinIcon()} ${coins()}`) + endroit('grades', 'data-act="open-grades"', tx('Grades')));
 
 function carteHTML(p) {
   const { lv, into, need } = levelInfo();
