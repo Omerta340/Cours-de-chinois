@@ -4119,7 +4119,6 @@ export default {
   "Recommencer": "Von vorn",
   "Répondre à la voix": "Mit der Stimme antworten",
   "Sujet suivant : {titre}": "Nächstes Thema: {titre}",
-  "Tous les sujets": "Alle Themen",
   "Un exemple": "Ein Beispiel",
   "Vous pouvez dire, par exemple :": "Du kannst zum Beispiel sagen:",
   "4, c’est 4 ; 10, c’est 10 ; 14, c’est 14 ; 40, c’est 40.": "4 ist 4; 10 ist 10; 14 ist 14; 40 ist 40.",
@@ -4345,4 +4344,5 @@ export default {
   "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Teigtaschen, Mondkuchen … und was sie bedeuten",
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tippe auf ein Siegel: Seine drei Gerichte kommen auf den Tisch. Es wird leuchtend rot, wenn du alle probiert hast.",
   "Tous les plats": "Alle Gerichte",
+  "Votre discussion": "Euer Gespräch",
 };

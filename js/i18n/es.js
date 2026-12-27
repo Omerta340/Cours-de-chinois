@@ -4119,7 +4119,6 @@ export default {
   "Recommencer": "Volver a empezar",
   "Répondre à la voix": "Responder con la voz",
   "Sujet suivant : {titre}": "Siguiente tema: {titre}",
-  "Tous les sujets": "Todos los temas",
   "Un exemple": "Un ejemplo",
   "Vous pouvez dire, par exemple :": "Puedes decir, por ejemplo:",
   "4, c’est 4 ; 10, c’est 10 ; 14, c’est 14 ; 40, c’est 40.": "4 es 4; 10 es 10; 14 es 14; 40 es 40.",
@@ -4345,4 +4344,5 @@ export default {
   "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Raviolis, pasteles de luna… y lo que significan",
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Toca un sello: sus tres platos llegan a la mesa. Se vuelve rojo vivo cuando los has probado todos.",
   "Tous les plats": "Todos los platos",
+  "Votre discussion": "Tu conversación",
 };

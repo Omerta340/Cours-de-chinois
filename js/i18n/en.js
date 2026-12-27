@@ -4119,7 +4119,6 @@ export default {
   "Recommencer": "Start again",
   "Répondre à la voix": "Answer by voice",
   "Sujet suivant : {titre}": "Next topic: {titre}",
-  "Tous les sujets": "All topics",
   "Un exemple": "An example",
   "Vous pouvez dire, par exemple :": "You can say, for example:",
   "4, c’est 4 ; 10, c’est 10 ; 14, c’est 14 ; 40, c’est 40.": "4 is 4; 10 is 10; 14 is 14; 40 is 40.",
@@ -4345,4 +4344,5 @@ export default {
   "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Dumplings, mooncakes… and what they mean",
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tap a seal: its three dishes arrive on the table. It turns bright red once you’ve tasted them all.",
   "Tous les plats": "All the dishes",
+  "Votre discussion": "Your conversation",
 };

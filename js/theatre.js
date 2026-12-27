@@ -42,12 +42,13 @@ let suite = null; // ce qui vient après la réplique en cours (toucher la scèn
 export const opts = { py: load('rpPy', true), fr: load('rpFr', false) };
 
 let auRetour = null, auChoix = null; // ce que fait la page quand on ferme la scène, ou quand on change les aides
+// Sans personnage à gauche, l'autre est seul au milieu, face à nous
 export function ouvreTheatre({ lieu, gauche, droite, titre, sous, aide = true, sans = tx('Sans aide'), ferme = null, change = null, film: regarder = false }) {
   closeSheet(); // une fiche ouverte (unité, « Quoi de neuf ») passerait devant la scène
   auRetour = null; fermeTheatre(); auRetour = ferme; auChoix = change;
-  document.body.insertAdjacentHTML('beforeend', `<section class="th${regarder ? ' th-film' : ''}" data-lieu="${lieu}" role="dialog" aria-modal="true" aria-label="${esc(titre)}">
+  document.body.insertAdjacentHTML('beforeend', `<section class="th${regarder ? ' th-film' : ''}${gauche ? '' : ' th-seul'}" data-lieu="${lieu}" role="dialog" aria-modal="true" aria-label="${esc(titre)}">
     <div class="th-vue" data-act="th-passe"><div class="th-cadre">
-      <img class="th-plan" src="art/decors/${lieu}.webp" alt="">${acteur(gauche, 'g')}${acteur(droite, 'd')}${DEVANT.has(lieu) ? `<img class="th-plan" src="art/decors/${lieu}-devant.webp" alt="">` : ''}
+      <img class="th-plan" src="art/decors/${lieu}.webp" alt="">${gauche ? acteur(gauche, 'g') : ''}${acteur(droite, 'd')}${DEVANT.has(lieu) ? `<img class="th-plan" src="art/decors/${lieu}-devant.webp" alt="">` : ''}
     </div><div class="th-bulle" aria-live="polite" hidden></div></div>
     <header class="th-haut"><button class="ghost-x" data-act="th-ferme" aria-label="${tx('Fermer')}">${icon('back')}</button><div><b>${esc(titre)}</b><small>${sous}</small></div>
       ${aide ? ['py', 'fr'].map(k => `<button class="chip ${opts[k] ? 'on' : ''}" data-act="th-opt" data-k="${k}" aria-pressed="${opts[k]}">${k === 'py' ? tx('Pinyin') : tx('Traduction')}</button>`).join('') : `<span class="chip on">${sans}</span>`}</header>
