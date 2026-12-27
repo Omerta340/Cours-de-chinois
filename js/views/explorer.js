@@ -3,12 +3,11 @@
 import { CHENGYU, newTag, WORDS, ROUTE, STORIES, FEUILLETON } from '../data.js';
 import { allExamples, chargeExemples } from '../exemples-charge.js';
 import { newStories, lectureActions } from './lecture.js';
-import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast } from '../core.js';
+import { $, esc, hz, state, rerender, art, icon, sayBtn, pinyinHTML, pinyinText, openSheet, closeSheet, load, save, toast, hooks } from '../core.js';
 import { startGame } from './jeux.js';
 import { today, isLessonDone } from '../store.js';
 import { openZodiac } from './zodiaque.js';
 import { openGarden } from './jardin.js';
-import { openVillage } from './village.js';
 import { openMap, CITIES, cityThumb } from './carte.js';
 import { PLATS } from '../cuisine.js';
 import { reportLink } from './report.js';
@@ -339,7 +338,7 @@ const SHEETS = {
   passeport: openPassport,
   zodiaque: openZodiac,
   jardin: openGarden,
-  village: openVillage,
+  village: () => hooks.charge('village').then(m => m?.openVillage()),
   carte: openMap,
 };
 

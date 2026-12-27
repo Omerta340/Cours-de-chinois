@@ -27,22 +27,16 @@ import { initChartTips } from './charts.js';
 import { reportActions } from './views/report.js';
 import { viewRole, roleActions } from './views/role.js';
 import { theatreActions, fermeTheatre } from './theatre.js';
-import { viewTexte, texteActions } from './views/texte.js';
-import { viewCauser, causerActions } from './views/causer.js';
-import { viewVirelangues, vireActions } from './views/virelangues.js';
 import { viewEcouter, ecouterActions } from './views/ecouter.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
 import { jardinActions, initGardenScroll } from './views/jardin.js';
-import { villageActions } from './views/village.js';
 import { viewExplorer, explorerActions, onExploreSearch, searchPicked } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
-import { viewRecits, recitsActions } from './views/recits.js';
 import { tresorsActions, flushReveals } from './views/tresors.js';
 import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
-import { voyageActions, viewVoyage } from './views/voyage.js';
 import { compteActions, readKeyFile, initCloud } from './views/compte.js';
 import { initMail } from './mail.js';
 import { initRappel } from './rappel.js';
@@ -58,6 +52,26 @@ import { epinglesActions, noteResume, resumeData } from './epingles.js';
 import { saisonActions, applyTermeColor } from './views/saison.js';
 import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 
+// Rubriques chargées à leur première visite, pour que l'app s'ouvre plus vite (le service worker les garde : elles marchent aussi hors connexion)
+const TARD = {
+  recits: () => import('./views/recits.js'), voyage: () => import('./views/voyage.js'), village: () => import('./views/village.js'),
+  texte: () => import('./views/texte.js'), causer: () => import('./views/causer.js'), virelangues: () => import('./views/virelangues.js'),
+};
+const chargees = {};
+// Le module d'une rubrique, ses actions branchées ; rien sans réseau, la toute première fois
+const charge = hooks.charge = async nom => {
+  if (!chargees[nom]) {
+    try { chargees[nom] = await TARD[nom](); } catch { toast(tx('Connectez-vous pour ouvrir cette rubrique la première fois.')); return null; }
+    for (const [k, v] of Object.entries(chargees[nom])) if (k.endsWith('Actions')) Object.assign(ACTIONS, v);
+  }
+  return chargees[nom];
+};
+const tard = (nom, vue) => () => {
+  if (chargees[nom]) return chargees[nom][vue]();
+  charge(nom).then(m => { if (m) render(); });
+  return `<p class="muted center">${tx('Chargement…')}</p>`;
+};
+
 // Écrans (state.tab) : titre, titre chinois, vue
 const VIEWS = {
   accueil: [tx('Accueil'), '首页', viewAccueil],
@@ -71,7 +85,7 @@ const VIEWS = {
   logique: [tx('Caractères'), '汉字', viewLogique],
   fiches: [tx('Fiches'), '卡片', viewFiches],
   histoires: [tx('Histoires'), '故事', viewLecture],
-  voyage: [tx('Voyage'), '旅行', viewVoyage],
+  voyage: [tx('Voyage'), '旅行', tard('voyage', 'viewVoyage')],
   // La boutique, ouverte par le compteur de pièces en haut de l'écran
   boutique: [tx('Boutique'), '商店', viewBoutique],
 };
@@ -93,10 +107,10 @@ const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFr
 
 // Pages ouvertes par-dessus un onglet, et qui y restent : titre, titre chinois, vue
 const RECITS = { histoire: [tx('Histoire de la Chine'), '中国历史'], mythes: [tx('Mythologie'), '神话'], superstitions: [tx('Superstitions chinoises'), '吉凶'], cuisine: [tx('Cuisine chinoise'), '中国菜'] };
-const OUTILS = { texte: [tx('Lire un texte'), '读中文', viewTexte], causer: [tx('Discuter avec Bao'), '聊天', viewCauser], virelangues: [tx('Virelangues'), '绕口令', viewVirelangues], ecouter: [tx('Écouter sans lire'), '听对话', viewEcouter] };
+const OUTILS = { texte: [tx('Lire un texte'), '读中文', tard('texte', 'viewTexte')], causer: [tx('Discuter avec Bao'), '聊天', tard('causer', 'viewCauser')], virelangues: [tx('Virelangues'), '绕口令', tard('virelangues', 'viewVirelangues')], ecouter: [tx('Écouter sans lire'), '听对话', viewEcouter] };
 const pageOuverte = () => (state.pageTab !== state.tab || (state.tab === 'quiz' && (state.quiz.session || state.hsk)) ? null // un exercice en cours passe devant
   : state.rp ? [tx('Une journée en Chine'), '中国一日游', viewRole] : state.ev ? [tx('Fêtes chinoises'), '节日', viewEvents]
-  : state.hist ? [...RECITS[state.hist.sec], viewRecits] : state.hskp ? [tx('Les niveaux HSK'), '考试', viewHskPage] : OUTILS[state.outil]);
+  : state.hist ? [...RECITS[state.hist.sec], tard('recits', 'viewRecits')] : state.hskp ? [tx('Les niveaux HSK'), '考试', viewHskPage] : OUTILS[state.outil]);
 
 // Le titre tient toujours en entier : le chinois s'efface d'abord, puis les lettres rapetissent un peu.
 // Refait quand la police des titres arrive (elle se charge après le premier affichage) et quand l'écran tourne.
@@ -242,23 +256,17 @@ const ACTIONS = {
   ...reportActions,
   ...onboardingActions,
   ...roleActions, ...theatreActions,
-  ...texteActions,
-  ...causerActions,
-  ...vireActions,
   ...ecouterActions,
   ...zodiacActions,
   ...pinceauActions,
   ...writerActions, ...recordActions,
   ...jardinActions,
-  ...villageActions,
   ...explorerActions,
   ...semaineActions,
   ...duelsActions,
   ...evenementsActions,
-  ...recitsActions,
   ...tresorsActions,
   ...amisActions,
-  ...voyageActions,
   ...compteActions,
   ...boutiqueActions,
   ...epinglesActions,
@@ -267,6 +275,9 @@ const ACTIONS = {
   ...saisonActions,
   ...ecouteActions,
   'reward-close'() { closeReward(); flushReveals(); },
+  'outil-quit'() { state.outil = null; render(false); },
+  // Une épingle ou la carte ouvrent un récit ou un plat : la rubrique se charge, puis prend la main (ses actions remplacent celles-ci)
+  ...Object.fromEntries(['hist-open', 'myth-open', 'sup-open', 'cui-open', 'hist-goto'].map(a => [a, async el => { if (await charge('recits')) ACTIONS[a](el); }])),
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
   'open-shop'(el) { openShop(el?.dataset?.rayon); },

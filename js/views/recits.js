@@ -2,7 +2,8 @@
 // avec leurs vignettes peintes.
 import { HISTOIRE, MYTHES, ERAS } from '../recits.js';
 import { SUPERSTITIONS, SUP_GROUPS } from '../superstitions.js';
-import { REGIONS, PLATS, CUISINE_HIST, TABLE, TABLE_PHRASES, FETE_PLATS, VERBES, qty } from '../cuisine.js';
+import { REGIONS, PLATS } from '../cuisine.js';
+import { CUISINE_HIST, TABLE, TABLE_PHRASES, FETE_PLATS, VERBES, qty } from '../cuisine-recettes.js';
 import { WORDS } from '../data.js';
 import { addToReview, isSeen } from '../store.js';
 import { refreshUnlocks, progressChallenge } from '../game.js';

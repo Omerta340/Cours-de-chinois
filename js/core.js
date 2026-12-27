@@ -52,7 +52,7 @@ export function applySettings() {
 
 /* ---------- Rendu (branché par app.js) ---------- */
 
-export const hooks = { render: () => {} };
+export const hooks = { render: () => {}, charge: () => {} };
 export const rerender = (keepScroll = true) => hooks.render(keepScroll);
 
 /* ---------- Voix ---------- */

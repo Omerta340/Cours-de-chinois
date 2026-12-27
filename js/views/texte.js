@@ -68,7 +68,6 @@ function lire() {
 }
 
 export const texteActions = {
-  'outil-quit'() { state.outil = null; rerender(false); },
   'texte-lire'() { texte = $('#texte-zh').value; lire(); },
   async 'texte-coller'() {
     try { texte = await navigator.clipboard.readText(); } catch { toast(tx('Collez le texte dans la case (appui long › Coller).')); return; }

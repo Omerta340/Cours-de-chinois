@@ -2,7 +2,7 @@
 // et phrases de survie par situation (à écouter, à montrer, à s'entraîner).
 import { SITUATIONS, CHECKLIST } from '../voyage.js';
 import { $, esc, icon, hz, sayBtn, pinyinHTML, speak, load, save, state, rerender, toast, openSheet, shuffle, art } from '../core.js';
-import { reward, registerFact, refreshUnlocks } from '../game.js';
+import { reward, refreshUnlocks } from '../game.js';
 import { logActivity } from '../store.js';
 import { sfx } from '../fx.js';
 import { packStatus, downloadPack, packRunning } from '../horsligne.js';
@@ -24,7 +24,6 @@ const ITEMS = CHECKLIST.flatMap(c => c.items.map(i => i[0]));
 const knownCount = () => ALL.filter(k => data.known[k]).length;
 const checkedCount = () => ITEMS.filter(k => data.check[k]).length;
 const sitOf = id => SITUATIONS.find(s => s.id === id);
-registerFact('phrases', knownCount);
 
 function daysLeft() {
   if (!data.date) return null;

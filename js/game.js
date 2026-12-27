@@ -907,6 +907,8 @@ export const unlockHint = u => (u ? `${icon('lock', 'art lock-ic')} ${UNLOCK_TEX
 // Chiffres fournis par d'autres écrans (jeu de rôle, pinceau, jardin, amis)
 const FACTS = {};
 export const registerFact = (key, fn) => { FACTS[key] = fn; };
+// Les phrases de voyage sues, lues dans la sauvegarde : la rubrique ne se charge qu'à sa première visite
+registerFact('phrases', () => { const su = load('voyage', {}).known || {}; return SITUATIONS.reduce((n, s) => n + s.phrases.filter((_, i) => su[`${s.id}-${i}`]).length, 0); });
 // Débloque un badge depuis un autre écran
 export const earnBadge = id => unlock(id);
 
