@@ -34,10 +34,11 @@ export const GAMES = [
   { id: 'clavier', title: tx('Écrire comme les Chinois'), zh: '打字', icon: 'caractere', desc: tx('Tapez le pinyin, puis choisissez le bon caractère, comme sur un téléphone.') },
   { id: 'commande', title: tx('Commander au restaurant'), zh: '点菜', icon: 'serveur', desc: tx('Écoutez la commande du client et trouvez le bon plat.') },
 ];
-// Deux jeux qui vivent ailleurs : le jeu de rôle (S'exercer › Entraînement) et les duels (Profil › Amis, lancés aussi d'ici)
+// Trois jeux qui vivent ailleurs : le jeu de rôle (S'exercer › Entraînement), les duels (Profil › Amis, lancés aussi d'ici) et les dialogues sans texte (js/views/ecouter.js)
 export const MORE = [
   { id: 'role', act: 'rp-open', title: tx('Une journée en Chine'), zh: '中国一日游', icon: 'opera', desc: tx('Le jeu de rôle : dix moments d’une journée à Pékin.') },
   { id: 'duels', act: 'duel-list', title: tx('Duels'), zh: '对战', icon: 'epees', desc: tx('Défiez un ami sur 10 questions.') },
+  { id: 'ecouter', act: 'explore', title: tx('Écouter sans lire'), zh: '听对话', icon: 'casque', desc: tx('Un dialogue joué sans texte, puis trois questions.') },
 ];
 // Le jeu des proverbes s'ouvre avec 4 proverbes dans le recueil
 const PROV_MIN = 4;
@@ -79,13 +80,13 @@ const SECTIONS = [
 ];
 // Les jeux qui se ressemblent partagent une carte : une feuille les propose
 const GROUPES = [
-  { id: 'oreille', title: tx('L’oreille'), zh: '听力', icon: 'casque', desc: tx('Sons proches, tons, dictée et prix : quatre jeux d’écoute.'), jeux: ['sons', 'course', 'dictee', 'prix'] },
+  { id: 'oreille', title: tx('L’oreille'), zh: '听力', icon: 'casque', desc: tx('Dialogues sans texte, sons proches, tons, dictée et prix : cinq jeux d’écoute.'), jeux: ['ecouter', 'sons', 'course', 'dictee', 'prix'] },
   { id: 'resto', title: tx('Au restaurant'), zh: '餐厅', icon: 'baguettes', desc: tx('Menu, commande, saveurs et régions : quatre jeux autour des plats.'), jeux: ['menu', 'commande', 'saveurs', 'regions'] },
 ];
 const jeuDe = id => [...GAMES, ...MORE, ...GROUPES].find(g => g.id === id);
 const recordHTML = id => (best[id] !== undefined ? tx('Record : {v}', { v: id === 'paires' ? `${best[id]} s` : best[id] }) : '');
 const groupeHTML = g => `<div class="sheet-list"><h2>${g.title}</h2>${g.jeux.map(jeuDe).map(j => `
-    <button class="ex-res" ${ouvert(j.id) ? `data-act="game-start" data-id="${j.id}"` : 'disabled'}><span class="ex-res-img">${art(j.icon)}</span><span class="ex-res-txt"><b>${j.title}</b>
+    <button class="ex-res" ${ouvert(j.id) ? `data-act="${j.act || 'game-start'}" data-id="${j.id}" data-to="${j.id}"` : 'disabled'}><span class="ex-res-img">${art(j.icon)}</span><span class="ex-res-txt"><b>${j.title}</b>
       <small>${ouvert(j.id) ? [j.desc, recordHTML(j.id)].filter(Boolean).join(' · ') : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(j.id) })}`}</small></span></button>`).join('')}</div>`;
 function tileHTML(g) {
   if (g.act || g.jeux) return `

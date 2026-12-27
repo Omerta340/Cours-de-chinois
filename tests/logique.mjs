@@ -328,6 +328,18 @@ await test('ouverture progressive : tout reste ouvert à qui avait déjà commen
   put('toutOuvert', true);
 });
 
+await test('écouter sans lire : trois questions par dialogue, une seule bonne réponse, jamais la même deux fois', async () => {
+  const { questionsDe } = await import('../js/views/ecouter.js'), { DIALOGUES } = await import('../js/data.js'), { DIALOGUES_HSK } = await import('../js/cours.js'), { OU } = await import('../js/theatre.js');
+  for (const id of Object.keys(DIALOGUES)) for (let tour = 0; tour < 8; tour++) {
+    const Q = questionsDe(id), dites = DIALOGUES[id].lines.map(l => l[3]);
+    assert.equal(Q.length, 3, id); assert.equal(new Set(Q.map(q => q[0])).size, 3, id);
+    for (const [q, bon, faux] of Q) assert.ok(bon && faux.length === 2 && new Set([bon, ...faux]).size === 3 && dites.includes(bon), `${id} : ${q} ${bon} ${faux}`);
+    assert.ok(Q[0][2].every(f => !dites.includes(f)), id);
+  }
+  for (const d of DIALOGUES_HSK) assert.equal(d.quiz.length, 3, d.id);
+  for (const id of [...Object.keys(DIALOGUES), ...DIALOGUES_HSK.map(d => d.id)]) assert.ok(OU[id], `${id} n’a pas de décor`);
+});
+
 await test('lire un texte : découpé en mots, rien de perdu, 不 et 一 au bon ton', async () => {
   const { decoupe } = await import('../js/decoupe.js');
   const mots = t => decoupe(t).map(l => l.map(m => m.t));

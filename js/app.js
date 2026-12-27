@@ -30,6 +30,7 @@ import { theatreActions, fermeTheatre } from './theatre.js';
 import { viewTexte, texteActions } from './views/texte.js';
 import { viewCauser, causerActions } from './views/causer.js';
 import { viewVirelangues, vireActions } from './views/virelangues.js';
+import { viewEcouter, ecouterActions } from './views/ecouter.js';
 import { zodiacActions } from './views/zodiaque.js';
 import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
@@ -92,7 +93,7 @@ const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFr
 
 // Pages ouvertes par-dessus un onglet, et qui y restent : titre, titre chinois, vue
 const RECITS = { histoire: [tx('Histoire de la Chine'), '中国历史'], mythes: [tx('Mythologie'), '神话'], superstitions: [tx('Superstitions chinoises'), '吉凶'], cuisine: [tx('Cuisine chinoise'), '中国菜'] };
-const OUTILS = { texte: [tx('Lire un texte'), '读中文', viewTexte], causer: [tx('Discuter avec Bao'), '聊天', viewCauser], virelangues: [tx('Virelangues'), '绕口令', viewVirelangues] };
+const OUTILS = { texte: [tx('Lire un texte'), '读中文', viewTexte], causer: [tx('Discuter avec Bao'), '聊天', viewCauser], virelangues: [tx('Virelangues'), '绕口令', viewVirelangues], ecouter: [tx('Écouter sans lire'), '听对话', viewEcouter] };
 const pageOuverte = () => (state.pageTab !== state.tab || (state.tab === 'quiz' && (state.quiz.session || state.hsk)) ? null // un exercice en cours passe devant
   : state.rp ? [tx('Une journée en Chine'), '中国一日游', viewRole] : state.ev ? [tx('Fêtes chinoises'), '节日', viewEvents]
   : state.hist ? [...RECITS[state.hist.sec], viewRecits] : state.hskp ? [tx('Les niveaux HSK'), '考试', viewHskPage] : OUTILS[state.outil]);
@@ -244,6 +245,7 @@ const ACTIONS = {
   ...texteActions,
   ...causerActions,
   ...vireActions,
+  ...ecouterActions,
   ...zodiacActions,
   ...pinceauActions,
   ...writerActions, ...recordActions,

@@ -274,6 +274,7 @@ const ROUTES = {
   texte() { page('quiz', 'outil', 'texte'); },
   causer() { page('quiz', 'outil', 'causer'); },
   virelangues() { page('quiz', 'outil', 'virelangues'); },
+  ecouter() { closeSheet(); page('quiz', 'outil', 'ecouter'); },
   role() { page('quiz', 'rp', { id: null }); },
   fetes() { page('explorer', 'ev', { id: null }); },
   histoire() { page('explorer', 'hist', { sec: 'histoire', id: null }); },

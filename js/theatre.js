@@ -4,7 +4,7 @@ import { closeSheet, esc, icon, hz, sayBtn, pinyinHTML, speakThen, speakAll, set
 import { HAS_VOIX } from './audio-index.js';
 import { OBJETS } from './pantin.js';
 import { baoFigure } from './views/tresors.js';
-import { mascotte } from './art.js';
+import { mascotte, art } from './art.js';
 import { mascotteArt } from './tresors.js';
 import { DIALOGUES } from './data.js';
 import { dialogueById } from './views/cours.js';
@@ -40,7 +40,7 @@ let suite = null; // ce qui vient après la réplique en cours (toucher la scèn
 export const opts = { py: load('rpPy', true), fr: load('rpFr', false) };
 
 let auRetour = null, auChoix = null; // ce que fait la page quand on ferme la scène, ou quand on change les aides
-export function ouvreTheatre({ lieu, gauche, droite, titre, sous, aide = true, ferme = null, change = null, film: regarder = false }) {
+export function ouvreTheatre({ lieu, gauche, droite, titre, sous, aide = true, sans = tx('Sans aide'), ferme = null, change = null, film: regarder = false }) {
   closeSheet(); // une fiche ouverte (unité, « Quoi de neuf ») passerait devant la scène
   auRetour = null; fermeTheatre(); auRetour = ferme; auChoix = change;
   document.body.insertAdjacentHTML('beforeend', `<section class="th${regarder ? ' th-film' : ''}" data-lieu="${lieu}" role="dialog" aria-modal="true" aria-label="${esc(titre)}">
@@ -48,7 +48,7 @@ export function ouvreTheatre({ lieu, gauche, droite, titre, sous, aide = true, f
       <img class="th-plan" src="art/decors/${lieu}.webp" alt="">${acteur(gauche, 'g')}${acteur(droite, 'd')}${DEVANT.has(lieu) ? `<img class="th-plan" src="art/decors/${lieu}-devant.webp" alt="">` : ''}
     </div><div class="th-bulle" aria-live="polite" hidden></div></div>
     <header class="th-haut"><button class="ghost-x" data-act="th-ferme" aria-label="${tx('Fermer')}">${icon('back')}</button><div><b>${esc(titre)}</b><small>${sous}</small></div>
-      ${aide ? ['py', 'fr'].map(k => `<button class="chip ${opts[k] ? 'on' : ''}" data-act="th-opt" data-k="${k}" aria-pressed="${opts[k]}">${k === 'py' ? tx('Pinyin') : tx('Traduction')}</button>`).join('') : `<span class="chip on">${tx('Sans aide')}</span>`}</header>
+      ${aide ? ['py', 'fr'].map(k => `<button class="chip ${opts[k] ? 'on' : ''}" data-act="th-opt" data-k="${k}" aria-pressed="${opts[k]}">${k === 'py' ? tx('Pinyin') : tx('Traduction')}</button>`).join('') : `<span class="chip on">${sans}</span>`}</header>
     <div class="th-panneau"></div>
   </section>`);
   document.documentElement.classList.add('th-ouvert');
@@ -67,15 +67,16 @@ export const panneau = html => { const p = th()?.querySelector('.th-panneau'); i
 let ligne = null; // la réplique affichée : [côté, hanzi, pinyin, français], et si sa traduction a été demandée
 function bulle() {
   const b = th()?.querySelector('.th-bulle'); if (!b || !ligne) return;
-  const { cote, h, py, fr, dit, aide, traduit } = ligne;
+  const { cote, h, py, fr, dit, aide, traduit, cache } = ligne;
   b.className = `th-bulle ${cote}`; b.hidden = false;
+  if (cache) { b.innerHTML = `<div class="bubble-zh"><span class="th-ondes" aria-hidden="true">${'<i></i>'.repeat(5)}</span>${sayBtn(dit)}</div>`; return; } // écouter sans lire
   b.innerHTML = `<div class="bubble-zh"><span class="hz">${aide ? hz(h, py) : hz(h)}</span>${sayBtn(dit)}</div>${aide && opts.py ? `<div class="small">${pinyinHTML(py)}</div>` : ''}
     ${aide ? opts.fr || traduit ? `<div class="muted small">${esc(fr)}</div>` : `<button class="link small" data-act="th-traduit">${tx('Traduire')}</button>` : ''}`;
 }
 // Un personnage dit sa réplique, puis apres() ; gene : l'autre l'a mal compris
-export function dit(cote, qui, [h, py, fr], apres, { gene = false, aide = true, muet = settings.autoplay === false } = {}) {
+export function dit(cote, qui, [h, py, fr], apres, { gene = false, aide = true, cache = false, muet = settings.autoplay === false } = {}) {
   const s = th(); if (!s) return;
-  ligne = { cote, h, py, fr, dit: qui === 'moi' ? h : voixDe(qui, h), aide }; bulle();
+  ligne = { cote, h, py, fr, dit: qui === 'moi' ? h : voixDe(qui, h), aide, cache }; bulle();
   s.querySelectorAll('.th-acteur').forEach(a => { a.classList.toggle('parle', a.dataset.cote === cote); a.classList.toggle('gene', gene && a.dataset.cote === cote); });
   const fin = suite = () => { if (suite !== fin || th() !== s) return; suite = null; s.querySelectorAll('.parle').forEach(a => a.classList.remove('parle')); apres?.(); };
   if (muet) setTimeout(fin, 500 + 170 * h.length); else speakThen(ligne.dit, fin);
@@ -98,8 +99,9 @@ const dialogue = id => DIALOGUES[id] || dialogueById(id);
 // Ses répliques, avec la voix de chacun. js/data.js : [qui, hanzi, pinyin, français] ; js/cours.js : [hanzi, pinyin, français, qui]
 const repliques = id => (dialogue(id)?.lines || []).map(l => { const [qui, ...r] = DIALOGUES[id] ? l : [l[3], ...l], a = qui === 'A'; return [a ? 'd' : 'g', roles(id)[a ? 0 : 1], r]; });
 export const textesDits = id => repliques(id).map(([, qui, [h]]) => voixDe(qui, h));
-// L'affiche d'un dialogue : on la touche pour voir la scène
-export const afficheHTML = id => (OU[id] ? `<button class="th-affiche no-print" data-act="scene-voir" data-id="${id}" style="background-image:url(art/decors/${OU[id]}.webp)"><span class="part-ic">${icon('play')}</span><span><b>${tx('Voir la scène')}</b><small>${esc(dialogue(id).title)}</small></span></button>` : '');
+// L'affiche d'un dialogue : on la touche pour voir la scène, ou pour l'écouter sans texte
+export const afficheHTML = id => (OU[id] ? `<div class="th-affiches no-print"><button class="th-affiche" data-act="scene-voir" data-id="${id}" style="background-image:url(art/decors/${OU[id]}.webp)"><span class="part-ic">${icon('play')}</span><span><b>${tx('Voir la scène')}</b><small>${esc(dialogue(id).title)}</small></span></button>
+    <button class="th-oreille" data-act="ecoute-lance" data-id="${id}">${art('casque')}<b>${tx('Sans texte')}</b></button></div>` : '');
 
 function joue() {
   clearTimeout(attente);
@@ -109,16 +111,18 @@ function joue() {
     <div class="th-boutons"><button class="ghost-x" data-act="th-saute" data-d="-1" ${f.i ? '' : 'disabled'} aria-label="${tx('Phrase précédente')}">${icon('back')}</button>
     <button class="btn" data-act="th-pause">${icon(f.pause ? 'play' : 'stop')} ${f.pause ? tx('Reprendre') : tx('Pause')}</button>
     <button class="ghost-x th-suiv" data-act="th-saute" data-d="1" ${fin ? 'disabled' : ''} aria-label="${tx('Phrase suivante')}">${icon('back')}</button></div></div>`);
-  dit(cote, qui, l, () => { if (film !== f || f.pause) return; if (fin) { f.pause = true; f.i = 0; panneau(`<div><p class="center"><b>${tx('Fin de la scène')}</b></p><div class="th-boutons"><button class="btn ghost" data-act="th-ferme">${tx('Fermer')}</button><button class="btn" data-act="th-pause">${icon('redo')} ${tx('Revoir')}</button></div></div>`); } else attente = setTimeout(() => { if (film === f && !f.pause) { f.i++; joue(); } }, 350); }, { muet: false });
+  dit(cote, qui, l, () => { if (film !== f || f.pause) return; if (fin && f.sansTexte) { th().querySelector('.th-bulle').hidden = true; f.sansTexte(); } else if (fin) { f.pause = true; f.i = 0; panneau(`<div><p class="center"><b>${tx('Fin de la scène')}</b></p><div class="th-boutons"><button class="btn ghost" data-act="th-ferme">${tx('Fermer')}</button><button class="btn" data-act="th-pause">${icon('redo')} ${tx('Revoir')}</button></div></div>`); } else attente = setTimeout(() => { if (film === f && !f.pause) { f.i++; joue(); } }, 350); }, { muet: false, cache: !!f.sansTexte });
+}
+
+// Léa est à gauche, comme « moi » dans le jeu de rôle. sansTexte : rien n'est écrit, et c'est elle qui prend la suite à la fin
+export function regarde(id, { sansTexte = null, ferme = null } = {}) {
+  const [a, b] = roles(id), d = dialogue(id);
+  ouvreTheatre({ lieu: OU[id], gauche: b, droite: a, titre: d.title, sous: d.hsk ? `HSK ${d.hsk}` : tx('Dialogue'), film: true, aide: !sansTexte, sans: tx('Sans texte'), ferme });
+  film = { lignes: repliques(id), i: 0, pause: false, sansTexte }; joue();
 }
 
 export const theatreActions = {
-  // Léa est à gauche, comme « moi » dans le jeu de rôle
-  'scene-voir'({ dataset: { id } }) {
-    const [a, b] = roles(id), d = dialogue(id);
-    ouvreTheatre({ lieu: OU[id], gauche: b, droite: a, titre: d.title, sous: d.hsk ? `HSK ${d.hsk}` : tx('Dialogue'), film: true });
-    film = { lignes: repliques(id), i: 0, pause: false }; joue();
-  },
+  'scene-voir'({ dataset: { id } }) { regarde(id); },
   'th-ferme': fermeTheatre,
   'th-passe'() { if (film) return; const f = suite; if (f) { speakAll([]); f(); } },
   'th-traduit'() { if (ligne) { ligne.traduit = true; bulle(); } },

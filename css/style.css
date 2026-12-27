@@ -5150,13 +5150,19 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 /* L'affiche qui ouvre la scène (unité, fiche, dialogue à lire) */
 .th-affiche { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; margin: 10px 0; padding: 12px; border: 0; border-radius: 16px; text-align: left; color: #fff; background: #3a241a 50% 52% / cover; box-shadow: inset 0 0 0 200px rgba(28, 12, 8, .42), 0 2px 0 var(--line); text-shadow: 0 1px 5px rgba(0, 0, 0, .7); cursor: pointer; }
 .th-affiche b, .th-affiche small { display: block; }
+.th-affiches { display: flex; gap: 8px; margin: 10px 0; } .th-affiches .th-affiche { flex: 1; min-width: 0; margin: 0; }
+.th-oreille { display: grid; flex: none; place-items: center; align-content: center; gap: 2px; width: 92px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); font-size: 13px; line-height: 1.2; text-align: center; } .th-oreille .art { width: 34px; height: 34px; }
+/* Écouter sans lire : des ondes à la place du texte */
+.th-ondes { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 6px; } .th-ondes i { width: 5px; height: 100%; border-radius: 9px; background: var(--accent); animation: thOnde .5s ease-in-out infinite alternate; transform: scaleY(.25); } .th-ondes i:nth-child(2n) { animation-delay: -.28s; } .th-ondes i:nth-child(3n) { animation-delay: -.4s; }
+@keyframes thOnde { to { transform: scaleY(1); } }
+.ec-choix { margin-top: 8px; } .ec-lieu { width: 52px; height: 52px; background: 50% 55% / 220%; }
 .th-ecoute { margin: 16px 0; }
 .th-boutons { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
 .th-boutons [disabled] { opacity: .3; }
 .th-suiv .ic { transform: scaleX(-1); }
 .th-fil { height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; }
 .th-fil i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transition: width .4s; }
-@media (prefers-reduced-motion: reduce) { .th, .th-bulle, .th-film .th-cadre, .th .p-geste { animation: none !important; } .th-corps { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .th, .th-bulle, .th-film .th-cadre, .th .p-geste, .th-ondes i { animation: none !important; } .th-corps { transition: none; } }
 
 /* ---------- Le grand rouleau (onglet Apprendre) : une peinture sur soie, un tronçon par unité ---------- */
 .rl { position: relative; margin: 14px -16px 0; padding: 14px 8px; container-type: inline-size; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(120, 84, 40, .07) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(255, 250, 230, .16) 0 1px, transparent 1px 3px), #e8d6ae; box-shadow: inset 9px 0 0 -2px #2f5450, inset -9px 0 0 -2px #2f5450, inset 10px 0 0 -2px #c9a24a, inset -10px 0 0 -2px #c9a24a, inset 0 0 60px rgba(110, 70, 30, .28); }

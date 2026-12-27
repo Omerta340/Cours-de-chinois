@@ -59,6 +59,7 @@ function listHTML() {
       <h2>${tx('Léa et Wang Ming discutent')}</h2>
       <p>${tx('Deux dialogues par niveau HSK, lus à deux voix. Touchez un mot pour voir son sens.')}</p>
     </section>
+    <button class="btn ghost wide" data-act="explore" data-to="ecouter">${art('casque')} ${tx('Écouter sans lire')}</button>
     ${viewDialogues(done)}`;
   return `${seg}
     <section class="hero">
