@@ -12,6 +12,8 @@ import { energyLineHTML } from './extras.js';
 import { musiqueExtrait, extraitJoue } from '../musique.js';
 import { sfx, confetti } from '../fx.js';
 import { ouverture } from '../ouverture.js';
+import { troupier } from '../theatre.js';
+import { endroit } from './explorer.js';
 import { today } from '../store.js';
 import { tx, isFr, lower } from '../i18n.js';
 
@@ -86,15 +88,13 @@ const LINES = {
   thanks: ['谢谢惠顾！', 'xie4 xie5|hui4 gu4!', tx('Merci pour votre achat !')],
   promo: ['今天特价！', 'jin1 tian1|te4 jia4!', tx('Prix spécial aujourd’hui !')],
 };
-const bubble = ([h, py, fr], extra = '') => `
-  <div class="merchant">
-    <span class="merchant-face" aria-hidden="true">${art('marchand')}</span>
-    <div class="merchant-bubble">
+const marchand = () => troupier('marchand', 'scene-g'); // le même que dans le dialogue « Au marché »
+const paroles = ([h, py, fr], extra = '') => `<div class="merchant-bubble">
       <span class="merchant-zh"><span class="hz">${hz(h, py)}</span>${sayBtn(h)}</span>
       <small>${pinyinHTML(py)}</small>
       <small class="muted">${esc(fr)}</small>${extra}
-    </div>
-  </div>`;
+    </div>`;
+const bubble = (l, extra) => `<div class="merchant"><span class="merchant-face" aria-hidden="true">${marchand()}</span>${paroles(l, extra)}</div>`;
 
 /* ---------- Aperçus ---------- */
 
@@ -123,7 +123,7 @@ const priceTag = (kind, it) => {
 
 /* ---------- La page ---------- */
 
-let rayon = 'images';
+let rayon = ''; // '' : la boutique entière, sinon le rayon ouvert
 
 function tileHTML(kind, it) {
   const owned = durable(kind) && isOwned(kind, it.id);
@@ -172,17 +172,11 @@ function rayonHTML() {
       <div class="shop-grid2 k-${kind}">${mine.map(it => tileHTML(kind, it)).join('')}</div>` : ''}`;
 }
 
-function featuredHTML() {
-  const p = promoOfDay();
-  const it = p && itemOf(p.kind, p.id);
+// La promotion du jour, posée sur le coussin du comptoir
+function promoHTML() {
+  const p = promoOfDay(), it = p && itemOf(p.kind, p.id);
   if (!it || isOwned(p.kind, p.id)) return '';
-  return `
-    <button class="card promo-card" data-act="shop-item" data-kind="${p.kind}" data-id="${p.id}">
-      <span class="promo-tag hz">特价</span>
-      ${previewHTML(p.kind, it)}
-      <span class="lesson-meta"><small>${tx('Promo du jour · −30 %')}</small><b>${esc(it.fr)}</b><small>${KIND_FR[p.kind]}</small></span>
-      ${priceTag(p.kind, it)}
-    </button>`;
+  return `<button class="promo-jour" data-act="shop-item" data-kind="${p.kind}" data-id="${p.id}" aria-label="${tx('Promo du jour · −30 %')} : ${esc(it.fr)}">${previewHTML(p.kind, it)}<span class="promo-tag">−30 %</span></button>`;
 }
 
 function wishCardHTML(row = false) {
@@ -218,25 +212,19 @@ const EARN = [
 ];
 
 export function viewBoutique() {
-  const hello = HELLO[today() % HELLO.length];
-  const left = boostLeft();
-  const lanterns = itemCount('lanterne');
+  if (rayon) return `
+    <div class="lesson-head"><button class="ghost-x" data-act="shop-rayon" aria-label="${tx('Retour')}">${icon('back')}</button><div><h2>${RAYONS.find(([id]) => id === rayon)[1]}</h2></div></div>
+    ${rayonHTML()}`;
+  const left = boostLeft(), lanterns = itemCount('lanterne');
+  // Le magasin (peint par tools/hd/lieux.js) : le marchand derrière son comptoir, un rayon par sorte d'article
   return `
-    ${bubble(hello)}
-    <div class="shop-purse">
-      <span class="purse-n">${coinIcon()} ${tx('<b>{n}</b> pièces', { n: coins() })}</span>
+    <div class="lieu lieu-boutique"><div class="marchand" aria-hidden="true">${marchand()}</div>${paroles(HELLO[today() % HELLO.length])}${promoHTML()}
+      ${RAYONS.map(([id, label]) => endroit(`r-${id}`, `data-act="shop-rayon" data-id="${id}"`, label)).join('')}${endroit('r-gagner', 'data-act="shop-gagner"', tx('Gagner des pièces'))}</div>
+    ${left || lanterns ? `<div class="shop-purse">
       ${left ? `<span class="small">${art('encens')} ${tx('XP × 2 encore {n} min', { n: Math.ceil(left / 60000) })}</span>` : ''}
       ${lanterns ? `<span class="small">${art('lanterne')} ${tx('{n} lanterne de série|{n} lanternes de série', { n: lanterns })}</span>` : ''}
-    </div>
-    ${(w => (w.trim() ? `<h3 class="ac-sec">${tx('À la une')}</h3>${w}` : ''))(`${wishCardHTML()}${featuredHTML()}`)}
-    <h3 class="ac-sec">${tx('Les rayons')}</h3>
-    <div class="subnav"><div class="seg shop-seg">${RAYONS.map(([id, label]) =>
-      `<button class="${rayon === id ? 'on' : ''}" data-act="shop-rayon" data-id="${id}">${label}</button>`).join('')}</div></div>
-    ${rayonHTML()}
-    <details class="card earn">
-      <summary>${coinIcon()} ${tx('Comment gagner des pièces ?')}</summary>
-      <ul>${EARN.map(([what, n]) => `<li><span>${what}</span><b>${n}</b></li>`).join('')}</ul>
-    </details>`;
+    </div>` : ''}
+    ${wishCardHTML()}`;
 }
 
 /* ---------- Fiche d'un article ---------- */
@@ -359,7 +347,7 @@ function stopTry() { state.trySkin = null; $('#try-bar')?.remove(); applySkin();
 /* ---------- Ouvrir la boutique ---------- */
 
 export function openBoutique(r, item) {
-  if (r && RAYONS.some(([id]) => id === r)) rayon = r;
+  rayon = RAYONS.some(([id]) => id === r) ? r : '';
   if (item?.kind) rayon = KINDS[item.kind].rayon;
   closeSheet();
   if (state.tab !== 'boutique') state.shopFrom = state.tab;
@@ -402,7 +390,8 @@ function fudaiSheet(prize) {
 export const boutiqueActions = {
   'shop-open'(el) { openBoutique(el?.dataset?.rayon); },
   'shop-back'() { stopTryIfNeeded(); state.tab = state.shopFrom || 'accueil'; rerender(false); window.scrollTo(0, 0); },
-  'shop-rayon'(el) { rayon = el.dataset.id; rerender(); },
+  'shop-rayon'(el) { rayon = el.dataset.id || ''; rerender(false); window.scrollTo(0, 0); },
+  'shop-gagner'() { openSheet(`<div class="sheet-list earn"><h2>${tx('Comment gagner des pièces ?')}</h2><ul>${EARN.map(([what, n]) => `<li><span>${what}</span><b>${n}</b></li>`).join('')}</ul></div>`); },
   'shop-item'(el) { openItem(el.dataset.kind, el.dataset.id, !el.dataset.quiet); },
   'wish-open'() { const w = wish(); if (w) openBoutique(null, w); },
   async 'shop-buy'(el) {

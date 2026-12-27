@@ -2377,7 +2377,8 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 
 /* Le marchand */
 .merchant { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 12px; text-align: left; }
-.merchant-face { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 50%; background: #e4efd8; font-size: 44px; overflow: hidden; box-shadow: 0 0 0 3px #d9a13a; }
+.merchant-face { display: grid; place-items: center; width: 54px; height: 54px; flex: none; border-radius: 50%; background: #e4efd8; font-size: 92px; line-height: 0; overflow: hidden; box-shadow: 0 0 0 3px #d9a13a; }
+.merchant-face { position: relative; } .merchant-face .bao-3d { position: absolute; left: 50%; top: -4px; width: 1em; height: 1em; margin-left: -.5em; }
 .merchant-bubble { position: relative; flex: 1; display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
 .merchant-bubble::before { content: ""; position: absolute; left: -6px; top: 18px; width: 12px; height: 12px; background: var(--surface); transform: rotate(45deg); }
 .merchant-zh { display: flex; align-items: center; gap: 6px; font-size: 20px; }
@@ -2386,14 +2387,10 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .sheet .merchant-bubble::before { background: var(--surface-2); }
 
 .shop-purse { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 12px; }
-.purse-n { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; }
-.purse-n svg.coin { width: 22px; height: 22px; }
 .shop-purse svg.art { width: 18px; height: 18px; vertical-align: -4px; }
 
 /* Promo du jour et envie */
-.promo-card, .wish-card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 12px; }
-.promo-card { background: linear-gradient(120deg, color-mix(in srgb, #e5b04a 24%, var(--surface)), var(--surface)); }
-.promo-card .lesson-meta b { font-size: 16px; }
+.wish-card { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin-bottom: 12px; }
 .promo-tag {
   position: absolute; top: -6px; left: -4px; z-index: 2; padding: 2px 7px; border-radius: 6px; transform: rotate(-6deg);
   background: var(--accent); color: #fff; font-size: 13px; box-shadow: 0 2px 6px rgba(120, 30, 15, .25);
@@ -2401,8 +2398,8 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .price { display: inline-flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
 .price s { color: var(--muted); font-size: 13px; }
 .price svg.coin { width: 17px; height: 17px; }
-.wish-card .avatar-medal, .promo-card .avatar-medal, .slim-row .avatar-medal { width: 46px; height: 46px; }
-.wish-card .avatar-emoji, .promo-card .avatar-emoji, .slim-row .avatar-emoji { font-size: 26px; }
+.wish-card .avatar-medal, .slim-row .avatar-medal { width: 46px; height: 46px; }
+.wish-card .avatar-emoji, .slim-row .avatar-emoji { font-size: 26px; }
 .slim-row .avatar-medal { width: 30px; height: 30px; }
 .slim-row .avatar-emoji { font-size: 18px; }
 .wish-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -2413,7 +2410,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .wish-card > .ic { color: var(--muted); flex: none; }
 
 /* Rayons */
-.shop-seg button { font-size: 13px; }
 .shop-grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0 4px; }
 .shop-tile {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
@@ -2434,10 +2430,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .swatch.big { width: 96px; height: 96px; border-radius: 22px; font-size: 44px; margin: 0 auto; }
 .shop-mine { margin-top: 18px; }
 .shop-grid2.k-snack .shop-tile, .shop-grid2.k-objet .shop-tile { padding-top: 10px; }
-.earn { margin-top: 20px; }
-.earn summary { cursor: pointer; font-weight: 700; display: flex; align-items: center; gap: 8px; list-style: none; }
-.earn summary::-webkit-details-marker { display: none; }
-.earn summary svg.coin { width: 20px; height: 20px; }
 .earn ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
 .earn li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-bottom: 1px dashed var(--line); padding-bottom: 5px; }
 .earn li b { color: var(--accent); white-space: nowrap; }
@@ -2539,11 +2531,7 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .garden-seal.big { min-width: 96px; height: 96px; font-size: 36px; border-radius: 22px; margin: 0 auto; }
 .music-seal { background: linear-gradient(160deg, #8d9cc4, #4a5a8c); }
 .shop-tile.locked .music-seal { filter: grayscale(.7); opacity: .7; }
-.shop-seg button { font-size: 12px; padding-left: 2px; padding-right: 2px; }
 /* Sept rayons : sur un petit écran, la barre défile au lieu de déborder */
-.shop-seg { overflow-x: auto; scrollbar-width: none; }
-.shop-seg::-webkit-scrollbar { display: none; }
-.shop-seg button { flex: 1 0 auto; }
 
 /* Amis : mise à jour automatique et progrès */
 .sync-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 2px 0; color: var(--muted); }
@@ -4034,9 +4022,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .carte-edit .btn { min-height: 48px; }
 
 /* Boutique sur smartphone : titres, rayons et articles faciles à toucher */
-.shop-seg button { min-height: 44px; }
 .shop-item { min-height: 64px; }
-.shop-purse + .ac-sec, .shop-purse ~ .ac-sec { margin-top: 16px; }
 .subnav + .shop-grid2, .subnav + .shop-grid { margin-top: 6px; }
 
 /* Apprendre sur smartphone : progression collée en haut, lignes faciles à toucher */
@@ -4173,10 +4159,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .serie-head ~ .ac-sec { margin-top: 12px; margin-bottom: 6px; }
 
 /* Boutique : en-tête plus bas (les pièces sont déjà en haut de l'écran), les articles remontent */
-.shop-purse .purse-n { display: none; }
-.shop-purse:not(:has(.small)) { display: none; }
 .shop-purse { margin-bottom: 4px; }
-.shop-purse ~ .ac-sec { margin-top: 10px; margin-bottom: 6px; }
 
 /* Découvrir : la recherche moins haute, les tuiles remontent */
 .ex-search { min-height: 44px; margin-bottom: 4px; }
@@ -5198,6 +5181,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
 .lieu-palais { position: relative; aspect-ratio: 390 / 686; padding-top: 6.67%; background-image: url(../art/lieux/palais.webp); }
 .lieu-palais .porte { grid-column: 1 / -1; }
+.lieu-boutique { position: relative; aspect-ratio: 390 / 494; grid-template-columns: repeat(4, 1fr); padding-top: 64.1%; background-image: url(../art/lieux/boutique.webp); }
+.lieu-boutique button { padding: 0 2px 5px; } .lieu-boutique .lieu-nom { font-size: 12.5px; padding: 2px 5px; }
 .lieu-etageres { position: relative; aspect-ratio: 390 / 856; padding: 6.67% 0 .5%; background-image: url(../art/lieux/etageres.webp); }
 .lieu-etageres button:first-child { grid-column: 2; } .lieu-etageres button:nth-child(2) { grid-column: 1; }
 .lieu-pavillon { aspect-ratio: 390 / 470; grid-template-rows: 290fr 180fr; background-image: url(../art/lieux/pavillon.webp); }
@@ -5315,6 +5300,13 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .v-qian { left: 40%; top: 24.7%; width: 22.6%; transform-origin: 50% 96%; animation: vieQian 3s ease-in-out infinite; } .touche .v-qian { animation: vieGong .07s linear infinite alternate; }
 @keyframes vieQian { 0%, 50%, 100% { transform: none; } 58%, 74%, 90% { transform: rotate(-7deg); } 66%, 82% { transform: rotate(7deg); } }
 .v-epee { left: 36.9%; top: 17%; width: 7.4%; transform-origin: 50% 90%; animation: vieEpee 1.5s ease-in-out infinite; --a: 30deg; } .v-epee.v-bis { left: 55.4%; --a: -30deg; } .touche .v-epee { animation-duration: .2s; }
+/* La boutique : le marchand derrière le comptoir (coupé au ras du bois), sa bulle, la promotion du jour sur son coussin */
+.marchand { position: absolute; left: 4%; width: 46%; top: 6%; bottom: 60.4%; overflow: hidden; font-size: min(46vw, 240px); line-height: 0; }
+.marchand .bao-3d { position: absolute; left: 50%; top: 4%; width: 1em; height: 1em; margin-left: -.5em; }
+.lieu-boutique .merchant-bubble { position: absolute; left: 46.5%; right: 1.5%; top: 11.9%; padding: 5px 9px; border: 1px solid #b08a3e; border-radius: 10px; }
+.lieu-boutique .merchant-zh { font-size: 17px; } .lieu-boutique .merchant-bubble small { font-size: 12px; line-height: 1.25; }
+.lieu .promo-jour { position: absolute; left: 69%; top: 28%; width: 23%; height: 10.6%; padding: 0; align-items: flex-end; } .promo-jour > :first-child { width: min(12.5vw, 65px); height: min(12.5vw, 65px); margin: 0; font-size: min(7.4vw, 38px); filter: drop-shadow(0 3px 4px rgba(50, 20, 8, .45)); }
+.promo-jour .promo-tag { left: 56%; top: 44%; padding: 2px 6px; font-size: 12px; white-space: nowrap; }
 /* Le meuble aux antiquités : le vase saute au toucher ; pas encore gagné, on ne voit que son ombre */
 .lieu-etageres .lieu-nom { font-size: 12.5px; padding: 2px 7px; }
 .v-vase { left: 13.1%; top: 4.3%; width: 73.8%; height: 63.8%; transform-origin: 50% 96%; transition: transform .2s ease-out; } .touche .v-vase { transform: translateY(-5%) scale(1.05); }

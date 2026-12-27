@@ -580,7 +580,6 @@ export default {
   "Un événement de fête": "A festival event",
   "Mini-jeux, jeu de rôle, histoires": "Mini-games, role-play, stories",
   "selon le score": "depending on the score",
-  "<b>{n}</b> pièces": "<b>{n}</b> coin|<b>{n}</b> coins",
   "{n} lanterne de série|{n} lanternes de série": "{n} streak lantern|{n} streak lanterns",
   "Comment gagner des pièces ?": "How do I earn coins?",
   "Prix spécial aujourd’hui : {n} pièces.": "Special price today: {n} coins.",
@@ -2502,8 +2501,6 @@ export default {
   "Culture et vie pratique": "Culture and daily life",
   "Aventure et défis": "Adventure and challenges",
   "Mes progrès": "My progress",
-  "À la une": "Featured",
-  "Les rayons": "Shelves",
   "Le parcours": "The path",
   "Mes fiches": "My sheets",
   "Comment ça marche ?": "How does it work?",
@@ -4318,4 +4315,5 @@ export default {
   "{k} / {n} proverbes": "{k} / {n} proverbs",
   "Examens blancs": "Mock exams",
   "Mes brevets": "My certificates",
+  "Gagner des pièces": "Earn coins",
 };

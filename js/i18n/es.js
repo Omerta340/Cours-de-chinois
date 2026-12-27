@@ -580,7 +580,6 @@ export default {
   "Un événement de fête": "Un evento de fiesta",
   "Mini-jeux, jeu de rôle, histoires": "Minijuegos, juego de rol, historias",
   "selon le score": "según la puntuación",
-  "<b>{n}</b> pièces": "<b>{n}</b> moneda|<b>{n}</b> monedas",
   "{n} lanterne de série|{n} lanternes de série": "{n} farol de racha|{n} faroles de racha",
   "Comment gagner des pièces ?": "¿Cómo ganar monedas?",
   "Prix spécial aujourd’hui : {n} pièces.": "Precio especial hoy: {n} monedas.",
@@ -2502,8 +2501,6 @@ export default {
   "Culture et vie pratique": "Cultura y vida práctica",
   "Aventure et défis": "Aventura y desafíos",
   "Mes progrès": "Mis progresos",
-  "À la une": "Destacados",
-  "Les rayons": "Secciones",
   "Le parcours": "El recorrido",
   "Mes fiches": "Mis fichas",
   "Comment ça marche ?": "¿Cómo funciona?",
@@ -4318,4 +4315,5 @@ export default {
   "{k} / {n} proverbes": "{k} / {n} proverbios",
   "Examens blancs": "Exámenes de prueba",
   "Mes brevets": "Mis certificados",
+  "Gagner des pièces": "Ganar monedas",
 };

@@ -28,10 +28,12 @@ const DEVANT = new Set('restaurant hotel hotelsoir marche pharmacie taxi vetemen
 
 /* ---------- La scène ---------- */
 
+// Un membre de la troupe, avec sa tenue (sert aussi au marchand de la boutique)
+export const troupier = (qui, pose) => { const [m, t = {}] = TROUPE[qui]; return `<span class="bao-3d">${mascotte(pose, Object.fromEntries(Object.entries(t).map(([k, v]) => [k, tenue(...v)])), m === mascotteArt() ? `${m}-legende` : m)}</span>`; };
 const acteur = (qui, cote) => {
-  const pose = `scene-${cote}`, [m, t = {}] = TROUPE[qui] || [];
+  const pose = `scene-${cote}`;
   // « moi » : ma mascotte et ses accessoires. Si un personnage est le même animal qu'elle, il prend sa tenue de légende
-  const corps = qui === 'moi' ? baoFigure(pose) : `<span class="bao-3d">${mascotte(pose, Object.fromEntries(Object.entries(t).map(([k, v]) => [k, tenue(...v)])), m === mascotteArt() ? `${m}-legende` : m)}</span>`;
+  const corps = qui === 'moi' ? baoFigure(pose) : troupier(qui, pose);
   return `<div class="th-acteur ${cote}" data-cote="${cote}"><div class="th-corps">${corps}</div></div>`;
 };
 let film = null; // le dialogue qu'on regarde : { lignes: [[côté, qui, [h, py, fr]]], i, pause }
