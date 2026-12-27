@@ -3,14 +3,15 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 5;
+const N = 6;
 const NEUF = [
-  ['coffre', tx('La salle aux trésors'), tx('Votre collection est un lieu peint : touchez un objet pour ouvrir sa rubrique.'), 'data-act="open-carte" data-sec="collection"'],
-  ['theiere', tx('Le pavillon de thé'), tx('Votre mascotte y prend le thé avec vos amis.'), 'data-act="open-carte" data-sec="amis"'],
-  ['maison', tx('Des lieux qui vivent'), tx('Touchez le gong, le coffre ou les cloches : chaque objet réagit.'), 'data-act="tab" data-tab="quiz"'],
-  ['doigt', tx('Glissez d’un écran à l’autre'), tx('Un doigt vers la gauche ou la droite ouvre l’écran voisin.'), 'data-act="tab" data-tab="explorer"'],
-  ['opera', tx('Des dialogues vivants'), tx('Chaque personnage a sa voix, dans un décor peint qui s’entend.'), 'data-act="scene-voir" data-id="metro"'],
-  ['rouleau', tx('Le grand rouleau'), tx('Vos leçons sont un paysage : Bao le traverse, il prend ses couleurs.'), 'data-act="tab" data-tab="apprendre"'],
+  ['casque', tx('Écouter sans lire'), tx('Un dialogue joué sans texte, puis trois questions.'), 'data-act="explore" data-to="ecouter"'],
+  ['son', tx('Parler en même temps'), tx('Dites la phrase par-dessus la voix, de plus en plus vite. Avec des écouteurs, c’est mieux.'), 'data-act="explore" data-to="ensemble"'],
+  ['puzzle', tx('La fête foraine'), tx('Les mini-jeux ont chacun leur étal, devant le temple.'), 'data-act="explore" data-to="minijeux"'],
+  ['palais', tx('La route du palais'), tx('Chaque examen réussi ouvre une porte, jusqu’au palais impérial.'), 'data-act="explore" data-to="examens"'],
+  ['trophee', tx('Le meuble aux trophées'), tx('Seize vases et bronzes à gagner, chacun en trois matières.'), 'data-act="open-carte" data-sec="trophees"'],
+  ['lanterne', tx('La boutique et son marchand'), tx('Il vous attend derrière son comptoir. Touchez un rayon pour voir ce qu’il vend.'), 'data-act="shop-open"'],
+  ['panda', tx('Bao vous guide'), tx('À votre première visite d’un lieu peint, il montre quoi toucher.'), 'data-act="tab" data-tab="explorer"'],
 ];
 const vu = () => save('neuf', N);
 // Personne qui débute : tout est nouveau pour elle, rien à annoncer

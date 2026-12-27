@@ -307,7 +307,7 @@ const ROUTES = {
   texte() { page('quiz', 'outil', 'texte'); },
   causer() { page('quiz', 'outil', 'causer'); },
   virelangues() { page('quiz', 'outil', 'virelangues'); },
-  ecouter() { closeSheet(); page('quiz', 'outil', 'ecouter'); },
+  ecouter() { page('quiz', 'outil', 'ecouter'); },
   ensemble() { page('quiz', 'outil', 'ensemble'); },
   role() { page('quiz', 'rp', { id: null }); },
   fetes() { page('explorer', 'ev', { id: null }); },
@@ -421,6 +421,7 @@ export const explorerActions = {
   explore(el) {
     const to = el.dataset.to;
     if (SHEETS[to]) { SHEETS[to](); return; }
+    closeSheet(); // depuis une fiche (« Quoi de neuf », les jeux d'un étal)
     ROUTES[to]?.();
     rerender(false);
     window.scrollTo(0, 0);
