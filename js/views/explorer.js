@@ -141,6 +141,11 @@ const VIE = {
   'g-resto': [['lieux/v-vapeur', 'f5'], ['lieux/v-vapeur', 'f5 bis']],
   'g-proverbes': [['lieux/v-qian', 'qian']],
   'g-duels': [['lieux/v-epee', 'epee'], ['lieux/v-epee', 'epee bis']],
+  // La route du palais (S'exercer › Examens)
+  'exam-palais': [['lieux/v-battant', 'pg'], ['lieux/v-battant', 'pd']],
+  'exam-capitale': [['lieux/v-battant', 'pg'], ['lieux/v-battant', 'pd']],
+  'exam-province': [['lieux/v-battant', 'pg'], ['lieux/v-battant', 'pd'], ['lieux/v-lanterne', 'l9'], ['lieux/v-lanterne', 'l10']],
+  'exam-district': [['lieux/v-battant', 'pg'], ['lieux/v-battant', 'pd']],
 };
 const vie = to => (VIE[to] || []).map(([img, cl]) => `<img class="vie ${cl.replace(/\S+/g, 'v-$&')}" src="art/${img}.webp" alt="">`).join('');
 const petales = n => '<i class="v-petale"></i>'.repeat(n);

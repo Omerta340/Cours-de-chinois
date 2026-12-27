@@ -6,7 +6,9 @@ import { esc, icon, hz, shuffle, pinyinHTML, openSheet, closeSheet, toast, state
 import { brevetOf, saveBrevet, reward, sealHTML, profile, avatarHTML, gradeOf, levelInfo, xp, coins } from '../game.js';
 import { makeChoice, buildOrder } from './quiz.js';
 import { locale, tx } from '../i18n.js';
-import { hskRowsHTML, hskViewHTML, hskActions } from './hsk-examen.js';
+import { hskViewHTML, hskActions } from './hsk-examen.js';
+import { endroit } from './explorer.js';
+import { baoFigure } from './tresors.js';
 
 // Le brevet d'une unité porte le même nom que l'unité
 export const BREVETS = [
@@ -29,7 +31,7 @@ export const EXAMS = [
 const passOf = s => (s.exam.kind === 'exam' ? 0.75 : 0.7);
 const MODES = ['hanzi-fr', 'fr-hanzi', 'py-hanzi', 'audio-hanzi', 'hanzi-py'];
 
-const examUnlocked = i => i === 0 || !!brevetOf(EXAMS[i - 1].id);
+const examUnlocked = i => (i ? !!brevetOf(EXAMS[i - 1].id) : LESSONS.filter(l => isLessonDone(l.id)).length >= 2);
 
 /* ---------- Construction des examens ---------- */
 
@@ -81,59 +83,25 @@ export function examResultHTML(s) {
 
 /* ---------- Écran « Examens » (onglet S'exercer) ---------- */
 
+// La route du palais (peinte par tools/hd/lieux.js) : une porte par examen, le palais en haut ; réussir ouvre la porte, et entrouvre la suivante
+const porteHTML = (e, i) => {
+  const r = brevetOf(e.id), open = examUnlocked(i);
+  return endroit(e.id, `class="porte ${r ? 'ouverte' : open ? 'entrouverte' : ''}" data-act="${r ? 'diploma' : 'exam-start'}" data-id="${e.id}" ${open ? '' : 'disabled'}`, e.fr,
+    r ? `${icon('check')} ${tx('Réussi {score}/{total} · voir le diplôme', { score: r.score, total: r.total })}` : open ? `${e.desc} · ${tx('75 % pour réussir')}` : `${icon('lock')} ${i ? tx('Réussissez l’examen précédent') : tx('après l’unité {n}', { n: 2 })}`);
+};
+const mesBrevets = () => BREVETS.filter(b => b.id !== 'b-grammaire' && brevetOf(b.id));
+
 export function viewBrevets() {
   if (state.hsk) return hskViewHTML();
-  const lessonsDone = LESSONS.filter(l => isLessonDone(l.id)).length;
-  if (lessonsDone < 2) {
-    return `
-      <div class="card locked-panel">
-        ${sealHTML('科举', 'pending big')}
-        <h3>${tx('Bientôt les examens !')}</h3>
-        <p class="muted">${tx('Terminez 2 unités de la série pour débloquer les examens impériaux.')}</p>
-        <div class="bar"><i style="width:${lessonsDone * 50}%"></i></div>
-        <p class="small muted">${tx('{k} / 2 unités', { k: lessonsDone })}</p>
-      </div>
-      ${hskRowsHTML()}`;
-  }
-  const exams = EXAMS.map((e, i) => {
-    const r = brevetOf(e.id);
-    const open = examUnlocked(i);
-    return `
-      <button class="exam-row ${r ? 'done' : ''} ${open ? '' : 'locked'}" data-act="${r ? 'diploma' : 'exam-start'}" data-id="${e.id}" ${open ? '' : 'disabled'}>
-        ${sealHTML(e.hz)}
-        <span class="exam-meta"><b>${e.fr}</b><small>${e.desc}</small>
-          <small class="${r ? 'ok-text' : 'muted'}">${r ? tx('Réussi {score}/{total} · voir le diplôme', { score: r.score, total: r.total }) : open ? tx('75 % pour réussir') : tx('Réussissez l’examen précédent')}</small></span>
-        ${r ? icon('check') : open ? icon('play') : icon('lock')}
-      </button>
-      ${r ? `<button class="link retry" data-act="exam-start" data-id="${e.id}">${tx('Repasser l’examen')}</button>` : ''}`;
-  }).join('');
-  const gram = BREVETS.find(b => b.id === 'b-grammaire');
-  const gr = brevetOf(gram.id);
-  const owned = BREVETS.filter(b => b.id !== 'b-grammaire' && brevetOf(b.id));
+  const gram = BREVETS.find(b => b.id === 'b-grammaire'), gr = brevetOf(gram.id);
+  const ici = EXAMS.findIndex(e => !brevetOf(e.id)); // Bao attend devant la prochaine porte ; tout réussi, il fête au palais
   return `
-    <section class="hero compact">
-      <p class="eyebrow">${tx('科举 · Les examens impériaux')}</p>
-      <p>${tx('Quatre grands examens pour valider votre niveau : 75 % de bonnes réponses, et le diplôme est à vous.')}</p>
-    </section>
-    <div class="exam-list">${exams}
-      <button class="exam-row ${gr ? 'done' : ''}" data-act="brevet-open" data-id="${gram.id}">
-        ${sealHTML(gram.zh)}
-        <span class="exam-meta"><b>${tx('Brevet de grammaire')}</b><small>${gram.desc}</small>
-          <small class="${gr ? 'ok-text' : 'muted'}">${gr ? tx('Réussi {score}/{total} · voir le diplôme', { score: gr.score, total: gr.total }) : tx('70 % pour réussir')}</small></span>
-        ${gr ? icon('check') : icon('play')}
-      </button>
-    </div>
-    <section>
-      <h3 class="section-title">${tx('Mes brevets d’unité')} <span class="muted small">${owned.length} / ${LESSONS.length}</span></h3>
-      <p class="muted section-sub">${tx('Chaque unité de la série se termine par son brevet (onglet Apprendre).')}</p>
-      ${owned.length ? `<div class="brevet-grid">${owned.map(b => {
-        const r = brevetOf(b.id);
-        return `<button class="brevet-tile done" data-act="diploma" data-id="${b.id}">${sealHTML(b.zh)}<b>${b.title}</b><small>✓ ${r.score}/${r.total}</small></button>`;
-      }).join('')}</div>` : ''}
-    </section>
-    ${hskRowsHTML()}
-    <button class="exam-row" data-act="explore" data-to="hsk">${sealHTML('汉')}
-      <span class="exam-meta"><b>${tx('Les niveaux HSK')}</b><small>${tx('6 niveaux, leurs mots, un examen blanc chacun')}</small></span>${icon('play')}</button>`;
+    <div class="lieu lieu-palais"><span class="lieu-bao" style="--porte:${ici < 0 ? 3 : ici}">${baoFigure(ici < 0 ? 'fete' : 'salut')}</span>
+      ${EXAMS.map(porteHTML).reverse().join('')}
+      ${endroit('p-grammaire', `data-act="brevet-open" data-id="${gram.id}"`, tx('Grammaire'), gr ? `${icon('check')} ${gr.score}/${gr.total}` : tx('Brevet'))}
+      ${endroit('p-brevets', 'data-act="mes-brevets"', tx('Mes brevets'), `${mesBrevets().length} / ${LESSONS.length}`)}
+      ${endroit('p-hsk', 'data-act="explore" data-to="hsk"', tx('Niveaux HSK'), tx('Examens blancs'))}
+    </div>`;
 }
 
 /* ---------- Diplôme ---------- */
@@ -165,6 +133,7 @@ function diplomaHTML(id) {
         </div>
       </div>
       <div class="row-center no-print">
+        ${exam ? `<button class="btn small ghost" data-act="exam-start" data-id="${id}">${tx('Repasser l’examen')}</button>` : ''}
         <button class="btn small" data-act="diploma-share" data-id="${id}">${tx('Partager')}</button>
         <button class="btn small ghost" data-act="fiche-print">${tx('Imprimer')}</button>
       </div>
@@ -198,6 +167,17 @@ export const brevetsActions = {
     if (q.mode === 'audio-hanzi') setTimeout(() => speak(q.word.hanzi), 250);
   },
   diploma(el) { openSheet(diplomaHTML(el.dataset.id)); },
+  'mes-brevets'() {
+    openSheet(`
+      <div class="sheet-list">
+        <h2>${tx('Mes brevets d’unité')}</h2>
+        <p class="muted center">${tx('Chaque unité de la série se termine par son brevet (onglet Apprendre).')}</p>
+        <div class="brevet-grid">${mesBrevets().map(b => {
+          const r = brevetOf(b.id);
+          return `<button class="brevet-tile done" data-act="diploma" data-id="${b.id}">${sealHTML(b.zh)}<b>${b.title}</b><small>✓ ${r.score}/${r.total}</small></button>`;
+        }).join('')}</div>
+      </div>`);
+  },
   async 'diploma-share'(el) {
     const r = brevetOf(el.dataset.id);
     const exam = EXAMS.find(e => e.id === el.dataset.id);

@@ -79,25 +79,6 @@ export function hskScore(x) {
 
 /* ---------- Rangée dans l'écran Examens ---------- */
 
-export function hskRowsHTML() {
-  return `
-    <section>
-      <h3 class="section-title">${tx('Examen blanc HSK')}</h3>
-      <p class="muted section-sub">${tx('Le HSK est l’examen officiel de chinois. Écoute puis lecture, en temps limité : 120 points sur 200 pour réussir.')}</p>
-      <div class="exam-list">${Object.entries(HSK_EXAMS).map(([lv, d]) => {
-        const r = results[lv];
-        const n = d.per.reduce((s, k) => s + k, 0) * 2;
-        return `
-        <button class="exam-row ${r?.pass ? 'done' : ''}" data-act="hsk-start" data-lv="${lv}">
-          ${sealHTML(d.seal)}
-          <span class="exam-meta"><b>${tx('HSK {lv}', { lv })}</b><small>${tx('{n} questions · {m} min', { n, m: d.minutes })}</small>
-            <small class="${r?.pass ? 'ok-text' : 'muted'}">${r ? tx('Meilleure note : {s} / 200', { s: r.best }) : tx('120 / 200 pour réussir')}</small></span>
-          ${r?.pass ? icon('check') : icon('play')}
-        </button>`;
-      }).join('')}</div>
-    </section>`;
-}
-
 /* ---------- Page HSK (S'exercer › Examens) : les 6 niveaux, leurs mots et leur examen ---------- */
 
 export function viewHskPage() {

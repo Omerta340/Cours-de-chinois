@@ -1200,19 +1200,7 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 .zodiac-tag { font-size: 10px; font-weight: 700; color: #b8821a; }
 
 /* Brevets et examens */
-.exam-list { display: grid; gap: 10px; }
-.exam-row {
-  display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; text-align: left;
-  border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
-}
-.exam-row > .ic { color: var(--accent); flex: none; }
-.exam-row.done > .ic { color: var(--ok); }
-.exam-row.locked { opacity: .55; }
-.exam-row.locked .grade-seal { filter: grayscale(1); }
-.exam-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
-.exam-meta small { font-size: 12px; }
 .ok-text { color: var(--ok); font-weight: 600; }
-.retry { display: block; margin: -4px 0 2px auto; }
 .brevet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .brevet-tile {
   display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; text-align: center;
@@ -2351,7 +2339,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .quick-diff { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hero.compact { padding: 16px 18px; }
 .hero.compact p { margin: 4px 0 0; }
-.exam-list + section { margin-top: 22px; }
 
 /* Collection : le reste replié */
 .coll-more { margin-top: 12px; }
@@ -4171,8 +4158,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .hero.compact + .ac-sec { margin-top: 12px; }
 
 /* Examens sur smartphone : lignes larges, « Repasser » facile à toucher */
-.exam-row { min-height: 72px; }
-.exam-row + .retry, .exam-list .retry { min-height: 44px; display: inline-flex; align-items: center; }
 .brevet-tile { min-height: 92px; }
 
 /* Profil : carte de lettré plus basse, la série et les accès remontent */
@@ -4248,10 +4233,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .subnav .seg button { min-height: 40px; }
 
 /* Examens : lignes plus serrées, plus d'examens à l'écran */
-.exam-row { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
-.exam-list { gap: 6px; }
 .brevet-tile { min-height: 84px; }
-.hero.compact + .exam-list { margin-top: 6px; }
 
 /* Profil : accès rapides et série plus serrés, plus de contenu à l'écran */
 .streak-card { padding-top: 12px; padding-bottom: 12px; }
@@ -4312,9 +4294,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 
 /* Cadenas chinois sur tout ce qui est verrouillé */
 :root { --cadenas: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23e5b04a' stroke-width='5' stroke-linecap='round'/><path d='M20 30V22a12 12 0 0 1 24 0v8' fill='none' stroke='%23fff6c8' stroke-width='1.2' stroke-linecap='round' opacity='.7'/><rect x='10' y='28' width='44' height='32' rx='7' fill='%23c8372d' stroke='%23e5b04a' stroke-width='2.5'/><rect x='13' y='31' width='38' height='26' rx='5' fill='none' stroke='%23e5b04a' stroke-width='.8' opacity='.6'/><circle cx='32' cy='44' r='8' fill='%23e5b04a'/><rect x='28' y='40' width='8' height='8' fill='%238f1f1a'/></svg>"); }
-.fiche-tile.locked,.exam-row.locked,.story-row.locked,.bonus-part.locked,.rp-stop.locked,.part-row.locked,.decor-chip.locked { position: relative; }
+.fiche-tile.locked,.story-row.locked,.bonus-part.locked,.rp-stop.locked,.part-row.locked,.decor-chip.locked { position: relative; }
 .fiche-tile.locked::after,
-.exam-row.locked::after,
 .story-row.locked::after,
 .bonus-part.locked::after,
 .rp-stop.locked::after,
@@ -4335,7 +4316,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .fiche-tile.locked .fiche-lock { display: none; }
 
 /* Un seul cadenas : l'icône rouge est déjà là, on retire la pastille en double */
-.story-row.locked::after, .bonus-part.locked::after, .part-row.locked::after, .exam-row.locked::after,
+.story-row.locked::after, .bonus-part.locked::after, .part-row.locked::after,
 .rp-stop.locked::after, .decor-chip.locked::after { display: none; }
 
 /* Bulle de traduction au toucher d'un mot chinois */
@@ -5259,6 +5240,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-maison { aspect-ratio: 390 / 400; background-image: url(../art/lieux/maison.webp); }
 .lieu-tresors { aspect-ratio: 390 / 540; background-image: url(../art/lieux/tresors.webp); }
 .lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
+.lieu-palais { position: relative; aspect-ratio: 390 / 686; padding-top: 6.67%; background-image: url(../art/lieux/palais.webp); }
+.lieu-palais .porte { grid-column: 1 / -1; }
 .lieu-pavillon { aspect-ratio: 390 / 470; grid-template-rows: 290fr 180fr; background-image: url(../art/lieux/pavillon.webp); }
 @media (min-width: 560px) { .lieu { width: 520px; margin: 14px auto; border-radius: 22px; } }
 .lieu button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 5px 5px; }
@@ -5328,7 +5311,7 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-pavillon .v-b1 { left: 23.8%; top: 21.1%; width: 26.6%; height: 57.8%; } .lieu-pavillon .v-b2 { left: 76.9%; top: 21.1%; width: 26.6%; height: 57.8%; }
 .v-aide { left: 24.6%; top: 19%; width: 50.8%; }
 .v-rond { height: 48%; border-radius: 50%; overflow: hidden; }
-:is(.v-l1, .v-l2, .v-l3, .v-l4, .v-l5, .v-l6, .v-l7, .v-l8) { transform-origin: 50% 0; clip-path: inset(17% 0 0); animation-name: vieBalance; }
+:is(.v-l1, .v-l2, .v-l3, .v-l4, .v-l5, .v-l6, .v-l7, .v-l8, .v-l9, .v-l10) { transform-origin: 50% 0; clip-path: inset(17% 0 0); animation-name: vieBalance; }
 :is(.v-l3, .v-l4) { clip-path: inset(30% 0 0); } :is(.v-l5, .v-l6) { clip-path: inset(6% 0 0); }
 :is(.v-l2, .v-l3, .v-l6, .v-l8) { animation-duration: 4.2s; animation-delay: -2s; }
 @keyframes vieBalance { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
@@ -5374,6 +5357,19 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .v-qian { left: 40%; top: 24.7%; width: 22.6%; transform-origin: 50% 96%; animation: vieQian 3s ease-in-out infinite; } .touche .v-qian { animation: vieGong .07s linear infinite alternate; }
 @keyframes vieQian { 0%, 50%, 100% { transform: none; } 58%, 74%, 90% { transform: rotate(-7deg); } 66%, 82% { transform: rotate(7deg); } }
 .v-epee { left: 36.9%; top: 17%; width: 7.4%; transform-origin: 50% 90%; animation: vieEpee 1.5s ease-in-out infinite; --a: 30deg; } .v-epee.v-bis { left: 55.4%; --a: -30deg; } .touche .v-epee { animation-duration: .2s; }
+/* La route du palais : deux battants par porte, fermés, entrouverts (l'examen à passer) ou grands ouverts (réussi) */
+.porte :is(.v-pg, .v-pd) { --o: 0deg; left: 44.36%; top: 30.8%; width: 5.64%; height: 35.4%; object-fit: cover; transform-origin: 0 50%; transform: perspective(160px) rotateY(var(--o)) scaleX(var(--m, 1)); }
+.porte .v-pd { left: 55.64%; --m: -1; }
+.porte[data-id="exam-palais"] :is(.v-pg, .v-pd) { left: 45.13%; top: 33.8%; width: 4.87%; height: 32.3%; } .porte[data-id="exam-palais"] .v-pd { left: 54.87%; }
+.porte[data-id="exam-district"] :is(.v-pg, .v-pd) { left: 44.1%; top: 30%; width: 5.9%; height: 36.9%; } .porte[data-id="exam-district"] .v-pd { left: 55.9%; }
+.entrouverte .v-pg { --o: 34deg; } .entrouverte .v-pd { --o: -34deg; } .ouverte .v-pg { --o: 74deg; } .ouverte .v-pd { --o: -74deg; }
+:is(.entrouverte, .ouverte) :is(.v-pg, .v-pd) { animation: viePorte 1.1s ease-out .3s backwards; }
+.entrouverte.touche .v-pg { --o: 74deg; } .entrouverte.touche .v-pd { --o: -74deg; } .entrouverte.touche :is(.v-pg, .v-pd) { animation: none; }
+.entrouverte::after { content: ""; position: absolute; left: 38%; top: 14%; width: 24%; height: 66%; background: radial-gradient(closest-side, rgba(255, 226, 140, .7), transparent); animation: vieHalo 2.4s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes viePorte { from { transform: perspective(160px) rotateY(0deg) scaleX(var(--m, 1)); } }
+@keyframes vieHalo { from { opacity: .25; } }
+.v-l9 { left: 21.5%; top: 10.8%; width: 22.6%; } .v-l10 { left: 55.9%; top: 10.8%; width: 22.6%; }
+.lieu-palais .lieu-bao { left: 31%; bottom: calc(25.5% + var(--porte) * 18.95%); font-size: min(15vw, 78px); }
 @keyframes vieEpee { 0%, 100% { transform: rotate(calc(var(--a) * .5)); } 45%, 55% { transform: rotate(calc(var(--a) * 1.25)); } }
 /* La salle aux trésors et le pavillon de thé */
 .v-fav { animation-name: vieDragon; } .touche .v-fav { animation-duration: .3s; }
@@ -5411,11 +5407,11 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu > .v-petale:nth-of-type(n+4) { left: 6%; background: #f0b92c; animation-delay: -1.6s; animation-duration: 10s; } .lieu > .v-petale:nth-of-type(5) { left: 15%; animation-delay: -5s; } .lieu > .v-petale:nth-of-type(6) { left: 22%; animation-delay: -8s; animation-duration: 12s; }
 .v-rond .v-petale { left: 34%; width: 3.6px; height: 2.8px; } .v-rond .v-petale:nth-of-type(2) { left: 56%; animation-delay: -3s; } .v-rond .v-petale:nth-of-type(3) { left: 74%; animation-delay: -6s; }
 .sheet-open :is(.vie, .v-eclat, .v-petale) { animation-play-state: paused; }
-.calme :is(.vie, .v-eclat, .v-petale) { animation: none; }
-@media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale { animation: none; } }
+.calme .entrouverte::after, .calme :is(.vie, .v-eclat, .v-petale) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vie, .v-eclat, .v-petale, .entrouverte::after { animation: none !important; } }
 
 /* ---------- Cartes de papier : bord doré, et la question sur un rouleau suspendu ---------- */
-.card, .exam-row, .slim-row { border: 1px solid var(--line); }
+.card, .slim-row { border: 1px solid var(--line); }
 
 .card.prompt { margin: 22px 10px 24px; padding: 28px 18px; border: solid var(--soie); border-width: 0 9px; border-radius: 0; box-shadow: 0 0 0 1px rgba(120, 84, 40, .35), 0 12px 22px -8px rgba(50, 24, 10, .4); overflow: visible; }
 .card.prompt::before, .card.prompt::after { content: ""; display: block; position: absolute; z-index: 1; left: -18px; right: -18px; top: -9px; bottom: auto; width: auto; height: 14px; margin: 0; border: 0; border-radius: 7px; opacity: 1; transform: none; -webkit-mask: none; mask: none; background: linear-gradient(90deg, #e8b84a 0 8px, transparent 9px calc(100% - 9px), #e8b84a calc(100% - 8px)), linear-gradient(#5a2a1a, #a8623a 26%, #cf9560 40%, #7a3a22 70%, #3a180e); box-shadow: 0 3px 6px rgba(50, 24, 10, .4); }
