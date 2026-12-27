@@ -1,3 +1,4 @@
 Enregistrements audio : projet audio-cmn (https://github.com/hugolpz/audio-cmn)
 Voix : Yue Tan (mots HSK) et Chen Wang (syllabes)
 Licence : Creative Commons Attribution - Partage dans les mêmes conditions (CC BY-SA).
+Modification : volume rendu égal d’un mot à l’autre (sans réencodage).
