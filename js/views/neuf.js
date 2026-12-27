@@ -3,15 +3,15 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 6;
+const N = 7;
 const NEUF = [
-  ['casque', tx('Écouter sans lire'), tx('Un dialogue joué sans texte, puis trois questions.'), 'data-act="explore" data-to="ecouter"'],
-  ['son', tx('Parler en même temps'), tx('Dites la phrase par-dessus la voix, de plus en plus vite. Avec des écouteurs, c’est mieux.'), 'data-act="explore" data-to="ensemble"'],
-  ['puzzle', tx('La fête foraine'), tx('Les mini-jeux ont chacun leur étal, devant le temple.'), 'data-act="explore" data-to="minijeux"'],
-  ['palais', tx('La route du palais'), tx('Chaque examen réussi ouvre une porte, jusqu’au palais impérial.'), 'data-act="explore" data-to="examens"'],
-  ['trophee', tx('Le meuble aux trophées'), tx('Seize vases et bronzes à gagner, chacun en trois matières.'), 'data-act="open-carte" data-sec="trophees"'],
-  ['lanterne', tx('La boutique et son marchand'), tx('Il vous attend derrière son comptoir. Touchez un rayon pour voir ce qu’il vend.'), 'data-act="shop-open"'],
-  ['panda', tx('Bao vous guide'), tx('À votre première visite d’un lieu peint, il montre quoi toucher.'), 'data-act="tab" data-tab="explorer"'],
+  ['panda', tx('Bao face à vous'), tx('Il vous parle dans un décor peint. Vous répondez avec vos mots, à la voix ou au clavier.'), 'data-act="explore" data-to="causer"'],
+  ['histoires', tx('La maison du conteur'), tx('Chaque histoire est un rouleau sur l’étagère. Touchez-le : il s’ouvre.'), 'data-act="explore" data-to="histoires"'],
+  ['lanterne', tx('La roue des fêtes'), tx('Elle tourne jusqu’à la prochaine fête, posée sur sa saison.'), 'data-act="explore" data-to="fetes"'],
+  ['bol', tx('La table des régions'), tx('Touchez une région de la carte : ses trois plats arrivent sur la table.'), 'data-act="explore" data-to="cuisine"'],
+  ['valise', tx('Votre valise pour la Chine'), tx('Billet, hôtel, santé, argent, phrases : chaque objet ouvre sa partie.'), 'data-act="explore" data-to="voyage"'],
+  ['casque', tx('Un dialogue pour finir'), tx('La séance du jour finit souvent par un dialogue, à écouter ou à dire.'), 'data-act="tab" data-tab="accueil"'],
+  ['son', tx('Réécoutez votre voix'), tx('Dans « Parler en même temps » : le modèle, puis vous.'), 'data-act="explore" data-to="ensemble"'],
 ];
 const vu = () => save('neuf', N);
 // Personne qui débute : tout est nouveau pour elle, rien à annoncer
