@@ -17,17 +17,18 @@ export const isRecordingVoice = () => !!current;
 
 // Renvoie { samples, rate }. À appeler pendant un appui (iOS n'ouvre le son qu'à ce moment-là).
 // onLevel(0..1) : le volume de la voix pendant l'enregistrement (pour l'animer à l'écran)
-export function recordVoice(maxMs = 4000, onLevel = null) {
+// silence : combien de secondes sans voix arrêtent l'enregistrement ; echo : une voix sort du téléphone en même temps, le micro l'efface
+export function recordVoice(maxMs = 4000, onLevel = null, { silence = 0.6, echo = false } = {}) {
   musiqueBas(maxMs + 2000, 0);
   const ctx = new Ctx();
-  ctx.resume?.();
-  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+  ctx.resume?.()?.catch(() => {}); // micro refusé : le son se referme avant d'avoir repris
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: echo, noiseSuppression: false, autoGainControl: false } })
     .catch(err => { ctx.close?.(); throw err; })
     .then(stream => new Promise(resolve => {
       const src = ctx.createMediaStreamSource(stream);
       const proc = ctx.createScriptProcessor(2048, 1, 1);
       const chunks = [];
-      let done = false, voiced = false, quiet = 0, noise = 0, n = 0, timer;
+      let done = false, voiced = false, quiet = 0, noise = 0, n = 0, timer, debut;
       const finish = () => {
         if (done) return;
         done = true;
@@ -40,11 +41,12 @@ export function recordVoice(maxMs = 4000, onLevel = null) {
         const all = new Float32Array(chunks.reduce((a, c) => a + c.length, 0));
         let o = 0;
         for (const c of chunks) { all.set(c, o); o += c.length; }
-        resolve({ samples: all, rate: ctx.sampleRate });
+        resolve({ samples: all, rate: ctx.sampleRate, debut });
       };
       proc.onaudioprocess = e => {
         const d = e.inputBuffer.getChannelData(0);
         chunks.push(new Float32Array(d));
+        debut ??= performance.now() - d.length / ctx.sampleRate * 1000; // l'heure du premier échantillon
         let sum = 0;
         for (let i = 0; i < d.length; i++) sum += d[i] * d[i];
         const rms = Math.sqrt(sum / d.length);
@@ -52,7 +54,7 @@ export function recordVoice(maxMs = 4000, onLevel = null) {
         // Les premiers instants donnent le bruit de fond
         if (n++ < 3) { noise = Math.max(noise, rms); return; }
         if (rms > Math.max(0.015, noise * 3)) { voiced = true; quiet = 0; }
-        else if (voiced && (quiet += d.length / ctx.sampleRate) > 0.6) finish();
+        else if (voiced && (quiet += d.length / ctx.sampleRate) > silence) finish();
       };
       src.connect(proc);
       proc.connect(ctx.destination); // la sortie reste muette : on n'y écrit rien
@@ -317,7 +319,8 @@ export function expectedTones(tones) {
 /**
  * Analyse une voix enregistrée.
  * tones : tons attendus (1 à 5, déjà corrigés pour 不 et 一) ; renvoie
- * { ok, reason?, sylls: [{ expected, heard, ok }] } — reason : 'silence' quand rien n'a été entendu
+ * { ok, reason?, sylls: [{ expected, heard, ok }], voix } — reason : 'silence' quand rien n'a été entendu ;
+ * voix : la hauteur trame par trame et les syllabes, pour calage()
  * words : pour une phrase, le nombre de syllabes de chaque mot (chaque syllabe est alors jugée
  * à sa place dans son mot, et sa hauteur comparée à celle de son mot)
  */
@@ -357,5 +360,16 @@ export function analyseTones(samples, rate, tones, { words = null } = {}) {
     const ok = p[exp - 1] >= SEUIL || !!(free && p[2] >= SEUIL);
     return { expected: exp, heard: ok ? exp : p.indexOf(1) + 1, ok, pos: posOf(i) };
   });
-  return { ok: sylls.every(s => s.ok), sylls, plot: plotData(v, ref, segs, want, sylls, posOf, refOf) };
+  return { ok: sylls.every(s => s.ok), sylls, plot: plotData(v, ref, segs, want, sylls, posOf, refOf), voix: { v, segs } };
+}
+
+// Parler par-dessus un modèle : ma voix et la sienne ({ v, segs }, 100 trames par seconde), la vitesse à laquelle il est lu,
+// et la seconde où il commence dans mon enregistrement. Renvoie { retard (s), duree (1 : la même que lui),
+// echo (le micro n'a entendu que le modèle : même hauteur au même moment) }
+export function calage(moi, modele, vitesse, depart) {
+  if (moi.segs.length !== modele.segs.length || !moi.segs.length) return null;
+  const long = ({ segs }) => segs[segs.length - 1][1] - segs[0][0];
+  const retard = median(moi.segs.map(([a], k) => a / 100 - depart - modele.segs[k][0] / 100 / vitesse));
+  const ecarts = modele.v.map((f, i) => [f, moi.v[Math.round((depart + retard) * 100 + i / vitesse)]]).filter(([f, g]) => f && g).map(([f, g]) => Math.abs(st(g, f)));
+  return { retard, duree: long(moi) * vitesse / long(modele), echo: ecarts.length > 20 && ecarts.filter(x => x < 0.6).length > ecarts.length * 0.7 };
 }

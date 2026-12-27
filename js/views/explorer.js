@@ -53,8 +53,9 @@ const TUILES = {
     ['superstitions', 'fuenvers', tx('Superstitions chinoises'), tx('Porte-bonheur et tabous')],
   ],
 };
-// Trouvables par la recherche : toutes les tuiles, et deux sections de S'exercer
+// Trouvables par la recherche : toutes les tuiles, l'exercice oral des dialogues et deux sections de S'exercer
 const RUBRIQUES = [...Object.values(TUILES).flat(),
+  ['ensemble', 'son', tx('Parler en même temps'), tx('Par-dessus la voix, de plus en plus vite')],
   ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')], ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')]];
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
@@ -290,6 +291,7 @@ const ROUTES = {
   causer() { page('quiz', 'outil', 'causer'); },
   virelangues() { page('quiz', 'outil', 'virelangues'); },
   ecouter() { closeSheet(); page('quiz', 'outil', 'ecouter'); },
+  ensemble() { page('quiz', 'outil', 'ensemble'); },
   role() { page('quiz', 'rp', { id: null }); },
   fetes() { page('explorer', 'ev', { id: null }); },
   histoire() { page('explorer', 'hist', { sec: 'histoire', id: null }); },

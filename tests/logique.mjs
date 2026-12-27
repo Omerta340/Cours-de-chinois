@@ -328,6 +328,24 @@ await test('ouverture progressive : tout reste ouvert à qui avait déjà commen
   put('toutOuvert', true);
 });
 
+await test('parler en même temps : deux à cinq phrases par dialogue, d’une seule voix ; en rythme, en retard, trop lent ou simple écho', async () => {
+  const { phrasesDe, rythme } = await import('../js/views/ensemble.js'), { calage } = await import('../js/tons-voix.js'), { DIALOGUES } = await import('../js/data.js'), { hasRecording } = await import('../js/core.js');
+  const { cours } = await import('../js/views/cours.js'); while (!cours()) await new Promise(r => setTimeout(r, 5));
+  for (const id of [...Object.keys(DIALOGUES), ...cours().DIALOGUES_HSK.map(d => d.id)]) {
+    const L = phrasesDe(id);
+    assert.ok(L.length >= 2 && L.length <= 5, `${id} : ${L.length} phrases`); assert.equal(new Set(L.map(l => l[1])).size, 1, id);
+    for (const [, , [h]] of L) assert.ok(hasRecording(h), h);
+  }
+  // Une voix de 4 syllabes de 0,2 s ; g : la hauteur, d : la seconde où elle commence, k : sa lenteur
+  const voix = (g, d = 0, k = 1) => { const a = Math.round(d * 100), v = [...Array(a).fill(0), ...Array.from({ length: Math.round(80 * k) }, (_, i) => g + 20 * Math.sin(i / k / 9))]; return { v, segs: [0, 1, 2, 3].map(n => [a + Math.round(n * 20 * k), a + Math.round((n + 1) * 20 * k) - 1]) }; };
+  const m = voix(200), bon = calage(voix(130, 1.3), m, 1, 1), vite = calage(voix(130, 1.2, 0.8), m, 1.25, 1);
+  assert.ok(Math.abs(bon.retard - 0.3) < 0.02 && !bon.echo && !rythme(bon), JSON.stringify(bon));
+  assert.ok(Math.abs(vite.duree - 1) < 0.05 && !rythme(vite), JSON.stringify(vite));
+  assert.ok(calage(voix(200, 1.1), m, 1, 1).echo, 'la voix du téléphone seule');
+  assert.equal(new Set([[1.9, 1], [1.2, 1.6], [1.2, 0.6], [0.4, 1]].map(([d, k]) => rythme(calage(voix(130, d, k), m, 1, 1))).filter(Boolean)).size, 4);
+  assert.equal(calage({ v: [], segs: [] }, m, 1, 1), null);
+});
+
 await test('écouter sans lire : trois questions par dialogue, une seule bonne réponse, jamais la même deux fois', async () => {
   const { questionsDe } = await import('../js/views/ecouter.js'), { DIALOGUES } = await import('../js/data.js'), { DIALOGUES_HSK } = await import('../js/cours.js'), { OU } = await import('../js/theatre.js');
   for (const id of Object.keys(DIALOGUES)) for (let tour = 0; tour < 8; tour++) {

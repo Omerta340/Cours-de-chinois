@@ -74,17 +74,20 @@ const ouverts = niv => [
   ...(cours()?.DIALOGUES_HSK || []).filter(d => (d.hsk < 3 ? 0 : d.hsk) === niv).map(d => [d.id, d.title, d.zh]),
 ];
 
-export function viewEcouter() {
-  const niv = load('ecouteNiv', 0), liste = ouverts(niv), suivant = liste.find(([id]) => scores[id] !== 3) || liste[0];
+export const viewEcouter = () => choixHTML(tx('Un dialogue joué sans texte, puis trois questions. Le texte n’apparaît qu’à la fin.'), 'ecoute-lance', tx('Écouter : {titre}'), id => scores[id]);
+
+// Choisir un dialogue, par niveau (aussi pour js/views/ensemble.js). verbe : le grand bouton ; score(id) : sur 3, ou rien
+export function choixHTML(intro, act, verbe, score) {
+  const niv = load('ecouteNiv', 0), liste = ouverts(niv), suivant = liste.find(([id]) => score(id) !== 3) || liste[0];
   return `
-    <p class="muted">${tx('Un dialogue joué sans texte, puis trois questions. Le texte n’apparaît qu’à la fin.')}</p>
+    <p class="muted">${intro}</p>
     <div class="seg niv-seg" role="group" aria-label="${tx('Niveau HSK')}">${NIVEAUX.map(([k, nom]) => `<button class="${k === niv ? 'on' : ''}" data-act="ecoute-niv" data-n="${k}" aria-pressed="${k === niv}">${nom}</button>`).join('')}</div>
-    ${suivant ? `<button class="btn wide" data-act="ecoute-lance" data-id="${suivant[0]}">${icon('play')} ${tx('Écouter : {titre}', { titre: esc(suivant[1]) })}</button>` : ''}
+    ${suivant ? `<button class="btn wide" data-act="${act}" data-id="${suivant[0]}">${icon('play')} ${verbe.replace('{titre}', () => esc(suivant[1]))}</button>` : ''}
     <div class="rp-day">${liste.map(([id, titre, zh]) => `
-      <button class="rp-stop ${scores[id] === 3 ? 'done' : ''}" data-act="ecoute-lance" data-id="${id}">
+      <button class="rp-stop ${score(id) === 3 ? 'done' : ''}" data-act="${act}" data-id="${id}">
         <span class="rp-decor ec-lieu" style="background-image:url(art/decors/${OU[id]}.webp)" aria-hidden="true"></span>
-        <span class="lesson-meta"><b>${esc(titre)}</b><small><span class="hz">${hz(zh)}</span>${scores[id] === undefined ? '' : ` · ${scores[id]} / 3`}</small></span>
-        <span class="go">${icon(scores[id] === 3 ? 'check' : 'play')}</span>
+        <span class="lesson-meta"><b>${esc(titre)}</b><small><span class="hz">${hz(zh)}</span>${score(id) === undefined ? '' : ` · ${score(id)} / 3`}</small></span>
+        <span class="go">${icon(score(id) === 3 ? 'check' : 'play')}</span>
       </button>`).join('')}</div>`;
 }
 

@@ -5058,6 +5058,16 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .th-suiv .ic { transform: scaleX(-1); }
 .th-fil { height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; }
 .th-fil i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transition: width .4s; }
+/* Parler en même temps (js/views/ensemble.js) : trois vitesses, le décompte, le texte qui s'encre, les deux voix l'une sous l'autre */
+.ens-pas { display: flex; justify-content: center; gap: 6px; margin: 10px 0 12px; font-size: 13px; color: var(--muted); }
+.ens-pas span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); }
+.ens-pas .on { background: var(--accent); border-color: var(--accent); color: #fff; } .ens-pas svg { width: 14px; height: 14px; }
+.ens-compte { display: grid; place-items: center; min-height: 74px; } .ens-compte .hz { font-size: 54px; line-height: 1; color: var(--accent); }
+.th-panneau .mic-btn { margin: 0 auto; pointer-events: none; }
+.ens-suit .hz > span { opacity: .3; transition: opacity .12s; } .ens-suit .hz > .dite { opacity: 1; }
+.ens-frise { margin: 6px 0 0; } .ens-frise svg { width: 100%; max-width: 420px; overflow: visible; }
+.ens-frise text { font-size: 10.5px; text-anchor: middle; fill: var(--muted); }
+.ens-frise .m { fill: #c79a3c; } .ens-frise .ok { fill: var(--ok); } .ens-frise .ko { fill: var(--ko, #c0392b); }
 @media (prefers-reduced-motion: reduce) { .th, .th-bulle, .th-film .th-cadre, .th .p-geste, .th-ondes i { animation: none !important; } .th-corps { transition: none; } }
 
 /* ---------- Le grand rouleau (onglet Apprendre) : une peinture sur soie, un tronçon par unité ---------- */

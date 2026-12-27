@@ -60,6 +60,7 @@ function listHTML() {
       <p>${tx('Deux dialogues par niveau HSK, lus à deux voix. Touchez un mot pour voir son sens.')}</p>
     </section>
     <button class="btn ghost wide" data-act="explore" data-to="ecouter">${art('casque')} ${tx('Écouter sans lire')}</button>
+    <button class="btn ghost wide" data-act="explore" data-to="ensemble">${icon('mic')} ${tx('Parler en même temps')}</button>
     ${viewDialogues(done)}`;
   return `${seg}
     <section class="hero">

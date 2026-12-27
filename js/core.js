@@ -74,7 +74,7 @@ function unlock() {
 window.addEventListener('pointerdown', unlock, { once: true });
 
 // Le fichier à lire pour ce texte : locuteur natif d'abord, puis voix naturelle
-function recordingOf(text) {
+export function recordingOf(text) {
   const t = text.trim();
   if (settings.human !== false && HAS_AUDIO.has(t)) return 'audio/' + encodeURIComponent(t) + '.mp3';
   if (HAS_VOIX.has(t)) return 'voix/' + encodeURIComponent(t) + '.mp3';
@@ -93,7 +93,7 @@ function playRecording(text, slow, onEnd) {
   player.src = recordingOf(text);
   // Le curseur de vitesse agit aussi sur les enregistrements (75 % = vitesse normale) ; « Lentement » ralentit encore
   const pace = Math.min(1.35, Math.max(0.55, settings.rate / 0.75));
-  player.playbackRate = slow === 'vite' ? 1.4 : slow ? Math.min(0.7, pace) : pace;
+  player.playbackRate = typeof slow === 'number' ? slow : slow === 'vite' ? 1.4 : slow ? Math.min(0.7, pace) : pace;
   player.preservesPitch = true;
   player.onended = onEnd || null;
   player.play().catch(() => { if (onEnd) onEnd(); });
@@ -164,6 +164,9 @@ export function speak(text, rate = settings.rate) {
   if (hasRecording(text)) { playRecording(text, rate > 1.1 ? 'vite' : rate < 0.6); return; }
   speakTTS(text, rate);
 }
+
+// Lit un enregistrement à une vitesse précise (1 : la sienne) et renvoie le lecteur, pour suivre où il en est
+export function speakPace(text, vitesse, onEnd) { chain++; playRecording(text, vitesse, onEnd); return player; }
 
 // Lit un texte puis appelle cb à la fin (avec une sécurité si la fin n'est jamais signalée)
 export function speakThen(text, cb) {

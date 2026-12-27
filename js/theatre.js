@@ -75,13 +75,13 @@ function bulle() {
   b.innerHTML = `<div class="bubble-zh"><span class="hz">${aide ? hz(h, py) : hz(h)}</span>${sayBtn(dit)}</div>${aide && opts.py ? `<div class="small">${pinyinHTML(py)}</div>` : ''}
     ${aide ? opts.fr || traduit ? `<div class="muted small">${esc(fr)}</div>` : `<button class="link small" data-act="th-traduit">${tx('Traduire')}</button>` : ''}`;
 }
-// Un personnage dit sa réplique, puis apres() ; gene : l'autre l'a mal compris
-export function dit(cote, qui, [h, py, fr], apres, { gene = false, aide = true, cache = false, muet = settings.autoplay === false } = {}) {
+// Un personnage dit sa réplique, puis apres() ; gene : l'autre l'a mal compris ; parler : une autre façon de la lire, où les deux parlent ensemble (js/views/ensemble.js)
+export function dit(cote, qui, [h, py, fr], apres, { gene = false, aide = true, cache = false, parler = null, muet = !parler && settings.autoplay === false } = {}) {
   const s = th(); if (!s) return;
   ligne = { cote, h, py, fr, dit: qui === 'moi' ? h : voixDe(qui, h), aide, cache }; bulle();
-  s.querySelectorAll('.th-acteur').forEach(a => { a.classList.toggle('parle', a.dataset.cote === cote); a.classList.toggle('gene', gene && a.dataset.cote === cote); });
+  s.querySelectorAll('.th-acteur').forEach(a => { a.classList.toggle('parle', !!parler || a.dataset.cote === cote); a.classList.toggle('gene', gene && a.dataset.cote === cote); });
   const fin = suite = () => { if (suite !== fin || th() !== s) return; suite = null; s.querySelectorAll('.parle').forEach(a => a.classList.remove('parle')); apres?.(); };
-  if (muet) setTimeout(fin, 500 + 170 * h.length); else speakThen(ligne.dit, fin);
+  if (muet) setTimeout(fin, 500 + 170 * h.length); else (parler || speakThen)(ligne.dit, fin);
 }
 
 /* ---------- Un dialogue à regarder ---------- */
@@ -99,7 +99,7 @@ const QUI = { acheter: ['marchand', 'lea'], restaurant: ['serveur', 'lea'], chem
 const roles = id => QUI[id] || ['wang', 'lea']; // [A, B]
 const dialogue = id => DIALOGUES[id] || dialogueById(id);
 // Ses répliques, avec la voix de chacun. js/data.js : [qui, hanzi, pinyin, français] ; js/cours.js : [hanzi, pinyin, français, qui]
-const repliques = id => (dialogue(id)?.lines || []).map(l => { const [qui, ...r] = DIALOGUES[id] ? l : [l[3], ...l], a = qui === 'A'; return [a ? 'd' : 'g', roles(id)[a ? 0 : 1], r]; });
+export const repliques = id => (dialogue(id)?.lines || []).map(l => { const [qui, ...r] = DIALOGUES[id] ? l : [l[3], ...l], a = qui === 'A'; return [a ? 'd' : 'g', roles(id)[a ? 0 : 1], r]; });
 export const textesDits = id => repliques(id).map(([, qui, [h]]) => voixDe(qui, h));
 // L'affiche d'un dialogue : on la touche pour voir la scène, ou pour l'écouter sans texte
 export const afficheHTML = id => (OU[id] ? `<div class="th-affiches no-print"><button class="th-affiche" data-act="scene-voir" data-id="${id}" style="background-image:url(art/decors/${OU[id]}.webp)"><span class="part-ic">${icon('play')}</span><span><b>${tx('Voir la scène')}</b><small>${esc(dialogue(id).title)}</small></span></button>
