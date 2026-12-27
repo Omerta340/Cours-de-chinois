@@ -4339,4 +4339,6 @@ export default {
   "Les mini-jeux ont chacun leur étal, devant le temple.": "Cada minijuego tiene su puesto frente al templo.",
   "Seize vases et bronzes à gagner, chacun en trois matières.": "Dieciséis jarrones y bronces por ganar, cada uno en tres materiales.",
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "En tu primera visita a un lugar pintado, te muestra qué tocar.",
+  "Pour finir": "Para terminar",
+  "un dialogue": "un diálogo",
 };

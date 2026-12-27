@@ -81,7 +81,7 @@ export async function checkWord(w, method = speechMethod(), { onLevel, phrase = 
   if (method === 'auto') return { method, ...(await listen(w.hanzi, w.py)) };
   // Une phrase demande plus de temps qu'un mot (environ 0,45 s par syllabe)
   const { samples, rate } = await recordVoice(Math.max(4000, Math.min(9000, 1500 + 450 * tonesOf(w.py).length)), onLevel);
-  lastVoice = { samples, rate, word: w.hanzi };
+  gardeVoix(samples, rate, w.hanzi);
   const words = phrase ? w.py.split('|').map(x => tonesOf(x).length).filter(Boolean) : null;
   return { method: 'tons', ...analyseTones(samples, rate, tonesOf(w.py), { words }) };
 }
@@ -90,6 +90,7 @@ export async function checkWord(w, method = speechMethod(), { onLevel, phrase = 
 
 // Le dernier enregistrement (gardé en mémoire seulement, jamais envoyé ni enregistré)
 let lastVoice = null;
+export const gardeVoix = (samples, rate, word) => { lastVoice = { samples, rate, word }; };
 export const hasVoiceOf = hanzi => lastVoice?.word === hanzi;
 let voiceCtx = null;
 // Le son s'ouvre pendant un appui (iOS)
@@ -100,7 +101,7 @@ export function primeMyVoice() {
   return voiceCtx;
 }
 export function playMyVoice(onEnd) {
-  if (!lastVoice) { onEnd?.(); return; }
+  if (!lastVoice) { onEnd?.(); return null; }
   primeMyVoice();
   const { samples, rate } = lastVoice;
   // On coupe les silences du début et de la fin
@@ -123,6 +124,7 @@ export function playMyVoice(onEnd) {
   src.onended = () => onEnd?.();
   musiqueBas(part.length / rate * 1000 + 800);
   src.start();
+  return src;
 }
 
 export function speakErrorMessage(err) {

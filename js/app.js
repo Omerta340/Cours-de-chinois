@@ -279,6 +279,7 @@ const ACTIONS = {
   'outil-quit'() { state.outil = null; render(false); },
   // Une épingle ou la carte ouvrent un récit ou un plat : la rubrique se charge, puis prend la main (ses actions remplacent celles-ci)
   ...Object.fromEntries(['hist-open', 'myth-open', 'sup-open', 'cui-open', 'hist-goto'].map(a => [a, async el => { if (await charge('recits')) ACTIONS[a](el); }])),
+  async 'ens-lance'(el) { if (await charge('ensemble')) ACTIONS['ens-lance'](el); }, // depuis la séance du jour
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
   'open-shop'(el) { openShop(el?.dataset?.rayon); },

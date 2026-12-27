@@ -4339,4 +4339,6 @@ export default {
   "Les mini-jeux ont chacun leur étal, devant le temple.": "Each mini-game has its own stall in front of the temple.",
   "Seize vases et bronzes à gagner, chacun en trois matières.": "Sixteen vases and bronzes to win, each in three materials.",
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "On your first visit to a painted place, he shows you what to tap.",
+  "Pour finir": "To finish",
+  "un dialogue": "a dialogue",
 };

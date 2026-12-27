@@ -315,7 +315,6 @@ await test('séance du jour : mots à revoir, oreille, erreurs, suite du parcour
   assert.ok(tons.every(x => (x.options ? x.options.map(ton).sort().join('') === '23' : [2, 3].includes(x.tone))));
   for (let i = 0; i < 12; i++) store.countTone(2 + (i % 2), 2 + (i % 2));
   assert.equal(store.toneMixup(), null);
-  state.run = null; serie.clearRun();
 });
 
 await test('ouverture progressive : tout reste ouvert à qui avait déjà commencé, le reste s’ouvre au fil des unités', async () => {
@@ -478,6 +477,17 @@ await test('téléchargement du voyage : le poids annoncé est le vrai (à 10 % 
   const mo = ['audio', 'voix', 'strokes'].reduce((t, d) => t + fs.readdirSync(new URL(d, dir)).reduce((n, f) => n + fs.statSync(new URL(`${d}/${encodeURIComponent(f)}`, dir)).size, 0), 0) / 1e6;
   const dit = Number(fs.readFileSync(new URL('js/views/voyage.js', dir), 'utf8').match(/environ (\d+) Mo/)[1]);
   assert.ok(Math.abs(dit - mo) < mo * 0.1, `${dit} annoncés, ${Math.round(mo)} réels`);
+});
+
+await test('séance du jour : deux sur trois finissent par un dialogue d’une unité terminée, le moins réussi', async () => {
+  const { serieActions } = await import('../js/views/serie.js'), { state } = await import('../js/core.js'), serie = await import('../js/serie.js');
+  store.completeLesson('saluer'); store.completeLesson('presenter');
+  put('ecoutes', { presenter: 3, saluer: 1 });
+  const scene = n => { state.run = null; serie.clearRun(); put('seance', { d: store.today(), n }); serieActions['seance-start'](); return state.run.questions.filter((q, i, L) => q.mode === 'scene' && i === L.length - 1).map(q => q.id); };
+  const vues = [0, 1, 2].flatMap(scene); // sans micro ici : toujours l'écoute
+  assert.equal(vues.length, 2);
+  assert.ok(vues.every(id => id !== 'presenter' && serie.UNITS.some(u => u.dialogue === id && store.isLessonDone(u.id))), String(vues));
+  put('seance', {}); state.run = null; serie.clearRun();
 });
 
 console.log(failed ? `${failed} test(s) en échec` : 'Tous les tests passent.');

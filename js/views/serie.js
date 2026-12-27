@@ -1,10 +1,10 @@
 // Onglet « Apprendre » : la série d'unités, et les parties d'exercices mélangés.
-import { afficheHTML } from '../theatre.js';
+import { afficheHTML, OU } from '../theatre.js';
 import { WORDS, CORE, TONES, DRILL, SANDHI, DIALOGUES } from '../data.js';
 import { esc, icon, hz, shuffle, pick, isHan, state, rerender, openSheet, closeSheet, glide, toast, art, sealOf, load, save } from '../core.js';
 import { tonesOf } from '../pinyin.js';
 import { isLessonDone, isSeen, levelOf, reviewQueue, nextNewWords, today, toneMixup } from '../store.js';
-import { canPractiseSpeaking } from '../speech.js';
+import { canPractiseSpeaking, canAnalyse } from '../speech.js';
 import {
   UNITS, ETAPES, unitOf, unitIndex, brevetIdOf, unitWords, partWords, unitSentences, partDone, unitOpen, partOpen,
   partTips, knownWords, partSentences,
@@ -12,7 +12,7 @@ import {
   errorCount, errorKeys, ERR_MIN, placementOffered, placeUpTo, setPlacementDone,
   bonusOf, bonusWords, bonusOpen, bonusDone, markBonusDone,
 } from '../serie.js';
-import { makeChoice, orderable, orderQuestion, sentencePool, sessionHTML, speakCurrent, finish } from './quiz.js';
+import { makeChoice, orderable, orderQuestion, sentencePool, SCENES, sessionHTML, speakCurrent, finish } from './quiz.js';
 import { buildSession, BREVETS, brevetsActions } from './brevets.js';
 import { reward, xp, coins } from '../game.js';
 import { CITIES, cityImg, villeVive } from './carte.js';
@@ -236,12 +236,20 @@ function planSeance() {
   const n = nextStep(), part = n && n.p < 3 ? n : null, seen = WORDS.filter(isSeen), err = errorKeys().slice(0, 4), libre = w => !err.includes(w.id);
   let revoir = reviewQueue().filter(w => isSeen(w) && libre(w)).slice(0, part ? 8 : 14);
   if (revoir.length < 4) revoir = [...revoir, ...shuffle(seen.filter(w => libre(w) && !revoir.includes(w))).sort((a, b) => levelOf(a) - levelOf(b))].slice(0, 4);
-  return { part, seen, err, revoir, neufs: part ? [] : nextNewWords().slice(0, 4), debut: !seen.length && !partsDone(UNITS[0]) };
+  return { part, seen, err, revoir, neufs: part ? [] : nextNewWords().slice(0, 4), debut: !seen.length && !partsDone(UNITS[0]), scene: sceneDuJour() };
+}
+// Pour finir, deux séances sur trois : un dialogue des dernières unités terminées, le moins réussi d'abord, à écouter sans texte ou à dire avec la voix
+function sceneDuJour() {
+  const outil = [null, 'ecouter', canAnalyse ? 'ensemble' : 'ecouter'][(today() + seancesDuJour()) % 3];
+  if (!outil) return null;
+  const notes = load(SCENES[outil].notes, {}), note = u => notes[u.dialogue] ?? -1;
+  const u = UNITS.filter(x => isLessonDone(x.id) && OU[x.dialogue]).slice(-6).reverse().sort((a, b) => note(a) - note(b))[0];
+  return u ? { mode: 'scene', outil, id: u.dialogue, info: true } : null;
 }
 // Plus un mot est su, plus on le demande de façon difficile : le sens, puis l'oreille, puis le retrouver soi-même
 const MODES_NIVEAU = ['hanzi-fr', 'hanzi-fr', 'audio-hanzi', 'py-hanzi', 'fr-hanzi', 'audio-hanzi', 'fr-hanzi'];
 function buildSeance() {
-  const { part, seen, err, revoir, neufs, debut } = planSeance(), suite = part ? buildPart(part.u, part.p).questions : neufs.flatMap(w => [{ mode: 'decouvrir', word: w, info: true }, choice(w, seen, 'hanzi-fr', neufs)]);
+  const { part, seen, err, revoir, neufs, debut, scene } = planSeance(), suite = part ? buildPart(part.u, part.p).questions : neufs.flatMap(w => [{ mode: 'decouvrir', word: w, info: true }, choice(w, seen, 'hanzi-fr', neufs)]);
   const jumeaux = shuffle(seen.filter(w => twinsOf(w).length)).slice(0, 2).map(w => pairItem(w, seen)), voix = [];
   if (canPractiseSpeaking && !debut && !suite.some(q => q.mode === 'parler')) {
     const w = revoir.find(x => [...x.hanzi].length <= 3), u = pick(UNITS.filter(x => isLessonDone(x.id) && DIALOGUES[x.dialogue]));
@@ -257,6 +265,7 @@ function buildSeance() {
     [tx('Nouveauté'), suite],
     [tx('Mes erreurs'), erreursItems(err, seen)],
     [tx('À voix haute'), voix],
+    [tx('Pour finir'), [scene]],
   ];
   return runOf(temps.flatMap(([etape, L]) => L.filter(Boolean).map(q => ({ ...q, etape }))), { kind: 'seance', label: tx('Séance du jour'), seal: '课', neuf: part && { unit: part.u.id, part: part.p } }, { pool: seen.length >= 4 ? seen : CORE });
 }
@@ -278,8 +287,8 @@ export function seanceCardHTML() {
       <p class="eyebrow">${esc(run.serie.label)}</p><span class="bar"><i style="width:${Math.round((run.pos / run.questions.length) * 100)}%"></i></span>
       <button class="btn wide" data-act="serie-resume">${icon('play')} ${tx('Reprendre')}</button>
     </div>`;
-  const { part, err, revoir, neufs, debut } = planSeance(), min = Math.max(3, Math.round((debut ? 18 : revoir.length + err.length + neufs.length * 2 + 4 + (part ? 18 : 0)) / 3.6)); // une question : 16 secondes environ
-  const programme = [!debut && revoir.length && tx('{n} mot à revoir|{n} mots à revoir', { n: revoir.length }), err.length && tx('{n} erreur à corriger|{n} erreurs à corriger', { n: err.length }), !debut && tx('écoute'), !debut && canPractiseSpeaking && tx('oral'), neufs.length && tx('{n} nouveau mot|{n} nouveaux mots', { n: neufs.length })].filter(Boolean);
+  const { part, err, revoir, neufs, debut, scene } = planSeance(), min = (scene ? 2 : 0) + Math.max(3, Math.round((debut ? 18 : revoir.length + err.length + neufs.length * 2 + 4 + (part ? 18 : 0)) / 3.6)); // une question : 16 secondes environ
+  const programme = [!debut && revoir.length && tx('{n} mot à revoir|{n} mots à revoir', { n: revoir.length }), err.length && tx('{n} erreur à corriger|{n} erreurs à corriger', { n: err.length }), !debut && tx('écoute'), !debut && canPractiseSpeaking && tx('oral'), neufs.length && tx('{n} nouveau mot|{n} nouveaux mots', { n: neufs.length }), scene && tx('un dialogue')].filter(Boolean);
   return `
     <div class="card seance">${photo}
       <p class="eyebrow">${tx('Séance du jour')} · ${tx('environ {n} min', { n: min })}</p>

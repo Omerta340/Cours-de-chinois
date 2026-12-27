@@ -4339,4 +4339,6 @@ export default {
   "Les mini-jeux ont chacun leur étal, devant le temple.": "Jedes Minispiel hat seinen eigenen Stand vor dem Tempel.",
   "Seize vases et bronzes à gagner, chacun en trois matières.": "Sechzehn Vasen und Bronzen zu gewinnen, jede in drei Materialien.",
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "Beim ersten Besuch eines gemalten Ortes zeigt er dir, was du antippen kannst.",
+  "Pour finir": "Zum Schluss",
+  "un dialogue": "ein Dialog",
 };

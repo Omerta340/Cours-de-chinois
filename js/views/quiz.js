@@ -21,6 +21,7 @@ import { flushReveals } from './tresors.js';
 import { GRAM_OPTS } from './cours.js';
 import { tx, isFr } from '../i18n.js';
 import { lieuHTML } from './explorer.js';
+import { OU } from '../theatre.js';
 
 const KEYS = {
   'hanzi-fr': w => w.fr,
@@ -255,7 +256,7 @@ function topBar(s, onQuit, timed = false) {
     ${timed ? '<div class="timer"><i></i></div>' : ''}`;
 }
 
-const nextBtn = (s, label = tx('Question suivante')) => `<button class="btn wide" data-act="quiz-next">${s.pos + 1 < s.questions.length && !s.over ? label : tx('Voir le résultat')}</button>`;
+const nextBtn = (s, label = tx('Question suivante'), cl = '') => `<button class="btn wide ${cl}" data-act="quiz-next">${s.pos + 1 < s.questions.length && !s.over ? label : tx('Voir le résultat')}</button>`;
 
 /* ---------- Exercices de la série ---------- */
 
@@ -284,6 +285,23 @@ function savoirHTML(s, q, onQuit) {
       ${q.ex ? `<div class="sentence"><div><span class="hz">${hz(q.ex[0], q.ex[1])}</span><br>${pinyinHTML(q.ex[1])}${q.ex[2] ? `<br><span class="muted small">${esc(q.ex[2])}</span>` : ''}</div>${sayBtn(q.ex[0])}</div>` : ''}
     </div>
     ${nextBtn(s, tx('Continuer'))}`;
+}
+
+// Un dialogue à la fin de la séance du jour : l'exercice s'ouvre par-dessus, on revient ici ensuite. notes : les scores enregistrés, sur 3
+export const SCENES = {
+  ecouter: { act: 'ecoute-lance', notes: 'ecoutes', img: 'casque', titre: tx('Écouter sans lire'), texte: tx('Un dialogue joué sans texte, puis trois questions. Le texte n’apparaît qu’à la fin.') },
+  ensemble: { act: 'ens-lance', notes: 'ensemble', img: 'son', titre: tx('Parler en même temps'), texte: tx('La voix dit une phrase, vous la dites par-dessus : lentement, normalement, puis vite.') },
+};
+function sceneHTML(s, { outil, id }, onQuit) {
+  const { act, notes, img, titre, texte } = SCENES[outil], note = load(notes, {})[id];
+  return `${topBar(s, onQuit)}
+    <div class="card savoir">
+      <p class="eyebrow">${art(img)} ${titre}</p>
+      <p>${texte}</p>
+      <button class="th-affiche seance-scene" data-act="${act}" data-id="${id}" style="background-image:url(art/decors/${OU[id]}.webp)">
+        <span class="part-ic">${icon('play')}</span><span><b>${esc(DIALOGUES[id].title)}</b><small>${note === undefined ? tx('Commencer') : `${note} / 3`}</small></span></button>
+    </div>
+    ${nextBtn(s, tx('Continuer'), note === undefined ? 'ghost' : '')}`;
 }
 
 // Découvrir un ton
@@ -582,6 +600,7 @@ export function sessionHTML(s, { onQuit = 'quiz-quit', onRestart = 'quiz-start',
   if (mode === 'parler') return parlerHTML(s, onQuit);
   if (mode === 'decouvrir') return decouvrirHTML(s, item, onQuit);
   if (mode === 'savoir') return savoirHTML(s, item, onQuit);
+  if (mode === 'scene') return sceneHTML(s, item, onQuit);
   if (mode === 'tonintro') return tonIntroHTML(s, item, onQuit);
   if (mode === 'drill') return drillItemHTML(s, item, onQuit);
   if (mode === 'phrase') return phraseHTML(s, item, onQuit);

@@ -5048,6 +5048,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .th-affiche b, .th-affiche small { display: block; }
 .th-affiches { display: flex; gap: 8px; margin: 10px 0; } .th-affiches .th-affiche { flex: 1; min-width: 0; margin: 0; }
 .th-oreille { display: grid; flex: none; place-items: center; align-content: center; gap: 2px; width: 92px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); font-size: 13px; line-height: 1.2; text-align: center; } .th-oreille .art { width: 34px; height: 34px; }
+/* À la fin de la séance du jour, l'affiche du dialogue en grand */
+.seance-scene { align-items: flex-end; min-height: 170px; margin: 14px 0 0; }
 /* Écouter sans lire : des ondes à la place du texte */
 .th-ondes { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 6px; } .th-ondes i { width: 5px; height: 100%; border-radius: 9px; background: var(--accent); animation: thOnde .5s ease-in-out infinite alternate; transform: scaleY(.25); } .th-ondes i:nth-child(2n) { animation-delay: -.28s; } .th-ondes i:nth-child(3n) { animation-delay: -.4s; }
 @keyframes thOnde { to { transform: scaleY(1); } }
@@ -5059,14 +5061,16 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .th-fil { height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; }
 .th-fil i { display: block; height: 100%; border-radius: 9px; background: var(--accent); transition: width .4s; }
 /* Parler en même temps (js/views/ensemble.js) : trois vitesses, le décompte, le texte qui s'encre, les deux voix l'une sous l'autre */
-.ens-pas { display: flex; justify-content: center; gap: 6px; margin: 10px 0 12px; font-size: 13px; color: var(--muted); }
+.ens-pas { display: flex; justify-content: center; gap: 6px; margin: 8px 0; font-size: 13px; color: var(--muted); }
 .ens-pas span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); }
 .ens-pas .on { background: var(--accent); border-color: var(--accent); color: #fff; } .ens-pas svg { width: 14px; height: 14px; }
 .ens-compte { display: grid; place-items: center; min-height: 74px; } .ens-compte .hz { font-size: 54px; line-height: 1; color: var(--accent); }
 .th-panneau .mic-btn { margin: 0 auto; pointer-events: none; }
 .ens-suit .hz > span { opacity: .3; transition: opacity .12s; } .ens-suit .hz > .dite { opacity: 1; }
-.ens-frise { margin: 6px 0 0; } .ens-frise svg { width: 100%; max-width: 420px; overflow: visible; }
+.th-panneau .voice-head { flex-wrap: nowrap; } .voice-head [data-act=ens-compare] { padding: 6px 11px; font-size: 13px; }
+.th-panneau .voice-head + p { margin: 6px 0; } .ens-frise { margin: 0; } .ens-frise figcaption { margin-top: -4px; } .ens-frise + .th-boutons { margin-top: 8px; } .ens-frise svg { width: 100%; max-width: 420px; overflow: visible; }
 .ens-frise text { font-size: 10.5px; text-anchor: middle; fill: var(--muted); }
+.ens-frise rect { transition: opacity .2s; } .ens-frise[data-parle=m] rect:not(.m), .ens-frise[data-parle=moi] .m { opacity: .25; } /* la réécoute : seule la rangée qui parle reste vive */
 .ens-frise .m { fill: #c79a3c; } .ens-frise .ok { fill: var(--ok); } .ens-frise .ko { fill: var(--ko, #c0392b); }
 @media (prefers-reduced-motion: reduce) { .th, .th-bulle, .th-film .th-cadre, .th .p-geste, .th-ondes i { animation: none !important; } .th-corps { transition: none; } }
 

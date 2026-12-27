@@ -1,7 +1,7 @@
 // Parler en même temps (跟着说) : la voix lit une phrase, on la dit par-dessus, à trois vitesses. Noté sur le rythme et les tons.
-import { esc, icon, art, pinyinText, load, save, state, rerender, toast, musiqueBas, recordingOf, speakPace } from '../core.js';
+import { esc, icon, art, pinyinText, load, save, state, rerender, toast, musiqueBas, recordingOf, speakPace, speakAll } from '../core.js';
 import { canAnalyse, recordVoice, stopVoice, analyseTones, calage } from '../tons-voix.js';
-import { primeMyVoice, speakErrorMessage } from '../speech.js';
+import { primeMyVoice, gardeVoix, playMyVoice, speakErrorMessage } from '../speech.js';
 import { tonesOf } from '../pinyin.js';
 import { starsHTML } from '../writer.js';
 import { reward } from '../game.js';
@@ -27,8 +27,10 @@ export function phrasesDe(id) {
 
 let e = null; // { id, phrases, i, pas (vitesse), etoiles: { 'phrase-vitesse': n } }
 let tour = 0; // l'essai en cours : ce qui revient d'un essai abandonné est ignoré
+let maVoix = null; // en train d'être réécoutée
+const nouveau = () => { maVoix?.stop(); maVoix = null; speakAll([]); return ++tour; }; // rien ne joue encore quand le micro s'ouvre
 const fini = () => e.pas === VITESSES.length - 1;
-const ferme = () => { tour++; stopVoice(); e = null; if (state.outil === 'ensemble') rerender(); };
+const ferme = () => { nouveau(); stopVoice(); e = null; if (state.outil === 'ensemble' || state.runOpen) rerender(); };
 
 /* ---------- Le panneau, sous la scène ---------- */
 
@@ -37,7 +39,7 @@ const cadre = html => panneau(`<div class="center">
     <div class="ens-pas">${VITESSES.map(([, nom], k) => `<span class="${k === e.pas ? 'on' : ''}">${nom}${e.etoiles[`${e.i}-${k}`] ? ` ${icon('check')}` : ''}</span>`).join('')}</div>${html}</div>`);
 
 function pret() {
-  tour++;
+  nouveau();
   const [, qui, l] = e.phrases[e.i];
   dit('d', qui, l, null, { muet: true });
   cadre(`<button class="btn wide" data-act="ens-parle">${icon('mic')} ${tx('Parler avec la voix')}</button>
@@ -77,7 +79,7 @@ function lis(m, essai) {
 }
 
 async function essaie(avecMicro) {
-  const essai = ++tour, [, qui, [h, py]] = e.phrases[e.i], [v] = VITESSES[e.pas], tons = tonesOf(py), mots = py.split('|').map(x => tonesOf(x).length).filter(Boolean);
+  const essai = nouveau(), [, qui, [h, py]] = e.phrases[e.i], [v] = VITESSES[e.pas], tons = tonesOf(py), mots = py.split('|').map(x => tonesOf(x).length).filter(Boolean);
   const encore = () => essai === tour && !!e;
   primeMyVoice(); // iOS : le son s'ouvre pendant l'appui
   cadre(`<div class="ens-compte" aria-live="assertive"></div>${avecMicro ? `<span class="mic-btn on">${icon('mic')}</span>` : ''}`);
@@ -102,7 +104,8 @@ async function essaie(avecMicro) {
     await pause(700); // la fin de votre voix, un peu après la sienne
     if (!encore()) return;
     stopVoice();
-    const r = await voix, a = analyseTones(r.samples, r.rate, tons, { words: mots });
+    const r = await voix; gardeVoix(r.samples, r.rate, h);
+    const a = analyseTones(r.samples, r.rate, tons, { words: mots });
     resultat(a, a.voix && calage(a.voix, m, v, (debut - r.debut) / 1000), m, py);
   } catch (err) {
     stopVoice(); if (!encore()) return;
@@ -133,7 +136,7 @@ function resultat(a, c, m, py) {
   else {
     const notes = a.sylls.filter(s => s.expected !== 5), justes = notes.filter(s => s.ok).length, tonsBons = justes * 3 >= notes.length * 2, conseil = rythme(c);
     n = 1 + !conseil + tonsBons;
-    html = `<div class="voice-head">${starsHTML(n)}</div><p><b>${conseil || tx('Vous parlez en même temps que la voix !')}</b><br><span class="small">${tx('Tons justes : {k} sur {n}', { k: justes, n: notes.length })}</span></p>${friseHTML(c, a, m, py)}`;
+    html = `<div class="voice-head">${starsHTML(n)}<button class="btn small ghost" data-act="ens-compare">${icon('sound')} ${tx('Modèle puis ma voix')}</button></div><p><b>${conseil || tx('Vous parlez en même temps que la voix !')}</b><br><span class="small">${tx('Tons justes : {k} sur {n}', { k: justes, n: notes.length })}</span></p>${friseHTML(c, a, m, py)}`;
   }
   const cle = `${e.i}-${e.pas}`;
   if (n > 1 && !(e.etoiles[cle] > 1)) reward('speak-ok');
@@ -166,6 +169,14 @@ export const ensembleActions = {
   },
   'ens-parle'() { essaie(true); },
   'ens-ecoute'() { essaie(false); },
+  // La voix modèle, à la même vitesse, puis l'enregistrement : la rangée qui parle s'allume dans la frise
+  'ens-compare'(el) {
+    const [, qui, [h]] = e.phrases[e.i], essai = nouveau(), frise = document.querySelector('.ens-frise');
+    const parle = rang => { frise.dataset.parle = rang; el.classList.toggle('on', !!rang); };
+    primeMyVoice(); // iOS : le son s'ouvre pendant l'appui
+    parle('m');
+    speakPace(voixDe(qui, h), VITESSES[e.pas][0], () => { if (essai !== tour) { parle(''); return; } parle('moi'); maVoix = playMyVoice(() => { if (essai === tour) parle(''); }); });
+  },
   'ens-suite'() {
     if (!fini()) e.pas++; else if (e.i + 1 < e.phrases.length) { e.i++; e.pas = 0; } else { bilan(); return; }
     pret();

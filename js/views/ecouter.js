@@ -36,7 +36,7 @@ function lance(id) {
   e = { id, questions: questionsDe(id).map(([q, bonne, faux]) => [q, bonne, shuffle([bonne, ...faux])]), n: 0, justes: 0, choisi: null };
   joue();
 }
-const ferme = () => { e = null; if (state.outil === 'ecouter') rerender(); }; // la liste montre le nouveau score
+const ferme = () => { e = null; if (state.outil === 'ecouter' || state.runOpen) rerender(); }; // la liste, ou la séance du jour, montre le nouveau score
 const joue = () => regarde(e.id, { sansTexte: questionHTML, ferme });
 
 function questionHTML() {
