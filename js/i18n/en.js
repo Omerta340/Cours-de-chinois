@@ -4345,4 +4345,5 @@ export default {
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tap a seal: its three dishes arrive on the table. It turns bright red once you’ve tasted them all.",
   "Tous les plats": "All the dishes",
   "Votre discussion": "Your conversation",
+  "Prochaine fête": "Next festival",
 };

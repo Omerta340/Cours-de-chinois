@@ -2020,15 +2020,25 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 .ev-mini .bar { flex: 1; height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .22); overflow: hidden; }
 .ev-mini .bar i { display: block; height: 100%; border-radius: 6px; background: #f6d88c; }
 .ev-count { margin: 6px 0 10px; }
-.ev-list { display: grid; gap: 10px; margin-bottom: 14px; }
-.ev-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); text-align: left; color: var(--ink); border: 2px solid transparent; }
-.ev-row.live { border-color: var(--accent); }
-.ev-row .lesson-meta { flex: 1; min-width: 0; }
+/* La roue de l'année : le disque tourne jusqu'à mettre la fête la plus proche en haut, puis les neuf fêtes se posent */
+.roue { position: relative; width: min(100% + 28px, 460px); aspect-ratio: 1; margin: 6px 0 14px 50%; transform: translateX(-50%); color: #2a1a12; }
+.roue-cadre { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 16px rgba(60, 25, 10, .35); }
+.roue-disque { display: block; width: 100%; height: 100%; transform: rotate(var(--r)); animation: roue-tourne 1.7s cubic-bezier(.2, .75, .25, 1) backwards; }
+@keyframes roue-tourne { from { transform: rotate(calc(var(--r) - 200deg)); } }
+.roue-fete { position: absolute; width: 25%; transform: translate(-50%, -50%); display: grid; justify-items: center; color: inherit; animation: roue-pose .4s calc(.9s + var(--k) * 60ms) backwards; }
+@keyframes roue-pose { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
+.roue .ev-badge { background: radial-gradient(circle at 38% 28%, #fffaf0, #f3deb0 62%, #d9b46a); position: relative; width: 54px; height: 54px; border-radius: 50%; font-size: 35px; border: 2.5px solid #e6b84e; box-shadow: 0 3px 8px rgba(40, 15, 5, .45), inset 0 0 0 1.5px rgba(80, 30, 10, .5); }
+.roue .ev-badge i { position: absolute; right: -5px; bottom: -3px; display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 11px; font-style: normal; }
+.roue-fete b { position: relative; margin-top: -5px; padding: 2px 6px; border-radius: 8px; background: #fff6dfee; border: 1px solid #c99a4a; font-size: 11px; line-height: 1.12; text-align: center; }
+.roue-fete.proche { z-index: 1; } .roue-fete.proche .ev-badge { width: 64px; height: 64px; font-size: 43px; border-color: #ffe08a; } .roue-fete.proche b { background: linear-gradient(#e8543c, #b52a1c); border-color: #ffd98a; color: #fff; }
+.roue-fete.proche::before { content: ''; position: absolute; top: -26px; width: 116px; height: 116px; border-radius: 50%; background: radial-gradient(circle, #fff2b0f0 30%, #ffc84a80 52%, transparent 70%); animation: roue-lueur 2.4s ease-in-out infinite alternate; }
+@keyframes roue-lueur { from { opacity: .55; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+.roue-moyeu { position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; align-content: center; justify-items: center; gap: 1px; color: inherit; font-size: 14px; line-height: 1.2; text-align: center; }
+.roue-moyeu .hz { font-size: 27px; line-height: 1.25; } .roue-moyeu .hz span { color: #a8231c !important; } .roue-moyeu small { font-size: 11.5px; color: #6a4a32; }
+:root[data-theme="dark"] .roue-disque { filter: brightness(.72) sepia(.12); }
+@media (max-width: 350px) { .roue .ev-badge { width: 44px; height: 44px; font-size: 28px; } .roue-fete b { font-size: 9.8px; padding: 2px 4px; } .roue-moyeu .hz { font-size: 22px; } .roue-moyeu { font-size: 12.5px; } .roue-moyeu small { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .roue-disque, .roue-fete, .roue-fete.proche::before { animation: none; } }
 .ev-badge { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; font-size: 24px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18); }
-.ev-live { color: var(--accent); }
-.ev-prize { position: relative; flex: none; font-size: 24px; filter: grayscale(1); opacity: .45; }
-.ev-prize.got { filter: none; opacity: 1; }
-.ev-prize i { position: absolute; right: -6px; bottom: -4px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 10px; font-style: normal; font-weight: 800; }
 .ev-banner h3 .py { font-size: 15px; font-weight: 500; }
 .ev-story h3 { font-size: 17px; margin: 2px 0 6px; }
 .ev-story h3 + p { margin-top: 0; }

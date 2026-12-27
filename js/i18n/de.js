@@ -4345,4 +4345,5 @@ export default {
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tippe auf ein Siegel: Seine drei Gerichte kommen auf den Tisch. Es wird leuchtend rot, wenn du alle probiert hast.",
   "Tous les plats": "Alle Gerichte",
   "Votre discussion": "Euer Gespräch",
+  "Prochaine fête": "Nächstes Fest",
 };

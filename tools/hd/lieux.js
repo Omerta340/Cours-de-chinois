@@ -1,4 +1,4 @@
-// Les lieux de la navigation (et la table du restaurant, dans Cuisine) : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens), le meuble aux antiquités (Trophées), la boutique.
+// Les lieux de la navigation (et la table du restaurant, dans Cuisine ; la roue de l'année, dans Fêtes) : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens), le meuble aux antiquités (Trophées), la boutique.
 // Chaque dessin est une grille de cases égales : js/views/explorer.js pose un bouton par case, dans le même ordre, et son nom sur les 34 derniers points de la case.
 import { alea, borne, lisse, bruit, fbm, mele, rampe, toile, pixels, brin } from './peintre.js';
 import { TUILES, gamme, bois, mur, blocs, toit, croisee } from './batis.js';
@@ -390,5 +390,40 @@ const VIE = {
   epee: seul([-9, -62, 18, 82], 4, g => vol(g, [-9, -62, 18, 82], p => { p.piece('M-3 0L-2.6-52L0-60L2.6-52L3 0z', { m: 'or', c: ['#f4f8fc', '#8a9aac'], R: 2.4 }); p.piece('M-7-1q7 4 14 0v5q-7 3-14 0z', { m: 'or', c: '#e0a83a', R: 2 }); p.piece(rond(-2.2, 3, 4.4, 13, 2), { m: 'soie', c: '#a8231c', R: 2 }); p.piece(ell(0, 17, 3, 3), { m: 'or', c: '#f0c65a', R: 2 }); })),
   parchemin: seul([0, 0, 18, 88], 4, g => vol(g, [0, 0, 18, 88], p => { p.piece('M3 5h12v82h-12z', { m: 'lin', c: '#fbf3df', R: 5 }); p.piece(ell(9, 5, 6, 2.6), { m: 'lin', c: '#d9c08a', R: 1.6 }); p.trait('M3 26h12', 2.4, '#b5352a', { eff: [0.02, 0.02] }); })),
 };
-const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}${etageres}${boutique}${restaurant}学士问永女子字发`;
-export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais, etageres, boutique, restaurant }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);
+/* ---------- La roue de l'année (Fêtes) : un disque de 390, transparent autour ; js/views/evenements.js le fait tourner et pose les neuf fêtes tous les 40°, dès le Nouvel An, en haut ---------- */
+async function roue() {
+  const g = toile([0, 0, L, L], E), C = 195, n = bruit(12), m = bruit(31), TOUR = Math.PI * 2;
+  // Où finit chaque saison (en degrés, 0 = en haut), et ses couleurs : le sol, les monts proches, les monts lointains, le ciel
+  const SAISONS = [[100, ['#8fae5a', '#7fa38a', '#c9b9c4', '#fbe3e0', '#f6c4c8']], [180, ['#4f8a4a', '#3f7f78', '#8fc0bc', '#d8efe6', '#8cc8d8']], [260, ['#b07a3a', '#a85a3a', '#d8a070', '#fbe6c0', '#f0b468']], [340, ['#eef3f6', '#8a9db4', '#b9c8d8', '#e4edf4', '#8fa9c8']]];
+  const saison = d => { d = (d + 20) % 360; let i = 0; while (d >= SAISONS[i][0] + 20) i++; return i; };
+  pixels(g, (x, y) => {
+    const r = Math.hypot(x - C, y - C), a = Math.atan2(x - C, C - y), d = (a / TOUR * 360 + 360) % 360, bord = borne((192 - r) * E); if (!bord) return null;
+    const lum = (Math.cos(a) * 0.7 - Math.sin(a) * 0.7); // la lumière vient d'en haut à gauche
+    const jante = (r0, r1, cs) => { const t = (r - r0) / (r1 - r0) * 2 - 1, h = Math.sqrt(1 - Math.min(1, t * t)); return rampe(cs, borne(0.3 + 0.34 * h + 0.3 * t * lum + 0.07 * n(a * 40, r / 3))); };
+    if (r > 176) return [...jante(176, 192, ['#3a0f0a', '#8a2014', '#c23a26', '#f08a5a']), bord];
+    if (r < 76) { const k = 0.8 + 0.1 * fbm(n, x / 24, y / 24, 4) + 0.12 * lisse(76, 20, r) - 0.16 * lisse(70, 76, r) * (0.6 + 0.5 * lum); return [...rampe(['#a98a5c', '#e2cda0', '#f7ecd2', '#fffaf0'], k), 1]; }
+    if (r < 94) return [...jante(76, 94, ['#2a0c08', '#6a1a12', '#962a1e', '#c8583c']), 1];
+    // Le paysage : les monts dépassent de la brume, vers le bord
+    const P = SAISONS[saison((d + 6 * n(r / 26, d / 14) + 360) % 360)][1], h = r - 94;
+    const loin = 34 + 22 * fbm(n, Math.cos(a) * 5, Math.sin(a) * 5, 5), pres = 17 + 17 * fbm(m, Math.cos(a) * 7, Math.sin(a) * 7, 5);
+    let c = mele(P[3], P[4], lisse(36, 82, h)); c = mele(c, '#ffffff', 0.45 * lisse(0.05, 0.5, fbm(m, x / 34, y / 15, 4)) * lisse(38, 60, h));
+    if (h < loin) c = mele(mele(P[2], '#ffffff', 0.35), P[2], lisse(loin - 22, loin, h)); if (h < pres) c = mele(mele(P[1], '#ffffff', 0.4), P[1], lisse(pres - 16, pres, h));
+    const sol = 7 + 3 * m(Math.cos(a) * 5, Math.sin(a) * 5); if (h < sol) c = mele(P[0], '#1c2410', 0.24 + 0.28 * n(x / 3, y / 3) - 0.2 * lisse(0, sol, h));
+    const om = 0.35 * lisse(170, 176, r) + 0.3 * lisse(99, 94, r); return [...mele(c, '#2a140c', om), 1];
+  });
+  // Les arbres de chaque saison poussent du moyeu vers le bord, entre deux fêtes
+  const fini = dessin(g, c => c.arc(C, C, 177, 0, 7));
+  for (const [d, nom, w, h = 97] of [[20, 'pecher-printemps', 74], [60, 'cerisier-printemps', 74], [-20, 'prunier-printemps', 66], [100, 'pin-ete', 66], [140, 'bambou-fond-ete', 44], [180, 'ginkgo-automne', 58], [220, 'erable-automne', 78], [260, 'pin-hiver', 64], [300, 'prunier-hiver', 74],
+    [2, 'azalee-printemps', 24, 95], [38, 'touffe-printemps', 20, 95], [80, 'azalee-printemps', 24, 95], [118, 'azalee-ete', 24, 95], [162, 'touffe-printemps', 20, 95], [200, 'touffe-automne', 20, 95], [240, 'touffe-automne', 20, 95]]) {
+    const i = new Image(); i.src = `/art/hd/${nom}.webp`; await i.decode(); g.save(); g.translate(C, C); g.rotate(d / 360 * TOUR); g.drawImage(i, -w / 2, -h - w * i.height / i.width, w, w * i.height / i.width); g.restore();
+  }
+  fini();
+  // Les filets et les vingt-quatre clous d'or, un par période de l'année ; le nom des saisons sur le moyeu
+  for (const [r, w] of [[190.6, 1.2], [177, 1.6], [93.4, 1.5], [76.6, 1.5]]) { const G = g.createLinearGradient(60, 40, 330, 350); G.addColorStop(0, '#fff0b8'); G.addColorStop(0.5, '#d8a43a'); G.addColorStop(1, '#8a5a18'); g.strokeStyle = G; g.lineWidth = w; g.beginPath(); g.arc(C, C, r, 0, 7); g.stroke(); }
+  vol(g, [0, 0, L, L], p => { for (let i = 0; i < 24; i++) { const a = (i + 0.5) / 24 * TOUR; p.piece(ell(C + 183.8 * Math.sin(a), C - 183.8 * Math.cos(a), 2.7, 2.7), { m: 'or', c: '#f0c050', R: 2.4 }); } });
+  for (const [d, t] of [[40, '春'], [140, '夏'], [220, '秋'], [300, '冬']]) { g.save(); g.translate(C, C); g.rotate(d / 360 * TOUR); hanzi(g, t, 0, -85, 15, '#ffe6a0'); g.restore(); }
+  return g.canvas;
+}
+
+const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}${etageres}${boutique}${restaurant}${roue}学士问永女子字发`;
+export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais, etageres, boutique, restaurant, roue }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);

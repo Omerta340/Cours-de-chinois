@@ -70,7 +70,8 @@ export function feteCardHTML() {
 /* ---------- Calendrier des fêtes ---------- */
 
 function calendarHTML() {
-  const rows = FETES.map(f => ({ f, n: nextOf(f) })).filter(x => x.n).sort((a, b) => a.n.start - b.n.start);
+  const rows = FETES.map((f, i) => ({ f, i, n: nextOf(f) })).filter(x => x.n).sort((a, b) => a.n.start - b.n.start);
+  const [proche] = rows;
   const owned = FETES.filter(f => ownsAvatar(f.avatar)).length;
   return `
     <div class="lesson-head">
@@ -79,13 +80,16 @@ function calendarHTML() {
     </div>
     <p class="muted">${tx('Neuf grandes fêtes rythment l’année chinoise. Pendant chacune, un événement s’ouvre ici pour quelques jours : trois missions et une image de profil exclusive à gagner.')}</p>
     <p class="small ev-count">${tx('<b>{k} / {n}</b> images de fête obtenues', { k: owned, n: FETES.length })}</p>
-    <div class="ev-list">${rows.map(({ f, n }) => `
-      <button class="ev-row ${n.current ? 'live' : ''}" data-act="ev-open" data-id="${f.id}">
-        <span class="ev-badge fete-${f.id}" aria-hidden="true">${art(f.e)}</span>
-        <span class="lesson-meta"><b>${esc(f.fr)}</b>
-          <small><span class="hz">${hz(f.hz)}</span> · ${n.current ? `<b class="ev-live">${tx('Événement en cours')}</b>` : `${frDate(n.date)} · ${inDaysText(n.dayIn)}`}</small></span>
-        <span class="ev-prize ${ownsAvatar(f.avatar) ? 'got' : ''}" title="${esc(avatarOf(f.avatar).fr)}">${art(f.avatar)}${ownsAvatar(f.avatar) ? '<i>✓</i>' : ''}</span>
-      </button>`).join('')}</div>
+    ${proche ? `<div class="roue">
+      <span class="roue-cadre"><img class="roue-disque" src="art/lieux/roue.webp" alt="" style="--r:${-40 * proche.i}deg"></span>
+      ${rows.map(({ f, i, n }, k) => {
+        const a = (i - proche.i) * Math.PI / 4.5;
+        return `<button class="roue-fete ${k ? '' : 'proche'}" data-act="ev-open" data-id="${f.id}" style="--k:${k};left:${50 + 36.4 * Math.sin(a)}%;top:${50 - 36.4 * Math.cos(a)}%" title="${frDate(n.date)}">
+          <span class="ev-badge fete-${f.id}" aria-hidden="true">${art(f.e)}${ownsAvatar(f.avatar) ? '<i>✓</i>' : ''}</span><b>${esc(f.fr)}</b></button>`;
+      }).join('')}
+      <button class="roue-moyeu" data-act="ev-open" data-id="${proche.f.id}">
+        <small>${proche.n.current ? tx('Événement en cours') : tx('Prochaine fête')}</small><span class="hz">${hz(proche.f.hz)}</span><b>${frDay(proche.n.day)}</b>${proche.n.current ? '' : `<small>${inDaysText(proche.n.dayIn)}</small>`}</button>
+    </div>` : ''}
     <p class="small muted center">${tx('Les dates suivent le calendrier lunaire : elles changent chaque année.')}</p>`;
 }
 

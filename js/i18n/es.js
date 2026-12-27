@@ -4345,4 +4345,5 @@ export default {
   "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Toca un sello: sus tres platos llegan a la mesa. Se vuelve rojo vivo cuando los has probado todos.",
   "Tous les plats": "Todos los platos",
   "Votre discussion": "Tu conversación",
+  "Prochaine fête": "Próxima fiesta",
 };
