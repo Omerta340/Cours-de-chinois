@@ -29,7 +29,7 @@ export function viewAccueil() {
   const started = unitsDone() > 0 || WORDS.some(isSeen);
   // Juste sous Bao (et son énergie, dans sa bulle) : la séance du jour, un seul bouton. Le reste apparaît au fil des progrès.
   // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; voyage et culture : onglet Découvrir.)
-  if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${proverbRowHTML()}
+  if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}${proverbRowHTML()}
        <div class="slim-list">${panneRowHTML()}${feteCardHTML()}${registerRow()}</div>`;
   // Séance, jardin, puis une seule nouveauté (la plus utile d'abord) ; le reste sous « Tout voir »
   const [une = '', ...L] = [duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
