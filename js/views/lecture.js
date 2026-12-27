@@ -5,11 +5,13 @@ import { STORIES, FEUILLETON, LESSONS, WORDS, NAMES, SPEAKERS, isNew, newTag } f
 import { esc, icon, sayBtn, hz, showHz, speakAll, toast, load, save, openSheet, pinyinHTML, state, rerender, art } from '../core.js';
 import { segment } from '../pinyin.js';
 import { isLessonDone, today } from '../store.js';
-import { reward, sealHTML, countAnswer, progressChallenge } from '../game.js';
+import { reward, countAnswer, progressChallenge } from '../game.js';
 import { openWord } from './mots.js';
 import { reportLink } from './report.js';
 import { dialogueById, viewDialogues } from './cours.js';
 import { recitVif } from '../art.js';
+import { sfx, reduced } from '../fx.js';
+import { baoFigure } from './tresors.js';
 import { tx } from '../i18n.js';
 
 const done = load('stories', {});
@@ -63,44 +65,30 @@ function listHTML() {
     <button class="btn ghost wide" data-act="explore" data-to="ensemble">${icon('mic')} ${tx('Parler en même temps')}</button>
     ${viewDialogues(done)}`;
   return `${seg}
-    <section class="hero">
-      <p class="eyebrow">${tx('故事 · Lecture')}</p>
-      <h2>${tx('Lire de vraies histoires')}</h2>
-      <p>${tx('Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.')}</p>
-    </section>
-    <section>
-      <h3 class="section-title">${tx('Feuilleton : le voyage de Xiaoming')}</h3>
-      <p class="muted section-sub">${tx('Xiaoming et son amie Marie traversent la Chine. Un chapitre de plus à chaque unité terminée.')}</p>
-      <div class="story-list">${FEUILLETON.map(st => {
-        const ok = unlocked(st);
-        return `
-        <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
-          ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
-          <span class="lesson-meta">
-            <small>${tx('Chapitre {n}', { n: st.chap })}${done[st.id] ? ` · <b class="ok-text">${tx('lu ✓')}</b>` : ''}</small>
-            <b>${st.title}</b>
-            ${ok ? '' : `<small class="muted">${tx('Après {n} unités terminées ({k} / {n})', { n: st.chap, k: unitsDone() })}</small>`}
-          </span>
-          ${ok ? icon('play') : icon('lock')}
-        </button>`;
-      }).join('')}</div>
-    </section>
-    <h3 class="section-title">${tx('Histoires')}</h3>
-    <p class="muted section-sub">${tx('{k} / {n} histoires débloquées · une nouvelle avec certaines unités de la série.', { k: open, n: STORIES.length })}</p>
-    <div class="story-list">${STORIES.map((st, i) => {
-      const ok = unlocked(st);
-      const lesson = LESSONS.find(l => l.id === st.lesson);
-      return `
-        <button class="story-row ${ok ? '' : 'locked'} ${done[st.id] ? 'done' : ''}" data-act="story-open" data-id="${st.id}">
-          ${sealHTML(st.zh.slice(0, 2), ok ? '' : 'pending')}
-          <span class="lesson-meta">
-            <small>${tx('Histoire {n}', { n: i + 1 })}${done[st.id] ? ` · <b class="ok-text">${tx('lue ✓')}</b>` : ok && isNew(st.id) ? newTag() : ''}</small>
-            <b>${st.title}</b>
-            ${ok ? '' : `<small class="muted">${tx('Après l’unité « {titre} »', { titre: lesson.title })}</small>`}
-          </span>
-          ${ok ? icon('play') : icon('lock')}
-        </button>`;
-    }).join('')}</div>`;
+    <p class="muted">${tx('Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.')}</p>
+    <div class="lieu-conteur" aria-hidden="true"><span class="lieu-bao">${baoFigure('appelle')}</span><img src="art/lieux/v-pupitre.webp" alt=""></div>
+    <h3 class="cr-titre">${tx('Feuilleton : le voyage de Xiaoming')}<small>${tx('Un chapitre de plus à chaque unité terminée')}</small></h3>
+    <div class="cr-rayons">${FEUILLETON.map((st, i) => rouleauHTML(st, i, `${st.chap}. `, tx('Après {n} unités terminées ({k} / {n})', { n: st.chap, k: unitsDone() }))).join('')}</div>
+    <h3 class="cr-titre">${tx('Histoires')}<small>${tx('{k} / {n} histoires débloquées', { k: open, n: STORIES.length })}</small></h3>
+    <div class="cr-rayons">${STORIES.map((st, i) => rouleauHTML(st, i, '', tx('Après l’unité « {titre} »', { titre: LESSONS.find(l => l.id === st.lesson).title }))).join('')}</div>`;
+}
+
+// Un rouleau sur l'étagère du conteur ; quand : ce qui l'ouvrira
+function rouleauHTML(st, i, num, quand) {
+  const ok = unlocked(st);
+  return `<button class="cr-rouleau ${ok ? '' : 'ferme'}" data-act="story-open" data-id="${st.id}" ${ok ? '' : `title="${esc(quand)}"`}>
+    <img src="art/lieux/v-rouleau${(i + (i >> 2)) % 4 + 1}.webp" alt=""><b>${ok ? '' : icon('lock')}${num}${st.title}</b>${done[st.id] ? `<i class="cr-lu" role="img" aria-label="${tx('lu ✓')}">✓</i>` : ok && isNew(st.id) ? newTag() : ''}</button>`;
+}
+
+// Le rouleau touché s'ouvre sur tout l'écran et montre son titre, puis laisse la place à l'histoire
+function deroule(rouleau, st, apres) {
+  if (!rouleau || reduced()) { apres(); return; }
+  const r = rouleau.getBoundingClientRect(), bout = rouleau.outerHTML;
+  document.body.insertAdjacentHTML('beforeend', `<div class="cr-ouvert" aria-hidden="true">${bout}<div><span class="hz">${hz(st.zh)}</span><b>${st.title}</b></div>${bout}</div>`);
+  const o = document.body.lastElementChild;
+  sfx('flip');
+  o.animate([{ left: `${r.left}px`, right: `${innerWidth - r.right}px`, top: `${r.top}px`, bottom: `${innerHeight - r.bottom}px` }, { left: 0, right: 0, top: '-12px', bottom: '-12px' }], { duration: 620, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' })
+    .finished.then(() => { apres(); return o.animate({ opacity: [1, 0] }, { duration: 300, delay: 260, fill: 'forwards' }).finished; }).finally(() => o.remove());
 }
 
 /* ---------- Lecture d'une histoire ---------- */
@@ -220,9 +208,7 @@ export const lectureActions = {
     const st = storyById(el.dataset.id);
     if (st.chap && !unlocked(st)) { toast(tx('Terminez {n} unités de la série pour lire ce chapitre.', { n: st.chap })); return; }
     if (!unlocked(st)) { toast(tx('Terminez l’unité « {titre} » de la série pour lire cette histoire.', { titre: LESSONS.find(l => l.id === st.lesson).title })); return; }
-    state.story = st.id;
-    state.storyQuiz = null;
-    rerender(false);
+    deroule(el.querySelector?.(':scope > img'), st, () => { state.story = st.id; state.storyQuiz = null; rerender(false); });
   },
   'story-today'(el) {
     state.tab = 'histoires';
