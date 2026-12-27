@@ -1,7 +1,7 @@
-// Les lieux de la navigation : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens), le meuble aux antiquités (Trophées), la boutique.
+// Les lieux de la navigation (et la table du restaurant, dans Cuisine) : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis), la foire du temple (Mini-jeux), la route du palais (Examens), le meuble aux antiquités (Trophées), la boutique.
 // Chaque dessin est une grille de cases égales : js/views/explorer.js pose un bouton par case, dans le même ordre, et son nom sur les 34 derniers points de la case.
 import { alea, borne, lisse, bruit, fbm, mele, rampe, toile, pixels, brin } from './peintre.js';
-import { TUILES, gamme, bois, mur, blocs, toit } from './batis.js';
+import { TUILES, gamme, bois, mur, blocs, toit, croisee } from './batis.js';
 import { pose, ombre, image, ecriture, vol, voile, lueur, hanzi, rond, ell, enseigne, sol, lanterne, plateau, bol, theiere, verre, baguettes, panier, etagere, poutres, colonne, ciel, rouleau, plante, valise, pile, bache, LAQUE, NOYER, CHENE, DORE } from './decors.js';
 
 const L = 390, E = 3, BRIQUE = ['#4a4f54', '#6c7378', '#8d9599', '#b1b8ba', '#d6dbdb'], DALLE = ['#5b5140', '#8a7d6a', '#b9aa90', '#ddd0b6', '#f7eedb'];
@@ -178,6 +178,29 @@ async function pavillon() {
   // 3. Le rouleau des explications sur son portant (le rouleau est posé par l'app)
   ombre(g, 325, 432, 48, 6, 0.5, 4); for (const x of [284, 366]) { bois(g, x - 3, 318, 7, 112, NOYER, { vert: true, rond: true, seed: x }); bois(g, x - 11, 424, 23, 8, NOYER, { seed: 2 }); } bois(g, 276, 320, 98, 8, NOYER, { rond: true, vert: false, seed: 6 });
   soir(g, 470); return g.canvas;
+}
+
+/* ---------- La table du restaurant (Cuisine) : trois places de 130 × 340 ; les plats de la région et le nom sur l'enseigne sont posés par l'app ---------- */
+async function restaurant() {
+  const H = 340, g = toile([0, 0, L, H], E); mur(g, 0, 0, L, 150, '#e9d3a4', { seed: 6, ombre: 14, sale: 0.15 });
+  // Deux fenêtres à croisillons sur un jardin de bambous, l'enseigne vide au milieu, une lanterne de chaque côté
+  for (const [x, m] of [[24, 0], [282, 1]]) { ombre(g, x + 42, 74, 46, 44, 0.3, 5); const fin = dessin(g, q => q.rect(x, 30, 84, 84)); const c = toile([x, 30, 84, 84], E), n = bruit(5 + m); pixels(c, (X, Y) => rampe(['#a8d4e4', '#dcece0', '#c8dca4', '#8fb468'], borne((Y - 30) / 84 + 0.2 * (fbm(n, X / 16, Y / 12, 3))))); pose(g, c.canvas, x, 30); await image(g, 'hd/monts-0', x - 60, 48, 200, { a: 0.7 }); await image(g, 'hd/bambou-fond-ete', x + (m ? 18 : -12), 24, 78, { miroir: !m }); fin(); croisee(g, x, 30, 84, 84, NOYER, 1); g.strokeStyle = '#4a1c10'; g.lineWidth = 6; g.strokeRect(x, 30, 84, 84); }
+  poutres(g, 8); bois(g, 0, 120, L, 40, NOYER, { vert: true, seed: 5 }); bois(g, 0, 116, L, 7, LAQUE, { rond: true, vert: false, seed: 6 });
+  ombre(g, 195, 62, 76, 26, 0.35, 5); bois(g, 120, 34, 150, 52, LAQUE, { seed: 8 }); bois(g, 126, 40, 138, 40, gamme([52, 24, 18]), { seed: 9 }); g.strokeStyle = '#e8b85a'; g.lineWidth = 1.6; g.strokeRect(127.5, 41.5, 135, 37); vol(g, [112, 28, 166, 64], p => { for (const [x, y] of [[123, 37], [267, 37], [123, 83], [267, 83]]) p.piece(ell(x, y, 4, 4), { m: 'or', c: '#e8b03a', R: 3 }); });
+  lueur(g, 195, 90, 190, [255, 220, 150], 0.35);
+  sol(g, 158, { cs: DALLE, quoi: 'dalles', pas: 40, yh: 60, reflet: 0.1, bas: H });
+  // La table ronde : le pied dans l'ombre, la nappe rouge qui tombe, le plateau de laque
+  ombre(g, 195, 322, 210, 16, 0.55, 8);
+  const tour = (cy, rx, ry, cs, o = {}) => { const c = toile([0, cy - ry - 2, L, 2 * ry + 4], E), n = bruit(o.seed || 3); pixels(c, (x, y) => { const d = Math.hypot((x - 195) / rx, (y - cy) / ry); if (d > 1) return null; const v = fbm(n, x / (o.fx || 60), (y - cy) * rx / ry / 7, 4), e = 0.62 + 0.2 * v - 0.28 * d * d + 0.22 * lisse(0.9, 0.2, Math.hypot((x - 130) / 150, (y - cy + ry * 0.5) / (ry * 0.55))); return rampe(cs, borne(e)); }); pose(g, c.canvas, 0, cy - ry - 2); };
+  vol(g, [-40, 200, 470, 140], p => p.piece('M-34 232q4 62 20 84q100 34 209 34t209 -34q16 -22 20 -84z', { m: 'soie', c: ['#c8322a', '#5e0f0c'], R: 26, alb: q => { q.strokeStyle = 'rgba(60,8,8,.35)'; q.lineWidth = 3; for (let i = 0; i < 17; i++) { const x = -20 + i * 27; q.beginPath(); q.moveTo(x, 270); q.quadraticCurveTo(x + 4, 310, x - 2, 345); q.stroke(); } q.strokeStyle = '#e8b85a'; q.lineWidth = 2; q.beginPath(); q.moveTo(-20, 304); q.quadraticCurveTo(195, 364, 410, 304); q.stroke(); } }));
+  tour(228, 232, 92, ['#4a1410', '#7a2418', '#a83c26', '#cf6a44', '#f0a878'], { seed: 4 });
+  g.strokeStyle = 'rgba(240,190,110,.8)'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(195, 228, 224, 87, 0, 0, 7); g.stroke();
+  // Le plateau tournant, en bois clair cerclé d'or
+  ombre(g, 195, 219, 186, 62, 0.45, 6); { const b = g; b.fillStyle = '#6a3a18'; b.beginPath(); b.ellipse(195, 215, 184, 63, 0, 0, 7); b.fill(); } tour(210, 184, 63, ['#7a4a22', '#a8723a', '#cf9c5c', '#e8c48a', '#fbe8c0'], { seed: 7, fx: 80 });
+  for (const [r, a, w] of [[181, 0.95, 2.4], [168, 0.45, 1], [66, 0.5, 1]]) { g.strokeStyle = `rgba(196,140,50,${a})`; g.lineWidth = w; g.beginPath(); g.ellipse(195, 210, r, r * 0.342, 0, 0, 7); g.stroke(); }
+  // Au fond de la table : la théière, les tasses, un bol et ses baguettes de chaque côté
+  ombre(g, 195, 170, 26, 5, 0.4, 3); vol(g, [40, 110, 310, 80], p => { theiere(p, 195, 170, 19); for (const s of [-1, 1]) { verre(p, 195 + s * 42, 176, 6); bol(p, 195 + s * 92, 158, 13, '#3f79b0', '#fff8ea'); baguettes(p, 195 + s * 116, 161, 30); } });
+  soir(g, H); return g.canvas;
 }
 
 /* ---------- Ce qui bouge : chaque objet seul, sur fond transparent ; css/style.css le pose dans sa case (.v-…) ---------- */
@@ -367,5 +390,5 @@ const VIE = {
   epee: seul([-9, -62, 18, 82], 4, g => vol(g, [-9, -62, 18, 82], p => { p.piece('M-3 0L-2.6-52L0-60L2.6-52L3 0z', { m: 'or', c: ['#f4f8fc', '#8a9aac'], R: 2.4 }); p.piece('M-7-1q7 4 14 0v5q-7 3-14 0z', { m: 'or', c: '#e0a83a', R: 2 }); p.piece(rond(-2.2, 3, 4.4, 13, 2), { m: 'soie', c: '#a8231c', R: 2 }); p.piece(ell(0, 17, 3, 3), { m: 'or', c: '#f0c65a', R: 2 }); })),
   parchemin: seul([0, 0, 18, 88], 4, g => vol(g, [0, 0, 18, 88], p => { p.piece('M3 5h12v82h-12z', { m: 'lin', c: '#fbf3df', R: 5 }); p.piece(ell(9, 5, 6, 2.6), { m: 'lin', c: '#d9c08a', R: 1.6 }); p.trait('M3 26h12', 2.4, '#b5352a', { eff: [0.02, 0.02] }); })),
 };
-const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}${etageres}${boutique}学士问永女子字发`;
-export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais, etageres, boutique }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);
+const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}${foire}${palais}${etageres}${boutique}${restaurant}学士问永女子字发`;
+export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon, foire, palais, etageres, boutique, restaurant }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);

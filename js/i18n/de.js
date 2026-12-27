@@ -4341,4 +4341,8 @@ export default {
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "Beim ersten Besuch eines gemalten Ortes zeigt er dir, was du antippen kannst.",
   "Pour finir": "Zum Schluss",
   "un dialogue": "ein Dialog",
+  "Couper, sauter, cuire à la vapeur…": "Schneiden, pfannenrühren, dämpfen…",
+  "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Teigtaschen, Mondkuchen … und was sie bedeuten",
+  "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tippe auf ein Siegel: Seine drei Gerichte kommen auf den Tisch. Es wird leuchtend rot, wenn du alle probiert hast.",
+  "Tous les plats": "Alle Gerichte",
 };

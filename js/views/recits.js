@@ -9,7 +9,8 @@ import { addToReview, isSeen } from '../store.js';
 import { refreshUnlocks, progressChallenge } from '../game.js';
 import { cuisineMapHTML, openCuisineMap, gourmetHTML } from './carte.js';
 import { FETES } from '../fetes.js';
-import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save, toast } from '../core.js';
+import { esc, hz, state, rerender, icon, pinyinHTML, closeSheet, openSheet, sayBtn, load, save, toast, glide } from '../core.js';
+import { sfx } from '../fx.js';
 import { recitVif } from '../art.js';
 import { tx } from '../i18n.js';
 import { pinBtn } from '../epingles.js';
@@ -196,43 +197,68 @@ const tileHTML = p => `
     <small><span class="hz">${hz(p.hz)}</span></small>
   </button>`;
 
+// La région servie sur la table, et de quel côté arrivent ses plats (-1, 1)
+let region = null, sens = 1;
+const platsDe = r => PLATS.filter(p => p.region === r.id);
+const voisine = d => REGIONS[(REGIONS.indexOf(region) + d + REGIONS.length) % REGIONS.length];
+const tableDe = () => `
+    <div class="lieu lieu-restaurant" style="--sens:${sens}"><p class="cui-enseigne"><span class="hz">${hz(region.hz)}</span><b>${esc(region.fr)}</b></p>${platsDe(region).map(p => `<button data-act="cui-open" data-id="${p.id}">
+      <img class="vie v-plat" src="art/plats/${p.id}.webp" alt="">${tasted.has(p.id) ? `<span class="cui-tick" title="${tx('Goûté')}">${icon('check')}</span>` : ''}<span class="lieu-nom"><b>${esc(p.fr)}</b></span></button>`).join('')}</div>
+    <div class="cui-tour">${[-1, 1].map(d => `<button class="btn small ghost" data-act="cui-tourne" data-d="${d}" aria-label="${esc(voisine(d).fr)}">${icon(d < 0 ? 'back' : 'play')}</button>`).join(`<button class="btn small" data-act="cui-region" data-id="${region.id}">${tx('La cuisine de la région')}</button>`)}</div>
+    <p class="small muted center">${esc(region.line)}</p>`;
+
 function cuisineHTML() {
-  const f = FILTRES.find(x => x[0] === filtre);
-  const shown = PLATS.filter(p => !f || f[3](p));
-  const groups = REGIONS.map(r => {
-    const plats = shown.filter(p => p.region === r.id);
-    return plats.length ? `
-    <h3 class="sup-group"><button class="cui-reg" data-act="cui-region" data-id="${r.id}"><span class="hz">${hz(r.hz)}</span> ${esc(r.fr)} <span class="cui-reg-more">›</span></button></h3>
-    <p class="cui-line small muted">${esc(r.line)}</p>
-    <div class="mythe-grid">${plats.map(tileHTML).join('')}</div>` : '';
-  }).join('');
+  region ||= REGIONS.find(r => platsDe(r).some(p => !tasted.has(p.id))) || REGIONS[0];
   const page = (id, seal, title, line) => `
     <button class="set-entry" data-act="cui-page" data-id="${id}">
       <span class="set-seal" aria-hidden="true">${hz(seal)}</span>
       <span class="set-text"><b>${title}</b><small>${line}</small></span>
       ${icon('play')}
     </button>`;
-  const fete = id => FETES.find(f => f.id === id);
   return `
     ${head('hist-quit', tx('Culture'), tx('Cuisine chinoise'), '中国菜')}
     <p class="recit-intro">${txt(tx('La Chine compte huit grandes cuisines régionales (八大菜系), et bien d’autres saveurs locales. Voici trois plats typiques de seize régions, avec leur histoire et leur recette.'))}</p>
-    <h3 class="sup-group"><span class="hz">${hz('味')}</span> ${tx('La carte des saveurs')}</h3>
-    ${cuisineMapHTML('cui-region')}
-    <p class="map-legend small">${tx('Touchez un sceau pour découvrir la cuisine de la région. Il devient rouge vif quand vous avez goûté ses trois plats.')}</p>
-    ${gourmetHTML()}
+    ${cuisineMapHTML('cui-sert', region.id)}
+    <p class="map-legend small">${tx('Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.')}</p>
+    ${tableDe()}
     <nav class="cui-pages">
+      ${page('carnet', '食', tx('Tous les plats'), tx('Carnet du gourmet : <b>{k}</b> / {n} plats goûtés', { k: PLATS.filter(p => tasted.has(p.id)).length, n: PLATS.length }).replace(/<\/?b>/g, ''))}
       ${page('histoire', '史', tx('Histoire de la cuisine chinoise'), tx('Du millet au piment : dix mille ans dans un bol'))}
       ${page('table', '茶', tx('Thé et bonnes manières'), tx('Servir le thé, les baguettes, trinquer, payer'))}
-    </nav>
+      ${page('plats-fetes', '节', tx('Les plats des fêtes'), tx('Raviolis, gâteaux de lune… et ce qu’ils veulent dire'))}
+      ${page('verbes', '做', tx('Les verbes de la cuisine'), tx('Couper, sauter, cuire à la vapeur…'))}
+    </nav>`;
+}
+
+// Tous les plats, une rangée par région, à trier
+function carnetHTML() {
+  const f = FILTRES.find(x => x[0] === filtre), shown = PLATS.filter(p => !f || f[3](p));
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), tx('Tous les plats'), '菜单')}
+    ${gourmetHTML(false)}
     <div class="chips cui-filtres" role="group" aria-label="${tx('Filtrer les plats')}">
       <button class="chip ${f ? '' : 'on'}" data-act="cui-filtre" data-id="" aria-pressed="${!f}">${tx('Tous')} <small>${PLATS.length}</small></button>
       ${FILTRES.map(([id, seal, nom, ok]) => `<button class="chip ${filtre === id ? 'on' : ''}" data-act="cui-filtre" data-id="${id}" aria-pressed="${filtre === id}"><span class="hz">${hz(seal)}</span> ${nom} <small>${PLATS.filter(ok).length}</small></button>`).join('')}
     </div>
-    ${groups}
-    <h3 class="sup-group"><span class="hz">${hz('节')}</span> ${tx('Les plats des fêtes')}</h3>
+    ${REGIONS.map(r => {
+      const plats = shown.filter(p => p.region === r.id);
+      return plats.length ? `
+    <h3 class="sup-group"><button class="cui-reg" data-act="cui-region" data-id="${r.id}"><span class="hz">${hz(r.hz)}</span> ${esc(r.fr)} <span class="cui-reg-more">›</span></button></h3>
+    <div class="cui-rang">${plats.map(p => `<button data-act="cui-open" data-id="${p.id}"><img src="art/plats/${p.id}.webp" alt="" loading="lazy">${tasted.has(p.id) ? `<span class="cui-tick" title="${tx('Goûté')}">${icon('check')}</span>` : ''}<b>${esc(p.fr)}</b></button>`).join('')}</div>` : '';
+    }).join('')}`;
+}
+
+function platsFetesHTML() {
+  const fete = id => FETES.find(f => f.id === id);
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), tx('Les plats des fêtes'), '节日菜')}
     <div class="card cui-card"><ul class="cui-words">${FETE_PLATS.map(f => wordLi(f.w, `
-      <small class="cui-fete"><span class="hz">${hz(fete(f.fete).hz)}</span> ${esc(fete(f.fete).fr)}</small><small>${txt(f.why)}</small>`)).join('')}</ul></div>
-    <h3 class="sup-group"><span class="hz">${hz('做')}</span> ${tx('Les verbes de la cuisine')}</h3>
+      <small class="cui-fete"><span class="hz">${hz(fete(f.fete).hz)}</span> ${esc(fete(f.fete).fr)}</small><small>${txt(f.why)}</small>`)).join('')}</ul></div>`;
+}
+
+function verbesHTML() {
+  return `
+    ${head('cui-list', tx('Cuisine chinoise'), tx('Les verbes de la cuisine'), '做菜')}
     <div class="card cui-card"><ul class="cui-words">${VERBES.map(v => wordLi(v.v, `
       <small class="cui-ex">${v.plat ? `<button class="link" data-act="cui-open" data-id="${v.plat}">` : '<span>'}<span class="hz">${hz(v.ex[0], v.ex[1])}</span> ${pinyinHTML(v.ex[1])} · ${esc(v.ex[2])}${v.plat ? '</button>' : '</span>'}</small>`)).join('')}</ul></div>`;
 }
@@ -391,8 +417,8 @@ export function viewRecits() {
   const { sec, id } = state.hist;
   if (sec === 'mythes') return id && MYTHES.some(m => m.id === id) ? mytheHTML(id) : mythesHTML();
   if (sec === 'cuisine') {
-    if (id === 'histoire') return cuisineHistHTML();
-    if (id === 'table') return tableHTML();
+    const page = { histoire: cuisineHistHTML, table: tableHTML, carnet: carnetHTML, 'plats-fetes': platsFetesHTML, verbes: verbesHTML }[id];
+    if (page) return page();
     const r = REGIONS.find(x => x.id === id);
     if (r) return regionHTML(r);
     const p = PLATS.find(x => x.id === id);
@@ -404,6 +430,12 @@ export function viewRecits() {
 
 const show = (sec, id = null) => { state.hist = { sec, id }; state.tab = state.pageTab = 'explorer'; rerender(false); window.scrollTo(0, 0); };
 
+const aTable = o => document.querySelector('.lieu-restaurant').scrollIntoView({ block: 'center', ...o });
+function sert(r) {
+  sens = REGIONS.indexOf(r) < REGIONS.indexOf(region) ? -1 : 1;
+  region = r; sfx('onglet', REGIONS.indexOf(r) % 5); rerender(); aTable({ behavior: glide() });
+}
+
 export const recitsActions = {
   'hist-open'(el) { show('histoire', el.dataset.id); },
   'hist-list'() { show('histoire'); },
@@ -412,7 +444,13 @@ export const recitsActions = {
   'sup-open'(el) { show('superstitions', el.dataset.id); },
   'sup-list'() { show('superstitions'); },
   'cui-open'(el) { show('cuisine', el.dataset.id); },
-  'cui-list'() { show('cuisine'); },
+  'cui-list'() { // d'un plat ou d'une région, on revient à la table
+    const { id } = state.hist, r = REGIONS.find(x => x.id === (PLATS.find(p => p.id === id)?.region || id));
+    region = r || region;
+    show('cuisine'); if (r) aTable();
+  },
+  'cui-sert'(el) { sert(REGIONS.find(r => r.id === el.dataset.id)); },
+  'cui-tourne'(el) { sert(voisine(Number(el.dataset.d))); },
   'cui-page'(el) { show('cuisine', el.dataset.id); },
   'cui-taste'(el) {
     const id = el.dataset.id;

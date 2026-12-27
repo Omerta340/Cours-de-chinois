@@ -5195,6 +5195,7 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
 .lieu-palais { position: relative; aspect-ratio: 390 / 686; padding-top: 6.67%; background-image: url(../art/lieux/palais.webp); }
 .lieu-palais .porte { grid-column: 1 / -1; }
+.lieu-restaurant { position: relative; aspect-ratio: 390 / 340; overflow: hidden; background-image: url(../art/lieux/restaurant.webp); }
 .lieu-boutique { position: relative; aspect-ratio: 390 / 494; grid-template-columns: repeat(4, 1fr); padding-top: 64.1%; background-image: url(../art/lieux/boutique.webp); }
 .lieu-boutique button { padding: 0 2px 5px; } .lieu-boutique .lieu-nom { font-size: 12.5px; padding: 2px 5px; }
 .lieu-etageres { position: relative; aspect-ratio: 390 / 856; padding: 6.67% 0 .5%; background-image: url(../art/lieux/etageres.webp); }
@@ -5327,6 +5328,17 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 /* La boutique : le marchand derrière le comptoir (coupé au ras du bois), sa bulle, la promotion du jour sur son coussin */
 .marchand { position: absolute; left: 4%; width: 46%; top: 6%; bottom: 60.4%; overflow: hidden; font-size: min(46vw, 240px); line-height: 0; }
 .marchand .bao-3d { position: absolute; left: 50%; top: 4%; width: 1em; height: 1em; margin-left: -.5em; }
+/* La table du restaurant : l'enseigne porte le nom de la région, ses trois plats arrivent l'un après l'autre */
+.cui-enseigne { position: absolute; left: 33%; width: 34%; top: 12.4%; height: 10.6%; margin: 0; display: grid; place-content: center; text-align: center; color: #ffe39a; line-height: 1.1; }
+.cui-enseigne .hz { font-size: min(5vw, 26px); } .cui-enseigne .hz span { color: inherit !important; } .cui-enseigne b { font-size: min(3vw, 15px); }
+.lieu-restaurant .v-plat { left: 4%; width: 92%; bottom: 33%; animation: plat-vient .55s cubic-bezier(.2, .9, .3, 1.15) backwards; } .lieu-restaurant button:nth-of-type(2) .v-plat { bottom: 28%; animation-delay: .1s; } .lieu-restaurant button:nth-of-type(3) .v-plat { animation-delay: .2s; }
+@keyframes plat-vient { from { opacity: 0; transform: translate(calc(var(--sens) * 90%), -14%) scale(.8); } }
+.lieu-restaurant .lieu-nom { font-size: 12.5px; } .lieu-restaurant .cui-tick { top: 45%; left: 10%; }
+.cui-tour { display: flex; justify-content: center; gap: 8px; margin: -4px 0 8px; }
+/* Tous les plats : une rangée par région */
+.cui-rang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .cui-rang button { position: relative; min-width: 0; padding: 0 4px 8px; border-radius: 14px; background: var(--surface); font-size: 12.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.cui-rang img { display: block; width: 100%; max-width: 130px; margin: -6px auto -4px; }
+@media (prefers-reduced-motion: reduce) { .lieu-restaurant .v-plat { animation: none; } }
 .lieu-boutique .merchant-bubble { position: absolute; left: 46.5%; right: 1.5%; top: 11.9%; padding: 5px 9px; border: 1px solid #b08a3e; border-radius: 10px; }
 .lieu-boutique .merchant-zh { font-size: 17px; } .lieu-boutique .merchant-bubble small { font-size: 12px; line-height: 1.25; }
 .lieu .promo-jour { position: absolute; left: 69%; top: 28%; width: 23%; height: 10.6%; padding: 0; align-items: flex-end; } .promo-jour > :first-child { width: min(12.5vw, 65px); height: min(12.5vw, 65px); margin: 0; font-size: min(7.4vw, 38px); filter: drop-shadow(0 3px 4px rgba(50, 20, 8, .45)); }

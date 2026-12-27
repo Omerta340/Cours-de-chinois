@@ -5,6 +5,7 @@ import { peinsPose } from './encre-pose.js';
 import { borne, lisse, bruit, fbm, alea } from './peintre.js';
 import { DEFS, ENCRE, DECOR_MOUNTAINS } from '../../js/art-encre.js';
 import { RECITS } from '../../js/recits-encre.js';
+import { PLATS } from '../../js/cuisine.js';
 import { OBJETS, PORTES } from '../../js/tresors-encre.js';
 import { CADRES } from '../../js/cadres-encre.js';
 import { peinsVille } from './villes.js';
@@ -116,6 +117,7 @@ function images() {
   const met = (nom, cote, px, dessin, o) => { I[nom] = { svg: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${cote} ${cote}">${DEFS}${dessin}</svg>`, w: px, h: px, q: 0.78, unites: 48, ...o }; };
   for (const k in ENCRE) met(k, 48, 448, ENCRE[k]);
   for (const k in RECITS) met(`recits/${k}`, 48, 448, RECITS[k]);
+  for (const { id } of PLATS) met(`plats/${id}`, 48, 300, RECITS[id].slice(RECITS[id].indexOf('</g>') + 4)); // le plat seul, sans son médaillon, à poser sur la table
   for (const k in OBJETS) met(`tresors/${k}`, 64, 448, OBJETS[k], { unites: 56 });
   for (const k in PORTES) { const L = PORTES[k]; for (const l in L) met(`tresors/porte-${k}-${l}`, 96, 448, L[l], { unites: 72 }); }
   for (const k in CADRES) I[`cadres/${k}`] = { svg: CADRES[k], w: 480, h: 480, q: 0.8, unites: 84 };

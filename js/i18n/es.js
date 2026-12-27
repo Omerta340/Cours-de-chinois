@@ -4341,4 +4341,8 @@ export default {
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "En tu primera visita a un lugar pintado, te muestra qué tocar.",
   "Pour finir": "Para terminar",
   "un dialogue": "un diálogo",
+  "Couper, sauter, cuire à la vapeur…": "Cortar, saltear, cocer al vapor…",
+  "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Raviolis, pasteles de luna… y lo que significan",
+  "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Toca un sello: sus tres platos llegan a la mesa. Se vuelve rojo vivo cuando los has probado todos.",
+  "Tous les plats": "Todos los platos",
 };

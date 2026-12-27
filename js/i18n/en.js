@@ -4341,4 +4341,8 @@ export default {
   "À votre première visite d’un lieu peint, il montre quoi toucher.": "On your first visit to a painted place, he shows you what to tap.",
   "Pour finir": "To finish",
   "un dialogue": "a dialogue",
+  "Couper, sauter, cuire à la vapeur…": "Cutting, stir-frying, steaming…",
+  "Raviolis, gâteaux de lune… et ce qu’ils veulent dire": "Dumplings, mooncakes… and what they mean",
+  "Touchez un sceau : ses trois plats arrivent sur la table. Il devient rouge vif quand vous les avez tous goûtés.": "Tap a seal: its three dishes arrive on the table. It turns bright red once you’ve tasted them all.",
+  "Tous les plats": "All the dishes",
 };
