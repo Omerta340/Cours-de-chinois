@@ -33,7 +33,7 @@ import { pinceauActions } from './views/pinceau.js';
 import { writerActions } from './writer.js';
 import { recordActions } from './views/record.js';
 import { jardinActions, initGardenScroll } from './views/jardin.js';
-import { viewExplorer, explorerActions, onExploreSearch, searchPicked } from './views/explorer.js';
+import { viewExplorer, guideLieu, explorerActions, onExploreSearch, searchPicked } from './views/explorer.js';
 import { viewEvents, evenementsActions } from './views/evenements.js';
 import { tresorsActions, flushReveals } from './views/tresors.js';
 import { amisActions, readFriendLink, syncFriends, publishMine } from './views/amis.js';
@@ -140,6 +140,7 @@ function render(keepScroll = true) {
   if (state.tab === 'histoires' && state.lectSec === 'dialogues') [label, zh] = [tx('Dialogues'), '对话'];
   const nav = navOf(state.tab);
   $('#view').innerHTML = view();
+  guideLieu();
   // Une fiche ouverte dans une page : son retour monte dans la barre du haut, et son titre reste s'il dit autre chose que la barre
   const tete = $('#view .lesson-head'), fleche = tete?.querySelector('.ghost-x'), sous = tete?.querySelector('h2');
   if (fleche) (sous && !sous.textContent.trim().startsWith(label) ? fleche : tete).remove();

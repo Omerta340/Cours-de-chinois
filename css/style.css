@@ -5310,6 +5310,16 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .v-qian { left: 40%; top: 24.7%; width: 22.6%; transform-origin: 50% 96%; animation: vieQian 3s ease-in-out infinite; } .touche .v-qian { animation: vieGong .07s linear infinite alternate; }
 @keyframes vieQian { 0%, 50%, 100% { transform: none; } 58%, 74%, 90% { transform: rotate(-7deg); } 66%, 82% { transform: rotate(7deg); } }
 .v-epee { left: 36.9%; top: 17%; width: 7.4%; transform-origin: 50% 90%; animation: vieEpee 1.5s ease-in-out infinite; --a: 30deg; } .v-epee.v-bis { left: 55.4%; --a: -30deg; } .touche .v-epee { animation-duration: .2s; }
+/* La première visite d'un lieu : Bao à côté d'un objet, sa bulle, et l'objet qui luit */
+.lieu .guide { z-index: 3; } .lieu .guide::before { opacity: .9; animation: guide-lueur 1.1s ease-in-out infinite alternate; }
+.lieu-guide { position: absolute; z-index: 2; left: 62%; bottom: 16%; display: grid; justify-items: center; line-height: 0; animation: guide-vient .45s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+.lieu-guide.seul { left: 0; right: 0; bottom: 80%; } .lieu-guide .bao-fig { order: 2; font-size: min(21vw, 110px); }
+.guide-bulle { position: relative; display: grid; justify-items: center; margin-bottom: 5px; padding: 5px 11px 6px; border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; box-shadow: 0 0 0 1px #b08a3e, 0 6px 14px rgba(50, 20, 8, .35); }
+.guide-bulle .hz { font-size: 19px; color: var(--accent); }
+.guide-bulle::after { content: ""; position: absolute; bottom: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; background: inherit; transform: rotate(45deg); box-shadow: 1px 1px 0 #b08a3e; }
+@keyframes guide-lueur { from { opacity: .25; } to { opacity: 1; } }
+@keyframes guide-vient { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+.calme :is(.lieu-guide, .guide::before) { animation: none; } @media (prefers-reduced-motion: reduce) { .lieu-guide, .lieu .guide::before { animation: none; } }
 /* La boutique : le marchand derrière le comptoir (coupé au ras du bois), sa bulle, la promotion du jour sur son coussin */
 .marchand { position: absolute; left: 4%; width: 46%; top: 6%; bottom: 60.4%; overflow: hidden; font-size: min(46vw, 240px); line-height: 0; }
 .marchand .bao-3d { position: absolute; left: 50%; top: 4%; width: 1em; height: 1em; margin-left: -.5em; }

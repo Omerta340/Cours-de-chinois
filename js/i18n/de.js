@@ -4339,4 +4339,5 @@ export default {
   "Vous partez en retard : parlez dès la première syllabe.": "Du beginnst zu spät: Sprich ab der ersten Silbe mit.",
   "Écouter d’abord": "Erst anhören",
   "Écoutez": "Hör zu",
+  "Touchez-moi !": "Tipp mich an!",
 };

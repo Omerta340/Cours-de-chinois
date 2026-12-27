@@ -164,6 +164,23 @@ export const endroit = (to, attrs, nom, petit = '') => `<button ${attrs}>${vie(t
 export const lieuHTML = (id, section, avant = '') => `<div class="lieu lieu-${id}">${avant}${TUILES[section].map(([to, , nom]) =>
   endroit(to, `data-act="explore" data-to="${to}" ${ouvert(to) ? '' : 'disabled'}`, esc(nom), ouvert(to) ? '' : `${icon('lock')} ${tx('après l’unité {n}', { n: seuilDe(to) })}`)).join('')}${id === 'cour' ? petales(6) : ''}</div>`;
 
+// La première fois dans un lieu peint, Bao montre un objet : « Touchez-moi ! ». Dès qu'on touche un objet du lieu, c'est compris.
+// Là où il est déjà dans le décor (cour, palais, pavillon), seule sa bulle s'ajoute
+export function guideLieu() {
+  const lieu = document.querySelector('#view .lieu'), id = lieu?.className.match(/lieu-(\w+)/)[1], vus = load('guide', []);
+  if (!lieu || vus.includes(id)) return;
+  const objet = lieu.querySelector('.entrouverte') || [...lieu.querySelectorAll('button:not(:disabled, .ami-assis)')].find(b => b.querySelector('.lieu-nom'));
+  if (!objet) return;
+  const deja = lieu.querySelector('.lieu-bao, .ami-hote');
+  objet.classList.add('guide');
+  objet.insertAdjacentHTML('beforeend', `<span class="lieu-guide${deja ? ' seul' : ''}">${deja ? '' : baoFigure('salut')}<span class="guide-bulle"><b class="hz">${hz('点我！')}</b>${tx('Touchez-moi !')}</span></span>`);
+  lieu.addEventListener('click', e => {
+    if (!e.target.closest('button')) return;
+    save('guide', [...load('guide', []).filter(x => x !== id), id]);
+    objet.classList.remove('guide'); objet.querySelector('.lieu-guide')?.remove();
+  });
+}
+
 export function viewExplorer() {
   const q = state.exQ || '';
   return `

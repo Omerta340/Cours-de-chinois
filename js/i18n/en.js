@@ -4339,4 +4339,5 @@ export default {
   "Vous partez en retard : parlez dès la première syllabe.": "You start late: speak from the very first syllable.",
   "Écouter d’abord": "Listen first",
   "Écoutez": "Listen",
+  "Touchez-moi !": "Tap me!",
 };
