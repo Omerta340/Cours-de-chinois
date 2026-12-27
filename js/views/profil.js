@@ -60,7 +60,7 @@ export function viewProfil() {
   const p = profile();
   let body;
   if (state.profSec === 'trophees') body = trophiesHTML();
-  else if (state.profSec === 'collection') body = p ? collectionHTML(p) : needRegister(tx('Inscrivez-vous au registre pour porter vos images, vos couleurs et vos titres.'));
+  else if (state.profSec === 'collection') body = collectionHTML(p);
   else if (state.profSec === 'amis') body = viewAmis({ inline: true });
   else body = moiHTML();
   return seg + body;
@@ -76,11 +76,11 @@ export function openCarte(sec = 'moi') {
   window.scrollTo(0, 0);
 }
 
-function needRegister(text) {
+function needRegister() {
   return `
     <div class="card locked-panel">
       <h3>${tx('Pas encore inscrit')}</h3>
-      <p class="muted">${text}</p>
+      <p class="muted">${tx('Inscrivez-vous au registre pour porter vos images, vos couleurs et vos titres.')}</p>
       <button class="btn" data-act="prof-sec" data-id="moi">${icon('check')} ${tx('M’inscrire')}</button>
     </div>`;
 }
@@ -292,7 +292,7 @@ function trophiesHTML() {
 
 /* ---------- Ma collection : tout ce qui a été débloqué, pour personnaliser son espace ---------- */
 
-let collTab = 'tresors';
+let collTab = ''; // '' : la salle aux trésors, sinon la rubrique ouverte
 
 // « Voir ma vitrine » depuis la révélation d'un trésor
 setVitrineOpener(() => {
@@ -326,28 +326,31 @@ function ownedFirst(items, owned, ownedHTML, lockedHTML, cls) {
     ${rest.length ? `<details class="coll-more"><summary>${tx('À débloquer')} <small>${rest.length}</small></summary><div class="${cls}">${rest.map(lockedHTML).join('')}</div></details>` : ''}`;
 }
 
-function collectionHTML(p) {
+function collectionHTML(profil) {
+  const p = profil || { avatar: 'panda' }, porter = act => (profil ? act : 'amis-register'); // pas encore inscrit : porter une image mène au registre
   const planted = load('garden', {});
   const festivals = Object.keys((load('game', {}).festivals) || {}).length;
   const ownedFetes = FETES.filter(f => ownsAvatar(f.avatar)).length;
   const tabs = [
-    ['tresors', tx('Trésors'), tresorCount(), TRESORS.length],
-    ['images', tx('Images'), AVATARS.filter(a => ownsAvatar(a.id)).length, AVATARS.length],
-    ['couleurs', tx('Couleurs'), SKINS.filter(s => ownsSkin(s.id)).length, SKINS.length],
-    ['titres', tx('Titres'), TITLES.filter(t => titleOwned(t.id)).length, TITLES.length],
-    ['badges', tx('Badges'), badgeCount(), BADGES.length],
-    ['jardin', tx('Jardin'), GARDEN.filter(e => planted[e.id]).length, GARDEN.length],
-    ['fetes', tx('Fêtes'), ownedFetes, FETES.length],
-    ['cadres', tx('Cadres'), FRAMES.filter(f => ownsFrame(f.id)).length, FRAMES.length],
-    ['album', tx('Album de Bao'), load('baoAlbum', []).length, 0],
-  ];
+    ['tresors', tx('Trésors'), '宝物', tresorCount(), TRESORS.length],
+    ['images', tx('Images'), '头像', AVATARS.filter(a => ownsAvatar(a.id)).length, AVATARS.length],
+    ['couleurs', tx('Couleurs'), '颜色', SKINS.filter(s => ownsSkin(s.id)).length, SKINS.length],
+    ['titres', tx('Titres'), '称号', TITLES.filter(t => titleOwned(t.id)).length, TITLES.length],
+    ['badges', tx('Badges'), '徽章', badgeCount(), BADGES.length],
+    ['jardin', tx('Jardin'), '花园', GARDEN.filter(e => planted[e.id]).length, GARDEN.length],
+    ['fetes', tx('Fêtes'), '节日', ownedFetes, FETES.length],
+    ['cadres', tx('Cadres'), '相框', FRAMES.filter(f => ownsFrame(f.id)).length, FRAMES.length],
+    ['album', tx('Album de Bao'), '相册', load('baoAlbum', []).length, 0],
+  ].map(([id, nom, zh, n, total]) => ({ id, nom, zh, compte: total ? `${n}/${total}` : n }));
+  const ici = tabs.find(t => t.id === collTab);
+  if (!ici) return `<div class="lieu lieu-tresors">${tabs.map(t => endroit(`c-${t.id}`, `data-act="coll-tab" data-id="${t.id}" data-to="c-${t.id}"`, t.nom, t.compte)).join('')}</div>${profil ? '' : needRegister()}`;
   let body = '';
   if (collTab === 'tresors') {
     body = vitrineHTML();
   } else if (collTab === 'images') {
     body = `<p class="small muted">${tx('Touchez une image pour la porter.')}</p>
       ${ownedFirst(AVATARS, a => ownsAvatar(a.id),
-        a => `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="profile-avatar" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`,
+        a => `<button class="coll-item ${a.id === p.avatar ? 'on' : ''}" data-act="${porter('profile-avatar')}" data-id="${a.id}">${avatarHTML(a.id)}<small>${esc(a.fr)}</small></button>`,
         a => `<div class="coll-item locked">${avatarHTML(a.id)}<small>${esc(a.fr)}</small><em>${lockText(a)}</em></div>`, 'coll-grid')}
       <button class="btn small ghost" data-act="open-shop" data-rayon="images">${coinIcon()} ${tx('Images en boutique')}</button>`;
   } else if (collTab === 'couleurs') {
@@ -366,7 +369,7 @@ function collectionHTML(p) {
   } else if (collTab === 'titres') {
     body = `<p class="small muted">${tx('Touchez un titre pour le porter sous votre nom.')}</p>
       ${ownedFirst(TITLES, t => titleOwned(t.id),
-        t => `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="title-set" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`,
+        t => `<button class="title-chip ${p.title === t.id ? 'on' : ''}" data-act="${porter('title-set')}" data-id="${t.id}"><span class="hz">${hz(t.zh)}</span> ${esc(t.fr)}</button>`,
         t => `<span class="title-chip locked">${esc(t.fr)} <small>${unlockHint(t.unlock)}</small></span>`, 'title-list')}
       ${p.title ? `<p class="link-row"><button class="link" data-act="title-set" data-id="">${tx('Ne porter aucun titre')}</button></p>` : ''}`;
   } else if (collTab === 'badges') {
@@ -387,11 +390,11 @@ function collectionHTML(p) {
       <button class="btn small" data-act="coll-fetes">${art('lanterne')} ${tx('Calendrier des fêtes')}</button>`;
   }
   return `
-    <div class="coll" id="collection">
-      <div class="coll-tabs" role="tablist">${tabs.map(([id, label, n, total]) => `
-        <button class="${collTab === id ? 'on' : ''}" role="tab" aria-selected="${collTab === id}" data-act="coll-tab" data-id="${id}">${label}<small>${total ? `${n}/${total}` : n}</small></button>`).join('')}</div>
-      <div class="coll-body">${body}</div>
-    </div>`;
+    <div class="lesson-head">
+      <button class="ghost-x" data-act="coll-tab" aria-label="${tx('Retour')}">${icon('back')}</button>
+      <div><h2>${ici.nom} <span class="hz-inline">${hz(ici.zh)}</span></h2><p class="muted small">${ici.compte}</p></div>
+    </div>
+    <div class="coll-body">${body}</div>`;
 }
 
 /* ---------- Compte et sauvegarde (page Compte des Réglages) ---------- */
@@ -474,9 +477,9 @@ export const profilActions = {
   'open-stats'() { openSheet(`<div class="sheet-list stats-sheet">${statsHTML()}</div>`); },
   // La série et l'objectif du jour, depuis le compteur en haut de l'écran
   'streak-open'() { openSheet(`<div class="sheet-list streak-sheet">${streakCard()}<button class="btn ghost wide" data-act="share-progress">${art('photo')} ${tx('Partager ma carte de progrès')}</button></div>`); },
-  'prof-sec'(el) { state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
+  'prof-sec'(el) { collTab = ''; state.profSec = el.dataset.id; save('profSec', state.profSec); rerender(false); },
   'title-set'(el) { setTitle(el.dataset.id || null); rerender(); },
-  'coll-tab'(el) { collTab = el.dataset.id; rerender(); },
+  'coll-tab'(el) { collTab = el.dataset.id || ''; rerender(false); window.scrollTo(0, 0); },
   'album-rejouer'(el) { rejouerPhoto(el); },
   'coll-skin'(el) { equipSkin(el.dataset.id); rerender(); },
   'coll-fetes'() { evenementsActions['ev-open']({ dataset: {} }); },

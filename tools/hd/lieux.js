@@ -1,4 +1,4 @@
-// Les quatre lieux de la navigation : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles).
+// Les six lieux de la navigation : la cour d'école (S'exercer), la place du marché (Découvrir), la maison de Bao (Profil), le cabinet du lettré (Mots et règles), la salle aux trésors (Collection), le pavillon de thé (Amis).
 // Chaque dessin est une grille de cases égales : js/views/explorer.js pose un bouton par case, dans le même ordre, et son nom sur les 34 derniers points de la case.
 import { alea, borne, lisse, bruit, fbm, mele, rampe, toile, pixels, brin } from './peintre.js';
 import { TUILES, gamme, bois, mur, blocs, toit } from './batis.js';
@@ -117,8 +117,69 @@ async function cabinet() {
   soir(g, 500); return g.canvas;
 }
 
+/* ---------- La salle aux trésors (Collection) : 3 × 3 cases de 130 × 180 ---------- */
+async function tresors() {
+  const g = toile([0, 0, L, 540], E), PAPIER = '#f7efd9'; mur(g, 0, 0, L, 486, '#47787a', { seed: 5, ombre: 26, sale: 0.16 });
+  { const n = toile([0, 0, L, 486], E); n.strokeStyle = 'rgba(236,196,110,.3)'; n.lineWidth = 0.8; for (let y = 14, k = 0; y < 480; y += 26, k++) for (let x = k % 2 ? 0 : 22; x < L + 20; x += 44) for (const [d, q] of [[0, 5], [5, 3.4], [-5, 3.4]]) { n.beginPath(); n.arc(x + d, y + Math.abs(d) * 0.35, q, 3.14, 6.28); n.stroke(); } pose(g, n.canvas, 0, 0); }
+  poutres(g, 4); sol(g, 484, { cs: NOYER, pas: 32, yh: 280, reflet: 0.24, bas: 540 }); bois(g, 0, 476, L, 10, NOYER, { seed: 4 }); for (const x of [130, 260]) colonne(g, x, 18, 490, 8);
+  const console_ = (x, y, w) => { ombre(g, x + w / 2, y + 12, w / 2, 7, 0.4, 5); for (const d of [10, w - 18]) bois(g, x + d, y + 6, 8, 15, NOYER, { vert: true, seed: x + d }); bois(g, x, y, w, 8, NOYER, { seed: x + 2 }); };
+  for (const x of [65, 195, 325]) for (const y of [84, 262, 440]) lueur(g, x, y, 74, [255, 224, 160], 0.34);
+  // 1. Le meuble aux trésors
+  etagere(g, 13, 28, 104, 116, 2, 2, () => {}); bois(g, 63, 32, 5, 108, NOYER, { vert: true, seed: 2 });
+  await image(g, 'tresors/qinghuaci', 16, 34, 48); await image(g, 'tresors/yuanbao', 15, 88, 50); await image(g, 'tresors/yuxi', 66, 89, 48);
+  // 2. Les portraits : deux au mur, le troisième bouge (posé par l'app)
+  for (const [x, y, k, c] of [[164, 58, 'tigre', 'or'], [226, 58, 'dragon', 'jade']]) await portrait(g, x, y, 25, k, c);
+  // 3. La tringle aux soies (les soies ondulent : posées par l'app)
+  bois(g, 270, 30, 110, 7, LAQUE, { rond: true, vert: false, seed: 9 }); vol(g, [260, 22, 130, 24], p => { for (const x of [269, 381]) p.piece(ell(x, 33.5, 5, 6), { m: 'or', c: '#e8b03a', R: 4 }); }); console_(270, 146, 110);
+  // 4. Les titres : le tableau d'honneur (posé par l'app), un sceptre ruyi sur sa console
+  console_(10, 310, 110); await image(g, 'tresors/ruyi', 34, 254, 62);
+  // 5. Les badges : les empreintes de sceaux sur le papier, la pâte rouge (le sceau est posé par l'app)
+  plateau(g, 138, 308, 114, 20, NOYER, { bas: 20, seed: 7, pied: 8, tablier: 7 }); mur(g, 160, 214, 70, 78, PAPIER, { seed: 4, ombre: 0, sale: 0 }); g.strokeStyle = 'rgba(120,70,30,.6)'; g.lineWidth = 2; g.strokeRect(160, 214, 70, 78);
+  [...'始课全三周月'].forEach((c, i) => { const x = 174 + (i % 3) * 21, y = 232 + (i > 2) * 26; vol(g, [x - 11, y - 11, 22, 22], p => p.piece(ell(x, y, 8.4, 8.4), { m: 'soie', c: i < 4 ? '#c8372a' : '#b9a88c', R: 1.4, ombre: 0 })); hanzi(g, c, x, y + 0.5, 10, '#fff6e2', { dore: false }); });
+  vol(g, [140, 296, 40, 26], p => { p.piece('M146 304h26v10q-13 5-26 0z', { m: 'laque', c: ['#ffffff', '#bcd0e0'], R: 5 }); p.piece(ell(159, 304, 13, 4), { m: 'soie', c: '#d8301f', R: 3 }); });
+  // 6. Le jardin : un cerisier nain sur sa sellette
+  plateau(g, 280, 312, 90, 16, LAQUE, { bas: 18, seed: 5, pied: 7, tablier: 6 }); await image(g, 'hd/cerisier-printemps', 274, 194, 102); vol(g, [284, 292, 82, 26], p => { p.piece('M290 296h70l-6 17h-58z', { m: 'laque', c: ['#5a8ab8', '#1f4a7a'], R: 6 }); p.piece('M287 294h76v5h-76z', { m: 'laque', c: '#3a6a9a', R: 2 }); p.piece(ell(325, 295, 32, 3), { m: 'lin', c: '#5a7a34', R: 2, ombre: 0 }); });
+  // 7. Les fêtes : le portant des lanternes (elles se balancent : posées par l'app)
+  ombre(g, 65, 502, 50, 6, 0.5, 4); bois(g, 61, 386, 8, 112, LAQUE, { vert: true, rond: true, seed: 4 }); bois(g, 44, 494, 42, 9, LAQUE, { seed: 3 }); bois(g, 14, 382, 102, 7, LAQUE, { rond: true, vert: false, seed: 8 }); vol(g, [4, 374, 122, 24], p => { for (const x of [13, 117]) p.piece(ell(x, 385, 5, 6), { m: 'or', c: '#e8b03a', R: 4 }); });
+  // 8. Les cadres sur leur pupitre (le grand tourne : posé par l'app)
+  ombre(g, 195, 502, 54, 6, 0.5, 4); for (const [a, b] of [[176, 154], [214, 236]]) { g.lineCap = 'round'; g.strokeStyle = '#4a2c18'; g.lineWidth = 6; g.beginPath(); g.moveTo(a, 384); g.lineTo(b, 498); g.stroke(); g.strokeStyle = '#9a6a40'; g.lineWidth = 2; g.beginPath(); g.moveTo(a - 1, 384); g.lineTo(b - 1, 497); g.stroke(); } bois(g, 146, 468, 98, 8, CHENE, { seed: 3 });
+  vol(g, [160, 392, 70, 70], p => p.piece(ell(195, 427, 32, 32), { m: 'lin', c: PAPIER, R: 3 })); hanzi(g, '福', 195, 427, 30, '#b5261a', { dore: false });
+  await image(g, 'cadres/jade', 141, 450, 44); await image(g, 'cadres/or', 205, 450, 44);
+  // 9. L'album de Bao, ouvert sur la table
+  ombre(g, 325, 504, 58, 7, 0.45, 5); plateau(g, 268, 446, 114, 24, NOYER, { bas: 44, seed: 6, pied: 8, tablier: 9 }); vol(g, [276, 398, 100, 62], p => { p.piece('M325 404q-22-9-42-3l-4 46q24-5 46 4q22-9 46-4l-4-46q-20-6-42 3z', { m: 'peau', c: '#7a2a1e', R: 4 }); for (const k of [-1, 1]) p.piece(`M325 404q${k * 20}-8 ${k * 38}-3l${k * 3} 42q${k * -21}-4 ${k * -41} 4z`, { m: 'lin', c: '#fbf4e0', R: 4 }); });
+  for (const [x, k] of [[291, 'bao'], [334, 'lapin']]) { g.fillStyle = k === 'bao' ? '#bfe0ea' : '#f3d7a8'; g.fillRect(x, 408, 26, 28); await image(g, `mascotte/${k}-forme`, x + 1, 409, 24); g.strokeStyle = '#fffdf6'; g.lineWidth = 2.4; g.strokeRect(x, 408, 26, 28); }
+  soir(g, 540); return g.canvas;
+}
+// Un portrait rond : la mascotte à mi-corps dans son cadre
+async function portrait(g, x, y, r, animal, cadre) {
+  ombre(g, x + 2, y + 4, r, r, 0.4, 4); const fin = dessin(g, q => q.arc(x, y, r * 0.86, 0, 7)); g.fillStyle = { tigre: '#f3d9a4', dragon: '#dfeadb' }[animal] || '#e6dcf0'; g.fillRect(x - r, y - r, 2 * r, 2 * r); await image(g, `mascotte/${animal}-forme`, x - r * 1.1, y - r * 0.88, r * 2.2); fin(); await image(g, `cadres/${cadre}`, x - r * 1.22, y - r * 1.22, r * 2.44);
+}
+
+/* ---------- Le pavillon de thé (Amis) : la terrasse 390 × 290, puis trois cases de 130 × 180 ---------- */
+async function pavillon() {
+  const g = toile([0, 0, L, 470], E); ciel(g, 130, ['#8cc0dc', '#c4dfe4', '#f6e6c4', '#f9d6a8']); await image(g, 'hd/monts-0', -60, 34, 560, { flou: 0.8, a: 0.9 });
+  { const c = toile([0, 122, L, 80], E), n = bruit(9); pixels(c, (x, y) => { const v = (y - 122) / 80, r0 = Math.sin(y * 1.7 + 3 * n(x / 16, y / 5)) * 0.5 + 0.5; return rampe(['#f3dcb0', '#a9cbbd', '#5f9f9c', '#3f7f86'], borne(v + 0.18 * (r0 - 0.5) + 0.2 * fbm(n, x / 40, y / 8, 3))); }); pose(g, c.canvas, 0, 122); }
+  await image(g, 'hd/bati-shuixie', 28, 76, 82, { a: 0.95 }); await image(g, 'hd/lotus-ete', 262, 140, 90).catch(() => {});
+  // Le plancher de la terrasse et son garde-corps
+  sol(g, 196, { cs: CHENE, pas: 36, yh: 90, reflet: 0.14, bas: 470 }); for (let x = -8; x < L; x += 44) bois(g, x, 160, 6, 38, LAQUE, { vert: true, rond: true, seed: x }); bois(g, -4, 158, L + 8, 7, LAQUE, { rond: true, vert: false, seed: 5 }); bois(g, -4, 188, L + 8, 7, LAQUE, { rond: true, vert: false, seed: 8 });
+  // Le pavillon : quatre colonnes, l'avant-toit et son enseigne
+  for (const x of [22, 368]) colonne(g, x, 30, 232, 13); for (const x of [104, 286]) colonne(g, x, 36, 198, 8); bois(g, -4, 38, L + 8, 12, gamme([26, 86, 92]), { seed: 3 }); toit(g, { x: 195, y: 42, w: 214, r: 186, h: 40, cs: TUILES.jade, l: 5, seed: 5, pas: 5 }); enseigne(g, 195, 50, 70, 20, '知音亭', 14, gamme([30, 50, 92]));
+  // Les tabourets ; la table est posée par l'app, devant ma mascotte
+  for (const [x, y] of [[96, 240], [294, 240], [44, 280], [346, 280]]) { ombre(g, x, y + 3, 22, 5, 0.45, 4); vol(g, [x - 22, y - 28, 44, 34], p => { p.piece(`M${x - 13} ${y - 22}q-7 11 0 23q13 5 26 0q7-12 0-23z`, { m: 'laque', c: ['#ffffff', '#a9c2d6'], R: 9, alb: q => { q.strokeStyle = '#2a5a9a'; q.lineWidth = 1.6; for (const d of [-16, -4]) { q.beginPath(); q.moveTo(x - 20, y + d); q.quadraticCurveTo(x, y + d + 6, x + 20, y + d); q.stroke(); } } }); p.piece(ell(x, y - 22, 14.5, 4.6), { m: 'soie', c: '#c8372a', R: 4 }); }); }
+  // 1. Le pupitre de ma carte (la lettre est posée par l'app)
+  ombre(g, 65, 430, 48, 7, 0.45, 5); plateau(g, 16, 388, 98, 22, NOYER, { bas: 38, seed: 7, pied: 8, tablier: 9 }); vol(g, [84, 350, 34, 50], p => { for (const [a, b] of [[94, -6], [99, 1], [104, 7]]) { p.trait(`M${a} 380L${a + b} 356`, 1.8, '#a8713a', { eff: [0.02, 0.02] }); p.piece(`M${a + b - 2} 358q2-9 4 0z`, { m: 'peau', c: '#1f1a18', R: 1 }); } p.piece('M89 376h20l-2 17h-16z', { m: 'laque', c: ['#ffffff', '#5f8fb8'], R: 5 }); }); vol(g, [18, 384, 30, 16], p => { p.piece(rond(22, 387, 22, 9, 3), { m: 'laque', c: '#2a282c', R: 3 }); p.piece(ell(33, 391, 7, 2.4), { m: 'laque', c: '#0e0d10', R: 1, ombre: 0 }); });
+  // 2. Le portail : le chemin derrière, ses vœux de bienvenue de chaque côté (les battants sont posés par l'app)
+  ombre(g, 195, 434, 58, 6, 0.5, 4); { const fin = dessin(g, q => q.rect(160, 328, 70, 104)); const c = toile([160, 328, 70, 104], E), n = bruit(7); pixels(c, (x, y) => (y < 384 ? rampe(['#8ec8ea', '#d4ebf0', '#f8efd4'], (y - 328) / 58) : Math.abs(x - 195) < 6 + (y - 384) * 0.55 ? rampe(['#c9b48c', '#e8d8b0', '#f6ead0'], 0.5 + 0.5 * fbm(n, x / 7, y / 3, 3)) : rampe(['#4f7f36', '#86b450', '#b8d878'], 0.5 + 0.5 * fbm(n, x / 6, y / 4, 4)))); pose(g, c.canvas, 160, 328); await image(g, 'hd/bati-pavillon', 170, 344, 50); await image(g, 'hd/cerisier-printemps', 138, 340, 60); fin(); }
+  for (const x of [148, 230]) { bois(g, x, 322, 13, 112, LAQUE, { vert: true, seed: x }); mur(g, x + 1.5, 330, 10, 86, '#b5261a', { seed: x, ombre: 0, sale: 0 }); } hanzi(g, '有朋自远方来', 236.5, 373, 10, '#ffe2a0', { vert: true }); hanzi(g, '不亦乐乎', 154.5, 373, 10, '#ffe2a0', { vert: true });
+  bois(g, 142, 318, 106, 10, NOYER, { seed: 6 }); toit(g, { x: 195, y: 320, w: 66, r: 48, h: 22, cs: TUILES.ardoise, l: 5, seed: 6, pas: 4 }); enseigne(g, 195, 324, 40, 14, '欢迎', 10);
+  // 3. Le rouleau des explications sur son portant (le rouleau est posé par l'app)
+  ombre(g, 325, 432, 48, 6, 0.5, 4); for (const x of [284, 366]) { bois(g, x - 3, 318, 7, 112, NOYER, { vert: true, rond: true, seed: x }); bois(g, x - 11, 424, 23, 8, NOYER, { seed: 2 }); } bois(g, 276, 320, 98, 8, NOYER, { rond: true, vert: false, seed: 6 });
+  soir(g, 470); return g.canvas;
+}
+
 /* ---------- Ce qui bouge : chaque objet seul, sur fond transparent ; css/style.css le pose dans sa case (.v-…) ---------- */
-const seul = (z, e, f) => () => { const g = toile(z, e); f(g); return g.canvas; };
+const seul = (z, e, f) => async () => { const g = toile(z, e); await f(g); return g.canvas; };
+const soie = c => seul([0, 0, 26, 100], 4, g => vol(g, [0, 0, 26, 100], p => { p.piece('M2 2h22q-2 30 0 60q1 18-1 33q-10-6-20 0q-2-16-1-33q2-30 0-60z', { m: 'soie', c, R: 7 }); p.trait('M3 90q10-6 20 0', 1.4, '#f4d27a', { eff: [0.02, 0.02] }); }));
 const VIE = {
   lanterne: seul([-44, -44, 88, 88], 4, g => lanterne(g, 0, 0, 10)),
   gong: seul([286, 82, 78, 88], 4, g => { vol(g, [286, 82, 78, 88], p => { for (const x of [306, 344]) p.trait(`M${x} 84L${x + (x < 325 ? 4 : -4)} 106`, 1.4, '#7a1a10', { eff: [0.02, 0.02] }); p.piece(ell(325, 132, 34, 34), { m: 'or', c: ['#f4cf6a', '#a86a1c'], R: 8 }); p.piece(ell(325, 132, 24, 24), { m: 'or', c: ['#e0a840', '#8a5214'], R: 12, ombre: 0.2 }); p.piece(ell(325, 132, 8, 8), { m: 'or', c: '#ffe29a', R: 7 }); }); }),
@@ -130,7 +191,13 @@ const VIE = {
   pinceau: seul([-6, 0, 12, 62], 5, g => vol(g, [-6, 0, 12, 62], p => { p.trait('M0 0V6', 0.8, '#7a1a10', { eff: [0.02, 0.02] }); p.trait('M0 5V40', 3.4, '#b07a3e', { eff: [0.01, 0.01] }); p.trait('M0 5v4M0 36v5', 3.8, '#2a1c16', { eff: [0.01, 0.01] }); p.piece('M-3 41h6q1.6 9-3 18q-4.6-9-3-18z', { m: 'peau', c: ['#4a4440', '#120e0e'], R: 3 }); })),
   livre: seul([0, 0, 14, 40], 5, g => vol(g, [0, 0, 14, 40], p => p.piece('M2 38v-34h10v34z', { m: 'lin', c: '#c8372a', R: 3, alb: q => { q.fillStyle = '#ffe9b0'; q.fillRect(3.6, 9, 6.8, 11); } }))),
   yong: seul([0, 0, 76, 76], 4, g => hanzi(g, '永', 38, 39, 66, '#1c1716', { dore: false })),
+  soie1: soie(['#e8604a', '#a8231c']), soie2: soie(['#f4c65a', '#c98a24']), soie3: soie(['#5fb79a', '#1f6a5a']), soie4: soie(['#7a9ad8', '#2f4a8a']),
+  portrait: seul([-36, -46, 72, 84], 4, async g => { g.strokeStyle = '#c8372a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-14, -20); g.lineTo(0, -45); g.lineTo(14, -20); g.stroke(); await portrait(g, 0, 4, 27, 'lapin', 'dragon'); }),
+  honneur: seul([-56, -24, 112, 68], 4, g => { g.strokeStyle = '#d8a83a'; g.lineWidth = 1.6; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 12, -24); g.lineTo(s * 38, 2); g.stroke(); } ombre(g, 1, 22, 48, 16, 0.4, 3); enseigne(g, 0, 20, 104, 40, '学士', 25, gamme([34, 30, 36])); }),
+  sceau: seul([-16, 0, 32, 46], 4, g => vol(g, [-16, 0, 32, 46], p => { p.piece('M-6 4q6-5 12 0q4 7 1 13h-14q-3-6 1-13z', { m: 'laque', c: ['#a8dcc0', '#3f8a6a'], R: 6 }); p.piece('M-11 16h22v22h-22z', { m: 'laque', c: ['#bfe8d0', '#4f9a78'], R: 5 }); p.piece('M-11 37h22v5h-22z', { m: 'soie', c: '#c8281e', R: 1.5 }); })),
+  table: seul([-72, -34, 144, 84], 4, g => { ombre(g, 0, 42, 50, 5, 0.45, 4); vol(g, [-72, -34, 144, 84], p => { p.piece('M-12 8h24l6 28q-18 7-36 0z', { m: 'bois', c: ['#9a5a34', '#4a2414'], R: 7 }); p.piece('M-64 2q0 14 64 14t64-14v6q-4 14-64 14t-64-14z', { m: 'bois', c: ['#8a4a2a', '#3f1c10'], R: 4 }); p.piece(ell(0, 2, 64, 13), { m: 'bois', c: ['#c98a58', '#8a4e2c'], R: 5 }); theiere(p, 0, -8, 13); for (const [x, y] of [[-40, 0], [40, 0], [-22, 8], [24, 8]]) { p.piece(`M${x - 6} ${y - 5}h12q-1 9-6 9t-6-9z`, { m: 'laque', c: ['#ffffff', '#bcd0e0'], R: 3 }); p.piece(ell(x, y - 5, 6, 1.9), { m: 'laque', c: '#b8792e', R: 1, ombre: 0 }); } }); }),
+  aide: seul([0, 0, 66, 92], 4, g => { rouleau(g, 6, 5, 54, 80, q => { hanzi(q, '问', 33, 40, 34, '#1f1a18', { dore: false }); q.fillStyle = '#b5261a'; q.fillRect(44, 66, 7, 7); }); }),
   parchemin: seul([0, 0, 18, 88], 4, g => vol(g, [0, 0, 18, 88], p => { p.piece('M3 5h12v82h-12z', { m: 'lin', c: '#fbf3df', R: 5 }); p.piece(ell(9, 5, 6, 2.6), { m: 'lin', c: '#d9c08a', R: 1.6 }); p.trait('M3 26h12', 2.4, '#b5352a', { eff: [0.02, 0.02] }); })),
 };
-const TEXTE = `${cour}${place}${maison}${cabinet}永`;
-export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);
+const TEXTE = `${cour}${place}${maison}${cabinet}${tresors}${pavillon}学士问永`;
+export const LIEUX = Object.fromEntries([...Object.entries({ cour, place, maison, cabinet, tresors, pavillon }).map(([id, f]) => [`lieux/${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.72]]), ...Object.entries(VIE).map(([id, f]) => [`lieux/v-${id}`, [async () => { await ecriture(TEXTE); return f(); }, 0.76, 0.85]])]);

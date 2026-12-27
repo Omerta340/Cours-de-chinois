@@ -2090,14 +2090,12 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 @media (prefers-reduced-motion: reduce) { .ev-reward.ready { animation: none; } }
 
 /* Mes amis */
-.ami-me, .ami-add { margin-bottom: 14px; }
-.ami-me-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 10px; }
 .ami-me-name { font-size: 20px; }
 .ami-id { letter-spacing: 1px; color: var(--ink); }
-.ami-steps { margin: 4px 0 10px; padding-left: 20px; line-height: 1.6; }
+.ami-steps { margin: 4px 0 10px; padding-left: 20px; line-height: 1.6; text-align: left; }
 .ami-input { width: 100%; resize: vertical; min-height: 76px; font-size: 15px; margin-bottom: 10px; }
 .amis-sort { margin: 6px 0 10px; }
-.amis-list { display: grid; gap: 8px; margin-bottom: 10px; }
+.amis-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
 .ami-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); text-align: left; color: var(--ink); border: 2px solid transparent; }
 .ami-row:disabled { opacity: 1; }
 .ami-row.me { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
@@ -2105,9 +2103,6 @@ button.fete-soon { display: block; width: 100%; text-align: left; color: var(--i
 .ami-row .lesson-meta small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ami-rank { width: 26px; flex: none; text-align: center; font-weight: 800; font-size: 17px; color: var(--muted); }
 .ami-val { flex: none; font-weight: 700; font-size: 14px; color: var(--accent); }
-.ami-empty { display: flex; align-items: center; gap: 12px; }
-.ami-empty span { font-size: 34px; }
-.ami-empty p { margin: 0; }
 .ami-sheet { display: grid; justify-items: center; text-align: center; gap: 6px; }
 .ami-sheet h2 { margin: 4px 0 0; }
 .ami-head { display: flex; align-items: flex-end; justify-content: center; gap: 14px; }
@@ -2189,12 +2184,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .show-py { font-size: 18px; margin: 0; }
 
 /* Ma collection (profil) */
-.coll { margin-bottom: 8px; }
-.coll-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
-.coll-tabs::-webkit-scrollbar { display: none; }
-.coll-tabs button { flex: none; display: flex; flex-direction: column; align-items: center; padding: 7px 12px; border-radius: 14px; background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 14px; border: 2px solid transparent; }
-.coll-tabs button small { font-size: 11px; color: var(--muted); font-weight: 500; }
-.coll-tabs button.on { background: var(--surface); border-color: var(--accent); box-shadow: var(--shadow); }
 .coll-body { display: grid; gap: 10px; }
 .coll-body > p { margin: 0; }
 .coll-body > .btn { justify-self: start; }
@@ -2724,6 +2713,7 @@ body::before { display: none; }
 
 /* Titres de section : un sceau rouge (印章) */
 .section-title { font-family: var(--title-font); letter-spacing: .01em; }
+.section-title .small { font-family: var(--ui-font); }
 
 /* Boutons : rouge vermillon comme un sceau, papier pour les secondaires */
 .btn:not(.ghost):not(.again):not(.know):not(.danger) {
@@ -4177,9 +4167,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .troph-sum-item svg.cup { width: 48px; height: 48px; }
 
 /* Collection sur smartphone : onglets collés en haut, objets plus grands et faciles à toucher */
-.coll-tabs { position: sticky; top: var(--topbar-h, 60px); z-index: 7; margin: 0 -16px 6px; padding: 8px 16px; scroll-snap-type: x proximity;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-.coll-tabs button { min-height: 52px; justify-content: center; scroll-snap-align: start; }
 .coll-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .coll-item { min-height: 112px; padding: 12px 6px; }
 .coll-item small { font-size: 12.5px; }
@@ -4190,8 +4177,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 
 /* Amis sur smartphone : classement d'abord, champs et boutons faciles à toucher */
 .ami-input { min-height: 96px; font-size: 16px; }
-.ami-me .btn, .ami-add .btn { min-height: 48px; }
-.ami-me, .ami-add { margin-top: 12px; }
 
 /* Réglages : bandeau du sommaire plus bas, pour que les catégories remontent */
 .set-hero { margin-bottom: 8px; padding: 12px 20px 22px; }
@@ -4229,12 +4214,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .troph-sum + .ac-sec { margin-top: 10px; }
 
 /* Collection : onglets et en-tête plus bas, les objets remontent */
-.coll-tabs { padding-top: 4px; padding-bottom: 4px; }
-.coll-tabs button { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
 .coll-body > p.small.muted { display: none; }
 
 /* Amis : cartes plus basses, le classement remonte */
-.ami-me, .ami-add { padding: 12px 14px; }
 .ami-steps { margin: 4px 0 8px; padding-left: 18px; }
 
 /* Village : en-tête plus bas, le plan remonte */
@@ -4309,9 +4291,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .coll-body > .btn { margin-top: 6px; }
 
 /* Amis : écran plus compact */
-.ami-me-head { margin: 2px 0 6px; gap: 12px; }
 .ami-me-name { font-size: 18px; }
-.ami-me, .ami-add { margin-top: 8px; }
 .ami-steps { line-height: 1.4; }
 .ami-row { padding: 8px 12px; min-height: 48px; }
 
@@ -5295,6 +5275,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-place [data-to="carte"] { grid-column: 1 / -1; }
 .lieu-cabinet { margin-top: -8px; aspect-ratio: 390 / 500; background-image: url(../art/lieux/cabinet.webp); }
 .lieu-maison { aspect-ratio: 390 / 400; background-image: url(../art/lieux/maison.webp); }
+.lieu-tresors { aspect-ratio: 390 / 540; background-image: url(../art/lieux/tresors.webp); }
+.lieu-pavillon { aspect-ratio: 390 / 470; grid-template-rows: 290fr 180fr; background-image: url(../art/lieux/pavillon.webp); }
 @media (min-width: 560px) { .lieu { width: 520px; margin: 14px auto; border-radius: 22px; } }
 .lieu button { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 0; padding: 0 5px 5px; }
 .lieu-nom { position: relative; display: grid; max-width: 100%; min-height: 30px; align-content: center; padding: 3px 8px; border: 1px solid #b08a3e; border-radius: 7px; background: var(--soie); color: var(--ink); box-shadow: 0 2px 5px rgba(50, 24, 10, .4); font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; transition: transform .15s; }
@@ -5308,8 +5290,8 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu .new-tag { position: absolute; z-index: 1; top: 0; left: 50%; margin: 0; transform: translateX(-50%); }
 .lieu-bao { position: absolute; left: 50%; bottom: 19%; transform: translateX(-50%); font-size: min(25vw, 130px); line-height: 0; }
 :root[data-theme="dark"] .lieu { background-color: #8f8374; background-blend-mode: multiply; }
-:root[data-theme="dark"] :is(.vie:not(.v-f1, .v-f2, .v-f3), .lieu-bao) { filter: brightness(.6) sepia(.12); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lieu { background-color: #8f8374; background-blend-mode: multiply; } :root:not([data-theme="light"]) :is(.vie:not(.v-f1, .v-f2, .v-f3), .lieu-bao) { filter: brightness(.6) sepia(.12); } }
+:root[data-theme="dark"] :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lieu { background-color: #8f8374; background-blend-mode: multiply; } :root:not([data-theme="light"]) :is(.vie:not(.v-f1, .v-f2, .v-f3, .v-f4), .lieu-bao, .ami-hote, .v-table) { filter: brightness(.6) sepia(.12); } }
 
 /* Les lieux vivent : chaque objet est posé dans sa case (en % de la case), bouge doucement, et réagit quand on le touche (.touche, js/app.js) */
 .vie, .v-rond { position: absolute; pointer-events: none; }
@@ -5350,10 +5332,22 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .v-q3 { left: 45.4%; top: 25.2%; width: 9.2%; }
 .v-q4 { left: 57.7%; top: 26%; width: 9.2%; }
 .v-parchemin { left: 51.5%; top: 19.2%; width: 13.8%; }
+.v-fav { left: 51.5%; top: 18.9%; width: 34.6%; }
+.v-portrait { left: 22.3%; top: 34.4%; width: 55.4%; }
+.v-soie { top: 20%; width: 19%; } .v-s1 { left: 11%; } .v-s2 { left: 31%; } .v-s3 { left: 51%; } .v-s4 { left: 71%; }
+.v-honneur { left: 7%; top: 2%; width: 86%; }
+.v-sceau { left: 10%; top: 45%; width: 24.6%; }
+.v-l7 { left: -9.5%; top: 11%; width: 67.7%; } .v-l8 { left: 41.8%; top: 11%; width: 67.7%; }
+.v-petards { left: 32%; top: 46%; width: 36%; }
+.v-cadre { left: 18.5%; top: 14.7%; width: 63%; }
+.v-page { left: 43.8%; top: 25%; width: 29%; height: 22%; border-radius: 1px 3px 3px 1px; background: linear-gradient(90deg, #d9c89c, #fdf7e6 22%, #f6ebcd); }
+.v-lettre { left: 24%; top: 41%; width: 48%; }
+.lieu-pavillon .v-b1 { left: 23.8%; top: 21.1%; width: 26.6%; height: 57.8%; } .lieu-pavillon .v-b2 { left: 76.9%; top: 21.1%; width: 26.6%; height: 57.8%; }
+.v-aide { left: 24.6%; top: 19%; width: 50.8%; }
 .v-rond { height: 48%; border-radius: 50%; overflow: hidden; }
-:is(.v-l1, .v-l2, .v-l3, .v-l4, .v-l5, .v-l6) { transform-origin: 50% 0; clip-path: inset(17% 0 0); animation-name: vieBalance; }
+:is(.v-l1, .v-l2, .v-l3, .v-l4, .v-l5, .v-l6, .v-l7, .v-l8) { transform-origin: 50% 0; clip-path: inset(17% 0 0); animation-name: vieBalance; }
 :is(.v-l3, .v-l4) { clip-path: inset(30% 0 0); } :is(.v-l5, .v-l6) { clip-path: inset(6% 0 0); }
-:is(.v-l2, .v-l3, .v-l6) { animation-duration: 4.2s; animation-delay: -2s; }
+:is(.v-l2, .v-l3, .v-l6, .v-l8) { animation-duration: 4.2s; animation-delay: -2s; }
 @keyframes vieBalance { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 .v-masque { animation-name: vieMasque; animation-duration: 3.6s; }
 @keyframes vieMasque { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(2%); } }
@@ -5379,6 +5373,32 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .touche .v-yong { animation: vieEcrit .22s linear; } @keyframes vieEcrit { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
 .v-parchemin { clip-path: inset(0 0 20%); } .touche .v-parchemin { transform: translateY(-16%); clip-path: inset(0 0 4%); }
 .lieu-bao { transition: transform .2s ease-out; } .touche .lieu-bao { transform: translate(-50%, -9%); }
+/* La salle aux trésors et le pavillon de thé */
+.v-fav { animation-name: vieDragon; } .touche .v-fav { animation-duration: .3s; }
+.v-portrait, .v-honneur, .v-aide { transform-origin: 50% 0; animation-name: vieCloche; } :is(.touche .v-portrait, .touche .v-honneur, .touche .v-aide) { animation-name: vieBalance; animation-duration: .14s; }
+.v-soie { transform-origin: 50% 0; animation-name: vieSoie; animation-duration: 3.4s; } :is(.v-s2, .v-s4) { animation-delay: -1.7s; } .touche .v-soie { animation-duration: .3s; }
+@keyframes vieSoie { from { transform: skewX(-3deg) scaleX(.94); } to { transform: skewX(4deg) scaleX(1.04); } }
+.v-sceau { animation: vieSceau 6s ease-in-out infinite; } .touche .v-sceau { animation: vieTampon .2s ease-in; }
+@keyframes vieSceau { 0%, 58%, 100% { transform: none; } 70% { transform: translate(112%, -118%); } 76%, 80% { transform: translate(112%, -98%); } 88% { transform: translate(112%, -118%); } }
+@keyframes vieTampon { 50% { transform: translateY(-34%); } to { transform: scaleY(.9); } }
+.v-petards { transform-origin: 50% 0; animation-name: vieMasque; } .touche .v-petards { animation-duration: .1s; }
+.v-cadre { animation: vieTour 40s linear infinite; } .touche .v-cadre { animation-duration: 1s; }
+@keyframes vieTour { to { transform: rotate(360deg); } }
+.v-page { transform-origin: 0 50%; animation: viePage 7s ease-in-out infinite; } .touche .v-page { animation-duration: .5s; }
+@keyframes viePage { 0%, 60% { transform: scaleX(1); opacity: 0; } 62% { opacity: 1; } 78% { transform: scaleX(.02) skewY(-14deg); background-color: #fff; } 94% { transform: scaleX(-1); opacity: 1; } 100% { transform: scaleX(-1); opacity: 0; } }
+.v-lettre { animation-name: vieLettre; animation-duration: 2.6s; } .touche .v-lettre { animation: vieEnvol .22s ease-in forwards; }
+@keyframes vieLettre { from { transform: translateY(3%) rotate(-3deg); } to { transform: translateY(-5%) rotate(2deg); } }
+@keyframes vieEnvol { to { transform: translate(60%, -120%) rotate(16deg) scale(.7); } }
+.terrasse { position: relative; grid-column: 1 / -1; overflow: hidden; }
+.terrasse .v-l1 { left: 3.5%; top: 12%; width: 22%; } .terrasse .v-l2 { left: 74.5%; top: 12%; width: 22%; }
+.terrasse .rl-grue { --u: min(.256vw, 1.33px); top: 24%; }
+.v-canards { left: 74%; top: 43%; width: 9.6%; animation: vieCanards 26s linear infinite; } .v-cane { left: 83%; top: 45%; width: 8.4%; animation-delay: -.7s; }
+@keyframes vieCanards { 48% { transform: translate(-150%, 3%); } 50% { transform: translate(-150%, 3%) scaleX(-1); } 98% { transform: scaleX(-1); } }
+.ami-hote { position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%); font-size: min(27vw, 140px); line-height: 0; }
+.v-table { position: absolute; left: 31.5%; top: 71%; width: 37%; pointer-events: none; }
+.v-f4 { left: 45.6%; top: 56%; width: 8.8%; transform-origin: 50% 100%; animation: vieVapeur 4.4s linear infinite; } .v-f4.v-bis { animation-delay: -2.2s; }
+.lieu .ami-assis { position: absolute; width: 23%; height: 36%; left: 13.1%; top: 51%; padding: 0 0 2px; } .lieu .ami-assis:nth-of-type(2) { left: 63.9%; } .lieu .ami-assis:nth-of-type(3) { left: 0; top: 64%; } .lieu .ami-assis:nth-of-type(4) { left: 77%; top: 64%; }
+.ami-assis .lieu-bao { bottom: 17%; font-size: min(19vw, 98px); } .ami-assis .lieu-nom { min-height: 0; padding: 1px 6px; font-size: 12px; } .ami-assis .lieu-nom b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Un éclat passe sur les médailles, des pétales tombent des arbres */
 .v-eclat { position: absolute; width: 9%; aspect-ratio: 1; background: radial-gradient(closest-side, #fff, rgba(255, 246, 200, .8) 30%, transparent); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); left: 26%; top: 36%; animation: vieEclat 6s linear infinite; }
 .v-eclat:nth-of-type(2) { left: 74%; top: 38%; animation-delay: -2.2s; } .v-eclat:nth-of-type(3) { left: 50%; top: 63%; animation-delay: -4s; }

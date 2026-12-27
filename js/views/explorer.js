@@ -14,6 +14,7 @@ import { PLATS } from '../cuisine.js';
 import { reportLink } from './report.js';
 import { ouvert, seuilDe } from '../ouvertures.js';
 import { baoFigure } from './tresors.js';
+import { favTresor } from '../tresors.js';
 import { tx } from '../i18n.js';
 import { pinsOf, resumeHTML } from '../epingles.js';
 
@@ -120,6 +121,17 @@ const VIE = {
   caracteres: [['lieux/v-yong', 'yong']],
   pinceau: [1, 2, 3, 4].map(i => ['lieux/v-pinceau', `pinceau q${i}`]),
   fiches: [['lieux/v-parchemin', 'parchemin']],
+  // La salle aux trésors (Profil › Collection)
+  'c-images': [['lieux/v-portrait', 'portrait']],
+  'c-couleurs': [1, 2, 3, 4].map(i => [`lieux/v-soie${i}`, `soie s${i}`]),
+  'c-titres': [['lieux/v-honneur', 'honneur']],
+  'c-badges': [['lieux/v-sceau', 'sceau']],
+  'c-fetes': [['lieux/v-lanterne', 'l7'], ['lieux/v-lanterne', 'l8'], ['petards', 'petards']],
+  'c-cadres': [['cadres/dragon', 'cadre']],
+  // Le pavillon de thé (Profil › Amis)
+  'a-carte': [['lettre', 'lettre']],
+  'a-ajout': [['lieux/v-battant', 'b1'], ['lieux/v-battant', 'b2']],
+  'a-aide': [['lieux/v-aide', 'aide']],
 };
 const vie = to => (VIE[to] || []).map(([img, cl]) => `<img class="vie ${cl.replace(/\S+/g, 'v-$&')}" src="art/${img}.webp" alt="">`).join('');
 const petales = n => '<i class="v-petale"></i>'.repeat(n);
@@ -128,6 +140,9 @@ const DESSUS = { // le reste, sans image
   histoires: () => (newStories() ? newTag() : ''),
   badges: () => '<i class="v-eclat"></i>'.repeat(3),
   jardin: () => `<span class="v-rond">${petales(3)}</span>`,
+  'c-tresors': () => `<img class="vie v-fav" src="art/tresors/${favTresor() || 'hulu'}.webp" alt="">${DESSUS.badges()}`,
+  'c-jardin': () => petales(3),
+  'c-album': () => '<i class="vie v-page"></i>',
 };
 export const endroit = (to, attrs, nom, petit = '') => `<button ${attrs}>${vie(to)}${DESSUS[to]?.() || ''}<span class="lieu-nom"><b>${nom}</b>${petit ? `<small>${petit}</small>` : ''}</span></button>`;
 export const lieuHTML = (id, section, avant = '') => `<div class="lieu lieu-${id}">${avant}${TUILES[section].map(([to, , nom]) =>

@@ -12,6 +12,7 @@ export const MAX_FRIENDS = 30; // une classe entière, et un classement qui rest
 
 import { duelButtonHTML, duelsSectionHTML, duelsOn } from './duels.js';
 import { openCarte } from './profil.js';
+import { endroit } from './explorer.js';
 import { TRESORS, POSES_GROUPES, COUCHES, tresorOf, favTresor, baoTenue, mascotteArt, mascotteValide } from '../tresors.js';
 import { baoFigure } from './tresors.js';
 import { poseDeBao } from './extras.js';
@@ -201,7 +202,7 @@ const agoTime = t => {
   return m < 1 ? tx('à l’instant') : m < 60 ? tx('il y a {n} min', { n: m }) : m < 1440 ? tx('il y a {n} h', { n: Math.round(m / 60) }) : tx('il y a {n} j', { n: Math.round(m / 1440) });
 };
 function syncLineHTML() {
-  if (!syncOn()) return friends.length ? `<p class="small muted center">${tx('Pour voir les nouveaux progrès d’un ami, demandez-lui de vous renvoyer son code.')}</p>` : '';
+  if (!syncOn()) return `<p class="small muted center">${tx('Pour voir les nouveaux progrès d’un ami, demandez-lui de vous renvoyer son code.')}</p>`;
   const status = syncing ? tx('Mise à jour en cours…')
     : sync.ok === false ? (sync.err === 'secret' ? tx('Votre numéro d’ami est déjà utilisé sur un autre appareil.') : tx('Pas de connexion : nouvel essai bientôt.'))
     : sync.at ? tx('Mis à jour {quand}', { quand: agoTime(sync.at) }) : tx('Bientôt mis à jour');
@@ -235,51 +236,61 @@ function rankingHTML() {
       </button>`).join('')}</div>`;
 }
 
+// Le pavillon de thé : ma mascotte derrière la table, les quatre amis de tête sur les tabourets (tools/hd/lieux.js)
+const pavillonHTML = () => `<div class="lieu lieu-pavillon">
+    <div class="terrasse">
+      <img class="vie v-l1" src="art/lieux/v-lanterne.webp" alt=""><img class="vie v-l2" src="art/lieux/v-lanterne.webp" alt="">
+      <span class="rl-grue" aria-hidden="true"><b></b></span>
+      ${friends.length ? '<img class="vie v-canards" src="art/hd/b/canardm-corps.webp" alt=""><img class="vie v-canards v-cane" src="art/hd/b/canardf-corps.webp" alt="">' : ''}
+      <span class="ami-hote" aria-hidden="true">${baoFigure(poseDeBao(stageOf()))}</span>
+      ${[...friends].sort((a, b) => b.x - a.x).slice(0, 4).map(c => `<button class="ami-assis" data-act="amis-open" data-id="${c.i}"><span class="lieu-bao">${baoFigure(c.p || 'forme', c.h || {}, c.m || 'bao', true)}</span><span class="lieu-nom"><b>${esc(c.n)}</b></span></button>`).join('')}
+      <img class="v-table" src="art/lieux/v-table.webp" alt=""><img class="vie v-f4" src="art/lieux/v-vapeur.webp" alt=""><img class="vie v-f4 v-bis" src="art/lieux/v-vapeur.webp" alt="">
+    </div>
+    ${endroit('a-carte', `data-act="${profile() ? 'amis-carte' : 'amis-register'}" data-to="a-carte"`, tx('Ma carte d’ami'))}${endroit('a-ajout', 'data-act="amis-ajout" data-to="a-ajout"', tx('Ajouter un ami'))}${endroit('a-aide', 'data-act="amis-aide" data-to="a-aide"', tx('Comment ça marche ?'))}
+  </div>`;
+
+function carteAmiHTML() {
+  const mine = myCard();
+  return `
+    <div class="sheet-body ami-sheet">
+      <h2>${tx('Ma carte d’ami')}</h2>
+      ${avatarHTML(mine.a, { size: 'big', frame: currentFrame() })}
+      <p><b class="ami-me-name">${esc(mine.n)}</b><br><span class="small">${titleLine(mine)}</span>
+        <br><span class="small muted">${tx('Niveau {n}', { n: lvOf(mine.x) })} · ${art('flamme')} ${tx('{n} j', { n: mine.s })} · ${tx('{n} mots', { n: mine.w })}</span></p>
+      <p class="small muted">${tx('N° d’ami :')} <b class="ami-id">${prettyId(mine.i)}</b></p>
+      <button class="btn wide" data-act="amis-share">${art('envoyer')} ${tx('Envoyer mon code')}</button>
+      <button class="btn ghost wide" data-act="amis-copy">${tx('Copier')}</button>
+    </div>`;
+}
+
+const ajoutHTML = () => `
+    <div class="sheet-body ami-sheet">
+      <h2>${tx('Ajouter un ami')}</h2>
+      <ol class="small ami-steps"><li>${tx('Envoyez votre code à un ami.')}</li><li>${tx('Il vous envoie le sien.')}</li><li>${tx('Collez son message ci-dessous.')}</li></ol>
+      <textarea class="text-input ami-input" id="ami-code" rows="3" placeholder="${tx('Collez ici le message ou le lien reçu')}" aria-label="${tx('Code d’ami')}"></textarea>
+      ${navigator.clipboard?.readText ? `<button class="btn ghost wide" data-act="amis-paste">${art('coller')} ${tx('Coller')}</button>` : ''}
+      <button class="btn wide" data-act="amis-add">${tx('Ajouter')}</button>
+    </div>`;
+
+const aideHTML = () => `
+    <div class="sheet-body ami-sheet">
+      <h2>${tx('Comment ça marche ?')}</h2>
+      <p>${syncOn()
+      ? tx('Ajoutez vos amis une seule fois avec leur code : ensuite, leurs progrès se mettent à jour tout seuls. Comparez-vous et encouragez-vous !')
+      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p>
+      <p class="small muted">${syncOn() ? tx('Votre pseudo, votre image et vos chiffres de progrès sont aussi publiés en ligne, pour vos amis seulement (ils ne sont lisibles qu’avec votre numéro d’ami).') : tx('Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.')}</p>
+    </div>`;
+
 // Page des amis, affichée dans Profil › Amis
 export function viewAmis() {
   if (syncOn()) setTimeout(() => syncFriends({ visite: true }), 0);
-  const p = profile();
-  const mine = myCard();
-  const canPaste = !!navigator.clipboard?.readText;
-  const how = `<details class="coll-more garden-how"><summary>${tx('Comment ça marche ?')}</summary><p class="muted small">${syncOn()
-      ? tx('Ajoutez vos amis une seule fois avec leur code : ensuite, leurs progrès se mettent à jour tout seuls. Comparez-vous et encouragez-vous !')
-      : tx('Ajoutez vos amis avec leur code, comparez vos progrès et encouragez-vous. Pas de compte, pas de serveur : les codes passent simplement par vos messages.')}</p>${p ? `<p class="small muted">${syncOn() ? tx('Votre pseudo, votre image et vos chiffres de progrès sont aussi publiés en ligne, pour vos amis seulement (ils ne sont lisibles qu’avec votre numéro d’ami).') : tx('Votre code contient seulement votre pseudo, votre image et vos chiffres de progrès.')}</p>` : ''}</details>`;
-  const meCard = `
-    <div class="card ami-me">
-      <p class="eyebrow">${tx('Ma carte d’ami')}</p>
-      ${p ? `
-        <div class="ami-me-head">${avatarHTML(mine.a, { size: 'big', frame: currentFrame() })}
-          <div><b class="ami-me-name">${esc(p.name)}</b><br><span class="small">${titleLine(mine)}</span>
-          <br><span class="small muted">${tx('Niveau {n}', { n: lvOf(mine.x) })} · ${art('flamme')} ${tx('{n} j', { n: mine.s })} · ${tx('{n} mots', { n: mine.w })}</span></div></div>
-        <p class="small muted">${tx('N° d’ami :')} <b class="ami-id">${prettyId(mine.i)}</b></p>
-        <div class="row-center">
-          <button class="btn" data-act="amis-share">${art('envoyer')} ${tx('Envoyer mon code')}</button>
-          <button class="btn ghost" data-act="amis-copy">${tx('Copier')}</button>
-        </div>
-      `
-      : `<p>${tx('Pour avoir un code d’ami, inscrivez-vous d’abord au registre impérial avec un pseudo.')}</p>
-        <button class="btn" data-act="amis-register">${tx('M’inscrire')}</button>`}
-    </div>
-
-`;
-  const addCard = `
-    <div class="card ami-add">
-      <p class="eyebrow">${tx('Ajouter un ami')}</p>
-      <ol class="small ami-steps"><li>${tx('Envoyez votre code à un ami.')}</li><li>${tx('Il vous envoie le sien.')}</li><li>${tx('Collez son message ci-dessous.')}</li></ol>
-      <textarea class="text-input ami-input" id="ami-code" rows="3" placeholder="${tx('Collez ici le message ou le lien reçu')}" aria-label="${tx('Code d’ami')}"></textarea>
-      <div class="row-center">
-        ${canPaste ? `<button class="btn ghost" data-act="amis-paste">${art('coller')} ${tx('Coller')}</button>` : ''}
-        <button class="btn" data-act="amis-add">${tx('Ajouter')}</button>
-      </div>
-    </div>
-
-`;
-  const ranking = `
+  return pavillonHTML() + (friends.length ? `
     <h3 class="section-title">${tx('Classement')} <span class="muted small">${tx('{k} / {n} amis', { k: friends.length, n: MAX_FRIENDS })}</span></h3>
-    ${friends.length ? rankingHTML() + duelsSectionHTML() : `<div class="card ami-empty"><span aria-hidden="true">${art('amis')}</span><p>${tx('Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !')}</p></div>`}
-    ${syncLineHTML()}`;
-  // Avec des amis : le classement d'abord. Sans ami : d'abord son code à envoyer.
-  return how + (friends.length ? ranking + addCard + meCard : meCard + addCard + ranking);
+    ${rankingHTML()}${duelsSectionHTML()}` : `
+    <div class="card locked-panel">
+      <p>${profile() ? tx('Pas encore d’amis ici. Envoyez votre code pour commencer : le premier ami ajouté fait apparaître un couple de canards mandarins dans votre jardin !') : tx('Pour avoir un code d’ami, inscrivez-vous d’abord au registre impérial avec un pseudo.')}</p>
+      ${profile() ? `<button class="btn" data-act="amis-share">${art('envoyer')} ${tx('Envoyer mon code')}</button>` : `<button class="btn" data-act="amis-register">${tx('M’inscrire')}</button>`}
+    </div>`) + (friends.length || sync.err === 'secret' ? syncLineHTML() : '');
 }
 
 /* ---------- Fiche d'un ami ---------- */
@@ -381,6 +392,9 @@ export const amisActions = {
   },
   'ami-jardin'(el) { openFriendGarden(friendOf(el.dataset.id)); },
   'amis-sync'() { syncFriends({ force: true }); rerender(); },
+  'amis-carte'() { openSheet(carteAmiHTML()); },
+  'amis-ajout'() { openSheet(ajoutHTML()); },
+  'amis-aide'() { openSheet(aideHTML()); },
   'amis-register'() { openCarte('moi'); },
   'amis-share'() { if (profile()) share(inviteText()); },
   async 'amis-copy'() {
@@ -399,7 +413,7 @@ export const amisActions = {
     toast(addMessage(r));
     if (r.status === 'added' || r.status === 'updated') {
       sfx('chime');
-      if (box) box.value = '';
+      closeSheet();
       rerender();
       if (r.status === 'added') setTimeout(() => openSheet(`
         <div class="sheet-body ami-sheet">
