@@ -4324,4 +4324,8 @@ export default {
   "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Tippe auf den Gong, die Truhe oder die Glocken: Jeder Gegenstand reagiert.",
   "Glissez d’un écran à l’autre": "Wische von Seite zu Seite",
   "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Ein Wisch nach links oder rechts öffnet die Nachbarseite.",
+  "La salle aux trésors": "Die Schatzkammer",
+  "Votre collection est un lieu peint : touchez un objet pour ouvrir sa rubrique.": "Deine Sammlung ist ein gemalter Ort: Tippe auf einen Gegenstand, um seine Rubrik zu öffnen.",
+  "Le pavillon de thé": "Der Teepavillon",
+  "Votre mascotte y prend le thé avec vos amis.": "Dein Maskottchen trinkt dort Tee mit deinen Freunden.",
 };

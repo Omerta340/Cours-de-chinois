@@ -4324,4 +4324,8 @@ export default {
   "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Toca el gong, el cofre o las campanas: cada objeto reacciona.",
   "Glissez d’un écran à l’autre": "Desliza de una pantalla a otra",
   "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Desliza a la izquierda o a la derecha para abrir la pantalla vecina.",
+  "La salle aux trésors": "La sala de los tesoros",
+  "Votre collection est un lieu peint : touchez un objet pour ouvrir sa rubrique.": "Tu colección es un lugar pintado: toca un objeto para abrir su sección.",
+  "Le pavillon de thé": "El pabellón de té",
+  "Votre mascotte y prend le thé avec vos amis.": "Tu mascota toma el té allí con tus amigos.",
 };

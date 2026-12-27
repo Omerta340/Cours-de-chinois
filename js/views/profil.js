@@ -69,7 +69,7 @@ export function viewProfil() {
 // Ouvre l'onglet Profil (depuis les réglages, une notification…)
 export function openCarte(sec = 'moi') {
   closeSheet();
-  state.tab = 'profil';
+  state.tab = 'profil'; collTab = '';
   state.profSec = sec; save('profSec', sec);
   if (sec === 'moi' && !profile()) { showRegister(); return; } // pas encore inscrit : droit au formulaire
   rerender(false);

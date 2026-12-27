@@ -4324,4 +4324,8 @@ export default {
   "Touchez le gong, le coffre ou les cloches : chaque objet réagit.": "Tap the gong, the chest or the bells: every object reacts.",
   "Glissez d’un écran à l’autre": "Swipe between screens",
   "Un doigt vers la gauche ou la droite ouvre l’écran voisin.": "Swipe left or right to open the next screen.",
+  "La salle aux trésors": "The treasure room",
+  "Votre collection est un lieu peint : touchez un objet pour ouvrir sa rubrique.": "Your collection is a painted place: tap an object to open its section.",
+  "Le pavillon de thé": "The tea pavilion",
+  "Votre mascotte y prend le thé avec vos amis.": "Your mascot has tea there with your friends.",
 };

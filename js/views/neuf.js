@@ -3,8 +3,10 @@
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
 import { tx } from '../i18n.js';
 
-const N = 4;
+const N = 5;
 const NEUF = [
+  ['coffre', tx('La salle aux trésors'), tx('Votre collection est un lieu peint : touchez un objet pour ouvrir sa rubrique.'), 'data-act="open-carte" data-sec="collection"'],
+  ['theiere', tx('Le pavillon de thé'), tx('Votre mascotte y prend le thé avec vos amis.'), 'data-act="open-carte" data-sec="amis"'],
   ['maison', tx('Des lieux qui vivent'), tx('Touchez le gong, le coffre ou les cloches : chaque objet réagit.'), 'data-act="tab" data-tab="quiz"'],
   ['doigt', tx('Glissez d’un écran à l’autre'), tx('Un doigt vers la gauche ou la droite ouvre l’écran voisin.'), 'data-act="tab" data-tab="explorer"'],
   ['opera', tx('Des dialogues vivants'), tx('Chaque personnage a sa voix, dans un décor peint qui s’entend.'), 'data-act="scene-voir" data-id="metro"'],
