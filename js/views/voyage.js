@@ -64,37 +64,51 @@ document.addEventListener('input', e => {
   other.value = x >= 0 ? fmtMoney(id === 'money-eur' ? x * data.taux : x / data.taux) : '';
 });
 
+// Les vues peintes art/voyage/*.webp (tools/hd/encre.js) : une par situation, reprises en tête des pages
+const vue = (id, dessus = '') => `<div class="voy-vue"><img src="art/voyage/${id}.webp" alt="" width="780" height="468">${dessus}</div>`;
+
+// Mon départ : la carte d'embarquement, avec son talon à détacher
 function billetHTML() {
   const n = daysLeft();
   return `
-    <div class="card voy-count">
-      <div class="voy-count-big">${n === null ? art('avion') : n > 0 ? `<b>${tx('J-{n}', { n })}</b>` : art('avion')}</div>
-      <div>
-        <p class="eyebrow">${tx('Mon départ')}</p>
-        <p class="small">${advice(n)}</p>
+    <div class="card voy-billet">
+      ${vue('aeroport', `<p class="bp-bande"><span class="hz">登机牌</span> ${tx('Carte d’embarquement')}</p>`)}
+      <div class="bp-trajet">
+        <span><b class="hz">家</b><small>${tx('Chez moi')}</small></span>
+        <i aria-hidden="true">${art('avion')}</i>
+        <span><b class="hz">中国</b><small>${tx('La Chine')}</small></span>
+      </div>
+      ${n > 0 ? `<p class="bp-jours">${tx('J-{n}', { n })}</p>` : ''}
+      <p class="small center">${advice(n)}</p>
+      <div class="bp-talon">
+        <label class="small" for="voy-date">${tx('Date de départ')}</label>
         <div class="voy-date-row">
-          <input class="text-input" id="voy-date" type="date" value="${esc(data.date)}" aria-label="${tx('Date de départ')}">
+          <input class="text-input" id="voy-date" type="date" value="${esc(data.date)}">
           <button class="btn small" data-act="voy-date">${tx('Enregistrer')}</button>
         </div>
+        <i class="bp-barres" aria-hidden="true"></i>
       </div>
     </div>`;
 }
 
+// Mon hôtel : la carte de l'hôtel, à montrer au chauffeur
 const adresseHTML = () => `
     <div class="card voy-hotel">
-      <p class="eyebrow">${tx('L’adresse de mon hôtel')}</p>
-      ${data.hotel ? `<p class="hz voy-hotel-addr">${esc(data.hotel)}</p>
+      ${vue('hotel')}
+      ${data.hotel ? `<div class="hotel-carte"><small><span class="hz">我的酒店</span> ${pinyinHTML('wo3 de5 jiu3 dian4')}</small><p class="hz voy-hotel-addr">${esc(data.hotel)}</p></div>
         <button class="btn wide" data-act="voy-show-hotel">${art('taxi')} ${tx('Montrer au chauffeur de taxi')}</button>` : ''}
       <p class="small muted">${tx('Copiez-la en chinois depuis votre réservation : l’app l’affichera en grand, avec « emmenez-moi à cette adresse ».')}</p>
       <textarea class="text-input" id="voy-hotel" rows="2" placeholder="例如：北京市东城区王府井大街 1 号" aria-label="${tx('Adresse de l’hôtel en chinois')}">${esc(data.hotel)}</textarea>
-      <button class="btn ghost small" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
+      <button class="btn ${data.hotel ? 'ghost small' : 'wide'}" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
     </div>`;
 
 function listeHTML() {
   const done = checkedCount();
   return `
-    <p class="small muted">${done} / ${ITEMS.length}</p>
+    <div class="planchette">
+    <i class="pince" aria-hidden="true"></i>
     <div class="bar voy-bar"><i style="width:${Math.round(done / ITEMS.length * 100)}%"></i></div>
+    <p class="small planchette-n">${done} / ${ITEMS.length}</p>
     ${CHECKLIST.map(c => `
       <div class="card voy-list">
         <h4>${art(c.art)} ${esc(c.title)}</h4>
@@ -105,7 +119,8 @@ function listeHTML() {
             ${sit ? `<button class="link small" data-act="voy-sit" data-id="${sit}">${tx('Voir les phrases')}</button>` : ''}</span>
           </label>`).join('')}
       </div>`).join('')}
-    <p class="small muted center">${tx('Ces conseils sont généraux : vérifiez toujours les règles en vigueur avant de partir.')}</p>`;
+    <p class="small muted center">${tx('Ces conseils sont généraux : vérifiez toujours les règles en vigueur avant de partir.')}</p>
+    </div>`;
 }
 
 /* ---------- Hors ligne pour le voyage ---------- */
@@ -114,18 +129,17 @@ function packHTML() {
   setTimeout(refreshPack, 0);
   return `
     <div class="card voy-pack">
-      <p class="eyebrow">${tx('Hors ligne pour le voyage')}</p>
+      <div class="tel" id="voy-pack-tel"><i class="tel-encoche" aria-hidden="true"></i><b id="voy-pack-pct"></b><small class="hz" aria-hidden="true">没有网络</small></div>
       <p class="small">${tx('En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 145 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.')}</p>
-      <div class="bar voy-pack-bar"><i id="voy-pack-fill" style="width:0%"></i></div>
       <p class="small muted" id="voy-pack-state" aria-live="polite">${tx('Vérification…')}</p>
       <button class="btn wide" id="voy-pack-btn" data-act="voy-pack">${tx('Tout télécharger')}</button>
     </div>`;
 }
 function showPack(have, total, running) {
-  const fill = document.getElementById('voy-pack-fill'), st = document.getElementById('voy-pack-state'), btn = document.getElementById('voy-pack-btn');
+  const tel = document.getElementById('voy-pack-tel'), st = document.getElementById('voy-pack-state'), btn = document.getElementById('voy-pack-btn');
   if (!st) return;
   const pct = total ? Math.round((have / total) * 100) : 0;
-  fill.style.width = pct + '%';
+  tel.style.setProperty('--p', pct + '%'); document.getElementById('voy-pack-pct').textContent = pct + ' %';
   if (running) { st.textContent = tx('Téléchargement… {pct} % ({have} / {total})', { pct, have, total }); btn.disabled = true; return; }
   btn.disabled = false;
   if (total && have >= total) {
@@ -147,16 +161,25 @@ async function refreshPack() {
 
 const santeFilled = () => { const d = data.sante; return !!(d.allergies.length || d.maladies.length || d.traitements.length || d.enceinte || d.sang || d.autre || d.contact || d.assurance); };
 
+// Ce que la carte contient déjà, en français, d'un coup d'œil
+function santeResume() {
+  const d = data.sante, noms = (L, ids) => L.filter(x => ids.includes(x[0])).map(x => x[3]).join(', ');
+  return [['nouilles', noms(ALLERGIES, d.allergies)], ['coeur', d.sang && `${d.sang}${d.rh === '-' ? '−' : d.rh}`], ['pharmacie', noms(MALADIES, d.maladies)], ['pousse', d.enceinte && tx('Je suis enceinte')],
+    ['pharmacie', [noms(TRAITEMENTS, d.traitements), d.autre].filter(Boolean).join(', ')], ['gens', d.contact], ['lettre', d.assurance]].filter(([, t]) => t);
+}
+
 function santeCardHTML() {
   return `
     <div class="card voy-sante">
-      <p class="eyebrow">${tx('Ma carte santé et urgences')}</p>
+      ${vue('urgences')}
+      ${santeFilled() ? `<ul class="sante-resume">${santeResume().map(([a, t]) => `<li>${art(a)} ${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="small muted">${tx('Allergies, groupe sanguin, maladies, traitement, contact : remplissez-la une fois, elle s’affiche en chinois pour un médecin ou un secouriste.')}</p>
       ${santeFilled()
         ? `<button class="btn wide" data-act="voy-sante-show">${art('coeur')} ${tx('Montrer ma carte')}</button>
            <button class="btn ghost small" data-act="voy-sante-edit">${tx('Modifier')}</button>`
         : `<button class="btn wide" data-act="voy-sante-edit">${art('coeur')} ${tx('Remplir ma carte')}</button>`}
-      <p class="small voy-urgences">${tx('Urgences en Chine : <b>120</b> ambulance · <b>110</b> police · <b>119</b> pompiers')}</p>
+      <h3 class="voy-sos-t">${tx('Urgences en Chine')}</h3>
+      <ul class="voy-sos">${[['120', '急救', tx('Ambulance')], ['110', '报警', tx('Police')], ['119', '火警', tx('Pompiers')]].map(([n, h, t]) => `<li><b>${n}</b><span class="hz">${h}</span><small>${t}</small></li>`).join('')}</ul>
     </div>`;
 }
 
@@ -241,7 +264,6 @@ function sitsHTML() {
   const k = knownCount();
   return `
     <div class="card voy-kit">
-      <p class="eyebrow">${tx('Mon kit de survie')}</p>
       <b>${tx('{k} / {n} phrases connues', { k, n: ALL.length })}</b>
       <div class="bar"><i style="width:${Math.round(k / ALL.length * 100)}%"></i></div>
       <p class="small muted">${tx('Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.')}</p>
@@ -249,8 +271,8 @@ function sitsHTML() {
     <div class="voy-sits">${SITUATIONS.map(s => {
       const n = s.phrases.filter((p, i) => data.known[`${s.id}-${i}`]).length;
       return `<button class="voy-sit" data-act="voy-sit" data-id="${s.id}">
-        <span class="voy-sit-ic" aria-hidden="true">${art(s.art)}</span>
-        <b>${esc(s.title)}</b><small><span class="hz">${hz(s.zh)}</span> · ${n} / ${s.phrases.length}</small>
+        <img src="art/voyage/${s.id}.webp" alt="" width="780" height="468" loading="lazy">
+        ${n === s.phrases.length ? `<i class="voy-pret" role="img" aria-label="${tx('Prêt')}">✓</i>` : ''}<b>${esc(s.title)}</b><small><span class="hz">${hz(s.zh)}</span> · ${n} / ${s.phrases.length}</small>
       </button>`;
     }).join('')}</div>`;
 }
@@ -265,6 +287,7 @@ const teteHTML = (petit, titre) => `
 function sitHTML(s) {
   return `
     ${teteHTML(tx('Phrases de survie'), `${art(s.art)} ${esc(s.title)} <span class="hz-inline">${hz(s.zh)}</span>`)}
+    ${vue(s.id)}
     <div class="voy-sit-head">
       <button class="btn wide" data-act="voy-quiz" data-id="${s.id}">${icon('play')} ${tx('S’entraîner sur ces phrases')}</button>
       ${listenHTML(`voyage:${s.id}`, tx('Écouter toutes les phrases'))}

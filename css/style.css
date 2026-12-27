@@ -2140,15 +2140,11 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .voyage-card .lesson-meta { flex: 1; min-width: 0; }
 .voyage-ic { font-size: 38px; flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--accent-soft); }
 .voyage-card .go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); flex: none; }
-.voy-count { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
-.voy-count-big { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 20px; background: var(--accent); color: #fff; font-size: 40px; }
-.voy-count-big b { font-size: 22px; font-weight: 800; }
-.voy-count > div:last-child { flex: 1; min-width: 0; }
 .voy-date-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .voy-date-row .text-input { margin: 0; flex: 1 1 150px; min-width: 150px; }
 .voy-hotel { margin-bottom: 12px; display: grid; gap: 8px; }
 .voy-hotel textarea { width: 100%; resize: vertical; margin: 0; font-size: 16px; }
-.voy-hotel-addr { font-size: 22px; margin: 0; line-height: 1.4; word-break: break-all; }
+.voy-hotel-addr { font-size: 24px; margin: 0; line-height: 1.4; word-break: break-all; }
 .voy-bar { margin: -4px 0 12px; }
 .voy-list { margin-bottom: 12px; }
 .voy-list h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 17px; }
@@ -2161,7 +2157,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .voy-kit { margin-bottom: 12px; display: grid; gap: 6px; }
 .voy-sits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .voy-sit { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); text-align: left; color: var(--ink); }
-.voy-sit-ic { font-size: 34px; }
 .voy-sit-head { display: grid; gap: 8px; margin-bottom: 12px; }
 .voy-phrases { display: grid; gap: 10px; }
 .voy-phrase { display: grid; gap: 10px; }
@@ -3197,8 +3192,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 /* ---------- Voyage : hors ligne et carte santé ---------- */
 .voy-pack, .voy-sante { margin-bottom: 12px; display: grid; gap: 8px; }
 .voy-pack p, .voy-sante p { margin: 0; }
-.voy-pack-bar { height: 8px; }
-.voy-urgences b { color: var(--accent); }
 .sante-edit h4 { margin: 14px 0 6px; }
 .sante-edit .text-input { width: 100%; margin: 0; font-size: 16px; }
 .sante-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -4433,6 +4426,51 @@ body { font-synthesis-weight: none; }
 .liste-etat .ic { width: 15px; height: 15px; }
 [aria-pressed="true"] > .liste-etat { background: var(--ok); color: #fff; }
 
+/* Préparer mon voyage : chaque page est l'objet qu'on a pris dans la valise */
+.voy-vue { position: relative; margin: 0 0 12px; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 2px #d9a536, var(--shadow); }
+.voy-vue img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+.card > .voy-vue { margin: -16px -16px 4px; border-radius: 0; box-shadow: 0 2px 0 #d9a536; }
+/* La carte d'embarquement : le talon se détache aux deux encoches */
+.voy-billet { --trou: 11px; padding: 16px; overflow: hidden; }
+.bp-bande { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 6px 14px; background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); color: #fff; font-size: 13.5px; box-shadow: 0 2px 6px rgba(50, 10, 5, .4); } .bp-bande .hz { font-size: 17px; }
+.bp-trajet { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin: 14px 4px 4px; text-align: center; }
+.bp-trajet b { display: block; font-size: 34px; line-height: 1.1; font-weight: 400; color: var(--accent); } .bp-trajet small { font-size: 12.5px; color: var(--soie-encre); }
+.bp-trajet i { position: relative; display: grid; place-items: center; font-size: 34px; } .bp-trajet i::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed color-mix(in srgb, var(--soie-encre) 55%, transparent); } .bp-trajet .art { position: relative; padding: 0 4px; box-sizing: content-box; background: var(--surface); }
+.bp-jours { margin: 8px 0 10px; text-align: center; font: 400 44px/1.25 var(--title-font); color: var(--accent); }
+.bp-talon { position: relative; margin: 16px -16px -16px; padding: 16px 16px 14px; border-top: 2px dashed color-mix(in srgb, var(--soie-encre) 45%, transparent); background: color-mix(in srgb, var(--soie) 55%, var(--surface)); }
+.bp-talon::before, .bp-talon::after { content: ""; position: absolute; top: calc(var(--trou) * -1 - 1px); width: calc(var(--trou) * 2); height: calc(var(--trou) * 2); border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); } .bp-talon::before { left: calc(var(--trou) * -1); } .bp-talon::after { right: calc(var(--trou) * -1); }
+.bp-barres { display: block; height: 34px; margin-top: 14px; opacity: .75; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 19px); }
+/* La carte de l'hôtel */
+.voy-hotel, .voy-pack, .voy-sante { padding: 16px; overflow: hidden; }
+.hotel-carte { padding: 12px 14px; border-radius: 10px; text-align: center; background: color-mix(in srgb, #f3d98b 22%, var(--surface)); border: 1.5px solid #d9a536; box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, #d9a536 60%, transparent); }
+/* La carte santé : ce qu'elle contient, puis les trois numéros */
+.sante-resume { display: grid; gap: 6px; margin: 4px 0; padding: 0; list-style: none; font-weight: 600; font-size: 14px; } .sante-resume li { display: flex; align-items: center; gap: 8px; } .sante-resume .art { flex: none; width: 24px; height: 24px; }
+.voy-sos-t { margin: 8px 0 0; font-size: 18px; }
+.voy-sos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; text-align: center; }
+.voy-sos li { display: grid; padding: 8px 4px; border-radius: 12px; color: #fff; background: linear-gradient(180deg, #e2503f, #a8241a); box-shadow: 0 2px 0 #7a1812, inset 0 1px 0 rgba(255, 255, 255, .35); } .voy-sos li:nth-child(2) { background: linear-gradient(180deg, #4a7ec0, #27508c); box-shadow: 0 2px 0 #1a3a68, inset 0 1px 0 rgba(255, 255, 255, .35); } .voy-sos li:nth-child(3) { background: linear-gradient(180deg, #e88a2c, #b45a10); box-shadow: 0 2px 0 #84400a, inset 0 1px 0 rgba(255, 255, 255, .35); }
+.voy-sos b { font-size: 26px; line-height: 1.1; } .voy-sos .hz { font-size: 17px; } .voy-sos small { font-size: 12px; }
+/* Hors ligne : le téléphone au milieu des montagnes, l'anneau se remplit */
+.tel { --p: 0%; position: relative; isolation: isolate; display: grid; place-content: center; justify-items: center; gap: 2px; width: 156px; height: 236px; margin: 2px auto 6px; border: 7px solid #26221f; border-radius: 26px; overflow: hidden; color: #fff; text-shadow: 0 1px 4px rgba(10, 20, 30, .8); background: url(../art/decors/montagne.webp) center 62% / cover; box-shadow: 0 0 0 1.5px #8a7a5a, 0 10px 22px rgba(40, 20, 8, .35); }
+.tel::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 112px; height: 112px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 34, 44, .6) 80%, transparent 81%), conic-gradient(#ffcf4a var(--p), rgba(255, 255, 255, .35) 0); }
+.tel b { font-size: 28px; line-height: 1.1; min-height: 31px; } .tel small { font-size: 14px; }
+.tel-encoche { position: absolute; top: 6px; left: 50%; width: 46px; height: 11px; margin-left: -23px; border-radius: 9px; background: #171412; }
+/* Le carnet de phrases : sa reliure, puis une vue peinte par situation */
+.voy-kit { position: relative; padding-left: 46px; background: linear-gradient(90deg, transparent 33px, color-mix(in srgb, var(--accent) 45%, transparent) 33px 34px, transparent 34px), repeating-linear-gradient(180deg, transparent 0 27px, color-mix(in srgb, #3a6ab0 16%, transparent) 27px 28px), var(--surface); }
+.voy-kit > b { font: 400 20px/1.2 var(--title-font); }
+.voy-kit.card::before { content: ""; display: block; -webkit-mask: none; mask: none; border: 0; border-radius: 0; box-shadow: none; transform: none; right: auto; height: auto; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 20px; background: radial-gradient(circle at 13px 11px, #4a3a30 3px, transparent 3.6px) 0 0 / 20px 22px repeat-y, linear-gradient(180deg, transparent 8px, #c9a24a 8px 9px, #8a6424 11px 12px, transparent 12px) 0 0 / 13px 22px repeat-y; opacity: 1; }
+.voy-sit { position: relative; padding: 0 10px 10px; overflow: hidden; gap: 2px; border: 1px solid var(--line); }
+.voy-sit img { display: block; width: calc(100% + 20px); max-width: none; height: auto; aspect-ratio: 5 / 3; margin: 0 -10px 6px; box-shadow: 0 2px 0 #d9a536; }
+.voy-sit .voy-pret { position: absolute; right: 7px; top: 7px; width: 24px; height: 24px; font-size: 14px; box-shadow: 0 0 0 2px #fff; }
+/* La liste : des feuilles tenues par une pince sur une planchette, cochées au pinceau */
+.planchette { position: relative; margin: 26px -6px 12px; padding: 30px 12px 12px; border-radius: 18px; background: repeating-linear-gradient(92deg, rgba(60, 28, 8, .1) 0 2px, transparent 2px 9px, rgba(255, 220, 170, .08) 9px 11px, transparent 11px 17px), linear-gradient(160deg, #b27a48, #8a5228); box-shadow: inset 0 0 0 1.5px rgba(255, 220, 170, .4), 0 3px 0 #5a3216, 0 10px 20px rgba(50, 24, 10, .3); }
+.pince { position: absolute; left: 50%; top: -18px; width: 132px; height: 40px; margin-left: -66px; border-radius: 12px 12px 6px 6px; background: radial-gradient(circle at 50% 10px, #5a3216 4.5px, transparent 5px), linear-gradient(180deg, #fff3cf, #e0b24a 30%, #a8741c 75%, #7a5010); box-shadow: 0 3px 6px rgba(40, 18, 6, .5), inset 0 1px 0 rgba(255, 255, 255, .7); }
+.planchette .voy-bar { margin: 0 0 6px; } .planchette-n, .planchette > .muted { color: #fff3dc; } .planchette-n { margin: 0 0 8px; text-align: center; font-weight: 700; }
+.planchette .voy-list { border-radius: 8px; }
+.voy-item input { appearance: none; -webkit-appearance: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 1px 0 0; border: 1.8px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--soie) 40%, var(--surface)); }
+.voy-item input::before { content: ""; width: 30px; height: 30px; margin: -8px -6px 0 0; background: var(--accent); transform: scale(0); transform-origin: 30% 70%; transition: transform .22s cubic-bezier(.3, 1.5, .5, 1); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 15q3 1 6 8Q16 9 27 3Q18 13 12 27q-1 2-3 0Q7 20 3 17q-1-2 1-2z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M4 15q3 1 6 8Q16 9 27 3Q18 13 12 27q-1 2-3 0Q7 20 3 17q-1-2 1-2z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.voy-item input:checked::before { transform: none; }
+.voy-item input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* Voyage › Argent : bandeau d'objets porte-bonheur et convertisseur dans un cadre doré à pièces */
 .argent-hero {
   position: relative; height: 118px; margin-bottom: 18px; border-radius: var(--radius); overflow: hidden;
@@ -5225,6 +5263,24 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-palais .porte { grid-column: 1 / -1; }
 .lieu-valise { grid-template: 182fr 146fr 164fr / repeat(6, 1fr); aspect-ratio: 390 / 492; padding: 0 5%; background-image: url(../art/lieux/valise.webp); }
 .lieu-valise button { grid-column: span 2; } .lieu-valise button:is(:nth-of-type(-n + 2), :nth-of-type(n + 6)) { grid-column: span 3; } .lieu-valise button:nth-of-type(-n + 2) { padding-bottom: 14px; } .lieu-valise button:nth-of-type(n + 6) { padding-bottom: 8.5%; }
+/* Réglages : le meuble à tiroirs de l'apothicaire ; le nom se lit sur la façade, entre les deux anneaux */
+.lieu-tiroirs { grid-template-columns: repeat(2, 1fr); margin: 12px -20px -24px; aspect-ratio: 390 / 520; background-image: url(../art/lieux/tiroirs.webp); }
+.lieu-tiroirs button { padding: 0 15.5% 3.4%; } .lieu-tiroirs .lieu-nom { font-size: 12.5px; padding: 2px 5px; min-height: 28px; }
+.set-tiroir { flex: none; width: 84px; height: 52px; border-radius: 9px; border: 1px solid #b08a3e; background: url(../art/lieux/tiroirs.webp) calc(-36px - 156px * var(--x)) calc(-2.4px - 83.2px * var(--y)) / 312px; box-shadow: 0 2px 5px rgba(50, 24, 10, .35); animation: tiroir .4s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+@keyframes tiroir { from { transform: translateY(-10px) scale(.86); opacity: 0; } }
+.set-line svg.set-row-art { flex: none; align-self: flex-start; width: 32px; height: 32px; margin-right: -2px; }
+.settings .set-page-head h2:has(br) { font-size: 17px; line-height: 1.2; }
+.set-row .seg.compact button { padding-inline: 2px; } @media (max-width: 350px) { .set-row .seg.compact button { font-size: 12px; } }
+/* La langue : quatre cartes postales, un timbre au sceau chinois, un cachet rouge sur la langue choisie */
+.cartes-postales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 6px 0 12px; }
+.carte-postale { position: relative; display: grid; align-content: start; justify-items: center; gap: 1px; padding: 7px 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(170deg, var(--surface), color-mix(in srgb, var(--soie) 70%, var(--surface))); color: var(--ink); box-shadow: 0 2px 0 var(--line), 0 6px 14px rgba(50, 24, 10, .2); text-align: center; transition: transform .15s; }
+.carte-postale:active { transform: scale(.97); }
+.cp-vue { position: relative; width: 100%; margin-bottom: 7px; } .cp-vue img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; border-radius: 5px; }
+.carte-postale b { font: 400 21px/1.15 var(--title-font); } .carte-postale small { font-size: 12.5px; line-height: 1.3; color: var(--soie-encre); } .carte-postale small .hz { font-size: 15px; color: var(--ink); }
+.cp-timbre { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 30px; height: 36px; font-size: 18px; color: #fff; isolation: isolate; background: radial-gradient(circle, transparent 1.6px, #fdf6e2 1.9px) -3px -3px / 6px 6px; }
+.cp-timbre::before { content: ""; position: absolute; z-index: -1; inset: 3px; border: 2px solid #fdf6e2; background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); }
+.carte-postale.on { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent), 0 2px 0 var(--accent), 0 6px 14px rgba(50, 24, 10, .2); }
+.cp-coche { position: absolute; left: 1px; top: 1px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: linear-gradient(180deg, var(--v-rouge-a), var(--v-rouge-b)); box-shadow: 0 2px 5px rgba(70, 10, 5, .45), inset 0 0 0 2px rgba(255, 255, 255, .5); } .cp-coche .ic { width: 18px; height: 18px; }
 .voy-pret { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ok); color: #fff; font: 800 11px/1 sans-serif; vertical-align: 1px; }
 .lieu-restaurant { position: relative; aspect-ratio: 390 / 340; overflow: hidden; background-image: url(../art/lieux/restaurant.webp); }
 .lieu-boutique { position: relative; aspect-ratio: 390 / 494; grid-template-columns: repeat(4, 1fr); padding-top: 64.1%; background-image: url(../art/lieux/boutique.webp); }

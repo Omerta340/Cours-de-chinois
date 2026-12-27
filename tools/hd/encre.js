@@ -16,7 +16,7 @@ import { DECORS } from './decors.js';
 import { ROULEAU } from './rouleau.js';
 import { LIEUX } from './lieux.js';
 import { TROPHEES } from './vases.js';
-import { VILLES_DESSINS } from '../../js/villes-encre.js';
+import { VILLES_DESSINS, LANGUES_DESSINS, VOYAGE_DESSINS } from '../../js/villes-encre.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
 
 // Le volume d'une forme : une lumière rasante sur son bord arrondi. L'ombre est teintée (chaude), jamais grise.
@@ -139,6 +139,12 @@ for (const [n, ...C] of [['toque', ''], ['carapace', ''], ['corps', ''], ['patte
   for (const c of C) IMAGES[`hd/habit-${n}${c.replace('#', '-')}`] = [() => objet(n, c), 0.8, 0.9];
 IMAGES.panda = [() => visage('bao', 448), 0.8];
 for (const k in VILLES_DESSINS) IMAGES[`villes/${k}`] = [() => peinsVille(VILLES_DESSINS[k]()), 0.74];
+for (const k in LANGUES_DESSINS) IMAGES[`langues/${k}`] = [() => peinsVille(LANGUES_DESSINS[k]()), 0.74];
+// Préparer mon voyage : une vue 5:3 par situation (js/voyage.js) — l'aéroport, sinon un morceau du décor des dialogues, à partir de la ligne y
+const vue = (c, y) => { const o = document.createElement('canvas'); o.width = 780; o.height = 468; for (const i of c) { const h = i.width * 0.6; o.getContext('2d').drawImage(i, 0, y * i.width / 390, i.width, h, 0, 0, 780, 468); } return o; };
+IMAGES['voyage/aeroport'] = [async () => vue([await peinsVille(VOYAGE_DESSINS.aeroport())], 0), 0.74];
+for (const [k, id, y] of [['politesse', 'palais', 110], ['transports', 'gare', 235], ['hotel', 'hotel', 170], ['restaurant', 'restaurant', 130], ['achats', 'marche', 150], ['orientation', 'hutong', 160], ['urgences', 'pharmacie', 170]])
+  IMAGES[`voyage/${k}`] = [async () => vue([await DECORS[`decors/${id}`][0](), ...(DECORS[`decors/${id}-devant`] ? [await DECORS[`decors/${id}-devant`][0]()] : [])], y), 0.74];
 for (const n in OUVERTURE) IMAGES[`ouverture/${n}`] = [() => peinsOuverture(n), 0.82, 0.9];
 IMAGES['encre-pose'] = [peinsPose, 0.6, 0.8];
 IMAGES['carte/fond'] = [() => peinsVille(CARTE_FOND), 0.76];

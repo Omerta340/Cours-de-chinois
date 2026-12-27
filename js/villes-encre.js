@@ -437,6 +437,109 @@ function harbin() {
   `);
 }
 
+/* ---------- Le choix de la langue : une carte postale par langue (art/langues/*.webp), le monument au centre ---------- */
+const pan = (d, c, o = 0.97) => wash(d, c, o);
+const cone = (x, y, w, h, c) => `${blot(`M${x - w / 2} ${y}L${x} ${y - h}L${x + w / 2} ${y}Q${x} ${y + w * 0.12} ${x - w / 2} ${y}z`, c, 0.97)}${blot(`M${x - w * 0.32} ${y}L${x} ${y - h}L${x - w * 0.08} ${y + 0.6}z`, '#ffffff', 0.22)}${ink(`M${x} ${y - h}v-${f1(h * 0.16)}`, 0.7, '#5a4632')}`;
+const ronde = (x, y, w, bas, c) => `${mur(rect(x - w / 2, y, w, bas - y), [x - w / 2, y, w, bas - y], c, { as: 3, bl: 6, patine: 0.12 })}${blot(rect(x + w * 0.14, y, w * 0.36, bas - y), '#4a4a66', 0.24)}${blot(rect(x - w * 0.42, y, w * 0.2, bas - y), '#ffffff', 0.3)}`;
+const trous = (L, c = '#4a4038') => L.map(([x, y, w = 1.6, h = 3.4]) => blot(`M${x - w / 2} ${y + h}V${y + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${y + h}z`, c, 0.85)).join('');
+
+// Paris : la tour Eiffel au-dessus des toits de zinc, la Seine et son bateau
+function paris() {
+  const l = y => 3 + 33 * ((y - 24) / 136) ** 2.3, bord = (k, ys) => ys.map(y => `${f1(180 + k * l(y))} ${y}`), ys = [160, 146, 132, 118, 104, 90, 76, 62, 48, 36, 24];
+  const fut = `M${bord(-1, ys).join('L')}L${bord(1, [...ys].reverse()).join('L')}H${200}C198 146 192 139 180 139C168 139 162 146 160 160z`;
+  let croix = ''; for (let i = 1; i < ys.length; i++) { const [a, b] = [ys[i - 1], ys[i]], n = a > 104 ? 2 : 1; for (const k of [-1, 1]) for (let j = 0; j < n; j++) { const x = (y, u) => f1(180 + k * l(y) * (n > 1 ? 1 - 0.56 * u / n : 1 - 2 * u)); croix += `M${x(a, j)} ${a}L${x(b, j + 1)} ${b}M${x(a, j + 1)} ${a}L${x(b, j)} ${b}`; } }
+  const immeuble = (x, y, w, c, e = 3) => `${mur(rect(x, y, w, 162 - y), [x, y, w, 162 - y], c, { as: 5, bl: 12, patine: 0.12 })}${blot(`M${x - 1.5} ${y}l4 -9h${w - 5}l4 9z`, '#70829a', 0.96)}${blot(`M${x + 1} ${y - 3}l1.6 -5h${w - 6}l-1 1.4h${-(w - 9)}z`, '#ffffff', 0.25)}${blot([...Array(Math.floor(w / 9))].map((_, i) => rect(x + 4 + i * 9, y - 6.4, 2.6, 4)).join(''), '#f4e6c8', 0.9)}${blot([...Array(e)].flatMap((_, j) => [...Array(Math.floor(w / 6.4))].map((_, i) => rect(x + 2.6 + i * 6.4, y + 4 + j * 9.5, 2.6, 5.4))).join(''), '#56606e', 0.8)}${ink([...Array(e)].map((_, j) => `M${x} ${y + 10.6 + j * 9.5}h${w}`).join(''), 0.45, '#4a4038', 0.7)}${blot(rect(x + w * 0.7, y - 14, 3, 6) + rect(x + w * 0.2, y - 13, 3, 5), '#b06a4a', 0.95)}`;
+  return svg(41, ['#7fa3d6', '#f0c8b8', '#fce9c6'], `
+    ${peint('soleil', { x: 268, y: 92, r: 11, c: '#ffc07a' })}${nuage(92, 44, 1.2, '#fff0e4')}${nuage(282, 34, 1.4, '#fff0e4')}
+    ${terre('mont', 'M-5 138L40 128L90 134L150 126L230 132L300 124L365 134V165H-5z', '#a9a5bc', { pics: 1 })}
+    ${immeuble(8, 122, 38, '#e6d6b8')}${immeuble(48, 114, 44, '#efe0c4', 4)}${immeuble(94, 124, 36, '#e2d0b0')}${immeuble(232, 120, 40, '#ecdcc0')}${immeuble(274, 112, 42, '#e4d2b2', 4)}${immeuble(318, 122, 42, '#efe0c4')}
+    ${blot(fut, '#8a6248', 0.98)}${ink(croix, 0.8, '#4c3020', 0.85)}${ink(croix, 0.32, '#e6b88a', 0.7)}
+    ${pan(rect(149, 121, 62, 5.4), '#7a543c')}${ink('M149 121.6h62M149 126h62', 0.5, '#e6c09a', 0.8)}${pan(rect(163, 91, 34, 4.4), '#7a543c')}${ink('M163 91.6h34', 0.5, '#e6c09a', 0.8)}${pan(rect(174, 38, 12, 4), '#7a543c')}${pan('M176 38a4 4 0 0 1 8 0z', '#7a543c')}${ink('M180 34V12', 1.1, '#5a3c2a')}
+    ${ink('M160 160C162 146 168 139 180 139C192 139 198 146 200 160', 1.6, '#6a4632', 0.9)}
+    ${[[22, 1.3], [58, 1.5], [98, 1.4], [132, 1.2], [228, 1.2], [262, 1.4], [300, 1.5], [340, 1.3]].map(([x, z]) => arbre(x, 166, z, '#6f9a4c')).join('')}
+    ${mur('M-5 162H365V174H-5z', [-5, 162, 370, 12], '#cdbb98', { as: 4, bl: 6, patine: 0.35 })}
+    ${eau(174, 221, '#7d9cba', '#ffe2b8')}
+    ${blot('M118 196h104l-9 9h-84z', '#f8f2e6', 0.98)}${blot('M121 199.6h98l-3 2.4h-92z', '#b8352a', 0.95)}${pan('M132 196l5 -9h64l12 9z', '#9cc4d6', 0.9)}${ink('M137 187h64M148 187v9M160 187v9M172 187v9M184 187v9M196 187v9', 0.6, '#4a5a66', 0.8)}
+    ${oiseaux([[110, 74], [120, 68, 0.8], [246, 62, 0.9]])}
+  `);
+}
+// Londres : Big Ben et le Parlement, le pont de Westminster et son bus rouge
+function londres() {
+  const P = '#d8b67c', fleche = (x, y, h) => `${pan(rect(x - 1.6, y, 3.2, h), P)}${cone(x, y, 4.6, 10, '#6a7466')}`;
+  return svg(43, ['#6f8fc0', '#c8d4de', '#f6e4c4'], `
+    ${nuage(70, 38, 1.6)}${nuage(268, 30, 1.5)}${nuage(320, 66, 1)}
+    ${terre('mont', 'M-5 140L60 132L130 138L240 130L365 138V165H-5z', '#9aa8ba', { pics: 1 })}
+    ${mur(rect(196, 112, 170, 52), [196, 112, 170, 52], P, { as: 4, bl: 7, patine: 0.25 })}${blot('M196 112l5 -8h165v8z', '#6d7a78', 0.95)}${trous(grille(204, 356, 120, 140, 8, 20, 3.2, 12))}${[200, 224, 248, 272, 296, 320, 344].map(x => fleche(x, 98, 66)).join('')}
+    ${mur(rect(306, 74, 30, 90), [306, 74, 30, 90], P, { as: 4, bl: 7, patine: 0.25 })}${[306, 336].map(x => fleche(x, 64, 40)).join('')}${trous([[314, 84, 4, 18], [321, 84, 4, 18], [328, 84, 4, 18], [314, 112, 4, 16], [321, 112, 4, 16], [328, 112, 4, 16]])}${ink('M321 74V48', 0.9, '#5a4632')}${blot('M321 49h12v7h-12z', '#2f4f93', 0.95)}${ink('M321 52.5h12M327 49v7', 1.2, '#d8392b')}
+    ${mur(rect(166, 66, 28, 98), [166, 66, 28, 98], P, { as: 4, bl: 7, patine: 0.2 })}${blot(rect(186, 66, 8, 98), '#5a4a5a', 0.26)}${ink('M171 88V160M176 88V160M180 88V160M184 88V160M189 88V160', 0.7, '#7a5a34', 0.75)}${ink('M166 104h28M166 124h28M166 144h28', 0.9, '#8a6a3c')}
+    ${pan(rect(163, 42, 34, 28), '#e4c48c')}${wash(circ(180, 56, 11), '#fbf6e8', 1, false)}${ink(circ(180, 56, 11), 1.6, '#3a4a6a')}${ink([...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `M${f1(180 + 8.4 * Math.cos(a))} ${f1(56 + 8.4 * Math.sin(a))}L${f1(180 + 10 * Math.cos(a))} ${f1(56 + 10 * Math.sin(a))}`; }).join(''), 0.7, INK)}${ink('M180 56V48.4M180 56l5 3', 1.1, INK)}
+    ${blot('M161 42l6 -12h26l6 12z', '#50605e', 0.98)}${pan(rect(169, 21, 22, 10), '#e4c48c')}${trous([[173, 22.6, 2.6, 7], [177.7, 22.6, 2.6, 7], [182.4, 22.6, 2.6, 7], [187, 22.6, 2.6, 7]])}${cone(180, 21, 25, 17, '#50605e')}${ink('M161 42h38M169 31h22', 1, '#d6a93a')}${[164, 196].map(x => cone(x, 42, 4, 8, '#c49a44')).join('')}
+    ${[[20, 1.6], [48, 1.8], [84, 1.7], [118, 1.6], [146, 1.3]].map(([x, z]) => arbre(x, 166, z, '#5f8a4c')).join('')}
+    ${eau(164, 221, '#7f93a6', '#fff0d0')}
+    ${pan('M-5 176H365V188H352Q330 188 326 214H308Q304 190 276 190Q248 190 244 214H226Q222 190 194 190Q166 190 162 214H144Q140 190 112 190Q84 190 80 214H62Q58 190 30 190Q8 190 2 214H-5z', '#7d9a78')}${ink('M-5 177h370M-5 172h370', 1, '#4a6a50')}${ink([...Array(62)].map((_, i) => `M${i * 6} 172v5`).join(''), 0.6, '#4a6a50', 0.8)}
+    ${blot('M88 146q0 -4 4 -4h52q4 0 4 4v26h-60z', '#cf2f24', 0.99)}${blot('M91 146h54v8H91zM91 159h54v7H91z', '#cfe4ee', 0.95)}${ink('M100 146v8M109 146v8M118 146v8M127 146v8M136 146v8M100 159v7M109 159v7M118 159v7M127 159v7M136 159v7', 0.8, '#8a1f18')}${ink('M88 156.6h60', 1, '#f6e2b0')}${[100, 136].map(x => `${wash(circ(x, 172, 4.4), '#2a2a2e', 1, false)}${wash(circ(x, 172, 1.8), '#c8c8c8', 1, false)}`).join('')}
+    ${oiseaux([[120, 70], [132, 64, 0.8], [236, 66, 0.9]])}
+  `);
+}
+// La Manche : les moulins blancs sur la colline, les blés et les coquelicots
+function moulins() {
+  const moulin = (x, b, z, a) => {
+    const h = 54 * z, w = 34 * z, y = b - h, ailes = [0, 1, 2, 3].map(i => { const t = a + i * Math.PI / 2, c = Math.cos(t), s = Math.sin(t), p = (u, v) => `${f1(x + (u * c - v * s) * z)} ${f1(y - 4 * z + (u * s + v * c) * z)}`; let g = ''; for (let k = 10; k <= 44; k += 5) g += `M${p(k, 0)}L${p(k, 9)}`; return `${blot(`M${p(9, 0.6)}L${p(45, 0.6)}L${p(45, 9)}L${p(9, 9)}z`, '#fffaf0', 0.72)}${ink(`M${p(0, 0)}L${p(46, 0)}`, 1.5 * z, '#5a3a24')}${ink(`M${p(9, 4.6)}L${p(45, 4.6)}M${p(9, 9)}L${p(45, 9)}${g}`, 0.6 * z, '#6a4630', 0.9)}`; }).join('');
+    return `${pan(`M${x - w / 2} ${b}L${x - w * 0.43} ${y}h${w * 0.86}L${x + w / 2} ${b}Q${x} ${b + 5 * z} ${x - w / 2} ${b}z`, '#fbf6ec')}${blot(`M${x + w * 0.1} ${b + 2 * z}L${x + w * 0.12} ${y}h${w * 0.31}L${x + w / 2} ${b}z`, '#7f8fb8', 0.3)}${blot(`M${x - w / 2} ${b}l${1 * z} ${-9 * z}h${w * 0.95}l${1 * z} ${9 * z}Q${x} ${b + 5 * z} ${x - w / 2} ${b}z`, '#4f7fc0', 0.75)}
+      ${blot(`M${x - 5 * z} ${b + 2 * z}v${-13 * z}a${5 * z} ${5 * z} 0 0 1 ${10 * z} 0v${13 * z}z`, '#7a4a2a', 0.95)}${blot(rect(x - 9 * z, y + 14 * z, 5 * z, 6 * z) + rect(x + 5 * z, y + 14 * z, 5 * z, 6 * z), '#4a4a5a', 0.85)}${cone(x, y + 2 * z, w * 1.02, 22 * z, '#5a4238')}${ailes}${wash(circ(x, y - 4 * z, 2.6 * z), '#8a5a34', 1, false)}`;
+  };
+  return svg(47, ['#4f93d4', '#b4dcee', '#fff0cc'], `
+    ${peint('soleil', { x: 300, y: 40, r: 12, c: '#ffd070' })}${nuage(70, 40, 1.3)}${nuage(262, 74, 0.9)}
+    ${terre('mont', 'M-5 142L50 126L110 138L180 122L250 136L310 120L365 134V170H-5z', '#a9a07c', { pics: 1 })}
+    ${terre('pre', 'M-5 168C50 150 110 140 180 139C250 140 310 152 365 164V221H-5z', '#d2b04e')}
+    ${moulin(76, 158, 0.72, 0.5)}${moulin(292, 156, 0.78, 0.2)}${terre('sol', 'M150 221C168 190 176 170 176 156H192C196 172 214 196 236 221z', '#e0c898')}${moulin(180, 164, 1.22, 0.34)}
+    ${arbre(28, 178, 1.3, '#7f8f4a')}${arbre(334, 178, 1.4, '#7f8f4a')}${arbre(120, 172, 0.9, '#7f8f4a')}${arbre(248, 172, 0.9, '#7f8f4a')}
+    ${terre('pre', 'M-5 200C60 188 110 190 150 200C140 208 130 216 126 221H-5zM246 221C240 210 236 204 230 200C280 188 330 190 365 198V221z', '#c39a3a', { fleurs: 90, tons: ['#d8392b', '#e8503a', '#f6d860'] })}
+    ${oiseaux([[118, 58], [130, 52, 0.8], [240, 40, 0.9]])}
+  `);
+}
+// La Bavière : le château de Neuschwanstein devant les Alpes, la forêt et le lac
+function chateau() {
+  const M = '#f6f1e6', T = '#4a6690';
+  const sapin = (x, y, z) => `${blot(rect(x - 0.8 * z, y - 4 * z, 1.6 * z, 4 * z), '#5a4030', 0.95)}${[0, 1, 2, 3, 4].map(i => { const w = (9.5 - i * 1.6) * z, b = y - (2.5 + i * 5) * z, h = 9 * z, n = 7 - i; let d = `M${f1(x)} ${f1(b - h)}L${f1(x + w)} ${f1(b)}`; for (let k = 1; k <= n * 2; k++) d += `L${f1(x + w - w * k / n)} ${f1(b + (k % 2 ? 1.5 : -0.2) * z)}`; return `${blot(`${d}z`, ['#234a34', '#2c5a3c', '#356845', '#3f764e', '#4c8558'][i], 0.98)}${blot(`M${f1(x)} ${f1(b - h)}L${f1(x - w * 0.86)} ${f1(b)}L${f1(x - w * 0.3)} ${f1(b)}z`, '#cfe8a8', 0.2)}`; }).join('')}`;
+  return svg(53, ['#6f9fd6', '#c8e0ee', '#f8ecd2'], `
+    ${nuage(60, 34, 1.4)}${nuage(300, 40, 1.3)}
+    ${terre('mont', 'M-5 130L30 84L58 104L96 56L140 100L176 72L214 98L262 46L300 92L332 70L365 104V170H-5z', '#8a9cba', { pics: 5 })}
+    ${terre('neige', 'M96 56L112 73L104 78L98 72L88 82L82 74zM262 46L281 69L272 76L264 66L252 80L242 70zM30 84L42 93L32 98L22 95zM332 70L346 84L334 90L322 80zM176 72L188 80L178 86L168 79z', '#ffffff')}
+    ${terre('mont', 'M-5 156C40 134 90 128 130 140C190 116 250 126 290 138C320 130 345 136 365 146V200H-5z', '#4f7a52', { arbres: { n: 1500, t: 2.1, c: '#2f5a3c' }, pics: 1 })}
+    ${terre('roc', 'M112 190C116 168 124 152 134 146L230 142C244 150 254 170 258 190z', '#a89a88')}
+    ${ronde(214, 92, 20, 150, M)}${cone(214, 92, 25, 26, T)}
+    ${mur(rect(150, 100, 56, 52), [150, 100, 56, 52], M, { as: 4, bl: 6, patine: 0.12 })}${blot('M146 101l9 -20h42l12 20z', T, 0.97)}${blot('M152 98l6 -14h8l-5 14z', '#ffffff', 0.2)}${trous([[158, 108, 3, 7], [167, 108, 3, 7], [176, 108, 3, 7], [185, 108, 3, 7], [194, 108, 3, 7], [158, 124, 3, 8], [167, 124, 3, 8], [176, 124, 3, 8], [185, 124, 3, 8], [194, 124, 3, 8]])}
+    ${ronde(198, 48, 13, 110, M)}${pan(rect(190, 45, 16, 5), M)}${cone(198, 45, 19, 24, T)}${trous([[198, 56], [198, 70], [198, 84]])}${ronde(152, 84, 11, 152, M)}${cone(152, 84, 15, 20, T)}${trous([[152, 92], [152, 108], [152, 126]])}
+    ${mur(rect(222, 118, 28, 36), [222, 118, 28, 36], '#e9b79a', { as: 4, bl: 6, patine: 0.2 })}${blot('M219 119l6 -11h22l6 11z', T, 0.97)}${[222, 250].map(x => `${ronde(x, 110, 7, 154, '#e9b79a')}${cone(x, 110, 10, 13, T)}`).join('')}${trous([[230, 126, 3, 6], [236, 126, 3, 6], [242, 126, 3, 6], [236, 138, 7, 16], [214, 104], [214, 120], [214, 136]])}
+    ${ronde(130, 116, 12, 154, M)}${cone(130, 116, 16, 18, T)}${trous([[130, 124], [130, 138]])}
+    ${sapin(66, 186, 1.2)}${sapin(86, 190, 1.5)}${sapin(108, 192, 1.3)}${sapin(262, 191, 1.2)}${sapin(282, 191, 1.6)}${sapin(306, 187, 1.2)}
+    ${eau(190, 221, '#6f96ae', '#fff4dc')}
+    ${sapin(14, 222, 2.6)}${sapin(44, 224, 1.9)}${sapin(346, 222, 2.6)}${sapin(318, 224, 1.8)}
+    ${oiseaux([[108, 40], [120, 34, 0.8], [246, 32, 0.9]])}
+  `);
+}
+// L'aéroport (Préparer mon voyage : la carte d'embarquement et les phrases « À l'aéroport »)
+function aeroport() {
+  const R = '#c8372a';
+  return svg(61, ['#5f9fdc', '#bfe0f0', '#fdebcb'], `
+    ${peint('soleil', { x: 64, y: 44, r: 12, c: '#ffd48a' })}${nuage(140, 46, 1.5)}${nuage(286, 30, 1.3)}
+    ${terre('mont', 'M-5 132L46 104L92 122L150 98L206 122L262 102L318 120L365 106V165H-5z', '#8fa6c4', { pics: 3 })}
+    ${mur(rect(-5, 122, 172, 36), [-5, 122, 172, 36], '#e8e2d4', { as: 3, bl: 40, patine: 0.1 })}${blot('M-8 124Q40 96 96 108T172 118V126H-8z', '#4a6690', 0.97)}${ink('M-8 125Q40 97 96 109T172 119', 1.2, '#d6a93a')}${blot(rect(-5, 130, 168, 20), '#8fc4dc', 0.95)}${ink([...Array(17)].map((_, i) => `M${4 + i * 10} 130v20`).join('') + 'M-5 140h168', 0.7, '#f4f8fa')}
+    ${mur('M322 158L326 86H340L344 158z', [320, 86, 26, 72], '#ece6d8', { as: 6, bl: 14, patine: 0.1 })}${blot('M314 86l5 -20h28l5 20z', '#8fc4dc', 0.97)}${ink('M321 66l-2 20M328 66v20M338 66v20M345 66l2 20', 0.9, '#f4f8fa')}${blot('M310 86h46l-3 6h-40z', '#4a6690', 0.97)}${blot('M317 66q16 -11 32 0z', '#4a6690', 0.97)}${ink('M333 60V44', 1, '#5a4632')}${wash(circ(333, 43, 1.8), R, 1, false)}
+    ${terre('sol', 'M-5 156H365V221H-5z', '#a8a69c')}${blot('M-5 196H365V202H-5z', '#f6f2e4', 0.6)}
+    ${blot('M70 196Q180 186 300 192Q250 202 180 203Q110 203 70 196z', '#3a3a44', 0.35)}
+    ${blot('M262 140l46 -9v5l-34 14z', '#c9ced8', 0.98)}${blot('M256 134L286 84h20l-8 50z', R, 0.99)}${wash(circ(287, 106, 7), '#fbf3dc', 1, false)}${wash(circ(287, 106, 3.4), '#e8b03a', 1, false)}
+    ${ink('M104 176v12M196 176v12M206 176v12', 2, '#5a5f6a')}${[[104, 190], [196, 190], [207, 190]].map(([x, y]) => `${wash(circ(x, y, 4.6), '#2a2a2e', 1, false)}${wash(circ(x, y, 1.8), '#c8c8c8', 1, false)}`).join('')}
+    ${blot('M52 158Q58 136 100 134H256L304 130Q309 131 304 137L276 168Q264 178 236 178H92Q56 176 52 158z', '#fbfaf5', 0.99)}${blot('M52 160Q60 164 92 164H282L276 168Q264 178 236 178H92Q56 176 52 160z', '#8f9ab0', 0.4)}
+    ${blot('M54 160.4Q120 164 290 154L285 160Q160 169 57 166z', R, 0.95)}${blot('M61 150q7 -10 20 -11l1 9z', '#2c4460', 0.95)}${blot([...Array(19)].map((_, i) => rect(98 + i * 8, 145, 3.8, 5.6)).join(''), '#3f5f80', 0.92)}${ink('M88 140v24h8v-24zM258 140v20h7v-20', 0.6, '#8a8f9a', 0.8)}
+    ${blot('M150 166L226 194h20L204 163z', '#c4cad6', 0.99)}${ink('M150 166L226 194', 1, '#ffffff', 0.8)}${blot('M150 176q0 -8 10 -8h22q5 7 0 15h-22q-10 0 -10 -7z', '#e8ebf0', 0.99)}${wash(ell(152, 175.6, 3.4, 7), '#2f3644', 1, false)}
+    ${oiseaux([[196, 62], [208, 56, 0.8]])}
+  `);
+}
+export const VOYAGE_DESSINS = { aeroport };
+export const LANGUES_DESSINS = { fr: paris, en: londres, es: moulins, de: chateau };
+
 // Les unités de la série et leur ville (voir CITIES dans js/views/carte.js)
 export const VILLES_DESSINS = {
   tons: pekin, saluer: tianjin, presenter: nankin, compter: suzhou, famille: shanghai, temps: hangzhou,
