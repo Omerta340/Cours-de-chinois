@@ -1748,7 +1748,6 @@ export default {
   "Mon kit de survie": "Mi kit de supervivencia",
   "{k} / {n} phrases connues": "{k} / {n} frases sabidas",
   "Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.": "Para cada frase: escúchala, enséñala en grande a tu interlocutor y márcala cuando te la sepas.",
-  "Toutes les situations": "Todas las situaciones",
   "S’entraîner sur ces phrases": "Practicar estas frases",
   "Montrer": "Mostrar",
   "✓ Je la sais": "✓ Me la sé",
@@ -4342,4 +4341,8 @@ export default {
   "Prochaine fête": "Próxima fiesta",
   "Un chapitre de plus à chaque unité terminée": "Un capítulo más con cada unidad terminada",
   "{k} / {n} histoires débloquées": "{k} / {n} historias desbloqueadas",
+  "Ma liste": "Mi lista",
+  "Ma santé": "Mi salud",
+  "Mon hôtel": "Mi hotel",
+  "Prêt": "Listo",
 };

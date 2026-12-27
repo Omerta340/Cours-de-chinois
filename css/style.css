@@ -2140,7 +2140,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .voyage-card .lesson-meta { flex: 1; min-width: 0; }
 .voyage-ic { font-size: 38px; flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--accent-soft); }
 .voyage-card .go { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); flex: none; }
-.voy-seg { margin: 10px 0 14px; }
 .voy-count { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
 .voy-count-big { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 20px; background: var(--accent); color: #fff; font-size: 40px; }
 .voy-count-big b { font-size: 22px; font-weight: 800; }
@@ -2164,9 +2163,6 @@ svg.lock-ic { width: 1em; height: 1em; vertical-align: -0.12em; }
 .voy-sit { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); text-align: left; color: var(--ink); }
 .voy-sit-ic { font-size: 34px; }
 .voy-sit-head { display: grid; gap: 8px; margin-bottom: 12px; }
-.voy-sit-head h3 { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
-.voy-sit-head h3 svg.art { font-size: 30px; }
-.voy-sit-head .link { justify-self: start; display: inline-flex; align-items: center; gap: 4px; }
 .voy-phrases { display: grid; gap: 10px; }
 .voy-phrase { display: grid; gap: 10px; }
 .voy-phrase.known { border: 2px solid color-mix(in srgb, var(--ok) 50%, transparent); }
@@ -5227,6 +5223,9 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .lieu-foire { aspect-ratio: 390 / 820; grid-template-columns: repeat(2, 1fr); padding-top: 17.95%; background-image: url(../art/lieux/foire.webp); }
 .lieu-palais { position: relative; aspect-ratio: 390 / 686; padding-top: 6.67%; background-image: url(../art/lieux/palais.webp); }
 .lieu-palais .porte { grid-column: 1 / -1; }
+.lieu-valise { grid-template: 182fr 146fr 164fr / repeat(6, 1fr); aspect-ratio: 390 / 492; padding: 0 5%; background-image: url(../art/lieux/valise.webp); }
+.lieu-valise button { grid-column: span 2; } .lieu-valise button:is(:nth-of-type(-n + 2), :nth-of-type(n + 6)) { grid-column: span 3; } .lieu-valise button:nth-of-type(-n + 2) { padding-bottom: 14px; } .lieu-valise button:nth-of-type(n + 6) { padding-bottom: 8.5%; }
+.voy-pret { display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ok); color: #fff; font: 800 11px/1 sans-serif; vertical-align: 1px; }
 .lieu-restaurant { position: relative; aspect-ratio: 390 / 340; overflow: hidden; background-image: url(../art/lieux/restaurant.webp); }
 .lieu-boutique { position: relative; aspect-ratio: 390 / 494; grid-template-columns: repeat(4, 1fr); padding-top: 64.1%; background-image: url(../art/lieux/boutique.webp); }
 .lieu-boutique button { padding: 0 2px 5px; } .lieu-boutique .lieu-nom { font-size: 12.5px; padding: 2px 5px; }

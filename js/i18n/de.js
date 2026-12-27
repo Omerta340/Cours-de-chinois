@@ -1748,7 +1748,6 @@ export default {
   "Mon kit de survie": "Mein Überlebenspaket",
   "{k} / {n} phrases connues": "{k} / {n} Sätze gelernt",
   "Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.": "Für jeden Satz: Hör ihn dir an, zeig ihn deinem Gegenüber groß und hake ihn ab, wenn du ihn kannst.",
-  "Toutes les situations": "Alle Situationen",
   "S’entraîner sur ces phrases": "Diese Sätze üben",
   "Montrer": "Zeigen",
   "✓ Je la sais": "✓ Kann ich",
@@ -4342,4 +4341,8 @@ export default {
   "Prochaine fête": "Nächstes Fest",
   "Un chapitre de plus à chaque unité terminée": "Ein Kapitel mehr mit jeder fertigen Einheit",
   "{k} / {n} histoires débloquées": "{k} / {n} Geschichten freigeschaltet",
+  "Ma liste": "Meine Liste",
+  "Ma santé": "Meine Gesundheit",
+  "Mon hôtel": "Mein Hotel",
+  "Prêt": "Fertig",
 };

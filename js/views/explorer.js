@@ -299,7 +299,7 @@ const ROUTES = {
   histoires() { go('histoires'); state.story = null; state.lectSec = ''; },
   dialogues() { go('histoires'); state.story = null; state.lectSec = 'dialogues'; },
   fiches() { go('fiches'); state.fiche = null; },
-  voyage() { go('voyage'); state.voyage = { sec: 'prep', sit: null, quiz: null }; },
+  voyage() { go('voyage'); state.voyage = { sec: '', sit: null, quiz: null }; },
   phrases() { go('voyage'); state.voyage = { sec: 'phrases', sit: null, quiz: null }; },
   hsk() { page('quiz', 'hskp', true); state.quizSec = 'examens'; },
   minijeux() { go('quiz'); state.quizSec = 'jeux'; state.game = null; state.quiz.session = null; },

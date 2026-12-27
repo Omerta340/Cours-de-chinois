@@ -1748,7 +1748,6 @@ export default {
   "Mon kit de survie": "My survival kit",
   "{k} / {n} phrases connues": "{k} / {n} phrases known",
   "Pour chaque phrase : écoutez-la, montrez-la en grand à votre interlocuteur, et cochez-la quand vous la savez.": "For each phrase: listen to it, show it big to the person you’re talking to, and tick it when you know it.",
-  "Toutes les situations": "All situations",
   "S’entraîner sur ces phrases": "Practise these phrases",
   "Montrer": "Show",
   "✓ Je la sais": "✓ I know it",
@@ -4342,4 +4341,8 @@ export default {
   "Prochaine fête": "Next festival",
   "Un chapitre de plus à chaque unité terminée": "One more chapter with each unit you finish",
   "{k} / {n} histoires débloquées": "{k} / {n} stories unlocked",
+  "Ma liste": "My list",
+  "Ma santé": "My health",
+  "Mon hôtel": "My hotel",
+  "Prêt": "Ready",
 };

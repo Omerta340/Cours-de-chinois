@@ -10,6 +10,7 @@ import { SANTE_TITRE, SANTE_INTRO, ALLERGIES, MALADIES, TRAITEMENTS, ENCEINTE, G
   phraseAllergie, phraseMaladie, phraseTraitement, phraseSang } from '../sante.js';
 import { tx } from '../i18n.js';
 import { listenHTML, listenSource } from '../ecoute.js';
+import { endroit } from './explorer.js';
 
 // Écoute seule : les phrases d'une situation, l'une après l'autre
 listenSource('voyage', id => { const s = SITUATIONS.find(x => x.id === id); return { texts: (s?.phrases || []).map(p => p[0]), row: (s?.phrases || []).map((_, i) => i), rows: '.voy-phrase' }; });
@@ -63,9 +64,8 @@ document.addEventListener('input', e => {
   other.value = x >= 0 ? fmtMoney(id === 'money-eur' ? x * data.taux : x / data.taux) : '';
 });
 
-function prepHTML() {
+function billetHTML() {
   const n = daysLeft();
-  const done = checkedCount();
   return `
     <div class="card voy-count">
       <div class="voy-count-big">${n === null ? art('avion') : n > 0 ? `<b>${tx('J-{n}', { n })}</b>` : art('avion')}</div>
@@ -77,8 +77,10 @@ function prepHTML() {
           <button class="btn small" data-act="voy-date">${tx('Enregistrer')}</button>
         </div>
       </div>
-    </div>
+    </div>`;
+}
 
+const adresseHTML = () => `
     <div class="card voy-hotel">
       <p class="eyebrow">${tx('L’adresse de mon hôtel')}</p>
       ${data.hotel ? `<p class="hz voy-hotel-addr">${esc(data.hotel)}</p>
@@ -86,12 +88,12 @@ function prepHTML() {
       <p class="small muted">${tx('Copiez-la en chinois depuis votre réservation : l’app l’affichera en grand, avec « emmenez-moi à cette adresse ».')}</p>
       <textarea class="text-input" id="voy-hotel" rows="2" placeholder="例如：北京市东城区王府井大街 1 号" aria-label="${tx('Adresse de l’hôtel en chinois')}">${esc(data.hotel)}</textarea>
       <button class="btn ghost small" data-act="voy-hotel">${tx('Enregistrer l’adresse')}</button>
-    </div>
+    </div>`;
 
-    ${santeCardHTML()}
-    ${packHTML()}
-
-    <h3 class="section-title">${tx('Ma liste de préparation')} <span class="muted small">${done} / ${ITEMS.length}</span></h3>
+function listeHTML() {
+  const done = checkedCount();
+  return `
+    <p class="small muted">${done} / ${ITEMS.length}</p>
     <div class="bar voy-bar"><i style="width:${Math.round(done / ITEMS.length * 100)}%"></i></div>
     ${CHECKLIST.map(c => `
       <div class="card voy-list">
@@ -253,11 +255,17 @@ function sitsHTML() {
     }).join('')}</div>`;
 }
 
+// Le haut d'une page : son retour (repris par la barre du haut) remonte d'un niveau
+const teteHTML = (petit, titre) => `
+    <div class="lesson-head">
+      <button class="ghost-x" data-act="voy-retour" aria-label="${tx('Retour')}">${icon('back')}</button>
+      <div><small class="muted">${petit}</small><h2>${titre}</h2></div>
+    </div>`;
+
 function sitHTML(s) {
   return `
+    ${teteHTML(tx('Phrases de survie'), `${art(s.art)} ${esc(s.title)} <span class="hz-inline">${hz(s.zh)}</span>`)}
     <div class="voy-sit-head">
-      <button class="link" data-act="voy-sec" data-sec="phrases">${icon('back')} ${tx('Toutes les situations')}</button>
-      <h3>${art(s.art)} ${esc(s.title)} <span class="hz-inline">${hz(s.zh)}</span></h3>
       <button class="btn wide" data-act="voy-quiz" data-id="${s.id}">${icon('play')} ${tx('S’entraîner sur ces phrases')}</button>
       ${listenHTML(`voyage:${s.id}`, tx('Écouter toutes les phrases'))}
     </div>
@@ -319,21 +327,31 @@ function quizHTML(q) {
 
 /* ---------- Vue ---------- */
 
-// Page « Voyage » (onglet Découvrir)
+// Les objets de la valise (tools/hd/lieux.js), dans l'ordre du dessin : [partie, nom sur l'étiquette, titre de la page, contenu, ce qui est prêt ou où on en est]
+const OBJETS = [
+  ['billet', tx('Mon départ'), tx('Mon départ'), billetHTML, () => { const n = daysLeft(); return n > 0 ? tx('J-{n}', { n }) : n !== null; }],
+  ['adresse', tx('Mon hôtel'), tx('L’adresse de mon hôtel'), adresseHTML, () => !!data.hotel],
+  ['sante', tx('Ma santé'), tx('Ma carte santé et urgences'), santeCardHTML, santeFilled],
+  ['argent', tx('Argent#monnaie'), tx('Argent#monnaie'), moneyHTML, () => false],
+  ['horsligne', tx('Hors ligne'), tx('Hors ligne pour le voyage'), packHTML, () => !!data.check.horsligne],
+  ['phrases', tx('Phrases de survie'), tx('Phrases de survie'), sitsHTML, () => `${knownCount()} / ${ALL.length}`],
+  ['liste', tx('Ma liste'), tx('Ma liste de préparation'), listeHTML, () => `${checkedCount()} / ${ITEMS.length}`],
+];
+const valiseHTML = () => `
+    <p class="muted">${advice(daysLeft())}</p>
+    <div class="lieu lieu-valise">${OBJETS.map(([sec, nom, , , etat]) => {
+      const e = etat();
+      return endroit('', `data-act="voy-sec" data-sec="${sec}"`, `${esc(nom)}${e === true ? ` <i class="voy-pret" role="img" aria-label="${tx('Prêt')}">✓</i>` : ''}`, e === true ? '' : e);
+    }).join('')}</div>`;
+
+// Page « Voyage » (onglet Découvrir) : la valise ouverte, et la partie de chaque objet
 export function viewVoyage() {
-  if (!state.voyage) state.voyage = { sec: 'prep', sit: null, quiz: null };
-  const v = state.voyage;
-  const seg = `<div class="seg voy-seg">
-    <button class="${v.sec === 'prep' ? 'on' : ''}" data-act="voy-sec" data-sec="prep">${tx('Préparation')}</button>
-    <button class="${v.sec === 'argent' ? 'on' : ''}" data-act="voy-sec" data-sec="argent">${tx('Argent#monnaie')}</button>
-    <button class="${v.sec === 'phrases' ? 'on' : ''}" data-act="voy-sec" data-sec="phrases">${tx('Phrases de survie')}</button>
-  </div>`;
-  let body;
-  if (v.quiz) body = quizHTML(v.quiz);
-  else if (v.sec === 'phrases') body = v.sit ? sitHTML(sitOf(v.sit)) : sitsHTML();
-  else if (v.sec === 'argent') body = moneyHTML();
-  else body = prepHTML();
-  return `${v.quiz ? '' : seg}${body}`;
+  const v = state.voyage ||= { sec: '', sit: null, quiz: null };
+  if (v.quiz) return quizHTML(v.quiz);
+  if (v.sit) return sitHTML(sitOf(v.sit));
+  const objet = OBJETS.find(o => o[0] === v.sec);
+  if (!objet) return valiseHTML();
+  return teteHTML(tx('Préparer mon voyage'), objet[2]) + objet[3]();
 }
 
 /* ---------- Actions ---------- */
@@ -383,8 +401,8 @@ export const voyageActions = {
     openSheet(santeShowHTML());
     rerender();
   },
-  'voy-open'(el) { goVoyage({ sec: el.dataset.sec || 'prep', sit: null, quiz: null }); },
   'voy-sec'(el) { state.voyage = { sec: el.dataset.sec, sit: null, quiz: null }; rerender(false); window.scrollTo(0, 0); },
+  'voy-retour'() { goVoyage({ sec: state.voyage.sit ? 'phrases' : '', sit: null, quiz: null }); },
   'voy-sit'(el) { goVoyage({ sec: 'phrases', sit: el.dataset.id, quiz: null }); },
   'voy-date'() {
     data.date = $('#voy-date')?.value || '';
