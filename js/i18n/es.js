@@ -2933,7 +2933,7 @@ export default {
   "C’est seulement avec des efforts qu’on apprend bien.": "Solo con esfuerzo se aprende bien.",
   "Et mon dictionnaire ? Qui l’a pris ?": "¿Y mi diccionario? ¿Quién se lo ha llevado?",
   "Désolée, je l’ai mis dans mon sac.": "Perdona, lo he puesto en mi bolso.",
-  "En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 160 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.": "En China, la conexión a la app puede ser lenta o estar filtrada. Descarga una vez todos los sonidos y trazos de los caracteres (unos 160 MB, mejor por wifi): después todo funcionará sin Internet.",
+  "En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 180 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.": "En China, la conexión a la app puede ser lenta o estar filtrada. Descarga una vez todos los sonidos y trazos de los caracteres (unos 180 MB, mejor por wifi): después todo funcionará sin Internet.",
   "Terminer les 16 unités de la route": "Terminar las 16 unidades de la ruta",
   "Unités 2 à 16 et des phrases · 30 questions": "Unidades 2 a 16 y frases · 30 preguntas",
   "Unités 2 à 16 · 30 questions": "Unidades 2 a 16 · 30 preguntas",

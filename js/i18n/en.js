@@ -2933,7 +2933,7 @@ export default {
   "C’est seulement avec des efforts qu’on apprend bien.": "Only with effort can you learn well.",
   "Et mon dictionnaire ? Qui l’a pris ?": "And my dictionary? Who took it?",
   "Désolée, je l’ai mis dans mon sac.": "Sorry, I put it in my bag.",
-  "En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 160 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.": "In China, the connection to the app can be slow or filtered. Download all the sounds and character strokes once (about 160 MB, preferably over Wi-Fi): everything will then work without Internet.",
+  "En Chine, la connexion à l’app peut être lente ou filtrée. Téléchargez une fois tous les sons et les tracés des caractères (environ 180 Mo, de préférence en Wi-Fi) : tout marchera ensuite sans Internet.": "In China, the connection to the app can be slow or filtered. Download all the sounds and character strokes once (about 180 MB, preferably over Wi-Fi): everything will then work without Internet.",
   "Terminer les 16 unités de la route": "Finish the 16 units of the route",
   "Unités 2 à 16 et des phrases · 30 questions": "Units 2 to 16 and sentences · 30 questions",
   "Unités 2 à 16 · 30 questions": "Units 2 to 16 · 30 questions",
