@@ -1543,7 +1543,7 @@ export default {
   "Installer sur l’iPhone": "Auf dem iPhone installieren",
   "Dans Safari : Partager › « Sur l’écran d’accueil »": "In Safari: Teilen › „Zum Home-Bildschirm“",
   "Crédits": "Danksagungen",
-  "Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).": "Aufnahmen: Yue Tan und Chen Wang, freies Projekt audio-cmn (CC BY-SA). Natürliche Stimme der Sätze: Kokoro von hexgrad (Apache 2.0). Strichfolgen: Hanzi Writer (MIT) und Make Me a Hanzi (Arphic-Lizenz).",
+  "Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases et des mots : Qwen3-TTS, de Qwen, et Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).": "Aufnahmen: Yue Tan und Chen Wang, freies Projekt audio-cmn (CC BY-SA). Natürliche Stimme der Sätze und Wörter: Qwen3-TTS von Qwen und Kokoro von hexgrad (Apache 2.0). Strichfolgen: Hanzi Writer (MIT) und Make Me a Hanzi (Arphic-Lizenz).",
   "Catégories de réglages": "Einstellungskategorien",
   "Retour aux réglages": "Zurück zu den Einstellungen",
   "Tout effacer ? Votre progression, votre profil et vos réglages seront supprimés de cet iPhone.": "Alles löschen? Dein Fortschritt, dein Profil und deine Einstellungen werden von diesem iPhone gelöscht.",

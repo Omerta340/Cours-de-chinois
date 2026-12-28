@@ -179,7 +179,7 @@ const CATS = [
       + (window.installation ? row('envoyer', tx('Installer l’app'), tx('Une icône sur votre écran d’accueil, et l’app en plein écran.'), installButton())
         : /Android/.test(navigator.userAgent) ? row('envoyer', tx('Installer l’app'), tx('Dans le menu ⋮ du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil »'), '')
         : row('envoyer', tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), ''))
-      + row('rouleau', tx('Crédits'), tx('Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases : Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).') + ' ' + tx('Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).'), ''),
+      + row('rouleau', tx('Crédits'), tx('Enregistrements : Yue Tan et Chen Wang, projet libre audio-cmn (CC BY-SA). Voix naturelle des phrases et des mots : Qwen3-TTS, de Qwen, et Kokoro, de hexgrad (Apache 2.0). Tracés des caractères : Hanzi Writer (MIT) et Make Me a Hanzi (licence Arphic).') + ' ' + tx('Musique, notes retouchées : guzheng de Pufermufin (CC0), erhu de Zehao Wang et Jingru Li (CC BY 4.0), dizi de Hsien Han Ng, Yi Xian Tan, Teck Seng Ng et Jer-Ming Chen (CC BY 4.0) ; autres instruments : Fluid R3, © 2000-2008 Frank Wen (MIT).'), ''),
   },
 ];
 
