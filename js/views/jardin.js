@@ -8,7 +8,7 @@ import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
 import { meteoVivante } from '../particules.js';
-import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, overlay, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
+import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, voile, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { incruste } from '../hd.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
@@ -351,12 +351,14 @@ let pos = load('gardenPos', {});
 const dayOf = k => { const [id, n] = k.split('~'); return n ? copies[id]?.[n - 2] : planted[id]; };
 const pousse = k => (plante(baseOf(k)) && dayOf(k) ? Math.min(1, 0.8 + 0.2 * Math.max(0, today() - dayOf(k)) / 30) : 1);
 // Ce qui amène un exemplaire en (x, y), à l'échelle de la perspective et de sa pousse
-const moveT = (k, x, y, g = pousse(k)) => { const id = baseOf(k), [ox, oy] = anchorOf(id); const s = +((kindOf(id) === 'ciel' ? 1 : depth(y) / depth(oy)) * g).toFixed(2); return `translate(${f2(x)} ${f2(y)}) scale(${s}) translate(${-ox} ${-oy})`; };
+const taille = (k, y, g = pousse(k)) => { const id = baseOf(k); return +((kindOf(id) === 'ciel' ? 1 : depth(y) / depth(anchorOf(id)[1])) * g).toFixed(2); };
+const moveT = (k, x, y, g) => { const [ox, oy] = anchorOf(baseOf(k)); return `translate(${f2(x)} ${f2(y)}) scale(${taille(k, y, g)}) translate(${-ox} ${-oy})`; };
 // La place d'un exemplaire : sa profondeur (pour l'ordre de dessin) et sa transformation (chez un ami : sans la pousse)
 function placed(k, P = pos) {
   const key = k === 'the' ? 'table' : k, [ox, oy] = anchorOf(baseOf(key)), g = P === pos ? pousse(key) : 1;
   const [nx, ny] = P[key] || [ox, oy];
-  return { y: ny + (k === 'the' ? 0.1 : 0), t: P[key] || g !== 1 ? moveT(key, nx, ny, g) : '' };
+  const t = P[key] || g !== 1 ? moveT(key, nx, ny, g) : '', s = t ? taille(key, ny, g) : 1;
+  return { y: ny + (k === 'the' ? 0.1 : 0), t, pt: (x, y) => [nx + (x - ox) * s, ny + (y - oy) * s, s] }; // pt : où tombe un point du dessin
 }
 const wrapT = (t, body) => (t ? `<g transform="${t}">${body}</g>` : body);
 
@@ -415,6 +417,9 @@ function gardenSVG(band = false, view = null) {
   const dec = decorLayer(own ? curDecor() : DECORS[view.decor] ? view.decor : 'lettre', season, time);
   // Lueurs des lumières, posées au-dessus de la teinte du soir et de la nuit (elles suivent leur élément)
   const lights = lit ? ORDER.filter(id => ITEMS[id].lights).flatMap(id => keys(id).map(key => { const { x, y, k = 1, lights: pts } = ITEMS[id]; return wrapT(placed(key, P).t, pts.map(([lx, ly, r]) => glow(f2(x + lx * k), f2(y + ly * k), f2(r * k))).join('')); })).join('') : '';
+  // Ce que chaque lampe éclaire la nuit : l'air autour d'elle, et le sol à son pied
+  const lampes = !lit ? [] : [...ORDER.filter(id => ITEMS[id].lights).flatMap(id => keys(id).flatMap(key => { const { x, y, k = 1, lights: pts } = ITEMS[id], { pt } = placed(key, P), pied = pt(...anchorOf(id)); return pts.flatMap(([lx, ly, r]) => { const [X, Y, s] = pt(x + lx * k, y + ly * k), R = r * k * s; return [[X, Y, R * 4.4, 0.9], [X, pied[1] + 4, R * 5.4, 0.72, 0.34]]; }); })),
+    ...[...(dec?.glows || []), ...(deco?.glows || [])].map(([x, y, r]) => [x, y, r * 2, 0.8])];
   return `
   <svg class="garden-svg" data-heure="${time}" data-meteo="${weather}" data-saison="${season}" viewBox="${band ? `0 0 ${W} ${H}` : `0 ${Y0} ${W} ${Y1 - Y0}`}" role="img" aria-label="${tx('Le jardin du lettré, {moment}, en {saison}', { moment: TIME_FR[time], saison: SEASON_FR[season] })}">
     ${band ? '' : cielHaut(time)}${sky(time)}${items('arcenciel')}${far(season, dec)}${brumeLoin(time)}${hills(season)}${brumeLoin(time, 0.45)}${flying}
@@ -422,7 +427,7 @@ function gardenSVG(band = false, view = null) {
     <g clip-path="url(#gv-bassin)"${own && hasIt('carpes') && season !== 'hiver' ? ' data-act="garden-nourrir"' : ''}>${hasIt('pont') ? pontReflet() : ''}${reflets(time)}<g opacity=".5" pointer-events="none" aria-hidden="true">${refletsEtang}</g>${scintille(time, weather)}${items('carpes')}${own && dueWords().length ? surCarpes(BULLES) : ''}</g>
     ${season !== 'hiver' ? surCarpes(sautCarpe()) : ''}${vapeurs(season, time, weather)}${flaques}
     ${items('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, band ? 239 : Y1 - 12)}
-    ${band ? overlay(time) + lumiere(time) : overlay(time, Y0, Y1 - Y0) + lumiere(time, Y0, Y1 - Y0)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
+    ${band ? lumiere(time) + voile(time, lampes) : lumiere(time, Y0, Y1 - Y0) + voile(time, lampes, W, Y0, Y1 - Y0)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time, Y0, Y1 - Y0)}${meteo(time, weather, undefined, Y0, Y1 - Y0)}</g>${own ? editGrid() : ''}`}
   </svg>`;
 }

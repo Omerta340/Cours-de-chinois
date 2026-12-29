@@ -3,7 +3,7 @@ import { alea, borne, lisse, bruit, fbm, mele, css, rampe, toile, pixels, calque
 import { TUILES, gamme, bois, mur, blocs, toit, croisee, baguette } from './batis.js';
 import { FEUILLES } from './fonds.js';
 import { CADRES } from '../../js/hd.js';
-import { cadreMaison } from '../../js/village-dessins.js';
+import { cadreMaison, QUAI, EAU } from '../../js/village-dessins.js';
 
 export const LAQUE = gamme([201, 52, 39]), BOIS = gamme([140, 90, 52]), DORE = ['#8a5410', '#c98a1e', '#f0bd3c', '#ffe08a', '#fff6d0'], PAVE = ['#4f473d', '#8a7d6a', '#b9aa90', '#ddd0b6', '#f7eedb'], GRANIT = ['#5f656b', '#8b9196', '#b4b9bb', '#d8dbda', '#f4f5f2'];
 export const sol = (g, w) => calque2(g, [-w - 14, -7, 2 * w + 28, 16], c => { c.fillStyle = 'rgba(28,24,20,.42)'; c.beginPath(); c.ellipse(3, 1.4, w + 4, 3.4, 0, 0, 7); c.fill(); }, 1.3);
@@ -15,18 +15,6 @@ export const porte = (g, x, y, w, h, cs) => { trou(g, c => c.rect(x, y, w, h)); 
 // Bandes de papier rouge du Nouvel An, de part et d'autre de la porte
 export const bandes = (g, x, y, h) => { for (const X of [-x, x]) { g.fillStyle = 'rgba(30,14,8,.3)'; g.fillRect(X - 2, y + 0.6, 4.6, h); mur(g, X - 2.2, y, 4.4, h, '#d3352a', { seed: 3, ombre: 1, sale: 0.3 }); const r = alea(7); for (let i = 0; i < 5; i++) { const Y = y + 3 + i * (h - 5) / 5; g.strokeStyle = css('#2a1410', 0.85); g.lineWidth = 0.45; g.beginPath(); for (let k = 0; k < 4; k++) { const a = X - 1.2 + r() * 2.4, b = Y + r() * 2.6; g.moveTo(a, b); g.lineTo(a + (r() - 0.5) * 2, b + (r() - 0.3) * 1.8); } g.stroke(); } } };
 
-export function maison(o, id, snow) {
-  const { w, h, wall = '#fff6e6', pillar = '#c7302a', roof = ['#4a5d7c', '#2f3f5a'], wood = '#8a4b2a', windows = true, roofH = 24 } = o, hw = w / 2;
-  const g = toile(cadreMaison(w, h, roofH), 6), P = gamme(pillar), B = gamme(wood), s = id.charCodeAt(0) + id.length;
-  sol(g, hw + 4);
-  mur(g, -hw, -h, w, h, wall, { seed: s, ombre: 12, sale: 0.8 }); blocs(g, -hw, -13, w, 8, { bl: 10, as: 2, cs: GRANIT, seed: 4 }); blocs(g, -hw - 3, -6, w + 6, 6.6, { bl: 17, cs: PAVE, seed: 7 });
-  porte(g, -14, -48, 28, 42.4, B); if (windows) for (const x of [-hw + 10, hw - 34]) croisee(g, x + 1, -46, 22, 23, B, s % 2); if (windows) bandes(g, 19.2 - (w < 98 ? 0.6 : 0), -47, 27);
-  for (const x of [-hw + 3, hw - 3]) pilier(g, x, -h, -5.4, 6, P);
-  frise(g, -hw, hw, -h + 1.4, 6, gamme(mele(pillar, '#20405e', 0.55)));
-  const R = roof[0] === '#4a5d7c' || roof[0] === '#5d6b80' ? TUILES.ardoise : roof[0] === '#2a8f86' ? TUILES.jade : roof[0] === '#c7302a' ? TUILES.rouge : gamme(roof[0]);
-  toit(g, { y: -h + 2, w: hw + 13, r: hw * 0.72, h: roofH, cs: R, neige: snow, l: 5.4, seed: s, pas: 3 });
-  return g.canvas;
-}
 const PROPRES = {
   yinhang(g, snow) {
     sol(g, 60); const P = ['#6f6654', '#a2977f', '#d3c9b2', '#f0e9d8', '#fffdf4'];
@@ -83,25 +71,127 @@ export function etal() {
 }
 
 /* ---------- La rue : mur aux tuiles grises, trottoir, pavés qui grandissent vers nous, bordure, trottoir d'en face ---------- */
+/* ---------- Le quai : portes de lune dans le mur, pont, marches, nénuphars, barques ---------- */
+const PONTS = [404, 1328], MARCHES = [120, 850, 1560], LOTUS = [[250, 338], [640, 346], [1030, 334], [1480, 344]];
+const ANNEAU = ['#4a525b', '#6f7a85', '#98a3ac', '#c3cbcf', '#e8ecec'];
+// Une porte ronde (月门) : le jardin derrière, l'anneau de briques grises
+function portelune(g, x, y, snow) {
+  g.save(); g.beginPath(); g.arc(x, y, 12.4, 0, 7); g.clip();
+  const k = g.createLinearGradient(0, y - 13, 0, y + 13); for (const [t, c] of snow ? [[0, '#c9dbe8'], [0.6, '#e6eff5'], [1, '#ffffff']] : [[0, '#d9ecd6'], [0.55, '#9cc48a'], [1, '#6f9a56']]) k.addColorStop(t, c); g.fillStyle = k; g.fillRect(x - 14, y - 14, 28, 28);
+  g.fillStyle = snow ? '#dfe7ee' : '#d8c9a4'; g.beginPath(); g.moveTo(x - 6, y + 13); g.quadraticCurveTo(x + 5, y + 7, x - 1, y + 3); g.lineTo(x + 1, y + 3); g.quadraticCurveTo(x + 9, y + 7, x + 6, y + 13); g.fill();
+  const r = alea(x); for (let i = 0; i < 5; i++) { const X = x - 9 + i * 4.4 + r(); g.strokeStyle = snow ? '#8fa79a' : '#4d8a45'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(X, y + 5); g.lineTo(X + r() * 2 - 1, y - 13); g.stroke(); for (let j = 0; j < 7; j++) feuille(g, X + (r() - 0.5) * 5, y - 12 + j * 2.2, r() * 3, 3, 0.8, snow ? '#f4f8fb' : rampe(['#2f6a33', '#6fa342', '#b9d66a'], r())); }
+  g.fillStyle = 'rgba(20,24,28,.28)'; g.fillRect(x - 13, y - 13, 26, 5); g.restore();
+  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; g.save(); g.translate(x + Math.cos(a) * 13.6, y + Math.sin(a) * 13.6); g.rotate(a); g.fillStyle = css(rampe(ANNEAU, 0.35 + 0.4 * r2(i) - 0.25 * Math.sin(a))); g.fillRect(-1.5, -1.5, 3, 3); g.restore(); }
+}
+const r2 = i => (Math.sin(i * 91.7) * 43758.5) % 1 * 0.5 + 0.5;
+// Un pont en arche sous la rue : l'eau d'un petit canal passe dessous ; son reflet ferme le cercle
+function pont(g, x, snow) {
+  const R = 24, w = 54;
+  g.save(); g.beginPath(); g.rect(x - w - 6, 240, 2 * w + 12, 120); g.clip();
+  blocs(g, x - 34, QUAI - 1, 68, EAU - QUAI + 1, { cs: GRANIT, bl: 13, as: 4, seed: 6 });
+  const k = g.createLinearGradient(0, EAU - R, 0, EAU + R * 0.8); for (const [t, c] of [[0, '#101a1c'], [0.45, '#2c4442'], [0.56, '#7fb0a0'], [0.62, '#2f5f5c'], [1, '#123336']]) k.addColorStop(t, c);
+  g.fillStyle = k; g.beginPath(); g.arc(x, EAU, R, Math.PI, 0); g.ellipse(x, EAU, R, R * 0.8, 0, 0, Math.PI); g.fill();
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (1 + i / 14); g.save(); g.translate(x + Math.cos(a) * (R + 2), EAU + Math.sin(a) * (R + 2)); g.rotate(a); g.fillStyle = css(rampe(GRANIT, 0.5 + 0.35 * r2(i + x) - 0.2 * Math.cos(a))); g.fillRect(-2.4, -2.5, 4.8, 5); g.strokeStyle = 'rgba(30,34,38,.5)'; g.lineWidth = 0.4; g.strokeRect(-2.4, -2.5, 4.8, 5); g.restore(); }
+  g.fillStyle = 'rgba(8,16,18,.3)'; g.beginPath(); g.arc(x, EAU, R, Math.PI, 0); g.arc(x, EAU + 3, R, 0, Math.PI, true); g.fill();
+  // la balustrade : dalles sculptées entre des poteaux à tête de lotus
+  for (let i = 0; i < 4; i++) { const X = x - w + i * w / 2; blocs(g, X + 2, QUAI - 12.4, w / 2 - 3, 10.6, { cs: GRANIT, bl: 60, seed: i + 3 }); g.strokeStyle = 'rgba(60,68,76,.55)'; g.lineWidth = 0.7; g.strokeRect(X + 5, QUAI - 9.6, w / 2 - 9, 5.4); g.fillStyle = 'rgba(70,78,86,.4)'; g.beginPath(); g.ellipse(X + 1 + w / 4, QUAI - 6.9, 4, 1.7, 0, 0, 7); g.fill(); }
+  for (let i = 0; i < 5; i++) { const X = x - w + i * w / 2; bois(g, X - 1.7, QUAI - 15, 3.4, 15, GRANIT, { rond: true, vert: true }); const b = g.createRadialGradient(X - 0.8, QUAI - 17.4, 0.2, X, QUAI - 16.6, 2.8); b.addColorStop(0, '#f7f8f6'); b.addColorStop(1, '#8a9298'); g.fillStyle = snow ? '#fbfdff' : b; g.beginPath(); g.ellipse(X, QUAI - 16.4, 2.1, 2.6, 0, 0, 7); g.fill(); }
+  if (snow) for (let i = 0; i < 4; i++) { g.fillStyle = '#f8fbfe'; g.beginPath(); g.ellipse(x - w + (i + 0.5) * w / 2, QUAI - 12.4, w / 4 - 2.4, 1.6, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+// Des marches taillées dans le quai, qui descendent jusqu'à l'eau
+function marches(g, x, snow) {
+  const n = 5, L = 9, H = (EAU - QUAI + 3) / n;
+  g.fillStyle = 'rgba(24,26,24,.5)'; g.beginPath(); g.moveTo(x, QUAI - 6.4); g.lineTo(x + n * L + 9, QUAI - 6.4); g.lineTo(x + n * L + 9, EAU); g.lineTo(x, EAU); g.fill();
+  for (let i = 0; i < n; i++) { const X = x + i * L, y = QUAI - 5 + i * H; blocs(g, X, y, L + 0.4, EAU - y + 1.6, { cs: GRANIT, bl: 40, seed: i + 4 }); g.fillStyle = `rgba(18,24,22,${0.12 + i * 0.05})`; g.fillRect(X, y + 1.6, L + 0.4, EAU - y); g.fillStyle = snow ? '#f8fbfe' : 'rgba(255,255,246,.5)'; g.fillRect(X, y, L + 0.4, snow ? 1.8 : 0.9); }
+  blocs(g, x + n * L, EAU - 1.4, 14, 3, { cs: GRANIT, bl: 40, seed: 2 }); // le palier au ras de l'eau
+  g.fillStyle = 'rgba(12,40,40,.4)'; g.fillRect(x, EAU + 1.6, n * L + 14, 3);
+}
+// Une touffe de nénuphars, quelques fleurs
+function lotus(g, x, y, seed) {
+  const r = alea(seed), P = Array.from({ length: 11 }, () => [x + (r() + r() - 1) * 52, y + (r() - 0.5) * 18, 5 + r() * 5]).sort((a, b) => a[1] - b[1]);
+  for (const [px, py, k] of P) { g.fillStyle = 'rgba(6,34,34,.4)'; g.beginPath(); g.ellipse(px + 0.8, py + 1.1, k, k * 0.36, 0, 0, 7); g.fill(); const c = g.createRadialGradient(px - k * 0.3, py - k * 0.12, 0, px, py, k); c.addColorStop(0, css(rampe(['#7fb84c', '#b9dc78'], r()))); c.addColorStop(1, css(rampe(['#2f6e3c', '#4b8f45'], r()))); g.fillStyle = c; const a = r() * 6; g.save(); g.translate(px, py); g.scale(1, 0.36); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, k, a + 0.25, a + 6.03); g.fill(); g.strokeStyle = 'rgba(30,80,40,.4)'; g.lineWidth = 0.3; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a + 0.6 + i * 0.7) * k * 0.9, Math.sin(a + 0.6 + i * 0.7) * k * 0.9); g.stroke(); } g.restore(); }
+  for (const i of [2, 7]) { const [px, py] = P[i]; for (let j = 0; j < 9; j++) { const a = -2.8 + j * 0.31; feuille(g, px + Math.cos(a) * 2.2, py - 2.2 + Math.sin(a) * 2, a, 4.6, 2, rampe(['#f58fb4', '#ffc4d8', '#fff0f4'], (j * 0.37) % 1)); } }
+}
+// Une barque à toit de bambou noir (乌篷船), vue de côté ; pied : la ligne d'eau
+export function barque(charge) {
+  const g = toile(CADRES[charge ? 'barque-fruits' : 'barque'], 7), C = ['#1f1712', '#3f2c20', '#6a4a32', '#9a7048', '#d0a673'], n = bruit(4);
+  const coque = 'M-46 -10C-38 -5 -28 -4 0 -4S38 -5 47 -12C44 -2 36 3 24 3.4H-24C-36 3 -43 -2 -46 -10Z';
+  const c0 = toile(g.cadre, g.e); pixels(c0, (x, y) => { const l = Math.floor((y + 12) / 2.6 - 0.004 * x * x / 6), u = ((y + 12) / 2.6 - 0.004 * x * x / 6) - l; return rampe(C, borne(0.52 - 0.03 * (y + 6) + 0.3 * fbm(n, x / 9, y * 1.6 + l * 7, 4) - 0.4 * lisse(0.8, 1, u) + 0.16 * lisse(0.3, 0, u))); });
+  c0.globalCompositeOperation = 'destination-in'; c0.fill(new Path2D(coque)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c0.canvas, 0, 0); g.restore();
+  baguette(g, 'M-46 -10C-38 -5 -28 -4 0 -4S38 -5 47 -12', ['#1f1712', '#4a3324', '#8a6240', '#d0a673', '#f0d8ac'], 1.5);
+  if (charge) { const r = alea(3); for (const [x, c] of [[-30, '#e23c2c'], [-17, '#ff9a2a'], [-4, '#7fb93c'], [9, '#f4d13c'], [22, '#8a4fae']]) { for (let i = 0; i < 12; i++) { const X = x - 4.4 + (i % 5) * 2.1 + r() * 0.6, Y = -11.6 - Math.floor(i / 5) * 1.7, k = g.createRadialGradient(X - 0.4, Y - 0.5, 0.1, X, Y, 1.5); k.addColorStop(0, css(mele(c, '#ffffff', 0.55))); k.addColorStop(1, css(mele(c, '#2a1008', 0.3))); g.fillStyle = k; g.beginPath(); g.arc(X, Y, 1.4, 0, 7); g.fill(); } bois(g, x - 5.8, -11.4, 11.6, 6.6, ['#6b4a1c', '#a5792f', '#d3a853', '#efd08a', '#fff0c4'], { vert: false, seed: x + 40 }); for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(80,48,14,.35)'; g.fillRect(x - 5 + i * 2.3, -11, 0.4, 6); } } return g.canvas; }
+  // Les trois arceaux du toit, tressés
+  for (const [x, w] of [[-17, 17], [15, 17], [-1, 19]]) { const f = `M${x - w} -5C${x - w} -27 ${x + w} -27 ${x + w} -5Z`, t = toile(g.cadre, g.e); pixels(t, (X, Y) => { const a = Math.sin((X + Y) * 2.1) * Math.sin((X - Y) * 2.1), u = (X - x) / w, h = (-5 - Y) / 17; return rampe(['#0f1012', '#25282c', '#474d52', '#7c858a', '#bcc4c6'], borne(0.36 + 0.2 * a + 0.34 * lisse(0.4, 1, h) * (1 - Math.abs(u + 0.25)) - 0.16 * Math.abs(u) + 0.14 * n(X / 2, Y / 2))); }); t.globalCompositeOperation = 'destination-in'; t.fill(new Path2D(f)); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t.canvas, 0, 0); g.restore(); baguette(g, `M${x - w} -5C${x - w} -27 ${x + w} -27 ${x + w} -5`, ['#3a2a18', '#7a5a30', '#b98f52', '#e6c88a', '#fff0c8'], 1.1); }
+  return g.canvas;
+}
+// Les toits du quartier, derrière la rue, qui se perdent dans la brume
+export function toits(snow) {
+  const g = toile(CADRES.toits, 2), r = alea(21), air = snow ? '#dfe9f2' : '#d3e4ea';
+  for (const [rang, base, voile, pas] of [[0, 116, 0.62, 74], [1, 134, 0.36, 88]]) {
+    const c = toile(g.cadre, 2);
+    for (let x = -30 + rang * 40; x < 1760; x += pas * (0.75 + r() * 0.5)) {
+      const w = 24 + r() * 14, y = base - r() * 12, h = 11 + r() * 4, cs = [TUILES.ardoise, TUILES.ardoise, gamme('#7d6a5a')][(r() * 3) | 0];
+      if (r() < 0.3) feuillage(c, Array.from({ length: 6 }, () => [x + w + 8 + (r() - 0.5) * 20, y - 6 + r() * 16, 8 + r() * 4]), { cs: snow ? ['#6f8a86', '#a9bdbb', '#eef4f7'] : FEUILLES.ete, t: 2.4, d: 0.8, seed: x | 0 });
+      mur(c, x - w * 0.8, y, w * 1.6, 160 - y, '#f3efe4', { seed: x | 0, ombre: 6, sale: 0.4 }); for (const d of [-0.42, 0.42]) { c.fillStyle = 'rgba(60,44,36,.75)'; c.fillRect(x + d * w - 2.6, y + 8, 5.2, 6); }
+      toit(c, { x, y: y + 1, w: w + 3, r: w * 0.72, h, cs, neige: snow, l: 3.4, seed: x | 0, pas: 3.4 });
+      if (!rang && r() < 0.16) for (let e = 0; e < 4; e++) { const Y = y - h - 4 - e * 12, W = 13 - e * 2; mur(c, x - W * 0.6, Y - 8, W * 1.2, 12, '#e8d8c0', { seed: e, ombre: 3 }); toit(c, { x, y: Y - 6, w: W + 5, r: W * 0.5, h: 6, cs: TUILES.ardoise, neige: snow, l: 3, seed: e + 4, pas: 3 }); }
+    }
+    c.save(); c.globalCompositeOperation = 'source-atop'; const k = c.createLinearGradient(0, 70, 0, 160); k.addColorStop(0, css(air, voile * 0.8)); k.addColorStop(1, css(air, Math.min(1, voile * 1.5))); c.fillStyle = k; c.fillRect(...g.cadre); c.restore();
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c.canvas, 0, 0); g.restore();
+  }
+  return g.canvas;
+}
+// Les rides de l'eau, posées par-dessus les reflets
+export function rides() {
+  const g = toile(CADRES.rides, 2.5), n = bruit(33), n2 = bruit(8), L = CADRES.rides[2];
+  pixels(g, (x, y) => { const v = y / 70, bord = lisse(0, 14, x) * lisse(L, L - 14, x), a = fbm(n, x / 24, y / (1.5 + 2.2 * v), 4), b = fbm(n2, x / 34, y / (2 + 3 * v), 3); const clair = lisse(0.12, 0.34, a) * 0.5, sombre = lisse(0.1, 0.36, b) * 0.4; return clair > sombre ? [226, 246, 240, clair * bord * lisse(0, 0.1, v)] : [16, 58, 62, sombre * bord]; });
+  return g.canvas;
+}
+
 export function rue(x0, larg, snow) {
   const g = toile([x0, 144, larg, 216], 3), n = bruit(61), n2 = bruit(23), T = (() => { const r = alea(9); return Array.from({ length: 5000 }, () => r()); })();
   g.save(); g.beginPath(); g.rect(x0, 144, larg, 216); g.clip();
   // Le mur du fond, ses fenêtres à claire-voie, le lierre
   for (let x = 0; x < 1732; x += 433) { if (x > x0 + larg || x + 433 < x0) continue; mur(g, x, 154, 433.4, 44, '#f5efe2', { seed: x + 3, ombre: 8 }); }
   blocs(g, x0, 190, larg, 8, { bl: 14, as: 2, cs: GRANIT, seed: 0 });
-  for (let x = 8; x < 1732; x += 132) if (x > x0 - 30 && x < x0 + larg + 30) { const cs = gamme([110, 98, 84]); g.save(); croisee(g, x - 7, 164, 14, 14, cs, 0); g.globalCompositeOperation = 'destination-over'; g.fillStyle = css(snow ? '#a9b8c6' : '#6d8a6a'); g.fillRect(x - 7, 164, 14, 14); g.restore(); }
+  for (let x = 8, i = 0; x < 1732; x += 132, i++) if (x > x0 - 30 && x < x0 + larg + 30) {
+    if (i % 3 === 1) { portelune(g, x, 179, snow); continue; }
+    const cs = gamme([110, 98, 84]); g.save(); croisee(g, x - 7, 164, 14, 14, cs, 0); g.globalCompositeOperation = 'destination-over'; g.fillStyle = css(snow ? '#a9b8c6' : '#6d8a6a'); g.fillRect(x - 7, 164, 14, 14); g.restore();
+  }
   { // tuiles du faîte du mur : un petit toit continu
     const cs = TUILES.ardoise, z = toile([x0, 146, larg, 10], 3);
     pixels(z, (x, y) => { const v = (y - 146) / 9; if (v > 1) return null; const q = x / 3, i = Math.floor(q), t = q - i - 0.5, tube = Math.abs(t) < 0.31, h = T[(i * 57) % 4000]; let k = v < 0.24 ? 0.55 - v + 0.1 * n(x / 3, y) : tube ? 0.6 - 1.3 * t : 0.2; k += (h - 0.5) * 0.2 + 0.12 * fbm(n, x / 9, y / 3, 3) - 0.2 * lisse(0.9, 1, v); let c = rampe(cs, borne(k)); if (snow) c = mele(c, rampe(['#a9bdd6', '#dbe6f2', '#fbfdff'], 0.5 + k * 0.5), lisse(-0.4, -0.1, fbm(n, x / 12, y / 4, 3) - 0.5 * lisse(0.75, 1, v) + 0.1)); return c; });
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(z.canvas, 0, Math.round(2 * 3)); g.restore();
   }
+  // Le canal : la margelle, le mur du quai, l'eau et le reflet du mur
+  const canal = (x, y) => {
+    const G = (v, bas) => rampe(GRANIT, borne(v - bas));
+    if (y < QUAI) { const v = (y - QUAI + 6.4) / 6.4, u = ((x % 74) + 74) % 74; let c = G(0.66 + 0.26 * lisse(0.25, 0, v) - 0.44 * lisse(0.66, 1, v) + 0.2 * fbm(n, x / 3, y / 2, 4) + 0.1 * n(x * 2, y * 2) - (u < 0.5 ? 0.4 : 0), 0); if (snow) c = mele(c, '#fafcff', lisse(0.6, 0.3, v + 0.3 * n2(x / 7, 1)) * 0.95); return c; }
+    const mir = y > EAU, Y = mir ? EAU - (y - EAU) * 1.5 : y; // le mur, et son reflet
+    let m = null;
+    if (Y > QUAI) {
+      const j = Math.floor((Y - QUAI) / 7.25), q = x / 19 + (j % 2) * 0.5 + 0.13 * T[j * 11 + 3], i = Math.floor(q), u = (q - i) * 19, v = Y - QUAI - j * 7.25;
+      let k = 0.42 + (T[(i * 37 + j * 211) % 4000] - 0.5) * 0.34 + 0.26 * fbm(n, x / 3, Y / 2.4, 4) + 0.18 * lisse(1.4, 0, v) - 0.26 * lisse(6, 7.25, v) - (u < 0.45 || v < 0.3 ? 0.4 : 0) - 0.34 * lisse(QUAI + 6, QUAI, Y);
+      m = mele(rampe(PAVE, borne(k)), '#7d8794', 0.42); m = mele(m, '#42603a', lisse(-0.1, 0.4, fbm(n2, x / 15, Y / 9, 4) + 0.55 * lisse(EAU - 14, EAU, Y)) * 0.75); m = mele(m, '#1b2a26', 0.55 * lisse(EAU - 3.4, EAU, Y));
+      if (!mir) return m;
+    }
+    const t = (y - EAU) / (360 - EAU), o = fbm(n, x / 30, y / 3.2, 4), w = fbm(n2, x / 13 + o * 2, y / 1.6, 3);
+    let c = rampe(snow ? ['#24414f', '#4d7484', '#86a9b6', '#bdd3da', '#eaf3f6'] : ['#123c42', '#246866', '#4c9587', '#8dc4ae', '#d8eed8'], borne(0.2 + 0.42 * t + 0.26 * o + 0.1 * w));
+    if (m) c = mele(c, m, 0.5 * lisse(0, 0.3, (Y - QUAI) / 29) * (1 - 0.5 * borne(w + 0.4)));
+    c = mele(c, '#ffffff', lisse(0.26, 0.5, w) * (0.16 + 0.3 * t));
+    c = mele(c, '#e9f4ec', 0.5 * lisse(1.3, 0, y - EAU) * lisse(-0.1, 0.3, n2(x / 6, 2)));
+    if (snow) { const g1 = fbm(n2, x / 40, y / 11, 4) + 0.55 * lisse(0.2, 0, t) + 0.5 * lisse(0.82, 1, t); c = mele(c, rampe(['#a9c6d8', '#dcebf4', '#ffffff'], 0.5 + 0.6 * fbm(n, x / 14, y / 4, 4)), lisse(0.24, 0.3, g1) * 0.94); }
+    return c;
+  };
   const r = alea(12);
   for (let k = 0; k < 9; k++) { const x = 60 + k * 197, A = Array.from({ length: 7 }, (_, i) => [x + (r() - 0.5) * 30, 158 + i * 3.4 + r() * 5, 5 - i * 0.4]); if (x > x0 - 40 && x < x0 + larg + 40) feuillage(g, A, { cs: snow ? ['#38503f', '#5d7a64', '#a5bba9', '#f2f7fb'] : FEUILLES.ete, t: 1.7, d: 0.55, seed: k + 2 }); }
-  // Dalles du trottoir, puis pavés
-  const rangs = [[196, 203, 15, 0], [203, 210, 17, 0], [212, 217, 9, 1], [217, 222.6, 10, 1], [222.6, 229, 11.4, 1], [229, 236, 13, 1], [236, 244, 14.6, 1], [244, 253, 16.6, 1], [253, 263, 18.6, 1], [263, 274.4, 21, 1], [274.4, 287, 23.4, 1], [287, 302, 26.4, 1], [311, 332, 45, 0], [332, 362, 58, 0]];
+  // Dalles du trottoir, puis pavés du quai
+  const rangs = [[196, 203, 15, 0], [203, 210, 17, 0], [212, 217, 9, 1], [217, 222.6, 10, 1], [222.6, 229, 11.4, 1], [229, 236.6, 13, 1], [236.6, 245.4, 14.8, 1], [245.4, 255.6, 17, 1]];
   pixels(g, (x, y) => {
     if (y < 196) return null;
-    if (y >= 210 && y < 212 || y >= 302 && y < 311) { const [a, b, p] = y < 220 ? [210, 212, 40] : [302, 311, 74], v = (y - a) / (b - a), u = ((x % p) + p) % p; let k = 0.62 + 0.3 * lisse(0.25, 0, v) - 0.4 * lisse(0.62, 1, v) + 0.22 * fbm(n, x / 3, y / 2, 4) + 0.1 * n(x * 2, y * 2) - (u < 0.5 ? 0.4 : 0); let c = rampe(GRANIT, borne(k)); if (snow) c = mele(c, '#fafcff', lisse(0.45, 0.2, v + 0.3 * n2(x / 7, 1)) * 0.95); return c; }
+    if (y >= QUAI - 6.4) return canal(x, y);
+    if (y >= 210 && y < 212) { const [a, b, p] = [210, 212, 40], v = (y - a) / (b - a), u = ((x % p) + p) % p; let k = 0.62 + 0.3 * lisse(0.25, 0, v) - 0.4 * lisse(0.62, 1, v) + 0.22 * fbm(n, x / 3, y / 2, 4) + 0.1 * n(x * 2, y * 2) - (u < 0.5 ? 0.4 : 0); let c = rampe(GRANIT, borne(k)); if (snow) c = mele(c, '#fafcff', lisse(0.45, 0.2, v + 0.3 * n2(x / 7, 1)) * 0.95); return c; }
     const j = rangs.findIndex(R => y >= R[0] && y < R[1]); if (j < 0) return null;
     const [a, b, p, pave] = rangs[j], H = b - a, W = p, fuite = pave ? (y - 212) * 0.0 : 0, q = (x + fuite) / W + (j % 2) * 0.5 + 0.08 * T[j * 7], i = Math.floor(q), u = (q - i) * W, v = y - a, h = T[(i * 91 + j * 317) % 4000], d = T[(i * 53 + j * 131 + 9) % 4000];
     const bx = Math.min(u, W - u), by = Math.min(v, H - v) * 1.5, ar = pave ? Math.min(3, H * 0.34) : 0.9; // arrondi des bords
@@ -113,8 +203,11 @@ export function rue(x0, larg, snow) {
     return c;
   });
   // Herbe folle au pied du mur et de la bordure, feuilles et pétales sur les pavés
-  if (!snow) for (let k = 0; k < 620; k++) { const x = r() * 1732, b = r() < 0.62 ? 197 : 311.6, l = r(), t = r(); if (fbm(n2, x / 24, b, 2) < 0.05 || x < x0 - 5 || x > x0 + larg + 5) continue; brin(g, x, b, -1.57 + (l - 0.5) * 1.1, 2 + t * 3.4, 0.8, rampe(['#2f6a33', '#6fa342', '#c3dc7a'], t), l - 0.5); }
-  if (!snow) for (let k = 0; k < 90; k++) { const x = r() * 1732, y = 214 + r() * 142, a = r() * 3, c = r(); if (x > x0 - 4 && x < x0 + larg + 4) feuille(g, x, y, a, 1.6 + (y - 200) / 70, 0.9 + (y - 200) / 150, rampe(['#8a9a3a', '#c9a24a', '#e6c77a'], c), 0.85); }
+  if (!snow) for (let k = 0; k < 620; k++) { const x = r() * 1732, b = r() < 0.62 ? 197 : QUAI, l = r(), t = r(); if (fbm(n2, x / 24, b, 2) < 0.05 || x < x0 - 5 || x > x0 + larg + 5) continue; brin(g, x, b, -1.57 + (l - 0.5) * 1.1, 2 + t * 3.4, 0.8, rampe(['#2f6a33', '#6fa342', '#c3dc7a'], t), l - 0.5); }
+  if (!snow) for (let k = 0; k < 90; k++) { const x = r() * 1732, y = 214 + r() * 38, a = r() * 3, c = r(); if (x > x0 - 4 && x < x0 + larg + 4) feuille(g, x, y, a, 1.6 + (y - 200) / 70, 0.9 + (y - 200) / 150, rampe(['#8a9a3a', '#c9a24a', '#e6c77a'], c), 0.85); }
+  for (const x of PONTS) if (x > x0 - 70 && x < x0 + larg + 70) pont(g, x, snow);
+  for (const x of MARCHES) if (x > x0 - 60 && x < x0 + larg + 60) marches(g, x, snow);
+  if (!snow) for (const [x, y] of LOTUS) if (x > x0 - 60 && x < x0 + larg + 60) lotus(g, x, y, x);
   g.restore();
   return g.canvas;
 }

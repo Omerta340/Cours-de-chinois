@@ -196,9 +196,26 @@ export function lumiere(time, y0 = 0, h = H) {
 }
 // Profondeur : un voile d'air sur le lointain
 export const brumeLoin = (time, o = 1) => `<rect y="20" width="${W}" height="130" fill="url(#gv-air-${time})" opacity="${o}" pointer-events="none"/>`;
-export function overlay(time, y0 = 0, h = H) {
-  const c = { nuit: ['#0d1640', 0.42], soir: ['#ff7a3a', 0.1], aube: ['#ff9aa0', 0.07] }[time];
-  return c ? `<rect y="${y0}" width="${W}" height="${h}" fill="${c[0]}" opacity="${c[1]}" pointer-events="none"/>` : '';
+// L'heure posée d'un bloc sur la scène : un voile de soir ou de nuit, percé par les lampes et réchauffé autour d'elles.
+// Une seule image calculée une fois : bien plus légère pour le téléphone que des masques ou des dizaines de dégradés.
+// lampes : [x, y, rayon, force (0 à 1), hauteur / largeur]
+const VOILES = { nuit: [770, 26, '#101a4c', 0.5, '#080d33', 0.66], soir: [1110, 96, '#ff9a4a', 0.1, '#54286a', 0.34], aube: [120, 92, '#ffc0b0', 0.08, '#6a62a8', 0.2] };
+const rgba = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
+let vus = {};
+export function voile(time, lampes = [], w = W, y0 = 0, h = H) {
+  const V = VOILES[time];
+  if (!V) return '';
+  const cle = [time, w, h, ...lampes].join(), [sx, sy, c0, a0, c1, a1] = V;
+  if (vus.cle !== cle) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'), e = 0.5, x0 = sx * w / W;
+    c.width = w * e; c.height = h * e; g.setTransform(e, 0, 0, e, 0, -y0 * e);
+    const ciel = g.createRadialGradient(x0, sy, 60, x0, sy, w * 0.62); ciel.addColorStop(0, rgba(c0, a0)); ciel.addColorStop(1, rgba(c1, a1));
+    g.fillStyle = ciel; g.fillRect(0, y0, w, h);
+    const taches = (mode, col, k) => { g.globalCompositeOperation = mode; for (const [x, y, r, f = 1, ky = 1] of lampes) { g.save(); g.translate(x, y); g.scale(1, ky); const t = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [p, o] of [[0, 1], [0.3, 0.72], [0.65, 0.22], [1, 0]]) t.addColorStop(p, rgba(col, o * f * k)); g.fillStyle = t; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); } };
+    taches('destination-out', '#000000', 0.94); taches('source-over', '#ff9f45', time === 'nuit' ? 0.26 : 0.14);
+    vus = { cle, url: c.toDataURL() };
+  }
+  return `<image href="${vus.url}" y="${y0}" width="${w}" height="${h}" preserveAspectRatio="none" pointer-events="none"/>`;
 }
 export const glow = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gv-lueur)"/>`;
 

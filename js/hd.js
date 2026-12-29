@@ -13,7 +13,7 @@ export const CADRES = {
   pecher: [-26, -54, 52, 58], cerisier: [-32, -68, 64, 72], ginkgo: [-26, -68, 52, 72], erable: [-32, -56, 64, 60], osmanthe: [-28, -52, 56, 56], voeux: [-30, -58, 60, 62], rue: [-20, -46, 40, 50],
   pin: [-76, -156, 152, 160], prunier: [-42, -88, 84, 92], bambou: [-50, -232, 100, 236], saule: [-4, 32, 108, 132],
   'bati-pavillon': [-66, -98, 132, 108], 'bati-portelune': [-66, -64, 132, 70], 'bati-louchuang': [-54, -56, 108, 60], 'bati-pagode': [-28, -100, 56, 104], 'bati-shuixie': [-42, -48, 84, 60],
-  cascade: [1440, 32, 52, 106], etal: [-58, -70, 116, 80],
+  cascade: [1440, 32, 52, 106], etal: [-58, -70, 116, 80], toits: [0, 44, 1732, 116], rides: [0, 0, 433, 70], barque: [-50, -26, 100, 32], 'barque-fruits': [-50, -26, 100, 32],
   'bati-paifang': [-34, -58, 68, 62], 'bati-pont': [112, 78, 158, 82], 'bati-zigzag': [1378, 182, 68, 64], 'bati-pierre': [-20, -44, 40, 50],
 };
 // L'image d'un élément peint, à sa place ; variante : saison, neige, partie… (« -ete », « -neige »)

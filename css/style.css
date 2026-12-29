@@ -4612,7 +4612,7 @@ body { font-synthesis-weight: none; }
 @keyframes gdGerbe { 30% { transform: translate(calc(var(--dx) * .4), -12px) rotate(90deg); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
 .garden-svg.gd-pause, .garden-svg.gd-pause * { animation-play-state: paused !important; }
 /* Appareil qui peine (js/fluide.js) : d'abord les petits mouvements du décor s'arrêtent, puis tout sauf les personnages */
-:is([data-allege="1"], [data-allege="2"]) .garden.plein :is(.gd-paillette, .gd-cloud, .gd-wind, .gd-wind-hang, .gd-herbe, .gd-buisson, .gd-roseau, .gd-reflet, .gd-shimmer, .gd-steam, .gd-halo, .gd-tete, .vg-fumee, .vg-steam, .vg-drapeau),
+:is([data-allege="1"], [data-allege="2"]) .garden.plein :is(.gd-paillette, .vg-rides, .gd-cloud, .gd-wind, .gd-wind-hang, .gd-herbe, .gd-buisson, .gd-roseau, .gd-reflet, .gd-shimmer, .gd-steam, .gd-halo, .gd-tete, .vg-fumee, .vg-steam, .vg-drapeau),
 [data-allege="2"] .garden.plein :is(.gd-fly, .gd-blink, .gd-flap, .gd-wing, .gd-rise, .gd-flutter, .gd-bob, .gd-bob-soft, .gd-float, .gd-sway, .gd-breathe, .gd-fan, .gd-nod, .gd-peck, .gd-oeil, .dg-onde, .vg-roue) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .gd-filante, .gd-reflet, .gd-onde { opacity: 0 !important; } .gd-brume { opacity: .7; } }
 /* Les bêtes : tête qui se balance, yeux qui clignent, vague des dragons, pas des danseurs */
@@ -4685,6 +4685,8 @@ body { font-synthesis-weight: none; }
 .vg-passe { animation: vgPasse var(--d, 90s) linear infinite; animation-delay: var(--delay, 0s); }
 .vg-passe.vg-gauche { animation-direction: reverse; }
 @keyframes vgPasse { from { transform: translateX(-70px); } to { transform: translateX(1810px); } }
+.vg-rides { animation: vgRides 7s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+@keyframes vgRides { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
 .vg-roue { transform-box: fill-box; transform-origin: center; animation: vgTour .8s linear infinite; }
 .vg-fumee { transform-box: fill-box; transform-origin: center; opacity: 0; animation: vgFumee 6s ease-out infinite; animation-delay: var(--delay, 0s); }
 @keyframes vgFumee { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 15% { opacity: .8; } 100% { transform: translate(12px, -46px) scale(2.4); opacity: 0; } }
@@ -4710,7 +4712,7 @@ body { font-synthesis-weight: none; }
 .gd-pose-sol { animation-name: gdPoseSol; }
 @keyframes gdPoseVol { 0%, 16.9% { opacity: 1; } 17%, 66% { opacity: 0; } 66.1%, 100% { opacity: 1; } }
 @keyframes gdPoseSol { 0%, 16.9% { opacity: 0; } 17%, 66% { opacity: 1; } 66.1%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .vg-passe, .gd-passe, .gd-pose, .vg-fumee { display: none; } .vg-rides, .vg-roue, .vg-drapeau, .gd-trot { animation: none !important; } }
 /* Réglage « Animations du jardin et du village » coupé : un décor calme */
 .calme .garden-svg, .calme .garden-svg * { animation: none !important; }
 .calme .vg-passe, .calme .gd-passe, .calme .gd-pose { display: none; }

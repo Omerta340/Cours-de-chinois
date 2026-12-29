@@ -5,7 +5,8 @@ import * as N from './nature.js';
 import * as A from './arbres.js';
 import { BATIS, bati } from './batis.js';
 import * as V from './village.js';
-import { shopArt, shopSize } from '../../js/village-dessins.js';
+import { BOUTIQUES, boutique } from './boutiques.js';
+import { shopSize } from '../../js/village-dessins.js';
 
 export const IMAGES = {
   lune: [F.lune, 0.86],
@@ -36,8 +37,10 @@ for (const s of F.SAISONS) {
   for (const p of ['tronc', 'fond', 'devant']) IMAGES[`saule-${p}-${s}`] = [() => A.saule(s, p), 0.8];
 }
 for (const id in BATIS) for (const n of ['pont', 'zigzag'].includes(id) ? [''] : ['', '-neige']) IMAGES[`bati-${id}${n}`] = [() => bati(id, !!n), 0.84];
+IMAGES.rides = [() => V.rides(), 0.7]; IMAGES.barque = [() => V.barque(), 0.84]; IMAGES['barque-fruits'] = [() => V.barque(true), 0.84];
 for (const n of ['', '-neige']) {
   for (const [i, x] of [0, 866].entries()) IMAGES[`rue-sol${n}-${i}`] = [() => V.rue(x, 867, !!n), 0.76];
-  for (const id of ['chaguan', 'mianguan', 'jiaozi', 'shuiguo', 'naicha', 'shudian', 'yaodian', 'youju', 'jiulou']) IMAGES[`maison-${id}${n}`] = [() => { let c; shopArt(id, { peint: o => (c = V.maison(o, id, !!n), '') }); return c; }, 0.82];
+  IMAGES[`toits${n}`] = [() => V.toits(!!n), 0.76];
+  for (const id in BOUTIQUES) IMAGES[`maison-${id}${n}`] = [() => boutique(id, shopSize(id).w, shopSize(id).h, !!n), 0.82];
   for (const id of ['yinhang', 'jiudian', 'huochezhan', 'simiao']) IMAGES[`maison-${id}${n}`] = [() => V.propre(id, shopSize(id).w, shopSize(id).h, !!n), 0.82];
 }

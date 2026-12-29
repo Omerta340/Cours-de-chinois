@@ -1,7 +1,7 @@
 // Le village (小镇), dessiné dans le style vif du jardin : une rue de 13 boutiques au pied des montagnes.
 // Chaque boutique est dessinée autour du milieu de sa façade, au pied (0, 0) ; son marchand, un animal, se tient devant.
 import { W, H, Y0, Y1, LOIN, at, vent, oiseauPose, PIGEON } from './jardin-dessins.js';
-import { hd, image, piece, neige, bete, bouge, onde } from './hd.js';
+import { hd, image, piece, CADRES, neige, bete, bouge, onde } from './hd.js';
 import { pantinSVG, OBJETS } from './pantin.js';
 import { mascotteSVG } from './art.js';
 
@@ -12,47 +12,50 @@ export const SLOT = i => 74 + i * 132; // milieu de la façade de la boutique n�
 export const VW = W + 132; // la rue a une place de plus que le jardin (13 boutiques)
 export const BASE = 198; // pied des façades
 export const KEEPER_Y = 228; // pied des marchands, sur la chaussée
+export const QUAI = 262, EAU = 291; // le bord du quai, et l'eau du canal à son pied
 
 /* ---------- La rue : mur blanc aux tuiles grises derrière, trottoir et pavés devant ---------- */
 
 export function street(season) {
   let s = '';
   for (let i = 0; i < 14; i++) { const x = SLOT(i) - 66; s += at(x, 160, `<g class="gd-wind" style="--delay:-${x % 7}s">${piece('rue', `-${season}`)}</g>`, 1.05 + (i % 3) * 0.12); }
-  return `${s}<rect y="150" width="${VW}" height="${Y1 - 150}" fill="${season === 'hiver' ? '#e9eff5' : '#cbbb9c'}"/>${image(`rue-sol${neige(season)}-0`, 0, 144, 867, 216)}${image(`rue-sol${neige(season)}-1`, 866, 144, 867, 216)}`;
+  return `${image(`toits${neige(season)}`, ...CADRES.toits)}${s}<rect y="150" width="${VW}" height="${Y1 - 150}" fill="${season === 'hiver' ? '#e9eff5' : '#cbbb9c'}"/>${image(`rue-sol${neige(season)}-0`, 0, 144, 867, 216)}${image(`rue-sol${neige(season)}-1`, 866, 144, 867, 216)}`;
 }
 
-/* ---------- Devant la rue (la scène agrandie) : la chaussée qui vient vers nous, la bordure, le trottoir d'en face ---------- */
+/* ---------- Le canal devant la rue : reflets, rides, barques, réverbères du quai ---------- */
 
-const POTS = [90, 520, 950, 1380], REVERBERES = [300, 740, 1170, 1600];
-// lumieres : les lanternes des réverbères, pour leur lueur (posée par-dessus la teinte du soir)
-export function rueAvant(season, w, lit) {
+const REVERBERES = [8, 272, 536, 800, 1064, 1328, 1592];
+// Une boutique retournée dans l'eau : sa lumière et sa façade seules (rien qui bouge), un peu tassées
+const reflet = (id, season, lit) => { const { w, h } = SHOPS_ART[id]; return SHOPS_ART[id].night ? '' : maison(id, w, h, season, lit, (OUVERT[id] || []).join('')); };
+const barque = (n, dessus = '') => `<g transform="translate(0 2) scale(1 -.8)" opacity=".3">${piece(n)}</g>${dessus}${piece(n)}`;
+// bat[i] : l'id de la boutique n° i si elle est construite ; lumieres : les lanternes, pour leur lueur (posée par-dessus la nuit)
+export function rueAvant(season, w, lit, bat = [], place = SLOT) {
   const snow = season === 'hiver';
-  let s = '';
-  // Grands pots vernissés avec un bambou nain, et réverbères en bois à lanterne rouge
-  const feuille = snow ? '#e8f0f6' : '#4fa64a', feuille2 = snow ? '#fff' : '#7ccf5c';
-  s += POTS.filter(x => x < w).map((x, i) => at(x, 352, `<ellipse cx="0" cy="2" rx="26" ry="4" fill="url(#gv-ombre)"/>
-    <g class="gd-wind" style="--delay:-${i * 1.3}s">${[-10, -2, 7].map((dx, j) => `<path d="M${dx} -30q${-dx * 0.2} -24 ${dx * 0.6} -${40 + j * 8}" stroke="#6aa84a" stroke-width="2" fill="none"/>${[0, 1, 2].map(k => `<path d="M${f(dx + dx * 0.3 * k / 2)} -${44 + k * 9 + j * 3}l${j % 2 ? 12 : -12} -3l${j % 2 ? -10 : 10} 4z" fill="${k % 2 ? feuille2 : feuille}"/>`).join('')}`).join('')}</g>
-    <path d="M-20 -34h40l-5 34h-30z" fill="#2f6f9a"/><path d="M-21 -36h42v5h-42z" fill="#3f86b8"/><path d="M-12 -22q12 6 24 0" stroke="#e7f2fa" stroke-width="1.6" fill="none" opacity=".8"/>`)).join('');
-  const lumieres = [];
-  s += REVERBERES.filter(x => x < w).map(x => { lumieres.push([x + 12, 278]); return at(x, 356, `<ellipse cx="0" cy="2" rx="12" ry="2.6" fill="url(#gv-ombre)"/><rect x="-3" y="-82" width="6" height="82" fill="#6e4020"/><path d="M-3 -80h18" stroke="#6e4020" stroke-width="3"/>
-    <g class="gd-wind-hang"><path d="M12 -80v4" stroke="#3a2a1a" stroke-width="1"/><ellipse cx="12" cy="-68" rx="8" ry="9" fill="${lit ? '#ff5a3a' : '#d8342a'}"/><path d="M6 -76h12M6 -60h12" stroke="#e8b84a" stroke-width="2"/></g>
-    ${snow ? '<path d="M-4 -82h22v-2h-22z" fill="#fff"/>' : ''}`); }).join('');
-  return { body: hd(`<g class="vg-avant">${s}</g>`), lumieres };
+  const eau = `<clipPath id="vg-eau"><rect y="${EAU}" width="${w}" height="${Y1 - EAU}"/></clipPath><g clip-path="url(#vg-eau)" pointer-events="none" aria-hidden="true"><g opacity="${lit ? 0.62 : 0.46}">${bat.map((id, i) => (id ? `<g transform="translate(${place(i)} ${EAU + 5}) scale(1 -.62)">${reflet(id, season, lit)}</g>` : '')).join('')}</g>
+    ${[0, 1, 2, 3, 4].map(i => `<g class="vg-rides" style="--delay:-${i * 1.7}s">${at(i * 400 - 20, EAU, image('rides', ...CADRES.rides))}</g>`).join('')}</g>`;
+  const lanterneBarque = `<path d="M-33 -12v-12" stroke="#4a3324" stroke-width="1"/><ellipse cx="-33" cy="-20" rx="3.4" ry="4" fill="${lit ? '#ffb03a' : '#e8322c'}"/>`;
+  const barques = `${at(690, 316, `<g class="gd-bob-soft">${barque('barque-fruits')}</g>`, 0.8)}<g class="vg-passe" style="--d:190s;--delay:-70s">${at(0, 334, `<g class="gd-bob-soft">${barque('barque', at(36, -7, habitant('accueil', 'canard', {}, 34)) + lanterneBarque)}</g>`, 1.1)}</g>`;
+  const lumieres = [], poteaux = REVERBERES.filter(x => x < w).map(x => { lumieres.push([x + 12, QUAI - 74]); return at(x, QUAI - 2, `<ellipse cx="0" cy="1" rx="9" ry="2" fill="url(#gv-ombre)"/><rect x="-2.4" y="-88" width="4.8" height="88" fill="#6e4020"/><path d="M-3 -85h18" stroke="#6e4020" stroke-width="2.6"/><rect x="-4" y="-5" width="8" height="5" fill="#8a8a86"/>
+    <g class="gd-wind-hang"><path d="M12 -85v4" stroke="#3a2a1a" stroke-width="1"/><ellipse cx="12" cy="-74" rx="6.6" ry="7.4" fill="${lit ? '#ffb03a' : '#d8342a'}"/><path d="M7 -80.6h10M7 -67.4h10" stroke="#e8b84a" stroke-width="1.6"/></g>${snow ? '<path d="M-4 -87h21v-2h-21z" fill="#fff"/>' : ''}`); }).join('');
+  return { eau: hd(eau + barques), body: hd(`<g class="vg-avant">${poteaux}</g>`), lumieres };
 }
 
 // La mini-carte de la rue (ou du marché de nuit) : à-plats, sans rien qui bouge
 export const rueCarteFond = (season, time, w) => `<svg viewBox="0 ${Y0} ${w} ${Y1 - Y0}" preserveAspectRatio="none" aria-hidden="true">
   <rect y="${Y0}" width="${w}" height="${1 - Y0}" fill="url(#gv-zenith-${time})"/><rect width="${w}" height="${H}" fill="url(#gv-ciel-${time})"/>
   <path d="${LOIN}" fill="url(#gv-mont-loin)" transform="scale(${f(w / W)} 1)"/><rect y="150" width="${w}" height="48" fill="#f7f1e6"/><rect y="150" width="${w}" height="6" fill="#56627a"/>
-  <rect y="196" width="${w}" height="106" fill="${season === 'hiver' ? '#e9eff5' : '#d6c6a8'}"/><rect y="302" width="${w}" height="9" fill="#c9ccd0"/><rect y="311" width="${w}" height="${Y1 - 311}" fill="${season === 'hiver' ? '#f2f6fa' : '#b9ad94'}"/>${time === 'nuit' ? `<rect y="${Y0}" width="${w}" height="${Y1 - Y0}" fill="#0d1640" opacity=".42"/>` : ''}</svg>`;
+  <rect y="196" width="${w}" height="106" fill="${season === 'hiver' ? '#e9eff5' : '#d6c6a8'}"/><rect y="${QUAI - 6}" width="${w}" height="${EAU - QUAI + 6}" fill="#8d8f86"/><rect y="${EAU}" width="${w}" height="${Y1 - EAU}" fill="${season === 'hiver' ? '#a9c6d8' : '#3f8a82'}"/>${time === 'nuit' ? `<rect y="${Y0}" width="${w}" height="${Y1 - Y0}" fill="#0d1640" opacity=".42"/>` : ''}</svg>`;
 
 /* ---------- La rue vivante ---------- */
 
-// Derrière les façades : fumée des cuisines, drapeaux sur les toits, linge entre deux maisons
+const LAMPIONS = [-52, -32, -11, 11, 32, 52], creux = x => f(20 * (1 - (x / 66) ** 2)); // le fil pend au milieu
+const guirlande = lit => `<path d="M-66 0V106M66 0V106" stroke="#6a4a2a" stroke-width="1.8"/><path d="M-66 0Q0 40 66 0" stroke="#5a3a22" stroke-width=".9" fill="none"/>${LAMPIONS.map((x, i) => `<g class="gd-wind-hang" style="--delay:-${f(i * 0.6)}s">${at(x, creux(x), `<path d="M0 0v2" stroke="#5a3a22" stroke-width=".7"/><ellipse cx="0" cy="6.4" rx="4.2" ry="4.6" fill="${lit ? '#ffb03a' : i % 2 ? '#e8322c' : '#f0932c'}"/><path d="M-2.4 2h4.8M-2.4 10.8h4.8" stroke="#e8b84a" stroke-width="1"/><path d="M0 11v3.4" stroke="#e8b84a" stroke-width=".8"/>`)}</g>`).join('')}`;
+export const guirlandeLumieres = bat => bat.flatMap((id, i) => (id && bat[i + 1] ? LAMPIONS.map(x => [SLOT(i) + 66 + x, 98 + creux(x)]) : []));
+// Derrière les façades : fumée des cuisines, drapeaux sur les toits, linge et lampions entre deux maisons
 // bat[i] : l'id de la boutique n° i si elle est construite, sinon false
 export function rueFond(bat, lit) {
   const top = i => BASE - shopSize(bat[i]).h;
-  const puff = (x, y) => [0, 2, 4].map(d => `<circle class="vg-fumee" style="--delay:-${d + x % 3}s" cx="${x}" cy="${y}" r="6" fill="${lit ? '#8f93a3' : '#cfcac2'}"/>`).join('');
+  const puff = (x, y) => [0, 2, 4].map(d => `<circle class="vg-fumee" style="--delay:-${d + x % 3}s" cx="${x}" cy="${y}" r="8" fill="url(#gv-brume-r)"/>`).join('');
   const flag = (x, y, d) => at(x, y, `<path d="M0 6V-36" stroke="#6a4a2a" stroke-width="1.6"/><circle cy="-37" r="1.8" fill="#e8b84a"/>
     <g class="vg-drapeau" style="--delay:-${d}s"><path d="M.8 -35c7 -3 14 3 21 0v13c-7 3-14 -3-21 0z" fill="#d8342a"/><path d="M9 -28.5l2.4 -3l2.4 3l-2.4 3z" fill="#ffd257"/></g>`);
   const hang = (x, c, d) => at(x, 0, `<g class="gd-wind-hang" style="--delay:-${d}s">${c}</g>`);
@@ -60,8 +63,10 @@ export function rueFond(bat, lit) {
     hang(l + 9, '<path d="M-5 0h10l3 4l-2 1.4l-1 -1v9h-10v-9l-1 1l-2 -1.4z" fill="#5a9ad8"/>', 0.4)
     + hang(r - 9, '<path d="M-4 0h8v12h-3l-1 -7l-1 7h-3z" fill="#3a4a7a"/>', 1.9))}`;
   let s = '';
-  for (const i of [0, 1, 3, 11]) if (bat[i]) s += puff(SLOT(i) + shopSize(bat[i]).w * 0.28, top(i) + 10);
+  for (const [i, x, y] of [[0, 22, -140], [1, 31, -119], [3, -30, -98], [11, 26, -172]]) if (bat[i]) s += puff(SLOT(i) + x, BASE + y);
   for (const i of [6, 8, 10]) if (bat[i]) s += flag(SLOT(i), top(i), i % 4);
+  // Guirlandes de lampions entre deux maisons voisines, au-dessus des ruelles
+  for (let i = 0; i < bat.length - 1; i++) if (bat[i] && bat[i + 1]) s += at(SLOT(i) + 66, 92, guirlande(lit));
   for (const i of [2, 5]) if (bat[i] && bat[i + 1]) s += linge(SLOT(i) + shopSize(bat[i]).w / 2, SLOT(i + 1) - shopSize(bat[i + 1]).w / 2);
   return hd(s);
 }
@@ -134,18 +139,26 @@ const enseigne = (y, s, bg, ink, size = 11) => {
 
 // Le cadre de l'image d'une maison (tools/hd/village.js la peint), et la maison : la lumière derrière ses ouvertures, puis elle
 export const cadreMaison = (w, h, roofH = 24) => [-w / 2 - 22, -h - roofH - 14, w + 44, h + roofH + 22];
-const maison = (id, w, h, season, lit, ouvertures, roofH) => `<path d="${ouvertures}" fill="url(#gv-${lit ? 'chaud' : 'vitre'})"/>${image(`maison-${id}${neige(season)}`, ...cadreMaison(w, h, roofH))}`;
+const maison = (id, w, h, season, lit, ouvertures, roofH) => `<path d="${ouvertures}" fill="url(#gv-${lit ? 'chaud' : 'vitre'})"/>${image(`maison-${id}${neige(season)}`, ...cadreMaison(w, h, roofH))}${lit ? `<path d="${ouvertures}" fill="#ffa53a" opacity=".3"/>` : ''}`; // la nuit, la lumière dore aussi ce qu'on voit dedans
 const ouvre = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 
-function facade(o, ctx) {
-  if (ctx.peint) return ctx.peint(o); // tools/hd : les réglages de la maison à peindre
-  const { season, lit, id } = ctx, { w, h, sign, signBg = '#24354f', ink = '#ffd257', curtain = '#2f7fc1', mark = '', windows = true, roofH } = o, hw = w / 2;
-  return `${maison(id, w, h, season, lit, ouvre(-14, -48, 28, 42) + (windows ? ouvre(-hw + 11, -46, 22, 23) + ouvre(hw - 33, -46, 22, 23) : ''), roofH)}
-    <g class="gd-wind-hang" style="animation-duration:5s"><path d="M-13 -47h26v23c-4.5 2-8.5 2-13 0c-4.5 2-8.5 2-13 0z" fill="${curtain}"/><path d="M0 -47v23M-6.5 -47v23M6.5 -47v23" stroke="#000" stroke-width=".8" opacity=".25"/></g>
-    ${mark ? txt(0, -32, mark, 10, '#fff') : ''}
-    ${sign ? enseigne(-h + 10, sign, signBg, ink) : ''}
-    ${lanterne(-hw - 4, -h + 2, lit)}${lanterne(hw + 4, -h + 2, lit)}`;
-}
+// Neuf boutiques, chacune avec son architecture (peintes par tools/hd/boutiques.js).
+// Leurs ouvertures, depuis le pied de la façade : la lumière du jour ou de la nuit passe derrière les marchandises.
+const baie = (x, r, y, bas) => `M${x - r} ${bas}V${y}a${r} ${r} 0 0 1 ${2 * r} 0V${bas}z`;
+export const OUVERT = {
+  chaguan: [ouvre(-15, -48, 30, 42), ouvre(-46, -115, 92, 47), ouvre(-46, -46, 22, 20), ouvre(24, -46, 22, 20)],
+  mianguan: [ouvre(-44, -58, 60, 40), ouvre(21, -50, 24, 44)],
+  jiaozi: ['M-42 -36a20 20 0 1 0 40 0a20 20 0 1 0 -40 0z', ouvre(16, -48, 22, 42)],
+  shuiguo: [ouvre(-48, -60, 96, 42)],
+  naicha: ['M-42 -24V-54a5 5 0 0 1 5 -5H8a5 5 0 0 1 5 5V-24z', baie(29, 11, -46, -6)],
+  shudian: [ouvre(-13, -50, 26, 44), ouvre(-46, -47, 25, 27), ouvre(21, -47, 25, 27), ouvre(-34, -76, 8, 9), ouvre(26, -76, 8, 9)],
+  yaodian: [ouvre(-42, -54, 84, 48)],
+  youju: [baie(0, 13, -40, -6), baie(-34, 11, -38, -20), baie(34, 11, -38, -20)],
+  jiulou: [ouvre(-15, -48, 30, 42), ouvre(-44, -105, 88, 37), ouvre(-33, -151, 66, 33), ouvre(-46, -46, 22, 24), ouvre(24, -46, 22, 24)],
+};
+// Le rideau d'une porte (门帘) : milieu, largeur, couleur, caractère
+const rideau = (x, w, c, mark) => `<g class="gd-wind-hang" style="animation-duration:5s">${at(x, 0, `<path d="M${-w / 2} -47h${w}v21c-${f(w * 0.17)} 2-${f(w * 0.33)} 2-${w / 2} 0c-${f(w * 0.17)} 2-${f(w * 0.33)} 2-${w / 2} 0z" fill="${c}"/><path d="M0 -47v21M${-w / 4} -47v21M${w / 4} -47v21" stroke="#000" stroke-width=".8" opacity=".25"/>${txt(0, -33, mark, 10, '#fff')}`)}</g>`;
+const facade = (id, { season, lit }, y, sign, signBg = '#24354f', ink = '#ffd257', porte = '') => `${maison(id, SHOPS_ART[id].w, SHOPS_ART[id].h, season, lit, OUVERT[id].join(''))}${porte}${enseigne(y, sign, signBg, ink)}${LANTERNS[id].map(([x, y]) => lanterne(x, y, lit)).join('')}`;
 
 /* ---------- Les 13 boutiques ---------- */
 // Chacune : w (largeur), h (hauteur de la façade), draw(ctx) ; ctx = { season, time, lit }
@@ -153,8 +166,6 @@ function facade(o, ctx) {
 const vapeur = (x, y) => `<path class="vg-steam" d="M${x} ${y}c-3-4 3-6 0-10c-3-4 3-6 0-10M${x + 6} ${y + 1}c-3-4 3-6 0-10" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>`;
 const theiere = '<ellipse cx="0" cy="0" rx="9" ry="7" fill="#c0583a"/><path d="M-4 -6.6h8l-1 -2h-6z" fill="#a8452a"/><circle cx="0" cy="-9.4" r="1.4" fill="#a8452a"/><path d="M8 -2c4 -1 6 -4 7 -7" stroke="#c0583a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-8 -3c-5 -1 -5 6 0 5" stroke="#a8452a" stroke-width="1.8" fill="none"/><path d="M-6 0h12" stroke="#ffd257" stroke-width="1"/>';
 const bol = (k = 1) => at(0, 0, '<path d="M-10 -6h20c0 7-4 10-10 10s-10-3-10-10z" fill="#fff"/><path d="M-10 -6h20" stroke="#2f6fb3" stroke-width="1.6"/><path d="M-7 -1h14" stroke="#2f6fb3" stroke-width=".8"/><path d="M-7 -6c2-2 4 1 6-1s4 1 6-1" stroke="#f0c050" stroke-width="1.4" fill="none"/><path d="M2 -14l10 6M4 -15l10 6" stroke="#8a5a2a" stroke-width="1"/>', k);
-const etal = (x, fruits) => at(x, 0, `<rect x="-14" y="-12" width="28" height="12" fill="#c98a4a"/><path d="M-14 -6h28M-7 -12v12M7 -12v12" stroke="#8a5a2a" stroke-width=".8"/>${fruits}`);
-const fruits = (c, r = 3.2) => [-9, -3, 3, 9, -6, 0, 6].map((x, i) => `<circle cx="${x}" cy="${i < 4 ? -14 : -19}" r="${r}" fill="${c}"/>`).join('');
 
 // Étal du marché de nuit : bâche rayée, ampoules, enseigne, le marchand derrière le comptoir et ses marchandises dessus
 function stall({ cloth, sign, signBg = '#24354f', ink = '#ffd257', who, goods }) {
@@ -168,29 +179,31 @@ function stall({ cloth, sign, signBg = '#24354f', ink = '#ffd257', who, goods })
     ${lanterne(-hw - 4, -h + 2, lit)}${lanterne(hw + 4, -h + 2, lit)}` };
 }
 
-// Lanternes (haut du cordon) des boutiques qui ne suivent pas la façade commune : deux aux coins du toit
-const LANTERNS = { jiudian: [[-64, -70], [64, -70], [-22, -52], [22, -52]], simiao: [[-70, -74], [70, -74]], yinhang: [], huochezhan: [] };
+// Lanternes (haut du cordon) des boutiques ; les étals du marché de nuit en ont une à chaque bout
+const LANTERNS = {
+  chaguan: [[-60, -118], [60, -118], [-62, -62], [62, -62]], mianguan: [[-61, -80], [61, -80]], jiaozi: [[-58, -82], [58, -82]], shuiguo: [[-61, -72], [61, -72]], naicha: [[-52, -78], [52, -78]],
+  shudian: [[-24, -56], [24, -56]], yaodian: [[-62, -85], [62, -85]], youju: [[-60, -82], [60, -82]], jiulou: [[-46, -154], [46, -154], [-55, -108], [55, -108], [-63, -60], [63, -60]],
+  jiudian: [[-64, -70], [64, -70], [-22, -52], [22, -52]], simiao: [[-70, -74], [70, -74]], yinhang: [], huochezhan: [],
+};
 
 const SHOPS_ART = {
-  chaguan: { w: 104, h: 92, draw: c => `${facade({ w: 104, h: 92, wall: '#fff6e6', pillar: '#8a4b2a', roof: ['#2a8f86', '#155c57'], sign: '茶馆', curtain: '#3f9a5a', mark: '茶' }, c)}
-    <path d="M58 -78h14M70 -78v8" stroke="#8a4b2a" stroke-width="2"/><g>${at(70, -58, theiere, 1.1)}${vent(70, -70, 7)}</g>${at(-58, 0, '<path d="M-6 0h12l-2 -9h-8z" fill="#c0583a"/><path d="M-2 -9c-3-14 -1-22 1-28M1 -9c2-12 5-18 8-22M-1 -9c-6-8 -9-14 -10-20" stroke="#3f9a4c" stroke-width="1.6" fill="none"/><path d="M-1 -30l-4-3M8 -28l4-2M-10 -27l-3 1" stroke="#6cc455" stroke-width="2.4" stroke-linecap="round"/>')}` },
-  mianguan: { w: 100, h: 86, draw: c => `${facade({ w: 100, h: 86, roof: ['#5d6b80', '#3c475a'], sign: '面馆', curtain: '#d33a2c', mark: '面' }, c)}
+  chaguan: { w: 104, h: 122, draw: c => `${facade('chaguan', c, -83, '茶馆', '#8a4b2a', '#ffd257', rideau(0, 26, '#3f9a5a', '茶'))}
+    ${at(-10, -26, `<path d="M54 -78h18M70 -78v8" stroke="#8a4b2a" stroke-width="2"/><g>${at(70, -58, theiere, 1.1)}${vent(70, -70, 7)}</g>`)}${at(-58, 0, '<path d="M-6 0h12l-2 -9h-8z" fill="#c0583a"/><path d="M-2 -9c-3-14 -1-22 1-28M1 -9c2-12 5-18 8-22M-1 -9c-6-8 -9-14 -10-20" stroke="#3f9a4c" stroke-width="1.6" fill="none"/><path d="M-1 -30l-4-3M8 -28l4-2M-10 -27l-3 1" stroke="#6cc455" stroke-width="2.4" stroke-linecap="round"/>')}` },
+  mianguan: { w: 100, h: 88, draw: c => `${facade('mianguan', c, -80, '面馆', undefined, undefined, rideau(33, 22, '#d33a2c', '面'))}
     ${at(-60, -2, `<rect x="-12" y="-14" width="24" height="14" fill="#a8703f"/><path d="M-12 -14h24" stroke="#6e4020" stroke-width="1.4"/>${at(0, -14, bol())}${vapeur(-3, -26)}`)}` },
-  jiaozi: { w: 100, h: 84, draw: c => `${facade({ w: 100, h: 84, wall: '#fffaf0', roof: ['#5d6b80', '#3c475a'], sign: '饺子馆', curtain: '#2f7fc1', mark: '饺' }, c)}
+  jiaozi: { w: 100, h: 96, draw: c => `${facade('jiaozi', c, -80, '饺子馆', undefined, undefined, rideau(27, 20, '#2f7fc1', '饺'))}
     ${at(60, -2, `<rect x="-12" y="-12" width="24" height="12" fill="#a8703f"/>${[0, 1, 2].map(i => `<rect x="-10" y="${-20 - i * 7}" width="20" height="7" rx="2" fill="${i % 2 ? '#e8c98a' : '#d9b46a'}"/><path d="M-10 ${-16.5 - i * 7}h20" stroke="#b08a4a" stroke-width=".7"/>`).join('')}<path d="M-11 -35c4-4 18-4 22 0z" fill="#e8c98a"/>${vapeur(-3, -36)}`)}` },
-  shuiguo: { w: 102, h: 80, draw: c => `${facade({ w: 102, h: 80, wall: '#fff3d6', pillar: '#e07a2e', roof: ['#e8913a', '#b8652a'], sign: '水果店', signBg: '#e8322c', ink: '#fff', curtain: '#ff9a2e', mark: '果', windows: false }, c)}
-    <path d="M-51 -58h102l6 12h-114z" fill="#fff"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${-51 + i * 12.75} -58h6.4l${i < 4 ? -1.6 : 1.6} 12h-6.4z" fill="#e8322c"/>`).join('')}<path d="M-57 -46c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0c4 4 8 4 12 0" fill="#fff" stroke="#e8322c" stroke-width="1"/>
-    ${etal(-33, fruits('#ff8a1f'))}${etal(33, fruits('#e8322c'))}${at(-58, 0, '<ellipse cx="0" cy="-7" rx="9" ry="7" fill="#3f9a4c"/><path d="M-8 -7c4-3 12-3 16 0M-7 -3c4-2 10-2 14 0M-6 -11c4-2 8-2 12 0" stroke="#2a6e36" stroke-width="1.2" fill="none"/>')}${at(58, 0, '<path d="M-8 -2c2-8 10-12 16-12c-2 4-8 10-16 12z" fill="#ffd83a"/><path d="M-6 -1c3-6 9-9 14-10" stroke="#e8b828" stroke-width="1" fill="none"/>')}` },
-  naicha: { w: 96, h: 90, draw: c => `${facade({ w: 96, h: 90, wall: '#ffe0ea', pillar: '#ff7ab0', roof: ['#ff9cc2', '#e0609a'], sign: '奶茶店', signBg: '#fff', ink: '#e0407a', curtain: '#ff9cc2', mark: '奶', wood: '#e0609a' }, c)}
+  shuiguo: { w: 102, h: 80, draw: c => `${facade('shuiguo', c, -77, '水果店', '#e8322c', '#fff')}
+    ${at(-58, 0, '<ellipse cx="0" cy="-7" rx="9" ry="7" fill="#3f9a4c"/><path d="M-8 -7c4-3 12-3 16 0M-7 -3c4-2 10-2 14 0M-6 -11c4-2 8-2 12 0" stroke="#2a6e36" stroke-width="1.2" fill="none"/>')}${at(58, 0, '<path d="M-8 -2c2-8 10-12 16-12c-2 4-8 10-16 12z" fill="#ffd83a"/><path d="M-6 -1c3-6 9-9 14-10" stroke="#e8b828" stroke-width="1" fill="none"/>')}` },
+  naicha: { w: 96, h: 92, draw: c => `${facade('naicha', c, -89, '奶茶店', '#fff', '#e0407a')}
     ${at(-62, 0, '<path d="M-9 -38h18l-3 38h-12z" fill="#fff" opacity=".9"/><path d="M-8.4 -30h16.8l-2.4 30h-12z" fill="#d9a066"/>' + [[-3, -4], [2, -3], [-1, -8], [4, -9], [-4, -11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#3a2418"/>`).join('') + '<ellipse cx="0" cy="-38" rx="10" ry="2.4" fill="#ffb3d0"/><path d="M2 -38l5 -14" stroke="#e0407a" stroke-width="2.4" stroke-linecap="round"/>', 1.05)}` },
-  shudian: { w: 100, h: 96, draw: c => `${facade({ w: 100, h: 96, wall: '#f3dcb4', pillar: '#7a4a2a', roof: ['#2a8f86', '#155c57'], sign: '书店', curtain: '#6a4aa0', mark: '书', windows: false, wood: '#7a4a2a' }, c)}
-    ${[-28, 28].map(x => `<rect x="${x - 13}" y="-48" width="26" height="28" fill="#6e4020"/>${[0, 1, 2].map(r => [0, 1, 2, 3, 4].map(i => `<rect x="${x - 11 + i * 4.4}" y="${-46 + r * 9}" width="3.6" height="7.4" fill="${['#e8322c', '#2f7fc1', '#f2b632', '#3f9a4c', '#8a5ac9'][(i + r * 2) % 5]}"/>`).join('')).join('')}`).join('')}
+  shudian: { w: 100, h: 98, draw: c => `${facade('shudian', c, -83, '书店')}
     ${at(62, 0, '<rect x="-9" y="-6" width="18" height="6" fill="#2f7fc1"/><rect x="-8" y="-11" width="16" height="5" fill="#e8322c"/><rect x="-9" y="-16" width="18" height="5" fill="#3f9a4c"/><path d="M-9 -16c3-3 6-3 9 0c3-3 6-3 9 0v-2c-3-3-6-3-9 0c-3-3-6-3-9 0z" fill="#fff"/>')}` },
-  yaodian: { w: 98, h: 90, draw: c => `${facade({ w: 98, h: 90, wall: '#f4fbf6', pillar: '#2f8a5a', roof: ['#3f7a5a', '#24553c'], sign: '药店', signBg: '#2f8a5a', ink: '#fff', curtain: '#e8f4ee', mark: '', wood: '#2f8a5a' }, c)}
-    ${txt(0, -32, '药', 10, '#2f8a5a')}<path d="M49 -70h12" stroke="#5a6b7a" stroke-width="1.6"/><g>${at(64, -62, '<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#fff" stroke="#2f8a5a" stroke-width="1.2"/><path d="M-2.4 -6h4.8v3.6h3.6v4.8h-3.6v3.6h-4.8v-3.6h-3.6v-4.8h3.6z" fill="#3fbf6a"/>')}${vent(64, -70, 6)}</g>
+  yaodian: { w: 98, h: 98, draw: c => `${facade('yaodian', c, -83, '药店', '#2f8a5a', '#fff')}
+    <path d="M49 -70h12" stroke="#5a6b7a" stroke-width="1.6"/><g>${at(64, -62, '<rect x="-8" y="-8" width="16" height="16" rx="2" fill="#fff" stroke="#2f8a5a" stroke-width="1.2"/><path d="M-2.4 -6h4.8v3.6h3.6v4.8h-3.6v3.6h-4.8v-3.6h-3.6v-4.8h3.6z" fill="#3fbf6a"/>')}${vent(64, -70, 6)}</g>
     <g>${at(-60, -54, '<path d="M0 -12v4" stroke="#7a3a2a" stroke-width="1"/><circle cx="0" cy="-5" r="3.4" fill="#e0a83a"/><ellipse cx="0" cy="3" rx="5.4" ry="6" fill="#e0a83a"/><path d="M-3.4 -3h6.8" stroke="#e8322c" stroke-width="1.4"/><path d="M0 -3l-3 5M0 -3l3 5" stroke="#e8322c" stroke-width=".8"/>')}${vent(-60, -66, 9)}</g>` },
-  youju: { w: 100, h: 84, draw: c => `${facade({ w: 100, h: 84, wall: '#43ad68', pillar: '#2a7a46', roof: ['#2f6a48', '#1f4a32'], sign: '邮局', signBg: '#ffd83a', ink: '#1f6a3a', curtain: '#ffd83a', mark: '', wood: '#2a7a46' }, c)}
-    ${txt(0, -32, '邮', 10, '#1f6a3a')}${at(62, 0, '<rect x="-8" y="-30" width="16" height="30" rx="2" fill="#2f9a5a"/><path d="M-8 -26a8 6 0 0 1 16 0z" fill="#2a7a46"/><rect x="-5" y="-20" width="10" height="2" fill="#1f4a32"/><rect x="-8" y="-14" width="16" height="3" fill="#ffd83a"/><rect x="-2" y="0" width="4" height="0"/>')}` },
+  youju: { w: 100, h: 92, draw: c => `${facade('youju', c, -84, '邮局', '#ffd83a', '#1f6a3a')}
+    ${at(62, 0, '<rect x="-8" y="-30" width="16" height="30" rx="2" fill="#2f9a5a"/><path d="M-8 -26a8 6 0 0 1 16 0z" fill="#2a7a46"/><rect x="-5" y="-20" width="10" height="2" fill="#1f4a32"/><rect x="-8" y="-14" width="16" height="3" fill="#ffd83a"/><rect x="-2" y="0" width="4" height="0"/>')}` },
   yinhang: { w: 112, h: 96, draw: ({ season, lit }) => `${maison('yinhang', 112, 96, season, lit, 'M-12 -52h24v44h-24z')}<path d="M0 -52v44" stroke="#c9a54a" stroke-width="1.4"/><circle cx="-3" cy="-30" r="1.2" fill="#ffd257"/><circle cx="3" cy="-30" r="1.2" fill="#ffd257"/>
     ${enseigne(-74, '银行', '#c7302a', '#ffd257', 10)}
     ${at(0, -110, '<g class="gd-float"><path d="M-10 0c0-4 4-6 10-6s10 2 10 6c-3 2-17 2-20 0z" fill="url(#gv-or)"/><ellipse cx="0" cy="-5" rx="5" ry="3.6" fill="#ffd257"/><path d="M-10 0c-2-2-2-5 0-6M10 0c2-2 2-5 0-6" stroke="#e9a92c" stroke-width="1.6" fill="none"/></g>', 1.2)}` },
@@ -200,7 +213,7 @@ const SHOPS_ART = {
   huochezhan: { w: 124, h: 100, draw: ({ season, lit }) => `${maison('huochezhan', 124, 100, season, lit, [-38, 0, 38].map(x => ouvre(x - 13, -49, 26, 43)).join(''))}
     <path class="vg-min" d="M0 -100v-7" stroke="#2b2b2b" stroke-width="1.4" stroke-linecap="round"/><path class="vg-heure" d="M0 -100l5 3" stroke="#2b2b2b" stroke-width="1.4" stroke-linecap="round"/>
     ${txt(0, -62.6, '火车站', 14, '#c7302a', 'font-weight="700"')}` },
-  jiulou: { w: 108, h: 94, draw: c => `${facade({ w: 108, h: 94, wall: '#fff3e0', roof: ['#c7302a', '#8f1f1a'], sign: '酒楼', signBg: '#c7302a', curtain: '#e8a33a', mark: '菜' }, c)}
+  jiulou: { w: 108, h: 156, draw: c => `${facade('jiulou', c, -83, '酒楼', '#c7302a', '#ffd257', rideau(0, 26, '#e8a33a', '菜'))}
     ${at(-60, 0, '<path d="M-8 0l3 -24M8 0l-3 -24" stroke="#6e4020" stroke-width="1.6"/><rect x="-11" y="-40" width="22" height="20" rx="1.5" fill="#2b2b2b" stroke="#a8703f" stroke-width="1.4"/><path d="M-7 -35h14M-7 -30h10M-7 -25h12" stroke="#f3ead0" stroke-width="1.2"/>')}` },
   simiao: { w: 116, h: 100, draw: ({ season, lit }) => `${maison('simiao', 116, 100, season, lit, 'M-20 -66h40v60h-40zM-52 -50h20v20h-20zM32 -50h20v20h-20z')}
     ${enseigne(-98, '寺庙', '#24354f', '#ffd257', 10)}
