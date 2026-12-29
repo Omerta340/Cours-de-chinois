@@ -530,8 +530,8 @@ const guirlande = (x1, x2) => {
 };
 const lanterneEau = (x, y) => at(x, y, '<ellipse cx="0" cy="1" rx="5" ry="1.4" fill="#0e6c9b" opacity=".3"/><path d="M-4 0l-2 -4l3 1l1 -4l2 3l2 -3l1 4l3 -1l-2 4z" fill="#ff8fb8"/><rect x="-1.4" y="-6" width="2.8" height="4" rx=".6" fill="#ffe08a"/>');
 const DECOR = {
-  nouvelan: () => {
-    const g = [[60, 340], [460, 740], [860, 1140], [1260, 1540]].map(([a, b]) => guirlande(a, b));
+  nouvelan: (n = 4) => { // n : les guirlandes déjà accrochées, avant la fête
+    const g = [[460, 740], [860, 1140], [60, 340], [1260, 1540]].slice(0, n).map(([a, b]) => guirlande(a, b));
     return { body: g.map(x => x.body).join(''), glows: g.flatMap(x => x.glows) };
   },
   lanternes: () => {
@@ -554,7 +554,7 @@ const DECOR = {
   lune: () => ({ body: `<circle cx="720" cy="42" r="30" fill="url(#gv-lune)"/><circle cx="720" cy="42" r="15" fill="#ffe9a8"/><circle cx="715" cy="38" r="2.6" fill="#f5d27a"/><circle cx="725" cy="47" r="1.8" fill="#f5d27a"/>
     ${at(398, 230, '<ellipse cx="0" cy="0" rx="11" ry="2.6" fill="#fff"/><ellipse cx="0" cy="-.6" rx="9" ry="1.8" fill="#e8f0f6"/>' + [[-5, -2.6], [4, -2.6], [0, -5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="2.2" fill="#d98a2e"/><ellipse cx="${x}" cy="${y - 0.8}" rx="3" ry="1.2" fill="#f0b05a"/>`).join(''))}`, glows: [[720, 42, 40]] }),
 };
-export const feteDecor = id => { const d = DECOR[id]?.(); return d ? { ...d, body: hd(d.body) } : null; };
+export const feteDecor = (id, n) => { const d = DECOR[id]?.(n); return d ? { ...d, body: hd(d.body) } : null; };
 
 /* ---------- Visiteurs : des animaux de passage, attirés par un élément planté ---------- */
 

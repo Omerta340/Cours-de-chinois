@@ -105,7 +105,7 @@ export const musicOn = () => load('jardinMusique', true) !== false;
 // Ce qui doit jouer maintenant : [lieu, musique] (rien si l'app est cachée ou la musique coupée ; dans un dialogue, les bruits du lieu la remplacent)
 function voulu() {
   if (extrait && !document.querySelector('#sheet.open .item-sheet')) extrait = null;
-  const l = document.hidden || (settings.ambiance !== false && document.querySelector('.th')) ? '' : extrait ? 'extrait' : document.querySelector('#sheet.open .garden-sheet') ? (musicOn() ? 'jardin' : '') : settings.musique !== false ? 'app' : '';
+  const l = document.hidden || document.querySelector('.ka-chante, .soir, .om-salle') || (settings.ambiance !== false && document.querySelector('.th')) ? '' : extrait ? 'extrait' : document.querySelector('#sheet.open .garden-sheet') ? (musicOn() ? 'jardin' : '') : settings.musique !== false ? 'app' : '';
   return [l, l && (l === 'extrait' ? extrait : currentMusique())];
 }
 function niveau(l, tau = 0.6) {

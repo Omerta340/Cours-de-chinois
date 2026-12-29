@@ -1,0 +1,4 @@
+moteur.bin, ort.wasm.min.mjs, ort-wasm-simd-threaded.mjs : ONNX Runtime Web 1.31.1, (c) Microsoft Corporation, licence MIT — https://github.com/microsoft/onnxruntime
+trouve.bin, lit.bin, mots.txt : PP-OCRv4 mobile, PaddleOCR (PaddlePaddle), licence Apache 2.0 — https://github.com/PaddlePaddle/PaddleOCR
+  Modifiés : convertis en ONNX par RapidOCR (Apache 2.0), poids en demi-précision, compressés (gzip).
+Textes des licences : https://opensource.org/license/mit et https://www.apache.org/licenses/LICENSE-2.0

@@ -1,7 +1,7 @@
 // Onglet « Accueil » : une seule page, l'essentiel du jour.
 import { WORDS } from '../data.js';
 import { mascotHTML, chestHTML } from './extras.js';
-import { feteCardHTML } from './evenements.js';
+import { feteCardHTML, nouvelAnCardHTML } from './evenements.js';
 import { icon, state, rerender, load, save, art } from '../core.js';
 import { isSeen, dueWords, nextNewWords, today } from '../store.js';
 import { flashcardHTML, startReview } from './mots.js';
@@ -31,9 +31,9 @@ export function viewAccueil() {
   // Juste sous Bao (et son énergie, dans sa bulle) : la séance du jour, un seul bouton. Le reste apparaît au fil des progrès.
   // (Révisions et erreurs seules : onglet S'exercer ; profil : onglet Profil ; voyage et culture : onglet Découvrir.)
   if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}${proverbRowHTML()}
-       <div class="slim-list">${panneRowHTML()}${feteCardHTML()}${registerRow()}</div>`;
+       <div class="slim-list">${panneRowHTML()}${nouvelAnCardHTML()}${feteCardHTML()}${registerRow()}</div>`;
   // Séance, jardin, puis une seule nouveauté (la plus utile d'abord) ; le reste sous « Tout voir »
-  const [une = '', ...L] = [anneeCardHTML(false), duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), anneeCardHTML(true), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
+  const [une = '', ...L] = [nouvelAnCardHTML(), soirRow(), anneeCardHTML(false), duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), anneeCardHTML(true), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
   return `${installBanner() || neufHTML()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}
     <div class="slim-list">${panneRowHTML()}${une}</div>
     <details class="ac-plus" ${state.acTout ? 'open' : ''}><summary data-act="ac-tout">${tx('Tout voir')} (${L.length + 2})</summary>
@@ -59,6 +59,10 @@ export function reviewCard() {
 }
 
 /* ---------- Petites lignes : sauvegarde, inscription ---------- */
+
+// Le mode du soir : proposé de 20 h à 4 h
+const soirRow = () => { const h = new Date().getHours(); return h >= 20 || h < 4 ? `<button class="slim-row" data-act="explore" data-to="soir">${art('lune')}
+    <span><b>${tx('Le mode du soir')}</b> · ${tx('Pluie douce et trois mots avant de dormir')}</span></button>` : ''; };
 
 function backupReminder() {
   // Sauvegarde en ligne active : plus besoin d'y penser

@@ -1,6 +1,6 @@
 // Événements des fêtes chinoises : le calendrier de l'année et, pendant chaque fête,
 // trois missions (les mots, le quiz, les vœux) puis une enveloppe rouge avec une image exclusive.
-import { FETES, feteById, currentFete, nextOf, nextFete, frDate, frDay } from '../fetes.js';
+import { FETES, feteById, currentFete, nouvelAn, nextOf, nextFete, frDate, frDay } from '../fetes.js';
 import { esc, icon, hz, showHz, sayBtn, pinyinHTML, pinyinText, speak, load, save, state, rerender, toast, art } from '../core.js';
 import { reward, claimFestival, festivalClaimed, avatarOf, ownsAvatar, avatarHTML, profile } from '../game.js';
 import { sfx, firecrackers } from '../fx.js';
@@ -43,6 +43,20 @@ function checkMission(f, id) {
 const order = (qi, n) => [...Array(n).keys()].sort((a, b) => ((a + qi * 3 + 1) % n) - ((b + qi * 3 + 1) % n));
 
 /* ---------- Carte de l'accueil ---------- */
+
+// Le grand Nouvel An : la carte reste tant qu'une porte attend (calendrier : views/nouvelan.js)
+export function nouvelAnCardHTML() {
+  const na = nouvelAn();
+  if (!na?.ouvert) return '';
+  const jour = Math.min(na.j, 14) + 8, k = jour - (load('nouvelan', {})[na.an] || []).length;
+  return k > 0 ? naCarte(tx('Le grand Nouvel An · jour {k} sur {n}', { k: jour, n: 22 }), tx('Une nouvelle porte vous attend|{n} portes vous attendent', { n: k })) : '';
+}
+const naCarte = (petit, titre) => `
+    <button class="card next-lesson week-card" data-act="na-open">
+      <span class="lesson-seal"><span class="hz">${hz('福')}</span></span>
+      <span class="lesson-meta"><small>${petit}</small><b>${titre}</b></span>
+      <span class="go">${icon('play')}</span>
+    </button>`;
 
 export function feteCardHTML() {
   const f = currentFete();
@@ -192,6 +206,7 @@ function eventHTML(id) {
       <h3>${tx('La légende')}</h3>
       <p class="small">${frText(f.legend)}</p>
     </div>
+    ${f.id === 'nouvelan' ? naCarte(tx('Une porte par jour, jusqu’aux Lanternes'), tx('Le grand Nouvel An')) : ''}
     ${body}`;
 }
 

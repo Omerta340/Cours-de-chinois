@@ -67,6 +67,7 @@ function listHTML() {
   return `${seg}
     <p class="muted">${tx('Des textes courts écrits avec les mots de la série. Touchez un mot pour voir son sens.')}</p>
     <div class="lieu-conteur" aria-hidden="true"><span class="lieu-bao">${baoFigure('appelle')}</span><img src="art/lieux/v-pupitre.webp" alt=""></div>
+    <div class="po-liste po-portes">${[['poemes', 'poemes/p-tour', tx('Poèmes')], ['karaoke', 'poemes/p-jasmin', tx('Karaoké')], ['ombres', 'ombres/p-d-the', tx('Théâtre d’ombres')]].map(([to, img, nom]) => `<button class="po-carte" data-act="explore" data-to="${to}"><img src="art/${img}.webp" alt="" width="429" height="330"><span class="po-nom"><b>${nom}</b></span></button>`).join('')}</div>
     <h3 class="cr-titre">${tx('Feuilleton : le voyage de Xiaoming')}<small>${tx('Un chapitre de plus à chaque unité terminée')}</small></h3>
     <div class="cr-rayons">${FEUILLETON.map((st, i) => rouleauHTML(st, i, `${st.chap}. `, tx('Après {n} unités terminées ({k} / {n})', { n: st.chap, k: unitsDone() }))).join('')}</div>
     <h3 class="cr-titre">${tx('Histoires')}<small>${tx('{k} / {n} histoires débloquées', { k: open, n: STORIES.length })}</small></h3>

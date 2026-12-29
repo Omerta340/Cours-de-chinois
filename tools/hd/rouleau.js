@@ -14,17 +14,17 @@ export const ROUTE = 'M117 -4C117 44 74 78 82 118C92 170 273 158 273 254';
 
 const AZUR = ['#16324c', '#28648f', '#4a93b4', '#a4d0d2'], JADE = ['#17443a', '#2f7d64', '#62ad86', '#c6e2b4'], ROUX = ['#5a2a1c', '#a8562c', '#d68a44', '#f3cf90'], NEIGE = ['#4a6078', '#8ba4b8', '#c9d7e0', '#ffffff'];
 // Une montagne : sommets [x, hauteur, largeur], couleur au sommet, ocre au pied, puis elle se perd dans la brume
-function mont(g, base, S, cs, { seed = 1, a = 1, perte = 0.5 } = {}) {
+export function mont(g, base, S, cs, { seed = 1, a = 1, perte = 0.5 } = {}) {
   const n = bruit(seed), haut = x => Math.max(0, ...S.map(([X, h, l]) => h * Math.max(0, 1 - Math.abs((x - X) / l) ** 1.5))) , top = x => { const h = haut(x); return base - h * (0.9 + 0.16 * n(x / 19, seed)) - 1.6 * n(x / 5, 3) * Math.min(1, h / 20); };
   let d = `M-6 ${base}`; for (let x = -6; x <= L + 6; x += 2) d += `L${x} ${haut(x) > 1 ? top(x).toFixed(1) : base}`; d += `L${L + 6} ${base}z`;
-  const c = toile([0, 0, L, H], g.e); montagne(c, d, { cs, brume: '#dcc190', h: 260, seed, plis: 15, relief: 1.05, pics: 5, fin: 0.16 });
-  const e = toile([0, 0, L, H], g.e); e.strokeStyle = '#d9a63c'; e.lineWidth = 0.9; e.stroke(new Path2D(d));
+  const c = toile(g.cadre, g.e); montagne(c, d, { cs, brume: '#dcc190', h: 260, seed, plis: 15, relief: 1.05, pics: 5, fin: 0.16 });
+  const e = toile(g.cadre, g.e); e.strokeStyle = '#d9a63c'; e.lineWidth = 0.9; e.stroke(new Path2D(d));
   e.setTransform(1, 0, 0, 1, 0, 0); e.globalCompositeOperation = 'source-atop'; e.setTransform(g.e, 0, 0, g.e, 0, 0);
   pixels(c, (x, y, s) => { if (!s[3]) return null; const h = haut(x), v = (y - top(x)) / Math.max(24, h), o = mele(s, rampe(['#8a5a2c', '#c08a4c', '#e3bd80'], (s[0] + s[1] + s[2]) / 620), 0.8 * lisse(0.3, 0.78, v + 0.16 * fbm(n, x / 22, y / 12, 3))); return [o[0], o[1], o[2], s[3] * a * lisse(1.02, perte, v + 0.2 * fbm(n, x / 34, y / 14, 3)) * lisse(0, 1.5, h)]; });
   g.save(); pose(g, c.canvas, 0, 0); g.globalAlpha = 0.75 * a; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.drawImage(e.canvas, 0, 0); g.restore();
 }
 // Des nappes de brume : elles effacent ce qui est dessous, jusqu'à la soie
-const brume = (g, y, h, f = 1, seed = 1) => { const n = bruit(seed + 60); pixels(g, (x, Y, s) => (s[3] ? [s[0], s[1], s[2], s[3] * (1 - f * lisse(1, 0.2, Math.abs(Y - y - 9 * n(x / 60, seed)) / h + 0.45 * fbm(n, x / 46, Y / 9, 4)))] : null)); };
+export const brume = (g, y, h, f = 1, seed = 1) => { const n = bruit(seed + 60); pixels(g, (x, Y, s) => (s[3] ? [s[0], s[1], s[2], s[3] * (1 - f * lisse(1, 0.2, Math.abs(Y - y - 9 * n(x / 60, seed)) / h + 0.45 * fbm(n, x / 46, Y / 9, 4)))] : null)); };
 // Bords du tronçon perdus dans la brume : deux tronçons se suivent sans couture, dans n'importe quel ordre
 const bords = g => { const n = bruit(77); pixels(g, (x, y, s) => (s[3] ? [s[0], s[1], s[2], s[3] * lisse(3, 34, y + 12 * n(x / 44, 1)) * lisse(H - 3, H - 34, y + 12 * n(x / 44, 5))] : null)); };
 // L'eau : lavis bleu-vert et rides à l'encre

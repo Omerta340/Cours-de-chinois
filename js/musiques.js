@@ -384,8 +384,8 @@ export const PIECES = {
 const temps = p => accords(p.accords).reduce((t, [, d]) => t + d, 0);
 
 // Joue une partition et la referme sur elle-même : ce qui résonne encore à la fin revient sur le début, aucune couture
-async function compose(ac, id) {
-  const p = PIECES[id], b = 60 / p.bpm, L = accords(p.accords), n = Math.round(temps(p) * b * SR), X = SR * 7, seed = 11 + Object.keys(PIECES).indexOf(id) * 13;
+export async function compose(ac, id, p = PIECES[id]) {
+  const b = 60 / p.bpm, L = accords(p.accords), n = Math.round(temps(p) * b * SR), X = SR * 7, seed = 11 + Object.keys(PIECES).indexOf(id) * 13;
   const mix = [new Float32Array(n + X), new Float32Array(n + X)], fond = [new Float32Array(n + X), new Float32Array(n + X)];
   const sons = [...new Set([p.basse && 'basse', p.jeu?.son, ...p.voix.map(v => v.son)])].filter(s => NOTES[s]);
   const E = Object.fromEntries(await Promise.all(sons.map(async s => [s, await enregistrement(ac, s)])));

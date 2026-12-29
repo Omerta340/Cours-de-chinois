@@ -23,6 +23,15 @@ export function oiseau(g, x, y, s, a, c, sens = 1, bout = 0) {
 }
 export const bat = (t, i) => { const c = mod(t * 0.23 + h(i), 1); return c < 0.62 ? sin(t * 9 + i * 2) : 0.25 + 0.12 * sin(t * 1.5 + i); }; // quelques coups d'aile, puis il plane
 
+// Un banc de brume qui se répète sans couture (large de 360 unités)
+export const banc = () => une('banc', () => {
+  const [k, g] = toile(720, 128);
+  for (let i = 0; i < 90; i++) { const x = h(i) * 720, r = 26 + h(i + 200) * 62, y = 64 + (h(i + 400) - 0.5) * (118 - r); g.globalAlpha = 0.05 + 0.1 * h(i + 600); for (const X of [x - 720, x, x + 720]) g.drawImage(lueur(BLANC), X - r * 1.7, y - r * 0.55, r * 3.4, r * 1.1); }
+  return k;
+});
+// Une feuille ou un pétale qui tombe en tournoyant
+export const chute = (S, n, C, o, f) => { const { g, t } = S; for (let i = 0; i < n; i++) { const p = mod(h(i) + t * (0.045 + 0.03 * h(i + 50)), 1), [x, y] = f(i, p), r = o * (0.7 + 0.6 * h(i + 90)); g.save(); g.globalAlpha = borne(p * 8) * borne((1 - p) * 5); g.translate(x + 5 * sin(t * 1.1 + i * 2) + 3 * vent(t, x), y); g.rotate(t * (h(i) - 0.5) * 3 + i); g.scale(1, 0.35 + 0.65 * abs(sin(t * 1.8 + i))); g.fillStyle = C[i % C.length]; g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.8, r, 0); g.quadraticCurveTo(0, r * 0.8, -r, 0); g.fill(); g.restore(); } g.globalAlpha = 1; };
+
 /* ---------- Le moteur ---------- */
 export const reduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calme');
 let qualite = 1, dernier = 0, tourne = false, cout = 0, mesures = 0;
@@ -39,7 +48,8 @@ function boucle(now) {
   cout = mesures = 0;
 }
 // Déclare <nom data-id="…"> ; prepare(el, S, montre) remplit S.toile et S.dessine, puis appelle montre()
-export function scene(nom, prepare) {
+// fixe : animations réduites, un seul dessin immobile (sinon rien : l'image fixe suffit)
+export function scene(nom, prepare, fixe = false) {
   const monte = el => {
     const S = { monte: () => prepare(el, S, montre) }, montre = () => { S.toile.setAttribute('aria-hidden', 'true'); S.dessine(performance.now() / 1000); if (!S.toile.isConnected) el.append(S.toile); };
     actifs.set(el, S); S.monte(); if (!tourne) { tourne = true; requestAnimationFrame(boucle); }
@@ -48,7 +58,7 @@ export function scene(nom, prepare) {
   const vue = new IntersectionObserver(L => { for (const { target: el, isIntersecting: v } of L) if (v && !actifs.has(el)) monte(el); else if (!v) demonte(el); });
   customElements.define(nom, class extends HTMLElement {
     connectedCallback() {
-      if (reduit()) return;
+      if (reduit()) { if (fixe) { const S = {}; prepare(this, S, () => { S.dessine(0); this.replaceChildren(S.toile); }); } return; }
       const r = this.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) monte(this); // tout de suite : pas de saut quand la page est redessinée
       vue.observe(this);
     }

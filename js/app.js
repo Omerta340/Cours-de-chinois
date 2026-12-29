@@ -56,8 +56,8 @@ import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 // Rubriques chargées à leur première visite, pour que l'app s'ouvre plus vite (le service worker les garde : elles marchent aussi hors connexion)
 const TARD = {
   recits: () => import('./views/recits.js'), voyage: () => import('./views/voyage.js'), village: () => import('./views/village.js'),
-  texte: () => import('./views/texte.js'), causer: () => import('./views/causer.js'), virelangues: () => import('./views/virelangues.js'), ensemble: () => import('./views/ensemble.js'),
-  annee: () => import('./views/annee.js'),
+  texte: () => import('./views/texte.js'), causer: () => import('./views/causer.js'), virelangues: () => import('./views/virelangues.js'), poemes: () => import('./views/poemes.js'), karaoke: () => import('./views/karaoke.js'), soir: () => import('./views/soir.js'), ombres: () => import('./views/ombres.js'), ensemble: () => import('./views/ensemble.js'),
+  annee: () => import('./views/annee.js'), nouvelan: () => import('./views/nouvelan.js'), nom: () => import('./views/nom.js'),
 };
 const chargees = {};
 // Le module d'une rubrique, ses actions branchées ; rien sans réseau, la toute première fois
@@ -109,7 +109,7 @@ const navOf = tab => RANGE[tab]?.[0] || (tab === 'boutique' ? navOf(state.shopFr
 
 // Pages ouvertes par-dessus un onglet, et qui y restent : titre, titre chinois, vue
 const RECITS = { histoire: [tx('Histoire de la Chine'), '中国历史'], mythes: [tx('Mythologie'), '神话'], superstitions: [tx('Superstitions chinoises'), '吉凶'], cuisine: [tx('Cuisine chinoise'), '中国菜'] };
-const OUTILS = { texte: [tx('Lire un texte'), '读中文', tard('texte', 'viewTexte')], causer: [tx('Discuter avec Bao'), '聊天', tard('causer', 'viewCauser')], virelangues: [tx('Virelangues'), '绕口令', tard('virelangues', 'viewVirelangues')], ensemble: [tx('Parler en même temps'), '跟着说', tard('ensemble', 'viewEnsemble')], ecouter: [tx('Écouter sans lire'), '听对话', viewEcouter] };
+const OUTILS = { texte: [tx('Lire un texte'), '读中文', tard('texte', 'viewTexte')], causer: [tx('Discuter avec Bao'), '聊天', tard('causer', 'viewCauser')], virelangues: [tx('Virelangues'), '绕口令', tard('virelangues', 'viewVirelangues')], poemes: [tx('Poèmes'), '诗歌', tard('poemes', 'viewPoemes')], karaoke: [tx('Karaoké'), '卡拉OK', tard('karaoke', 'viewKaraoke')], soir: [tx('Le mode du soir'), '晚上', tard('soir', 'viewSoir')], ombres: [tx('Le théâtre d’ombres'), '皮影戏', tard('ombres', 'viewOmbres')], ensemble: [tx('Parler en même temps'), '跟着说', tard('ensemble', 'viewEnsemble')], ecouter: [tx('Écouter sans lire'), '听对话', viewEcouter] };
 const pageOuverte = () => (state.pageTab !== state.tab || (state.tab === 'quiz' && (state.quiz.session || state.hsk)) ? null // un exercice en cours passe devant
   : state.rp ? [tx('Une journée en Chine'), '中国一日游', viewRole] : state.ev ? [tx('Fêtes chinoises'), '节日', viewEvents]
   : state.hist ? [...RECITS[state.hist.sec], tard('recits', 'viewRecits')] : state.hskp ? [tx('Les niveaux HSK'), '考试', viewHskPage] : OUTILS[state.outil]);
@@ -282,6 +282,8 @@ const ACTIONS = {
   // Une épingle ou la carte ouvrent un récit ou un plat : la rubrique se charge, puis prend la main (ses actions remplacent celles-ci)
   ...Object.fromEntries(['hist-open', 'myth-open', 'sup-open', 'cui-open', 'hist-goto'].map(a => [a, async el => { if (await charge('recits')) ACTIONS[a](el); }])),
   async 'annee-open'(el) { if (await charge('annee')) ACTIONS['annee-open'](el); },
+  async 'na-open'(el) { if (await charge('nouvelan')) ACTIONS['na-open'](el); },
+  async 'nom-open'(el) { if (await charge('nom')) ACTIONS['nom-open'](el); },
   async 'ens-lance'(el) { if (await charge('ensemble')) ACTIONS['ens-lance'](el); }, // depuis la séance du jour
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },

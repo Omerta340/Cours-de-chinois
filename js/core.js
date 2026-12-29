@@ -206,7 +206,7 @@ export const lecteur = {
 
 // Lit plusieurs phrases à la suite (enregistrement s'il existe, sinon voix de l'appareil)
 // gap(texte) : silence après chaque phrase (pour la répéter) ; loop : recommence au début ; fond : continue écran verrouillé
-export function speakAll(texts, onLine, { gap = null, loop = false, fond = false } = {}) {
+export function speakAll(texts, onLine, { gap = null, loop = false, fond = false, vitesse = false } = {}) {
   const id = ++chain;
   if (!texts.length) { player.pause(); if ('speechSynthesis' in window) speechSynthesis.cancel(); } // liste vide : arrête net la lecture en cours
   const attends = fond ? silence : (ms, cb) => setTimeout(cb, ms);
@@ -220,7 +220,7 @@ export function speakAll(texts, onLine, { gap = null, loop = false, fond = false
     const n = ++pas, encore = () => id === chain && n === pas; // faux dès qu'on saute à une autre phrase
     const after = base => { if (encore()) attends(gap ? Math.max(base, gap(texts[i])) : base, () => { if (encore()) next(i + 1); }); };
     if (onLine) onLine(i);
-    if (hasRecording(texts[i])) { playRecording(texts[i], false, () => after(250)); return; }
+    if (hasRecording(texts[i])) { playRecording(texts[i], vitesse, () => after(250)); return; }
     if (fond && document.hidden) { after(500); return; } // la voix de l'appareil se tait écran verrouillé
     if (!('speechSynthesis' in window)) { if (loop) { if (onLine) onLine(-1); return; } next(i + 1); return; } // sans voix : pas de boucle sans fin
     player.pause(); player.onended = null;

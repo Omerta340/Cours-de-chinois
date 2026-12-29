@@ -12,7 +12,8 @@ import { SCENES } from '../scenes.js';
 import { PLATS } from '../cuisine.js';
 import { zhPrice } from './jeux.js';
 import { sfx } from '../fx.js';
-import { currentFete } from '../fetes.js';
+import { currentFete, nouvelAn } from '../fetes.js';
+import { piece } from '../hd.js';
 import { baoTenue, mascotteChoisie } from '../tresors.js';
 import { W, H, Y0, Y1, cielHaut, at, sky, far, hills, voile, glow, feteDecor, lumiere, brumeLoin, meteo, feuillesSol } from '../jardin-dessins.js';
 import { SLOT, VW, BASE, KEEPER_Y, street, rueFond, rueVivante, rueAvant, mascotteRue, guirlandeLumieres, QUAI, EAU, rueCarteFond, FLAQUES, shopArt, shopSize, shopLights, keeper, lot, encensoir, DECO_ART, DECO_X, DECO_LIGHT, dragon } from '../village-dessins.js';
@@ -137,10 +138,13 @@ export const keeperOf = s => (s.k ? keeper(s.k[0], s.k[1], s.k[2] || '') : ''); 
 
 // Fêtes au village : lampions (Nouvel An, Lanternes, Lune), danse du dragon (Nouvel An, Lanternes),
 // cerfs-volants (Qingming), Voie lactée (Qixi) ; les autres fêtes n'ont que le vœu des marchands
+// Le grand Nouvel An : les guirlandes montent un mois avant, puis un étal de fête ouvre les portes
+const ETAL = [425, 247, 0.6];
 function feteLayer(id) {
-  const lamps = ['nouvelan', 'lanternes', 'lune'].includes(id) ? feteDecor('nouvelan') : ['qingming', 'qixi'].includes(id) ? feteDecor(id) : null;
+  const na = nouvelAn(), lamps = ['nouvelan', 'lanternes', 'lune'].includes(id) ? feteDecor('nouvelan') : ['qingming', 'qixi'].includes(id) ? feteDecor(id) : na?.prepare ? feteDecor('nouvelan', na.prepare) : null;
+  const etal = na?.ouvert ? `<g class="gd-el" data-act="na-open" role="button" aria-label="${tx('Le grand Nouvel An')}">${at(ETAL[0], ETAL[1], piece('na-etal'), ETAL[2])}</g>` : '';
   const parade = ['nouvelan', 'lanternes'].includes(id) ? `<g class="vg-parade" pointer-events="none">${at(0, 236, dragon())}</g>` : '';
-  return { sky: lamps?.body || '', glows: lamps?.glows || [], front: parade };
+  return { sky: lamps?.body || '', glows: lamps?.glows || [], front: etal + parade, lampes: etal ? [[ETAL[0] - 30, ETAL[1] - 34], [ETAL[0] + 30, ETAL[1] - 34]] : [] };
 }
 
 const decoX = (w, d) => -w / 2 + DECO_X[d]; // place d'une décoration, depuis le milieu de la façade
@@ -150,8 +154,8 @@ function streetSVG() {
   const { time, season, weather } = moment();
   const ctx = { season, time, lit: time === 'nuit' || time === 'soir' };
   const fete = currentFete();
-  const fx = fete ? feteLayer(fete.id) : { sky: '', glows: [], front: '' };
-  const lights = [];
+  const fx = feteLayer(fete?.id);
+  const lights = [...fx.lampes];
   const parts = SHOPS.map((s, i) => {
     const x = SLOT(i);
     if (has(s.id)) {

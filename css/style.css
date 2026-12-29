@@ -5503,3 +5503,150 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .card.prompt::after { top: auto; bottom: -9px; }
 
 .annee-img { display: block; width: 100%; max-width: 400px; margin: 0 auto 12px; border-radius: 4px; box-shadow: var(--shadow); }
+
+/* Mon nom chinois : les propositions, puis la pierre qui marque le papier */
+.nom-champ { display: grid; gap: 6px; font-weight: 600; margin: 12px 0; }
+.nom-genres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.nom-carte { margin: 0 0 12px; }
+.nom-carte p { margin: 4px 0 8px; }
+.nom-tete { display: flex; align-items: center; gap: 12px; }
+.sheet-body .nom-tete { justify-content: center; }
+.nom-tete .hz { font-size: 38px; font-weight: 400; line-height: 1.2; }
+.nom-py { font-size: 18px; }
+.nom-sens { display: inline-block; margin-right: 12px; }
+.nom-sens .hz { color: var(--ink); font-size: 18px; }
+.nom-scene { position: relative; width: 100%; height: 270px; max-width: 330px; margin: 0 auto 14px; border-radius: 6px; background: linear-gradient(#fbf3df, #f0dfb8); box-shadow: inset 0 0 0 1px rgba(120, 84, 40, .3); overflow: hidden; }
+.nom-empreinte { position: absolute; left: calc(50% - 62px); bottom: 26px; width: 124px; height: 124px; animation: nomEmpreinte 2.8s both; }
+.nom-pierre { position: absolute; left: calc(50% - 84px); bottom: 24px; width: 177px; height: 295px; background: url(../art/hd/nom-pierre.webp) 0 0 / 100% 100%; filter: drop-shadow(0 10px 8px rgba(60, 30, 10, .35)); animation: nomPierre 2.8s both; }
+@keyframes nomPierre { 0% { transform: translateY(-330px); } 26%, 30% { transform: none; } 36%, 52% { transform: translateY(3px) scaleY(.985); } 100% { transform: translate(190px, -330px) rotate(14deg); } }
+@keyframes nomEmpreinte { 0%, 40% { opacity: 0; } 41%, 100% { opacity: 1; } }
+.carte-nom { display: grid; margin: 0 0 2px; font-size: 14px; line-height: 1.3; }
+.carte-nom .hz { font-size: 20px; font-weight: 400; }
+.carte-seal img { display: block; }
+@media (prefers-reduced-motion: reduce) { .nom-pierre { display: none; } .nom-empreinte { animation: none; } }
+
+/* Le grand Nouvel An : la façade aux 22 portes, puis la page d'un jour */
+.na-facade { margin: 14px 8px 12px; border-radius: 0 0 10px 10px; padding: 0 0 14px; background: linear-gradient(#0000 9%, #8f1c13 9%, #c23322 40%, #a82519 97%, #8c8471 97%); }
+.na-toit { display: block; width: calc(100% + 16px); max-width: none; height: auto; margin: 0 -8px -4px; }
+.na-portes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 9px; padding: 0 12px 12px; }
+.na-porte { display: grid; justify-items: center; align-content: start; min-width: 0; padding: 0; color: #ffe9b8; line-height: 1.2; }
+.na-porte:nth-last-child(-n + 2) { grid-column: span 2; }
+.na-baie { position: relative; display: block; width: 100%; max-width: 104px; margin-bottom: 4px; }
+.na-baie img { display: block; width: 100%; height: auto; }
+.na-baie .na-objet, .na-seuil .na-objet { position: absolute; left: 24%; bottom: 7%; width: 52%; height: 60%; object-fit: contain; object-position: bottom; }
+.na-porte .hz { font-size: clamp(14px, 4.4vw, 17px); font-weight: 400; white-space: nowrap; }
+.na-porte small { font-size: 11.5px; color: #ffdfae; }
+.na-porte:not(.libre, .faite) .na-baie { filter: brightness(.62) saturate(.8); }
+.na-porte.libre .na-baie::after { content: ''; position: absolute; inset: 9% 47% 6%; border-radius: 40%; background: #ffe9a0; box-shadow: 0 0 12px 5px #ffc34d; opacity: .75; transition: transform .5s ease-in, opacity .3s; }
+.na-porte.jour .na-baie::after { animation: naLueur 1.8s ease-in-out infinite alternate; }
+.na-porte.ouvre .na-baie::after { animation: none; transform: scaleX(9); opacity: 1; }
+.na-seuil { position: relative; width: 150px; margin: 4px auto 14px; }
+.na-seuil img { display: block; width: 100%; height: auto; }
+.na-seuil .na-objet { animation: naSort .7s cubic-bezier(.2, 1.3, .5, 1) both; }
+.na-hz { font-size: 25px; }
+.na-hz .hz { font-weight: 400; }
+.na-phrase p { margin: 0 0 4px; }
+.na-don { margin-top: 18px; }
+.na-jour .ev-words { grid-template-columns: minmax(0, 1fr); }
+@keyframes naLueur { from { opacity: .45; } to { opacity: 1; } }
+@keyframes naSort { from { opacity: 0; transform: translateY(16px) scale(.8); } }
+@media (prefers-reduced-motion: reduce) { .na-porte.jour .na-baie::after, .na-seuil .na-objet { animation: none; } }
+
+/* Les poèmes vivants : le paysage peint, ses mouvements par-dessus, les vers dessous */
+.po-scene { position: relative; aspect-ratio: 390 / 300; margin: 10px 0; overflow: hidden; border-radius: 6px; box-shadow: 0 6px 18px rgba(60, 34, 12, .28); }
+.po-scene img, paysage-vif, paysage-vif canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+paysage-vif { pointer-events: none; }
+.po-qui { text-align: center; margin: 0 0 22px; }
+.po-vers { padding: 4px 10px; margin: 0 -10px; border-radius: 10px; transition: background .4s; }
+.po-vers.lu { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.po-vers .sentence > div { flex: 1; min-width: 0; }
+.po-vers .cr-lu { position: static; flex: none; }
+.po-vers .hz { font-size: clamp(24px, 7.4vw, 30px); letter-spacing: .04em; }
+.po-vers .sentence small { display: block; font-size: 14px; }
+.po-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.po-carte { position: relative; display: block; width: 100%; overflow: hidden; padding: 0; border-radius: 8px; text-align: left; box-shadow: 0 3px 10px rgba(60, 34, 12, .25); }
+.po-carte > img { display: block; width: 100%; height: auto; }
+.po-portes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 18px; }
+.po-portes .po-carte > img { height: 112px; object-fit: cover; object-position: 60% 40%; }
+.po-nom { position: absolute; inset: auto 0 0; display: grid; padding: 26px 10px 8px; color: #fff; line-height: 1.25; background: linear-gradient(transparent, rgba(20, 10, 14, .78)); }
+.po-nom .hz { font-size: 20px; font-weight: 400; }
+.po-nom small { font-size: 13px; }
+.po-carte .cr-lu { position: absolute; top: 8px; right: 8px; }
+
+/* Le karaoké : chaque caractère se remplit pendant sa note */
+.ka-chante { display: grid; align-content: start; justify-items: center; gap: 10px; min-height: 258px; text-align: center; scroll-margin-bottom: 96px; }
+.ka-ligne { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; min-height: 84px; }
+.ka-ligne > span { display: inline-flex; gap: 2px; }
+.ka-s { display: grid; justify-items: center; min-width: clamp(33px, 9.7vw, 38px); font-size: 13px; font-style: normal; }
+.ka-s b { font: 400 clamp(32px, 9.6vw, 40px)/1.25 var(--hz-font); color: transparent; background: linear-gradient(90deg, var(--accent) calc(var(--p, 0) * 100%), var(--ink) calc(var(--p, 0) * 100%)); -webkit-background-clip: text; background-clip: text; }
+.ka-s.on b { transform: translateY(-3px); }
+.ka-s b { transition: transform .15s; }
+.ka-chante p { margin: 0; }
+.ka-suite { min-height: 30px; font-size: 20px; opacity: .6; }
+.ka-compte { font-size: 46px; line-height: 84px; }
+.ka-barre { justify-self: stretch; height: 4px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.ka-barre i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+
+/* Le mode du soir : presque noir, des tons de lampe, rien de blanc */
+.soir { position: fixed; inset: 0; z-index: 60; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding-bottom: calc(18px + env(safe-area-inset-bottom)); background: #0b0a10; color: #cfae80; animation: thOuvre 1.6s ease both; }
+.soir .po-scene { width: min(100%, 78vh); margin: 0; border-radius: 0; box-shadow: none; }
+.soir .po-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(11, 10, 16, .3) 66%, #0b0a10 99%); }
+.soir-mot { align-self: center; text-align: center; transition: opacity 6s; }
+.soir-mot .hz, .soir-mot .hz * { color: #e2c08c; }
+.soir-mot .hz { font-size: clamp(52px, 17vw, 72px); }
+.soir-mot p { margin: 4px 0; font-size: 20px; }
+.soir-mot p * { color: inherit; }
+.soir-mot small { opacity: .6; }
+.soir-sens { opacity: 0; animation: soirSens 2s 3.5s ease forwards; }
+@keyframes soirSens { to { opacity: 1; } }
+.soir .btn { border-color: transparent; background: none; color: #8d7758; box-shadow: none; }
+.soir::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 20s; }
+.soir.dort .soir-mot { opacity: 0; }
+.soir.dort::after { opacity: .72; }
+.soir.noir::after { opacity: .94; }
+.soir-txt { margin: 0 0 26px; }
+
+/* Le théâtre d'ombres : l'atelier, puis la salle dans le noir */
+.om-scene { aspect-ratio: 340 / 250; margin-bottom: 26px; }
+ombres-vives, ombres-vives canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.om-carte .om-q { position: absolute; bottom: 14%; left: 14%; width: auto; height: 66%; }
+.om-carte .om-q.d { left: auto; right: 14%; transform: scaleX(-1); }
+.om-t { margin: 24px 0 10px; }
+.om-titre { margin: 0; font-weight: 600; }
+.om-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.om-decors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.om-vig { display: grid; justify-items: center; align-content: end; gap: 4px; padding: 6px 4px; border: 2px solid transparent; border-radius: 10px; line-height: 1.2; }
+.om-vig.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.om-vig img { width: auto; max-width: 100%; height: 104px; }
+.om-decors .om-vig img { width: 100%; height: auto; border-radius: 5px; }
+.om-vig small { font-size: 13px; }
+.om-ligne { display: flex; align-items: center; gap: 4px; width: fit-content; max-width: 86%; margin: 8px 0; padding: 4px 4px 4px 14px; border-radius: 14px 14px 14px 3px; background: var(--surface-2); }
+.om-ligne.d { margin-left: auto; border-radius: 14px 14px 3px 14px; background: color-mix(in srgb, var(--accent) 13%, var(--surface-2)); }
+.om-ligne > button:first-child, .om-phrase { flex: 1; min-width: 0; text-align: left; }
+.om-ligne .hz, .om-phrase .hz { display: block; font-size: 22px; }
+.om-ligne small, .om-phrase small { font-size: 14px; }
+.om-ajoute { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0 18px; }
+.om-phrase { display: block; width: 100%; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.om-phrase + h4, .om-choix + h4 { margin-top: 20px; }
+.om-jette { display: block; margin: 16px auto 0; }
+.om-salle { position: fixed; inset: 0; margin: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; padding: env(safe-area-inset-top) 0 calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; background: radial-gradient(120% 60% at 50% 36%, #3a1c0c, #0c0604 72%); color: #f3dcae; animation: thOuvre .4s ease both; }
+.om-salle header { display: flex; align-items: center; gap: 10px; align-self: stretch; padding: 10px 14px; }
+.om-salle .ghost-x { color: inherit; background: rgba(255, 220, 160, .12); }
+.om-salle .om-scene { flex: none; width: min(100%, 118vh, 760px); margin: auto 0 0; border-radius: 4px; box-shadow: 0 0 70px rgba(255, 176, 80, .34); }
+.om-rideau { position: absolute; z-index: 2; inset: 8.8% 50% 8% 4.1%; background: repeating-linear-gradient(90deg, #7c1016 0 5%, #b3202a 9%, #d0353a 12%, #8c141c 17%, #7c1016 20%); box-shadow: inset 0 -12px 0 -4px #e0a83c; transform-origin: left; transition: transform 1.3s cubic-bezier(.6, 0, .3, 1); }
+.om-rideau.d { inset: 8.8% 4.1% 8% 50%; transform-origin: right; }
+.om-salle.ouvert .om-rideau { transform: scaleX(.02); }
+.om-dit { display: grid; align-content: start; justify-items: center; gap: 2px; min-height: 190px; margin: 0 0 auto; padding: 18px 14px 0; font-size: 18px; text-align: center; }
+.om-dit .hz { font-size: clamp(32px, 9.4vw, 44px); }
+.om-dit small { opacity: .7; }
+.om-dit p { margin: 0; }
+.om-dit .btn { margin-top: 14px; }
+
+/* Lire une photo : un cadre à toucher sur chaque ligne de chinois */
+.ph-cadre { position: relative; margin: 10px 0 14px; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 18px rgba(60, 34, 12, .28); }
+.ph-cadre img { display: block; width: 100%; height: auto; }
+.ph-ligne { position: absolute; min-height: 0; padding: 0; border: 2px solid #ffd54a; border-radius: 5px; background: rgba(255, 213, 74, .14); box-shadow: 0 0 0 1px rgba(40, 20, 0, .55); }
+.ph-ligne.on { border-color: #ff4a30; background: rgba(255, 74, 48, .2); }
+.ph-note { margin: 10px 0 26px; }
+.ph-fichier { position: absolute; width: 1px; height: 1px; opacity: 0; }
+label.btn:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

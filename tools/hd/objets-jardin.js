@@ -2,7 +2,7 @@
 // Unité de dessin : 2,5 par unité du jardin (K) ; le pied de l'objet est en (0, 0).
 import { CADRES } from '../../js/hd.js';
 import { TRONC, RAMEAUX } from '../../js/annee.js';
-import { toile, alea, bruit, fbm, borne, lisse, rampe, mele, css, eclat, branche, feuille, feuillage, brin, pierre, pixels, calque2 } from './peintre.js';
+import { toile, alea, bruit, fbm, borne, lisse, rampe, mele, css, eclat, rvb, masqueDe, branche, feuille, feuillage, brin, pierre, pixels, calque2 } from './peintre.js';
 import { TUILES, toit, bois } from './batis.js';
 import { vol, rond, ell } from './decors.js';
 import { tour, arc, sur, spirales, masque, petales, rinceaux, anneau, porcelaine, monture, bouche } from './vases.js';
@@ -420,3 +420,37 @@ export const avant = s => { const g = toile(CADRES.avant, 7), r = alea(21), cs =
 /* ---------- Le prunier de l'année (js/views/annee.js) : l'arbre nu, puis ses fleurs posées une à une ---------- */
 export const prunierNu = () => { const g = toile([0, 0, 1080, 1100], 1), cs = ['#1c120f', '#40291f', '#6b4a3a', '#a07c64']; RAMEAUX.forEach((P, i) => branche(g, P, cs, 9 + i, 1.2)); branche(g, TRONC, cs, 4, 1.6); return g.canvas; };
 export const fleursPrunier = () => { const g = toile([0, 0, 90, 18], 8), [F, B] = pruniers(g); [...F, B].forEach((c, i) => tampon(g, c, 9 + 18 * i, 9)); return g.canvas; };
+
+/* ---------- Le sceau de pierre (js/views/nom.js) : pierre « sang de coq », un lion couché au sommet, le pied dans l'encre ---------- */
+export const pierreSceau = () => {
+  const g = toile([0, 0, 150, 250], 2), n = bruit(11), n2 = bruit(29), cs = ['#5a2f18', '#a06c3c', '#dcb06c', '#f6dfa8', '#fff4d6'];
+  const face = p => { p.beginPath(); p.moveTo(18, 104); p.lineTo(104, 104); p.lineTo(106, 232); p.quadraticCurveTo(62, 238, 16, 232); p.fill(); };
+  const cote = p => { p.beginPath(); p.moveTo(103, 104); p.lineTo(132, 92); p.lineTo(134, 212); p.lineTo(105, 233); p.fill(); };
+  const haut = p => { p.beginPath(); p.moveTo(18, 105); p.lineTo(46, 91); p.lineTo(132, 91); p.lineTo(104, 105); p.fill(); };
+  // Le lion : corps, tête, crinière en boucles, pattes, queue
+  const lion = [[74, 78, 34, 17], [48, 60, 17, 16], [100, 74, 17, 20], [38, 88, 12, 8], [62, 91, 11, 7], [104, 91, 14, 7], [117, 56, 8, 12]];
+  const boucles = [[38, 48, 6], [49, 44, 7], [60, 48, 6.5], [65, 58, 6.5], [64, 69, 6], [34, 58, 5], [118, 46, 5.5], [111, 52, 5]];
+  const M = [face, cote, haut].map(f => masqueDe([0, 0, 150, 250], 2, f));
+  pixels(g, (x, y) => {
+    let c = null, k = 0, a = 0;
+    // Le relief du lion : la bosse la plus proche de l'œil l'emporte
+    let z = -1, nx = 0, ny = 0;
+    for (const [cx, cy, rx, ry] of [...lion, ...boucles.map(([u, v, r]) => [u, v, r, r])]) { const u = (x - cx) / rx, v = (y - cy) / ry, d = 1 - u * u - v * v; if (d > 0) { const h = Math.sqrt(d) * Math.min(rx, ry) + (rx < 7 ? 13 : 0); if (h > z) { z = h; nx = u; ny = v; } } }
+    const veine = fbm(n, x / 26, y / 34, 4), sang = lisse(0.08, 0.34, fbm(n2, x / 30 + 4, y / 46, 4)), grain = fbm(n, x / 3, y / 3, 2) * 0.05;
+    if (z >= 0) { k = 0.6 - 0.32 * nx - 0.4 * ny + (nx * nx + ny * ny > 0.86 ? -0.3 : 0); a = 1; }
+    else if ((a = M[2](x, y)) > 0) k = 0.78 - 0.25 * lisse(100, 91, y);
+    else if ((a = M[0](x, y)) > 0) k = 0.66 + 0.16 * lisse(60, 20, x) - 0.2 * lisse(150, 232, y) + 0.25 * lisse(107, 104, y) + 0.2 * lisse(21, 18, x);
+    else if ((a = M[1](x, y)) > 0) k = 0.3 - 0.12 * lisse(150, 232, y) + 0.12 * lisse(106, 103.5, x);
+    if (!a) return null;
+    c = rampe(cs, borne(k + 0.2 * veine + grain));
+    c = mele(c, rampe(['#4a0d08', '#a32116', '#e2543a'], borne(k + grain)), z < 0 ? sang * 0.6 : 0);
+    if (z < 0 && y > 222) c = mele(c, x > 105 ? '#7d170e' : '#c02b1d', lisse(222, 228, y)); // le pied encré
+    return [...rvb(c), a];
+  });
+  // Yeux, museau, creux des boucles, reflets polis
+  const t = (d, w, c, a) => { g.strokeStyle = css(c, a); g.lineWidth = w; g.stroke(new Path2D(d)); };
+  for (const [u, v, r] of boucles) t(`M${u + r * 0.5} ${v}a${r * 0.5} ${r * 0.5} 0 1 1 ${-r * 0.5} ${-r * 0.5}`, 0.9, '#4a2412', 0.75);
+  t('M40 60q3 -3 6 0M50 60q3 -3 6 0', 1.4, '#2a120a', 0.9); t('M43 68q5 4 10 0M48 63v3', 1.2, '#3a1a0c', 0.85); t('M32 90h12M57 93h12M96 93h14', 0.8, '#4a2412', 0.6);
+  t('M24 112V214', 2.4, '#fffaf0', 0.5); t('M22 106H100', 1.3, '#fffaf0', 0.55);
+  return g.canvas;
+};

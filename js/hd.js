@@ -21,7 +21,7 @@ export const CADRES = {
   'obj-lanterne': [-12, -38, 24, 39], 'obj-palissade': [-35, -25, 70, 27], 'obj-chrysanthemes': [-18, -26, 36, 27], 'obj-pivoines': [-22, -25, 44, 27], 'obj-barque': [-27, -32, 54, 36], 'obj-lampions': [-28, -46, 56, 48], 'obj-lampion': [-7, -12, 14, 28],
   'obj-glycine': [-30, -51, 60, 53], 'obj-glycine-fleurs': [-32, -52, 64, 30], 'obj-cage': [-16, -58, 26, 60], 'obj-bonsai': [-17, -44, 34, 45], 'obj-orchidee': [-20, -32, 40, 33], 'obj-balancoire': [-20, -49, 40, 51], 'obj-balancoire-siege': [-9, -1, 18, 34],
   'obj-encens': [-12, -26, 24, 27], 'obj-nenuphar': [-11, -5, 22, 10], 'obj-petale': [-5, -14, 10, 15], 'obj-lion': [-11, -28, 22, 30], 'obj-fumee': [-4, -13, 8, 14], 'obj-celeste': [-8, -13, 16, 20], 'obj-cerf-volant': [-17, -15, 34, 31],
-  'bati-paifang': [-34, -58, 68, 62], 'bati-pont': [112, 78, 158, 82], 'bati-zigzag': [1378, 182, 68, 64], 'bati-pierre': [-20, -44, 40, 50],
+  'na-etal': [-60, -100, 120, 102], 'bati-paifang': [-34, -58, 68, 62], 'bati-pont': [112, 78, 158, 82], 'bati-zigzag': [1378, 182, 68, 64], 'bati-pierre': [-20, -44, 40, 50],
 };
 // L'image d'un élément peint, à sa place ; variante : saison, neige, partie… (« -ete », « -neige »)
 export const piece = (id, variante = '') => image(id + variante, ...CADRES[id]);

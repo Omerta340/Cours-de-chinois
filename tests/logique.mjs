@@ -1,5 +1,6 @@
 // Tests de la logique qui ne doit jamais casser : sauvegarde chiffrée, codes d'ami, série de jours.
 // Lancer depuis le dépôt : node tests/logique.mjs (Node 20+, sans dépendance)
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 // Un faux navigateur, juste assez pour charger les modules de l'app
@@ -135,6 +136,74 @@ await test('année en chinois : une case par jour, la plus longue suite, douze r
   assert.deepEqual([L.length, L.flat().length, L.flat().filter(Boolean).length, parMois], [12, 30, 4, false]);
   actifs.add(j(0, 3)); assert.equal(rameaux(bilan(2026, j(11, 29), a)).parMois, true);
   assert.deepEqual([j(11, 14), j(11, 15), j(0, 20, 2027), j(0, 21, 2027)].map(anneeDuMoment), [0, 2026, 2026, 0]);
+});
+
+await test('nom chinois : un nom par famille et par genre, celui qui sonne comme le prénom d’abord, un sens et une voix pour chacun', async () => {
+  const { NOMS, SENS, nomsPour, texteSceau } = await import('../js/nom.js'), { HAS_VOIX, HAS_AUDIO } = await import('../js/audio-index.js');
+  assert.ok(['f', 'm', 't'].every(g => nomsPour('Zoé', g).length === NOMS.length));
+  assert.equal(nomsPour('Philippe', 'm')[0].nom, '方'); assert.equal(nomsPour('Élodie', 't')[0].nom, '叶');
+  assert.ok(!nomsPour('', 't').some(o => o.proche) && !nomsPour('Юрий', 't').some(o => o.proche));
+  for (const g of 'fmt') for (const o of nomsPour('', g)) assert.ok(o.sens && (HAS_VOIX.has(o.hz) || HAS_AUDIO.has(o.hz)) && [...o.prenom].every(c => SENS[c]) && o.py.split(/[ |]/).length === o.hz.length && texteSceau(o.hz).length === 4, o.hz);
+});
+
+await test('grand Nouvel An : 22 portes à l’heure, un dessin, une phrase et trois mots avec voix ; le village se prépare un mois avant', async () => {
+  const { JOURS } = await import('../js/nouvelan.js'), { nouvelAn } = await import('../js/fetes.js'), { HAS_VOIX, HAS_AUDIO } = await import('../js/audio-index.js');
+  assert.deepEqual(JOURS.map(o => o.j), Array.from({ length: 22 }, (_, i) => i - 7));
+  const voix = t => assert.ok(HAS_VOIX.has(t) || HAS_AUDIO.has(t), t);
+  for (const o of JOURS) {
+    assert.ok(fs.existsSync(`art/${o.e.startsWith('na-') ? 'hd/' : ''}${o.e}.webp`), o.e);
+    assert.equal(new Set(o.mots.map(m => m[2])).size, 3, o.hz);
+    voix(o.phrase[0]); o.mots.forEach(m => voix(m[0]));
+  }
+  const le = (m, d) => nouvelAn(new Date(2027, m - 1, d, 12));
+  assert.deepEqual([[1, 1], [1, 10], [1, 25], [1, 30], [2, 3], [2, 20]].map(([m, d]) => le(m, d).prepare), [0, 1, 2, 3, 4, 4]);
+  assert.deepEqual([le(1, 29).ouvert, le(1, 30).ouvert, le(1, 30).j, le(2, 6).j, le(2, 20).j, le(2, 23).an, le(2, 24).an], [false, true, -7, 0, 14, '2027', '2028']);
+});
+
+await test('poèmes : quatre vers justes, un pinyin par caractère, une voix, un paysage peint et animé', async () => {
+  const { POEMES } = await import('../js/poemes.js'), { HAS_VOIX } = await import('../js/audio-index.js');
+  const scenes = fs.readFileSync('js/paysages.js', 'utf8'), han = t => t.replace(/\P{Script=Han}/gu, '').length;
+  assert.equal(POEMES.length, 10);
+  for (const p of POEMES) {
+    assert.equal(p.v.length, 4); assert.ok(new Set(p.v.map(v => han(v[0]))).size === 1 || p.id === 'oie', p.id);
+    for (const [h, py] of [[p.hz, p.py], p.qui, ...p.v]) assert.equal(py.replace(/[，。？！,.?!]/g, '').split(/[ |]/).filter(Boolean).length, han(h), h);
+    for (const [h] of p.v) assert.ok(HAS_VOIX.has(h), h);
+    assert.ok(fs.existsSync(`art/poemes/${p.id}.webp`) && fs.existsSync(`art/poemes/p-${p.id}.webp`) && scenes.includes(`\n  ${p.id}: [[`), p.id);
+  }
+});
+
+await test('karaoké : une syllabe, un pinyin et une note par caractère, accords et mélodie de même durée, une voix par vers', async () => {
+  const { CHANSONS, moments, partition } = await import('../js/chansons.js'), { air, accords } = await import('../js/musiques.js'), { HAS_VOIX } = await import('../js/audio-index.js');
+  const scenes = fs.readFileSync('js/paysages.js', 'utf8'), han = t => t.replace(/\P{Script=Han}/gu, '').length, total = L => L.reduce((t, x) => t + x[1], 0);
+  for (const c of CHANSONS) {
+    const p = partition(c), M = moments(c);
+    for (const v of p.voix) assert.ok(Math.abs(total(accords(p.accords)) - total(air(v.notes))) < 0.01, c.id);
+    c.v.forEach(([h, py], i) => { assert.equal(M[i].length, han(h), h); assert.equal(py.split(/[ |]/).length, han(h), h); assert.ok(HAS_VOIX.has(h), h); });
+    assert.ok(fs.existsSync(`art/poemes/${c.id}.webp`) && fs.existsSync(`art/poemes/p-${c.id}.webp`) && scenes.includes(`\n  ${c.id}: [[`), c.id);
+  }
+});
+
+await test('théâtre d’ombres : une voix par marionnette et par phrase, des pièces d’exemple jouables, des images peintes', async () => {
+  const { TROUPE, DECORS, PHRASES, EXEMPLES, phrase } = await import('../js/ombres.js'), { HAS_VOIX } = await import('../js/audio-index.js'), L = PHRASES.flatMap(p => p[1]);
+  assert.equal(new Set(L.map(p => p[0])).size, L.length);
+  for (const [h, py] of L) { assert.equal(h.replace(/\P{Script=Han}/gu, '').length, py.split(/[ |]/).length, h); for (const q of TROUPE) { assert.ok(HAS_VOIX.has(`${q.id}@${h}`), `${q.id}@${h}`); assert.ok(fs.existsSync(`voix/${q.id}@${h}.mp3`)); } }
+  for (const e of EXEMPLES) { assert.ok(e.l.every(([c, h]) => 'gd'.includes(c) && phrase(h))); assert.ok(DECORS.some(d => d[0] === e.decor)); }
+  for (const n of [...TROUPE.flatMap(q => ['p-' + q.id, ...['tete', 'corps', 'bras', 'main'].map(m => `${q.id}-${m}`)]), ...DECORS.flatMap(([d]) => [d, 'p-d-' + d])]) assert.ok(fs.existsSync(`art/ombres/${n}.webp`), n);
+});
+
+await test('lire une photo : les lignes dans l’ordre, le poids annoncé, les fichiers du lecteur hors de la mise à jour', async () => {
+  const { range, POIDS } = await import('../js/lecteur-photo.js'), b = (texte, x, y) => ({ texte, boite: [x, y, 80, 20, 0] });
+  assert.equal(range([b('d', 90, 62), b('b', 200, 12), b('c', 20, 60), b('a', 30, 10)]).map(r => r.texte).join(''), 'abcd');
+  const L = ['moteur.bin', 'trouve.bin', 'lit.bin', 'mots.txt', 'ort.wasm.min.mjs', 'ort-wasm-simd-threaded.mjs'], p = L.reduce((n, f) => n + fs.statSync(`ocr/${f}`).size, 0);
+  assert.ok(Math.abs(p - POIDS) < 2e5, String(p)); assert.ok(!fs.readFileSync('versions.json', 'utf8').includes('/ocr/'));
+});
+
+await test('mode du soir : trois mots avec voix, et une pluie qui finit en silence', async () => {
+  globalThis.IntersectionObserver ??= class { observe() {} }; globalThis.HTMLElement ??= class {}; globalThis.customElements ??= { define() {} };
+  const { motsDuSoir, pluie } = await import('../js/views/soir.js'), { hasRecording } = await import('../js/core.js'), L = motsDuSoir();
+  assert.equal(new Set(L).size, 3); for (const t of [...L.map(w => w.hanzi), '晚安']) assert.ok(hasRecording(t), t);
+  const b = new DataView(await pluie(1).arrayBuffer()), n = (b.byteLength - 44) / 2, force = (a, z) => { let e = 0; for (let k = Math.floor(a * n); k < z * n; k++) e += b.getInt16(44 + k * 2, true) ** 2; return Math.sqrt(e / ((z - a) * n)); };
+  assert.equal(n, 60 * 12000); assert.ok(force(0.2, 0.5) > 500); assert.ok(force(0.99, 1) < 10);
 });
 
 await test('restaurant du village : 12 plats par semaine, les 48 en 4 semaines, prix et noms avec voix', async () => {
@@ -473,11 +542,11 @@ await test('vrais instruments : chaque fichier est là et gardé hors ligne', as
 
 await test('dialogues vivants : chaque voix a son fichier et sa réplique, chaque scène son décor', async () => {
   const fs = await import('node:fs'), { OU, textesDits, afficheHTML } = await import('../js/theatre.js');
-  const { HAS_VOIX } = await import('../js/audio-index.js'), { DIALOGUES } = await import('../js/data.js'), { SCENES } = await import('../js/scenes.js'), { DIALOGUES_HSK } = await import('../js/cours.js');
+  const { HAS_VOIX } = await import('../js/audio-index.js'), { DIALOGUES } = await import('../js/data.js'), { SCENES } = await import('../js/scenes.js'), { DIALOGUES_HSK } = await import('../js/cours.js'), { phrase } = await import('../js/ombres.js');
   const la = f => fs.existsSync(new URL('../' + f, import.meta.url)), code = fs.readFileSync(new URL('../js/theatre.js', import.meta.url), 'utf8'), devant = code.match(/DEVANT = new Set\('([^']+)'/)[1].split(' ');
   const voix = [...HAS_VOIX].filter(t => t.includes('@')), dites = Object.keys(DIALOGUES).flatMap(textesDits), pnj = SCENES.flatMap(s => Object.values(s.nodes).flatMap(n => [n.say, ...(n.choices || []).map(c => c.reply)].filter(Boolean).map(l => l[0])));
   assert.ok(voix.length > 100);
-  for (const t of voix) { assert.ok(la(`voix/${t}.mp3`), t); assert.ok(dites.includes(t) || pnj.includes(t.split('@')[1]), `${t} : plus jamais dit`); }
+  for (const t of voix) { assert.ok(la(`voix/${t}.mp3`), t); assert.ok(dites.includes(t) || pnj.includes(t.split('@')[1]) || phrase(t.split('@')[1]), `${t} : plus jamais dit`); }
   const lieux = [...SCENES.map(s => s.id), ...Object.keys(DIALOGUES).map(id => OU[id]), ...DIALOGUES_HSK.map(d => OU[d.id])];
   assert.ok(lieux.every(Boolean), 'un dialogue sans décor');
   for (const l of new Set(lieux)) assert.ok(la(`art/decors/${l}.webp`) && devant.includes(l) === la(`art/decors/${l}-devant.webp`), l);

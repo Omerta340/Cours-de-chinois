@@ -1,8 +1,8 @@
 // Cache hors-ligne : l'app fonctionne sans connexion une fois ouverte.
-const CACHE = 'zhongwen-035247dc72';
-// Sons et tracés téléchargés pour le voyage (Voyage › Préparation) : ce cache-là n'est jamais effacé
+const CACHE = 'zhongwen-982c7eba80';
+// Sons et tracés téléchargés pour le voyage (Voyage › Préparation), et lecteur de photos (js/lecteur-photo.js) : ce cache-là n'est jamais effacé
 const PACK = 'zhongwen-voyage';
-const PACKED = /\/(audio|voix|strokes)\/[^/]+$/;
+const PACKED = /\/(audio|voix|strokes|ocr)\/[^/]+$/;
 // Langue de l'app (sw.js?lang=en) : seuls ses dictionnaires sont copiés, pas ceux des autres langues (environ 1 Mo chacune)
 const LANG = new URL(location).searchParams.get('lang');
 const otherLang = f => LANG && /\/i18n\/(en|es|de)(-contenu|-culture|-cours|-exemples)?\.js$/.test(f) && !f.includes(`/i18n/${LANG}`);

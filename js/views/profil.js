@@ -95,7 +95,7 @@ function carteHTML(p) {
   const { lv, into, need } = levelInfo();
   const gr = gradeOf(lv);
   const nx = nextGrade(lv);
-  const mastered = WORDS.filter(isMastered).length;
+  const mastered = WORDS.filter(isMastered).length, nc = load('nomChinois', null);
   return `
     <div class="carte">
       <p class="carte-title"><span class="hz">士人名册</span> · ${tx('Registre des lettrés')}</p>
@@ -103,6 +103,7 @@ function carteHTML(p) {
         ${avatarHTML(p.avatar, { size: 'big', grade: true, frame: currentFrame() })}
         <div>
           <h2 class="carte-name">${esc(p.name)}</h2>
+          ${nc ? `<p class="carte-nom"><b class="hz">${hz(nc.hz)}</b> ${pinyinHTML(nc.py)}</p>` : ''}
           <p class="carte-grade"><span class="hz">${hz(gr.hz, gr.py)}</span> ${gr.fr} · ${tx('niveau {n}', { n: lv })}</p>
           ${currentTitle() ? `<p class="carte-sub"><span class="hz">${hz(currentTitle().zh)}</span> ${esc(currentTitle().fr)}</p>` : ''}
           <p class="small muted">${pinyinHTML(gr.py)} — ${gr.desc}</p>
@@ -122,7 +123,7 @@ function carteHTML(p) {
         <div><b>${streak()}</b><span>${tx('jours de série')}</span></div>
       </div>
       ${favRowHTML()}
-      <span class="carte-seal" aria-hidden="true">${sealHTML('学士')}</span>
+      <span class="carte-seal" aria-hidden="true">${nc ? `<img src="${nc.img}" alt="" width="104" height="104">` : sealHTML('学士')}</span>
     </div>`;
 }
 
@@ -139,6 +140,7 @@ function moiHTML() {
     <div class="slim-list">
       <button class="slim-row" data-act="open-stats">${art('cible')}<span>${tx('<b>Mes statistiques</b> · activité, mots par thème, tons confondus')}</span>${icon('play')}</button>
       <button class="slim-row" data-act="share-progress">${art('photo')}<span>${tx('<b>Partager</b> · ma carte de progrès')}</span>${icon('play')}</button>
+      <button class="slim-row" data-act="nom-open">${art('pinceau')}<span>${tx('<b>Mon nom chinois</b> · un vrai nom, gravé sur votre sceau')}</span>${icon('play')}</button>
       <button class="slim-row" data-act="explore" data-to="epingles">${art('epingle')}<span>${tx('<b>Mes épingles</b> · mots, plats et villes gardés')}</span>${icon('play')}</button>
       <button class="slim-row" data-act="explore" data-to="passeport">${art('carte')}<span>${tx('<b>Mon passeport</b> · un tampon par ville atteinte')}</span>${icon('play')}</button>
     </div>

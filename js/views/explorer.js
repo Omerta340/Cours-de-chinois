@@ -35,7 +35,7 @@ const TUILES = {
     ['virelangues', 'son', tx('Virelangues'), tx('Pour délier la langue')],
     ['histoires', 'histoires', tx('Histoires'), tx('Lire en chinois')],
     ['dialogues', 'amis', tx('Dialogues'), tx('Par niveau HSK')],
-    ['texte', 'coller', tx('Lire un texte'), tx('Un message, un menu, un panneau')],
+    ['texte', 'coller', tx('Lire un texte ou une photo'), tx('Un message, un menu, un panneau')],
   ],
   // Profil › Moi
   monde: [
@@ -56,6 +56,10 @@ const TUILES = {
 // Trouvables par la recherche : toutes les tuiles, l'exercice oral des dialogues et deux sections de S'exercer
 const RUBRIQUES = [...Object.values(TUILES).flat(),
   ['ensemble', 'son', tx('Parler en même temps'), tx('Par-dessus la voix, de plus en plus vite')],
+  ['poemes', 'pinceau', tx('Poèmes'), tx('Dix poèmes à écouter et à réciter')],
+  ['ombres', 'opera', tx('Le théâtre d’ombres'), tx('Composez une pièce, les marionnettes la jouent')],
+  ['soir', 'lune', tx('Le mode du soir'), tx('Pluie douce et trois mots avant de dormir')],
+  ['karaoke', 'musique', tx('Karaoké'), tx('Quatre chansons au guzheng, à chanter soi-même')],
   ['minijeux', 'puzzle', tx('Mini-jeux'), tx('Jeux et duels')], ['examens', 'diplome', tx('Examens'), tx('Examens impériaux, brevets et HSK')]];
 /* ---------- Proverbe du jour (成语) : bandeau sur l'Accueil, rouleau complet en feuille ---------- */
 
@@ -307,6 +311,10 @@ const ROUTES = {
   texte() { page('quiz', 'outil', 'texte'); },
   causer() { page('quiz', 'outil', 'causer'); },
   virelangues() { page('quiz', 'outil', 'virelangues'); },
+  poemes() { page('quiz', 'outil', 'poemes'); },
+  karaoke() { page('quiz', 'outil', 'karaoke'); },
+  ombres() { page('quiz', 'outil', 'ombres'); },
+  soir() { page('quiz', 'outil', 'soir'); },
   ecouter() { page('quiz', 'outil', 'ecouter'); },
   ensemble() { page('quiz', 'outil', 'ensemble'); },
   role() { page('quiz', 'rp', { id: null }); },

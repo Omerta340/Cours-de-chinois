@@ -277,6 +277,7 @@ export const TITLES = [
   { id: 'shifu', zh: '师傅', fr: tx('Maître de kung-fu'), unlock: { type: 'level', need: 20 } },
   { id: 'zhuangyuan', zh: '状元', fr: tx('Premier au concours'), unlock: { type: 'brevets', need: 10 } },
   { id: 'chuanqi', zh: '传奇', fr: tx('Légende vivante'), unlock: { type: 'level', need: 40 } },
+  { id: 'youyu', zh: '年年有余', fr: tx('L’abondance chaque année'), unlock: { type: 'portes', need: 22 } },
   { id: 'baizi', zh: '学富五车', fr: tx('Cinq charrettes de livres'), unlock: { type: 'words', need: 600 } },
   { id: 'tianxia', zh: '天下第一', fr: tx('Premier sous le ciel'), unlock: { type: 'words', need: 1000 } },
 ];
@@ -554,7 +555,7 @@ export function reward(event, ctx = {}) {
     }
     case 'exam': gain(300, 150, tx('Examen impérial réussi !')); break;
     case 'hsk': gain(200, 80, tx('Examen HSK réussi !')); break;
-    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), tx('Scène réussie !')); tire('scene'); break;
+    case 'scene': gain(ctx.xp || 40, Math.round((ctx.xp || 40) / 5), ctx.titre || tx('Scène réussie !')); tire('scene'); break;
     case 'quiz-end':
       if (ctx.perfect) gain(50 * mult, 20, tx('Sans faute !'));
       if (ctx.perfect) { g.counts.perfect = (g.counts.perfect || 0) + 1; unlock('perfect'); }
@@ -890,6 +891,7 @@ const UNLOCK_TEXT = {
   lessons: n => tx('{n} unités', { n }),
   streak: n => tx('série de {n} jours', { n }),
   words: n => tx('{n} mots maîtrisés', { n }),
+  portes: () => tx('ouvrir les 22 portes du grand Nouvel An'),
   brevets: n => tx('{n} brevet|{n} brevets', { n }),
   stories: n => tx('{n} histoires lues', { n }),
   games: n => tx('{n} mini-jeux essayés', { n }),
@@ -927,6 +929,7 @@ export function unlockFacts() {
     // Les histoires seules, sans les chapitres du feuilleton
     stories: Object.keys(load('stories', {})).filter(id => !id.startsWith('f-')).length,
     tasted: load('gourmet', []).length,
+    portes: Math.max(0, ...Object.values(load('nouvelan', {})).map(l => l.length)), // le grand Nouvel An, toutes portes ouvertes
     games: Object.keys(c.games || {}).length,
     tones: c.tones || 0,
     traced: c.traced || 0,

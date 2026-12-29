@@ -4,7 +4,7 @@ import { esc, hz, sayBtn, pinyinHTML, speak, openSheet, load, save, toast, art, 
 import { today, goalReached, isLessonDone, dueWords } from '../store.js';
 import { startReview } from './mots.js';
 import { LESSONS } from '../data.js';
-import { currentFete } from '../fetes.js';
+import { currentFete, nouvelAn } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
 import { meteoVivante } from '../particules.js';
@@ -398,7 +398,7 @@ function gardenSVG(band = false, view = null) {
   const flying = ORDER.filter(id => ITEMS[id].sky && id !== 'arcenciel' && id !== 'kongming').map(items).join('');
   // Au sol : du fond vers l'avant selon la profondeur ; la cascade d'abord, ce qui vole à la fin
   const fete = currentFete();
-  const deco = fete && feteDecor(fete.id);
+  const pret = nouvelAn()?.prepare, deco = (fete && feteDecor(fete.id)) || (pret && feteDecor('nouvelan', pret)); // le Nouvel An se prépare un mois avant
   const v = own ? visitorNow({ time, season }) : null;
   const ground2 = ORDER.filter(id => !ITEMS[id].sky && !ITEMS[id].water && id !== 'lucioles' && id !== 'cascade' && kindOf(id) !== 'air')
     .flatMap(id => keys(id).map(k => [placed(k, P).y, item(k)]));
@@ -714,9 +714,13 @@ async function postcard(garden) {
   await document.fonts?.load('44px "Hoshiko Satsuki"').catch(() => {});
   g.font = '44px "Hoshiko Satsuki", Inter, sans-serif'; g.fillStyle = '#5a5246';
   g.fillText(`· ${tx('Mon jardin')} · ${dateText(Date.now(), DAY_LONG)}`, 350, 1262);
-  // Le sceau rouge 园
-  g.fillStyle = '#c23a2c'; g.beginPath(); g.roundRect?.(PW - 190, 1195, 130, 130, 14); g.fill();
-  g.fillStyle = '#fff'; g.font = `400 96px ${kai}`; g.textAlign = 'center'; g.fillText('园', PW - 125, 1262);
+  // Le sceau du joueur (son nom chinois), sinon le sceau rouge 园
+  const sceau = new Image(); sceau.src = load('nomChinois', {}).img || '';
+  if (await sceau.decode().then(() => true, () => false)) g.drawImage(sceau, PW - 196, 1189, 142, 142);
+  else {
+    g.fillStyle = '#c23a2c'; g.beginPath(); g.roundRect?.(PW - 190, 1195, 130, 130, 14); g.fill();
+    g.fillStyle = '#fff'; g.font = `400 96px ${kai}`; g.textAlign = 'center'; g.fillText('园', PW - 125, 1262);
+  }
   shareImage(await new Promise(r => cv.toBlob(r, 'image/png')), `jardin-${today()}.png`);
 }
 

@@ -71,10 +71,11 @@ async function ouvre() {
     <p class="muted">${tx('Une fleur pour chaque jour où vous avez étudié. Les boutons attendent l’année prochaine.')}</p>
     <button class="btn" data-act="annee-partage">${art('photo')} ${tx('Envoyer mon année')}</button></div>`);
   const toile = document.querySelector('.annee-img'), x = toile.getContext('2d');
-  const [arbre, F] = await Promise.all([image('art/hd/annee-arbre.webp'), image('art/hd/annee-fleurs.webp'),
+  const [arbre, F, sceau] = await Promise.all([image('art/hd/annee-arbre.webp'), image('art/hd/annee-fleurs.webp'), image(load('nomChinois', {}).img || ''),
     document.fonts.load('64px "Hoshiko Satsuki"').catch(() => {}), document.fonts.load('32px WenKai', '年').catch(() => {})]);
   const base = document.createElement('canvas'); base.width = W; base.height = H;
   const p = base.getContext('2d'); fond(p, b, arbre);
+  if (sceau) p.drawImage(sceau, 70, 1290, 124, 124);
   const T = fleurs(b), pose = (g, [cx, cy, t, s, a], k = 1) => { if (!F) return; g.save(); g.translate(cx, cy); g.rotate(a); g.drawImage(F, s * 144, 0, 144, 144, -t * k / 2, -t * k / 2, t * k, t * k); g.restore(); };
   const n = T.length, dure = reduced() ? 0 : 2600, eclot = 420, t0 = performance.now();
   let faites = 0;

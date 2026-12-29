@@ -3,15 +3,9 @@
 // Ne tourne que pour les villes visibles ; sans mouvement si les animations sont réduites : l'image fixe reste seule.
 import { CALQUES } from './villes-calques.js';
 import { moment } from './views/jardin.js';
-import { scene, actifs, finesse, mod, borne, h, vent, toile, une, lueur, halo, CHAUD, BLANC, ROUGE, oiseau, bat } from './vif.js';
+import { scene, actifs, finesse, mod, borne, h, vent, toile, une, lueur, halo, CHAUD, BLANC, ROUGE, oiseau, bat, banc, chute } from './vif.js';
 
 const { sin, cos, PI, max, min, abs, floor, round } = Math, LARG = 360, HAUT = 220, E = 3.5; // le dessin, et la finesse des calques (pixels par unité)
-// Un banc de brume qui se répète sans couture (large de 360 unités)
-const banc = () => une('banc', () => {
-  const [k, g] = toile(720, 128);
-  for (let i = 0; i < 90; i++) { const x = h(i) * 720, r = 26 + h(i + 200) * 62, y = 64 + (h(i + 400) - 0.5) * (118 - r); g.globalAlpha = 0.05 + 0.1 * h(i + 600); for (const X of [x - 720, x, x + 720]) g.drawImage(lueur(BLANC), X - r * 1.7, y - r * 0.55, r * 3.4, r * 1.1); }
-  return k;
-});
 
 /* ---------- Heure du jour : couleurs posées sur chaque calque, et force des lumières ---------- */
 const HEURES = {
@@ -61,8 +55,6 @@ function tranches(S, [, , b, a], n, f, vert) {
 }
 
 const papillon = (g, x, y, t, i, c) => { const o = 0.25 + 0.75 * abs(sin(t * 7 + i * 3)); g.save(); g.translate(x, y); g.rotate(0.35 * sin(t * 0.9 + i)); g.fillStyle = c; for (const z of [-1, 1]) { g.beginPath(); g.ellipse(z * 1.5 * o, -0.8, 1.7 * o, 1.5, z * 0.6, 0, 7); g.ellipse(z * 1.1 * o, 0.9, 1.2 * o, 1.1, -z * 0.5, 0, 7); g.fill(); } g.fillStyle = '#3a2c28'; g.fillRect(-0.22, -1.6, 0.44, 3.2); g.restore(); };
-// Une feuille ou un pétale qui tombe en tournoyant
-const chute = (S, n, C, o, f) => { const { g, t } = S; for (let i = 0; i < n; i++) { const p = mod(h(i) + t * (0.045 + 0.03 * h(i + 50)), 1), [x, y] = f(i, p), r = o * (0.7 + 0.6 * h(i + 90)); g.save(); g.globalAlpha = borne(p * 8) * borne((1 - p) * 5); g.translate(x + 5 * sin(t * 1.1 + i * 2) + 3 * vent(t, x), y); g.rotate(t * (h(i) - 0.5) * 3 + i); g.scale(1, 0.35 + 0.65 * abs(sin(t * 1.8 + i))); g.fillStyle = C[i % C.length]; g.beginPath(); g.moveTo(-r, 0); g.quadraticCurveTo(0, -r * 0.8, r, 0); g.quadraticCurveTo(0, r * 0.8, -r, 0); g.fill(); g.restore(); } g.globalAlpha = 1; };
 
 /* ---------- L'eau : le calque redessiné ligne à ligne, des éclats, et la traînée des lumières ---------- */
 function eau(S, F, b, [y0, y1], tours) {

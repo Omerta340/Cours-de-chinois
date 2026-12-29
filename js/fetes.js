@@ -164,6 +164,16 @@ export function nextOf(f, now = new Date()) {
   return { ...o, current: t >= o.start, inDays: o.start - t, dayIn: o.day - t, endsIn: o.end - t };
 }
 
+// Le grand Nouvel An (js/views/nouvelan.js) : une porte par jour, de sept jours avant le jour de l'An à quatorze jours après, et trois jours pour rattraper.
+// j : le jour en cours, compté depuis le jour de l'An ; jour0 : le jour de l'An ; prepare : ce que le village a déjà accroché (0 à 4 guirlandes)
+export function nouvelAn(now = new Date()) {
+  const t = localDay(now), essai = forcedId() === 'nouvelan';
+  const o = Object.entries(DATES.nouvelan).map(([an, d]) => ({ an, jour0: dayOf(d) })).find(x => t <= x.jour0 + 17);
+  if (!o) return null;
+  const j = essai ? 14 : t - o.jour0;
+  return { ...o, j, essai, ouvert: j >= -7, prepare: j < -30 ? 0 : j < -14 ? 1 : j < -7 ? 2 : j < -3 ? 3 : 4 };
+}
+
 // Prochaine fête à venir (pour l'annoncer)
 export function nextFete(now = new Date()) {
   const t = localDay(now);
