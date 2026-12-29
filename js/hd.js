@@ -14,6 +14,13 @@ export const CADRES = {
   pin: [-76, -156, 152, 160], prunier: [-42, -88, 84, 92], bambou: [-50, -232, 100, 236], saule: [-4, 32, 108, 132],
   'bati-pavillon': [-66, -98, 132, 108], 'bati-portelune': [-66, -64, 132, 70], 'bati-louchuang': [-54, -56, 108, 60], 'bati-pagode': [-28, -100, 56, 104], 'bati-shuixie': [-42, -48, 84, 60],
   cascade: [1440, 32, 52, 106], etal: [-58, -70, 116, 80], toits: [0, 44, 1732, 116], rides: [0, 0, 433, 70], barque: [-50, -26, 100, 32], 'barque-fruits': [-50, -26, 100, 32],
+  avant: [-4, -16, 208, 110],
+  // Objets du jardin (tools/hd/objets-jardin.js)
+  'obj-tambour': [-19, -32, 38, 34], 'obj-gong': [-22, -44, 44, 45], 'obj-ombrelle': [-18, -39, 38, 40], 'obj-jarre': [-14, -50, 28, 51], 'obj-cloche': [-22, -50, 44, 52], 'obj-bocal': [-14, -29, 28, 30], 'obj-bocal-reflet': [-14, -29, 28, 30],
+  'obj-narcisses': [-18, -31, 36, 32], 'obj-epouvantail': [-20, -48, 40, 49], 'obj-puits': [-21, -48, 42, 52], 'obj-guqin': [-21, -20, 42, 21], 'obj-camelia': [-15, -28, 30, 30], 'obj-table': [-26, -17, 52, 19], 'obj-the': [-13, -12, 26, 13],
+  'obj-lanterne': [-12, -38, 24, 39], 'obj-palissade': [-35, -25, 70, 27], 'obj-chrysanthemes': [-18, -26, 36, 27], 'obj-pivoines': [-22, -25, 44, 27], 'obj-barque': [-27, -32, 54, 36], 'obj-lampions': [-28, -46, 56, 48], 'obj-lampion': [-7, -12, 14, 28],
+  'obj-glycine': [-30, -51, 60, 53], 'obj-glycine-fleurs': [-32, -52, 64, 30], 'obj-cage': [-16, -58, 26, 60], 'obj-bonsai': [-17, -44, 34, 45], 'obj-orchidee': [-20, -32, 40, 33], 'obj-balancoire': [-20, -49, 40, 51], 'obj-balancoire-siege': [-9, -1, 18, 34],
+  'obj-encens': [-12, -26, 24, 27], 'obj-nenuphar': [-11, -5, 22, 10], 'obj-petale': [-5, -14, 10, 15], 'obj-lion': [-11, -28, 22, 30], 'obj-fumee': [-4, -13, 8, 14], 'obj-celeste': [-8, -13, 16, 20], 'obj-cerf-volant': [-17, -15, 34, 31],
   'bati-paifang': [-34, -58, 68, 62], 'bati-pont': [112, 78, 158, 82], 'bati-zigzag': [1378, 182, 68, 64], 'bati-pierre': [-20, -44, 40, 50],
 };
 // L'image d'un élément peint, à sa place ; variante : saison, neige, partie… (« -ete », « -neige »)

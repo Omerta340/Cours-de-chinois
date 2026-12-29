@@ -5,10 +5,12 @@ import * as N from './nature.js';
 import * as A from './arbres.js';
 import { BATIS, bati } from './batis.js';
 import * as V from './village.js';
+import { OBJETS, avant } from './objets-jardin.js';
 import { BOUTIQUES, boutique } from './boutiques.js';
 import { shopSize } from '../../js/village-dessins.js';
 
 export const IMAGES = {
+  ...OBJETS,
   lune: [F.lune, 0.86],
   cascade: [() => F.cascade(false), 0.82],
   'cascade-hiver': [() => F.cascade(true), 0.82],
@@ -27,6 +29,7 @@ for (const n of ['', '-neige']) {
 }
 for (const s of F.SAISONS) {
   for (const w of [64, 96]) IMAGES[`haie${w}-${s}`] = [() => N.haie(w, s, w), 0.8];
+  IMAGES[`avant-${s}`] = [() => avant(s), 0.74];
   IMAGES[`azalee-${s}`] = [() => N.azalee(s), 0.82];
   IMAGES[`roseaux-${s}`] = [() => N.roseaux(s), 0.82];
   IMAGES[`touffe-${s}`] = [() => N.touffe(s), 0.8];

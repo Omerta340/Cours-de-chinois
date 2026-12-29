@@ -8,7 +8,7 @@ import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
 import { meteoVivante } from '../particules.js';
-import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, ombrePortee, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, voile, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
+import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, branches, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, ombrePortee, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, voile, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { incruste } from '../hd.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
@@ -429,7 +429,7 @@ function gardenSVG(band = false, view = null) {
     <g clip-path="url(#gv-bassin)"${own && hasIt('carpes') && season !== 'hiver' ? ' data-act="garden-nourrir"' : ''}>${hasIt('pont') ? pontReflet() : ''}${reflets(time)}<g opacity=".5" pointer-events="none" aria-hidden="true">${refletsEtang}</g>${scintille(time, weather)}${items('carpes')}${own && dueWords().length ? surCarpes(BULLES) : ''}</g>
     ${season !== 'hiver' ? surCarpes(sautCarpe()) : ''}${vapeurs(season, time, weather)}${flaques}
     ${items('cascade')}<g pointer-events="none" aria-hidden="true">${ombres}</g>${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, band ? 239 : Y1 - 12)}
-    ${band ? lumiere(time) + voile(time, lampes) : lumiere(time, Y0, Y1 - Y0) + voile(time, lampes, W, Y0, Y1 - Y0)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
+    ${band ? '' : branches(season)}${band ? lumiere(time) + voile(time, lampes) : lumiere(time, Y0, Y1 - Y0) + voile(time, lampes, W, Y0, Y1 - Y0)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time, Y0, Y1 - Y0)}${meteo(time, weather, undefined, Y0, Y1 - Y0)}</g>${own ? editGrid() : ''}`}
   </svg>`;
 }

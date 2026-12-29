@@ -75,24 +75,40 @@ export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS, CH
     const b = rive(x, y); if (b > 0.02) c = mele(c, hiver ? '#b7c7d8' : '#8d7a4e', lisse(0.12, 0.5, b) * 0.8); // la terre humide du bord
     return [...c, a];
   });
-  // L'eau
+  // L'eau. Au bord, elle est claire : on voit le sable, les galets et la lumière qui danse. Au large, elle rend la berge, les monts, puis le ciel
+  const hasard = (p, q) => Math.abs(Math.sin(p * 127.1 + q * 311.7) * 43758.5453) % 1;
+  const cellule = (u, v) => { // le galet (ou la lentille) le plus proche : [distance, écart avec le suivant, teinte, vers où]
+    const i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9, t = 0, z = 0;
+    for (let p = i - 1; p < i + 2; p++) for (let q = j - 1; q < j + 2; q++) { const X = p + 0.1 + 0.8 * hasard(p, q) - u, Y = q + 0.1 + 0.8 * hasard(q + 57, p - 13) - v, d = Math.hypot(X, Y); if (d < a) { b = a; a = d; t = hasard(p + 5, q + 9); z = X + Y; } else if (d < b) b = d; }
+    return [a, b - a, t, z];
+  };
+  const GALETS = ['#8d8a7e', '#c2b697', '#e2d9c2', '#7c8b88', '#b08f6c'], RENDU = { printemps: ['#2f6b45', '#5f9f73', '#93b9c4', '#b9c4e6', '#d3ebf8'], ete: ['#1f5a3a', '#4d8f66', '#86b2be', '#adbde2', '#c6e6f7'], automne: ['#6b5a2a', '#a9813c', '#a9a59a', '#b9bcd8', '#d6e6f2'], hiver: ['#5a7488', '#8aa5b8', '#aebfd4', '#c6d3e6', '#dcebf6'] }[s];
   pixels(g, (x, y, src) => {
     const a = eau(x, y); if (!a) return null;
-    const p = lisse(0.45, 1, fondEau(x, y)), t = lisse(140, 234, y), o = fbm(n, x / 26, y / 3.4, 4), v = fbm(n2, x / 9 + o * 2, y / 1.7, 3);
-    let c;
+    const cx = x < 1000 ? 604 : 1453, k = prof(y), t = lisse(142, 234, y), large2 = lisse(0.5, 0.93, loinEau(x, y)), o = fbm(n, x / 26, y / 3.4, 4), v = fbm(n2, x / 9 + o * 2, y / 1.7, 3), fin = fbm(n2, x / 4.4 + o * 3, y / 0.8, 2);
+    // Le fond, un peu tordu par les rides
+    const X = (x - cx + 1.5 * v) / k, Y = y + 0.5 * v, [d, e, tg, z] = cellule(X / 4.6, Y / 2.1), sable = 0.5 + 0.35 * fbm(n, x / 7, y / 3, 3);
+    let lit = mele(mele('#9c8a60', '#e6d7ac', sable), GALETS[(tg * 5) | 0], lisse(0.04, 0.16, e) * (tg > 0.3 ? 0.95 : 0.2)); lit = mele(lit, '#2e3d38', lisse(0.12, 0, e) * 0.5 + lisse(0.2, 0.7, z) * 0.22); lit = mele(lit, '#fff8dc', lisse(-0.1, -0.5, z) * 0.3);
+    lit = mele(lit, '#fdfbe6', lisse(0.8, 0.97, cretes(n2, x / 7, y / 3, 2)) * 0.5); // la lumière en filet
+    let c = rampe(['#8fd2bd', '#55b3a8', '#308f97', '#1f7288', '#175b78'], borne(large2 * 0.72 + 0.16 * t + 0.14 * o));
+    // Ce que l'eau rend : la berge et ses arbres, les collines, les monts, le ciel ; plus fort au loin
+    const r0 = (y - (x < 1000 ? 147 : 193)) / (x < 1000 ? 84 : 42) + 0.16 * n(x / 23, 3.5) + 0.05 * n(x / 6, 1.5) + 0.05 * v + 0.07 * o; c = mele(c, rampe(RENDU, borne(r0 * 1.05)), (0.84 - 0.6 * t) * (0.8 + 0.4 * v));
+    c = mele(c, RENDU[0], berge(x, y - 7 - 5 * n(x / 9, 8)) * (0.6 + 0.4 * v)); // le pied de la berge
+    c = mele(c, lit, (1 - large2) ** 1.25 * (0.5 + 0.5 * t)); // la transparence
+    c = mele(c, '#f4fcff', lisse(0.26, 0.5, v) * 0.34 + lisse(0.3, 0.55, fin) * 0.2 * large2); c = mele(c, '#0c3f58', lisse(-0.22, -0.5, v) * 0.34 * large2);
     if (hiver) {
-      c = rampe(['#8fb9d4', '#b4d6e8', '#d6ebf5', '#f4fbff'], 0.55 + 0.7 * fbm(n, x / 30, y / 12, 5) - 0.2 * p + 0.15 * v);
-      const f = cretes(n2, x / 24, y / 10, 2); c = mele(c, '#ffffff', lisse(0.93, 0.99, f) * 0.85);
-      c = mele(c, '#fbfdff', lisse(0.08, 0.4, fbm(n2, x / 34, y / 10, 4)) * 0.85);
+      // La glace tient aux rives ; au milieu, l'eau reste libre
+      const libre = 1 - Math.hypot((x - (cx === 604 ? 606 : 1453)) / (cx === 604 ? 104 : 52), (y - (cx === 604 ? 204 : 214)) / (cx === 604 ? 22 : 12)) + 0.42 * fbm(n, x / 19, y / 8, 4);
+      let gl = rampe(['#86b2cd', '#aed0e2', '#d3e8f3', '#f6fcff'], 0.52 + 0.6 * fbm(n, x / 30, y / 12, 5) - 0.12 * large2 + 0.12 * v); gl = mele(gl, '#ffffff', lisse(0.93, 0.99, cretes(n2, x / 24, y / 10, 2)) * 0.85); gl = mele(gl, '#4d86a5', lisse(0.95, 0.995, cretes(n, x / 40, y / 15, 2)) * 0.5);
+      gl = mele(gl, '#fbfdff', Math.max(lisse(0.05, 0.4, fbm(n2, x / 34, y / 10, 4)) * 0.8, lisse(0.55, 0.1, large2) * 0.85)); gl = mele(gl, '#ffffff', lisse(0.1, 0.02, Math.abs(libre - 0.02)) * 0.8);
+      c = mele(mele(c, '#1d4a62', 0.45 * lisse(0.16, 0.02, libre)), gl, lisse(0.045, 0.02, libre));
     } else {
-      c = mele(rampe(['#b9e3cf', '#6cc3c4', '#3f9fb8', '#2a7fa3', '#1c638b'], p * 0.62 + t * 0.34 + 0.12 * o), '#c8ecf4', 0.34 * (1 - t));
-      // Reflets sombres et verts de la berge du fond, étirés vers le bas
-      const h = berge(x, y - 8 - 5 * fbm(n, x / 13, 3, 2)); c = mele(c, s === 'automne' ? '#7a6a35' : '#2d6b4c', h * (0.62 + 0.4 * v));
-      c = mele(c, '#ffffff', lisse(0.24, 0.5, v) * 0.42); c = mele(c, '#134d70', lisse(-0.2, -0.5, v) * 0.35);
-      c = mele(c, '#e6d9a8', lisse(0.62, 0.42, fondEau(x, y)) * 0.5 * lisse(0.2, 0.7, t)); // le sable qu'on voit au bord
+      // Lentilles d'eau (ou feuilles d'automne) amassées contre les rives
+      const amas = fbm(n, x / 21 + 4, y / 8, 3) + 0.5 * (1 - large2) - (s === 'automne' ? 0.3 : 0.16), m = s === 'automne' ? 2.3 : 1.25, [dl, , tl] = cellule((x - cx) / k / m, y / m * 2.1);
+      if (amas > 0.16 + tl * 0.42 && dl < 0.42) c = mele(mele(c, '#0e3b3c', 0.4), rampe(s === 'automne' ? ['#8e3a1a', '#d0702a', '#f0b040', '#fbe08a'] : ['#2f6f36', '#5a9a3e', '#93c653', '#d2ec8a'], borne(tl + 0.3 * (0.4 - dl))), lisse(0.42, 0.34, dl));
     }
-    // L'ombre portée de la berge, tout contre le bord du haut
-    c = mele(c, '#12404f', lisse(0.99, 0.2, eau(x, y - 2.6)) * 0.5);
+    c = mele(c, '#12404f', lisse(0.99, 0.2, eau(x, y - 2.6)) * 0.55); // l'ombre de la berge du haut
+    c = mele(c, '#f2fbf6', lisse(0.09, 0.02, Math.abs(eauFloue(x, y) - 0.62 - 0.06 * v)) * (hiver ? 0 : 0.4)); // le liseré du bord
     return [...mele(src, c, a), 1];
   });
   // L'herbe, du fond vers l'avant
