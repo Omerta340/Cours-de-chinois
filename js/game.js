@@ -1,4 +1,4 @@
-// Le jeu : expérience, niveaux, grades impériaux, pièces, badges, défis du jour, boutique.
+// Le jeu : expérience, niveaux, grades, pièces, badges, défis du jour, boutique.
 import { WORDS, LESSONS, ROUTE, STORIES } from './data.js';
 import { load, save, esc, hz, showHz, pinyinHTML, openSheet, rerender, settings, toast, $, icon, art, hooks } from './core.js';
 import { today, streak, isMastered, isLessonDone, todayCount, logActivity, logTone, dayKept, protectDay, goalReached } from './store.js';
@@ -12,18 +12,18 @@ import { tx } from './i18n.js';
 
 /* ---------- Données du jeu ---------- */
 
-// Grades des examens impériaux (niveau minimum)
+// Grades : la voie du héros, comme dans les romans de chevalerie (niveau minimum)
 export const GRADES = [
-  { lv: 1, hz: '童生', py: 'tong2 sheng1', fr: tx('Candidat'), desc: tx('Vous préparez les examens, pinceau à la main.') },
-  { lv: 5, hz: '秀才', py: 'xiu4 cai5', fr: tx('Bachelier'), desc: tx('Reçu à l’examen du district.') },
-  { lv: 10, hz: '举人', py: 'ju3 ren2', fr: tx('Licencié'), desc: tx('Reçu à l’examen de la province.') },
-  { lv: 15, hz: '贡士', py: 'gong4 shi4', fr: tx('Lauréat'), desc: tx('Reçu à l’examen de la capitale.') },
-  { lv: 20, hz: '进士', py: 'jin4 shi4', fr: tx('Docteur'), desc: tx('Reçu à l’examen du palais impérial.') },
-  { lv: 25, hz: '探花', py: 'tan4 hua1', fr: tx('Troisième du palais'), desc: tx('Troisième du concours, devant l’empereur.') },
-  { lv: 30, hz: '榜眼', py: 'bang3 yan3', fr: tx('Deuxième du palais'), desc: tx('Deuxième de tout l’empire.') },
-  { lv: 35, hz: '状元', py: 'zhuang4 yuan5', fr: tx('Premier du palais'), desc: tx('Le premier de tout l’empire !') },
-  { lv: 40, hz: '翰林', py: 'han4 lin2', fr: tx('Académicien'), desc: tx('Membre de la prestigieuse Académie Hanlin.') },
-  { lv: 50, hz: '大学士', py: 'da4 xue2 shi4', fr: tx('Grand Secrétaire'), desc: tx('Conseiller suprême de l’empereur.') },
+  { lv: 1, hz: '新手', py: 'xin1 shou3', fr: tx('Débutant'), desc: tx('Premier pas sur la voie du héros.') },
+  { lv: 5, hz: '学徒', py: 'xue2 tu2', fr: tx('Apprenti'), desc: tx('Vous apprenez auprès d’un maître, pinceau à la main.') },
+  { lv: 10, hz: '弟子', py: 'di4 zi3', fr: tx('Disciple'), desc: tx('Un maître vous a accepté dans son école.') },
+  { lv: 15, hz: '少侠', py: 'shao4 xia2', fr: tx('Jeune héros'), desc: tx('Vous prenez la route, sans peur des mots nouveaux.') },
+  { lv: 20, hz: '高手', py: 'gao1 shou3', fr: tx('Expert'), desc: tx('Mot à mot « haute main » : on vient vous demander conseil.') },
+  { lv: 25, hz: '大侠', py: 'da4 xia2', fr: tx('Grand héros'), desc: tx('Votre nom est connu dans tout le pays.') },
+  { lv: 30, hz: '师父', py: 'shi1 fu5', fr: tx('Maître'), desc: tx('À votre tour d’enseigner.') },
+  { lv: 35, hz: '宗师', py: 'zong1 shi1', fr: tx('Grand maître'), desc: tx('Vous avez fondé votre propre école.') },
+  { lv: 40, hz: '泰斗', py: 'tai4 dou3', fr: tx('Légende vivante'), desc: tx('Comme le mont Tai et la Grande Ourse : tout le monde lève les yeux vers vous.') },
+  { lv: 50, hz: '仙人', py: 'xian1 ren2', fr: tx('Immortel'), desc: tx('Au-dessus des nuages, le chinois n’a plus de secret pour vous.') },
 ];
 
 // Difficultés des quiz
@@ -53,7 +53,7 @@ export const BADGES = [
   ['combo', '连', tx('Enchaînement'), tx('Faire un combo de 10')],
   ['voice', '声', tx('Belle voix'), tx('Réussir 20 prononciations')],
   ['shop', '钱', tx('Marchand'), tx('Faire un premier achat')],
-  ['grade', '秀', tx('Bachelier'), tx('Atteindre le grade 秀才 (niveau 5)')],
+  ['grade', '徒', tx('Apprenti'), tx('Atteindre le grade 学徒 (niveau 5)')],
   ['jeux', '戏', tx('Joueur'), tx('Essayer 4 mini-jeux')],
   ['brevet', '证', tx('Diplômé'), tx('Obtenir un premier brevet')],
   ['brevets5', '典', tx('Collectionneur'), tx('Obtenir 5 brevets')],
@@ -77,8 +77,8 @@ export const BADGES = [
   ['fetes3', '庆', tx('Amoureux des fêtes'), tx('Terminer 3 événements de fête')],
   ['fetes9', '岁', tx('Une année de fêtes'), tx('Terminer les 9 fêtes chinoises')],
   ['signe', '肖', tx('Mon signe'), tx('Découvrir son signe chinois')],
-  ['niveau10', '举', tx('Licencié'), tx('Atteindre le grade 举人 (niveau 10)')],
-  ['niveau20', '进', tx('Docteur'), tx('Atteindre le grade 进士 (niveau 20)')],
+  ['niveau10', '弟', tx('Disciple'), tx('Atteindre le grade 弟子 (niveau 10)')],
+  ['niveau20', '高', tx('Expert'), tx('Atteindre le grade 高手 (niveau 20)')],
   ['gourmet', '食', tx('Fin gourmet'), tx('Goûter tous les plats de la cuisine chinoise')],
 ];
 
@@ -624,7 +624,7 @@ function flush() {
         <p class="eyebrow">${tx('Niveau supérieur')}</p>
         <div class="reward-stage"><div class="reward-bao" aria-hidden="true"></div><div class="reward-level">${item.lv}</div></div>
         ${gr ? `
-          <p class="small muted">${tx('Nouveau grade impérial')}</p>
+          <p class="small muted">${tx('Nouveau grade')}</p>
           ${sealHTML(gr.hz, 'big')}
           <h3>${gr.fr}</h3>
           <p class="small">${pinyinHTML(gr.py)} — ${gr.desc}</p>` : `<h3>${tx('Bravo, continuez !')}</h3>`}
@@ -682,8 +682,8 @@ export function openGrades() {
   const { lv } = levelInfo();
   openSheet(`
     <div class="sheet-list">
-      <h2>${tx('Les examens impériaux')}</h2>
-      <p class="muted small">${tx('Pendant plus de 1 300 ans, la Chine a recruté ses fonctionnaires par des examens. Gagnez de l’expérience pour gravir les grades !')}</p>
+      <h2>${tx('La voie du héros')}</h2>
+      <p class="muted small">${tx('Comme dans les romans de chevalerie chinois (武侠), on commence débutant et on finit immortel. Gagnez de l’expérience pour gravir les grades !')}</p>
       <ol class="grade-ladder">${GRADES.map(gr => `
         <li class="${lv >= gr.lv ? 'got' : ''} ${gradeOf(lv) === gr ? 'current' : ''}">
           ${sealHTML(gr.hz)}

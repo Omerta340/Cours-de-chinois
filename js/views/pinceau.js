@@ -373,7 +373,7 @@ async function drawScroll(s) {
   // inscription verticale : la date
   x.fillStyle = '#3b3129'; x.font = '26px WenKai, serif'; x.textAlign = 'center';
   [...chineseDate(s.day)].forEach((ch, i) => x.fillText(ch, 188, 320 + i * 30));
-  // sceau de l'artiste : son grade impérial
+  // sceau de l'artiste : son grade
   const artist = showHz(gradeOf(levelInfo().lv).hz);
   const sealY = 320 + chineseDate(s.day).length * 30 + 10;
   x.fillStyle = '#b8301c'; x.fillRect(170, sealY, 38, 26 * artist.length + 14);

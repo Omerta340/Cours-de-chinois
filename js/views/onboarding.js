@@ -40,7 +40,7 @@ const STEPS = [
     <ol class="ob-steps">
       <li><b>${tx('Une partie de la série')}</b><span>${tx('Quelques minutes d’exercices mélangés : écouter, lire, tracer, parler.')}</span></li>
       <li><b>${tx('Les révisions du jour')}</b><span>${tx('L’app vous redonne les mots au bon moment.')}</span></li>
-      <li><b>${tx('Des grades impériaux')}</b><span>${tx('De candidat à Grand Secrétaire !')}</span></li>
+      <li><b>${tx('Dix grades à gravir')}</b><span>${tx('De débutant à immortel !')}</span></li>
     </ol>`,
   () => `
     <h2>${tx('Votre nom de lettré')}</h2>

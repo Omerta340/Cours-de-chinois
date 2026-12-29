@@ -1129,7 +1129,6 @@ section[id^="t-"] { scroll-margin-top: calc(var(--topbar-h, 60px) + 66px); }
 .avatar-grade { position: absolute; right: -14px; bottom: -10px; }
 .avatar-grade .grade-seal { width: 30px; height: 30px; border-radius: 6px; }
 .avatar-grade .seal-chars { font-size: 11px; }
-.avatar-grade .grade-seal.n3 .seal-chars { font-size: 8px; }
 .avatar-medal.big .avatar-grade { right: -12px; bottom: -6px; }
 .avatar-medal.big .avatar-grade .grade-seal { width: 44px; height: 44px; }
 .avatar-medal.big .avatar-grade .seal-chars { font-size: 16px; }
