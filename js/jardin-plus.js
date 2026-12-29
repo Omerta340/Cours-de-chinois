@@ -27,12 +27,12 @@ const camelia = () => ombre(12) + piece('obj-camelia');
 
 export const PLUS = {
   tambour: { x: 1054, y: 232, k: 1.51, draw: tambour, box: [-14, -36, 40, 38] },
-  gong: { x: 397, y: 236, k: 1.37, draw: gong, box: [-18, -42, 36, 44] },
+  gong: { x: 394, y: 236, k: 1.37, draw: gong, box: [-18, -42, 36, 44] },
   ombrelle: { x: 210, y: 236, k: 1.05, draw: ombrelle, box: [-17, -38, 36, 40] },
   jarre: { x: 343, y: 236, k: 0.88, draw: jarre, box: [-14, -52, 28, 56] },
   cloche: { x: 111, y: 168, k: 1.16, draw: cloche, box: [-18, -48, 36, 50] },
   bocal: { x: 916, y: 236, k: 0.95, draw: bocal, box: [-13, -30, 26, 32] },
-  singe: { x: 1184, y: 236, k: 1.2, draw: singe, box: [-17, -28, 34, 30] },
+  singe: { x: 1178, y: 236, k: 1.2, draw: singe, box: [-17, -28, 34, 30] },
   hirondelles: { x: 600, y: 70, k: 1.2, draw: hirondelles, box: [-38, -10, 76, 50], sky: true },
   cerisier: { x: 706, y: 144, k: 1.16, draw: cerisier, box: [-30, -64, 60, 68] },
   narcisses: { x: 540, y: 238, k: 0.76, draw: narcisses, box: [-16, -32, 32, 36] },
@@ -41,7 +41,7 @@ export const PLUS = {
   paifang: { x: 1180, y: 214, k: 1.6, draw: paifang, box: [-28, -50, 56, 52] },
   crapaud: { x: 884, y: 238, k: 0.86, draw: crapaud, box: [-24, -26, 48, 30] },
   guqin: { x: 404, y: 170, k: 1.1, draw: guqin, box: [-20, -20, 40, 22] },
-  buffle: { x: 1394, y: 182, k: 1.13, draw: buffle, box: [-22, -24, 56, 28] },
+  buffle: { x: 1404, y: 180, k: 1.12, draw: buffle, box: [-22, -24, 56, 28] },
   camelia: { x: 246, y: 204, k: 1.6, draw: camelia, box: [-14, -30, 28, 32] },
 };
 export const PLUS_ORDER = ['hirondelles', 'cerisier', 'paifang', 'cloche', 'buffle', 'guqin', 'camelia', 'gong', 'puits', 'epouvantail', 'jarre', 'tambour', 'ombrelle', 'singe', 'bocal', 'narcisses', 'crapaud'];
