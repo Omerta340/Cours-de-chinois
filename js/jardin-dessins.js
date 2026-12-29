@@ -72,7 +72,7 @@ export const DEFS = `<defs>
   ${rad('gv-ombre', [[0, '#1d4b2a', 0.35], [1, '#1d4b2a', 0]])}
   ${rad('gv-ombre-eau', [[0, '#0b4f7a', 0.35], [1, '#0b4f7a', 0]])}
   ${Object.entries(VOILE).map(([k, c]) => lin(`gv-air-${k}`, [[0, c, 0], [0.65, c, 0.55], [1, c, 0]])).join('')}
-  ${rad('gv-contrejour-soir', [[0, '#ffc46b', 0.5], [0.45, '#ff9a4a', 0.16], [1, '#ff9a4a', 0]])}
+  ${rad('gv-contrejour-soir', [[0, '#ffc46b', 0.42], [0.28, '#ff9a4a', 0.16], [0.7, '#ff8a3a', 0]])}
   ${rad('gv-contrejour-aube', [[0, '#ffd6e0', 0.42], [1, '#ffd6e0', 0]])}
   ${lin('gv-volume', [[0, '#fff', 0.14], [0.45, '#fff', 0], [0.8, '#000', 0], [1, '#1a1208', 0.18]])}
   ${MOTIFS}
@@ -155,6 +155,15 @@ export function far(season, d = null) {
 export const CRETE = 'M0 125C40 108 80 104 120 112C160 120 190 106 230 104C270 102 300 114 340 110C370 107 390 104 420 108C460 112 500 104 540 110C580 116 600 106 640 104C680 102 710 114 740 110C770 107 790 104 820 108C860 112 900 118 940 114C980 110 1020 104 1060 106C1100 108 1150 114 1200 110C1250 106 1300 112 1350 114C1400 116 1450 106 1500 108C1540 110 1570 114 1600 112';
 export const hills = season => deux(`collines-${season}`, 84, 58);
 
+// L'allée de gravier serpente devant l'étang et le bassin ; trois sentiers s'en vont vers les collines. Suite de points [x, y]
+const courbe = P => P.slice(1).flatMap(([x, y], i) => { const [a, b] = P[i], [c, d] = P[i - 1] || P[i], [e, f] = P[i + 2] || P[i + 1], n = Math.ceil(Math.hypot(x - a, y - b) / 3); return Array.from({ length: n }, (_, k) => { const t = k / n, h = (p0, p1, p2, p3) => p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0))); return [h(c, a, x, e), h(d, b, y, f)]; }); });
+export const CHEMINS = [
+  [[-20, 226], [60, 214], [150, 222], [240, 208], [318, 219], [410, 242], [520, 253], [640, 254], [742, 246], [800, 226], [886, 214], [980, 222], [1070, 212], [1160, 224], [1250, 214], [1335, 232], [1440, 251], [1530, 242], [1572, 222], [1620, 214]],
+  [[300, 214], [262, 196], [196, 184], [172, 170], [214, 156], [226, 146], [186, 136], [168, 126]],
+  [[886, 214], [888, 192], [872, 174], [908, 160], [962, 150], [940, 139], [896, 132], [912, 124]],
+  [[1172, 222], [1196, 200], [1286, 184], [1352, 168], [1330, 154], [1286, 145], [1318, 135], [1352, 127]],
+].map(courbe);
+
 // Plantes du décor (images peintes) : elles bougent quand le vent passe
 const haie = (x, y, w, season) => { const b = w > 72 ? 96 : 64; return at(x, y, `<ellipse cy="2" rx="${w * 0.55}" ry="3" fill="url(#gv-ombre)"/><g class="gd-buisson" style="--delay:-${f(x / 90)}s">${piece(`haie${b}`, `-${season}`)}</g>`, f(w / b * 1.08)); };
 const azalee = (x, y, k, season) => at(x, y, `<ellipse cy="2" rx="16" ry="4" fill="url(#gv-ombre)"/><g class="gd-buisson" style="--delay:-${x % 7}s">${piece('azalee', `-${season}`)}</g>`, k);
@@ -168,7 +177,7 @@ export function ground(season) {
   const winter = season === 'hiver', eau = `url(#gv-${winter ? 'glace' : 'eau'})`, r = rnd(9);
   // De petites touffes qui ondulent, posées sur la prairie peinte (hors de l'eau et du chemin)
   let t = '';
-  if (!winter) for (let i = 0; i < 46; i++) { const x = r() * W, y = 136 + r() * 100; if (!inWater(x, y, 1.25) && !inStream(x, y) && Math.abs(y - 214) > 8) t += touffe(f(x), f(y), f(0.07 + 0.11 * depth(y)), season); }
+  if (!winter) for (let i = 0; i < 46; i++) { const x = r() * W, y = 136 + r() * 100; if (!inWater(x, y, 1.25) && !inStream(x, y) && !CHEMINS.some(C => C.some(([a, b]) => Math.hypot(x - a, (y - b) * 2) < 14 * depth(y)))) t += touffe(f(x), f(y), f(0.07 + 0.11 * depth(y)), season); }
   return `<path d="${SOL}" fill="url(#gv-sol-${season})"/><path d="${POND}${RUISSEAU}${BASSIN}" fill="${eau}"/>${deux(`sol-${season}`, 118, 242)}
     ${haie(70, 140, 80, season)}${haie(250, 138, 64, season)}${haie(850, 142, 96, season)}${haie(1170, 146, 60, season)}${haie(1300, 142, 70, season)}${t}
     ${azalee(484, 148, 1, season)}${azalee(696, 146, 1.1, season)}${azalee(730, 150, 0.8, season)}${azalee(1150, 214, 1.1, season)}${azalee(820, 226, 0.9, season)}
@@ -199,7 +208,7 @@ export const brumeLoin = (time, o = 1) => `<rect y="20" width="${W}" height="130
 // L'heure posée d'un bloc sur la scène : un voile de soir ou de nuit, percé par les lampes et réchauffé autour d'elles.
 // Une seule image calculée une fois : bien plus légère pour le téléphone que des masques ou des dizaines de dégradés.
 // lampes : [x, y, rayon, force (0 à 1), hauteur / largeur]
-const VOILES = { nuit: [770, 26, '#101a4c', 0.5, '#080d33', 0.66], soir: [1110, 96, '#ff9a4a', 0.1, '#54286a', 0.34], aube: [120, 92, '#ffc0b0', 0.08, '#6a62a8', 0.2] };
+const VOILES = { nuit: [770, 26, '#101a4c', 0.5, '#080d33', 0.66], soir: [1110, 96, '#c8501e', 0.12, '#2b1352', 0.42], aube: [120, 92, '#ffc0b0', 0.08, '#6a62a8', 0.2] };
 const rgba = (c, a) => `rgba(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).join(',')},${a})`;
 let vus = {};
 export function voile(time, lampes = [], w = W, y0 = 0, h = H) {
@@ -243,7 +252,7 @@ export function meteo(time, weather, eau = EAUX[0], y0 = 0, h = H) {
     const [cx, cy, rx, ry] = eau;
     for (let i = 0; i < 7; i++) s += `<ellipse class="gd-onde" cx="${f(cx + (r() - 0.5) * rx * 1.4)}" cy="${f(cy + (r() - 0.5) * ry)}" rx="6" ry="2" fill="none" stroke="#eef6ff" stroke-width=".7" style="--delay:-${f(r() * 2.4)}s"/>`;
   }
-  if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume-r)" style="--delay:-${f(r() * 20)}s"/>`;
+  if (time === 'aube' || weather === 'pluie') for (let i = 0; i < 5; i++) s += `<ellipse class="gd-brume" cx="${f(i * 360 + r() * 120)}" cy="${f(125 + r() * 45)}" rx="${f(220 + r() * 90)}" ry="${f(20 + r() * 12)}" fill="url(#gv-brume-r)" fill-opacity=".42" style="--delay:-${f(r() * 20)}s"/>`;
   if (time === 'nuit' && weather !== 'pluie') for (const [x, y, d, delay] of [[1300, 20, 11, 2], [420, 14, 17, 9]]) s += `<path class="gd-filante" d="M${x} ${y}l26-10" stroke="#fff" stroke-width="1.2" stroke-linecap="round" style="--d:${d}s;--delay:-${delay}s"/>`;
   return s;
 }
@@ -683,6 +692,7 @@ function renard() {
 
 import { PLUS, PLUS_ORDER } from './jardin-plus.js';
 import { mascotteSVG } from './art.js';
+import { OMBRES } from './ombres-table.js';
 import { hd, image, piece, neige, bete, bouge, teteBete, onde } from './hd.js';
 export const ITEMS = {
   ...PLUS,
@@ -693,19 +703,19 @@ export const ITEMS = {
   grue: { x: 270, y: 58, k: 1.2, draw: grue, box: [-33, -31, 65, 39], sky: true },
   kongming: { x: 1130, y: 100, k: 1.3, draw: kongming, box: [-8, -24, 32, 32], sky: true },
   pagode: { x: 150, y: 124, k: 0.9, draw: pagode, box: [-24, -96, 48, 98] },
-  cerf: { x: 236, y: 158, k: 1.25, draw: cerf, box: [-21, -42, 38, 43] },
-  pies: { x: 300, y: 154, k: 1.2, draw: pies, box: [-28, -37, 62, 41] },
+  cerf: { x: 236, y: 158, k: 1.05, draw: cerf, box: [-21, -42, 38, 43] },
+  pies: { x: 300, y: 154, k: 0.88, draw: pies, box: [-28, -37, 62, 41] },
   prunier: { x: 290, y: 182, k: 1.4, draw: prunier, box: [-40, -86, 80, 88] },
   pierre: { x: 196, y: 196, k: 1.5, draw: pierre, box: [-16, -38, 32, 40] },
   table: { x: 112, y: 206, k: 1.6, draw: table, box: [-26, -18, 52, 20] },
-  the: { x: 112, y: 187, k: 1.6, draw: the, box: [-13, -11, 26, 12] },
+  the: { x: 112, y: 187, k: 1.08, draw: the, box: [-13, -11, 26, 12] },
   lanterne: { x: 338, y: 214, k: 1.5, lights: [[0, -20, 10]], draw: lanterne, box: [-12, -31, 24, 33] },
   bambou: { x: 34, y: 238, draw: bambou, box: [-42, -220, 84, 224] },
   panda: { x: 76, y: 232, k: 1.4, draw: pandaPetit, box: [-12, -35, 33, 37] },
   palissade: { x: 160, y: 238, k: 1.3, draw: palissade, box: [-34, -23, 68, 25] },
-  lapin: { x: 222, y: 234, k: 1.4, draw: lapin, box: [-12, -27, 25, 29] },
-  chrysanthemes: { x: 270, y: 236, k: 1.4, draw: chrysanthemes, box: [-18, -25, 36, 27] },
-  pivoines: { x: 312, y: 238, k: 1.4, draw: pivoines, box: [-20, -24, 40, 26] },
+  lapin: { x: 222, y: 234, k: 0.95, draw: lapin, box: [-12, -27, 25, 29] },
+  chrysanthemes: { x: 270, y: 236, k: 1.1, draw: chrysanthemes, box: [-18, -25, 36, 27] },
+  pivoines: { x: 312, y: 238, k: 1.05, draw: pivoines, box: [-20, -24, 40, 26] },
   pin: { x: 362, y: 236, draw: pin, box: [-74, -152, 150, 156] },
   saule: { x: 400, y: 0, draw: saule, box: [0, 36, 100, 128] },
   pont: { x: 400, y: 0, draw: pont, box: [114, 80, 154, 80] },
@@ -719,10 +729,10 @@ export const ITEMS = {
   papillons: { x: 0, y: 0, draw: papillons, box: [-11, -10, 34, 20] },
   lucioles: { x: 0, y: 0, draw: lucioles, box: [-22, -20, 44, 26] },
   portelune: { x: 886, y: 190, k: 1.5, draw: portelune, box: [-60, -56, 120, 60] },
-  lions: { x: 886, y: 210, k: 1.5, draw: lions, box: [-48, -28, 96, 30] },
+  lions: { x: 886, y: 210, k: 1.9, draw: lions, box: [-48, -28, 96, 30] },
   pavillon: { x: 1086, y: 184, k: 1.55, lights: [[-23, -38, 8], [23, -38, 8]], draw: pavillon, box: [-58, -94, 116, 102] },
   lampions: { x: 792, y: 222, k: 1.3, lights: [[-12, -26, 10], [0, -23, 10], [12, -26, 10]], draw: lampions, box: [-27, -44, 54, 46] },
-  paon: { x: 990, y: 236, k: 1.5, draw: paon, box: [-31, -41, 61, 43] },
+  paon: { x: 990, y: 236, k: 1.12, draw: paon, box: [-31, -41, 61, 43] },
   // Zone 4 et nouveaux éléments
   pecher: { x: 1236, y: 150, draw: pecher, box: [-22, -50, 44, 54] },
   ginkgo: { x: 1298, y: 152, draw: ginkgo, box: [-22, -64, 44, 68] },
@@ -730,23 +740,23 @@ export const ITEMS = {
   erable: { x: 1578, y: 152, draw: erable, box: [-28, -52, 56, 56] },
   cascade: { x: 0, y: 0, draw: cascade, box: [1452, 38, 28, 94] },
   louchuang: { x: 1252, y: 200, k: 1.3, draw: louchuang, box: [-48, -48, 96, 50] },
-  shuixie: { x: 1508, y: 206, k: 1.2, lights: [[0, -20, 8]], draw: shuixie, box: [-38, -46, 76, 56] },
+  shuixie: { x: 1508, y: 206, k: 1.42, lights: [[0, -20, 8]], draw: shuixie, box: [-38, -46, 76, 56] },
   zigzag: { x: 0, y: 0, draw: zigzag, box: [1380, 184, 64, 60] },
-  glycine: { x: 1318, y: 236, k: 1.3, draw: glycine, box: [-30, -50, 60, 52] },
+  glycine: { x: 1318, y: 236, k: 1.5, draw: glycine, box: [-30, -50, 60, 52] },
   cage: { x: 1360, y: 236, k: 1.2, draw: cage, box: [-15, -58, 26, 60] },
-  bonsai: { x: 1222, y: 236, k: 1.3, draw: bonsai, box: [-15, -40, 30, 42] },
-  orchidee: { x: 1272, y: 236, k: 1.3, draw: orchidee, box: [-18, -32, 36, 34] },
-  balancoire: { x: 1566, y: 236, k: 1.3, draw: balancoire, box: [-18, -44, 36, 46] },
-  encens: { x: 1086, y: 234, k: 1.3, lights: [[0, -12, 6]], draw: encens, box: [-12, -36, 24, 38] },
+  bonsai: { x: 1222, y: 236, k: 1.02, draw: bonsai, box: [-15, -40, 30, 42] },
+  orchidee: { x: 1272, y: 236, k: 0.88, draw: orchidee, box: [-18, -32, 36, 34] },
+  balancoire: { x: 1566, y: 236, k: 1.6, draw: balancoire, box: [-18, -44, 36, 46] },
+  encens: { x: 1086, y: 234, k: 1.12, lights: [[0, -12, 6]], draw: encens, box: [-12, -36, 24, 38] },
   // Visiteurs (hors ORDER : un seul à la fois, choisi par le jardin)
-  aigrette: { x: 714, y: 214, k: 1.3, draw: aigrette, box: [-23, -40, 48, 43] },
-  martin: { x: 752, y: 200, k: 1.3, draw: martin, box: [-16, -34, 26, 38] },
-  ecureuil: { x: 380, y: 236, k: 1.3, draw: ecureuil, box: [-11, -23, 25, 25] },
+  aigrette: { x: 714, y: 214, k: 1.0, draw: aigrette, box: [-23, -40, 48, 43] },
+  martin: { x: 752, y: 200, k: 0.98, draw: martin, box: [-16, -34, 26, 38] },
+  ecureuil: { x: 380, y: 236, k: 0.92, draw: ecureuil, box: [-11, -23, 25, 25] },
   abeilles: { x: 306, y: 206, k: 1.4, draw: abeilles, box: [-6, -14, 22, 18] },
-  herisson: { x: 176, y: 238, k: 1.4, draw: herisson, box: [-14, -16, 30, 18] },
-  chaton: { x: 1126, y: 238, k: 1.4, draw: chaton, box: [-12, -24, 26, 26] },
-  hibou: { x: 336, y: 150, k: 1.3, draw: hibou, box: [-16, -23, 31, 27] },
-  renard: { x: 848, y: 238, k: 1.4, draw: renard, box: [-12, -26, 30, 28] },
+  herisson: { x: 176, y: 238, k: 0.98, draw: herisson, box: [-14, -16, 30, 18] },
+  chaton: { x: 1126, y: 238, k: 0.98, draw: chaton, box: [-12, -24, 26, 26] },
+  hibou: { x: 336, y: 150, k: 0.92, draw: hibou, box: [-16, -23, 31, 27] },
+  renard: { x: 848, y: 238, k: 1.15, draw: renard, box: [-12, -26, 30, 28] },
 };
 /* ---------- Aménager : chaque élément se déplace, mais reste où il a sa place ---------- */
 // L'eau, à peu près : l'étang et le bassin du ruisseau (ellipses), et le ruisseau qui descend des pics
@@ -823,6 +833,13 @@ function chute(id, { season, thumb }) {
     s += `<g transform="translate(${x} ${y})"><ellipse class="gd-chute" rx="1.8" ry="1.1" fill="${c[1 + (i % 2)]}" style="--fy:${f(-y)}px;--dx:${f(r() * 18 - 6)}px;--d:${f(5 + r() * 4)}s;--delay:-${f(r() * 9)}s"/></g>`;
   }
   return s;
+}
+// L'ombre portée : le soleil (ou la lune) est derrière, elle vient vers nous et s'écarte de lui. X : où se tient l'élément
+const OMBRE_VERS = { jour: [770, 0.85, 0.36, 0.46], aube: [120, 1.15, 0.5, 0.36], soir: [1110, 1.3, 0.55, 0.46], nuit: [770, 0.8, 0.34, 0.4] }; // [x de l'astre, écart, longueur, force]
+export function ombrePortee(id, X, time, weather) {
+  if (!OMBRES[id]) return '';
+  const { x = 0, y = 0, k = 1 } = ITEMS[id], py = (anchorOf(id)[1] - y) / k, [sol, e, l, a] = OMBRE_VERS[time], s = Math.max(-0.9, Math.min(0.9, (X - sol) / 1000 * e));
+  return at(x, y, `<g transform="matrix(1 0 ${f(-s)} ${-l} ${f(py * s)} ${f(py * (1 + l))})">${image(`ombre/${id}`, ...OMBRES[id], `opacity="${f(weather === 'pluie' ? a * 0.35 : a)}"`)}</g>`, k);
 }
 export function drawItem(id, ctx) {
   const it = ITEMS[id];

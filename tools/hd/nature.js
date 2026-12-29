@@ -38,7 +38,7 @@ export function dalle(g, x, y, rx, ry, seed, neige) {
   }
 }
 
-export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }) {
+export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS, CHEMINS }) {
   const g = toile([x0, 118, larg, 242], 3), hiver = s === 'hiver', H = HERBE[s];
   const n = bruit(91), n2 = bruit(17), eauD = POND + BASSIN + RUISSEAU;
   const terre = masqueDe(g.cadre, g.e, c => { c.fill(new Path2D(SOL)); c.fillRect(x0 - 2, 170, larg + 4, 200); });
@@ -46,13 +46,32 @@ export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }) 
   const large = d => masqueDe(g.cadre, g.e, c => { c.filter = `blur(${d * g.e}px)`; c.fill(new Path2D(eauD)); });
   const rive = large(3), fondEau = large(11);
   const eauFloue = large(2.6), berge = (x, y) => lisse(0.15, 0.8, 1 - eauFloue(x, y));
+  // Le relief : des vallons qui se recouvrent. Le haut de chacun prend le soleil, le creux derrière lui reste dans l'ombre
+  const VALLONS = [[136, 5], [152, 7], [174, 9], [203, 10], [240, 12], [286, 15], [334, 17]], loinEau = large(16);
+  const crete = (i, x) => VALLONS[i][0] + VALLONS[i][1] * 1.7 * n(x / (90 + 16 * i), i * 5.3 + 0.5), force = (i, x) => lisse(-0.3, 0.12, n2(x / (120 + 20 * i), i * 3.7 + 0.5));
+  const relief = (x, y) => {
+    let l = 0;
+    for (let i = 0; i < VALLONS.length; i++) {
+      const d = y - crete(i, x), k = prof(y), f = force(i, x);
+      if (d >= 0) l += 0.34 * f * Math.exp(-d / (6 * k)) - 0.1 * f * lisse(0, 14 * k, d) * lisse(40 * k, 14 * k, d); else if (d > -34 * k) l -= 0.42 * f * Math.exp(d / (6.5 * k));
+    }
+    return l * (1 - lisse(0.02, 0.4, loinEau(x, y)));
+  };
   // La prairie : grandes ondulations claires et sombres, plus contrastées en venant vers nous
-  const pre = (x, y) => 0.5 + 0.5 * fbm(n, x / 58, y / (17 * prof(y)), 4) + 0.13 * n2(x / 7, y / 2.4);
+  const pre = (x, y) => 0.5 + 0.42 * fbm(n, x / 58, y / (17 * prof(y)), 4) + 0.13 * n2(x / 7, y / 2.4) + relief(x, y);
+  // L'allée et les sentiers : du gravier clair, le bord mangé par l'herbe
+  const allee = masqueDe(g.cadre, g.e, c => { c.filter = `blur(${1.6 * g.e}px)`; const d = new Path2D(); for (const [i, C] of CHEMINS.entries()) for (const [x, y] of C) { const k = prof(y) ** 2 * (i ? 0.72 : 1); d.moveTo(x + 13 * k, y); d.ellipse(x, y, 13 * k, 5.6 * k, 0, 0, 7); } c.fill(d); });
+  const gravier = (x, y) => lisse(0.36, 0.62, allee(x, y) + 0.34 * fbm(n2, x / 6, y / 3, 3));
   pixels(g, (x, y) => {
     const a = terre(x, y); if (!a) return null;
     let l = pre(x, y) - 0.16 * lisse(150, 360, y) + 0.12 * lisse(150, 122, y);
     let c = rampe(H, l * 0.9);
     c = mele(c, hiver ? '#e8f0f8' : s === 'automne' ? '#ecdca0' : '#cfe8b4', 0.34 * lisse(150, 120, y)); // l'air du lointain
+    const q = gravier(x, y);
+    if (q > 0.01) {
+      const grain = n2(x * 1.9, y * 3.1) * 0.5 + n(x * 0.9, y * 1.7) * 0.4, t = 0.6 + 0.35 * fbm(n, x / 22, y / 9, 3) + 0.3 * grain + 0.6 * relief(x, y) - 0.5 * lisse(0.95, 0.4, q);
+      c = mele(c, mele(rampe(hiver ? ['#8fa2b8', '#b9c8d8', '#d9e3ed', '#eef4f9'] : ['#7d6a48', '#ae9467', '#d2ba8c', '#ecdcb6', '#fbf2d8'], t), hiver ? '#e8f0f8' : '#dfe6c6', 0.42 * lisse(156, 122, y)), q * 0.94);
+    }
     const b = rive(x, y); if (b > 0.02) c = mele(c, hiver ? '#b7c7d8' : '#8d7a4e', lisse(0.12, 0.5, b) * 0.8); // la terre humide du bord
     return [...c, a];
   });
@@ -83,17 +102,11 @@ export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }) 
   for (const [y, x, a, b, c, d] of B) {
     if (x < x0 - 14 || x > x0 + larg + 14) continue;
     const k = prof(y), l = pre(x, y), touffe = fbm(n2, x / (11 * k), y / (4 * k), 3);
-    if (touffe < -0.12 && a > (hiver ? 0.04 : 0.25) || eau(x, Math.min(359, y)) > 0.3 || terre(x, Math.min(359.5, y)) < 0.5) continue;
+    if (touffe < -0.12 && a > (hiver ? 0.04 : 0.25) || eau(x, Math.min(359, y)) > 0.3 || terre(x, Math.min(359.5, y)) < 0.5 || gravier(x, Math.min(359, y)) > 0.3 + 0.5 * c * c) continue;
     const bord = rive(x, Math.min(359, y)) > 0.25 ? 1.25 : 1, h = (1.5 + 3.4 * b + 2.6 * Math.max(0, touffe)) * k * k * 1.05 * bord * (hiver ? 0.5 : 1);
     brin(g, x, y + 0.4, -1.57 + (c - 0.5) * 0.95, h, (0.5 + 0.4 * d) * k, rampe(H, borne(l * 0.75 + (d - 0.42) * 0.55 + touffe * 0.25)), (a - 0.5) * 0.5, 0.92);
   }
-  // Le chemin de dalles, les pas japonais
-  const rd = alea(31);
-  for (let x = 196; x < 1580; x += 15 + rd() * 6) {
-    const a = rd(), b = rd();
-    if ((x > 440 && x < 770) || (x > 1366 && x < 1536) || x < x0 - 20 || x > x0 + larg + 20) continue;
-    dalle(g, x, 214 + Math.sin(x / 70) * 5, 7 + a * 2, 2.7 + b * 0.7, x | 0, hiver);
-  }
+  // Les pas japonais
   for (const [x, y] of PAS) { const k = prof(y) / prof(220); if (x > x0 - 30 && x < x0 + larg + 30) dalle(g, x, y, 9 * k, 3.5 * k, x + y, hiver); }
   // Les pierres du bord de l'eau, moussues
   const P = [[452, 176, 7], [461, 167, 5], [466, 160, 6], [481, 154, 5], [496, 151, 7], [512, 149, 4.4], [550, 147, 5], [560, 144, 4], [636, 145, 5], [646, 147, 4], [690, 149, 7], [704, 149, 5], [716, 152, 4.6], [730, 157, 6], [744, 164, 5], [754, 175, 7], [760, 188, 5], [756, 200, 6], [750, 211, 5], [738, 220, 7], [722, 227, 5], [700, 230, 6], [684, 232, 4], [494, 228, 5], [472, 220, 7], [460, 212, 5], [452, 204, 6], [448, 193, 5],
@@ -107,7 +120,7 @@ export function sol(s, x0, larg, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }) 
   const rf = alea(53), F = FLEURS[s];
   for (let i = 0; i < 420; i++) {
     const cx = rf() * W, y = 128 + rf() * 226, a = rf(), b = rf(), c = rf(), x = cx + 26 * n(cx / 40, y / 20);
-    if (!F || n2(x / 60, y / 24 + 5) < 0.02 || x < x0 - 10 || x > x0 + larg + 10 || rive(x, y) > 0.06) continue;
+    if (!F || n2(x / 60, y / 24 + 5) < 0.02 || x < x0 - 10 || x > x0 + larg + 10 || rive(x, y) > 0.06 || gravier(x, y) > 0.05) continue;
     if (s === 'automne' && b < 0.6) tachesFeuille(g, alea(i + 1), x, y, prof(y)); else fleurette(g, alea(i + 1), x, y, prof(y) * 0.95, F[(c * F.length) | 0], H[1]);
   }
   return g.canvas;

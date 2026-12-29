@@ -88,23 +88,43 @@ export function monts(LOIN, x0, larg, neige, partie) {
 
 /* ---------- Collines : prairie au loin, bosquets de vrais arbres ---------- */
 const PRE = { printemps: ['#4f9440', '#76b850', '#a4d766', '#d3ee95'], ete: ['#357a38', '#549b41', '#80bb4e', '#b7da72'], automne: ['#8a6a2b', '#b48f38', '#d6b655', '#f0dc92'], hiver: ['#a9bdd3', '#cddae8', '#eaf1f8', '#ffffff'] };
+// Un petit toit au loin : pagode à étages ou pavillon, déjà mangé par l'air
+function toitLoin(g, x, y, h, etages, brume) {
+  const c = (k, t = 0.42) => { const [r, v, b] = mele(k, brume, t); return `rgb(${r | 0},${v | 0},${b | 0})`; }, e = h / (etages + 0.7);
+  for (let i = 0; i < etages; i++) {
+    const w = e * (1.15 - i * 0.13) * (etages > 1 ? 0.8 : 1.5), b = y - i * e, t = b - e * 0.62;
+    g.fillStyle = c('#f2e6cf'); g.fillRect(x - w * 0.72, t, w * 1.44, e * 0.64);
+    g.fillStyle = c('#a8392b'); for (const u of [-0.66, -0.24, 0.24, 0.66]) g.fillRect(x + u * w - 0.14, t, 0.28, e * 0.64);
+    g.fillStyle = c('#2b4f58', 0.3); g.beginPath(); g.moveTo(x - w * 1.42, t - e * 0.06); g.quadraticCurveTo(x - w * 0.8, t - e * 0.04, x - w * 0.42, t - e * 0.42); g.lineTo(x + w * 0.42, t - e * 0.42); g.quadraticCurveTo(x + w * 0.8, t - e * 0.04, x + w * 1.42, t - e * 0.06); g.quadraticCurveTo(x, t + e * 0.2, x - w * 1.42, t - e * 0.06); g.fill();
+    g.strokeStyle = c('#7fa3a3', 0.35); g.lineWidth = 0.22; g.beginPath(); g.moveTo(x - w * 0.42, t - e * 0.42); g.lineTo(x + w * 0.42, t - e * 0.42); g.stroke();
+  }
+  g.fillStyle = c('#c9a24a', 0.25); g.fillRect(x - 0.18, y - h - e * 0.2, 0.36, e * 0.5);
+}
 export function collines(CRETE, x0, larg, s) {
-  const g = toile([x0, 84, larg, 58], 3), n = bruit(71), m = masqueDe(g.cadre, 3, c => { c.fill(new Path2D(CRETE + 'V145H0Z')); });
+  const hiver = s === 'hiver', air = hiver ? '#dfe9f4' : s === 'automne' ? '#efe3c4' : '#d3e9e0', g = toile([x0, 84, larg, 58], 3), n = bruit(71), m = masqueDe(g.cadre, 3, c => { c.fill(new Path2D(CRETE + 'V145H0Z')); });
+  // Trois plans qui se recouvrent, de plus en plus nets : la crête prend la lumière, le creux derrière se remplit de brume
+  const plan2 = x => 119 + 9 * n(x / 105, 4.5), plan3 = x => 131 + 8 * n(x / 80, 11.5), pli = (d, k) => 0.24 * Math.exp(-d / k);
   pixels(g, (x, y) => {
     const a = m(x, y); if (!a) return null;
-    const pente = fbm(n, x / 60, y / 14, 4), l = 0.62 + 0.42 * pente - lisse(100, 142, y) * 0.22 + 0.1 * n(x / 3, y * 1.2);
-    return [...mele(rampe(PRE[s], l), s === 'hiver' ? '#e3ecf5' : '#d9ecd9', 0.22), a];
+    const c2 = plan2(x), c3 = plan3(x), p = y > c3 ? 2 : y > c2 ? 1 : 0, haut = p === 2 ? y - c3 : p ? y - c2 : 6, bas = p === 2 ? 99 : (p ? c3 : Math.min(c2, c3)) - y;
+    const l = 0.6 + 0.4 * fbm(n, x / 34 + p * 9, y / 9, 4) + 0.1 * n(x / 3, y * 1.2) + pli(haut, 3.4) - 0.1;
+    return [...mele(rampe(PRE[s], l), air, [0.46, 0.27, 0.12][p] + 0.3 * lisse(9, 0, bas)), a];
   });
   // Touches d'herbe
   const r = alea(5);
-  for (let k = 0; k < larg * 9; k++) { const x = x0 + r() * larg, y = 100 + r() * 42; if (m(x, y) < 0.9) continue; brin(g, x, y, -1.57 + (r() - 0.5) * 0.9, 0.9 + r() * 1.1, 0.35, mele(rampe(PRE[s], r()), '#d9ecd9', 0.15), 0, 0.5); }
-  const bosquets = [[20, 113, 8], [150, 110, 8], [163, 109, 10], [176, 111, 7], [190, 111, 5], [300, 113, 5], [392, 112, 6], [555, 113, 7], [567, 112, 10], [580, 114, 6.5], [612, 109, 5], [755, 110, 9], [769, 111, 7], [785, 110, 8], [868, 114, 6], [1000, 109, 7], [1013, 109, 9], [1026, 110, 5], [1180, 114, 8], [1192, 114, 5], [1262, 113, 8], [1275, 112, 10], [1287, 114, 6], [1392, 113, 5], [1590, 113, 8]];
-  for (const [x, y, R] of bosquets) {
-    if (x < x0 - 20 || x > x0 + larg + 20) continue;
+  for (let k = 0; k < larg * 9; k++) { const x = x0 + r() * larg, y = 100 + r() * 42; if (m(x, y) < 0.9) continue; const p = y > plan3(x) ? 0.1 : y > plan2(x) ? 0.25 : 0.44; brin(g, x, y, -1.57 + (r() - 0.5) * 0.9, 0.9 + r() * 1.1, 0.35, mele(rampe(PRE[s], r()), air, p), 0, 0.5); }
+  // Les bois et les toits, du plus loin au plus près
+  const B = [], rb = alea(23), entier = masqueDe([-60, 84, 1720, 58], 2, c => c.fill(new Path2D(CRETE + 'V145H0Z')));
+  const sommet = x => { let y = 100; while (y < 130 && entier(Math.max(2, Math.min(1598, x)), y) < 0.5) y += 0.5; return y; };
+  for (const [cx, nb, e] of [[42, 5, 0], [165, 8, 0], [330, 5, 0], [560, 9, 0], [705, 5, 0], [775, 7, 0], [1010, 9, 0], [1120, 5, 0], [1268, 8, 0], [1392, 5, 0], [1560, 6, 0], [96, 5, 1], [268, 6, 1], [420, 5, 1], [640, 6, 1], [850, 7, 1], [955, 5, 1], [1190, 7, 1], [1340, 6, 1], [1510, 5, 1]])
+    for (let i = 0; i < nb; i++) { const x = cx + (rb() - 0.5) * nb * 9, R = (e ? 6.2 : 4.4) * (0.7 + rb() * 0.6); B.push([x, (e ? plan2(x) + 4 : Math.max(plan2(x) - 6, sommet(x) + 1.5)) + rb() * 3, R, e]); }
+  for (const [x, h, k] of [[238, 21, 5], [486, 12, 1], [664, 11, 2], [905, 12, 1], [1082, 19, 4], [1236, 12, 2], [1436, 11, 1]]) B.push([x, Math.max(plan2(x) - 3, sommet(x) + 1.5), h, -k]);
+  for (const [x, y, R, e] of B.sort((a, b) => a[1] - b[1])) {
+    if (x < x0 - 24 || x > x0 + larg + 24) continue;
+    if (e < 0) { toitLoin(g, x, y, R, -e, air); continue; }
     calque2(g, [x - R * 2, y - R, R * 4, R * 2], c => { c.fillStyle = 'rgba(30,60,50,.35)'; c.beginPath(); c.ellipse(x + 1, y + 0.6, R * 1.05, R * 0.24, 0, 0, 7); c.fill(); }, 0.8);
-    branche(g, [[x, y + 0.6, R * 0.2], [x - R * 0.05, y - R * 0.7, R * 0.13]], ['#4a3526', '#8a6a4a'], x, 0);
-    const cs = FEUILLES[s].map(c => mele(c, s === 'hiver' ? '#e3ecf5' : '#cfe3dc', 0.26));
-    feuillage(g, [[x, y - R * 1.15, R * 0.8], [x - R * 0.5, y - R * 0.8, R * 0.55], [x + R * 0.52, y - R * 0.78, R * 0.55], [x + R * 0.1, y - R * 1.6, R * 0.5]], { cs, t: 1.15, d: 0.8, seed: x, trou: 0.05 });
+    branche(g, [[x, y + 0.6, R * 0.2], [x - R * 0.05, y - R * 0.7, R * 0.13]], ['#4a3526', '#8a6a4a'], x | 0, 0);
+    feuillage(g, [[x, y - R * 1.15, R * 0.8], [x - R * 0.5, y - R * 0.8, R * 0.55], [x + R * 0.52, y - R * 0.78, R * 0.55], [x + R * 0.1, y - R * 1.6, R * 0.5]], { cs: FEUILLES[s].map(c => mele(c, air, e ? 0.24 : 0.44)), t: 1.15, d: 0.8, seed: x | 0, trou: 0.05 });
   }
   return g.canvas;
 }

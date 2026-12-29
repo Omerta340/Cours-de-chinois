@@ -4802,7 +4802,8 @@ body { font-synthesis-weight: none; }
 .garden-bas .garden-tools { flex-wrap: nowrap; gap: 4px; }
 .garden-bas .garden-tools .btn { padding: 6px 7px; font-size: 11.5px; gap: 4px; white-space: nowrap; min-width: 0; }
 .garden-bas .garden-tools .btn .hz { font-size: 12px; }
-@media (max-width: 380px) { .garden-bas .garden-tools .btn { font-size: 10.5px; padding: 6px 6px; } .garden-bas .garden-tools .btn .hz { font-size: 11px; } }
+@media (max-width: 480px) { .garden-bas .garden-tools .btn .hz { display: none; } }
+@media (max-width: 380px) { .garden-bas .garden-tools { flex-wrap: wrap; } }
 
 /* ---------- Bao fête une récompense : un geste par catégorie (js/bao-fin.js) ---------- */
 .bao-cel { position: relative; display: inline-block; line-height: 0; }

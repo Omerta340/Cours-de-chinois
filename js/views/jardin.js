@@ -8,7 +8,7 @@ import { currentFete } from '../fetes.js';
 import { unlockFacts, registerFact, earnBadge, earnCoins, coinIcon, onProgress } from '../game.js';
 import { sfx, victory } from '../fx.js';
 import { meteoVivante } from '../particules.js';
-import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, voile, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
+import { W, H, Y0, Y1, baoPromene, cielHaut, premierPlan, carteFond, ZONE_CENTERS, at, DEFS, POND_CLIP, ITEMS, ORDER, drawItem, ombrePortee, passant, oiseauPose, MOINEAU, scintille, visitBubble, VOEUX, voeux, feteDecor, sky, far, hills, ground, voile, glow, particles, meteo, reflets, plante, lumiere, brumeLoin, bao, pontReflet, anchorOf, kindOf, placeOk, depth, FIXES, editGrid, casesSVG, EAUX, repasCarpes, sautCarpe, seposent, ombresNuages, feuillesSol, vapeurs } from '../jardin-dessins.js';
 import { incruste } from '../hd.js';
 import { DECORS, decorLayer } from '../jardin-decors.js';
 import { CITIES, cityThumb } from './carte.js';
@@ -402,6 +402,8 @@ function gardenSVG(band = false, view = null) {
   const v = own ? visitorNow({ time, season }) : null;
   const ground2 = ORDER.filter(id => !ITEMS[id].sky && !ITEMS[id].water && id !== 'lucioles' && id !== 'cascade' && kindOf(id) !== 'air')
     .flatMap(id => keys(id).map(k => [placed(k, P).y, item(k)]));
+  // Les ombres portées, sous tout ce qui se tient au sol ; elles suivent l'élément qu'on déplace
+  const ombres = ORDER.flatMap(id => keys(id).map(k => { const { t, pt } = placed(k, P), o = ombrePortee(id, pt(...anchorOf(id))[0], time, weather); return o && `<g data-mv="${k}"${t ? ` transform="${t}"` : ''}>${o}</g>`; })).join('');
   if (own) ground2.push([VOEUX.y, `<g class="gd-el" data-act="garden-wish" role="button" aria-label="${tx('Arbre à vœux')}">${at(VOEUX.x, VOEUX.y, voeux(goalDays(), season))}</g>`]);
   if (v) ground2.push([ITEMS[v.id].y + 0.2, `<g class="gd-el" data-act="garden-visit" data-id="${v.id}" role="button" aria-label="${esc(v.fr)}">${drawItem(v.id, ctx)}${met[v.id] ? '' : visitBubble(v.id)}</g>`]);
   // Le jour d'une fête, Bao se promène dans le jardin avec ce qu'il a gagné (au lieu de pêcher)
@@ -426,7 +428,7 @@ function gardenSVG(band = false, view = null) {
     ${ground(season)}${band ? '' : premierPlan(season)}
     <g clip-path="url(#gv-bassin)"${own && hasIt('carpes') && season !== 'hiver' ? ' data-act="garden-nourrir"' : ''}>${hasIt('pont') ? pontReflet() : ''}${reflets(time)}<g opacity=".5" pointer-events="none" aria-hidden="true">${refletsEtang}</g>${scintille(time, weather)}${items('carpes')}${own && dueWords().length ? surCarpes(BULLES) : ''}</g>
     ${season !== 'hiver' ? surCarpes(sautCarpe()) : ''}${vapeurs(season, time, weather)}${flaques}
-    ${items('cascade')}${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, band ? 239 : Y1 - 12)}
+    ${items('cascade')}<g pointer-events="none" aria-hidden="true">${ombres}</g>${land}${ORDER.filter(id => kindOf(id) === 'air').map(items).join('')}${deco ? deco.body : ''}${ombresNuages(time, weather)}${feuillesSol(season, W, 235, band ? 239 : Y1 - 12)}
     ${band ? lumiere(time) + voile(time, lampes) : lumiere(time, Y0, Y1 - Y0) + voile(time, lampes, W, Y0, Y1 - Y0)}${lights}${dec ? dec.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${deco && lit ? deco.glows.map(([x, y, r]) => glow(x, y, r)).join('') : ''}${items('kongming')}${items('lucioles')}
     ${band ? '' : `<g pointer-events="none">${weather === 'pluie' ? '' : particles(season, time, Y0, Y1 - Y0)}${meteo(time, weather, undefined, Y0, Y1 - Y0)}</g>${own ? editGrid() : ''}`}
   </svg>`;

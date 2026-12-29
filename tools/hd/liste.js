@@ -1,5 +1,5 @@
 // Les images à fabriquer : nom → [peindre() → toile, qualité WebP]
-import { LOIN, CRETE, POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS } from '../../js/jardin-dessins.js';
+import { LOIN, CRETE, POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS, CHEMINS } from '../../js/jardin-dessins.js';
 import * as F from './fonds.js';
 import * as N from './nature.js';
 import * as A from './arbres.js';
@@ -22,7 +22,7 @@ for (const n of ['', '-neige']) {
     IMAGES[`loin${n}-${i}`] = [() => F.monts(LOIN, x, 801, !!n, 'loin'), 0.82];
     IMAGES[`monts${n}-${i}`] = [() => F.monts(LOIN, x, 801, !!n, 'pres'), 0.82];
   }
-  for (const s of F.SAISONS) IMAGES[`sol-${s}-${i}`] = [() => N.sol(s, x, 801, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS }), 0.74];
+  for (const s of F.SAISONS) IMAGES[`sol-${s}-${i}`] = [() => N.sol(s, x, 801, { POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS, CHEMINS }), 0.74];
   for (const s of F.SAISONS) IMAGES[`collines-${s}-${i}`] = [() => F.collines(CRETE, x, 801, s), 0.8];
 }
 for (const s of F.SAISONS) {
