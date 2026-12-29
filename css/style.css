@@ -5501,3 +5501,5 @@ body:has(.sheet.open .garden.plein) #view .pantin { display: none; } /* le jardi
 .card.prompt { margin: 22px 10px 24px; padding: 28px 18px; border: solid var(--soie); border-width: 0 9px; border-radius: 0; box-shadow: 0 0 0 1px rgba(120, 84, 40, .35), 0 12px 22px -8px rgba(50, 24, 10, .4); overflow: visible; }
 .card.prompt::before, .card.prompt::after { content: ""; display: block; position: absolute; z-index: 1; left: -18px; right: -18px; top: -9px; bottom: auto; width: auto; height: 14px; margin: 0; border: 0; border-radius: 7px; opacity: 1; transform: none; -webkit-mask: none; mask: none; background: linear-gradient(90deg, #e8b84a 0 8px, transparent 9px calc(100% - 9px), #e8b84a calc(100% - 8px)), linear-gradient(#5a2a1a, #a8623a 26%, #cf9560 40%, #7a3a22 70%, #3a180e); box-shadow: 0 3px 6px rgba(50, 24, 10, .4); }
 .card.prompt::after { top: auto; bottom: -9px; }
+
+.annee-img { display: block; width: 100%; max-width: 400px; margin: 0 auto 12px; border-radius: 4px; box-shadow: var(--shadow); }

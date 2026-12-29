@@ -42,6 +42,7 @@ import { initMail } from './mail.js';
 import { initRappel } from './rappel.js';
 import { ecouteActions } from './ecoute.js';
 import { semaineActions, trackWeek, trackMonth } from './views/semaine.js';
+import { trackYear } from './annee.js';
 import { duelsActions, syncDuels } from './views/duels.js';
 import { onboardingActions, startOnboarding } from './views/onboarding.js';
 import { applySkin, closeReward, openGrades, openBadges, openShop, coins, coinIcon, boostLeft, useStreakLanterns } from './game.js';
@@ -56,6 +57,7 @@ import { tx, lang, dayText, DAY_LONG, DAY_SHORT, DAY_WEEKDAY } from './i18n.js';
 const TARD = {
   recits: () => import('./views/recits.js'), voyage: () => import('./views/voyage.js'), village: () => import('./views/village.js'),
   texte: () => import('./views/texte.js'), causer: () => import('./views/causer.js'), virelangues: () => import('./views/virelangues.js'), ensemble: () => import('./views/ensemble.js'),
+  annee: () => import('./views/annee.js'),
 };
 const chargees = {};
 // Le module d'une rubrique, ses actions branchées ; rien sans réseau, la toute première fois
@@ -279,6 +281,7 @@ const ACTIONS = {
   'outil-quit'() { state.outil = null; render(false); },
   // Une épingle ou la carte ouvrent un récit ou un plat : la rubrique se charge, puis prend la main (ses actions remplacent celles-ci)
   ...Object.fromEntries(['hist-open', 'myth-open', 'sup-open', 'cui-open', 'hist-goto'].map(a => [a, async el => { if (await charge('recits')) ACTIONS[a](el); }])),
+  async 'annee-open'(el) { if (await charge('annee')) ACTIONS['annee-open'](el); },
   async 'ens-lance'(el) { if (await charge('ensemble')) ACTIONS['ens-lance'](el); }, // depuis la séance du jour
   'open-grades'() { openGrades(); },
   'open-badges'() { openBadges(); },
@@ -390,7 +393,7 @@ $('.tabbar').innerHTML = `<div class="fret" aria-hidden="true"></div>` + NAV.map
     <span class="tab-ic">${objet(ic)}</span><span class="tab-fr">${label}</span><span class="tab-zh">${zh}</span>
   </button>`).join('');
 // Au lancement, toujours l'accueil (avec, le lundi, le bilan de la semaine passée)
-trackWeek(); trackMonth();
+trackWeek(); trackMonth(); trackYear();
 state.tab = 'accueil';
 initNeuf(!unitsDone() && !WORDS.some(isSeen));
 // Les libellés fixes de la page, dans la langue choisie
@@ -417,7 +420,7 @@ setTimeout(async () => { await syncFriends(); syncDuels(); }, 2500);
 // Au repos après le lancement : les formats de date sont préparés, le Profil et les statistiques s'ouvrent ensuite plus vite
 (window.requestIdleCallback || (f => setTimeout(f, 3000)))(() => [DAY_LONG, DAY_SHORT, DAY_WEEKDAY].forEach(o => dayText(0, o)));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); trackMonth(); }
+  if (document.visibilityState === 'visible') { syncFriends(); syncDuels(); trackWeek(); trackMonth(); trackYear(); }
   else publishMine({ keepalive: true }).catch(() => {});
 });
 refreshUnlocks();

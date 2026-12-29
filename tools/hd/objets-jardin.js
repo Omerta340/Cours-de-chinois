@@ -1,6 +1,7 @@
 // Les objets du jardin, peints un par un : porcelaine, bronze, laque, pierre, papier huilé, fleurs (js/jardin-dessins.js, js/jardin-plus.js).
 // Unité de dessin : 2,5 par unité du jardin (K) ; le pied de l'objet est en (0, 0).
 import { CADRES } from '../../js/hd.js';
+import { TRONC, RAMEAUX } from '../../js/annee.js';
 import { toile, alea, bruit, fbm, borne, lisse, rampe, mele, css, eclat, branche, feuille, feuillage, brin, pierre, pixels, calque2 } from './peintre.js';
 import { TUILES, toit, bois } from './batis.js';
 import { vol, rond, ell } from './decors.js';
@@ -381,11 +382,16 @@ const TIGES = [[[204, -12, 13], [170, 6, 10.5], [136, 10, 8.6], [104, 26, 6.6], 
 const sur1 = (P, t) => { const q = t * (P.length - 1), i = Math.min(P.length - 2, q | 0), u = q - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * u, P[i][1] + (P[i + 1][1] - P[i][1]) * u, atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0])]; };
 const tampon = (g, c, x, y, a = 0, k = 1) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(k, k); g.drawImage(c.canvas, ...c.cadre); g.restore(); };
 const vignette = (g, R, f) => { const c = toile([-R, -R, 2 * R, 2 * R], g.e); f(c, corps => vol(c, c.cadre, corps)); return c; };
+// Quatre fleurs de prunier et un bouton
+const pruniers = g => {
+  const F = [['#ffeef3', '#f08cab'], ['#ffd7e2', '#e0668c'], ['#fff6f8', '#f3a6bd'], ['#ffb9cc', '#cf4a76']].map((c, i) => vignette(g, 9, (c2, V) => V(p => { fleur(p, 0, 0, 7.4, c, [[5, 0.52, 0.54]], { seed: i * 0.7, coeur: 0, ky: 0.92 }); for (let k = 0; k < 13; k++) { const a = k * 0.483 + i, d = 2 + (k % 3) * 0.8; p.trait(`M0 0L${cos(a) * d} ${sin(a) * d}`, 0.24, '#b03a5c', { eff: [0, 0] }); p.piece(ell(cos(a) * d, sin(a) * d, 0.5, 0.5), { m: 'papier', c: ['#ffe68a', '#e09a1e'], R: 0.4, ombre: 0.3, cerne: 0.2 }); } })));
+  const B = vignette(g, 4, (c, V) => V(p => { mat(p, ell(0, -0.6, 2.2, 2.5), ['#ff9cb8', '#c23a68'], 2); mat(p, 'M-1.7 1Q0 3.4 1.7 1Q0 0 -1.7 1z', ['#8e3a3a', '#5a2222'], 1); }));
+  return [F, B];
+};
 const FRONDE = {
   // Prunier en fleur
   printemps(g, r) {
-    const F = [['#ffeef3', '#f08cab'], ['#ffd7e2', '#e0668c'], ['#fff6f8', '#f3a6bd'], ['#ffb9cc', '#cf4a76']].map((c, i) => vignette(g, 9, (c2, V) => V(p => { fleur(p, 0, 0, 7.4, c, [[5, 0.52, 0.54]], { seed: i * 0.7, coeur: 0, ky: 0.92 }); for (let k = 0; k < 13; k++) { const a = k * 0.483 + i, d = 2 + (k % 3) * 0.8; p.trait(`M0 0L${cos(a) * d} ${sin(a) * d}`, 0.24, '#b03a5c', { eff: [0, 0] }); p.piece(ell(cos(a) * d, sin(a) * d, 0.5, 0.5), { m: 'papier', c: ['#ffe68a', '#e09a1e'], R: 0.4, ombre: 0.3, cerne: 0.2 }); } })));
-    const B = vignette(g, 4, (c, V) => V(p => { mat(p, ell(0, -0.6, 2.2, 2.5), ['#ff9cb8', '#c23a68'], 2); mat(p, 'M-1.7 1Q0 3.4 1.7 1Q0 0 -1.7 1z', ['#8e3a3a', '#5a2222'], 1); })), L = [];
+const [F, B] = pruniers(g), L = [];
     TIGES.forEach((P, j) => { for (let i = 0; i < (j ? 9 : 22); i++) { const [x, y, a] = sur1(P, j ? 0.24 + r() * 0.76 : 0.16 + r() * 0.84), s = r() < 0.5 ? -1 : 1, d = 1 + r() * 5; L.push([r(), x - sin(a) * d * s, y + cos(a) * d * s, r() < 0.24]); } });
     for (const [z, x, y, b] of L) tampon(g, b ? B : F[(z * 4) | 0], x, y, z * 6.28, b ? 0.9 + z * 0.4 : 0.66 + z * 0.42);
   },
@@ -410,3 +416,7 @@ const FRONDE = {
   },
 };
 export const avant = s => { const g = toile(CADRES.avant, 7), r = alea(21), cs = s === 'printemps' ? ['#1c120f', '#40291f', '#6b4a3a', '#a07c64'] : s === 'automne' ? ['#241a16', '#4f3d33', '#7d6757', '#b39c86'] : ['#2a1710', '#5a3626', '#8f5e42', '#c99a74']; [...TIGES].reverse().forEach((P, i) => branche(g, P, cs, 5 + i, 1.4)); if (s === 'hiver') TIGES.forEach((P, j) => j === 4 || neigeSur(g, P.slice(0, -1).map(([x, y, w]) => [x, y - w * 0.4, w / (j ? 15 : 9)]), 6.4)); FRONDE[s](g, r); return g.canvas; };
+
+/* ---------- Le prunier de l'année (js/views/annee.js) : l'arbre nu, puis ses fleurs posées une à une ---------- */
+export const prunierNu = () => { const g = toile([0, 0, 1080, 1100], 1), cs = ['#1c120f', '#40291f', '#6b4a3a', '#a07c64']; RAMEAUX.forEach((P, i) => branche(g, P, cs, 9 + i, 1.2)); branche(g, TRONC, cs, 4, 1.6); return g.canvas; };
+export const fleursPrunier = () => { const g = toile([0, 0, 90, 18], 8), [F, B] = pruniers(g); [...F, B].forEach((c, i) => tampon(g, c, 9 + 18 * i, 9)); return g.canvas; };

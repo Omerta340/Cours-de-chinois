@@ -12,6 +12,7 @@ import { unitsDone } from '../serie.js';
 import { wishRowHTML, boostRowHTML } from './boutique.js';
 import { cloudActive } from './compte.js';
 import { weekCardHTML, monthCardHTML } from './semaine.js';
+import { anneeCardHTML } from '../annee.js';
 import { duelCardsHTML } from './duels.js';
 import { syncOn } from '../amis-sync.js';
 import { proverbRowHTML } from './explorer.js';
@@ -32,7 +33,7 @@ export function viewAccueil() {
   if (!started) return `${installBanner()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}${proverbRowHTML()}
        <div class="slim-list">${panneRowHTML()}${feteCardHTML()}${registerRow()}</div>`;
   // Séance, jardin, puis une seule nouveauté (la plus utile d'abord) ; le reste sous « Tout voir »
-  const [une = '', ...L] = [duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
+  const [une = '', ...L] = [anneeCardHTML(false), duelCardsHTML(), chestHTML(), monthCardHTML(), weekCardHTML(), anneeCardHTML(true), backupReminder(), feteCardHTML(), registerRow(), storyRowHTML(), motRowHTML(), termeRowHTML(), boostRowHTML(), wishRowHTML()].filter(h => h.trim());
   return `${installBanner() || neufHTML()}${mascotHTML()}${seanceCardHTML()}${placementCardHTML()}${gardenBandHTML()}
     <div class="slim-list">${panneRowHTML()}${une}</div>
     <details class="ac-plus" ${state.acTout ? 'open' : ''}><summary data-act="ac-tout">${tx('Tout voir')} (${L.length + 2})</summary>

@@ -82,7 +82,8 @@ export function branche(g, pts, cs, seed = 1, veines = 1) {
     for (let k = 0; k < n; k++) { const t = k / n; q.push([0, 1, 2].map(j => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t))); }
   }
   q.push(pts.at(-1));
-  const nor = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; let nx = -dy / l, ny = dx / l; if (nx > 0 || (nx === 0 && ny > 0)) { nx = -nx; ny = -ny; } return [nx, ny]; });
+  let u = [-1, -0.01]; // la normale garde son côté, même quand la branche change de pente
+  const nor = q.map((p, i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(q.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; const s = -dy * u[0] + dx * u[1] < 0 ? -1 : 1; return (u = [-dy / l * s, dx / l * s]); });
   const bande = (u0, u1, c, a = 1) => { g.fillStyle = css(c, a); g.beginPath(); q.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] + nor[i][0] * p[2] * u0, p[1] + nor[i][1] * p[2] * u0)); for (let i = q.length - 1; i >= 0; i--) g.lineTo(q[i][0] + nor[i][0] * q[i][2] * u1, q[i][1] + nor[i][1] * q[i][2] * u1); g.closePath(); g.fill(); };
   bande(-0.5, 0.5, cs[0]);
   for (let k = 0; k < 7; k++) bande(entre(-0.5, 0.2, k / 7), 0.5, rampe(cs, 0.12 + k / 9), 0.5); // du sombre (droite) au clair (gauche)

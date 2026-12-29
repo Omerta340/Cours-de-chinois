@@ -5,12 +5,13 @@ import * as N from './nature.js';
 import * as A from './arbres.js';
 import { BATIS, bati } from './batis.js';
 import * as V from './village.js';
-import { OBJETS, avant } from './objets-jardin.js';
+import { OBJETS, avant, prunierNu, fleursPrunier } from './objets-jardin.js';
 import { BOUTIQUES, boutique } from './boutiques.js';
 import { shopSize } from '../../js/village-dessins.js';
 
 export const IMAGES = {
   ...OBJETS,
+  'annee-arbre': [prunierNu, 0.8], 'annee-fleurs': [fleursPrunier, 0.8],
   lune: [F.lune, 0.86],
   cascade: [() => F.cascade(false), 0.82],
   'cascade-hiver': [() => F.cascade(true), 0.82],

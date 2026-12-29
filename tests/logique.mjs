@@ -125,6 +125,18 @@ await test('village : les prix proposés se prononcent et la monnaie est juste',
   }
 });
 
+await test('année en chinois : une case par jour, la plus longue suite, douze rameaux quel que soit le premier jour', async () => {
+  const { bilan, rameaux, anneeDuMoment } = await import('../js/annee.js');
+  const j = (m, d, an = 2026) => Date.UTC(an, m, d) / 86400000, actifs = new Set([j(10, 30), j(11, 1), j(11, 2), j(11, 5)]), a = d => ({ n: actifs.has(d) ? 10 : 0, ok: 8 });
+  const b = bilan(2026, j(11, 29), a);
+  assert.deepEqual([b.jours, b.n, b.serie, b.meilleur], [4, 40, 3, 11]);
+  assert.equal(b.mois.flat().length, 363, 'les jours à venir ne comptent pas');
+  const { L, parMois } = rameaux(b);
+  assert.deepEqual([L.length, L.flat().length, L.flat().filter(Boolean).length, parMois], [12, 30, 4, false]);
+  actifs.add(j(0, 3)); assert.equal(rameaux(bilan(2026, j(11, 29), a)).parMois, true);
+  assert.deepEqual([j(11, 14), j(11, 15), j(0, 20, 2027), j(0, 21, 2027)].map(anneeDuMoment), [0, 2026, 2026, 0]);
+});
+
 await test('restaurant du village : 12 plats par semaine, les 48 en 4 semaines, prix et noms avec voix', async () => {
   const v = await import('../js/views/village.js');
   const { PLATS } = await import('../js/cuisine.js');
