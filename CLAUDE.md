@@ -8,7 +8,7 @@
 
 - Je réponds en français, court et simple. Je pose mes questions en texte, avec des options numérotées (pas de boîte de questions).
 - Fin de réponse : ce qui est fait, ce qui ne l'est pas, et « Non vérifié : vrai iPhone » quand l'app change.
-- Après chaque travail terminé, je publie sans demander avec le skill `publier` (versions, tests, commit, envoi sur la branche puis sur `main`). Aucun identifiant de modèle dans le code ni les commits, sauf les lignes d'attribution de fin de message.
+- Avant chaque publication, je demande l'accord de l'utilisateur et j'attends sa réponse. Après son accord, je publie avec le skill `publier` (versions, tests, commit, envoi sur la branche puis sur `main`). Aucun identifiant de modèle dans le code ni les commits, sauf les lignes d'attribution de fin de message.
 - Je ne modifie jamais le README.
 - Pour dépenser peu : skills `lire` (au lieu de lire des fichiers entiers), `apercu` (`--texte` ou `--planche`), `traduire`, `publier`.
 
