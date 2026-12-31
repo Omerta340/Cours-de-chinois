@@ -279,7 +279,7 @@ def publication(e):
     commits = git('rev-list', '--count', 'origin/main..HEAD') or '0'
     if fichiers or commits != '0':
         return (f'Pas publié : {fichiers} fichier(s) modifié(s), {commits} commit(s) absent(s) de main. '
-                'Travail fini : lance le skill publier. Sinon (question en attente), ignore ce rappel.')
+                'Travail fini : demande l\'accord de l\'utilisateur, et ne lance le skill publier qu\'après son oui. Accord déjà demandé ou question en attente : ignore ce rappel.')
 
 
 def contexte(chemin):

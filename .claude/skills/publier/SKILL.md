@@ -1,6 +1,6 @@
 ---
 name: publier
-description: Publie l'app Zhōngwén en une commande — versions, tests (logique + navigation), commit, envoi sur la branche de travail puis sur main. À utiliser à la fin de chaque travail, au lieu de lancer ces étapes une par une.
+description: Publie l'app Zhōngwén en une commande — versions, tests (logique + navigation), commit, envoi sur la branche de travail puis sur main. À utiliser seulement après l'accord de l'utilisateur, au lieu de lancer ces étapes une par une.
 ---
 
 # Publier
