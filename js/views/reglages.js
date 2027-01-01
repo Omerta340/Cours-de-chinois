@@ -175,7 +175,7 @@ const CATS = [
   },
   {
     id: 'apropos', title: tx('À propos'),
-    rows: () => `<div class="set-row set-about"><img src="icons/logo.svg" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin · {m} mots, {u} unités, {h} histoires', { m: WORDS.length.toLocaleString(locale), u: LESSONS.length, h: STORIES.length + FEUILLETON.length })}</small></div></div>`
+    rows: () => `<div class="set-row set-about"><img src="icons/logo.webp" alt="" width="52" height="52"><div class="set-text"><b>${tx('Zhōngwén')}</b><small>${tx('Apprendre le mandarin · {m} mots, {u} unités, {h} histoires', { m: WORDS.length.toLocaleString(locale), u: LESSONS.length, h: STORIES.length + FEUILLETON.length })}</small></div></div>`
       + (window.installation ? row('envoyer', tx('Installer l’app'), tx('Une icône sur votre écran d’accueil, et l’app en plein écran.'), installButton())
         : /Android/.test(navigator.userAgent) ? row('envoyer', tx('Installer l’app'), tx('Dans le menu ⋮ du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil »'), '')
         : row('envoyer', tx('Installer sur l’iPhone'), tx('Dans Safari : Partager › « Sur l’écran d’accueil »'), ''))

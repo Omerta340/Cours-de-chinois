@@ -589,7 +589,7 @@ export function equipSkin(id) {
 
 /* ---------- Affichage : gains, montée de niveau, badges ---------- */
 
-export const coinIcon = (cls = 'coin') => `<svg class="${cls}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><rect x="7.6" y="7.6" width="4.8" height="4.8" rx=".6"/></svg>`;
+export const coinIcon = (cls = 'coin') => `<img class="${cls}" src="art/ouverture/piece.webp" alt="">`;
 
 let popTimer;
 function pop(text, why) {

@@ -43,8 +43,8 @@ export class Peintre {
   /* Un volume. m : matière · c : couleur, ou [haut, bas] · R : rondeur (unités) · alb(g) : motifs de couleur · rel(g) : relief (blanc : bosse, noir : creux), amp : sa hauteur
      centre [x, y, ax, ay] ou sens(x, y) → [dx, dy] : le sens du poil ; long, gros, dens : ses poils · ombre : portée sur ce qui est dessous · cerne : trait du contour */
   piece(d, { m = 'poil', c, R = 6, alb, rel, amp = 1, centre, sens, long = 2.2, gros = 0.2, dens = 9, ombre = 0.42, cerne = 0.5, force = 1, graine = 1, contraste = 1 }) {
-    const { g, W, H } = this, M = g.getTransform(), k = Math.sqrt(Math.abs(M.a * M.d - M.b * M.c)), p = new Path2D(d);
-    const [mc, mg] = feuille(W, H); mg.setTransform(M); mg.fill(p);
+    const { g, W, H } = this, M = g.getTransform(), k = Math.sqrt(Math.abs(M.a * M.d - M.b * M.c));
+    const [mc, mg] = feuille(W, H); mg.setTransform(M); d.call ? d(mg) : mg.fill(new Path2D(d)); // d : un tracé, ou une fonction qui peint la silhouette (des lettres)
     const a = mg.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0, i = 3; y < H; y++) for (let x = 0; x < W; x++, i += 4) if (a[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return;

@@ -73,7 +73,7 @@ async function drawCard() {
   x.strokeStyle = '#b8301c'; x.lineWidth = 28; x.strokeRect(14, 14, W - 28, H - 28);
   x.strokeStyle = '#c98b1c'; x.lineWidth = 4; x.strokeRect(46, 46, W - 92, H - 92);
   // logo
-  const logo = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'icons/logo.svg'; });
+  const logo = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'icons/logo.webp'; });
   if (logo) x.drawImage(logo, W / 2 - 110, 90, 220, 220);
   x.textAlign = 'center';
   x.fillStyle = '#8a4b22'; x.font = '600 34px Inter, sans-serif';

@@ -154,7 +154,7 @@ function render(keepScroll = true) {
     brandBack = back;
     $('.brand').firstElementChild.outerHTML = back // le premier seulement : le signe « hors ligne » reste
       ? `<button class="back-btn" data-act="${back}" aria-label="${tx('Retour')}">${icon('back')}</button>`
-      : '<img class="seal" src="icons/logo.svg" alt="" width="36" height="36">';
+      : '<img class="seal" src="icons/logo.webp" alt="" width="36" height="36">';
   }
   // La série de jours et l'objectif du jour (l'anneau se remplit), en haut de chaque écran
   const s = streak(), done = todayCount(), goal = settings.goal;

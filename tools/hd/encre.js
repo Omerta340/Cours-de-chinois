@@ -19,6 +19,7 @@ import { OMBRES_PEINTES } from './ombres.js';
 import { LIEUX } from './lieux.js';
 import { TROPHEES } from './vases.js';
 import { VILLES_DESSINS, LANGUES_DESSINS, VOYAGE_DESSINS } from '../../js/villes-encre.js';
+import { PETITS } from './petits.js';
 import { CARTE_FOND } from '../../js/carte-encre.js';
 
 /* ---------- Toutes les images : nom dans art/ → réglages ---------- */
@@ -62,5 +63,6 @@ IMAGES['decor-montagnes'] = [() => peinsVille(DECOR_MOUNTAINS), 0.76];
 Object.assign(IMAGES, DECORS, ROULEAU, POEMES_PEINTS, OMBRES_PEINTES, LIEUX, TROPHEES);
 for (const m of ['chat', 'hibou', 'pigeon', 'ours', 'tortue']) IMAGES[`mascotte/${m}`] = [() => planche(m), 0.8, 0.95];
 for (const [n, c] of [['groom', '#c7302a'], ['casquette', '#24354f'], ['carapace', ''], ['tablier', '#3f9a5a'], ['tablier', '#eef3f1'], ['tablier', '#c7302a'], ['tablier', '#e0407a'], ['tablier', '#24354f']]) IMAGES[`decors/tenue-${n}${c.replace('#', '-')}`] = [() => objet(n, c, 6), 0.8, 0.9];
+Object.assign(IMAGES, PETITS); for (const n in PETITS) net.add(n);
 // La finition de tout le reste (gongbi.js). Les pièces qui se touchent (membres, tenues, calques d'un décor) n'ont pas de trait sur leur tour.
-for (const n in IMAGES) if (!net.has(n) && !/^(encre-pose|ombres\/)/.test(n)) { const [f, q, qa] = IMAGES[n], scene = /^(decors|lieux|villes|langues|voyage|poemes|carte|rouleau)/.test(n); IMAGES[n] = [async () => gongbi(await f(), { t: /-mini$/.test(n) ? 0.8 : 1.5, bord: /^(mascotte|hd\/habit|decors\/tenue|ouverture|tresors\/porte)/.test(n) ? 0 : 0.7 }), scene ? q * 0.87 : q, qa]; } // une grande scène supporte une qualité un peu plus basse
+for (const n in IMAGES) if (!net.has(n) && n !== 'encre-pose') { const [f, q, qa] = IMAGES[n], scene = /^(decors|lieux|villes|langues|voyage|poemes|carte|rouleau)/.test(n); IMAGES[n] = [async () => gongbi(await f(), { t: /-mini$/.test(n) ? 0.8 : 1.5, bord: /^(mascotte|ombres|hd\/habit|decors\/tenue|ouverture|tresors\/porte)/.test(n) ? 0 : 0.7 }), scene ? q * 0.87 : q, qa]; } // une grande scène supporte une qualité un peu plus basse

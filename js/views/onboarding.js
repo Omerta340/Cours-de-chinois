@@ -19,7 +19,7 @@ export function isNewUser() {
 
 const STEPS = [
   () => `
-    <img class="ob-logo" src="icons/logo.svg" alt="">
+    <img class="ob-logo" src="icons/logo.webp" alt="">
     <h2>${tx('Bienvenue !')} <span class="hz">${hz('欢迎')}</span></h2>
     <p>${tx('Apprenez le mandarin pas à pas, depuis le français.')}</p>
     <ul class="ob-list">

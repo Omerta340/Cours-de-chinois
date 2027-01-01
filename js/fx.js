@@ -189,21 +189,16 @@ export function dragonFlight() {
   if (reduced()) return;
   const d = document.createElement('div');
   d.className = 'fx-dragon';
-  d.innerHTML = `<img src="icons/logo.svg" alt=""><span>${art('dragon')}</span>`;
+  d.innerHTML = `<img src="icons/logo.webp" alt=""><span>${art('dragon')}</span>`;
   document.body.appendChild(d);
   setTimeout(() => d.remove(), 2600);
 }
 
 /* ---------- Danse du lion (舞狮) : Bao traverse l'écran sous le costume, au son du tambour ---------- */
 
-// Le corps du lion : un dos rouge à écailles d'or et franges, quatre pattes de panda en pantalon orange
-const PATTE = (x, cls) => `<g class="${cls}"><rect x="${x}" y="60" width="13" height="16" rx="3" fill="#f08a24"/><rect x="${x + 1}" y="74" width="11" height="16" rx="4" fill="#2b2624"/><ellipse cx="${x + 6.5}" cy="90" rx="8" ry="4" fill="#2b2624"/></g>`;
-const LION_CORPS = `<svg viewBox="0 0 190 100" aria-hidden="true">${PATTE(22, 'pas-a')}${PATTE(46, 'pas-b')}${PATTE(116, 'pas-b')}${PATTE(140, 'pas-a')}
-  <path d="M6 66Q4 30 50 24Q100 14 150 24Q186 32 188 62L190 70Q98 80 4 72Z" fill="#d8262c"/>
-  <path d="M14 46q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0M10 60q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0q8-10 16 0" fill="none" stroke="#f6c84c" stroke-width="2.4" opacity=".9"/>
-  <path d="M20 30Q95 6 176 34" fill="none" stroke="#fff6e0" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 5"/>
-  <path d="M4 72Q98 80 190 70" fill="none" stroke="#f6c84c" stroke-width="9" stroke-dasharray="3 3"/>
-  <path d="M8 56q-12-6-6-20q4 8 10 8" fill="#fff6e0" stroke="#f6c84c" stroke-width="2"/></svg>`;
+// Le corps du lion (tools/hd/petits.js) : un dos de soie rouge à écailles d'or et franges, quatre pattes de panda en pantalon orange
+const PATTE = (x, cls) => `<image class="${cls}" href="art/lion-patte.webp" x="${x - 2}" y="58" width="18" height="38"/>`;
+const LION_CORPS = `<svg viewBox="0 0 190 100" aria-hidden="true">${PATTE(22, 'pas-a')}${PATTE(46, 'pas-b')}${PATTE(116, 'pas-b')}${PATTE(140, 'pas-a')}<image href="art/lion-corps.webp" y="8" width="190" height="78"/></svg>`;
 export function danseLion() {
   // « Dong, dong, qiang ! » trois fois
   [0, 0.42, 0.84, 1.7, 2.12, 2.54, 3.4, 3.82, 4.24].forEach((t, i) => setTimeout(() => sfx(i % 3 === 2 ? 'cymbale' : 'tambour'), 300 + t * 1000));
