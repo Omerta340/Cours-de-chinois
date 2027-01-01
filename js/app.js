@@ -434,7 +434,7 @@ setTimeout(() => import('./horsligne.js').then(m => m.syncPack()).catch(() => {}
 initChartTips();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  // Mise à jour : on vérifie à chaque retour dans l'app ; quand une nouvelle version est prête (téléchargée en entier),
+  // Mise à jour : on vérifie à chaque retour dans l'app ; quand une nouvelle version est prête (son code téléchargé),
   // un bandeau propose de relancer, sans interrompre ce qu'on fait. Sinon, elle s'ouvre au prochain lancement.
   const was = navigator.serviceWorker.controller?.scriptURL;
   const langOf = u => new URL(u).searchParams.get('lang');
@@ -444,7 +444,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.body.insertAdjacentHTML('beforeend', `<button class="update-bar" data-act="app-reload">${tx('Nouvelle version de l’app prête')} · <b>${tx('Relancer')}</b></button>`);
   });
   navigator.serviceWorker.register(`./sw.js?lang=${lang}`, { updateViaCache: 'none' }).then(reg => {
-    reg.update();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); });
+    const suite = () => navigator.serviceWorker.ready.then(r => r.active.postMessage('images')); // le reste des images, là où il s'était arrêté
+    reg.update(); suite();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update(); suite(); } });
   }).catch(() => {});
 }

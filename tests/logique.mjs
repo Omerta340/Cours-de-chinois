@@ -273,6 +273,29 @@ await test('jardin d’ami : seulement des éléments connus, à des places perm
   assert.ok(placeOk('panda', 300, 200) && !placeOk('carpes', 300, 200), 'panda sur la terre, carpe hors de l’eau');
 });
 
+await test('mise à jour : le code d’abord, les images ensuite, reprises là où elles se sont arrêtées ; l’ancienne version reste en secours jusqu’au bout', async () => {
+  const fs = await import('node:fs'), vm = await import('node:vm'), C = new Map(), url = f => new URL(f.url || f, 'https://x/').href;
+  const ouvre = k => { if (!C.has(k)) C.set(k, new Map()); const m = C.get(k); return { match: async f => m.get(url(f))?.clone(), put: async (f, r) => { m.set(url(f), r); }, delete: async f => m.delete(url(f)) }; };
+  const caches = { open: async k => ouvre(k), keys: async () => [...C.keys()], delete: async k => C.delete(k) };
+  let serveur, demandes, permis;
+  const fetch = async u => { if (permis-- <= 0) throw new Error('coupé'); demandes.push(u); return new Response(u === './versions.json' ? JSON.stringify(serveur) : serveur[u]); };
+  const lance = async (nom, ev, data) => { // un service worker tout neuf à chaque fois, comme après une fermeture de l'app
+    const on = {}, self = { addEventListener: (t, fn) => { on[t] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} } };
+    vm.runInNewContext(fs.readFileSync('sw.js', 'utf8').replace(/const CACHE = '[^']*'/, `const CACHE = '${nom}'`), { self, caches, fetch, URL, Response, location: 'https://x/sw.js?lang=fr', setTimeout });
+    let p; demandes = []; on[ev]({ data, waitUntil: x => { p = x; } }); await p; return demandes.join(' ');
+  };
+  const lu = async (k, f) => (await (await ouvre(k).match(f))?.text()) || '', images = n => Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`./art/${i}.webp`, i ? n : 'pareil']));
+  permis = 1e9; serveur = { './js/app.js': 'a1', ...images('v1') };
+  await lance('v1', 'install'); await lance('v1', 'message', 'images'); assert.equal(C.get('v1').size, 42);
+  serveur = { './js/app.js': 'a2', ...images('v2') };
+  assert.equal(await lance('v2', 'install'), './versions.json ./js/app.js', 'le code seul'); assert.equal(await lu('v2', './art/0.webp'), 'pareil', 'image inchangée recopiée');
+  permis = 10; await lance('v2', 'message', 'images'); assert.ok(C.has('v1') && C.get('v2').size === 13, 'coupé à la dixième : gardées, avec l’ancienne version');
+  serveur = { ...serveur, './js/app.js': 'a3' }; permis = 1e9;
+  await lance('v3', 'install'); assert.equal(C.get('v3').size, 13, 'les dix images de v2 servent à v3');
+  const suite = await lance('v2', 'message', 'images'); assert.equal(suite.split(' ').length, 29, 'seulement celles qui manquaient'); assert.ok(!C.has('v1') && C.has('v3'), 'la version plus neuve n’est pas touchée');
+  assert.equal(await lance('v3', 'message', 'images'), '', 'tout est déjà là'); assert.deepEqual([...C.keys(), await lu('v3', './art/7.webp')], ['v3', 'v2']);
+});
+
 await test('mise à jour : versions.json et le cache de sw.js sont à jour', async () => {
   const { execFileSync } = await import('node:child_process');
   execFileSync('node', ['tools/versions.js', '--check'], { stdio: 'pipe' }); // sinon : lancer node tools/versions.js
