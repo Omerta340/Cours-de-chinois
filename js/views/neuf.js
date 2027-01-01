@@ -1,15 +1,22 @@
 // « Quoi de neuf » : un bandeau sur l'Accueil après une mise à jour, jusqu'à ce qu'on l'ouvre ou qu'on le ferme.
 // Pour annoncer autre chose : N + 1, et les lignes de NEUF remplacées.
 import { load, save, art, icon, openSheet, rerender } from '../core.js';
+import { anneeCardHTML } from '../annee.js';
 import { tx } from '../i18n.js';
 
-const N = 9;
+const N = 10;
+const explore = to => `data-act="explore" data-to="${to}"`;
+const annee = anneeCardHTML(false) || anneeCardHTML(true); // seulement du 15 décembre au 20 janvier, dès trois jours d'étude
 const NEUF = [
-  ['jardin', tx('Le jardin repeint'), tx('Objets en porcelaine, bronze ou bambou, étang aux galets, et une branche qui change avec la saison.'), 'data-act="garden-open"'],
-  ['lanternes', tx('Le village au bord du canal'), tx('Neuf boutiques, chacune avec son style. Le soir, les lampions éclairent la rue.'), 'data-act="explore" data-to="village"'],
-  ['montagne', tx('La voie du héros'), tx('Vos grades ont de nouveaux noms, de Débutant à Immortel. Votre niveau ne change pas.'), 'data-act="open-grades"'],
-  ['valise', tx('Des menus plus beaux'), tx('Langues, réglages et préparation du voyage ont chacun leur décor.'), 'data-act="explore" data-to="voyage"'],
-  ['son', tx('Une voix plus naturelle'), tx('Une voix douce et claire dit maintenant tous les mots et toutes les phrases. Touchez pour l’écouter.'), 'data-act="say" data-say="早上，我去公园跑步。"'],
+  ['palette', tx('De nouveaux dessins'), tx('Villes, plats, trésors, légendes, mascottes, jardin et village : des couleurs plus vives et plus de détails'), explore('carte')],
+  ['hongbao', tx('Le grand Nouvel An'), tx('Une porte à ouvrir chaque jour de la fête : 22 traditions, des mots et des cadeaux'), 'data-act="na-open"'],
+  ...(annee ? [['prunier', tx('Votre année en chinois'), tx('Vos jours d’étude en fleurs de prunier, sur une image à partager'), 'data-act="annee-open"']] : []),
+  ['pinceau', tx('Mon nom chinois'), tx('Un vrai nom, gravé sur votre sceau rouge'), 'data-act="nom-open"'],
+  ['montagne', tx('Poèmes'), tx('Dix poèmes à écouter et à réciter'), explore('poemes')],
+  ['musique', tx('Karaoké'), tx('Quatre chansons au guzheng, à chanter soi-même'), explore('karaoke')],
+  ['opera', tx('Le théâtre d’ombres'), tx('Composez une pièce, les marionnettes la jouent'), explore('ombres')],
+  ['coller', tx('Lire un texte ou une photo'), tx('Photographiez un menu ou un panneau : l’app lit les caractères'), explore('texte')],
+  ['lune', tx('Le mode du soir'), tx('Pluie douce et trois mots avant de dormir'), explore('soir')],
 ];
 const vu = () => save('neuf', N);
 // Personne qui débute : tout est nouveau pour elle, rien à annoncer
