@@ -1,6 +1,6 @@
 // Trésors à collectionner : trésors de la Chine, créatures légendaires et accessoires de Bao.
 // Certains récompensent un vrai exploit, d'autres sont des trouvailles très rares (partie sans faute, coffre du jour).
-// Images : art/tresors/ (dessins dans js/tresors-encre.js).
+// Images : art/tresors/ (peintes par tools/hd/tresors.js).
 // Dans une autre langue, les textes sont remplacés par leur traduction (dictionnaires js/i18n/, voir js/i18n.js).
 import { load, save } from './core.js';
 import { tx, isFr } from './i18n.js';

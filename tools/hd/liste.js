@@ -1,4 +1,5 @@
 // Les images à fabriquer : nom → [peindre() → toile, qualité WebP]
+import { gongbi } from './gongbi.js';
 import { LOIN, CRETE, POND, BASSIN, RUISSEAU, SOL, PAS, ROCHERS, CHEMINS } from '../../js/jardin-dessins.js';
 import * as F from './fonds.js';
 import * as N from './nature.js';
@@ -51,3 +52,5 @@ for (const n of ['', '-neige']) {
   for (const id in BOUTIQUES) IMAGES[`maison-${id}${n}`] = [() => boutique(id, shopSize(id).w, shopSize(id).h, !!n), 0.82];
   for (const id of ['yinhang', 'jiudian', 'huochezhan', 'simiao']) IMAGES[`maison-${id}${n}`] = [() => V.propre(id, shopSize(id).w, shopSize(id).h, !!n), 0.82];
 }
+// La finition (gongbi.js), sauf les ronds dans l'eau
+for (const n in IMAGES) if (n !== 'rides') { const [f, q] = IMAGES[n]; IMAGES[n] = [async () => gongbi(await f(), { bord: 0.6 }), q]; }

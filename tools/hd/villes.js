@@ -1,5 +1,6 @@
 // Les 16 villes et la carte de Chine, peintes en haute définition à partir de js/villes-encre.js et js/carte-encre.js. Leurs morceaux « data-peint » (ciel, montagnes,
 // eau, arbres, murs, tours, toits…) sont repeints ici avec leur vraie matière ; le reste du dessin passe par le relief (relief.js).
+import { gongbi } from './gongbi.js';
 import { alea, borne, lisse, entre, bruit, fbm, cretes, mele, css, rampe, eclat, rvb, toile, pixels, masqueDe, calque2, brin, feuille, branche, feuillage } from './peintre.js';
 import { nuage, montagne } from './fonds.js';
 import { gamme, blocs, toit } from './batis.js';
@@ -16,9 +17,10 @@ const ombre = (g, x, y, rx, ry, a = 0.35) => calque2(g, [x - rx * 1.6, y - ry * 
 let ciel, k0 = 1; // les couleurs du ciel de la ville, et une graine qui avance d'un morceau à l'autre
 
 const P = {
-  // Ciel : dégradé, voiles de nuages étirés, brume claire à l'horizon
+  // Ciel : dégradé, voiles de nuages étirés, brume claire à l'horizon ; le jour, bleu d'azurite en haut et ivoire chaud en bas
   ciel(g, { cs }) {
-    ciel = cs; const n = bruit(cs[0].charCodeAt(2) + 3), nuit = rvb(cs[0])[1] < 90;
+    const nuit = rvb(cs[0])[1] < 90, [a, , b] = rvb(cs[0]); ciel = cs = nuit ? cs : cs.map((c, i) => { const u = i / (cs.length - 1); return mele(c, u > 0.6 ? '#ffe2a6' : b >= a ? '#3d93cc' : '#e88a3c', 0.36 * Math.abs(1 - 2 * u)); });
+    const n = bruit(cs.length + (b | 0));
     pixels(g, (x, y) => {
       const t = y / 150, v = fbm(n, x / 95 + y / 60, y / 17, 5, 0.55), c = rampe(cs, t + 0.05 * v);
       const k = lisse(0.02, 0.6, v) * (nuit ? 0.12 : 0.42) * lisse(1.1, 0.3, t), l = nuit ? 0 : 0.16 * lisse(190, 0, Math.hypot(x - 40, y * 1.3));
@@ -37,15 +39,18 @@ const P = {
     g.globalAlpha = 1;
   },
   nuage(g, { x, y, s, c }) {
-    const k = nuage([[-18, 1, 8], [-8, -5, 11], [4, -8, 12], [16, -3, 10], [26, 2, 7], [-26, 4, 5]], k0 * 7, 4 * s), q = k.getContext('2d');
-    q.globalCompositeOperation = 'source-atop'; q.setTransform(1, 0, 0, 1, 0, 0); q.fillStyle = css(mele(ciel[1], c, 0.5), 0.3); q.fillRect(0, 0, k.width, k.height);
-    const [a, b, w, h] = CADRES.nuage, z = 0.92 * s; image(g, k, x + 24 * s + a * z, y + 2 * s + b * z, w * z, h * z);
+    // un cumulus : des boules qui s'empilent, du fond vers l'avant, lumière ivoire en haut à gauche, ventre gris doré
+    const B = alea(k0 * 7), o = mele(mele(ciel[1], c, 0.4), '#c9a878', 0.3), L = [];
+    for (let i = 0; i < 64; i++) { const u = B() * 2 - 1, H = Math.sqrt(1 - u * u) * (0.72 + 0.28 * Math.sin(u * 5 + k0)), v = B(), R = (3 + 6.4 * H) * (0.55 + 0.6 * B()); L.push([x + 24 * s + u * 27 * s, y + (5 - v * 17 * H) * s, R * s, v]); }
+    L.sort((a, b) => b[3] - a[3]);
+    for (const [X, Y, R, v] of L) { const d = g.createRadialGradient(X - R * 0.4, Y - R * 0.5, 0, X, Y, R), l = 0.35 + 0.65 * v; d.addColorStop(0, css(mele(o, '#fffbee', l))); d.addColorStop(0.55, css(mele(o, '#fff6e2', l * 0.85), 0.92)); d.addColorStop(0.86, css(mele(o, '#fff2da', l * 0.5), 0.6)); d.addColorStop(1, css(o, 0)); g.fillStyle = d; g.fillRect(X - R, Y - R, 2 * R, 2 * R); }
   },
   // trou : une arche, percée après coup
   mont(g, { d, c, trou, ...o }) {
     if (trou) { const t = toile(g.cadre, g.e); P.mont(t, { d, c, ...o }); t.globalCompositeOperation = 'destination-out'; t.fill(new Path2D(trou)); g.drawImage(t.canvas, ...CADRE); return; }
     const f = mele(c, '#33465a', 0.42);
     montagne(g, d, { cs: [f, mele(f, c, 0.6), mele(c, '#fff8e4', 0.22), mele(c, '#fffbe8', 0.62)], brume: mele(ciel?.at(-1) || '#f6f1e4', c, 0.25), h: 50, seed: k0 * 3 + 5, plis: 12, relief: 0.7, pics: 5, ...o });
+    const [R, V, B] = rvb(c); if (V > R && V >= B) foret(g, d, c);
   },
   // Prairie : touffes au loin, vrais brins devant, fleurs si on en demande
   pre(g, { d, c, fleurs = 0, tons = [] }) {
@@ -81,6 +86,7 @@ const P = {
   },
   // Eau : elle reflète tout ce qui est déjà peint au-dessus, brouillé par les vagues, puis des éclats de lumière
   eau(g, { y0, y1, c, reflet }) {
+    if (rvb(ciel[0])[1] >= 90) c = mele(c, '#1c7f96', 0.38); // le jour, un bleu-vert de malachite
     const n = bruit(y0 + k0), n2 = bruit(y1), f = toile(g.cadre, g.e); f.setTransform(1, 0, 0, 1, 0, 0); f.filter = `blur(${0.5 * g.e}px)`; f.drawImage(g.canvas, 0, 0);
     const W = g.canvas.width, D = f.getImageData(0, 0, W, g.canvas.height).data, cs = [eclat(c, 0.58), c, mele(c, '#ffffff', 0.34)];
     pixels(g, (x, y) => {
@@ -96,7 +102,7 @@ const P = {
     feuillage(g, [[x, y - 12 * s, 6 * s], [x - 4.6 * s, y - 9.4 * s, 4.4 * s], [x + 4.8 * s, y - 9.6 * s, 4.4 * s], [x + 1.2 * s, y - 16 * s, 4.6 * s]], { cs: [eclat(c, 0.45), eclat(c, 0.75), mele(c, '#d8e87a', 0.15), mele(c, '#eaf59a', 0.5), '#f6fbc8'], t: 1.25 * Math.sqrt(s), d: 0.8, seed: k0, trou: 0.04 });
   },
   pin(g, { x, y, s, neige }) { ombre(g, x + s, y, 10 * s, 1.5 * s); const k = 0.17 * s, [a, b, w, h] = CADRES.pin; image(g, une(`pin${neige}`, () => pin(neige ? 'hiver' : 'ete')), x + a * k, y + b * k, w * k, h * k); },
-  saule(g, { x, y, s }) { ombre(g, x + s, y, 9 * s, 1.6 * s); const k = 0.42 * s, [a, b, w, h] = CADRES.saule; for (const p of ['fond', 'tronc', 'devant']) image(g, une(`saule${p}`, () => saule('ete', p)), x + (a - 49) * k, y + (b - 163) * k, w * k, h * k); },
+  saule(g, { x, y, s }) { ombre(g, x + s, y, 9 * s, 1.6 * s); const k = 0.42 * s, [a, b, w, h] = CADRES.saule; for (const p of ['fond', 'tronc', 'devant']) image(g, une(`saule${p}`, () => teinte(saule('ete', p), '#2f5a3c', 0.34)), x + (a - 49) * k, y + (b - 163) * k, w * k, h * k); },
   bambou(g, { x, h, l = 3 }) {
     const r = alea(x * 7 + h), b = 220, S = 15, cs = ['#234a1f', '#4d8038', '#8dbb58', '#d3e99a'], L = [];
     for (let y = b; y > b - h; y -= S) {
@@ -111,8 +117,30 @@ const P = {
     }
   },
   toit(g, { x, y, w, h, c }) { toit(g, { x, y, w: w / 2 + 3, r: w * 0.3, h, cs: gamme(c), l: borne(w * 0.07, 1.4, 4.5), pas: borne(w / 13, 1.5, 2.9), seed: k0 }); },
+  // Toit rond du temple du Ciel : rangs de tuiles vernissées qui montent en éventail, liseré d'or ; w : largeur du bas, h : hauteur, haut : part de la largeur au sommet
+  dome(g, { x: cx, y: y0, w, h, c, haut }) {
+    const cs = [eclat(c, 0.34), c, mele(c, '#4f9be0', 0.55), mele(c, '#d8f0ff', 0.7)], n = bruit(k0), N = Math.round(w / 2.2);
+    ombre(g, cx, y0 + 5, w * 0.44, 2.6, 0.5);
+    pixels(g, (x, y, s) => {
+      const q = (x - cx) / (w / 2), v = (y - y0 + h + 1) / (h + 1 + 5 * (1 - Math.min(1, q * q))); if (v < 0 || v > 1.1) return null; // v : 0 au sommet, 1 au bord
+      const u = (x - cx) / (w * entre(haut, 0.5, v ** 1.5)); if (Math.abs(u) > 1) return null;
+      if (v > 1) return mele(s, rampe(['#7a4a10', '#f0c050', '#fff0b0'], 0.75 - 0.5 * u), 0.96);
+      const a = Math.asin(u), k = Math.abs(Math.sin(a * N / 2)), e = (v * h / 1.7) % 1;
+      return rampe(cs, 0.44 - 0.4 * u * Math.abs(u) - 0.14 * u + 0.3 * k - (e < 0.16 ? 0.16 : 0) + 0.16 * lisse(0.3, 0, Math.abs(u + 0.42)) - 0.16 * lisse(0.3, 0, v) + 0.06 * n(x, y));
+    });
+  },
+  // Son tambour : colonnes de laque, portes ajourées, frise peinte de bleu et de vert
+  tambour(g, { x: cx, y0, y1, w }) {
+    const n = bruit(k0);
+    pixels(g, (x, y, s) => {
+      const u = (x - cx) / (w / 2); if (Math.abs(u) > 1 || y < y1 || y > y0) return null; const a = Math.asin(u), q = a * 5.4, i = Math.floor(q), f = Math.abs(q - i - 0.5), l = 0.66 - 0.5 * u;
+      if (y < y1 + 4) return mele(rampe(['#0e3a4a', '#1f7f78', '#5cc4a8'], l + 0.24 * Math.sin(a * 44)), '#f2c860', (y - y1) % 2 < 0.4 || Math.abs(Math.sin(a * 22)) > 0.94 ? 0.8 : 0);
+      return f > 0.36 ? rampe(['#5a0c08', '#c8301f', '#ff8a62'], l - (f - 0.43) * 3) : rampe(['#3a0c08', '#8e2014', '#d8502c'], l * 0.7 + (Math.sin(x * 4.6) > 0.6 || Math.sin(y * 4.2) > 0.72 ? 0.22 : -0.1) + 0.05 * n(x, y));
+    });
+  },
   // Tour de verre : étages, montants, ciel reflété, bureaux allumés (lum : leur part)
   tour(g, { d, z: [x, y, w, h], c, lum = 0, et = 3.2 }) {
+    if (rvb(ciel[0])[1] >= 90) c = mele(c, '#6fb2cf', 0.42); // le jour, le verre prend le bleu du ciel
     const m = plein(g, d), n = bruit(k0 + x), r = alea(k0 + 5), T = Array.from({ length: 997 }, () => r()), cs = [eclat(c, 0.42), eclat(c, 0.76), mele(c, ciel?.[1] || '#a9c4d2', 0.35), mele(c, '#fff8ea', 0.62)];
     pixels(g, (px, py, s) => {
       const a = m(px, py); if (!a) return null;
@@ -168,6 +196,19 @@ const P = {
     t(eclat(c, 0.62), l * 1.12, 1); t(c, l * 0.86, 1, 0.15); g.save(); g.filter = `blur(${0.25 * E}px)`; t(mele(c, '#ffffff', 0.5), l * 0.42, 0.9, 0.2); g.setLineDash([l * 1.4, l * 2.3]); t('#ffffff', l * 0.14, 0.9, -0.1); g.restore();
   },
 };
+const teinte = (k, c, a) => { const q = k.getContext('2d'); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = css(c, a); q.fillRect(0, 0, k.width, k.height); q.restore(); return k; };
+// Une colline boisée : des houppiers serrés, du haut (loin, bleutés) vers le bas (près, plus vifs), chacun éclairé d'en haut à gauche ; la roche reste visible par endroits
+function foret(g, d, c) {
+  const m = plein(g, d), r = alea(k0 * 5 + 1), n = bruit(k0 + 9), L = []; let y0 = 220, y1 = 0;
+  for (let i = 0; i < 26000; i++) { const x = r() * 360, y = r() * 220; if (m(x, y) > 0.9 && m(x, y - 1.4) > 0.5 && fbm(n, x / 26, y / 20, 3) > -0.42) { L.push([y, x]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  L.sort((a, b) => a[0] - b[0]);
+  for (const [y, x] of L) {
+    const t = (y - y0) / (y1 - y0 || 1), R = entre(1.2, 2.7, t) * (0.7 + 0.6 * r()), v = mele(mele(c, '#3f8c5a', 0.45), ciel?.[1] || '#a9c4d2', 0.45 * (1 - t)), k = r();
+    g.globalAlpha = 0.55; g.fillStyle = css(eclat(v, 0.66)); g.beginPath(); g.ellipse(x + R * 0.2, y + R * 0.3, R, R * 0.86, 0, 0, 7); g.fill();
+    g.globalAlpha = 0.8; for (let i = 0; i < 7; i++) { const a = r() * 6.3, q = R * 0.8 * Math.sqrt(r()), px = x + Math.cos(a) * q, py = y + Math.sin(a) * q * 0.85, l = borne(0.5 - (px - x + py - y) / R * 0.42); g.fillStyle = css(mele(eclat(v, 0.78), mele(v, k > 0.75 ? '#f0e08a' : '#c8e89a', 0.5), l)); g.beginPath(); g.ellipse(px, py, R * 0.32, R * 0.24, r() * 3, 0, 7); g.fill(); }
+  }
+  g.globalAlpha = 1;
+}
 // Une fleur : couronnes de pétales, du large sombre au cœur clair
 function fleur(g, x, y, R, c, r) {
   const gros = R > 4, cs = [eclat(c, 0.6), c, mele(c, '#fff4f0', 0.45), '#fffaf4'];
@@ -228,7 +269,7 @@ export async function calquesVille(svg) {
   const data = c => c.getContext('2d').getImageData(0, 0, c.width, c.height), images = [], pieces = [];
   let brut = toile(CADRE, E), nf = 0;
   for (const g of G) {
-    if (g.ciel) { await peindre(brut, g.L); images.push(['c', eclaire(copie(brut))]); info.nuit = rvb(ciel[0])[1] < 100 ? 1 : 0; continue; }
+    if (g.ciel) { await peindre(brut, g.L); images.push(['c', gongbi(eclaire(copie(brut)))]); info.nuit = rvb(ciel[0])[1] < 100 ? 1 : 0; continue; }
     const nom = g.v?.dataset.vif, o = g.v ? lire(g.v) : 0;
     if (g.v && (!g.L[0].e || nom === 'oiseau' || nom === 'mouette')) { info.L.push([nom, o]); continue; }
     const avec = await peindre(copie(brut), g.L), F = data(eclaire(copie(avec))), U = data(eclaire(copie(brut))), sol = (await peindre(toile(CADRE, E), g.L)).canvas, A = data(sol);
@@ -238,7 +279,7 @@ export async function calquesVille(svg) {
       for (let j = 0; j < 3; j++) A.data[i + j] = borne((F.data[i + j] - (1 - a) * U.data[i + j]) / a, 0, 255);
       const p = i / 4, x = p % W, y = (p - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
-    const c = document.createElement('canvas'), w = c.width = x1 - x0 + 1, h = c.height = y1 - y0 + 1; c.getContext('2d').putImageData(A, -x0, -y0);
+    const c = document.createElement('canvas'), w = c.width = x1 - x0 + 1, h = c.height = y1 - y0 + 1; c.getContext('2d').putImageData(A, -x0, -y0); gongbi(c, { bord: 0 });
     const boite = [x0, y0, w, h].map(v => +(v / E).toFixed(2));
     if (g.v) { pieces.push([c, info.L.length]); info.L.push([nom, o, boite]); }
     else { images.push([String(nf), c]); info.L.push(['fond', { n: nf++, ...(g.eau && { eau: g.eau }), ...(g.tours.length && { tours: g.tours }), ...(g.glaces.length && { glaces: g.glaces }) }, boite]); brut = avec; }

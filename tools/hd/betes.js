@@ -1,6 +1,7 @@
 // Les bêtes du jardin et le dragon du défilé, peints par le peintre des mascottes (matiere.js), pièce par pièce :
 // un corps d'animal, une tête (celle d'une mascotte ou la sienne), et à part ce qui bouge (queue, ailes, yeux qui clignent).
 // Tout est mesuré dans les unités des mascottes ; k : combien il en faut pour une unité du jardin. (0, 0) : le pied, au sol.
+import { gongbi } from './gongbi.js';
 import { Peintre, mele, alea } from './matiere.js';
 import { ANIMAUX, VILLAGEOIS, SAUVAGES, plat, ligne, plein, creux, bosse, doigts, museau, truffe, narines, moustaches, meches, corne, oreille, oreilleRonde, base, yeuxDe, deuxFois, deuxFoisQ, OR } from './pantin.js';
 import { circ, ell } from '../../js/art-encre.js';
@@ -506,5 +507,5 @@ export function peinsBete(nom, piece, e = 12) {
   for (let j = 0, k = 3; j < H; j++) for (let i = 0; i < W; i++, k += 4) if (d[k] > 6) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
   const bord = [x0 && 'g', y0 && 'h', x1 < W - 1 && 'd', y1 < H - 1 && 'b'].filter(Boolean).length < 4; // coupé par son cadre
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0);
-  return { c: o, bord, pos: [x + x0 / s, y + y0 / s, o.width / s, o.height / s].map(v => +(v / B.k).toFixed(2)) };
+  return { c: gongbi(o, { bord: 0 }), bord, pos: [x + x0 / s, y + y0 / s, o.width / s, o.height / s].map(v => +(v / B.k).toFixed(2)) };
 }

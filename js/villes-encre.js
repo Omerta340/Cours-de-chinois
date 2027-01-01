@@ -46,8 +46,8 @@ const lampions = (pts, r = 2.6) => pts.map(([x, y]) => vif('lampion', `${wash(el
 
 /* ---------- Pékin : le temple du Ciel, la Grande Muraille sur les collines ---------- */
 function pekin() {
-  const tambour = (cx, y0, y1, w) => `${wash(rect(cx - w / 2, y1, w, y0 - y1), '#b8352a', 0.95)}${[...Array(Math.round(w / 6))].map((_, i) => `<path d="M${f1(cx - w / 2 + 3 + i * 6)} ${y1 + 1}v${y0 - y1 - 2}" stroke="#7d1f16" stroke-width=".8" opacity=".6"/>`).join('')}${blot(rect(cx - w / 2, y1, w, 3), '#2f7a6a', 0.85)}`;
-  const toitRond = (cx, y, w, h) => `${blot(`M${cx - w / 2} ${y}Q${cx} ${y + 6} ${cx + w / 2} ${y}L${cx + w * 0.27} ${y - h}Q${cx} ${y - h - 3} ${cx - w * 0.27} ${y - h}z`, '#2d4f93', 0.96)}${ink(`M${cx - w / 2} ${y}Q${cx} ${y + 6} ${cx + w / 2} ${y}`, 0.8, '#c9962e', 0.95)}${[...Array(7)].map((_, i) => ink(`M${f1(cx - w * 0.27 + i * w * 0.09)} ${y - h + 1}L${f1(cx - w / 2 + 3 + i * (w - 6) / 6)} ${y + 2}`, 0.35, '#1d3466', 0.6)).join('')}`;
+  const tambour = (x, y0, y1, w) => peint('tambour', { x, y0, y1, w });
+  const toitRond = (x, y, w, h, haut = 0.28) => peint('dome', { x, y, w, h, c: '#2450a8', haut });
   return svg(11, ['#8fb6d9', '#cfe0ea', '#f3ead8'], `
     ${nuage(40, 34, 1.1)}${nuage(250, 26, 1.3)}
     ${terre('mont', 'M-5 128L30 104L62 116L96 92L130 112L170 98L210 116L250 94L290 110L330 96L365 108V150H-5z', '#7f9f80', { arbres: { n: 700, t: 1.5, c: '#3f6b50' }, pics: 2 })}
@@ -59,7 +59,7 @@ function pekin() {
     ${[[150, 196, 188], [124, 188, 180], [100, 180, 172]].map(([w, y0, y1]) => `${wash(rect(180 - w / 2, y1, w, y0 - y1), '#f3efe6', 0.97)}${ink(`M${180 - w / 2} ${y1}H${180 + w / 2}`, 0.6, '#9a8f80', 0.8)}${[...Array(Math.round(w / 8))].map((_, i) => `<path d="M${f1(180 - w / 2 + 4 + i * 8)} ${y1}v-3" stroke="#bdb3a3" stroke-width=".7"/>`).join('')}`).join('')}
     ${tambour(180, 172, 150, 66)}${toitRond(180, 150, 100, 18)}
     ${tambour(180, 132, 120, 54)}${toitRond(180, 120, 80, 15)}
-    ${tambour(180, 105, 95, 42)}${toitRond(180, 95, 62, 22)}
+    ${tambour(180, 105, 95, 42)}${toitRond(180, 95, 62, 22, 0.03)}
     ${wash(circ(180, 69, 3.4), '#d6a93a', 0.98, false)}<path d="M180 72v-1" stroke="#a87a1a"/>
     ${ink('M168 172v-8h24v8', 0.6, '#7d1f16', 0.7)}
     ${terre('sol', 'M-5 220V202C80 199 140 204 200 201C260 199 320 202 365 200V220z', '#c9bb9a', { dalles: 1 })}

@@ -570,8 +570,6 @@ export function plat(noeuds, m, px, places, s) {
   };
   noeuds.forEach(pose1); return c;
 }
-// Le visage seul, pour l'image de profil
-export function visage(m, px) { const p = posePlate('forme', m, px * 2, {}, 8), c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), k = px * 2 / 96; g.imageSmoothingQuality = 'high'; g.save(); g.beginPath(); g.rect(0, 0, px, px); g.clip(); g.drawImage(p, 17 * k, 5 * k, 62 * k, 62 * k, 0, 0, px, px); g.restore(); return c; }
 // Les bêtes du jardin (tools/hd/betes.js) : leurs têtes à elles, et les gestes du peintre qu'elles partagent avec les mascottes
 export const SAUVAGES = {};
 export { ligne, plein, creux, bosse, doigts, museau, truffe, narines, moustaches, meches, corne, oreille, oreilleRonde, base, yeuxDe, deuxFois, deuxFoisQ, gueule, tuiles, OR };

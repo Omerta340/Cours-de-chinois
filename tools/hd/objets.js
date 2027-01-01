@@ -1,4 +1,5 @@
 // Repeint un à un les morceaux immobiles des dessins (js/hd.js les remplace dans l'app). Appelé par tools/build-objets.js.
+import { gongbi } from './gongbi.js';
 import { recolte, empreinte } from '../../js/hd.js';
 import { toile } from './peintre.js';
 import { relief } from './relief.js';
@@ -54,5 +55,6 @@ export async function peins(cle, svg, lointain) {
   relief(g, { seed: cle.length + svg.length, grain: dur ? 1 : 0, ...(M > 130 ? { force: 0.7, gros: 3 } : null) });
   x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(w, x1 + 3); y1 = Math.min(h, y1 + 3);
   const c = document.createElement('canvas'); c.width = x1 - x0; c.height = y1 - y0; c.getContext('2d').drawImage(g.canvas, -x0, -y0);
+  gongbi(c, { t: e > 4 ? 1.5 : 1, bord: 0.5 });
   return { c, pos: [cadre[0] + x0 / e, cadre[1] + y0 / e, c.width / e, c.height / e].map(v => +v.toFixed(2)) };
 }
